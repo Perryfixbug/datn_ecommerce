@@ -71,7 +71,7 @@ it("mọi route quản trị đã đăng ký đều yêu cầu access token trư
         checked.push(RequestMethod[method] + " " + path)
       }
     }
-    expect(checked).toHaveLength(35)
+    expect(checked).toHaveLength(45)
   } finally {
     await app.close()
   }

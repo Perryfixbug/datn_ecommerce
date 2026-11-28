@@ -6,7 +6,7 @@ Người dùng đã đồng ý phạm vi này ngày 26/11/2026. Tài liệu này
 
 - GET danh sách/chi tiết tổng hợp KhieuNai, BaoCao sản phẩm và TranhChap hoàn hàng. Không mở rộng báo cáo sang đối tượng chưa có trong schema.
 - QuanTriVien, NhanVienVanHanh được đọc và xử lý khiếu nại; KiemDuyetVien chỉ được đọc. Tài khoản phải là nhân viên đang hoạt động.
-- POST resolution chỉ xử lý KhieuNai. Báo cáo và tranh chấp trả 400; A-032 dùng API reports riêng, A-033 chưa triển khai.
+- POST resolution chỉ xử lý KhieuNai. Báo cáo và tranh chấp trả 400; A-032 dùng API reports riêng, A-033 dùng API return-disputes riêng.
 - Không hoàn tiền, khóa tài khoản/cửa hàng hoặc gọi dịch vụ bên ngoài.
 
 ## Định danh và phân trang

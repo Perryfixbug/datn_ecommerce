@@ -1,50 +1,14 @@
-﻿# A-034 Báo cáo tổng hợp
+# A-034 Tra cứu lịch sử xử lý hồ sơ
 
-> Trạng thái triển khai: **CẦN XÁC NHẬN**: chưa triển khai; phạm vi hoặc chính sách còn điểm chưa chốt. Phạm vi đang mâu thuẫn: summary trong admin-api và lịch sử xử lý trong functions.md. Xem [bảng tiến độ và mức kiểm chứng](../admin-api.md#tổng-quan-tiến-độ).
+> Trạng thái triển khai: **ĐÃ LÀM** backend, TypeSpec và kiểm thử HTTP. A-034 là lịch sử xử lý theo xác nhận của người dùng, không phải báo cáo tổng hợp.
 
-| Trường                  | Nội dung                                                                         |
-| ----------------------- | -------------------------------------------------------------------------------- |
-| Mã chức năng/use case   | `A-034`, `U22`                                                                   |
-| Actor                   | Nhân viên sàn; quyền cụ thể TBD                                                  |
-| Trạng thái              | `blocked`                                                                        |
-| Nguồn                   | [Admin API](../admin-api.md); [Quy ước API dùng chung](../common-conventions.md) |
-| Method/path             | `GET` `/api/v1/admin/reports/summary`                                            |
-| Authentication          | Access token; vòng đời token và logout TBD                                       |
-| Authorization/ownership | Permission cụ thể TBD; backend kiểm tra quyền và phạm vi dữ liệu                 |
-| Idempotency/transaction | TBD; thao tác thay đổi trạng thái phải tránh ghi nhận lặp khi retry              |
-
-### Request
-
-- Path parameters: `query khoảng thời gian và filter TBD`
-- Query parameters: dùng cursor pagination khi là danh sách; bộ lọc, giới hạn mặc định/tối đa và thứ tự ổn định TBD.
-- Headers: `Authorization: Bearer <accessToken>`; `Idempotency-Key` chỉ dùng khi chính sách được chốt.
-- Body: `query khoảng thời gian và filter TBD`; schema TypeSpec chưa được chốt.
-
-### Response thành công
-
-- Status code: `TBD`.
-- Schema response: `summary object`
-- Danh sách dùng `{ "nextCursor": "...", "total": 0, "items": [] }`; `nextCursor` là `null` khi hết trang.
-- ID trả về dạng `string`; thời gian theo `Asia/Ho_Chi_Minh`; tiền tệ VND; loại bỏ dữ liệu riêng tư theo quyền actor.
-
-### Lỗi
-
-- `401` nếu thiếu hoặc không hợp lệ access token; `403` nếu thiếu permission.
-- `400 VALIDATION_ERROR` nếu request không hợp lệ.
-- `404 NOT_FOUND` nếu tài nguyên không tồn tại hoặc không thuộc phạm vi truy cập.
-- `409 CONFLICT` nếu sai trạng thái, xung đột phiên bản hoặc retry không hợp lệ.
-- Chi tiết lỗi dùng error envelope chung; mã nghiệp vụ cụ thể TBD.
-
-### Quy tắc nghiệp vụ
-
-- Trạng thái trước/sau, điều kiện chuyển trạng thái và lý do bắt buộc: TBD theo nghiệp vụ của `A-034`.
-- Ownership và ma trận quyền: chưa được chốt trong `functions.md`.
-- Dữ liệu giao dịch cũ phải giữ được khi tài nguyên không còn hoạt động.
-- Side effects (audit, thông báo, cập nhật dữ liệu liên quan): cần chốt trước khi triển khai.
-
-### Liên kết triển khai
-
-- TypeSpec operation: chưa có.
-- OpenAPI được sinh: chưa có.
-- Controller/service: chưa có.
-- Test HTTP hoặc test nghiệp vụ: chưa có.
+- Method/path: GET /api/v1/admin/case-history.
+- Authentication: Bearer access token của nhân viên đang hoạt động.
+- Quyền đọc: QuanTriVien, NhanVienVanHanh, KiemDuyetVien; chức vụ khác trả 403.
+- Query bắt buộc: caseId theo định dạng complaint:id, report:id hoặc dispute:orderId:storeId; mỗi ID là bigint dương không vượt 9223372036854775807.
+- Query tùy chọn: cursor dạng thời gian UTC ISO 8601 có mili giây và ID lịch sử bigint dương, nối bằng dấu |; không cần bản ghi con trỏ còn tồn tại. limit nguyên 1–100, mặc định 20. Sắp xếp theo thoiGian rồi idLichSuXuLy tăng dần; con trỏ chỉ có ý nghĩa trong cùng hồ sơ.
+- Thành công 200: items chứa historyId, actorId, action, reason (có thể null), createdAt (ISO 8601 UTC); nextCursor là cặp thời gian/ID cuối trang hoặc null. Hồ sơ tồn tại nhưng chưa có lịch sử trả items rỗng.
+- Kiểm tra hồ sơ nguồn tồn tại trước khi đọc lịch sử, trả 404 nếu không có hồ sơ. Chỉ truy vấn LichSuXuLy theo đúng khóa hồ sơ; không trả email, số điện thoại hoặc trường nội bộ.
+- Lỗi: 400 VALIDATION_ERROR nếu query sai/ID vượt bigint; 401 token sai hoặc thiếu; 403 thiếu quyền; 404 không có hồ sơ; 500 lỗi nội bộ không lộ DB.
+- Chỉ đọc, không tạo AuditLog, thông báo hoặc thay đổi trạng thái. Không tạo hay áp dụng migration/seed.
+- TypeSpec: packages/api-spec/typespec/admin-case-history.tsp; runtime: apps/api/src/modules/admin-case-history; kiểm thử HTTP: apps/api/test/admin-case-history.spec.ts.

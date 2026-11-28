@@ -10,6 +10,10 @@ import "./admin-categories.tsp";
 import "./admin-homepage.tsp";
 import "./admin-cases.tsp";
 import "./admin-reports.tsp";
+import "./admin-return-disputes.tsp";
+import "./admin-case-history.tsp";
+import "./admin-analytics.tsp";
+import "./admin-notifications.tsp";
 using TypeSpec.Http;
 using TypeSpec.OpenAPI;
 
@@ -44,6 +48,22 @@ interface Cases extends AdminCases.Cases {}
 @route("/api/v1/admin/reports")
 @useAuth(BearerAuth)
 interface Reports extends AdminReports.Reports {}
+
+@route("/api/v1/admin/return-disputes")
+@useAuth(BearerAuth)
+interface ReturnDisputes extends AdminReturnDisputes.ReturnDisputes {}
+
+@route("/api/v1/admin/case-history")
+@useAuth(BearerAuth)
+interface CaseHistory extends AdminCaseHistory.CaseHistory {}
+
+@route("/api/v1/admin/analytics")
+@useAuth(BearerAuth)
+interface Analytics extends AdminAnalytics.Analytics {}
+
+@route("/api/v1/admin/notifications")
+@useAuth(BearerAuth)
+interface Notifications extends AdminNotifications.Notifications {}
 
 @tag("health")
 op getHealth is Common.getHealth;

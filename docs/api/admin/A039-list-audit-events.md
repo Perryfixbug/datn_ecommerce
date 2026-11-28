@@ -1,50 +1,10 @@
-﻿# A-039 Audit và giám sát
+# A-039 Xem thống kê vận hành
 
-> Trạng thái triển khai: **CẦN XÁC NHẬN**: chưa triển khai; phạm vi hoặc chính sách còn điểm chưa chốt. Cần đối chiếu lại mã/chức năng với functions.md trước khi chốt đặc tả. Xem [bảng tiến độ và mức kiểm chứng](../admin-api.md#tổng-quan-tiến-độ).
+> **ĐÃ LÀM**: TypeSpec, module NestJS và kiểm thử HTTP với DB giả lập. Ánh xạ mã theo [functions.md](../../specs/functions.md) và kịch bản U18/1.120; tên file giữ nguyên để không làm gãy liên kết cũ.
 
-| Trường                  | Nội dung                                                                         |
-| ----------------------- | -------------------------------------------------------------------------------- |
-| Mã chức năng/use case   | `A-039`, `U18`                                                                   |
-| Actor                   | Nhân viên sàn; quyền cụ thể TBD                                                  |
-| Trạng thái              | `blocked`                                                                        |
-| Nguồn                   | [Admin API](../admin-api.md); [Quy ước API dùng chung](../common-conventions.md) |
-| Method/path             | `GET` `/api/v1/admin/audit-events`                                               |
-| Authentication          | Access token; vòng đời token và logout TBD                                       |
-| Authorization/ownership | Permission cụ thể TBD; backend kiểm tra quyền và phạm vi dữ liệu                 |
-| Idempotency/transaction | TBD; thao tác thay đổi trạng thái phải tránh ghi nhận lặp khi retry              |
-
-### Request
-
-- Path parameters: `query cursor/filter; retention, dữ liệu nhạy cảm và quyền đọc TBD`
-- Query parameters: dùng cursor pagination khi là danh sách; bộ lọc, giới hạn mặc định/tối đa và thứ tự ổn định TBD.
-- Headers: `Authorization: Bearer <accessToken>`; `Idempotency-Key` chỉ dùng khi chính sách được chốt.
-- Body: `query cursor/filter; retention, dữ liệu nhạy cảm và quyền đọc TBD`; schema TypeSpec chưa được chốt.
-
-### Response thành công
-
-- Status code: `TBD`.
-- Schema response: `list response`
-- Danh sách dùng `{ "nextCursor": "...", "total": 0, "items": [] }`; `nextCursor` là `null` khi hết trang.
-- ID trả về dạng `string`; thời gian theo `Asia/Ho_Chi_Minh`; tiền tệ VND; loại bỏ dữ liệu riêng tư theo quyền actor.
-
-### Lỗi
-
-- `401` nếu thiếu hoặc không hợp lệ access token; `403` nếu thiếu permission.
-- `400 VALIDATION_ERROR` nếu request không hợp lệ.
-- `404 NOT_FOUND` nếu tài nguyên không tồn tại hoặc không thuộc phạm vi truy cập.
-- `409 CONFLICT` nếu sai trạng thái, xung đột phiên bản hoặc retry không hợp lệ.
-- Chi tiết lỗi dùng error envelope chung; mã nghiệp vụ cụ thể TBD.
-
-### Quy tắc nghiệp vụ
-
-- Trạng thái trước/sau, điều kiện chuyển trạng thái và lý do bắt buộc: TBD theo nghiệp vụ của `A-039`.
-- Ownership và ma trận quyền: chưa được chốt trong `functions.md`.
-- Dữ liệu giao dịch cũ phải giữ được khi tài nguyên không còn hoạt động.
-- Side effects (audit, thông báo, cập nhật dữ liệu liên quan): cần chốt trước khi triển khai.
-
-### Liên kết triển khai
-
-- TypeSpec operation: chưa có.
-- OpenAPI được sinh: chưa có.
-- Controller/service: chưa có.
-- Test HTTP hoặc test nghiệp vụ: chưa có.
+- Method/path: GET /api/v1/admin/analytics/operations. Không phải API đọc AuditLog; cần mã riêng nếu duyệt API audit sau này.
+- Quyền: nhân viên đang hoạt động có chức vụ QuanTriVien hoặc NhanVienVanHanh; access token bắt buộc.
+- Query như A-037: mặc định từ khi vận hành đến lúc request, period=last7Days hoặc cặp from/to UTC; DonHang.thoiGianDat nằm trong [from, to). Không đếm DonHangRieng.
+- Thành công 200: from (null nếu không giới hạn đầu), to (UTC), totalOrders (tất cả trạng thái), cancelledOrders (trạng thái Huy), cancelRate = cancelledOrders / totalOrders trong [0, 1]. Không nhân 100; khi không có đơn trả totalOrders=0, cancelledOrders=0 và cancelRate=null.
+- Lỗi: 400 nếu khoảng thời gian sai, 401 thiếu/token không hợp lệ, 403 thiếu quyền, 500 lỗi nội bộ.
+- Chỉ đọc, không tạo audit, thông báo hoặc migration; chưa kiểm thử trên PostgreSQL thực.

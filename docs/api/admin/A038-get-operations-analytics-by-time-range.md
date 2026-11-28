@@ -1,50 +1,11 @@
-﻿# A-038 Báo cáo vận hành theo khoảng thời gian
+# A-038 Xem thống kê tài chính
 
-> Trạng thái triển khai: **CẦN XÁC NHẬN**: chưa triển khai; phạm vi hoặc chính sách còn điểm chưa chốt. Cần đối chiếu lại mã/chức năng với functions.md trước khi chốt đặc tả. Xem [bảng tiến độ và mức kiểm chứng](../admin-api.md#tổng-quan-tiến-độ).
+> **ĐÃ LÀM**: backend, TypeSpec/artifact và test HTTP với DB giả lập. Ánh xạ theo [functions.md](../../specs/functions.md) và U18/1.119; giữ tên file để không làm gãy liên kết cũ.
 
-| Trường                  | Nội dung                                                                         |
-| ----------------------- | -------------------------------------------------------------------------------- |
-| Mã chức năng/use case   | `A-038`, `U18`                                                                   |
-| Actor                   | Nhân viên sàn; quyền cụ thể TBD                                                  |
-| Trạng thái              | `blocked`                                                                        |
-| Nguồn                   | [Admin API](../admin-api.md); [Quy ước API dùng chung](../common-conventions.md) |
-| Method/path             | `GET` `/api/v1/admin/analytics/operations`                                       |
-| Authentication          | Access token; vòng đời token và logout TBD                                       |
-| Authorization/ownership | Permission cụ thể TBD; backend kiểm tra quyền và phạm vi dữ liệu                 |
-| Idempotency/transaction | TBD; thao tác thay đổi trạng thái phải tránh ghi nhận lặp khi retry              |
-
-### Request
-
-- Path parameters: `query time range TBD`
-- Query parameters: dùng cursor pagination khi là danh sách; bộ lọc, giới hạn mặc định/tối đa và thứ tự ổn định TBD.
-- Headers: `Authorization: Bearer <accessToken>`; `Idempotency-Key` chỉ dùng khi chính sách được chốt.
-- Body: `query time range TBD`; schema TypeSpec chưa được chốt.
-
-### Response thành công
-
-- Status code: `TBD`.
-- Schema response: `operations analytics object`
-- Danh sách dùng `{ "nextCursor": "...", "total": 0, "items": [] }`; `nextCursor` là `null` khi hết trang.
-- ID trả về dạng `string`; thời gian theo `Asia/Ho_Chi_Minh`; tiền tệ VND; loại bỏ dữ liệu riêng tư theo quyền actor.
-
-### Lỗi
-
-- `401` nếu thiếu hoặc không hợp lệ access token; `403` nếu thiếu permission.
-- `400 VALIDATION_ERROR` nếu request không hợp lệ.
-- `404 NOT_FOUND` nếu tài nguyên không tồn tại hoặc không thuộc phạm vi truy cập.
-- `409 CONFLICT` nếu sai trạng thái, xung đột phiên bản hoặc retry không hợp lệ.
-- Chi tiết lỗi dùng error envelope chung; mã nghiệp vụ cụ thể TBD.
-
-### Quy tắc nghiệp vụ
-
-- Trạng thái trước/sau, điều kiện chuyển trạng thái và lý do bắt buộc: TBD theo nghiệp vụ của `A-038`.
-- Ownership và ma trận quyền: chưa được chốt trong `functions.md`.
-- Dữ liệu giao dịch cũ phải giữ được khi tài nguyên không còn hoạt động.
-- Side effects (audit, thông báo, cập nhật dữ liệu liên quan): cần chốt trước khi triển khai.
-
-### Liên kết triển khai
-
-- TypeSpec operation: chưa có.
-- OpenAPI được sinh: chưa có.
-- Controller/service: chưa có.
-- Test HTTP hoặc test nghiệp vụ: chưa có.
+- Method/path: GET /api/v1/admin/analytics/finance.
+- Quyền đọc: QuanTriVien và NhanVienVanHanh đang hoạt động, yêu cầu access token.
+- Query giống A-037: mặc định từ lúc vận hành đến thời điểm request; period=last7Days lấy 7 × 24 giờ hoặc from/to UTC cùng truyền; khoảng [from, to).
+- totalPayments: tổng GiaoDichVi.soTien của ThanhToan/ThanhCong có thoiGianHoanTat trong kỳ. totalRefunds: tổng HoanTien/ThanhCong độc lập; không trừ khỏi thanh toán, không cộng NhanTien/PhiSan để tránh đếm đôi. Bản ghi thành công thiếu thoiGianHoanTat không tính.
+- walletBalances.buyers/sellers: tổng ViDienTu.soDu theo vai trò chủ ví ở snapshot hiện tại, không theo kỳ lọc. walletBalances.asOf ghi mốc lấy snapshot UTC; các phép tổng hợp đọc trong transaction RepeatableRead.
+- Tiền trả bằng chuỗi VND nguyên; tập rỗng trả "0". HTTP 400 khi query sai, 401 thiếu/không hợp lệ token, 403 thiếu quyền, 500 khi lỗi máy chủ.
+- Kiểm thử HTTP dùng Prisma giả lập; chưa thử PostgreSQL thực, không chạy migration.

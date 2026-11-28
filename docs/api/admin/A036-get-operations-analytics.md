@@ -1,50 +1,12 @@
-﻿# A-036 Báo cáo vận hành
+# A-036 Xem thống kê tổng quan
 
-> Trạng thái triển khai: **CẦN XÁC NHẬN**: chưa triển khai; phạm vi hoặc chính sách còn điểm chưa chốt. Cần đối chiếu lại mã/chức năng với functions.md trước khi chốt đặc tả. Xem [bảng tiến độ và mức kiểm chứng](../admin-api.md#tổng-quan-tiến-độ).
+> **ĐÃ LÀM**: hợp đồng TypeSpec, module NestJS và kiểm thử HTTP. Tên file giữ nguyên để không làm gãy liên kết cũ.
 
-| Trường                  | Nội dung                                                                         |
-| ----------------------- | -------------------------------------------------------------------------------- |
-| Mã chức năng/use case   | `A-036`, `U18`                                                                   |
-| Actor                   | Nhân viên sàn; quyền cụ thể TBD                                                  |
-| Trạng thái              | `blocked`                                                                        |
-| Nguồn                   | [Admin API](../admin-api.md); [Quy ước API dùng chung](../common-conventions.md) |
-| Method/path             | `GET` `/api/v1/admin/analytics/operations`                                       |
-| Authentication          | Access token; vòng đời token và logout TBD                                       |
-| Authorization/ownership | Permission cụ thể TBD; backend kiểm tra quyền và phạm vi dữ liệu                 |
-| Idempotency/transaction | TBD; thao tác thay đổi trạng thái phải tránh ghi nhận lặp khi retry              |
-
-### Request
-
-- Path parameters: `query metric/khoảng thời gian TBD`
-- Query parameters: dùng cursor pagination khi là danh sách; bộ lọc, giới hạn mặc định/tối đa và thứ tự ổn định TBD.
-- Headers: `Authorization: Bearer <accessToken>`; `Idempotency-Key` chỉ dùng khi chính sách được chốt.
-- Body: `query metric/khoảng thời gian TBD`; schema TypeSpec chưa được chốt.
-
-### Response thành công
-
-- Status code: `TBD`.
-- Schema response: `operations analytics object`
-- Danh sách dùng `{ "nextCursor": "...", "total": 0, "items": [] }`; `nextCursor` là `null` khi hết trang.
-- ID trả về dạng `string`; thời gian theo `Asia/Ho_Chi_Minh`; tiền tệ VND; loại bỏ dữ liệu riêng tư theo quyền actor.
-
-### Lỗi
-
-- `401` nếu thiếu hoặc không hợp lệ access token; `403` nếu thiếu permission.
-- `400 VALIDATION_ERROR` nếu request không hợp lệ.
-- `404 NOT_FOUND` nếu tài nguyên không tồn tại hoặc không thuộc phạm vi truy cập.
-- `409 CONFLICT` nếu sai trạng thái, xung đột phiên bản hoặc retry không hợp lệ.
-- Chi tiết lỗi dùng error envelope chung; mã nghiệp vụ cụ thể TBD.
-
-### Quy tắc nghiệp vụ
-
-- Trạng thái trước/sau, điều kiện chuyển trạng thái và lý do bắt buộc: TBD theo nghiệp vụ của `A-036`.
-- Ownership và ma trận quyền: chưa được chốt trong `functions.md`.
-- Dữ liệu giao dịch cũ phải giữ được khi tài nguyên không còn hoạt động.
-- Side effects (audit, thông báo, cập nhật dữ liệu liên quan): cần chốt trước khi triển khai.
-
-### Liên kết triển khai
-
-- TypeSpec operation: chưa có.
-- OpenAPI được sinh: chưa có.
-- Controller/service: chưa có.
-- Test HTTP hoặc test nghiệp vụ: chưa có.
+- Method/path: GET /api/v1/admin/analytics/overview; A-037 lọc thời gian trên cùng endpoint.
+- Quyền: access token của nhân viên đang hoạt động, chức vụ QuanTriVien hoặc NhanVienVanHanh. KiemDuyetVien không có quyền đọc thống kê này.
+- Mặc định không truyền query: thống kê mọi DonHang từ khi sàn bắt đầu vận hành tới thời điểm request (không bao gồm mốc cuối).
+- Thành công 200: from (null khi không giới hạn đầu), to (ISO 8601 UTC), totalOrders và byStatus gồm Cho, ThanhCong, ThatBai, Huy; trạng thái không có đơn có giá trị 0. Tổng và các nhóm dùng DonHang.thoiGianDat, không phải DonHangRieng.
+- Không trả tiền, doanh thu, tỷ lệ hủy, tăng trưởng hay xếp hạng; các chỉ số đó thuộc A-038–A-041 và chưa được chốt.
+- Lỗi: 400 VALIDATION_ERROR nếu khoảng sai; 401 thiếu/token sai; 403 thiếu quyền; 500 lỗi nội bộ không lộ DB.
+- Chỉ đọc; không ghi audit, gửi thông báo hoặc tạo migration.
+- TypeSpec: packages/api-spec/typespec/admin-analytics.tsp; runtime: apps/api/src/modules/admin-analytics; test HTTP: apps/api/test/admin-analytics.spec.ts.

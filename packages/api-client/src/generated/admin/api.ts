@@ -27,6 +27,12 @@ import type {
   AdminAccountsAccountId,
   AdminAccountsAccountMutation,
   AdminAccountsAccountReason,
+  AdminAnalyticsFinance,
+  AdminAnalyticsGrowth,
+  AdminAnalyticsOperations,
+  AdminAnalyticsOverview,
+  AdminAnalyticsRanking,
+  AdminCaseHistoryHistoryPage,
   AdminCasesCaseDetail,
   AdminCasesCaseId,
   AdminCasesResolution,
@@ -46,13 +52,26 @@ import type {
   AdminModerationProductDetail,
   AdminModerationProductId,
   AdminModerationRejection,
+  AdminNotificationsMarkAllResult,
+  AdminNotificationsNotificationId,
+  AdminNotificationsNotificationItem,
+  AdminNotificationsNotificationPage,
   AdminReportsReportId,
   AdminReportsReportResolution,
   AdminReportsResolution,
+  AdminReturnDisputesDecision,
+  AdminReturnDisputesDecisionResult,
+  AdminReturnDisputesDisputeId,
   AdminStoresStoreDetail,
   AdminStoresStoreId,
   AdminStoresStoreMutation,
   AdminStoresStoreReason,
+  AnalyticsGetFinanceParams,
+  AnalyticsGetGrowthParams,
+  AnalyticsGetOperationsParams,
+  AnalyticsGetOverviewParams,
+  AnalyticsGetRankingParams,
+  CaseHistoryListCaseHistoryParams,
   CasesListAdminCases200,
   CasesListAdminCasesParams,
   CategoriesDeleteAdminCategory200,
@@ -71,6 +90,7 @@ import type {
   HomepageDeleteHomepageCategorySectionParams,
   HomepagePreviewHomepageParams,
   Logout200,
+  NotificationsListNotificationsParams,
   ProductModerationListProductModeration200,
   ProductModerationListProductModerationParams,
   StoresListAdminStores200,
@@ -576,6 +596,989 @@ export const useAccountsUnlockAdminAccount = <
     getAccountsUnlockAdminAccountMutationOptions(options),
     queryClient
   )
+}
+
+/**
+ * A-038 thống kê tài chính theo bộ lọc A-037; chỉ QuanTriVien/NhanVienVanHanh được đọc. Giao dịch thành công nhưng không có thoiGianHoanTat không được tính.
+ */
+export const analyticsGetFinance = (
+  params?: AnalyticsGetFinanceParams,
+  options?: SecondParameter<typeof customAxiosInstance>,
+  signal?: AbortSignal
+) => {
+  return customAxiosInstance<AdminAnalyticsFinance>(
+    { url: `/api/v1/admin/analytics/finance`, method: "GET", params, signal },
+    options
+  )
+}
+
+export const getAnalyticsGetFinanceQueryKey = (
+  params?: AnalyticsGetFinanceParams
+) => {
+  return [
+    `/api/v1/admin/analytics/finance`,
+    ...(params ? [params] : []),
+  ] as const
+}
+
+export const getAnalyticsGetFinanceQueryOptions = <
+  TData = Awaited<ReturnType<typeof analyticsGetFinance>>,
+  TError = CommonErrorResponse,
+>(
+  params?: AnalyticsGetFinanceParams,
+  options?: {
+    query?: Partial<
+      UseQueryOptions<
+        Awaited<ReturnType<typeof analyticsGetFinance>>,
+        TError,
+        TData
+      >
+    >
+    request?: SecondParameter<typeof customAxiosInstance>
+  }
+) => {
+  const { query: queryOptions, request: requestOptions } = options ?? {}
+
+  const queryKey =
+    queryOptions?.queryKey ?? getAnalyticsGetFinanceQueryKey(params)
+
+  const queryFn: QueryFunction<
+    Awaited<ReturnType<typeof analyticsGetFinance>>
+  > = ({ signal }) => analyticsGetFinance(params, requestOptions, signal)
+
+  return { queryKey, queryFn, ...queryOptions } as UseQueryOptions<
+    Awaited<ReturnType<typeof analyticsGetFinance>>,
+    TError,
+    TData
+  > & { queryKey: DataTag<QueryKey, TData, TError> }
+}
+
+export type AnalyticsGetFinanceQueryResult = NonNullable<
+  Awaited<ReturnType<typeof analyticsGetFinance>>
+>
+export type AnalyticsGetFinanceQueryError = CommonErrorResponse
+
+export function useAnalyticsGetFinance<
+  TData = Awaited<ReturnType<typeof analyticsGetFinance>>,
+  TError = CommonErrorResponse,
+>(
+  params: undefined | AnalyticsGetFinanceParams,
+  options: {
+    query: Partial<
+      UseQueryOptions<
+        Awaited<ReturnType<typeof analyticsGetFinance>>,
+        TError,
+        TData
+      >
+    > &
+      Pick<
+        DefinedInitialDataOptions<
+          Awaited<ReturnType<typeof analyticsGetFinance>>,
+          TError,
+          Awaited<ReturnType<typeof analyticsGetFinance>>
+        >,
+        "initialData"
+      >
+    request?: SecondParameter<typeof customAxiosInstance>
+  },
+  queryClient?: QueryClient
+): DefinedUseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, TData, TError>
+}
+export function useAnalyticsGetFinance<
+  TData = Awaited<ReturnType<typeof analyticsGetFinance>>,
+  TError = CommonErrorResponse,
+>(
+  params?: AnalyticsGetFinanceParams,
+  options?: {
+    query?: Partial<
+      UseQueryOptions<
+        Awaited<ReturnType<typeof analyticsGetFinance>>,
+        TError,
+        TData
+      >
+    > &
+      Pick<
+        UndefinedInitialDataOptions<
+          Awaited<ReturnType<typeof analyticsGetFinance>>,
+          TError,
+          Awaited<ReturnType<typeof analyticsGetFinance>>
+        >,
+        "initialData"
+      >
+    request?: SecondParameter<typeof customAxiosInstance>
+  },
+  queryClient?: QueryClient
+): UseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, TData, TError>
+}
+export function useAnalyticsGetFinance<
+  TData = Awaited<ReturnType<typeof analyticsGetFinance>>,
+  TError = CommonErrorResponse,
+>(
+  params?: AnalyticsGetFinanceParams,
+  options?: {
+    query?: Partial<
+      UseQueryOptions<
+        Awaited<ReturnType<typeof analyticsGetFinance>>,
+        TError,
+        TData
+      >
+    >
+    request?: SecondParameter<typeof customAxiosInstance>
+  },
+  queryClient?: QueryClient
+): UseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, TData, TError>
+}
+
+export function useAnalyticsGetFinance<
+  TData = Awaited<ReturnType<typeof analyticsGetFinance>>,
+  TError = CommonErrorResponse,
+>(
+  params?: AnalyticsGetFinanceParams,
+  options?: {
+    query?: Partial<
+      UseQueryOptions<
+        Awaited<ReturnType<typeof analyticsGetFinance>>,
+        TError,
+        TData
+      >
+    >
+    request?: SecondParameter<typeof customAxiosInstance>
+  },
+  queryClient?: QueryClient
+): UseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, TData, TError>
+} {
+  const queryOptions = getAnalyticsGetFinanceQueryOptions(params, options)
+
+  const query = useQuery(queryOptions, queryClient) as UseQueryResult<
+    TData,
+    TError
+  > & { queryKey: DataTag<QueryKey, TData, TError> }
+
+  return { ...query, queryKey: queryOptions.queryKey }
+}
+
+/**
+ * A-040 hai snapshot người dùng, cửa hàng và không đăng nhập 6 tháng tại đầu/cuối kỳ. Quyền như A-036; bỏ period mặc định khi không truyền query thì dùng last7Days.
+ */
+export const analyticsGetGrowth = (
+  params?: AnalyticsGetGrowthParams,
+  options?: SecondParameter<typeof customAxiosInstance>,
+  signal?: AbortSignal
+) => {
+  return customAxiosInstance<AdminAnalyticsGrowth>(
+    { url: `/api/v1/admin/analytics/growth`, method: "GET", params, signal },
+    options
+  )
+}
+
+export const getAnalyticsGetGrowthQueryKey = (
+  params?: AnalyticsGetGrowthParams
+) => {
+  return [
+    `/api/v1/admin/analytics/growth`,
+    ...(params ? [params] : []),
+  ] as const
+}
+
+export const getAnalyticsGetGrowthQueryOptions = <
+  TData = Awaited<ReturnType<typeof analyticsGetGrowth>>,
+  TError = CommonErrorResponse,
+>(
+  params?: AnalyticsGetGrowthParams,
+  options?: {
+    query?: Partial<
+      UseQueryOptions<
+        Awaited<ReturnType<typeof analyticsGetGrowth>>,
+        TError,
+        TData
+      >
+    >
+    request?: SecondParameter<typeof customAxiosInstance>
+  }
+) => {
+  const { query: queryOptions, request: requestOptions } = options ?? {}
+
+  const queryKey =
+    queryOptions?.queryKey ?? getAnalyticsGetGrowthQueryKey(params)
+
+  const queryFn: QueryFunction<
+    Awaited<ReturnType<typeof analyticsGetGrowth>>
+  > = ({ signal }) => analyticsGetGrowth(params, requestOptions, signal)
+
+  return { queryKey, queryFn, ...queryOptions } as UseQueryOptions<
+    Awaited<ReturnType<typeof analyticsGetGrowth>>,
+    TError,
+    TData
+  > & { queryKey: DataTag<QueryKey, TData, TError> }
+}
+
+export type AnalyticsGetGrowthQueryResult = NonNullable<
+  Awaited<ReturnType<typeof analyticsGetGrowth>>
+>
+export type AnalyticsGetGrowthQueryError = CommonErrorResponse
+
+export function useAnalyticsGetGrowth<
+  TData = Awaited<ReturnType<typeof analyticsGetGrowth>>,
+  TError = CommonErrorResponse,
+>(
+  params: undefined | AnalyticsGetGrowthParams,
+  options: {
+    query: Partial<
+      UseQueryOptions<
+        Awaited<ReturnType<typeof analyticsGetGrowth>>,
+        TError,
+        TData
+      >
+    > &
+      Pick<
+        DefinedInitialDataOptions<
+          Awaited<ReturnType<typeof analyticsGetGrowth>>,
+          TError,
+          Awaited<ReturnType<typeof analyticsGetGrowth>>
+        >,
+        "initialData"
+      >
+    request?: SecondParameter<typeof customAxiosInstance>
+  },
+  queryClient?: QueryClient
+): DefinedUseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, TData, TError>
+}
+export function useAnalyticsGetGrowth<
+  TData = Awaited<ReturnType<typeof analyticsGetGrowth>>,
+  TError = CommonErrorResponse,
+>(
+  params?: AnalyticsGetGrowthParams,
+  options?: {
+    query?: Partial<
+      UseQueryOptions<
+        Awaited<ReturnType<typeof analyticsGetGrowth>>,
+        TError,
+        TData
+      >
+    > &
+      Pick<
+        UndefinedInitialDataOptions<
+          Awaited<ReturnType<typeof analyticsGetGrowth>>,
+          TError,
+          Awaited<ReturnType<typeof analyticsGetGrowth>>
+        >,
+        "initialData"
+      >
+    request?: SecondParameter<typeof customAxiosInstance>
+  },
+  queryClient?: QueryClient
+): UseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, TData, TError>
+}
+export function useAnalyticsGetGrowth<
+  TData = Awaited<ReturnType<typeof analyticsGetGrowth>>,
+  TError = CommonErrorResponse,
+>(
+  params?: AnalyticsGetGrowthParams,
+  options?: {
+    query?: Partial<
+      UseQueryOptions<
+        Awaited<ReturnType<typeof analyticsGetGrowth>>,
+        TError,
+        TData
+      >
+    >
+    request?: SecondParameter<typeof customAxiosInstance>
+  },
+  queryClient?: QueryClient
+): UseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, TData, TError>
+}
+
+export function useAnalyticsGetGrowth<
+  TData = Awaited<ReturnType<typeof analyticsGetGrowth>>,
+  TError = CommonErrorResponse,
+>(
+  params?: AnalyticsGetGrowthParams,
+  options?: {
+    query?: Partial<
+      UseQueryOptions<
+        Awaited<ReturnType<typeof analyticsGetGrowth>>,
+        TError,
+        TData
+      >
+    >
+    request?: SecondParameter<typeof customAxiosInstance>
+  },
+  queryClient?: QueryClient
+): UseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, TData, TError>
+} {
+  const queryOptions = getAnalyticsGetGrowthQueryOptions(params, options)
+
+  const query = useQuery(queryOptions, queryClient) as UseQueryResult<
+    TData,
+    TError
+  > & { queryKey: DataTag<QueryKey, TData, TError> }
+
+  return { ...query, queryKey: queryOptions.queryKey }
+}
+
+/**
+ * A-039 thống kê vận hành theo DonHang.thoiGianDat trong kỳ A-037; chỉ QuanTriVien/NhanVienVanHanh được đọc.
+ */
+export const analyticsGetOperations = (
+  params?: AnalyticsGetOperationsParams,
+  options?: SecondParameter<typeof customAxiosInstance>,
+  signal?: AbortSignal
+) => {
+  return customAxiosInstance<AdminAnalyticsOperations>(
+    {
+      url: `/api/v1/admin/analytics/operations`,
+      method: "GET",
+      params,
+      signal,
+    },
+    options
+  )
+}
+
+export const getAnalyticsGetOperationsQueryKey = (
+  params?: AnalyticsGetOperationsParams
+) => {
+  return [
+    `/api/v1/admin/analytics/operations`,
+    ...(params ? [params] : []),
+  ] as const
+}
+
+export const getAnalyticsGetOperationsQueryOptions = <
+  TData = Awaited<ReturnType<typeof analyticsGetOperations>>,
+  TError = CommonErrorResponse,
+>(
+  params?: AnalyticsGetOperationsParams,
+  options?: {
+    query?: Partial<
+      UseQueryOptions<
+        Awaited<ReturnType<typeof analyticsGetOperations>>,
+        TError,
+        TData
+      >
+    >
+    request?: SecondParameter<typeof customAxiosInstance>
+  }
+) => {
+  const { query: queryOptions, request: requestOptions } = options ?? {}
+
+  const queryKey =
+    queryOptions?.queryKey ?? getAnalyticsGetOperationsQueryKey(params)
+
+  const queryFn: QueryFunction<
+    Awaited<ReturnType<typeof analyticsGetOperations>>
+  > = ({ signal }) => analyticsGetOperations(params, requestOptions, signal)
+
+  return { queryKey, queryFn, ...queryOptions } as UseQueryOptions<
+    Awaited<ReturnType<typeof analyticsGetOperations>>,
+    TError,
+    TData
+  > & { queryKey: DataTag<QueryKey, TData, TError> }
+}
+
+export type AnalyticsGetOperationsQueryResult = NonNullable<
+  Awaited<ReturnType<typeof analyticsGetOperations>>
+>
+export type AnalyticsGetOperationsQueryError = CommonErrorResponse
+
+export function useAnalyticsGetOperations<
+  TData = Awaited<ReturnType<typeof analyticsGetOperations>>,
+  TError = CommonErrorResponse,
+>(
+  params: undefined | AnalyticsGetOperationsParams,
+  options: {
+    query: Partial<
+      UseQueryOptions<
+        Awaited<ReturnType<typeof analyticsGetOperations>>,
+        TError,
+        TData
+      >
+    > &
+      Pick<
+        DefinedInitialDataOptions<
+          Awaited<ReturnType<typeof analyticsGetOperations>>,
+          TError,
+          Awaited<ReturnType<typeof analyticsGetOperations>>
+        >,
+        "initialData"
+      >
+    request?: SecondParameter<typeof customAxiosInstance>
+  },
+  queryClient?: QueryClient
+): DefinedUseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, TData, TError>
+}
+export function useAnalyticsGetOperations<
+  TData = Awaited<ReturnType<typeof analyticsGetOperations>>,
+  TError = CommonErrorResponse,
+>(
+  params?: AnalyticsGetOperationsParams,
+  options?: {
+    query?: Partial<
+      UseQueryOptions<
+        Awaited<ReturnType<typeof analyticsGetOperations>>,
+        TError,
+        TData
+      >
+    > &
+      Pick<
+        UndefinedInitialDataOptions<
+          Awaited<ReturnType<typeof analyticsGetOperations>>,
+          TError,
+          Awaited<ReturnType<typeof analyticsGetOperations>>
+        >,
+        "initialData"
+      >
+    request?: SecondParameter<typeof customAxiosInstance>
+  },
+  queryClient?: QueryClient
+): UseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, TData, TError>
+}
+export function useAnalyticsGetOperations<
+  TData = Awaited<ReturnType<typeof analyticsGetOperations>>,
+  TError = CommonErrorResponse,
+>(
+  params?: AnalyticsGetOperationsParams,
+  options?: {
+    query?: Partial<
+      UseQueryOptions<
+        Awaited<ReturnType<typeof analyticsGetOperations>>,
+        TError,
+        TData
+      >
+    >
+    request?: SecondParameter<typeof customAxiosInstance>
+  },
+  queryClient?: QueryClient
+): UseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, TData, TError>
+}
+
+export function useAnalyticsGetOperations<
+  TData = Awaited<ReturnType<typeof analyticsGetOperations>>,
+  TError = CommonErrorResponse,
+>(
+  params?: AnalyticsGetOperationsParams,
+  options?: {
+    query?: Partial<
+      UseQueryOptions<
+        Awaited<ReturnType<typeof analyticsGetOperations>>,
+        TError,
+        TData
+      >
+    >
+    request?: SecondParameter<typeof customAxiosInstance>
+  },
+  queryClient?: QueryClient
+): UseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, TData, TError>
+} {
+  const queryOptions = getAnalyticsGetOperationsQueryOptions(params, options)
+
+  const query = useQuery(queryOptions, queryClient) as UseQueryResult<
+    TData,
+    TError
+  > & { queryKey: DataTag<QueryKey, TData, TError> }
+
+  return { ...query, queryKey: queryOptions.queryKey }
+}
+
+/**
+ * A-036 tổng đơn và trạng thái; A-037 lọc theo DonHang.thoiGianDat trong khoảng UTC [from, to). Chỉ QuanTriVien/NhanVienVanHanh được đọc.
+ */
+export const analyticsGetOverview = (
+  params?: AnalyticsGetOverviewParams,
+  options?: SecondParameter<typeof customAxiosInstance>,
+  signal?: AbortSignal
+) => {
+  return customAxiosInstance<AdminAnalyticsOverview>(
+    { url: `/api/v1/admin/analytics/overview`, method: "GET", params, signal },
+    options
+  )
+}
+
+export const getAnalyticsGetOverviewQueryKey = (
+  params?: AnalyticsGetOverviewParams
+) => {
+  return [
+    `/api/v1/admin/analytics/overview`,
+    ...(params ? [params] : []),
+  ] as const
+}
+
+export const getAnalyticsGetOverviewQueryOptions = <
+  TData = Awaited<ReturnType<typeof analyticsGetOverview>>,
+  TError = CommonErrorResponse,
+>(
+  params?: AnalyticsGetOverviewParams,
+  options?: {
+    query?: Partial<
+      UseQueryOptions<
+        Awaited<ReturnType<typeof analyticsGetOverview>>,
+        TError,
+        TData
+      >
+    >
+    request?: SecondParameter<typeof customAxiosInstance>
+  }
+) => {
+  const { query: queryOptions, request: requestOptions } = options ?? {}
+
+  const queryKey =
+    queryOptions?.queryKey ?? getAnalyticsGetOverviewQueryKey(params)
+
+  const queryFn: QueryFunction<
+    Awaited<ReturnType<typeof analyticsGetOverview>>
+  > = ({ signal }) => analyticsGetOverview(params, requestOptions, signal)
+
+  return { queryKey, queryFn, ...queryOptions } as UseQueryOptions<
+    Awaited<ReturnType<typeof analyticsGetOverview>>,
+    TError,
+    TData
+  > & { queryKey: DataTag<QueryKey, TData, TError> }
+}
+
+export type AnalyticsGetOverviewQueryResult = NonNullable<
+  Awaited<ReturnType<typeof analyticsGetOverview>>
+>
+export type AnalyticsGetOverviewQueryError = CommonErrorResponse
+
+export function useAnalyticsGetOverview<
+  TData = Awaited<ReturnType<typeof analyticsGetOverview>>,
+  TError = CommonErrorResponse,
+>(
+  params: undefined | AnalyticsGetOverviewParams,
+  options: {
+    query: Partial<
+      UseQueryOptions<
+        Awaited<ReturnType<typeof analyticsGetOverview>>,
+        TError,
+        TData
+      >
+    > &
+      Pick<
+        DefinedInitialDataOptions<
+          Awaited<ReturnType<typeof analyticsGetOverview>>,
+          TError,
+          Awaited<ReturnType<typeof analyticsGetOverview>>
+        >,
+        "initialData"
+      >
+    request?: SecondParameter<typeof customAxiosInstance>
+  },
+  queryClient?: QueryClient
+): DefinedUseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, TData, TError>
+}
+export function useAnalyticsGetOverview<
+  TData = Awaited<ReturnType<typeof analyticsGetOverview>>,
+  TError = CommonErrorResponse,
+>(
+  params?: AnalyticsGetOverviewParams,
+  options?: {
+    query?: Partial<
+      UseQueryOptions<
+        Awaited<ReturnType<typeof analyticsGetOverview>>,
+        TError,
+        TData
+      >
+    > &
+      Pick<
+        UndefinedInitialDataOptions<
+          Awaited<ReturnType<typeof analyticsGetOverview>>,
+          TError,
+          Awaited<ReturnType<typeof analyticsGetOverview>>
+        >,
+        "initialData"
+      >
+    request?: SecondParameter<typeof customAxiosInstance>
+  },
+  queryClient?: QueryClient
+): UseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, TData, TError>
+}
+export function useAnalyticsGetOverview<
+  TData = Awaited<ReturnType<typeof analyticsGetOverview>>,
+  TError = CommonErrorResponse,
+>(
+  params?: AnalyticsGetOverviewParams,
+  options?: {
+    query?: Partial<
+      UseQueryOptions<
+        Awaited<ReturnType<typeof analyticsGetOverview>>,
+        TError,
+        TData
+      >
+    >
+    request?: SecondParameter<typeof customAxiosInstance>
+  },
+  queryClient?: QueryClient
+): UseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, TData, TError>
+}
+
+export function useAnalyticsGetOverview<
+  TData = Awaited<ReturnType<typeof analyticsGetOverview>>,
+  TError = CommonErrorResponse,
+>(
+  params?: AnalyticsGetOverviewParams,
+  options?: {
+    query?: Partial<
+      UseQueryOptions<
+        Awaited<ReturnType<typeof analyticsGetOverview>>,
+        TError,
+        TData
+      >
+    >
+    request?: SecondParameter<typeof customAxiosInstance>
+  },
+  queryClient?: QueryClient
+): UseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, TData, TError>
+} {
+  const queryOptions = getAnalyticsGetOverviewQueryOptions(params, options)
+
+  const query = useQuery(queryOptions, queryClient) as UseQueryResult<
+    TData,
+    TError
+  > & { queryKey: DataTag<QueryKey, TData, TError> }
+
+  return { ...query, queryKey: queryOptions.queryKey }
+}
+
+/**
+ * A-041 xếp hạng đơn thanh toán thành công trong kỳ theo thời điểm hoàn tất; chỉ QuanTriVien/NhanVienVanHanh được đọc.
+ */
+export const analyticsGetRanking = (
+  params?: AnalyticsGetRankingParams,
+  options?: SecondParameter<typeof customAxiosInstance>,
+  signal?: AbortSignal
+) => {
+  return customAxiosInstance<AdminAnalyticsRanking>(
+    { url: `/api/v1/admin/analytics/ranking`, method: "GET", params, signal },
+    options
+  )
+}
+
+export const getAnalyticsGetRankingQueryKey = (
+  params?: AnalyticsGetRankingParams
+) => {
+  return [
+    `/api/v1/admin/analytics/ranking`,
+    ...(params ? [params] : []),
+  ] as const
+}
+
+export const getAnalyticsGetRankingQueryOptions = <
+  TData = Awaited<ReturnType<typeof analyticsGetRanking>>,
+  TError = CommonErrorResponse,
+>(
+  params?: AnalyticsGetRankingParams,
+  options?: {
+    query?: Partial<
+      UseQueryOptions<
+        Awaited<ReturnType<typeof analyticsGetRanking>>,
+        TError,
+        TData
+      >
+    >
+    request?: SecondParameter<typeof customAxiosInstance>
+  }
+) => {
+  const { query: queryOptions, request: requestOptions } = options ?? {}
+
+  const queryKey =
+    queryOptions?.queryKey ?? getAnalyticsGetRankingQueryKey(params)
+
+  const queryFn: QueryFunction<
+    Awaited<ReturnType<typeof analyticsGetRanking>>
+  > = ({ signal }) => analyticsGetRanking(params, requestOptions, signal)
+
+  return { queryKey, queryFn, ...queryOptions } as UseQueryOptions<
+    Awaited<ReturnType<typeof analyticsGetRanking>>,
+    TError,
+    TData
+  > & { queryKey: DataTag<QueryKey, TData, TError> }
+}
+
+export type AnalyticsGetRankingQueryResult = NonNullable<
+  Awaited<ReturnType<typeof analyticsGetRanking>>
+>
+export type AnalyticsGetRankingQueryError = CommonErrorResponse
+
+export function useAnalyticsGetRanking<
+  TData = Awaited<ReturnType<typeof analyticsGetRanking>>,
+  TError = CommonErrorResponse,
+>(
+  params: undefined | AnalyticsGetRankingParams,
+  options: {
+    query: Partial<
+      UseQueryOptions<
+        Awaited<ReturnType<typeof analyticsGetRanking>>,
+        TError,
+        TData
+      >
+    > &
+      Pick<
+        DefinedInitialDataOptions<
+          Awaited<ReturnType<typeof analyticsGetRanking>>,
+          TError,
+          Awaited<ReturnType<typeof analyticsGetRanking>>
+        >,
+        "initialData"
+      >
+    request?: SecondParameter<typeof customAxiosInstance>
+  },
+  queryClient?: QueryClient
+): DefinedUseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, TData, TError>
+}
+export function useAnalyticsGetRanking<
+  TData = Awaited<ReturnType<typeof analyticsGetRanking>>,
+  TError = CommonErrorResponse,
+>(
+  params?: AnalyticsGetRankingParams,
+  options?: {
+    query?: Partial<
+      UseQueryOptions<
+        Awaited<ReturnType<typeof analyticsGetRanking>>,
+        TError,
+        TData
+      >
+    > &
+      Pick<
+        UndefinedInitialDataOptions<
+          Awaited<ReturnType<typeof analyticsGetRanking>>,
+          TError,
+          Awaited<ReturnType<typeof analyticsGetRanking>>
+        >,
+        "initialData"
+      >
+    request?: SecondParameter<typeof customAxiosInstance>
+  },
+  queryClient?: QueryClient
+): UseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, TData, TError>
+}
+export function useAnalyticsGetRanking<
+  TData = Awaited<ReturnType<typeof analyticsGetRanking>>,
+  TError = CommonErrorResponse,
+>(
+  params?: AnalyticsGetRankingParams,
+  options?: {
+    query?: Partial<
+      UseQueryOptions<
+        Awaited<ReturnType<typeof analyticsGetRanking>>,
+        TError,
+        TData
+      >
+    >
+    request?: SecondParameter<typeof customAxiosInstance>
+  },
+  queryClient?: QueryClient
+): UseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, TData, TError>
+}
+
+export function useAnalyticsGetRanking<
+  TData = Awaited<ReturnType<typeof analyticsGetRanking>>,
+  TError = CommonErrorResponse,
+>(
+  params?: AnalyticsGetRankingParams,
+  options?: {
+    query?: Partial<
+      UseQueryOptions<
+        Awaited<ReturnType<typeof analyticsGetRanking>>,
+        TError,
+        TData
+      >
+    >
+    request?: SecondParameter<typeof customAxiosInstance>
+  },
+  queryClient?: QueryClient
+): UseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, TData, TError>
+} {
+  const queryOptions = getAnalyticsGetRankingQueryOptions(params, options)
+
+  const query = useQuery(queryOptions, queryClient) as UseQueryResult<
+    TData,
+    TError
+  > & { queryKey: DataTag<QueryKey, TData, TError> }
+
+  return { ...query, queryKey: queryOptions.queryKey }
+}
+
+/**
+ * Chỉ đọc lịch sử xử lý của hồ sơ tồn tại; QuanTriVien, NhanVienVanHanh và KiemDuyetVien được phép xem.
+ */
+export const caseHistoryListCaseHistory = (
+  params: CaseHistoryListCaseHistoryParams,
+  options?: SecondParameter<typeof customAxiosInstance>,
+  signal?: AbortSignal
+) => {
+  return customAxiosInstance<AdminCaseHistoryHistoryPage>(
+    { url: `/api/v1/admin/case-history`, method: "GET", params, signal },
+    options
+  )
+}
+
+export const getCaseHistoryListCaseHistoryQueryKey = (
+  params?: CaseHistoryListCaseHistoryParams
+) => {
+  return [`/api/v1/admin/case-history`, ...(params ? [params] : [])] as const
+}
+
+export const getCaseHistoryListCaseHistoryQueryOptions = <
+  TData = Awaited<ReturnType<typeof caseHistoryListCaseHistory>>,
+  TError = CommonErrorResponse,
+>(
+  params: CaseHistoryListCaseHistoryParams,
+  options?: {
+    query?: Partial<
+      UseQueryOptions<
+        Awaited<ReturnType<typeof caseHistoryListCaseHistory>>,
+        TError,
+        TData
+      >
+    >
+    request?: SecondParameter<typeof customAxiosInstance>
+  }
+) => {
+  const { query: queryOptions, request: requestOptions } = options ?? {}
+
+  const queryKey =
+    queryOptions?.queryKey ?? getCaseHistoryListCaseHistoryQueryKey(params)
+
+  const queryFn: QueryFunction<
+    Awaited<ReturnType<typeof caseHistoryListCaseHistory>>
+  > = ({ signal }) => caseHistoryListCaseHistory(params, requestOptions, signal)
+
+  return { queryKey, queryFn, ...queryOptions } as UseQueryOptions<
+    Awaited<ReturnType<typeof caseHistoryListCaseHistory>>,
+    TError,
+    TData
+  > & { queryKey: DataTag<QueryKey, TData, TError> }
+}
+
+export type CaseHistoryListCaseHistoryQueryResult = NonNullable<
+  Awaited<ReturnType<typeof caseHistoryListCaseHistory>>
+>
+export type CaseHistoryListCaseHistoryQueryError = CommonErrorResponse
+
+export function useCaseHistoryListCaseHistory<
+  TData = Awaited<ReturnType<typeof caseHistoryListCaseHistory>>,
+  TError = CommonErrorResponse,
+>(
+  params: CaseHistoryListCaseHistoryParams,
+  options: {
+    query: Partial<
+      UseQueryOptions<
+        Awaited<ReturnType<typeof caseHistoryListCaseHistory>>,
+        TError,
+        TData
+      >
+    > &
+      Pick<
+        DefinedInitialDataOptions<
+          Awaited<ReturnType<typeof caseHistoryListCaseHistory>>,
+          TError,
+          Awaited<ReturnType<typeof caseHistoryListCaseHistory>>
+        >,
+        "initialData"
+      >
+    request?: SecondParameter<typeof customAxiosInstance>
+  },
+  queryClient?: QueryClient
+): DefinedUseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, TData, TError>
+}
+export function useCaseHistoryListCaseHistory<
+  TData = Awaited<ReturnType<typeof caseHistoryListCaseHistory>>,
+  TError = CommonErrorResponse,
+>(
+  params: CaseHistoryListCaseHistoryParams,
+  options?: {
+    query?: Partial<
+      UseQueryOptions<
+        Awaited<ReturnType<typeof caseHistoryListCaseHistory>>,
+        TError,
+        TData
+      >
+    > &
+      Pick<
+        UndefinedInitialDataOptions<
+          Awaited<ReturnType<typeof caseHistoryListCaseHistory>>,
+          TError,
+          Awaited<ReturnType<typeof caseHistoryListCaseHistory>>
+        >,
+        "initialData"
+      >
+    request?: SecondParameter<typeof customAxiosInstance>
+  },
+  queryClient?: QueryClient
+): UseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, TData, TError>
+}
+export function useCaseHistoryListCaseHistory<
+  TData = Awaited<ReturnType<typeof caseHistoryListCaseHistory>>,
+  TError = CommonErrorResponse,
+>(
+  params: CaseHistoryListCaseHistoryParams,
+  options?: {
+    query?: Partial<
+      UseQueryOptions<
+        Awaited<ReturnType<typeof caseHistoryListCaseHistory>>,
+        TError,
+        TData
+      >
+    >
+    request?: SecondParameter<typeof customAxiosInstance>
+  },
+  queryClient?: QueryClient
+): UseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, TData, TError>
+}
+
+export function useCaseHistoryListCaseHistory<
+  TData = Awaited<ReturnType<typeof caseHistoryListCaseHistory>>,
+  TError = CommonErrorResponse,
+>(
+  params: CaseHistoryListCaseHistoryParams,
+  options?: {
+    query?: Partial<
+      UseQueryOptions<
+        Awaited<ReturnType<typeof caseHistoryListCaseHistory>>,
+        TError,
+        TData
+      >
+    >
+    request?: SecondParameter<typeof customAxiosInstance>
+  },
+  queryClient?: QueryClient
+): UseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, TData, TError>
+} {
+  const queryOptions = getCaseHistoryListCaseHistoryQueryOptions(
+    params,
+    options
+  )
+
+  const query = useQuery(queryOptions, queryClient) as UseQueryResult<
+    TData,
+    TError
+  > & { queryKey: DataTag<QueryKey, TData, TError> }
+
+  return { ...query, queryKey: queryOptions.queryKey }
 }
 
 export const casesListAdminCases = (
@@ -2713,6 +3716,425 @@ export const useHomepagePublishHomepage = <
   )
 }
 
+/**
+ * A-042 chỉ liệt kê thông báo của tài khoản nhân viên đang đăng nhập; mới nhất trước, cùng thời điểm theo ID giảm dần.
+ */
+export const notificationsListNotifications = (
+  params?: NotificationsListNotificationsParams,
+  options?: SecondParameter<typeof customAxiosInstance>,
+  signal?: AbortSignal
+) => {
+  return customAxiosInstance<AdminNotificationsNotificationPage>(
+    { url: `/api/v1/admin/notifications`, method: "GET", params, signal },
+    options
+  )
+}
+
+export const getNotificationsListNotificationsQueryKey = (
+  params?: NotificationsListNotificationsParams
+) => {
+  return [`/api/v1/admin/notifications`, ...(params ? [params] : [])] as const
+}
+
+export const getNotificationsListNotificationsQueryOptions = <
+  TData = Awaited<ReturnType<typeof notificationsListNotifications>>,
+  TError = CommonErrorResponse,
+>(
+  params?: NotificationsListNotificationsParams,
+  options?: {
+    query?: Partial<
+      UseQueryOptions<
+        Awaited<ReturnType<typeof notificationsListNotifications>>,
+        TError,
+        TData
+      >
+    >
+    request?: SecondParameter<typeof customAxiosInstance>
+  }
+) => {
+  const { query: queryOptions, request: requestOptions } = options ?? {}
+
+  const queryKey =
+    queryOptions?.queryKey ?? getNotificationsListNotificationsQueryKey(params)
+
+  const queryFn: QueryFunction<
+    Awaited<ReturnType<typeof notificationsListNotifications>>
+  > = ({ signal }) =>
+    notificationsListNotifications(params, requestOptions, signal)
+
+  return { queryKey, queryFn, ...queryOptions } as UseQueryOptions<
+    Awaited<ReturnType<typeof notificationsListNotifications>>,
+    TError,
+    TData
+  > & { queryKey: DataTag<QueryKey, TData, TError> }
+}
+
+export type NotificationsListNotificationsQueryResult = NonNullable<
+  Awaited<ReturnType<typeof notificationsListNotifications>>
+>
+export type NotificationsListNotificationsQueryError = CommonErrorResponse
+
+export function useNotificationsListNotifications<
+  TData = Awaited<ReturnType<typeof notificationsListNotifications>>,
+  TError = CommonErrorResponse,
+>(
+  params: undefined | NotificationsListNotificationsParams,
+  options: {
+    query: Partial<
+      UseQueryOptions<
+        Awaited<ReturnType<typeof notificationsListNotifications>>,
+        TError,
+        TData
+      >
+    > &
+      Pick<
+        DefinedInitialDataOptions<
+          Awaited<ReturnType<typeof notificationsListNotifications>>,
+          TError,
+          Awaited<ReturnType<typeof notificationsListNotifications>>
+        >,
+        "initialData"
+      >
+    request?: SecondParameter<typeof customAxiosInstance>
+  },
+  queryClient?: QueryClient
+): DefinedUseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, TData, TError>
+}
+export function useNotificationsListNotifications<
+  TData = Awaited<ReturnType<typeof notificationsListNotifications>>,
+  TError = CommonErrorResponse,
+>(
+  params?: NotificationsListNotificationsParams,
+  options?: {
+    query?: Partial<
+      UseQueryOptions<
+        Awaited<ReturnType<typeof notificationsListNotifications>>,
+        TError,
+        TData
+      >
+    > &
+      Pick<
+        UndefinedInitialDataOptions<
+          Awaited<ReturnType<typeof notificationsListNotifications>>,
+          TError,
+          Awaited<ReturnType<typeof notificationsListNotifications>>
+        >,
+        "initialData"
+      >
+    request?: SecondParameter<typeof customAxiosInstance>
+  },
+  queryClient?: QueryClient
+): UseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, TData, TError>
+}
+export function useNotificationsListNotifications<
+  TData = Awaited<ReturnType<typeof notificationsListNotifications>>,
+  TError = CommonErrorResponse,
+>(
+  params?: NotificationsListNotificationsParams,
+  options?: {
+    query?: Partial<
+      UseQueryOptions<
+        Awaited<ReturnType<typeof notificationsListNotifications>>,
+        TError,
+        TData
+      >
+    >
+    request?: SecondParameter<typeof customAxiosInstance>
+  },
+  queryClient?: QueryClient
+): UseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, TData, TError>
+}
+
+export function useNotificationsListNotifications<
+  TData = Awaited<ReturnType<typeof notificationsListNotifications>>,
+  TError = CommonErrorResponse,
+>(
+  params?: NotificationsListNotificationsParams,
+  options?: {
+    query?: Partial<
+      UseQueryOptions<
+        Awaited<ReturnType<typeof notificationsListNotifications>>,
+        TError,
+        TData
+      >
+    >
+    request?: SecondParameter<typeof customAxiosInstance>
+  },
+  queryClient?: QueryClient
+): UseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, TData, TError>
+} {
+  const queryOptions = getNotificationsListNotificationsQueryOptions(
+    params,
+    options
+  )
+
+  const query = useQuery(queryOptions, queryClient) as UseQueryResult<
+    TData,
+    TError
+  > & { queryKey: DataTag<QueryKey, TData, TError> }
+
+  return { ...query, queryKey: queryOptions.queryKey }
+}
+
+/**
+ * A-044 chỉ đánh dấu tất cả thông báo chưa đọc của chính nhân viên; gọi lại không đổi dữ liệu.
+ */
+export const notificationsMarkAllRead = (
+  options?: SecondParameter<typeof customAxiosInstance>,
+  signal?: AbortSignal
+) => {
+  return customAxiosInstance<AdminNotificationsMarkAllResult>(
+    { url: `/api/v1/admin/notifications/read-all`, method: "POST", signal },
+    options
+  )
+}
+
+export const getNotificationsMarkAllReadMutationOptions = <
+  TError = CommonErrorResponse,
+  TContext = unknown,
+>(options?: {
+  mutation?: UseMutationOptions<
+    Awaited<ReturnType<typeof notificationsMarkAllRead>>,
+    TError,
+    void,
+    TContext
+  >
+  request?: SecondParameter<typeof customAxiosInstance>
+}): UseMutationOptions<
+  Awaited<ReturnType<typeof notificationsMarkAllRead>>,
+  TError,
+  void,
+  TContext
+> => {
+  const mutationKey = ["notificationsMarkAllRead"]
+  const { mutation: mutationOptions, request: requestOptions } = options
+    ? options.mutation &&
+      "mutationKey" in options.mutation &&
+      options.mutation.mutationKey
+      ? options
+      : { ...options, mutation: { ...options.mutation, mutationKey } }
+    : { mutation: { mutationKey }, request: undefined }
+
+  const mutationFn: MutationFunction<
+    Awaited<ReturnType<typeof notificationsMarkAllRead>>,
+    void
+  > = () => {
+    return notificationsMarkAllRead(requestOptions)
+  }
+
+  return { mutationFn, ...mutationOptions }
+}
+
+export type NotificationsMarkAllReadMutationResult = NonNullable<
+  Awaited<ReturnType<typeof notificationsMarkAllRead>>
+>
+
+export type NotificationsMarkAllReadMutationError = CommonErrorResponse
+
+export const useNotificationsMarkAllRead = <
+  TError = CommonErrorResponse,
+  TContext = unknown,
+>(
+  options?: {
+    mutation?: UseMutationOptions<
+      Awaited<ReturnType<typeof notificationsMarkAllRead>>,
+      TError,
+      void,
+      TContext
+    >
+    request?: SecondParameter<typeof customAxiosInstance>
+  },
+  queryClient?: QueryClient
+): UseMutationResult<
+  Awaited<ReturnType<typeof notificationsMarkAllRead>>,
+  TError,
+  void,
+  TContext
+> => {
+  return useMutation(
+    getNotificationsMarkAllReadMutationOptions(options),
+    queryClient
+  )
+}
+
+/**
+ * A-043 mở thông báo thuộc chính nhân viên và đánh dấu đã đọc; thông báo người khác trả 404. Không mở đối tượng liên quan.
+ */
+export const notificationsGetNotification = (
+  notificationId: AdminNotificationsNotificationId,
+  options?: SecondParameter<typeof customAxiosInstance>,
+  signal?: AbortSignal
+) => {
+  return customAxiosInstance<AdminNotificationsNotificationItem>(
+    {
+      url: `/api/v1/admin/notifications/${notificationId}`,
+      method: "GET",
+      signal,
+    },
+    options
+  )
+}
+
+export const getNotificationsGetNotificationQueryKey = (
+  notificationId: AdminNotificationsNotificationId
+) => {
+  return [`/api/v1/admin/notifications/${notificationId}`] as const
+}
+
+export const getNotificationsGetNotificationQueryOptions = <
+  TData = Awaited<ReturnType<typeof notificationsGetNotification>>,
+  TError = CommonErrorResponse,
+>(
+  notificationId: AdminNotificationsNotificationId,
+  options?: {
+    query?: Partial<
+      UseQueryOptions<
+        Awaited<ReturnType<typeof notificationsGetNotification>>,
+        TError,
+        TData
+      >
+    >
+    request?: SecondParameter<typeof customAxiosInstance>
+  }
+) => {
+  const { query: queryOptions, request: requestOptions } = options ?? {}
+
+  const queryKey =
+    queryOptions?.queryKey ??
+    getNotificationsGetNotificationQueryKey(notificationId)
+
+  const queryFn: QueryFunction<
+    Awaited<ReturnType<typeof notificationsGetNotification>>
+  > = ({ signal }) =>
+    notificationsGetNotification(notificationId, requestOptions, signal)
+
+  return {
+    queryKey,
+    queryFn,
+    enabled: notificationId !== null && notificationId !== undefined,
+    ...queryOptions,
+  } as UseQueryOptions<
+    Awaited<ReturnType<typeof notificationsGetNotification>>,
+    TError,
+    TData
+  > & { queryKey: DataTag<QueryKey, TData, TError> }
+}
+
+export type NotificationsGetNotificationQueryResult = NonNullable<
+  Awaited<ReturnType<typeof notificationsGetNotification>>
+>
+export type NotificationsGetNotificationQueryError = CommonErrorResponse
+
+export function useNotificationsGetNotification<
+  TData = Awaited<ReturnType<typeof notificationsGetNotification>>,
+  TError = CommonErrorResponse,
+>(
+  notificationId: AdminNotificationsNotificationId,
+  options: {
+    query: Partial<
+      UseQueryOptions<
+        Awaited<ReturnType<typeof notificationsGetNotification>>,
+        TError,
+        TData
+      >
+    > &
+      Pick<
+        DefinedInitialDataOptions<
+          Awaited<ReturnType<typeof notificationsGetNotification>>,
+          TError,
+          Awaited<ReturnType<typeof notificationsGetNotification>>
+        >,
+        "initialData"
+      >
+    request?: SecondParameter<typeof customAxiosInstance>
+  },
+  queryClient?: QueryClient
+): DefinedUseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, TData, TError>
+}
+export function useNotificationsGetNotification<
+  TData = Awaited<ReturnType<typeof notificationsGetNotification>>,
+  TError = CommonErrorResponse,
+>(
+  notificationId: AdminNotificationsNotificationId,
+  options?: {
+    query?: Partial<
+      UseQueryOptions<
+        Awaited<ReturnType<typeof notificationsGetNotification>>,
+        TError,
+        TData
+      >
+    > &
+      Pick<
+        UndefinedInitialDataOptions<
+          Awaited<ReturnType<typeof notificationsGetNotification>>,
+          TError,
+          Awaited<ReturnType<typeof notificationsGetNotification>>
+        >,
+        "initialData"
+      >
+    request?: SecondParameter<typeof customAxiosInstance>
+  },
+  queryClient?: QueryClient
+): UseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, TData, TError>
+}
+export function useNotificationsGetNotification<
+  TData = Awaited<ReturnType<typeof notificationsGetNotification>>,
+  TError = CommonErrorResponse,
+>(
+  notificationId: AdminNotificationsNotificationId,
+  options?: {
+    query?: Partial<
+      UseQueryOptions<
+        Awaited<ReturnType<typeof notificationsGetNotification>>,
+        TError,
+        TData
+      >
+    >
+    request?: SecondParameter<typeof customAxiosInstance>
+  },
+  queryClient?: QueryClient
+): UseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, TData, TError>
+}
+
+export function useNotificationsGetNotification<
+  TData = Awaited<ReturnType<typeof notificationsGetNotification>>,
+  TError = CommonErrorResponse,
+>(
+  notificationId: AdminNotificationsNotificationId,
+  options?: {
+    query?: Partial<
+      UseQueryOptions<
+        Awaited<ReturnType<typeof notificationsGetNotification>>,
+        TError,
+        TData
+      >
+    >
+    request?: SecondParameter<typeof customAxiosInstance>
+  },
+  queryClient?: QueryClient
+): UseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, TData, TError>
+} {
+  const queryOptions = getNotificationsGetNotificationQueryOptions(
+    notificationId,
+    options
+  )
+
+  const query = useQuery(queryOptions, queryClient) as UseQueryResult<
+    TData,
+    TError
+  > & { queryKey: DataTag<QueryKey, TData, TError> }
+
+  return { ...query, queryKey: queryOptions.queryKey }
+}
+
 export const productModerationListProductModeration = (
   params?: ProductModerationListProductModerationParams,
   options?: SecondParameter<typeof customAxiosInstance>,
@@ -3328,6 +4750,113 @@ export const useReportsResolveAdminReport = <
 > => {
   return useMutation(
     getReportsResolveAdminReportMutationOptions(options),
+    queryClient
+  )
+}
+
+/**
+ * Chỉ QuanTriVien/NhanVienVanHanh phân xử tranh chấp đang chờ xử lý. Ghi lịch sử và thông báo hai bên; không hoàn tiền hay đổi trạng thái hoàn hàng/đơn hàng.
+ */
+export const returnDisputesDecideReturnDispute = (
+  disputeId: AdminReturnDisputesDisputeId,
+  adminReturnDisputesDecision: AdminReturnDisputesDecision,
+  options?: SecondParameter<typeof customAxiosInstance>,
+  signal?: AbortSignal
+) => {
+  return customAxiosInstance<AdminReturnDisputesDecisionResult>(
+    {
+      url: `/api/v1/admin/return-disputes/${disputeId}/decision`,
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      data: adminReturnDisputesDecision,
+      signal,
+    },
+    options
+  )
+}
+
+export const getReturnDisputesDecideReturnDisputeMutationOptions = <
+  TError = CommonErrorResponse,
+  TContext = unknown,
+>(options?: {
+  mutation?: UseMutationOptions<
+    Awaited<ReturnType<typeof returnDisputesDecideReturnDispute>>,
+    TError,
+    {
+      disputeId: AdminReturnDisputesDisputeId
+      data: AdminReturnDisputesDecision
+    },
+    TContext
+  >
+  request?: SecondParameter<typeof customAxiosInstance>
+}): UseMutationOptions<
+  Awaited<ReturnType<typeof returnDisputesDecideReturnDispute>>,
+  TError,
+  {
+    disputeId: AdminReturnDisputesDisputeId
+    data: AdminReturnDisputesDecision
+  },
+  TContext
+> => {
+  const mutationKey = ["returnDisputesDecideReturnDispute"]
+  const { mutation: mutationOptions, request: requestOptions } = options
+    ? options.mutation &&
+      "mutationKey" in options.mutation &&
+      options.mutation.mutationKey
+      ? options
+      : { ...options, mutation: { ...options.mutation, mutationKey } }
+    : { mutation: { mutationKey }, request: undefined }
+
+  const mutationFn: MutationFunction<
+    Awaited<ReturnType<typeof returnDisputesDecideReturnDispute>>,
+    {
+      disputeId: AdminReturnDisputesDisputeId
+      data: AdminReturnDisputesDecision
+    }
+  > = (props) => {
+    const { disputeId, data } = props ?? {}
+
+    return returnDisputesDecideReturnDispute(disputeId, data, requestOptions)
+  }
+
+  return { mutationFn, ...mutationOptions }
+}
+
+export type ReturnDisputesDecideReturnDisputeMutationResult = NonNullable<
+  Awaited<ReturnType<typeof returnDisputesDecideReturnDispute>>
+>
+export type ReturnDisputesDecideReturnDisputeMutationBody =
+  AdminReturnDisputesDecision
+export type ReturnDisputesDecideReturnDisputeMutationError = CommonErrorResponse
+
+export const useReturnDisputesDecideReturnDispute = <
+  TError = CommonErrorResponse,
+  TContext = unknown,
+>(
+  options?: {
+    mutation?: UseMutationOptions<
+      Awaited<ReturnType<typeof returnDisputesDecideReturnDispute>>,
+      TError,
+      {
+        disputeId: AdminReturnDisputesDisputeId
+        data: AdminReturnDisputesDecision
+      },
+      TContext
+    >
+    request?: SecondParameter<typeof customAxiosInstance>
+  },
+  queryClient?: QueryClient
+): UseMutationResult<
+  Awaited<ReturnType<typeof returnDisputesDecideReturnDispute>>,
+  TError,
+  {
+    disputeId: AdminReturnDisputesDisputeId
+    data: AdminReturnDisputesDecision
+  },
+  TContext
+> => {
+  return useMutation(
+    getReturnDisputesDecideReturnDisputeMutationOptions(options),
     queryClient
   )
 }

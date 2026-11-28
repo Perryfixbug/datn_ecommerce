@@ -1,6 +1,6 @@
 ﻿# Admin API
 
-Tài liệu theo dõi API quản trị. Các route bên dưới dùng tiền tố chung `/api/v1`. Cập nhật trạng thái ngày 26/11/2026.
+Tài liệu theo dõi chức năng API quản trị theo [functions.md](../specs/functions.md). Route đã chốt dùng tiền tố `/api/v1`; route dự kiến chưa phải hợp đồng HTTP. Cập nhật trạng thái ngày 28/11/2026.
 
 ## Quy ước trạng thái
 
@@ -11,34 +11,39 @@ Tài liệu theo dõi API quản trị. Các route bên dưới dùng tiền t�
 | **CẦN XÁC NHẬN** | Chưa làm vì quyền, phạm vi, công thức hoặc tác động chưa chốt, hay tài liệu mâu thuẫn.                                                                              |
 | **TẠM BỎ QUA**   | Chưa làm; người dùng yêu cầu bỏ qua, không tiếp tục nếu chưa có yêu cầu mới.                                                                                        |
 
-CẦN XÁC NHẬN và TẠM BỎ QUA đều thuộc CHƯA LÀM. Một mã chức năng có thể dùng chung endpoint với mã khác; số mã không phải số route HTTP.
+CẦN XÁC NHẬN và TẠM BỎ QUA đều thuộc CHƯA LÀM. Một mã chức năng có thể dùng chung endpoint với mã khác; số mã không phải số route HTTP. `functions.md` là nguồn ánh xạ mã/chức năng; tài liệu này theo dõi hợp đồng và tiến độ triển khai, không tự tạo route từ tên chức năng.
 
 ## Tổng quan tiến độ
 
-| Mã          | Phạm vi                      | Trạng thái       | Căn cứ hoặc điều còn thiếu                                                                       |
-| ----------- | ---------------------------- | ---------------- | ------------------------------------------------------------------------------------------------ |
-| A-001–A-007 | Gian hàng                    | **ĐÃ LÀM**       | admin-stores; [quyết định](admin/store-module-decisions.md).                                     |
-| A-008–A-012 | Tài khoản                    | **ĐÃ LÀM**       | admin-accounts; [quyết định](admin/account-module-decisions.md).                                 |
-| A-013–A-016 | Kiểm duyệt sản phẩm          | **ĐÃ LÀM**       | product-moderation; [quyết định](admin/product-moderation-decisions.md).                         |
-| A-017       | Danh mục                     | **ĐÃ LÀM**       | admin-categories, không audit; [quyết định](admin/category-module-decisions.md).                 |
-| A-018–A-028 | Trang chủ                    | **ĐÃ LÀM**       | homepage; [quyết định](admin/homepage-module-decisions.md).                                      |
-| A-029–A-031 | Hồ sơ tổng hợp và khiếu nại  | **ĐÃ LÀM**       | admin-cases; [quyết định](admin/case-module-decisions.md).                                       |
-| A-032       | Kết luận báo cáo sản phẩm    | **ĐÃ LÀM**       | admin-reports; [quyết định](admin/report-module-decisions.md). Không tự ẩn/khóa.                 |
-| A-033       | Tranh chấp hoàn hàng         | **TẠM BỎ QUA**   | Người dùng yêu cầu bỏ qua; quyền và tác động tài chính chưa được duyệt.                          |
-| A-034       | Summary hoặc lịch sử xử lý   | **CẦN XÁC NHẬN** | admin-api mô tả summary, functions.md mô tả LichSuXuLy; đề xuất tra cứu lịch sử chưa được duyệt. |
-| A-035       | Khuyến mãi toàn sàn          | **CẦN XÁC NHẬN** | Loại ưu đãi, tài trợ, cộng dồn và quyền chưa chốt.                                               |
-| A-036–A-038 | Báo cáo/thống kê             | **CẦN XÁC NHẬN** | Chưa chốt metric, công thức, thời gian và quyền; cách chia chức năng khác functions.md.          |
-| A-039       | Audit hoặc thống kê vận hành | **CẦN XÁC NHẬN** | admin-api mô tả audit, functions.md mô tả thống kê vận hành; chưa có API đọc AuditLog.           |
+| Mã          | Phạm vi                     | Trạng thái     | Căn cứ hoặc điều còn thiếu                                                       |
+| ----------- | --------------------------- | -------------- | -------------------------------------------------------------------------------- |
+| A-001–A-007 | Gian hàng                   | **ĐÃ LÀM**     | admin-stores; [quyết định](admin/store-module-decisions.md).                     |
+| A-008–A-012 | Tài khoản                   | **ĐÃ LÀM**     | admin-accounts; [quyết định](admin/account-module-decisions.md).                 |
+| A-013–A-016 | Kiểm duyệt sản phẩm         | **ĐÃ LÀM**     | product-moderation; [quyết định](admin/product-moderation-decisions.md).         |
+| A-017       | Danh mục                    | **ĐÃ LÀM**     | admin-categories, không audit; [quyết định](admin/category-module-decisions.md). |
+| A-018–A-028 | Trang chủ                   | **ĐÃ LÀM**     | homepage; [quyết định](admin/homepage-module-decisions.md).                      |
+| A-029–A-031 | Hồ sơ tổng hợp và khiếu nại | **ĐÃ LÀM**     | admin-cases; [quyết định](admin/case-module-decisions.md).                       |
+| A-032       | Kết luận báo cáo sản phẩm   | **ĐÃ LÀM**     | admin-reports; [quyết định](admin/report-module-decisions.md). Không tự ẩn/khóa. |
+| A-033       | Tranh chấp hoàn hàng        | **ĐÃ LÀM**     | admin-return-disputes; chỉ phân xử và thông báo, không tự hoàn tiền.             |
+| A-034       | Lịch sử xử lý hồ sơ         | **ĐÃ LÀM**     | admin-case-history; đọc LichSuXuLy theo hồ sơ, không tạo audit hoặc thông báo.   |
+| A-035       | Khuyến mãi toàn sàn         | **TẠM BỎ QUA** | Người dùng yêu cầu bỏ qua; loại ưu đãi, tài trợ và cộng dồn chưa chốt.           |
+| A-036       | Thống kê tổng quan          | **ĐÃ LÀM**     | admin-analytics: tổng DonHang và bốn trạng thái.                                 |
+| A-037       | Lọc thống kê theo thời gian | **ĐÃ LÀM**     | Query của A-036; mặc định tất cả, last7Days hoặc khoảng UTC tùy chọn.            |
+| A-038       | Thống kê tài chính          | **ĐÃ LÀM**     | admin-analytics: thanh toán/hoàn tiền theo kỳ và snapshot số dư ví hiện tại.     |
+| A-039       | Thống kê vận hành           | **ĐÃ LÀM**     | admin-analytics: tỷ lệ DonHang trạng thái Huy theo kỳ đặt đơn.                   |
+| A-040       | Thống kê tăng trưởng        | **ĐÃ LÀM**     | Hai snapshot người dùng, cửa hàng, không đăng nhập sáu tháng.                    |
+| A-041       | Xếp hạng sản phẩm, cửa hàng | **ĐÃ LÀM**     | Top 10 theo số lượng bán và doanh thu tiền hàng ròng.                            |
+| A-042–A-044 | Thông báo nhân viên         | **ĐÃ LÀM**     | Danh sách, mở và đánh dấu đã đọc của chính nhân viên.                            |
 
-**Theo 39 mã trong tài liệu này: 32 đã làm, 7 chưa làm (1 tạm bỏ qua, 6 cần xác nhận).**
+**Theo 44 mã trong functions.md: 43 đã làm, 1 tạm bỏ qua (A-035).**
 
-functions.md còn có A-040–A-041 về tăng trưởng/xếp hạng, chưa có trong danh sách API này và chưa triển khai. Không tự ánh xạ lại mã trước khi xác nhận nguồn chuẩn.
+Danh mục cũ chỉ dừng ở A-039, bỏ sót A-040–A-044; A-037–A-039 bị gán khác chức năng trong functions.md. Dùng functions.md làm nguồn ánh xạ; tách API đọc AuditLog thành mã riêng sau, không dùng A-039 cho audit. Chưa cấp mã mới cho API audit.
 
 ## Mức kiểm chứng
 
 Bảng đối chiếu từng API với suite và giới hạn kiểm thử: [Kiểm thử API đã triển khai](admin/test-coverage.md).
 
-- Kết quả gần nhất sau A-032: 108/108 test, 13 suite; typecheck toàn monorepo, lint/build API đạt. Đây là kết quả trước lần cập nhật tài liệu này, không phải lần chạy mới.
+- Kết quả kiểm thử gần nhất sau A-044: 148/148 test API, typecheck toàn monorepo, lint/build API đạt; Jest cảnh báo open handles. [Bảng đối chiếu](admin/test-coverage.md) chỉ bao gồm API đã triển khai; kiểm thử HTTP dùng DB giả lập, chưa nghiệm thu DB thực.
 - Database local đã áp dụng đủ 6 migration, gồm schema quản trị, AuditLog chung, HomepageConfig và KhieuNai; migrate status đã xác nhận cập nhật. Không còn chờ áp dụng những migration này trên DB local đã kiểm tra.
 - Test HTTP nghiệp vụ sử dụng Prisma mock; chưa xác nhận tích hợp PostgreSQL thực cho từng luồng. Migration thành công không thay thế kiểm thử nghiệp vụ trên DB.
 - Trạng thái chỉ phản ánh backend và hợp đồng, không xác nhận frontend admin hoàn thiện.
@@ -95,23 +100,39 @@ Mã: `A-017–A-028`, use case `U19` và yêu cầu riêng.
 
 Mã: `A-029–A-035`, use case `U20`, `U22` và yêu cầu riêng.
 
-| Chức năng                            | Operation dự kiến                                  | Ghi chú                                              |
-| ------------------------------------ | -------------------------------------------------- | ---------------------------------------------------- |
-| A-029–A-030 Danh sách, hồ sơ yêu cầu | `GET /admin/cases`, `GET /admin/cases/{caseId}`    | **ĐÃ LÀM**; xem quyết định module ở bảng tiến độ.    |
-| A-031 Xử lý khiếu nại                | `POST /admin/cases/{caseId}/resolution`            | **ĐÃ LÀM**; xem quyết định module ở bảng tiến độ.    |
-| A-032 Báo cáo vi phạm                | `POST /admin/reports/{reportId}/resolution`        | **ĐÃ LÀM**; xem quyết định module ở bảng tiến độ.    |
-| A-033 Tranh chấp hoàn hàng           | `POST /admin/return-disputes/{disputeId}/decision` | **TẠM BỎ QUA** theo yêu cầu người dùng.              |
-| A-034 Báo cáo tổng hợp               | `GET /admin/reports/summary`                       | **CẦN XÁC NHẬN**; xem điểm chưa chốt ở bảng tiến độ. |
-| A-035 Khuyến mãi toàn sàn            | `GET/POST/PATCH /admin/promotions`                 | **CẦN XÁC NHẬN**; xem điểm chưa chốt ở bảng tiến độ. |
+| Chức năng                            | Operation dự kiến                                  | Ghi chú                                             |
+| ------------------------------------ | -------------------------------------------------- | --------------------------------------------------- |
+| A-029–A-030 Danh sách, hồ sơ yêu cầu | `GET /admin/cases`, `GET /admin/cases/{caseId}`    | **ĐÃ LÀM**; xem quyết định module ở bảng tiến độ.   |
+| A-031 Xử lý khiếu nại                | `POST /admin/cases/{caseId}/resolution`            | **ĐÃ LÀM**; xem quyết định module ở bảng tiến độ.   |
+| A-032 Báo cáo vi phạm                | `POST /admin/reports/{reportId}/resolution`        | **ĐÃ LÀM**; xem quyết định module ở bảng tiến độ.   |
+| A-033 Tranh chấp hoàn hàng           | `POST /admin/return-disputes/{disputeId}/decision` | **ĐÃ LÀM**; không tự hoàn tiền.                     |
+| A-034 Lịch sử xử lý hồ sơ            | `GET /admin/case-history`                          | **ĐÃ LÀM**; tra cứu theo caseId, phân trang cursor. |
+| A-035 Khuyến mãi toàn sàn            | `GET/POST/PATCH /admin/promotions`                 | **TẠM BỎ QUA**; chưa chốt hợp đồng HTTP.            |
 
-## 6. Báo cáo và giám sát
+## 6. Thống kê toàn sàn
 
-Mã: `A-036–A-039`, use case `U18`.
+Mã: `A-036–A-041`, use case `U18`. A-036/A-037 dùng chung một route; các chỉ số còn lại có route riêng.
 
-| Chức năng                    | Operation dự kiến                 | Ghi chú                                              |
-| ---------------------------- | --------------------------------- | ---------------------------------------------------- |
-| A-036–A-038 Báo cáo vận hành | `GET /admin/analytics/operations` | **CẦN XÁC NHẬN**; xem điểm chưa chốt ở bảng tiến độ. |
-| A-039 Audit/giám sát         | `GET /admin/audit-events`         | **CẦN XÁC NHẬN**; xem điểm chưa chốt ở bảng tiến độ. |
+| Chức năng                             | Operation                         | Ghi chú                                                             |
+| ------------------------------------- | --------------------------------- | ------------------------------------------------------------------- |
+| A-036 Xem thống kê tổng quan          | `GET /admin/analytics/overview`   | Tổng DonHang theo trạng thái.                                       |
+| A-037 Lọc thống kê theo thời gian     | Query của A-036                   | Mặc định tất cả, last7Days hoặc khoảng UTC tùy chọn.                |
+| A-038 Xem thống kê tài chính          | `GET /admin/analytics/finance`    | Thanh toán/hoàn tiền trong kỳ; số dư ví người mua/bán hiện tại.     |
+| A-039 Xem thống kê vận hành           | `GET /admin/analytics/operations` | Tổng DonHang và tỷ lệ Huy theo thời điểm đặt; không phải API audit. |
+| A-040 Xem thống kê tăng trưởng        | GET /admin/analytics/growth       | Hai snapshot số tài khoản, cửa hàng, không đăng nhập sáu tháng.     |
+| A-041 Xem xếp hạng sản phẩm, cửa hàng | GET /admin/analytics/ranking      | Top 10 sản phẩm theo số lượng và cửa hàng theo doanh thu ròng.      |
+
+## 7. Thông báo nhân viên
+
+Mã: `A-042–A-044`, use case `U10`. Chỉ truy cập thông báo của tài khoản nhân viên đã xác thực; không tự mở đối tượng liên quan.
+
+| Chức năng                     | Operation                                 | Ghi chú                                            |
+| ----------------------------- | ----------------------------------------- | -------------------------------------------------- |
+| A-042 Xem danh sách thông báo | GET /admin/notifications                  | Cursor và bộ lọc đã đọc của chính nhân viên.       |
+| A-043 Xem chi tiết thông báo  | GET /admin/notifications/{notificationId} | Mở và đánh dấu đã đọc; không tự mở đối tượng đích. |
+| A-044 Đánh dấu tất cả đã đọc  | POST /admin/notifications/read-all        | Chỉ cập nhật thông báo của chính tài khoản.        |
+
+API đọc AuditLog là nhu cầu riêng chưa được đánh mã trong `functions.md`; không gán vào A-039 và chưa đưa vào tổng số 44 mã.
 
 ## Quy tắc triển khai
 
@@ -154,9 +175,14 @@ Các mô tả chi tiết dùng [mẫu endpoint](endpoint-template.md) và [quy �
 - [# A-031 Xử lý khiếu nại](admin/A031-resolve-case.md)
 - [# A-032 Xử lý báo cáo vi phạm](admin/A032-resolve-report.md)
 - [# A-033 Quyết định tranh chấp hoàn hàng](admin/A033-decide-return-dispute.md)
-- [# A-034 Báo cáo tổng hợp](admin/A034-get-report-summary.md)
+- [# A-034 Lịch sử xử lý hồ sơ](admin/A034-get-report-summary.md)
 - [# A-035 Khuyến mãi toàn sàn](admin/A035-manage-promotions.md)
-- [# A-036 Báo cáo vận hành](admin/A036-get-operations-analytics.md)
-- [# A-037 Báo cáo vận hành theo metric](admin/A037-get-operations-analytics-by-metric.md)
-- [# A-038 Báo cáo vận hành theo khoảng thời gian](admin/A038-get-operations-analytics-by-time-range.md)
-- [# A-039 Audit và giám sát](admin/A039-list-audit-events.md)
+- [# A-036 Thống kê tổng quan](admin/A036-get-operations-analytics.md)
+- [# A-037 Lọc thống kê theo thời gian](admin/A037-get-operations-analytics-by-metric.md)
+- [# A-038 Thống kê tài chính](admin/A038-get-operations-analytics-by-time-range.md)
+- [# A-039 Thống kê vận hành](admin/A039-list-audit-events.md)
+- [# A-040 Thống kê tăng trưởng](admin/A040-view-growth-analytics.md)
+- [# A-041 Xếp hạng sản phẩm, cửa hàng](admin/A041-rank-products-stores.md)
+- [# A-042 Danh sách thông báo nhân viên](admin/A042-list-notifications.md)
+- [# A-043 Chi tiết thông báo nhân viên](admin/A043-get-notification-details.md)
+- [# A-044 Đánh dấu tất cả thông báo đã đọc](admin/A044-mark-all-notifications-read.md)

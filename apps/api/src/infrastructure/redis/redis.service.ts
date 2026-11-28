@@ -13,12 +13,24 @@ export class RedisService implements OnModuleInit, OnModuleDestroy {
   constructor(config: ConfigService) {
     const url = config.get<string>("REDIS_URL")
     if (!url) throw new Error("REDIS_URL is required")
-    this.client = new Redis(url, { lazyConnect: true, maxRetriesPerRequest: 1 })
+    this.client = new Redis(url, {
+      lazyConnect: true,
+      maxRetriesPerRequest: 1,
+      retryStrategy: () => null,
+    })
+    this.client.on("error", () => undefined)
   }
 
   async onModuleInit() {
-    await this.client.connect()
-    await this.client.ping()
+    try {
+      await this.client.connect()
+      await this.client.ping()
+    } catch {
+      this.client.disconnect()
+      throw new Error(
+        "Cannot connect to Redis; check REDIS_URL and start the Redis service"
+      )
+    }
   }
 
   async onModuleDestroy() {

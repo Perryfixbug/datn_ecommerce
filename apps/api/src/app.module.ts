@@ -10,6 +10,10 @@ import { AdminCategoriesModule } from "./modules/admin-categories/admin-categori
 import { HomepageModule } from "./modules/homepage/homepage.module.js"
 import { AdminCasesModule } from "./modules/admin-cases/admin-cases.module.js"
 import { AdminReportsModule } from "./modules/admin-reports/admin-reports.module.js"
+import { AdminReturnDisputesModule } from "./modules/admin-return-disputes/admin-return-disputes.module.js"
+import { AdminCaseHistoryModule } from "./modules/admin-case-history/admin-case-history.module.js"
+import { AdminAnalyticsModule } from "./modules/admin-analytics/admin-analytics.module.js"
+import { AdminNotificationsModule } from "./modules/admin-notifications/admin-notifications.module.js"
 
 @Module({
   imports: [
@@ -24,6 +28,10 @@ import { AdminReportsModule } from "./modules/admin-reports/admin-reports.module
     HomepageModule,
     AdminCasesModule,
     AdminReportsModule,
+    AdminReturnDisputesModule,
+    AdminCaseHistoryModule,
+    AdminAnalyticsModule,
+    AdminNotificationsModule,
   ],
 })
 export class AppModule {}

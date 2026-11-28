@@ -248,6 +248,258 @@ paths:
               $ref: "#/components/schemas/AdminAccounts.AccountReason"
       security:
         - BearerAuth: []
+  /api/v1/admin/analytics/finance:
+    get:
+      operationId: Analytics_getFinance
+      description: A-038 thống kê tài chính theo bộ lọc A-037; chỉ QuanTriVien/NhanVienVanHanh được đọc. Giao dịch thành công nhưng không có thoiGianHoanTat không được tính.
+      parameters:
+        - $ref: "#/components/parameters/AdminAnalytics.OverviewQuery.period"
+        - $ref: "#/components/parameters/AdminAnalytics.OverviewQuery.from"
+        - $ref: "#/components/parameters/AdminAnalytics.OverviewQuery.to"
+      responses:
+        "200":
+          description: The request has succeeded.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/AdminAnalytics.Finance"
+        "400":
+          description: The server could not understand the request due to invalid syntax.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Common.ErrorResponse"
+        "401":
+          description: Access is unauthorized.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Common.ErrorResponse"
+        "403":
+          description: Access is forbidden.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Common.ErrorResponse"
+        "500":
+          description: Server error
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Common.ErrorResponse"
+      security:
+        - BearerAuth: []
+  /api/v1/admin/analytics/growth:
+    get:
+      operationId: Analytics_getGrowth
+      description: A-040 hai snapshot người dùng, cửa hàng và không đăng nhập 6 tháng tại đầu/cuối kỳ. Quyền như A-036; bỏ period mặc định khi không truyền query thì dùng last7Days.
+      parameters:
+        - $ref: "#/components/parameters/AdminAnalytics.OverviewQuery.period"
+        - $ref: "#/components/parameters/AdminAnalytics.OverviewQuery.from"
+        - $ref: "#/components/parameters/AdminAnalytics.OverviewQuery.to"
+      responses:
+        "200":
+          description: The request has succeeded.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/AdminAnalytics.Growth"
+        "400":
+          description: The server could not understand the request due to invalid syntax.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Common.ErrorResponse"
+        "401":
+          description: Access is unauthorized.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Common.ErrorResponse"
+        "403":
+          description: Access is forbidden.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Common.ErrorResponse"
+        "500":
+          description: Server error
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Common.ErrorResponse"
+      security:
+        - BearerAuth: []
+  /api/v1/admin/analytics/operations:
+    get:
+      operationId: Analytics_getOperations
+      description: A-039 thống kê vận hành theo DonHang.thoiGianDat trong kỳ A-037; chỉ QuanTriVien/NhanVienVanHanh được đọc.
+      parameters:
+        - $ref: "#/components/parameters/AdminAnalytics.OverviewQuery.period"
+        - $ref: "#/components/parameters/AdminAnalytics.OverviewQuery.from"
+        - $ref: "#/components/parameters/AdminAnalytics.OverviewQuery.to"
+      responses:
+        "200":
+          description: The request has succeeded.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/AdminAnalytics.Operations"
+        "400":
+          description: The server could not understand the request due to invalid syntax.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Common.ErrorResponse"
+        "401":
+          description: Access is unauthorized.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Common.ErrorResponse"
+        "403":
+          description: Access is forbidden.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Common.ErrorResponse"
+        "500":
+          description: Server error
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Common.ErrorResponse"
+      security:
+        - BearerAuth: []
+  /api/v1/admin/analytics/overview:
+    get:
+      operationId: Analytics_getOverview
+      description: A-036 tổng đơn và trạng thái; A-037 lọc theo DonHang.thoiGianDat trong khoảng UTC [from, to). Chỉ QuanTriVien/NhanVienVanHanh được đọc.
+      parameters:
+        - $ref: "#/components/parameters/AdminAnalytics.OverviewQuery.period"
+        - $ref: "#/components/parameters/AdminAnalytics.OverviewQuery.from"
+        - $ref: "#/components/parameters/AdminAnalytics.OverviewQuery.to"
+      responses:
+        "200":
+          description: The request has succeeded.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/AdminAnalytics.Overview"
+        "400":
+          description: The server could not understand the request due to invalid syntax.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Common.ErrorResponse"
+        "401":
+          description: Access is unauthorized.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Common.ErrorResponse"
+        "403":
+          description: Access is forbidden.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Common.ErrorResponse"
+        "500":
+          description: Server error
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Common.ErrorResponse"
+      security:
+        - BearerAuth: []
+  /api/v1/admin/analytics/ranking:
+    get:
+      operationId: Analytics_getRanking
+      description: A-041 xếp hạng đơn thanh toán thành công trong kỳ theo thời điểm hoàn tất; chỉ QuanTriVien/NhanVienVanHanh được đọc.
+      parameters:
+        - $ref: "#/components/parameters/AdminAnalytics.OverviewQuery.period"
+        - $ref: "#/components/parameters/AdminAnalytics.OverviewQuery.from"
+        - $ref: "#/components/parameters/AdminAnalytics.OverviewQuery.to"
+      responses:
+        "200":
+          description: The request has succeeded.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/AdminAnalytics.Ranking"
+        "400":
+          description: The server could not understand the request due to invalid syntax.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Common.ErrorResponse"
+        "401":
+          description: Access is unauthorized.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Common.ErrorResponse"
+        "403":
+          description: Access is forbidden.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Common.ErrorResponse"
+        "500":
+          description: Server error
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Common.ErrorResponse"
+      security:
+        - BearerAuth: []
+  /api/v1/admin/case-history:
+    get:
+      operationId: CaseHistory_listCaseHistory
+      description: Chỉ đọc lịch sử xử lý của hồ sơ tồn tại; QuanTriVien, NhanVienVanHanh và KiemDuyetVien được phép xem.
+      parameters:
+        - $ref: "#/components/parameters/AdminCaseHistory.HistoryQuery.caseId"
+        - $ref: "#/components/parameters/AdminCaseHistory.HistoryQuery.cursor"
+        - $ref: "#/components/parameters/AdminCaseHistory.HistoryQuery.limit"
+      responses:
+        "200":
+          description: The request has succeeded.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/AdminCaseHistory.HistoryPage"
+        "400":
+          description: The server could not understand the request due to invalid syntax.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Common.ErrorResponse"
+        "401":
+          description: Access is unauthorized.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Common.ErrorResponse"
+        "403":
+          description: Access is forbidden.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Common.ErrorResponse"
+        "404":
+          description: The server cannot find the requested resource.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Common.ErrorResponse"
+        "500":
+          description: Server error
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Common.ErrorResponse"
+      security:
+        - BearerAuth: []
   /api/v1/admin/cases:
     get:
       operationId: Cases_listAdminCases
@@ -1407,6 +1659,146 @@ paths:
               $ref: "#/components/schemas/AdminHomepage.Change"
       security:
         - BearerAuth: []
+  /api/v1/admin/notifications:
+    get:
+      operationId: Notifications_listNotifications
+      description: A-042 chỉ liệt kê thông báo của tài khoản nhân viên đang đăng nhập; mới nhất trước, cùng thời điểm theo ID giảm dần.
+      parameters:
+        - $ref: "#/components/parameters/AdminNotifications.ListQuery.cursor"
+        - $ref: "#/components/parameters/AdminNotifications.ListQuery.limit"
+        - $ref: "#/components/parameters/AdminNotifications.ListQuery.read"
+      responses:
+        "200":
+          description: The request has succeeded.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/AdminNotifications.NotificationPage"
+        "400":
+          description: The server could not understand the request due to invalid syntax.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Common.ErrorResponse"
+        "401":
+          description: Access is unauthorized.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Common.ErrorResponse"
+        "403":
+          description: Access is forbidden.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Common.ErrorResponse"
+        "404":
+          description: The server cannot find the requested resource.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Common.ErrorResponse"
+        "500":
+          description: Server error
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Common.ErrorResponse"
+      security:
+        - BearerAuth: []
+  /api/v1/admin/notifications/read-all:
+    post:
+      operationId: Notifications_markAllRead
+      description: A-044 chỉ đánh dấu tất cả thông báo chưa đọc của chính nhân viên; gọi lại không đổi dữ liệu.
+      parameters: []
+      responses:
+        "200":
+          description: The request has succeeded.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/AdminNotifications.MarkAllResult"
+        "400":
+          description: The server could not understand the request due to invalid syntax.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Common.ErrorResponse"
+        "401":
+          description: Access is unauthorized.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Common.ErrorResponse"
+        "403":
+          description: Access is forbidden.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Common.ErrorResponse"
+        "404":
+          description: The server cannot find the requested resource.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Common.ErrorResponse"
+        "500":
+          description: Server error
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Common.ErrorResponse"
+      security:
+        - BearerAuth: []
+  /api/v1/admin/notifications/{notificationId}:
+    get:
+      operationId: Notifications_getNotification
+      description: A-043 mở thông báo thuộc chính nhân viên và đánh dấu đã đọc; thông báo người khác trả 404. Không mở đối tượng liên quan.
+      parameters:
+        - name: notificationId
+          in: path
+          required: true
+          schema:
+            $ref: "#/components/schemas/AdminNotifications.NotificationId"
+      responses:
+        "200":
+          description: The request has succeeded.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/AdminNotifications.NotificationItem"
+        "400":
+          description: The server could not understand the request due to invalid syntax.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Common.ErrorResponse"
+        "401":
+          description: Access is unauthorized.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Common.ErrorResponse"
+        "403":
+          description: Access is forbidden.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Common.ErrorResponse"
+        "404":
+          description: The server cannot find the requested resource.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Common.ErrorResponse"
+        "500":
+          description: Server error
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Common.ErrorResponse"
+      security:
+        - BearerAuth: []
   /api/v1/admin/product-moderation:
     get:
       operationId: ProductModeration_listProductModeration
@@ -1709,6 +2101,67 @@ paths:
           application/json:
             schema:
               $ref: "#/components/schemas/AdminReports.Resolution"
+      security:
+        - BearerAuth: []
+  /api/v1/admin/return-disputes/{disputeId}/decision:
+    post:
+      operationId: ReturnDisputes_decideReturnDispute
+      description: Chỉ QuanTriVien/NhanVienVanHanh phân xử tranh chấp đang chờ xử lý. Ghi lịch sử và thông báo hai bên; không hoàn tiền hay đổi trạng thái hoàn hàng/đơn hàng.
+      parameters:
+        - name: disputeId
+          in: path
+          required: true
+          schema:
+            $ref: "#/components/schemas/AdminReturnDisputes.DisputeId"
+      responses:
+        "200":
+          description: The request has succeeded.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/AdminReturnDisputes.DecisionResult"
+        "400":
+          description: The server could not understand the request due to invalid syntax.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Common.ErrorResponse"
+        "401":
+          description: Access is unauthorized.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Common.ErrorResponse"
+        "403":
+          description: Access is forbidden.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Common.ErrorResponse"
+        "404":
+          description: The server cannot find the requested resource.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Common.ErrorResponse"
+        "409":
+          description: The request conflicts with the current state of the server.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Common.ErrorResponse"
+        "500":
+          description: Server error
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Common.ErrorResponse"
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/AdminReturnDisputes.Decision"
       security:
         - BearerAuth: []
   /api/v1/admin/stores:
@@ -2233,6 +2686,59 @@ components:
           - HoatDong
           - BiKhoa
       explode: false
+    AdminAnalytics.OverviewQuery.from:
+      name: from
+      in: query
+      required: false
+      description: Bắt đầu khoảng tùy chọn, bao gồm; phải đi cùng to.
+      schema:
+        type: string
+        format: date-time
+      explode: false
+    AdminAnalytics.OverviewQuery.period:
+      name: period
+      in: query
+      required: false
+      description: Không truyền thì lấy mọi đơn từ khi bắt đầu vận hành tới lúc request; last7Days là 7 × 24 giờ trước thời điểm request.
+      schema:
+        type: string
+        enum:
+          - last7Days
+      explode: false
+    AdminAnalytics.OverviewQuery.to:
+      name: to
+      in: query
+      required: false
+      description: Kết thúc khoảng tùy chọn, không bao gồm; phải đi cùng from.
+      schema:
+        type: string
+        format: date-time
+      explode: false
+    AdminCaseHistory.HistoryQuery.caseId:
+      name: caseId
+      in: query
+      required: true
+      schema:
+        $ref: "#/components/schemas/AdminCaseHistory.CaseId"
+      explode: false
+    AdminCaseHistory.HistoryQuery.cursor:
+      name: cursor
+      in: query
+      required: false
+      schema:
+        $ref: "#/components/schemas/AdminCaseHistory.HistoryCursor"
+      explode: false
+    AdminCaseHistory.HistoryQuery.limit:
+      name: limit
+      in: query
+      required: false
+      schema:
+        type: integer
+        format: int32
+        minimum: 1
+        maximum: 100
+        default: 20
+      explode: false
     AdminCases.CaseQuery.cursor:
       name: cursor
       in: query
@@ -2353,6 +2859,32 @@ components:
       required: false
       schema:
         $ref: "#/components/schemas/AdminModeration.ProductId"
+      explode: false
+    AdminNotifications.ListQuery.cursor:
+      name: cursor
+      in: query
+      required: false
+      schema:
+        $ref: "#/components/schemas/AdminNotifications.NotificationCursor"
+      explode: false
+    AdminNotifications.ListQuery.limit:
+      name: limit
+      in: query
+      required: false
+      schema:
+        type: integer
+        format: int32
+        minimum: 1
+        maximum: 100
+        default: 20
+      explode: false
+    AdminNotifications.ListQuery.read:
+      name: read
+      in: query
+      required: false
+      description: Không truyền thì lấy tất cả.
+      schema:
+        type: boolean
       explode: false
     AdminStores.StoreQuery.cursor:
       name: cursor
@@ -2483,6 +3015,266 @@ components:
         createdAt:
           type: string
           format: date-time
+    AdminAnalytics.Finance:
+      type: object
+      required:
+        - from
+        - to
+        - totalPayments
+        - totalRefunds
+        - walletBalances
+      properties:
+        from:
+          type: string
+          format: date-time
+          nullable: true
+          description: Mốc đầu UTC của kỳ giao dịch; null nếu lấy từ khi bắt đầu vận hành.
+        to:
+          type: string
+          format: date-time
+          description: Mốc cuối UTC của kỳ giao dịch, không bao gồm.
+        totalPayments:
+          type: string
+          description: Tổng GiaoDichVi ThanhToan/ThanhCong có thoiGianHoanTat trong kỳ, VND nguyên dạng chuỗi; không bao gồm NhanTien/PhiSan.
+        totalRefunds:
+          type: string
+          description: Tổng GiaoDichVi HoanTien/ThanhCong có thoiGianHoanTat trong kỳ, VND nguyên dạng chuỗi; chỉ số riêng, không trừ khỏi totalPayments.
+        walletBalances:
+          $ref: "#/components/schemas/AdminAnalytics.WalletBalances"
+    AdminAnalytics.Growth:
+      type: object
+      required:
+        - from
+        - to
+        - points
+      properties:
+        from:
+          type: string
+          format: date-time
+          description: Đầu kỳ UTC; mặc định 7 ngày trước thời điểm request.
+        to:
+          type: string
+          format: date-time
+          description: Cuối kỳ UTC, không bao gồm; mặc định thời điểm request.
+        points:
+          type: array
+          items:
+            $ref: "#/components/schemas/AdminAnalytics.GrowthPoint"
+          description: Hai snapshot đầu/cuối kỳ cho tổng người dùng/cửa hàng; inactiveUsers chỉ ở cuối kỳ hiện tại.
+    AdminAnalytics.GrowthPoint:
+      type: object
+      required:
+        - to
+        - totalUsers
+        - totalStores
+        - inactiveUsers
+      properties:
+        to:
+          type: string
+          format: date-time
+          description: Mốc cuối UTC của kỳ, không bao gồm.
+        totalUsers:
+          type: integer
+          format: int32
+          description: Tổng tài khoản đã tạo trước mốc, không phân biệt trạng thái.
+        totalStores:
+          type: integer
+          format: int32
+          description: Tổng cửa hàng đã tạo trước mốc, không phân biệt trạng thái.
+        inactiveUsers:
+          type: integer
+          format: int32
+          nullable: true
+          description: "Chỉ có giá trị tại mốc to hiện tại: tài khoản chưa từng đăng nhập hoặc lần đăng nhập cuối trước to trừ 6 tháng UTC. Mốc from trả null vì không có lịch sử đăng nhập để tái dựng."
+    AdminAnalytics.Operations:
+      type: object
+      required:
+        - from
+        - to
+        - totalOrders
+        - cancelledOrders
+        - cancelRate
+      properties:
+        from:
+          type: string
+          format: date-time
+          nullable: true
+          description: Mốc đầu UTC của kỳ đặt đơn; null nếu lấy từ khi bắt đầu vận hành.
+        to:
+          type: string
+          format: date-time
+          description: Mốc cuối UTC của kỳ đặt đơn, không bao gồm.
+        totalOrders:
+          type: integer
+          format: int32
+          description: Tổng DonHang đặt trong kỳ, không phải DonHangRieng.
+        cancelledOrders:
+          type: integer
+          format: int32
+          description: Số DonHang có trạng thái Huy và được đặt trong kỳ.
+        cancelRate:
+          type: number
+          format: double
+          nullable: true
+          description: Tỷ lệ đơn hủy trên tổng đơn, nằm trong [0, 1]; null khi không có đơn. Không phải phần trăm.
+    AdminAnalytics.OrdersByStatus:
+      type: object
+      required:
+        - Cho
+        - ThanhCong
+        - ThatBai
+        - Huy
+      properties:
+        Cho:
+          type: integer
+          format: int32
+        ThanhCong:
+          type: integer
+          format: int32
+        ThatBai:
+          type: integer
+          format: int32
+        Huy:
+          type: integer
+          format: int32
+    AdminAnalytics.Overview:
+      type: object
+      required:
+        - from
+        - to
+        - totalOrders
+        - byStatus
+      properties:
+        from:
+          type: string
+          format: date-time
+          nullable: true
+          description: Mốc đầu UTC của kỳ; null nếu lấy từ khi sàn bắt đầu vận hành.
+        to:
+          type: string
+          format: date-time
+          description: Mốc cuối UTC của kỳ, không bao gồm.
+        totalOrders:
+          type: integer
+          format: int32
+          description: Số DonHang đặt trong kỳ, không phải số DonHangRieng.
+        byStatus:
+          $ref: "#/components/schemas/AdminAnalytics.OrdersByStatus"
+    AdminAnalytics.RankedProduct:
+      type: object
+      required:
+        - productId
+        - name
+        - unitsSold
+      properties:
+        productId:
+          type: string
+        name:
+          type: string
+        unitsSold:
+          type: integer
+          format: int32
+          description: Số lượng bán theo dòng ChiTietDonHang thuộc đơn ThanhCong; không trừ số lượng hoàn vì không có số lượng hoàn theo dòng.
+    AdminAnalytics.RankedStore:
+      type: object
+      required:
+        - storeId
+        - name
+        - netRevenue
+      properties:
+        storeId:
+          type: string
+        name:
+          type: string
+        netRevenue:
+          type: string
+          description: Tổng tiền hàng ròng theo VND nguyên dạng chuỗi; trừ hoàn tiền thành công quy về cửa hàng, không gồm phí vận chuyển.
+    AdminAnalytics.Ranking:
+      type: object
+      required:
+        - from
+        - to
+        - products
+        - stores
+      properties:
+        from:
+          type: string
+          format: date-time
+          nullable: true
+        to:
+          type: string
+          format: date-time
+        products:
+          type: array
+          items:
+            $ref: "#/components/schemas/AdminAnalytics.RankedProduct"
+          description: Tối đa 10 sản phẩm, xếp số lượng giảm dần rồi ID tăng dần.
+        stores:
+          type: array
+          items:
+            $ref: "#/components/schemas/AdminAnalytics.RankedStore"
+          description: Tối đa 10 cửa hàng, xếp doanh thu giảm dần rồi ID tăng dần.
+    AdminAnalytics.WalletBalances:
+      type: object
+      required:
+        - buyers
+        - sellers
+        - asOf
+      properties:
+        buyers:
+          type: string
+          description: Tổng số dư ví người mua hiện tại, VND nguyên dạng chuỗi; không lọc theo kỳ.
+        sellers:
+          type: string
+          description: Tổng số dư ví người bán hiện tại, VND nguyên dạng chuỗi; không lọc theo kỳ.
+        asOf:
+          type: string
+          format: date-time
+          description: Mốc UTC lấy snapshot số dư ví; không phải số dư lịch sử tại mốc to.
+    AdminCaseHistory.CaseId:
+      type: string
+      pattern: ^(complaint:[1-9][0-9]{0,18}|report:[1-9][0-9]{0,18}|dispute:[1-9][0-9]{0,18}:[1-9][0-9]{0,18})$
+      description: Định danh hồ sơ complaint:id, report:id hoặc dispute:orderId:storeId; mỗi thành phần thuộc bigint dương PostgreSQL.
+    AdminCaseHistory.HistoryCursor:
+      type: string
+      pattern: ^[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}:[0-9]{2}\.[0-9]{3}Z\|[1-9][0-9]{0,18}$
+      description: Con trỏ thời gian UTC ISO 8601 và ID lịch sử, phân tách bằng dấu |; không yêu cầu bản ghi con trỏ còn tồn tại.
+    AdminCaseHistory.HistoryItem:
+      type: object
+      required:
+        - historyId
+        - actorId
+        - action
+        - reason
+        - createdAt
+      properties:
+        historyId:
+          type: string
+        actorId:
+          type: string
+        action:
+          type: string
+        reason:
+          type: string
+          nullable: true
+        createdAt:
+          type: string
+          format: date-time
+    AdminCaseHistory.HistoryPage:
+      type: object
+      required:
+        - items
+        - nextCursor
+      properties:
+        items:
+          type: array
+          items:
+            $ref: "#/components/schemas/AdminCaseHistory.HistoryItem"
+        nextCursor:
+          type: string
+          allOf:
+            - $ref: "#/components/schemas/AdminCaseHistory.HistoryCursor"
+          nullable: true
     AdminCases.CaseDetail:
       type: object
       required:
@@ -3007,6 +3799,70 @@ components:
         stock:
           type: integer
           format: int32
+    AdminNotifications.MarkAllResult:
+      type: object
+      required:
+        - updatedCount
+      properties:
+        updatedCount:
+          type: integer
+          format: int32
+          description: Số thông báo của chính nhân viên vừa đổi từ chưa đọc sang đã đọc.
+    AdminNotifications.NotificationCursor:
+      type: string
+      pattern: ^[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}:[0-9]{2}\.[0-9]{3}Z\|[1-9][0-9]{0,18}$
+      description: Cursor gồm thời gian UTC và ID, ngăn bằng |; trang kế tiếp lấy bản ghi cũ hơn.
+    AdminNotifications.NotificationId:
+      type: string
+      pattern: ^[1-9][0-9]{0,18}$
+      description: ID thông báo bigint dương PostgreSQL, trả dưới dạng chuỗi.
+    AdminNotifications.NotificationItem:
+      type: object
+      required:
+        - id
+        - type
+        - title
+        - content
+        - read
+        - sentAt
+        - relatedObject
+      properties:
+        id:
+          $ref: "#/components/schemas/AdminNotifications.NotificationId"
+        type:
+          type: string
+        title:
+          type: string
+        content:
+          type: string
+        read:
+          type: boolean
+        sentAt:
+          type: string
+          format: date-time
+        relatedObject:
+          type: string
+          nullable: true
+          description: Định danh liên quan chưa được xác nhận quyền truy cập; client không tự mở đích.
+    AdminNotifications.NotificationPage:
+      type: object
+      required:
+        - items
+        - nextCursor
+        - unreadCount
+      properties:
+        items:
+          type: array
+          items:
+            $ref: "#/components/schemas/AdminNotifications.NotificationItem"
+        nextCursor:
+          type: string
+          allOf:
+            - $ref: "#/components/schemas/AdminNotifications.NotificationCursor"
+          nullable: true
+        unreadCount:
+          type: integer
+          format: int32
     AdminReports.ReportId:
       type: string
       pattern: ^[1-9][0-9]{0,18}$
@@ -3055,6 +3911,54 @@ components:
           minLength: 1
           maxLength: 1000
           pattern: \S
+    AdminReturnDisputes.Decision:
+      type: object
+      required:
+        - outcome
+        - reason
+      properties:
+        outcome:
+          type: string
+          enum:
+            - NguoiMuaThang
+            - NguoiBanThang
+        reason:
+          type: string
+          minLength: 1
+          maxLength: 1000
+          pattern: \S
+    AdminReturnDisputes.DecisionResult:
+      type: object
+      required:
+        - disputeId
+        - status
+        - outcome
+        - reason
+        - handlerId
+        - decidedAt
+      properties:
+        disputeId:
+          $ref: "#/components/schemas/AdminReturnDisputes.DisputeId"
+        status:
+          type: string
+          enum:
+            - DaPhanQuyet
+        outcome:
+          type: string
+          enum:
+            - NguoiMuaThang
+            - NguoiBanThang
+        reason:
+          type: string
+        handlerId:
+          type: string
+        decidedAt:
+          type: string
+          format: date-time
+    AdminReturnDisputes.DisputeId:
+      type: string
+      pattern: ^dispute:[1-9][0-9]{0,18}:[1-9][0-9]{0,18}$
+      description: "ID tranh chấp dùng cùng định dạng với hồ sơ: dispute:orderId:storeId; mỗi ID là bigint dương PostgreSQL."
     AdminStores.StoreDetail:
       type: object
       required:

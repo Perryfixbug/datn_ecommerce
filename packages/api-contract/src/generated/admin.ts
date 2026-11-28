@@ -152,6 +152,303 @@ export const AccountsUnlockAdminAccountResponse = zod.object({
   updatedAt: zod.iso.datetime({ offset: true }),
 })
 
+/**
+ * A-038 thống kê tài chính theo bộ lọc A-037; chỉ QuanTriVien/NhanVienVanHanh được đọc. Giao dịch thành công nhưng không có thoiGianHoanTat không được tính.
+ */
+export const AnalyticsGetFinanceQueryParams = zod.object({
+  period: zod
+    .enum(["last7Days"])
+    .optional()
+    .describe(
+      "Không truyền thì lấy mọi đơn từ khi bắt đầu vận hành tới lúc request; last7Days là 7 × 24 giờ trước thời điểm request."
+    ),
+  from: zod.iso
+    .datetime({ offset: true })
+    .optional()
+    .describe("Bắt đầu khoảng tùy chọn, bao gồm; phải đi cùng to."),
+  to: zod.iso
+    .datetime({ offset: true })
+    .optional()
+    .describe("Kết thúc khoảng tùy chọn, không bao gồm; phải đi cùng from."),
+})
+
+export const AnalyticsGetFinanceResponse = zod.object({
+  from: zod.iso
+    .datetime({ offset: true })
+    .nullable()
+    .describe(
+      "Mốc đầu UTC của kỳ giao dịch; null nếu lấy từ khi bắt đầu vận hành."
+    ),
+  to: zod.iso
+    .datetime({ offset: true })
+    .describe("Mốc cuối UTC của kỳ giao dịch, không bao gồm."),
+  totalPayments: zod
+    .string()
+    .describe(
+      "Tổng GiaoDichVi ThanhToan\/ThanhCong có thoiGianHoanTat trong kỳ, VND nguyên dạng chuỗi; không bao gồm NhanTien\/PhiSan."
+    ),
+  totalRefunds: zod
+    .string()
+    .describe(
+      "Tổng GiaoDichVi HoanTien\/ThanhCong có thoiGianHoanTat trong kỳ, VND nguyên dạng chuỗi; chỉ số riêng, không trừ khỏi totalPayments."
+    ),
+  walletBalances: zod.object({
+    buyers: zod
+      .string()
+      .describe(
+        "Tổng số dư ví người mua hiện tại, VND nguyên dạng chuỗi; không lọc theo kỳ."
+      ),
+    sellers: zod
+      .string()
+      .describe(
+        "Tổng số dư ví người bán hiện tại, VND nguyên dạng chuỗi; không lọc theo kỳ."
+      ),
+    asOf: zod.iso
+      .datetime({ offset: true })
+      .describe(
+        "Mốc UTC lấy snapshot số dư ví; không phải số dư lịch sử tại mốc to."
+      ),
+  }),
+})
+
+/**
+ * A-040 hai snapshot người dùng, cửa hàng và không đăng nhập 6 tháng tại đầu/cuối kỳ. Quyền như A-036; bỏ period mặc định khi không truyền query thì dùng last7Days.
+ */
+export const AnalyticsGetGrowthQueryParams = zod.object({
+  period: zod
+    .enum(["last7Days"])
+    .optional()
+    .describe(
+      "Không truyền thì lấy mọi đơn từ khi bắt đầu vận hành tới lúc request; last7Days là 7 × 24 giờ trước thời điểm request."
+    ),
+  from: zod.iso
+    .datetime({ offset: true })
+    .optional()
+    .describe("Bắt đầu khoảng tùy chọn, bao gồm; phải đi cùng to."),
+  to: zod.iso
+    .datetime({ offset: true })
+    .optional()
+    .describe("Kết thúc khoảng tùy chọn, không bao gồm; phải đi cùng from."),
+})
+
+export const AnalyticsGetGrowthResponse = zod.object({
+  from: zod.iso
+    .datetime({ offset: true })
+    .describe("Đầu kỳ UTC; mặc định 7 ngày trước thời điểm request."),
+  to: zod.iso
+    .datetime({ offset: true })
+    .describe("Cuối kỳ UTC, không bao gồm; mặc định thời điểm request."),
+  points: zod
+    .array(
+      zod.object({
+        to: zod.iso
+          .datetime({ offset: true })
+          .describe("Mốc cuối UTC của kỳ, không bao gồm."),
+        totalUsers: zod
+          .number()
+          .describe(
+            "Tổng tài khoản đã tạo trước mốc, không phân biệt trạng thái."
+          ),
+        totalStores: zod
+          .number()
+          .describe(
+            "Tổng cửa hàng đã tạo trước mốc, không phân biệt trạng thái."
+          ),
+        inactiveUsers: zod
+          .number()
+          .nullable()
+          .describe(
+            "Chỉ có giá trị tại mốc to hiện tại: tài khoản chưa từng đăng nhập hoặc lần đăng nhập cuối trước to trừ 6 tháng UTC. Mốc from trả null vì không có lịch sử đăng nhập để tái dựng."
+          ),
+      })
+    )
+    .describe(
+      "Hai snapshot đầu\/cuối kỳ cho tổng người dùng\/cửa hàng; inactiveUsers chỉ ở cuối kỳ hiện tại."
+    ),
+})
+
+/**
+ * A-039 thống kê vận hành theo DonHang.thoiGianDat trong kỳ A-037; chỉ QuanTriVien/NhanVienVanHanh được đọc.
+ */
+export const AnalyticsGetOperationsQueryParams = zod.object({
+  period: zod
+    .enum(["last7Days"])
+    .optional()
+    .describe(
+      "Không truyền thì lấy mọi đơn từ khi bắt đầu vận hành tới lúc request; last7Days là 7 × 24 giờ trước thời điểm request."
+    ),
+  from: zod.iso
+    .datetime({ offset: true })
+    .optional()
+    .describe("Bắt đầu khoảng tùy chọn, bao gồm; phải đi cùng to."),
+  to: zod.iso
+    .datetime({ offset: true })
+    .optional()
+    .describe("Kết thúc khoảng tùy chọn, không bao gồm; phải đi cùng from."),
+})
+
+export const AnalyticsGetOperationsResponse = zod.object({
+  from: zod.iso
+    .datetime({ offset: true })
+    .nullable()
+    .describe(
+      "Mốc đầu UTC của kỳ đặt đơn; null nếu lấy từ khi bắt đầu vận hành."
+    ),
+  to: zod.iso
+    .datetime({ offset: true })
+    .describe("Mốc cuối UTC của kỳ đặt đơn, không bao gồm."),
+  totalOrders: zod
+    .number()
+    .describe("Tổng DonHang đặt trong kỳ, không phải DonHangRieng."),
+  cancelledOrders: zod
+    .number()
+    .describe("Số DonHang có trạng thái Huy và được đặt trong kỳ."),
+  cancelRate: zod
+    .number()
+    .nullable()
+    .describe(
+      "Tỷ lệ đơn hủy trên tổng đơn, nằm trong [0, 1]; null khi không có đơn. Không phải phần trăm."
+    ),
+})
+
+/**
+ * A-036 tổng đơn và trạng thái; A-037 lọc theo DonHang.thoiGianDat trong khoảng UTC [from, to). Chỉ QuanTriVien/NhanVienVanHanh được đọc.
+ */
+export const AnalyticsGetOverviewQueryParams = zod.object({
+  period: zod
+    .enum(["last7Days"])
+    .optional()
+    .describe(
+      "Không truyền thì lấy mọi đơn từ khi bắt đầu vận hành tới lúc request; last7Days là 7 × 24 giờ trước thời điểm request."
+    ),
+  from: zod.iso
+    .datetime({ offset: true })
+    .optional()
+    .describe("Bắt đầu khoảng tùy chọn, bao gồm; phải đi cùng to."),
+  to: zod.iso
+    .datetime({ offset: true })
+    .optional()
+    .describe("Kết thúc khoảng tùy chọn, không bao gồm; phải đi cùng from."),
+})
+
+export const AnalyticsGetOverviewResponse = zod.object({
+  from: zod.iso
+    .datetime({ offset: true })
+    .nullable()
+    .describe("Mốc đầu UTC của kỳ; null nếu lấy từ khi sàn bắt đầu vận hành."),
+  to: zod.iso
+    .datetime({ offset: true })
+    .describe("Mốc cuối UTC của kỳ, không bao gồm."),
+  totalOrders: zod
+    .number()
+    .describe("Số DonHang đặt trong kỳ, không phải số DonHangRieng."),
+  byStatus: zod.object({
+    Cho: zod.number(),
+    ThanhCong: zod.number(),
+    ThatBai: zod.number(),
+    Huy: zod.number(),
+  }),
+})
+
+/**
+ * A-041 xếp hạng đơn thanh toán thành công trong kỳ theo thời điểm hoàn tất; chỉ QuanTriVien/NhanVienVanHanh được đọc.
+ */
+export const AnalyticsGetRankingQueryParams = zod.object({
+  period: zod
+    .enum(["last7Days"])
+    .optional()
+    .describe(
+      "Không truyền thì lấy mọi đơn từ khi bắt đầu vận hành tới lúc request; last7Days là 7 × 24 giờ trước thời điểm request."
+    ),
+  from: zod.iso
+    .datetime({ offset: true })
+    .optional()
+    .describe("Bắt đầu khoảng tùy chọn, bao gồm; phải đi cùng to."),
+  to: zod.iso
+    .datetime({ offset: true })
+    .optional()
+    .describe("Kết thúc khoảng tùy chọn, không bao gồm; phải đi cùng from."),
+})
+
+export const AnalyticsGetRankingResponse = zod.object({
+  from: zod.iso.datetime({ offset: true }).nullable(),
+  to: zod.iso.datetime({ offset: true }),
+  products: zod
+    .array(
+      zod.object({
+        productId: zod.string(),
+        name: zod.string(),
+        unitsSold: zod
+          .number()
+          .describe(
+            "Số lượng bán theo dòng ChiTietDonHang thuộc đơn ThanhCong; không trừ số lượng hoàn vì không có số lượng hoàn theo dòng."
+          ),
+      })
+    )
+    .describe("Tối đa 10 sản phẩm, xếp số lượng giảm dần rồi ID tăng dần."),
+  stores: zod
+    .array(
+      zod.object({
+        storeId: zod.string(),
+        name: zod.string(),
+        netRevenue: zod
+          .string()
+          .describe(
+            "Tổng tiền hàng ròng theo VND nguyên dạng chuỗi; trừ hoàn tiền thành công quy về cửa hàng, không gồm phí vận chuyển."
+          ),
+      })
+    )
+    .describe("Tối đa 10 cửa hàng, xếp doanh thu giảm dần rồi ID tăng dần."),
+})
+
+/**
+ * Chỉ đọc lịch sử xử lý của hồ sơ tồn tại; QuanTriVien, NhanVienVanHanh và KiemDuyetVien được phép xem.
+ */
+export const caseHistoryListCaseHistoryQueryCaseIdRegExp = new RegExp(
+  "^(complaint:[1-9][0-9]{0,18}|report:[1-9][0-9]{0,18}|dispute:[1-9][0-9]{0,18}:[1-9][0-9]{0,18})$"
+)
+export const caseHistoryListCaseHistoryQueryCursorRegExp = new RegExp(
+  "^[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}:[0-9]{2}\\.[0-9]{3}Z\\|[1-9][0-9]{0,18}$"
+)
+export const caseHistoryListCaseHistoryQueryLimitDefault = 20
+export const caseHistoryListCaseHistoryQueryLimitMax = 100
+
+export const CaseHistoryListCaseHistoryQueryParams = zod.object({
+  caseId: zod.string().regex(caseHistoryListCaseHistoryQueryCaseIdRegExp),
+  cursor: zod
+    .string()
+    .regex(caseHistoryListCaseHistoryQueryCursorRegExp)
+    .optional(),
+  limit: zod
+    .number()
+    .min(1)
+    .max(caseHistoryListCaseHistoryQueryLimitMax)
+    .default(caseHistoryListCaseHistoryQueryLimitDefault),
+})
+
+export const caseHistoryListCaseHistoryResponseNextCursorOneRegExp = new RegExp(
+  "^[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}:[0-9]{2}\\.[0-9]{3}Z\\|[1-9][0-9]{0,18}$"
+)
+
+export const CaseHistoryListCaseHistoryResponse = zod.object({
+  items: zod.array(
+    zod.object({
+      historyId: zod.string(),
+      actorId: zod.string(),
+      action: zod.string(),
+      reason: zod.string().nullable(),
+      createdAt: zod.iso.datetime({ offset: true }),
+    })
+  ),
+  nextCursor: zod
+    .string()
+    .regex(caseHistoryListCaseHistoryResponseNextCursorOneRegExp)
+    .describe(
+      "Con trỏ thời gian UTC ISO 8601 và ID lịch sử, phân tách bằng dấu |; không yêu cầu bản ghi con trỏ còn tồn tại."
+    )
+    .nullable(),
+})
+
 export const casesListAdminCasesQueryCursorRegExp = new RegExp(
   "^(complaint:[1-9][0-9]{0,18}|report:[1-9][0-9]{0,18}|dispute:[1-9][0-9]{0,18}:[1-9][0-9]{0,18})$"
 )
@@ -2821,6 +3118,111 @@ export const HomepagePublishHomepageResponse = zod.object({
   publishedAt: zod.iso.datetime({ offset: true }).nullable(),
 })
 
+/**
+ * A-042 chỉ liệt kê thông báo của tài khoản nhân viên đang đăng nhập; mới nhất trước, cùng thời điểm theo ID giảm dần.
+ */
+export const notificationsListNotificationsQueryCursorRegExp = new RegExp(
+  "^[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}:[0-9]{2}\\.[0-9]{3}Z\\|[1-9][0-9]{0,18}$"
+)
+export const notificationsListNotificationsQueryLimitDefault = 20
+export const notificationsListNotificationsQueryLimitMax = 100
+
+export const NotificationsListNotificationsQueryParams = zod.object({
+  cursor: zod
+    .string()
+    .regex(notificationsListNotificationsQueryCursorRegExp)
+    .optional(),
+  limit: zod
+    .number()
+    .min(1)
+    .max(notificationsListNotificationsQueryLimitMax)
+    .default(notificationsListNotificationsQueryLimitDefault),
+  read: zod.boolean().optional().describe("Không truyền thì lấy tất cả."),
+})
+
+export const notificationsListNotificationsResponseItemsItemIdRegExp =
+  new RegExp("^[1-9][0-9]{0,18}$")
+export const notificationsListNotificationsResponseNextCursorOneRegExp =
+  new RegExp(
+    "^[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}:[0-9]{2}\\.[0-9]{3}Z\\|[1-9][0-9]{0,18}$"
+  )
+
+export const NotificationsListNotificationsResponse = zod.object({
+  items: zod.array(
+    zod.object({
+      id: zod
+        .string()
+        .regex(notificationsListNotificationsResponseItemsItemIdRegExp)
+        .describe("ID thông báo bigint dương PostgreSQL, trả dưới dạng chuỗi."),
+      type: zod.string(),
+      title: zod.string(),
+      content: zod.string(),
+      read: zod.boolean(),
+      sentAt: zod.iso.datetime({ offset: true }),
+      relatedObject: zod
+        .string()
+        .nullable()
+        .describe(
+          "Định danh liên quan chưa được xác nhận quyền truy cập; client không tự mở đích."
+        ),
+    })
+  ),
+  nextCursor: zod
+    .string()
+    .regex(notificationsListNotificationsResponseNextCursorOneRegExp)
+    .describe(
+      "Cursor gồm thời gian UTC và ID, ngăn bằng |; trang kế tiếp lấy bản ghi cũ hơn."
+    )
+    .nullable(),
+  unreadCount: zod.number(),
+})
+
+/**
+ * A-044 chỉ đánh dấu tất cả thông báo chưa đọc của chính nhân viên; gọi lại không đổi dữ liệu.
+ */
+export const NotificationsMarkAllReadResponse = zod.object({
+  updatedCount: zod
+    .number()
+    .describe(
+      "Số thông báo của chính nhân viên vừa đổi từ chưa đọc sang đã đọc."
+    ),
+})
+
+/**
+ * A-043 mở thông báo thuộc chính nhân viên và đánh dấu đã đọc; thông báo người khác trả 404. Không mở đối tượng liên quan.
+ */
+export const notificationsGetNotificationPathNotificationIdRegExp = new RegExp(
+  "^[1-9][0-9]{0,18}$"
+)
+
+export const NotificationsGetNotificationParams = zod.object({
+  notificationId: zod
+    .string()
+    .regex(notificationsGetNotificationPathNotificationIdRegExp),
+})
+
+export const notificationsGetNotificationResponseIdRegExp = new RegExp(
+  "^[1-9][0-9]{0,18}$"
+)
+
+export const NotificationsGetNotificationResponse = zod.object({
+  id: zod
+    .string()
+    .regex(notificationsGetNotificationResponseIdRegExp)
+    .describe("ID thông báo bigint dương PostgreSQL, trả dưới dạng chuỗi."),
+  type: zod.string(),
+  title: zod.string(),
+  content: zod.string(),
+  read: zod.boolean(),
+  sentAt: zod.iso.datetime({ offset: true }),
+  relatedObject: zod
+    .string()
+    .nullable()
+    .describe(
+      "Định danh liên quan chưa được xác nhận quyền truy cập; client không tự mở đích."
+    ),
+})
+
 export const productModerationListProductModerationQueryCursorRegExp =
   new RegExp("^[1-9][0-9]{0,18}$")
 export const productModerationListProductModerationQueryLimitDefault = 20
@@ -3092,6 +3494,51 @@ export const ReportsResolveAdminReportResponse = zod.object({
   reason: zod.string(),
   handlerId: zod.string(),
   closedAt: zod.iso.datetime({ offset: true }),
+})
+
+/**
+ * Chỉ QuanTriVien/NhanVienVanHanh phân xử tranh chấp đang chờ xử lý. Ghi lịch sử và thông báo hai bên; không hoàn tiền hay đổi trạng thái hoàn hàng/đơn hàng.
+ */
+export const returnDisputesDecideReturnDisputePathDisputeIdRegExp = new RegExp(
+  "^dispute:[1-9][0-9]{0,18}:[1-9][0-9]{0,18}$"
+)
+
+export const ReturnDisputesDecideReturnDisputeParams = zod.object({
+  disputeId: zod
+    .string()
+    .regex(returnDisputesDecideReturnDisputePathDisputeIdRegExp),
+})
+
+export const returnDisputesDecideReturnDisputeBodyReasonMax = 1000
+
+export const returnDisputesDecideReturnDisputeBodyReasonRegExp = new RegExp(
+  "\\S"
+)
+
+export const ReturnDisputesDecideReturnDisputeBody = zod.object({
+  outcome: zod.enum(["NguoiMuaThang", "NguoiBanThang"]),
+  reason: zod
+    .string()
+    .min(1)
+    .max(returnDisputesDecideReturnDisputeBodyReasonMax)
+    .regex(returnDisputesDecideReturnDisputeBodyReasonRegExp),
+})
+
+export const returnDisputesDecideReturnDisputeResponseDisputeIdRegExp =
+  new RegExp("^dispute:[1-9][0-9]{0,18}:[1-9][0-9]{0,18}$")
+
+export const ReturnDisputesDecideReturnDisputeResponse = zod.object({
+  disputeId: zod
+    .string()
+    .regex(returnDisputesDecideReturnDisputeResponseDisputeIdRegExp)
+    .describe(
+      "ID tranh chấp dùng cùng định dạng với hồ sơ: dispute:orderId:storeId; mỗi ID là bigint dương PostgreSQL."
+    ),
+  status: zod.enum(["DaPhanQuyet"]),
+  outcome: zod.enum(["NguoiMuaThang", "NguoiBanThang"]),
+  reason: zod.string(),
+  handlerId: zod.string(),
+  decidedAt: zod.iso.datetime({ offset: true }),
 })
 
 export const storesListAdminStoresQueryCursorRegExp = new RegExp(
