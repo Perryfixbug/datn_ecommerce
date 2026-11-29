@@ -56,6 +56,7 @@ function StaffLogin() {
             placeholder="Nhập địa chỉ email"
             className="h-12 border-[#bcb2a7] bg-transparent"
             autoComplete="email"
+            aria-invalid={!!formState.errors.email}
             {...register("email")}
           />
         </label>
@@ -73,6 +74,7 @@ function StaffLogin() {
               placeholder="Nhập mật khẩu"
               className="h-12 border-[#bcb2a7] bg-transparent pr-16"
               autoComplete="current-password"
+              aria-invalid={!!formState.errors.password}
               {...register("password")}
             />
             <button
@@ -94,6 +96,7 @@ function StaffLogin() {
           </p>
         )}
         <button
+          type="submit"
           disabled={formState.isSubmitting}
           className="mt-2 h-12 w-full rounded-full bg-[#65b99e] font-semibold text-[#16352b] hover:bg-[#54ac90] disabled:opacity-60"
         >

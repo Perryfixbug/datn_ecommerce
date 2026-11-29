@@ -1,0 +1,86 @@
+// @vitest-environment node
+import { afterEach, expect, it, vi } from "vitest"
+import { NextRequest } from "next/server"
+
+vi.mock("server-only", () => ({}))
+vi.mock("@/lib/env", () => ({
+  env: { BACKEND_URL: "http://localhost:4000", NODE_ENV: "test" },
+}))
+import { GET, POST } from "@/app/api/shop-session/refresh/route"
+
+const user = {
+  id: "2",
+  email: "buyer@example.test",
+  name: "Buyer",
+  role: "NguoiMua",
+}
+function request(
+  method: "GET" | "POST",
+  url = "http://localhost:3000/api/shop-session/refresh?next=%2Fen%2Forders"
+) {
+  return new NextRequest(url, {
+    method,
+    headers: {
+      host: "localhost:3000",
+      origin: "http://localhost:3000",
+      "sec-fetch-mode": method === "GET" ? "navigate" : "cors",
+      cookie: "anha-shop.session=expired; anha-shop.refresh=refresh-old",
+    },
+  })
+}
+afterEach(() => vi.unstubAllGlobals())
+
+it("refreshes a buyer session and rotates both HttpOnly cookies", async () => {
+  vi.stubGlobal(
+    "fetch",
+    vi.fn().mockResolvedValue(
+      Response.json({
+        user,
+        accessToken: "access-new",
+        refreshToken: "refresh-new",
+      })
+    )
+  )
+  const response = await POST(request("POST"))
+  expect(response.status).toBe(204)
+  expect(response.cookies.get("anha-shop.session")?.value).toBe("access-new")
+  expect(response.cookies.get("anha-shop.refresh")?.value).toBe("refresh-new")
+  expect(response.headers.get("set-cookie")).toContain("HttpOnly")
+})
+
+it("does not issue shop cookies to staff accounts", async () => {
+  vi.stubGlobal(
+    "fetch",
+    vi.fn().mockResolvedValue(
+      Response.json({
+        user: { ...user, role: "NhanVien" },
+        accessToken: "new",
+        refreshToken: "next",
+      })
+    )
+  )
+  const response = await POST(request("POST"))
+  expect(response.status).toBe(403)
+  expect(response.headers.get("set-cookie")).toBeNull()
+})
+
+it("rejects external return URLs after GET refresh", async () => {
+  vi.stubGlobal(
+    "fetch",
+    vi
+      .fn()
+      .mockResolvedValueOnce(new Response(null, { status: 401 }))
+      .mockResolvedValueOnce(
+        Response.json({ user, accessToken: "new", refreshToken: "next" })
+      )
+  )
+  const response = await GET(
+    request(
+      "GET",
+      "http://localhost:3000/api/shop-session/refresh?next=https%3A%2F%2Fevil.example"
+    )
+  )
+  expect(response.headers.get("location")).toBe(
+    "http://localhost:3000/?__session_refreshed=1"
+  )
+})

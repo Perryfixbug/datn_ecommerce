@@ -2,7 +2,9 @@
 
 import { QueryClientProvider } from "@tanstack/react-query"
 import dynamic from "next/dynamic"
-import type { ReactNode } from "react"
+import { useEffect, type ReactNode } from "react"
+import { configureSessionRefresh } from "@shared/api-client"
+import { useLocale } from "next-intl"
 
 import { getQueryClient } from "@/lib/query-client"
 
@@ -15,6 +17,31 @@ const ReactQueryDevtools = dynamic(
 )
 
 export function QueryProvider({ children }: { children: ReactNode }) {
+  const locale = useLocale()
+  useEffect(() => {
+    configureSessionRefresh(
+      async () => {
+        try {
+          const response = await fetch("/api/shop-session/refresh", {
+            method: "POST",
+            headers: { "X-Requested-With": "XMLHttpRequest" },
+          })
+          return response.ok
+            ? "ok"
+            : response.status === 401 || response.status === 403
+              ? "invalid"
+              : "unavailable"
+        } catch {
+          return "unavailable"
+        }
+      },
+      (next) => {
+        const login = locale === "vi" ? "/login" : `/${locale}/login`
+        window.location.replace(`${login}?next=${encodeURIComponent(next)}`)
+      }
+    )
+    return () => configureSessionRefresh(null)
+  }, [locale])
   const queryClient = getQueryClient()
 
   return (

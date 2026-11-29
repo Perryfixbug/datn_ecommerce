@@ -1,15 +1,13 @@
 import { NextResponse } from "next/server"
 import { cookies } from "next/headers"
 
-import type { login } from "@shared/api-client/shop"
+import { LoginResponse } from "../../../../../packages/api-contract/src/generated/admin"
 import {
   anhaAccessCookie,
   anhaRefreshCookie,
   isSameOrigin,
 } from "@/lib/anha-session"
 import { env } from "@/lib/env"
-
-type SessionResponse = Awaited<ReturnType<typeof login>>
 
 export async function POST(request: Request) {
   if (!isSameOrigin(request))
@@ -34,7 +32,7 @@ export async function POST(request: Request) {
         { status: upstream.status }
       )
 
-    const session: SessionResponse = await upstream.json()
+    const session = LoginResponse.parse(await upstream.json())
     if (session.user.role !== "NhanVien")
       return NextResponse.json(
         { message: "Tài khoản không có quyền truy cập trang nội bộ." },

@@ -5,6 +5,7 @@ import { useState } from "react"
 import { z } from "zod"
 import { Link } from "@/i18n/navigation"
 import { money, readShop } from "@/lib/shop-preview-contract"
+import { shopFetch } from "@/lib/shop-fetch"
 
 const amount = z.string().regex(/^\d+$/)
 const savedAddresses = z.object({
@@ -43,7 +44,7 @@ async function submit<T>(
 ) {
   const headers = new Headers({ "Content-Type": "application/json" })
   if (idempotencyKey) headers.set("Idempotency-Key", idempotencyKey)
-  const response = await fetch(endpoint, {
+  const response = await shopFetch(endpoint, {
     method: "POST",
     headers,
     body: JSON.stringify(data),

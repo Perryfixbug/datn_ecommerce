@@ -1,4 +1,9 @@
-export { apiClient, customAxiosInstance } from "./lib/axios-instance.js"
-export type { ApiError } from "./lib/axios-instance.js"
+export {
+  apiClient,
+  customAxiosInstance,
+  configureSessionRefresh,
+  refreshSession,
+} from "./lib/axios-instance"
+export type { ApiError } from "./lib/axios-instance"
 
-export * from "./hooks/use-health.js"
+export * from "./hooks/use-health"
