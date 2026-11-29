@@ -1,0 +1,35 @@
+import { Module } from "@nestjs/common"
+import { DatabaseModule } from "../../infrastructure/database/database.module.js"
+import { AuthModule } from "../auth/auth.module.js"
+import { OptionalAccessTokenGuard } from "./optional-access-token.guard.js"
+import { PublicCatalogPolicy } from "./public-catalog.policy.js"
+import { PublicHomepageService } from "./public-homepage.service.js"
+import { PublicStoreService } from "./public-store.service.js"
+import {
+  CatalogSearchController,
+  PublicCategoriesController,
+  PublicProductsController,
+  PublicStoresController,
+  ShopHomepageController,
+} from "./shop-catalog.controller.js"
+import { ShopCatalogService } from "./shop-catalog.service.js"
+
+@Module({
+  imports: [DatabaseModule, AuthModule],
+  controllers: [
+    ShopHomepageController,
+    PublicCategoriesController,
+    PublicProductsController,
+    CatalogSearchController,
+    PublicStoresController,
+  ],
+  providers: [
+    ShopCatalogService,
+    PublicStoreService,
+    PublicHomepageService,
+    PublicCatalogPolicy,
+    OptionalAccessTokenGuard,
+  ],
+  exports: [PublicCatalogPolicy],
+})
+export class ShopCatalogModule {}
