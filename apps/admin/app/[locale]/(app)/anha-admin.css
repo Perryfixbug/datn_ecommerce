@@ -1,0 +1,121 @@
+.anha-admin {
+  min-height: 100svh;
+  color: #252922;
+  background: #f9f6f2;
+  color-scheme: light;
+}
+.anha-admin-header {
+  min-height: 112px;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 1rem;
+  padding: 1rem clamp(1rem, 6.7vw, 6rem);
+  background: #efe4d6;
+}
+.anha-admin-grid {
+  display: grid;
+  grid-template-columns: 240px minmax(0, 1fr);
+  min-height: calc(100svh - 112px);
+}
+.anha-admin-nav {
+  padding: 0.75rem 1rem;
+  background: white;
+  border-right: 1px solid #e8e0d5;
+}
+.anha-admin-nav p {
+  padding: 1.15rem 0.65rem 0.4rem;
+  color: #275b4d;
+  font-size: 0.73rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+}
+.anha-admin-nav a {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  min-height: 38px;
+  padding: 0.5rem 0.65rem;
+  border-radius: 0.5rem;
+  font-size: 0.875rem;
+}
+.anha-admin-nav a:hover,
+.anha-admin-nav a[aria-current="page"] {
+  color: #215c47;
+  background: #bcdcc9;
+}
+/* Số đếm trên mục menu (gian hàng chờ duyệt, khiếu nại, thông báo chưa đọc). */
+.anha-admin-nav-badge {
+  min-width: 1.5rem;
+  padding: 0.05rem 0.45rem;
+  border-radius: 999px;
+  background: #e8f3ee;
+  color: #247456;
+  font-size: 0.72rem;
+  font-weight: 700;
+  text-align: center;
+}
+.anha-admin-main {
+  min-width: 0;
+  padding: 2rem clamp(1rem, 7.7vw, 7rem) 4rem;
+}
+.anha-admin-muted {
+  color: #716b62;
+}
+.anha-admin-button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 38px;
+  padding: 0.45rem 0.9rem;
+  border: 1px solid #d9cdbd;
+  border-radius: 999px;
+  font-size: 0.82rem;
+  font-weight: 600;
+}
+.anha-admin-button[aria-pressed="true"],
+.anha-admin-button:hover {
+  background: #e3eee7;
+  border-color: #4c977b;
+  color: #21664e;
+}
+.anha-admin-button:disabled {
+  opacity: 0.55;
+}
+.anha-admin-panel {
+  border: 1px solid #ded3c6;
+  background: #f9f6f2;
+  border-radius: 0.6rem;
+}
+.anha-admin-field {
+  min-height: 42px;
+  border: 1px solid #ded3c6;
+  border-radius: 0.35rem;
+  padding: 0.55rem 0.8rem;
+  color: #252922;
+  background: #f9f6f2;
+}
+@media (max-width: 760px) {
+  .anha-admin-header {
+    min-height: 72px;
+  }
+  .anha-admin-grid {
+    display: block;
+  }
+  .anha-admin-nav {
+    display: flex;
+    overflow-x: auto;
+    gap: 0.75rem;
+  }
+  .anha-admin-nav > div {
+    display: flex;
+    flex: none;
+  }
+  .anha-admin-nav p {
+    display: none;
+  }
+  .anha-admin-main {
+    padding-top: 1.5rem;
+  }
+}

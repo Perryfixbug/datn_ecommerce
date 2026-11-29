@@ -1,0 +1,262 @@
+{
+  "sellerOrders": {
+    "common": {
+      "loading": "Loading…",
+      "goBack": "Go back",
+      "previous": "Previous page",
+      "first": "First page",
+      "next": "Next page",
+      "none": "—",
+      "actionError": "The action could not be completed. Try again later.",
+      "actionsTitle": "Actions",
+      "noActions": "No actions are available in the current status."
+    },
+    "status": {
+      "ChoXacNhan": "Awaiting confirmation",
+      "DangChuanBi": "Preparing",
+      "DangGiao": "Shipping",
+      "DaGiao": "Delivered",
+      "DaNhan": "Received",
+      "DaHuy": "Cancelled",
+      "DangHoanHang": "Returning",
+      "DaHoanTien": "Refunded"
+    },
+    "returnStatus": {
+      "ChoNguoiBan": "Awaiting shop response",
+      "ChoGuiTra": "Awaiting buyer shipment",
+      "DangGuiTra": "Being returned",
+      "DangTranhChap": "In dispute",
+      "HoanTat": "Refunded",
+      "TuChoi": "Return refused",
+      "DaHuy": "Cancelled"
+    },
+    "payment": {
+      "COD": "COD",
+      "QR": "VNPay (QR)",
+      "Vi": "Anhà Wallet"
+    },
+    "paymentStatus": {
+      "Cho": "Awaiting payment",
+      "ThanhCong": "Paid",
+      "ThatBai": "Payment failed",
+      "Huy": "Payment cancelled"
+    },
+    "actor": {
+      "NguoiMua": "Buyer",
+      "NguoiBan": "Shop",
+      "HeThong": "System",
+      "NhanVienSan": "Platform staff"
+    },
+    "refundStatus": {
+      "Khong": "No refund",
+      "ChoKichHoatVi": "Waiting for the buyer to activate the wallet",
+      "DaHoan": "Refunded to Anhà Wallet",
+      "QuaHan": "Refund claim expired"
+    },
+    "bearer": {
+      "NguoiBan": "Shop pays (shop at fault)",
+      "NguoiMua": "Buyer pays (changed mind)"
+    },
+    "resolution": {
+      "TuDong": "Automatically accepted after the deadline",
+      "NguoiBan": "Handled by the shop",
+      "NhanVien": "Decided by the platform"
+    },
+    "disputeStatus": {
+      "ChoXuLy": "Awaiting platform decision",
+      "DaPhanQuyet": "Decided"
+    },
+    "disputeOutcome": {
+      "NguoiMuaThang": "Buyer wins: the buyer ships the goods back, the shop confirms receipt and the refund is issued.",
+      "NguoiBanThang": "Shop wins: no refund, the order becomes Received and is paid out to the shop."
+    },
+    "disputeOutcomeShort": {
+      "NguoiMuaThang": "Platform: buyer wins",
+      "NguoiBanThang": "Platform: shop wins"
+    },
+    "issues": {
+      "required": "This field is required.",
+      "tooLong": "The value is too long.",
+      "invalid": "The value is invalid.",
+      "tooMany": "Too many items."
+    },
+    "list": {
+      "title": "Orders",
+      "export": "Export Excel",
+      "comingSoon": "Coming soon",
+      "tabsLabel": "Filter by order status",
+      "all": "All",
+      "searchLabel": "Search orders",
+      "searchPlaceholder": "Search by order code or buyer name",
+      "from": "From",
+      "to": "To",
+      "paymentLabel": "Payment method",
+      "paymentAll": "All methods",
+      "apply": "Filter",
+      "clearFilters": "Clear filters",
+      "columns": {
+        "code": "Order",
+        "products": "Products",
+        "buyer": "Buyer",
+        "total": "Total",
+        "status": "Status",
+        "actions": "Actions"
+      },
+      "moreItems": "+{count} more products",
+      "returnBadge": "Return: {status}",
+      "empty": "This store has no orders yet.",
+      "emptyFiltered": "No orders match the filters.",
+      "showing": "Showing {count} of {total} orders",
+      "view": "View order {code}",
+      "confirm": "Confirm order {code}",
+      "reject": "Reject order {code}"
+    },
+    "detail": {
+      "back": "Orders",
+      "title": "Order {code}",
+      "orderCode": "Main order {code}",
+      "placedAt": "Placed at {time}",
+      "items": "Products",
+      "quantity": "x{count}",
+      "unitPrice": "Unit price {price}",
+      "lineDiscount": "Discount {amount}",
+      "subtotal": "Subtotal",
+      "discount": "Discount",
+      "voucher": "Voucher {code}",
+      "shippingFee": "Shipping fee",
+      "total": "Total",
+      "note": "Buyer note",
+      "buyer": "Buyer and shipping address",
+      "buyerName": "Buyer",
+      "recipient": "Recipient",
+      "phone": "Phone",
+      "address": "Address",
+      "payment": "Payment",
+      "paymentMethod": "Method",
+      "paymentStatus": "Status",
+      "trackingCode": "Tracking code",
+      "timestamps": "Milestones",
+      "time": {
+        "placedAt": "Placed",
+        "confirmedAt": "Confirmed",
+        "shippedAt": "Handed to carrier",
+        "expectedDeliveryDate": "Expected delivery",
+        "deliveredAt": "Delivered",
+        "returnDeadlineAt": "Return request deadline",
+        "autoCompleteAt": "Auto-complete",
+        "receivedAt": "Received by buyer",
+        "cancelledAt": "Cancelled"
+      },
+      "timeline": "Order history",
+      "timelineEmpty": "No events yet.",
+      "cancellation": "Order cancelled by {actor}",
+      "reason": "Reason: {reason}",
+      "refund": "Refund {amount}",
+      "returnRequest": "Return request {code}",
+      "returnDeadline": "Shop response deadline: {time}",
+      "viewReturn": "View return request"
+    },
+    "actions": {
+      "confirm": "Confirm order",
+      "confirmTitle": "Confirm order {code}?",
+      "confirmBody": "The order moves to Preparing. The buyer can no longer cancel it after the shop confirms.",
+      "confirmed": "Order confirmed.",
+      "reject": "Reject order",
+      "rejectTitle": "Reject order {code}",
+      "rejectBody": "The order will be cancelled and the amount collected refunded to the buyer's Anhà Wallet. The reason is shared with the buyer.",
+      "rejectReason": "Rejection reason",
+      "rejectPlaceholder": "For example: product temporarily out of stock",
+      "rejected": "Order rejected.",
+      "ship": "Mark as shipping",
+      "shipTitle": "Hand order {code} to the carrier",
+      "shipBody": "The order moves to Shipping; the system updates it to Delivered automatically.",
+      "trackingCode": "Tracking code (optional)",
+      "trackingHint": "Letters, digits and . _ -, up to 50 characters.",
+      "shipped": "Order marked as shipping.",
+      "submitting": "Submitting…"
+    },
+    "returns": {
+      "title": "Returns",
+      "description": "Buyer return requests. The shop has 3 days to accept or refuse; after that the system accepts automatically.",
+      "tabsLabel": "Filter by return status",
+      "all": "All",
+      "searchLabel": "Search return requests",
+      "searchPlaceholder": "Search by return code, order code or buyer name",
+      "columns": {
+        "code": "Return",
+        "order": "Order",
+        "buyer": "Buyer",
+        "reason": "Reason",
+        "amount": "Refund value",
+        "deadline": "Deadline",
+        "status": "Status",
+        "actions": "Actions"
+      },
+      "deadlineRespond": "Respond by {time}",
+      "deadlineShip": "Buyer ships by {time}",
+      "overdue": "Overdue",
+      "empty": "No return requests yet.",
+      "emptyFiltered": "No return requests match the filters.",
+      "showing": "Showing {count} of {total} requests",
+      "view": "View request {code}",
+      "clearFilters": "Clear filters"
+    },
+    "returnDetail": {
+      "back": "Returns",
+      "title": "Return {code}",
+      "subtitle": "Order {order} · Requested at {time}",
+      "viewOrder": "View order",
+      "request": "Buyer request",
+      "reason": "Reason",
+      "description": "Description",
+      "evidence": "Evidence ({count}/{max} for this case)",
+      "noEvidence": "No evidence.",
+      "evidenceLink": "Evidence {index}",
+      "amount": "Requested refund",
+      "bearer": "Return shipping paid by",
+      "bearerNote": "Recorded only; no charge in the current version.",
+      "deadlines": "Deadlines",
+      "time": {
+        "requestedAt": "Requested",
+        "sellerResponseDeadlineAt": "Shop response deadline",
+        "respondedAt": "Shop responded",
+        "acceptedAt": "Return accepted",
+        "buyerShipDeadlineAt": "Buyer shipping deadline",
+        "shippedBackAt": "Buyer shipped back",
+        "receivedBackAt": "Shop received goods",
+        "completedAt": "Closed"
+      },
+      "overdue": "overdue",
+      "returnTracking": "Return tracking code",
+      "resolution": "Resolution",
+      "refusal": "Refused by the shop",
+      "refusalAt": "Refused at {time}",
+      "dispute": "Dispute",
+      "disputeOpened": "Opened at {time}",
+      "disputeDecided": "Decided at {time}",
+      "disputeReason": "Decision note: {reason}",
+      "refund": "Refund",
+      "timeline": "Return history",
+      "orderMissing": "Could not load the order actions; action buttons are hidden."
+    },
+    "returnActions": {
+      "accept": "Accept return",
+      "acceptTitle": "Accept request {code}?",
+      "acceptBody": "The buyer ships the goods back within 7 days. After the shop confirms receipt, the full amount collected is refunded to the buyer's Anhà Wallet. Accepting means no platform review.",
+      "accepted": "Return request accepted.",
+      "refuse": "Refuse return",
+      "refuseTitle": "Refuse request {code}",
+      "refuseBody": "Refusing opens a dispute automatically: platform staff review both parties' evidence and decide. The shop cannot appeal the platform's decision.",
+      "refuseReason": "Refusal reason",
+      "refusePlaceholder": "Explain why the return request is not valid",
+      "evidence": "Evidence URLs (optional, one per line)",
+      "evidenceHint": "{remaining} URLs left for this case (at most {max} URLs including the buyer's evidence). URLs start with https:// or /.",
+      "evidenceFull": "This case already has {max} evidence URLs; the shop cannot add more.",
+      "refused": "Refused; the dispute was sent to the platform.",
+      "receipt": "Confirm returned goods received",
+      "receiptTitle": "Confirm returned goods received for {code}?",
+      "receiptBody": "After confirming, the full amount collected is refunded to the buyer's Anhà Wallet. This cannot be undone.",
+      "received": "Returned goods confirmed."
+    }
+  }
+}

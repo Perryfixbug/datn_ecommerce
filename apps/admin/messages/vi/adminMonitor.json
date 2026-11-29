@@ -1,0 +1,278 @@
+{
+  "adminMonitor": {
+    "state": {
+      "loading": "Đang tải dữ liệu…",
+      "error": "Không tải được dữ liệu. Vui lòng thử lại.",
+      "notOpen": "API nghiệp vụ chưa được mở.",
+      "forbidden": "Bạn không có quyền xem dữ liệu này.",
+      "empty": "Chưa có dữ liệu.",
+      "retry": "Thử lại"
+    },
+    "pager": {
+      "label": "Phân trang",
+      "prev": "Trang trước",
+      "next": "Trang sau"
+    },
+    "status": {
+      "ChoXuLy": "Chờ xử lý",
+      "DaXuLy": "Đã xử lý"
+    },
+    "subject": {
+      "product": "Sản phẩm #{id}",
+      "order": "Đơn hàng #{id}",
+      "store": "Gian hàng #{id}"
+    },
+    "case": {
+      "noEvidence": "Không có bằng chứng đính kèm.",
+      "evidenceItem": "Bằng chứng {index}",
+      "noHistory": "Chưa có thao tác xử lý.",
+      "actor": "Nhân viên #{id}",
+      "result": "Kết quả",
+      "closedAt": "Đóng lúc {date}",
+      "requester": "Người gửi",
+      "subject": "Đối tượng",
+      "content": "Nội dung",
+      "evidence": "Bằng chứng",
+      "notFound": "Không tìm thấy hồ sơ hoặc API nghiệp vụ chưa được mở.",
+      "breadcrumb": "Đường dẫn",
+      "invalidId": "Mã hồ sơ không hợp lệ.",
+      "titles": {
+        "complaint": "Khiếu nại {id}",
+        "report": "Báo cáo sản phẩm {id}",
+        "dispute": "Tranh chấp {id}"
+      },
+      "submitted": "{name} gửi lúc {date}",
+      "viewHistory": "Lịch sử xử lý",
+      "order": "Đơn hàng",
+      "store": "Gian hàng",
+      "product": "Sản phẩm",
+      "handler": "Người xử lý",
+      "unassigned": "Chưa phân công",
+      "requesterRole": {
+        "complaint": "Người gửi khiếu nại",
+        "report": "Người mua báo cáo sản phẩm",
+        "dispute": "Người mua yêu cầu hoàn hàng"
+      },
+      "timeline": "Diễn biến xử lý",
+      "decisionTitle": {
+        "complaint": "Kết luận khiếu nại",
+        "report": "Kết luận báo cáo sản phẩm",
+        "dispute": "Quyết định phân xử"
+      },
+      "decisionHint": "Kết quả được gửi tới các bên liên quan và ghi vào lịch sử xử lý.",
+      "evidenceCount": "Bằng chứng ({count})",
+      "evidenceSides": {
+        "NguoiMua": "Người mua",
+        "CuaHang": "Cửa hàng",
+        "NhanVien": "Nhân viên"
+      },
+      "evidenceSources": {
+        "TaoHoSo": "Tạo hồ sơ",
+        "TuChoi": "Từ chối",
+        "BoSung": "Bổ sung"
+      }
+    },
+    "decision": {
+      "outcome": "Kết luận",
+      "outcomeRequired": "Chọn kết luận.",
+      "reason": "Căn cứ quyết định",
+      "reasonPlaceholder": "Nêu căn cứ và bằng chứng dẫn tới kết luận",
+      "reasonRequired": "Nhập căn cứ quyết định.",
+      "reasonTooLong": "Căn cứ tối đa {max} ký tự.",
+      "lockProduct": "Khóa sản phẩm bị báo cáo",
+      "noPartialRefund": "Tranh chấp hoàn hàng chỉ có hai kết quả, không hoàn một phần (R-04, R-24). Phân xử trước, người mua gửi hàng sau.",
+      "notice": "Không thể sửa kết luận sau khi gửi.",
+      "submit": "Gửi kết quả",
+      "submitting": "Đang gửi…",
+      "confirmTitle": "Xác nhận kết luận",
+      "confirmBody": "Ghi kết luận “{outcome}” cho hồ sơ {caseId}? Thao tác này không thể hoàn tác.",
+      "cancel": "Hủy",
+      "confirm": "Xác nhận",
+      "success": "Đã ghi kết quả xử lý.",
+      "conflict": "Hồ sơ đã được xử lý hoặc vừa thay đổi. Dữ liệu đã được tải lại.",
+      "forbidden": "Bạn không có quyền xử lý loại hồ sơ này.",
+      "notFound": "Không tìm thấy hồ sơ hoặc API nghiệp vụ chưa được mở.",
+      "failed": "Không thể ghi kết quả. Vui lòng thử lại.",
+      "outcomes": {
+        "ChapNhan": {
+          "label": "Chấp nhận khiếu nại",
+          "hint": "Khiếu nại có cơ sở"
+        },
+        "TuChoi": {
+          "label": "Từ chối khiếu nại",
+          "hint": "Không đủ căn cứ để chấp nhận"
+        },
+        "ViPham": {
+          "label": "Có vi phạm",
+          "hint": "Sản phẩm được báo cáo vi phạm quy định của sàn"
+        },
+        "KhongViPham": {
+          "label": "Không vi phạm",
+          "hint": "Đóng báo cáo, không xử lý sản phẩm"
+        },
+        "NguoiMuaThang": {
+          "label": "Người mua thắng",
+          "hint": "Người mua gửi hàng về trong 7 ngày, shop xác nhận nhận hàng rồi hoàn tiền vào Ví Anhà"
+        },
+        "NguoiBanThang": {
+          "label": "Người bán thắng",
+          "hint": "Từ chối hoàn, đơn chuyển Đã nhận và giải ngân cho shop"
+        }
+      }
+    },
+    "cases": {
+      "title": "Khiếu nại & Tranh chấp",
+      "description": "Tiếp nhận khiếu nại, báo cáo sản phẩm của người mua và tranh chấp hoàn hàng",
+      "tabsLabel": "Lọc hồ sơ",
+      "tabs": {
+        "open": "Tất cả",
+        "complaint": "Khiếu nại",
+        "report": "Báo cáo sản phẩm",
+        "dispute": "Tranh chấp hoàn hàng",
+        "closed": "Đã đóng"
+      },
+      "kinds": {
+        "complaint": "Khiếu nại",
+        "report": "Báo cáo sản phẩm",
+        "dispute": "Tranh chấp hoàn hàng"
+      },
+      "empty": "Không có hồ sơ nào.",
+      "columns": {
+        "id": "Mã",
+        "requester": "Người gửi",
+        "subject": "Đối tượng",
+        "evidence": "Bằng chứng",
+        "status": "Trạng thái",
+        "createdAt": "Ngày gửi"
+      },
+      "summary": "Trang {page} · {total} hồ sơ",
+      "previewLabel": "Xem nhanh hồ sơ",
+      "selectHint": "Chọn một hồ sơ để xem chi tiết và xử lý.",
+      "closePreview": "Đóng",
+      "openDetail": "Mở trang phân xử"
+    },
+    "history": {
+      "title": "Lịch sử xử lý",
+      "description": "Nhật ký thao tác của nhân viên sàn trên từng hồ sơ khiếu nại, báo cáo sản phẩm và tranh chấp",
+      "caseIdLabel": "Mã hồ sơ",
+      "placeholder": "Mã hồ sơ, ví dụ report:900000000501",
+      "hint": "Định dạng complaint:id, report:id hoặc dispute:idDonHang:idCuaHang",
+      "invalidId": "Mã hồ sơ không đúng định dạng.",
+      "search": "Tra cứu",
+      "prompt": "Nhập mã hồ sơ để xem nhật ký xử lý.",
+      "empty": "Hồ sơ chưa có thao tác xử lý.",
+      "columns": {
+        "time": "Thời gian",
+        "actor": "Người xử lý",
+        "action": "Hành động",
+        "case": "Hồ sơ",
+        "note": "Ghi chú"
+      },
+      "actor": "Nhân viên #{id}",
+      "page": "Trang {page}"
+    },
+    "analytics": {
+      "title": "Thống kê toàn sàn",
+      "description": "Số liệu tài chính, vận hành, tăng trưởng và xếp hạng theo kỳ đã chọn",
+      "periodLabel": "Kỳ thống kê",
+      "presets": {
+        "all": "Tất cả",
+        "last7Days": "7 ngày",
+        "last30Days": "30 ngày",
+        "custom": "Tùy chọn"
+      },
+      "from": "Từ ngày",
+      "to": "Đến ngày",
+      "apply": "Áp dụng",
+      "invalidRange": "Chọn ngày bắt đầu trước ngày kết thúc và không vượt hôm nay.",
+      "range": "Kỳ {from} – {to}",
+      "rangeAll": "Từ khi vận hành đến {to}",
+      "finance": {
+        "title": "Thống kê tài chính",
+        "payments": "Tổng thanh toán",
+        "refunds": "Tiền hoàn cho người mua",
+        "buyerWallets": "Số dư ví người mua",
+        "sellerWallets": "Số dư ví người bán",
+        "asOf": "Số dư hiện tại · {date}"
+      },
+      "operations": {
+        "title": "Thống kê vận hành",
+        "totalOrders": "Tổng đơn",
+        "successRate": "Giao thành công",
+        "cancelRate": "Tỷ lệ hủy",
+        "orders": "{count} đơn",
+        "byStatus": "Đơn theo trạng thái",
+        "status": {
+          "ThanhCong": "Thành công",
+          "Cho": "Đang chờ",
+          "ThatBai": "Thất bại",
+          "Huy": "Đã hủy"
+        }
+      },
+      "growth": {
+        "title": "Thống kê tăng trưởng",
+        "start": "Đầu kỳ",
+        "end": "Cuối kỳ",
+        "series": {
+          "users": "Tài khoản",
+          "stores": "Gian hàng"
+        },
+        "newUsers": "Tài khoản mới",
+        "newStores": "Gian hàng mới",
+        "inactiveUsers": "Tài khoản không hoạt động",
+        "inactiveHint": "Không đăng nhập trong 6 tháng"
+      },
+      "ranking": {
+        "title": "Xếp hạng",
+        "viewLabel": "Loại xếp hạng",
+        "stores": "Gian hàng",
+        "products": "Sản phẩm",
+        "store": "Gian hàng",
+        "product": "Sản phẩm",
+        "netRevenue": "Doanh thu ròng",
+        "unitsSold": "Đã bán"
+      }
+    },
+    "dispute": {
+      "title": "Yêu cầu hoàn hàng",
+      "code": "Mã phiếu hoàn",
+      "status": "Trạng thái phiếu",
+      "reason": "Lý do của người mua",
+      "description": "Mô tả",
+      "feeBearer": "Bên chịu phí gửi trả",
+      "feeBearerHint": "Người mua khai khi gửi yêu cầu, chỉ ghi nhận",
+      "feeBearers": {
+        "NguoiBan": "Cửa hàng",
+        "NguoiMua": "Người mua",
+        "unknown": "Chưa ghi nhận"
+      },
+      "requestedAt": "Gửi yêu cầu lúc",
+      "sellerDeadline": "Hạn shop phản hồi",
+      "respondedAt": "Shop phản hồi lúc",
+      "buyerShipDeadline": "Hạn người mua gửi hàng trả",
+      "notYet": "Chưa tới bước gửi trả",
+      "notApplicable": "Không áp dụng",
+      "buyerEvidence": "Bằng chứng người mua gửi kèm yêu cầu",
+      "noUrls": "Không có tệp đính kèm.",
+      "refusalTitle": "Cửa hàng từ chối hoàn",
+      "refusedAt": "Từ chối lúc {date}",
+      "refusalEvidence": "Bằng chứng của cửa hàng",
+      "returnStatus": {
+        "ChoNguoiBan": "Chờ người bán",
+        "ChoGuiTra": "Chờ gửi trả",
+        "DangGuiTra": "Đang gửi trả",
+        "DangTranhChap": "Đang tranh chấp",
+        "HoanTat": "Hoàn tất",
+        "TuChoi": "Từ chối",
+        "DaHuy": "Đã hủy"
+      },
+      "storeOrderStatusLabel": "Trạng thái đơn shop",
+      "storeOrderStatus": {
+        "DangHoanHang": "Đang hoàn hàng",
+        "DaNhan": "Đã nhận"
+      },
+      "resultTitle": "Đã phân xử: {outcome}",
+      "decidedAt": "Phân xử lúc {date}"
+    }
+  }
+}

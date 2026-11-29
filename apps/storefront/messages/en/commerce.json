@@ -1,0 +1,388 @@
+{
+  "commerce": {
+    "common": {
+      "retry": "Try again",
+      "backHome": "Back to home",
+      "continueShopping": "Continue shopping",
+      "loadingMore": "Loading…",
+      "apiUnavailable": "This business API is not available yet.",
+      "loadFailed": "Could not load data.",
+      "quantity": "Quantity {count}",
+      "variant": "Option: {name}",
+      "unauthorized": "Your session has expired. Please sign in again.",
+      "forbidden": "Your account cannot perform this action.",
+      "failed": "We couldn't complete the request. Please try again."
+    },
+    "steps": {
+      "label": "Checkout steps",
+      "cart": "Cart",
+      "voucher": "Voucher",
+      "address": "Address",
+      "payment": "Payment"
+    },
+    "summary": {
+      "title": "Order summary",
+      "subtotal": "Items · {count} {count, plural, one {product} other {products}}",
+      "shipping": "Shipping fee",
+      "discount": "Store voucher discount",
+      "total": "Total",
+      "shippingPending": "₫0 (not final)",
+      "shippingPendingHint": "The shipping fee formula is not final yet; it is currently ₫0."
+    },
+    "checkout": {
+      "addressTitle": "Shipping address",
+      "paymentTitle": "Payment",
+      "noSelection": "Select at least one product from your cart.",
+      "openCart": "Open cart",
+      "addressesLoading": "Loading address book…",
+      "addressesEmpty": "You have no shipping address yet. Add a new one to continue.",
+      "addressList": "Choose a shipping address",
+      "default": "Default",
+      "typeNhaRieng": "Home",
+      "typeVanPhong": "Office",
+      "addAddress": "Add address",
+      "manageAddresses": "Manage address book",
+      "saveContinue": "Save and continue",
+      "quoting": "Calculating total…",
+      "backCart": "Back to cart",
+      "deliveryAddress": "Delivery address",
+      "changeAddress": "Change address",
+      "paymentMethod": "Payment method",
+      "methods": {
+        "COD": "Cash on delivery",
+        "CODHint": "Pay when your order arrives.",
+        "Vi": "Anhà Wallet",
+        "ViBalance": "Pay with your available wallet balance · Balance {balance}.",
+        "ViUnavailable": "Unavailable: balance {balance} is not enough or the wallet is locked.",
+        "QR": "QR bank transfer",
+        "QRHint": "Scan a QR code with your banking app via VNPay."
+      },
+      "itemsTitle": "Products in this order",
+      "itemMeta": "{variant} · Qty {count}",
+      "placeOrder": "Place order",
+      "placing": "Placing order…",
+      "backAddress": "Back to shipping address",
+      "paymentLinkError": "Could not open the VNPay sandbox payment page.",
+      "successTitle": "Order placed",
+      "successBody": "Anhà has received your order.",
+      "orderCode": "Order code · {code}",
+      "viewOrders": "View order history",
+      "voucherTitle": "Vouchers",
+      "quotingLoading": "Getting your quote…",
+      "toAddress": "Continue to address",
+      "backVoucher": "Back to vouchers",
+      "wholesale": "Wholesale",
+      "qty": "Qty {count}",
+      "noteLabel": "Note for the store",
+      "optional": "(optional)",
+      "notePlaceholder": "Write a note for {store}…",
+      "expired": "The quote expired, so it was recalculated. Please review it before continuing.",
+      "quoteChanged": "The quote changed: {reason} Review the new quote and press Place order to confirm again.",
+      "quoteChangedReason": "prices, stock, vouchers or shipping were updated.",
+      "alreadyPlaced": "This quote has already been placed as an order.",
+      "expiresAt": "Quote valid until {time}.",
+      "successWallet": "Your order was paid with Anhà Wallet."
+    },
+    "addressForm": {
+      "title": "Add a new address",
+      "description": "The new address is saved to your address book.",
+      "recipient": "Recipient name",
+      "recipientPlaceholder": "Enter full name",
+      "phone": "Phone number",
+      "phonePlaceholder": "Enter phone number",
+      "province": "Province / city",
+      "provincePlaceholder": "Choose province / city",
+      "ward": "Ward / commune",
+      "wardPlaceholder": "Choose ward / commune",
+      "detail": "Street address",
+      "detailPlaceholder": "House number, street and other details",
+      "type": "Address type",
+      "setDefault": "Set as default address",
+      "cancel": "Cancel",
+      "save": "Save address",
+      "saving": "Saving…",
+      "invalid": "Check the name, phone number (10 digits starting with 0), province, ward and street address.",
+      "locationsError": "Could not load administrative units.",
+      "saveFailed": "Could not save the address. Please try again."
+    },
+    "status": {
+      "ChoXacNhan": "Awaiting confirmation",
+      "DangChuanBi": "Preparing",
+      "DangGiao": "Shipping",
+      "DaGiao": "Delivered",
+      "DaNhan": "Received",
+      "DaHuy": "Cancelled",
+      "DangHoanHang": "Returning",
+      "DaHoanTien": "Refunded"
+    },
+    "orders": {
+      "title": "Order history",
+      "filterLabel": "Filter by status",
+      "all": "All",
+      "loading": "Loading orders…",
+      "empty": "You have no matching orders.",
+      "storeCode": "Store order: {code}",
+      "orderCode": "Main order: {code}",
+      "placedAt": "Placed: {date}",
+      "total": "Order total",
+      "latest": "Latest update: {title} · {time}",
+      "viewDetail": "View details",
+      "loadMore": "Load more orders",
+      "unitPrice": "Unit price {price}",
+      "lineDiscount": "{value} off",
+      "awaitingPayment": "Awaiting payment",
+      "returnBadge": "Return: {status}"
+    },
+    "detail": {
+      "back": "Back to order history",
+      "title": "Order details",
+      "loading": "Loading order…",
+      "progress": "Delivery progress",
+      "shippingAddress": "Shipping address",
+      "paymentSummary": "Payment summary",
+      "subtotal": "Items",
+      "shipping": "Shipping fee",
+      "discount": "Voucher discount",
+      "total": "Order total",
+      "payment": {
+        "COD": "Cash on delivery (COD)",
+        "QR": "VNPay QR",
+        "Vi": "Anhà wallet"
+      },
+      "timeline": "Order log",
+      "timelineEmpty": "No updates yet.",
+      "deliveredTitle": "Order delivered",
+      "deliveredBody": "If you neither confirm nor request a return within the allowed period after delivery, the order will automatically move to Received.",
+      "actions": {
+        "cancel": "Cancel order",
+        "confirmReceipt": "Confirm receipt",
+        "requestReturn": "Request return",
+        "markReturnShipped": "Return shipped"
+      },
+      "cancelTitle": "Cancel order",
+      "cancelSubtitle": "Store order {code} · {store}",
+      "reason": "Cancellation reason",
+      "reasonPlaceholder": "Enter the reason for cancelling",
+      "goBack": "Back",
+      "confirmCancel": "Confirm cancellation",
+      "receiptTitle": "Confirm you received this order?",
+      "receiptBody": "After confirming, store order {code} becomes Received and you can no longer request a return.",
+      "confirmReceipt": "Confirm",
+      "returnDeadline": "Return request deadline: {time}.",
+      "cancelledTitle": "Cancelled by {actor}",
+      "cancelledReason": "Reason: {reason}",
+      "awaitingPayment": "This order is awaiting VNPay payment. It is cancelled automatically if payment fails or after 15 minutes.",
+      "trackingCode": "Tracking code: {code}",
+      "note": "Note for the store: {note}",
+      "discountCode": "Voucher {code}",
+      "timestamps": "Milestones",
+      "cancelled": "Order cancelled.",
+      "received": "Receipt confirmed.",
+      "returnRequested": "Return request sent.",
+      "paymentStatus": {
+        "Cho": "Not paid",
+        "ThanhCong": "Paid",
+        "ThatBai": "Payment failed",
+        "Huy": "Payment cancelled"
+      },
+      "actors": {
+        "NguoiMua": "Buyer",
+        "NguoiBan": "Store",
+        "HeThong": "System",
+        "NhanVienSan": "Marketplace staff"
+      },
+      "moments": {
+        "placedAt": "Placed",
+        "confirmedAt": "Confirmed by store",
+        "shippedAt": "Handed to carrier",
+        "expectedDeliveryDate": "Expected delivery",
+        "deliveredAt": "Delivered",
+        "receivedAt": "Received",
+        "cancelledAt": "Cancelled"
+      }
+    },
+    "voucher": {
+      "label": "Vouchers from {store}",
+      "none": "No voucher applied to this order.",
+      "loading": "Loading vouchers…",
+      "empty": "This store has no available vouchers.",
+      "appliedDiscount": "{value} off your {store} order",
+      "apply": "Apply",
+      "applyCode": "Apply voucher {code}",
+      "remove": "Remove",
+      "applied": "Voucher applied.",
+      "removed": "Voucher removed.",
+      "codeLabel": "Voucher code for {store}",
+      "codePlaceholder": "Enter voucher code",
+      "codeInvalid": "Voucher codes have 3–30 letters or digits.",
+      "amount": "{value} off",
+      "percent": "{value}% off",
+      "percentMax": "{value}% off, up to {max}",
+      "minOrder": "Min. order {value}",
+      "estimated": "Estimated {value} off",
+      "endsAt": "Ends {time}",
+      "reason": {
+        "ChuaDatDonToiThieu": "Minimum order not reached",
+        "DaSuDung": "You already used this voucher"
+      }
+    },
+    "vnpay": {
+      "title": "VNPay payment result",
+      "missing": "Missing payment result from VNPay.",
+      "verifying": "Verifying payment result…",
+      "total": "Amount: {total}",
+      "responseCode": "VNPay response code: {code}",
+      "backCart": "Back to cart",
+      "status": {
+        "ThanhCong": "Payment successful",
+        "Cho": "Waiting for payment confirmation",
+        "ThatBai": "Payment failed",
+        "Huy": "Payment cancelled"
+      },
+      "body": {
+        "ThanhCong": "Anhà has received your order and payment.",
+        "Cho": "We have not received VNPay's confirmation yet. Check your order history again in a few minutes.",
+        "ThatBai": "The order was cancelled and its items were returned to your cart. You can order again from the cart.",
+        "Huy": "The order was cancelled and its items were returned to your cart. You can order again from the cart."
+      }
+    },
+    "returnStatus": {
+      "ChoNguoiBan": "Waiting for store",
+      "ChoGuiTra": "Waiting for return shipment",
+      "DangGuiTra": "Return in transit",
+      "DangTranhChap": "In dispute",
+      "HoanTat": "Refunded",
+      "TuChoi": "Rejected",
+      "DaHuy": "Cancelled"
+    },
+    "returnForm": {
+      "title": "Request a return",
+      "description": "Store order {code} · Request deadline: {deadline}",
+      "reason": "Return reason",
+      "reasonPlaceholder": "E.g. damaged item, not as described",
+      "detail": "Details",
+      "detailPlaceholder": "Describe the condition of the item",
+      "evidence": "Evidence photo/video URLs",
+      "evidenceCount": "({count}/{max})",
+      "evidencePlaceholder": "https://…",
+      "evidenceHint": "One https URL or path starting with / per line, up to {max} URLs.",
+      "bearer": "Return shipping paid by",
+      "bearers": {
+        "NguoiBan": "Store",
+        "NguoiBanHint": "The item is faulty or not as described.",
+        "NguoiMua": "Buyer",
+        "NguoiMuaHint": "You changed your mind; the item is fine."
+      },
+      "invalid": {
+        "reason": "Enter a reason (up to 200 characters).",
+        "description": "Enter details (up to 2000 characters).",
+        "evidenceUrls": "Provide 1–6 valid URLs.",
+        "returnShippingFeeBearer": "Choose who pays return shipping."
+      },
+      "cancel": "Back",
+      "submit": "Send request",
+      "submitting": "Sending…"
+    },
+    "returns": {
+      "title": "Return",
+      "loading": "Loading return request…",
+      "code": "Request code: {code}",
+      "reason": "Reason",
+      "amount": "Requested refund",
+      "bearer": "Return shipping paid by",
+      "trackingCode": "Return tracking code",
+      "description": "Details",
+      "buyerEvidence": "Your evidence",
+      "sellerEvidence": "Store evidence",
+      "refusalTitle": "Store rejected the request · {time}",
+      "resolutionLabel": "Accepted via",
+      "resolution": {
+        "TuDong": "Automatically after the store's deadline",
+        "NguoiBan": "Store acceptance",
+        "NhanVien": "Marketplace decision"
+      },
+      "deadlines": {
+        "sellerResponseDeadlineAt": "Store response deadline",
+        "buyerShipDeadlineAt": "Return shipping deadline"
+      },
+      "moments": {
+        "requestedAt": "Requested",
+        "respondedAt": "Store responded",
+        "acceptedAt": "Accepted",
+        "shippedBackAt": "Return shipped",
+        "receivedBackAt": "Store received return",
+        "completedAt": "Closed"
+      },
+      "statusHint": {
+        "ChoNguoiBan": "The store has 3 days to accept or reject; after that it is accepted automatically.",
+        "ChoGuiTra": "Your request was accepted. Ship the item back before the deadline, then press Return shipped.",
+        "DangGuiTra": "Waiting for the store to confirm receipt so the refund goes to your Anhà Wallet.",
+        "DangTranhChap": "The store rejected the request; the marketplace is reviewing both sides' evidence.",
+        "HoanTat": "The full paid amount was refunded to your Anhà Wallet.",
+        "TuChoi": "The marketplace ruled for the store; the order is Received with no refund.",
+        "DaHuy": "Cancelled because the item was not shipped back in time; the order is Received."
+      },
+      "dispute": {
+        "ChoXuLy": "Dispute awaiting marketplace review",
+        "DaPhanQuyet": "Marketplace decided",
+        "openedAt": "Opened {time}",
+        "decidedAt": "decided {time}",
+        "outcome": {
+          "NguoiMuaThang": "Outcome: buyer may return the item",
+          "NguoiBanThang": "Outcome: store wins, no refund"
+        }
+      },
+      "shipTitle": "Ship the item back",
+      "shipDeadline": "Return shipping deadline: {time}",
+      "trackingLabel": "Return tracking code (optional)",
+      "trackingPlaceholder": "Tracking code (optional)",
+      "trackingInvalid": "Tracking codes have up to 50 letters, digits, dots, dashes or underscores.",
+      "markShipped": "Return shipped",
+      "shipping": "Sending…",
+      "shipped": "Return shipment reported."
+    },
+    "refund": {
+      "status": {
+        "Khong": "",
+        "ChoKichHoatVi": "Refund of {amount} is waiting for you to activate Anhà Wallet.",
+        "DaHoan": "{amount} refunded to Anhà Wallet.",
+        "QuaHan": "The {amount} refund expired before it was claimed."
+      },
+      "refundedAt": "Refunded {time}",
+      "claimDeadline": "Wallet activation deadline: {time}",
+      "openWallet": "Open Anhà Wallet"
+    },
+    "wallet": {
+      "title": "Anhà Wallet",
+      "balanceLabel": "Anhà Wallet balance",
+      "available": "Available balance",
+      "loading": "Loading balance…",
+      "note": "Refunds for every order are credited to Anhà Wallet. This version supports viewing your balance and paying for orders with the wallet.",
+      "status": {
+        "HoatDong": "Active",
+        "BiKhoa": "Locked"
+      },
+      "history": "Transactions",
+      "type": "Type",
+      "allTypes": "All",
+      "types": {
+        "ThanhToan": "Order payment",
+        "HoanTien": "Refund"
+      },
+      "from": "From",
+      "to": "To",
+      "clear": "Clear filters",
+      "loadingHistory": "Loading transactions…",
+      "empty": "No transactions yet.",
+      "emptyFiltered": "No transactions match the filters.",
+      "loadMore": "Load more transactions",
+      "order": "Order {code}",
+      "code": "Txn {code}",
+      "txStatus": {
+        "DangXuLy": "Processing",
+        "ThanhCong": "Completed",
+        "ThatBai": "Failed"
+      }
+    }
+  }
+}

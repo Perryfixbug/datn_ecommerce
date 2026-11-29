@@ -1,0 +1,173 @@
+{
+  "adminShell": {
+    "brand": {
+      "name": "Anhà",
+      "internal": "Nội bộ"
+    },
+    "nav": {
+      "label": "Điều hướng nội bộ",
+      "overview": "Tổng quan",
+      "groupOperations": "Vận hành",
+      "groupContent": "Nội dung",
+      "groupMonitoring": "Giám sát",
+      "dashboard": "Tổng quan",
+      "stores": "Gian hàng",
+      "accounts": "Tài khoản",
+      "cases": "Khiếu nại",
+      "categories": "Danh mục sàn",
+      "homepage": "Trang chủ & Banner",
+      "analytics": "Thống kê",
+      "caseHistory": "Lịch sử xử lý",
+      "notifications": "Thông báo",
+      "badge": "{count} mục cần xử lý"
+    },
+    "account": {
+      "greeting": "Xin chào,",
+      "menu": "Mở menu tài khoản",
+      "notifications": "Thông báo",
+      "unreadNotifications": "Thông báo, {count} chưa đọc",
+      "logout": "Đăng xuất",
+      "loggingOut": "Đang đăng xuất…",
+      "logoutFailed": "Không thể đăng xuất. Vui lòng thử lại."
+    },
+    "states": {
+      "loading": "Đang tải dữ liệu…",
+      "notOpen": "API nghiệp vụ chưa được mở",
+      "forbidden": "Bạn không có quyền xem dữ liệu này.",
+      "generic": "Không tải được dữ liệu. Kiểm tra kết nối và thử lại.",
+      "short": "Không tải được",
+      "retry": "Thử lại"
+    },
+    "auth": {
+      "show": "Hiện",
+      "hide": "Ẩn",
+      "showPassword": "Hiện mật khẩu",
+      "hidePassword": "Ẩn mật khẩu",
+      "errors": {
+        "emailRequired": "Vui lòng nhập email.",
+        "emailInvalid": "Email không hợp lệ.",
+        "passwordRequired": "Vui lòng nhập mật khẩu.",
+        "otpInvalid": "Mã OTP gồm 6 chữ số.",
+        "passwordMin": "Mật khẩu cần ít nhất {min} ký tự.",
+        "passwordMismatch": "Mật khẩu xác nhận không khớp."
+      }
+    },
+    "login": {
+      "title": "Chào mừng trở lại!",
+      "subtitle": "Dành cho Nhân Viên Sàn",
+      "email": "Email",
+      "emailPlaceholder": "Nhập địa chỉ email",
+      "password": "Mật khẩu",
+      "passwordPlaceholder": "Nhập mật khẩu",
+      "submit": "Đăng nhập",
+      "submitting": "Đang đăng nhập…",
+      "failed": "Đăng nhập thất bại. Vui lòng thử lại.",
+      "forgotPassword": "Quên mật khẩu?"
+    },
+    "forgot": {
+      "title": "Quên mật khẩu",
+      "subtitle": "Nhập email đã đăng ký để nhận mã OTP.",
+      "email": "Email",
+      "emailPlaceholder": "Nhập địa chỉ email",
+      "otp": "Mã OTP",
+      "otpPlaceholder": "Nhập mã 6 số",
+      "sendOtp": "Gửi mã OTP",
+      "newPassword": "Mật khẩu mới",
+      "newPasswordPlaceholder": "Nhập mật khẩu mới",
+      "confirmPassword": "Xác nhận mật khẩu",
+      "confirmPasswordPlaceholder": "Nhập lại mật khẩu mới",
+      "submit": "Đặt lại mật khẩu",
+      "unavailable": "API nghiệp vụ chưa được mở: hệ thống chưa hỗ trợ khôi phục mật khẩu cho nhân viên sàn. Liên hệ quản trị viên để được cấp lại mật khẩu.",
+      "backToLogin": "Quay lại đăng nhập"
+    },
+    "dashboard": {
+      "title": "Tổng quan sàn",
+      "subtitle": "Tình hình hoạt động toàn sàn",
+      "rangeBetween": "{from} – {to}",
+      "rangeUntil": "đến {to}",
+      "period": {
+        "label": "Chọn kỳ thống kê",
+        "today": "Hôm nay",
+        "last7Days": "7 ngày",
+        "last30Days": "30 ngày",
+        "custom": "Tùy chọn",
+        "from": "Từ ngày",
+        "to": "Đến ngày",
+        "apply": "Áp dụng",
+        "errors": {
+          "missing": "Chọn đủ ngày bắt đầu và ngày kết thúc.",
+          "order": "Ngày bắt đầu phải trước ngày kết thúc và không ở tương lai."
+        }
+      },
+      "tasks": {
+        "title": "Việc cần xử lý",
+        "subtitle": "Hàng đợi của nhân viên vận hành",
+        "pendingStores": "Hồ sơ gian hàng chờ duyệt",
+        "pendingDisputes": "Tranh chấp hoàn hàng chờ xử lý",
+        "pendingReports": "Báo cáo sản phẩm chờ xử lý"
+      },
+      "finance": {
+        "title": "Thống kê tài chính",
+        "subtitle": "Theo kỳ đã chọn",
+        "totalPayments": "Tổng thanh toán",
+        "totalRefunds": "Tổng hoàn tiền",
+        "successfulOrders": "Đơn hàng thành công",
+        "newAccounts": "Tài khoản mới"
+      },
+      "growth": {
+        "title": "Thống kê tăng trưởng",
+        "subtitle": "So sánh đầu kỳ và cuối kỳ",
+        "totalUsers": "Tổng tài khoản",
+        "totalStores": "Tổng gian hàng",
+        "inactiveUsers": "Tài khoản không hoạt động (6 tháng)",
+        "change": "{from} → {to} (+{delta})"
+      },
+      "operations": {
+        "title": "Thống kê vận hành",
+        "subtitle": "Theo kỳ đã chọn",
+        "totalOrders": "Tổng đơn",
+        "successRate": "Giao thành công",
+        "cancelRate": "Tỷ lệ hủy",
+        "pendingOrders": "Đơn đang chờ",
+        "failedOrders": "Đơn thất bại",
+        "activeStores": "Gian hàng hoạt động"
+      },
+      "ranking": {
+        "stores": "Top cửa hàng",
+        "storesHint": "Theo doanh thu ròng trong kỳ",
+        "products": "Top sản phẩm",
+        "productsHint": "Theo số lượng bán trong kỳ",
+        "unitsSold": "{count} đã bán",
+        "empty": "Chưa có dữ liệu trong kỳ."
+      }
+    },
+    "notifications": {
+      "title": "Thông báo",
+      "subtitle": "Thông báo dành cho tài khoản nhân viên sàn",
+      "markAll": "Đánh dấu tất cả đã đọc",
+      "markingAll": "Đang cập nhật…",
+      "markedAll": "Đã đánh dấu {count} thông báo là đã đọc.",
+      "markAllFailed": "Không thể đánh dấu đã đọc. Vui lòng thử lại.",
+      "filter": "Lọc thông báo",
+      "all": "Tất cả",
+      "unread": "Chưa đọc",
+      "listLabel": "Danh sách thông báo",
+      "today": "Hôm nay",
+      "earlier": "Trước đó",
+      "unreadDot": "Chưa đọc",
+      "loading": "Đang tải thông báo…",
+      "loadMore": "Xem thêm",
+      "loadingMore": "Đang tải…",
+      "empty": "Chưa có thông báo nào.",
+      "emptyUnread": "Không còn thông báo chưa đọc.",
+      "detail": {
+        "label": "Chi tiết thông báo",
+        "placeholder": "Chọn một thông báo để xem chi tiết.",
+        "loading": "Đang mở thông báo…",
+        "notFound": "Không tìm thấy thông báo này.",
+        "type": "Loại thông báo",
+        "related": "Đối tượng liên quan"
+      }
+    }
+  }
+}

@@ -1,0 +1,231 @@
+import { http, HttpResponse } from "msw"
+import { NextIntlClientProvider } from "next-intl"
+import type { ReactNode } from "react"
+import { expect, it, vi } from "vitest"
+
+import { AnhaCheckout } from "@/components/anha-checkout"
+
+import commerce from "../../messages/vi/commerce.json"
+import { server } from "../mocks/server"
+import { fireEvent, renderWithProviders, screen, waitFor } from "../test-utils"
+
+vi.mock("@/i18n/navigation", () => ({
+  Link: ({
+    href,
+    children,
+    ...props
+  }: {
+    href: string | { pathname: string; query?: Record<string, string> }
+    children: ReactNode
+  }) => (
+    <a
+      href={
+        typeof href === "string"
+          ? href
+          : `${href.pathname}?${new URLSearchParams(href.query)}`
+      }
+      {...props}
+    >
+      {children}
+    </a>
+  ),
+}))
+
+const API = "http://localhost:3000/api/v1"
+
+function WithMessages({ children }: { children: ReactNode }) {
+  return (
+    <NextIntlClientProvider
+      locale="vi"
+      messages={commerce}
+      timeZone="Asia/Ho_Chi_Minh"
+    >
+      {children}
+    </NextIntlClientProvider>
+  )
+}
+
+const addressBook = {
+  items: [
+    {
+      addressId: "5",
+      recipientName: "Minh Anh",
+      phone: "0900000123",
+      address: "36 Bạch Đằng",
+      isDefault: false,
+      type: "VanPhong",
+    },
+    {
+      addressId: "6",
+      recipientName: "Minh Anh",
+      phone: "0900000123",
+      address: "18 Nguyễn Văn Linh",
+      isDefault: true,
+      type: "NhaRieng",
+    },
+  ],
+}
+
+function quote(checkoutId: string, total: string) {
+  return {
+    checkoutId,
+    expiresAt: "2026-11-29T10:15:00+07:00",
+    address: {
+      addressId: "6",
+      recipientName: "Minh Anh",
+      phone: "0900000123",
+      address: "18 Nguyễn Văn Linh",
+      provinceCode: "48",
+      wardCode: "20194",
+    },
+    groups: [
+      {
+        storeId: "1",
+        storeName: "Nhà Gỗ",
+        items: [
+          {
+            cartItemId: "11",
+            productId: "101",
+            variantId: "201",
+            productName: "Ghế bành Ôm",
+            variantName: "Vải lanh",
+            imageUrl: null,
+            quantity: 1,
+            retailPrice: "4990000",
+            unitPrice: "4990000",
+            wholesaleApplied: false,
+            lineTotal: "4990000",
+          },
+        ],
+        subtotal: "4990000",
+        shippingFee: "0",
+        voucher: null,
+        discount: "0",
+        total,
+      },
+    ],
+    subtotal: "4990000",
+    shippingFee: "0",
+    discount: "0",
+    total,
+    methods: ["COD", "QR"],
+    walletBalance: "0",
+  }
+}
+
+it("lấy báo giá bằng địa chỉ mặc định, xác nhận lại báo giá mới khi 409 và đặt đơn", async () => {
+  let previewBody: unknown
+  const placed: { body: unknown; key: string | null }[] = []
+  server.use(
+    http.get(`${API}/me/addresses`, () => HttpResponse.json(addressBook)),
+    http.post(`${API}/checkout/preview`, async ({ request }) => {
+      previewBody = await request.json()
+      return HttpResponse.json(quote("c1", "4990000"))
+    }),
+    http.get(`${API}/checkout/:checkoutId/stores/1/vouchers`, () =>
+      HttpResponse.json({ items: [] })
+    ),
+    http.post(`${API}/orders`, async ({ request }) => {
+      placed.push({
+        body: await request.json(),
+        key: request.headers.get("Idempotency-Key"),
+      })
+      if (placed.length === 1)
+        return HttpResponse.json(
+          {
+            error: { code: "QUOTE_CHANGED", message: "Giá vừa thay đổi." },
+            quote: quote("c2", "5090000"),
+          },
+          { status: 409 }
+        )
+      return HttpResponse.json(
+        {
+          orderId: "900",
+          orderCode: "DH900",
+          storeOrders: [
+            {
+              storeId: "1",
+              storeName: "Nhà Gỗ",
+              storeOrderCode: "DR901",
+              status: "ChoXacNhan",
+              subtotal: "4990000",
+              shippingFee: "0",
+              discount: "0",
+              total: "5090000",
+            },
+          ],
+          paymentMethod: "COD",
+          paymentStatus: "Cho",
+          total: "5090000",
+          paymentUrl: null,
+          paymentExpiresAt: null,
+          placedAt: "2026-11-29T10:00:00+07:00",
+        },
+        { status: 201 }
+      )
+    })
+  )
+  renderWithProviders(
+    <WithMessages>
+      <AnhaCheckout source={{ kind: "cart", cartItemIds: ["11"] }} />
+    </WithMessages>
+  )
+
+  expect(await screen.findByText("Ghế bành Ôm")).toBeInTheDocument()
+  expect(screen.getByRole("heading", { name: "Voucher" })).toBeInTheDocument()
+  expect(previewBody).toEqual({ cartItemIds: ["11"], addressId: "6" })
+  expect(
+    await screen.findByText("Cửa hàng chưa có voucher khả dụng.")
+  ).toBeInTheDocument()
+  fireEvent.click(screen.getByRole("button", { name: "Tiếp tục đến địa chỉ" }))
+  expect(screen.getByRole("radio", { name: /18 Nguyễn/ })).toBeChecked()
+  fireEvent.click(screen.getByRole("button", { name: "Lưu và tiếp tục" }))
+
+  expect(
+    await screen.findByRole("heading", { name: "Thanh toán" })
+  ).toBeInTheDocument()
+  expect(
+    screen.getByRole("radio", { name: /Thanh toán khi nhận hàng/ })
+  ).toBeChecked()
+  expect(screen.getByRole("radio", { name: /Ví Anhà/ })).toBeDisabled()
+  fireEvent.click(screen.getByRole("button", { name: "Đặt hàng" }))
+
+  expect(await screen.findByText(/Giá vừa thay đổi\./)).toBeInTheDocument()
+  await waitFor(() =>
+    expect(screen.getByRole("button", { name: "Đặt hàng" })).toBeEnabled()
+  )
+  fireEvent.click(screen.getByRole("button", { name: "Đặt hàng" }))
+
+  expect(
+    await screen.findByRole("heading", { name: "Đặt hàng thành công" })
+  ).toBeInTheDocument()
+  expect(screen.getByText("Mã đơn hàng · DH900")).toBeInTheDocument()
+  expect(placed.map((item) => item.body)).toEqual([
+    { checkoutId: "c1", paymentMethod: "COD" },
+    { checkoutId: "c2", paymentMethod: "COD" },
+  ])
+  expect(placed[0]?.key).toMatch(/^[A-Za-z0-9_-]{16,128}$/)
+  expect(placed[1]?.key).not.toBe(placed[0]?.key)
+})
+
+it("báo API chưa mở khi route báo giá trả 404 không có mã nghiệp vụ", async () => {
+  server.use(
+    http.get(`${API}/me/addresses`, () => HttpResponse.json(addressBook)),
+    http.post(`${API}/checkout/preview`, () =>
+      HttpResponse.json(
+        { error: { code: "INTERNAL_ERROR", message: "Đã xảy ra lỗi máy chủ" } },
+        { status: 404 }
+      )
+    )
+  )
+  renderWithProviders(
+    <WithMessages>
+      <AnhaCheckout
+        source={{ kind: "buyNow", productId: "1", variantId: "2", quantity: 1 }}
+      />
+    </WithMessages>
+  )
+  expect(
+    await screen.findByText("API nghiệp vụ chưa được mở.")
+  ).toBeInTheDocument()
+})

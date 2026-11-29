@@ -1,0 +1,203 @@
+{
+  "adminContent": {
+    "common": {
+      "loading": "Đang tải dữ liệu…",
+      "retry": "Thử lại",
+      "cancel": "Hủy",
+      "save": "Lưu",
+      "saving": "Đang lưu…",
+      "delete": "Xóa",
+      "edit": "Sửa",
+      "processing": "Đang xử lý…"
+    },
+    "errors": {
+      "notOpened": "API nghiệp vụ chưa được mở",
+      "forbidden": "Bạn không có quyền thực hiện thao tác này",
+      "network": "Không kết nối được máy chủ. Kiểm tra mạng và thử lại.",
+      "loadFailed": "Không tải được dữ liệu",
+      "notFound": "Không tìm thấy dữ liệu, có thể đã bị xóa",
+      "conflict": "Dữ liệu vừa được người khác thay đổi. Đã tải lại, vui lòng thử lại.",
+      "validation": "Dữ liệu không hợp lệ. Kiểm tra lại các trường.",
+      "unknown": "Đã có lỗi xảy ra. Vui lòng thử lại."
+    },
+    "categories": {
+      "title": "Danh mục toàn sàn",
+      "subtitle": "Cây phân loại dùng chung cho mọi gian hàng khi đăng sản phẩm",
+      "add": "Thêm danh mục",
+      "tree": {
+        "title": "Cây danh mục",
+        "summary": "{roots} nhóm · {children} danh mục con",
+        "search": "Tìm danh mục",
+        "loading": "Đang tải danh mục…",
+        "emptyTitle": "Chưa có danh mục nào",
+        "emptyDescription": "Thêm danh mục gốc đầu tiên để người bán có thể phân loại sản phẩm.",
+        "noMatch": "Không có danh mục phù hợp",
+        "collapse": "Thu gọn",
+        "expand": "Mở rộng",
+        "childCount": "{count} mục con",
+        "addChild": "Thêm danh mục con cho “{name}”"
+      },
+      "editor": {
+        "editTitle": "Sửa danh mục",
+        "createTitle": "Thêm danh mục",
+        "createHint": "Để trống danh mục cha để tạo nhóm gốc",
+        "childCount": "{count, plural, =0 {chưa có danh mục con} other {# danh mục con}}",
+        "deleteBlockedChildren": "Danh mục đang có {count} danh mục con nên chưa thể xóa. Hãy chuyển hoặc xóa các danh mục con trước.",
+        "placeholderTitle": "Chưa chọn danh mục",
+        "placeholderDescription": "Chọn một danh mục trong cây để sửa, hoặc bấm “Thêm danh mục”."
+      },
+      "fields": {
+        "name": "Tên danh mục",
+        "parent": "Danh mục cha",
+        "rootOption": "Không có (nhóm gốc)"
+      },
+      "errors": {
+        "nameRequired": "Nhập tên danh mục",
+        "nameTooLong": "Tên danh mục tối đa 100 ký tự",
+        "parentInvalid": "Danh mục cha không hợp lệ"
+      },
+      "toast": {
+        "created": "Đã thêm danh mục “{name}”",
+        "updated": "Đã lưu danh mục “{name}”",
+        "deleted": "Đã xóa danh mục “{name}”"
+      },
+      "confirmDelete": {
+        "title": "Xóa danh mục?",
+        "description": "Danh mục “{name}” sẽ bị xóa vĩnh viễn. Không thể xóa nếu danh mục còn danh mục con hoặc sản phẩm."
+      }
+    },
+    "homepage": {
+      "title": "Cấu hình trang chủ",
+      "subtitle": "Sắp xếp thành phần, quản lý banner, quảng cáo và danh mục hiển thị trên trang chủ sàn",
+      "loading": "Đang tải cấu hình trang chủ…",
+      "preview": {
+        "open": "Xem trước",
+        "title": "Xem trước bản nháp",
+        "description": "Các thành phần đang bật và trong lịch hiển thị tại thời điểm đã chọn, theo đúng thứ tự.",
+        "at": "Thời điểm xem trước (để trống = hiện tại)",
+        "empty": "Không có thành phần nào hiển thị tại thời điểm này"
+      },
+      "publish": {
+        "action": "Xuất bản",
+        "confirmTitle": "Xuất bản trang chủ?",
+        "confirmDescription": "Bản nháp phiên bản {version} ({count, plural, =0 {không có thay đổi} other {# thay đổi}}) sẽ thay thế trang chủ công khai ngay lập tức.",
+        "done": "Đã xuất bản trang chủ"
+      },
+      "draft": {
+        "pending": "Bản nháp có {count} thay đổi chưa xuất bản (phiên bản {version})",
+        "synced": "Bản nháp trùng với bản công khai (phiên bản {version})",
+        "lastPublished": "Lần xuất bản gần nhất {time} (phiên bản {version})",
+        "neverPublished": "Chưa xuất bản lần nào"
+      },
+      "order": {
+        "title": "Thành phần trang chủ",
+        "hint": "Kéo <grip></grip> hoặc dùng mũi tên để sắp xếp thứ tự",
+        "empty": "Chưa có thành phần nào",
+        "categoryCount": "{count} danh mục",
+        "moveUp": "Đưa “{title}” lên",
+        "moveDown": "Đưa “{title}” xuống",
+        "toggle": "Bật/tắt “{title}”",
+        "saved": "Đã lưu thứ tự trang chủ",
+        "enabled": "Đã bật “{title}”",
+        "disabled": "Đã tắt “{title}”"
+      },
+      "kind": {
+        "banner": "Banner chính",
+        "ad": "Quảng cáo giữa trang",
+        "category-section": "Danh mục nổi bật"
+      },
+      "status": {
+        "running": "Đang chạy",
+        "scheduled": "Lên lịch",
+        "expired": "Hết hạn",
+        "off": "Đang tắt"
+      },
+      "schedule": {
+        "always": "Luôn hiển thị",
+        "now": "Ngay",
+        "open": "Không hạn"
+      },
+      "columns": {
+        "schedule": "Lịch hiển thị",
+        "status": "Trạng thái",
+        "actions": "Thao tác"
+      },
+      "fields": {
+        "title": "Tiêu đề",
+        "targetUrl": "Liên kết",
+        "targetHint": "Đường dẫn nội bộ, bắt đầu bằng “/”",
+        "startsAt": "Bắt đầu",
+        "endsAt": "Kết thúc",
+        "imageUrl": "URL ảnh",
+        "imagePreview": "Ảnh xem trước",
+        "imageFailed": "Không hiển thị được ảnh từ URL này (có thể bị chặn bởi chính sách bảo mật)",
+        "imageEmpty": "Nhập URL ảnh để xem trước",
+        "enabled": "Hiển thị trên trang chủ",
+        "categories": "Danh mục"
+      },
+      "errors": {
+        "titleRequired": "Nhập tiêu đề",
+        "titleTooLong": "Tiêu đề tối đa 200 ký tự",
+        "targetRequired": "Nhập liên kết",
+        "targetInvalid": "Liên kết phải là đường dẫn nội bộ bắt đầu bằng “/”, không chứa khoảng trắng",
+        "imageRequired": "Nhập URL ảnh",
+        "imageInvalid": "URL ảnh phải bắt đầu bằng https:// hoặc “/”, không chứa khoảng trắng",
+        "urlTooLong": "Đường dẫn tối đa 2048 ký tự",
+        "scheduleOrder": "Thời gian kết thúc phải sau thời gian bắt đầu",
+        "categoriesRequired": "Chọn ít nhất một danh mục",
+        "categoriesTooMany": "Chọn tối đa 30 danh mục",
+        "categoriesInvalid": "Danh mục không hợp lệ"
+      },
+      "banner": {
+        "sectionTitle": "Banner chính",
+        "sectionHint": "Kích thước gợi ý 1440 × 480 px",
+        "add": "Thêm banner",
+        "column": "Banner",
+        "emptyTitle": "Chưa có banner",
+        "emptyDescription": "Thêm banner để hiển thị ở đầu trang chủ.",
+        "createTitle": "Thêm banner",
+        "editTitle": "Sửa banner",
+        "save": "Lưu banner",
+        "created": "Đã thêm banner vào bản nháp",
+        "updated": "Đã cập nhật banner trong bản nháp",
+        "imageHint": "Chưa hỗ trợ tải ảnh lên; nhập URL ảnh https:// hoặc đường dẫn nội bộ (gợi ý 1440 × 480 px)"
+      },
+      "ad": {
+        "sectionTitle": "Quảng cáo giữa trang",
+        "sectionHint": "Kích thước gợi ý 680 × 240 px",
+        "add": "Thêm quảng cáo",
+        "column": "Quảng cáo",
+        "emptyTitle": "Chưa có quảng cáo",
+        "emptyDescription": "Thêm quảng cáo để hiển thị giữa trang chủ.",
+        "createTitle": "Thêm quảng cáo",
+        "editTitle": "Sửa quảng cáo",
+        "save": "Lưu quảng cáo",
+        "created": "Đã thêm quảng cáo vào bản nháp",
+        "updated": "Đã cập nhật quảng cáo trong bản nháp",
+        "imageHint": "Chưa hỗ trợ tải ảnh lên; nhập URL ảnh https:// hoặc đường dẫn nội bộ (gợi ý 680 × 240 px)"
+      },
+      "section": {
+        "sectionTitle": "Danh mục nổi bật",
+        "sectionHint": "Chọn từ danh mục toàn sàn · tối đa 30 danh mục mỗi khu vực",
+        "add": "Thêm",
+        "emptyTitle": "Chưa có khu vực danh mục nổi bật",
+        "emptyDescription": "Tạo khu vực để giới thiệu các danh mục trên trang chủ.",
+        "createTitle": "Thêm khu vực danh mục",
+        "editTitle": "Sửa khu vực danh mục",
+        "save": "Lưu khu vực",
+        "created": "Đã thêm khu vực danh mục vào bản nháp",
+        "updated": "Đã cập nhật khu vực danh mục trong bản nháp",
+        "selectedCount": "(đã chọn {count}/{max})",
+        "unknownCategory": "Danh mục #{id}",
+        "removeCategory": "Bỏ “{name}”",
+        "addCategory": "+ Thêm danh mục…",
+        "categoriesFailed": "Không tải được danh sách danh mục; tên danh mục có thể hiển thị dạng mã."
+      },
+      "confirmDelete": {
+        "title": "Xóa thành phần?",
+        "description": "“{title}” sẽ bị xóa khỏi bản nháp. Trang chủ công khai chỉ thay đổi sau khi xuất bản.",
+        "done": "Đã xóa “{title}” khỏi bản nháp"
+      }
+    }
+  }
+}

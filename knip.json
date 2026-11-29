@@ -1,0 +1,87 @@
+{
+  "$schema": "https://unpkg.com/knip@6/schema.json",
+  "ignoreUnresolved": ["next"],
+  "workspaces": {
+    ".": {
+      "project": [
+        "*.{js,ts}",
+        "scripts/*.mjs",
+        "packages/**/*.{ts,tsx,js,mjs}"
+      ],
+      "paths": {
+        "@shared/ui/*": ["packages/ui/src/*"]
+      },
+      "ignoreDependencies": [
+        "lint-staged",
+        "prisma",
+        "react",
+        "react-dom",
+        "tailwindcss",
+        "tw-animate-css",
+        "@tailwindcss/postcss",
+        "shadcn",
+        "@typespec/http",
+        "@typespec/openapi",
+        "@typespec/openapi3",
+        "@typespec/compiler"
+      ],
+      "entry": [
+        "scripts/*.mjs",
+        "packages/ui/src/**/*.{ts,tsx}",
+        "packages/api-client/src/index.ts",
+        "packages/api-client/src/transport/server.ts",
+        "packages/api-client/src/generated/**/*.ts",
+        "packages/api-contract/src/index.ts",
+        "packages/api-contract/src/generated/**/*.ts",
+        "packages/*/orval.config.ts"
+      ]
+    },
+    "apps/admin": {
+      "entry": [
+        "app/**/{page,layout,template,error,loading,not-found,route}.{ts,tsx}",
+        "tests/**/*.{test,spec}.{ts,tsx}",
+        "tests/e2e/**/*.spec.ts"
+      ],
+      "project": ["**/*.{ts,tsx}"],
+      "ignoreDependencies": ["pino-pretty"]
+    },
+    "apps/storefront": {
+      "entry": [
+        "app/**/{page,layout,template,error,loading,not-found,route}.{ts,tsx}",
+        "tests/**/*.{test,spec}.{ts,tsx}",
+        "tests/e2e/**/*.spec.ts"
+      ],
+      "project": ["**/*.{ts,tsx}"],
+      "ignoreDependencies": ["pino-pretty", "@testing-library/user-event"]
+    },
+    "apps/seller": {
+      "entry": [
+        "app/**/{page,layout,template,error,loading,not-found,route}.{ts,tsx}",
+        "tests/**/*.{test,spec}.{ts,tsx}",
+        "tests/e2e/**/*.spec.ts"
+      ],
+      "project": ["**/*.{ts,tsx}"],
+      "ignoreDependencies": ["pino-pretty"]
+    },
+    "apps/api": {
+      "entry": ["src/main.ts", "test/**/*.spec.ts"],
+      "project": ["src/**/*.ts", "test/**/*.ts"],
+      "ignore": [
+        "src/common/api-value.ts",
+        "src/infrastructure/mail/mail.module.ts",
+        "src/infrastructure/queue/queue.module.ts"
+      ],
+      "ignoreDependencies": [
+        "@jest/globals",
+        "@nestjs/schematics",
+        "@nestjs/terminus",
+        "@nestjs/throttler",
+        "@prisma/client",
+        "better-auth",
+        "nestjs-pino",
+        "pino",
+        "pino-http"
+      ]
+    }
+  }
+}

@@ -1,0 +1,37 @@
+/* Vỏ chung khu người mua. Bố cục chi tiết dùng utility Tailwind trong component;
+   tệp này chỉ giữ các lớp nền được nhiều màn hình dùng chung. */
+.anha-shop {
+  display: flex;
+  flex-direction: column;
+  min-height: 100svh;
+  color: #252821;
+  background: #f9f6f2;
+  color-scheme: light;
+}
+.anha-shop > main {
+  flex: 1;
+}
+/* Vùng nội dung 1248px, lề hai bên 16px trên màn hình hẹp. */
+.anha-shop-width {
+  width: min(100% - 2rem, 1248px);
+  margin-inline: auto;
+}
+/* Nút viền "Xem thêm" dưới lưới sản phẩm. */
+.anha-shop-more {
+  display: grid;
+  place-items: center;
+  width: fit-content;
+  min-width: 176px;
+  height: 40px;
+  margin: 1.75rem auto 0;
+  padding-inline: 1.25rem;
+  border: 1px solid #247456;
+  border-radius: 2px;
+  color: #247456;
+  font-size: 0.8125rem;
+  font-weight: 600;
+  transition: background-color 150ms;
+}
+.anha-shop-more:hover {
+  background: #e3efe8;
+}

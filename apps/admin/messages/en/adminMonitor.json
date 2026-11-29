@@ -1,0 +1,278 @@
+{
+  "adminMonitor": {
+    "state": {
+      "loading": "Loading data…",
+      "error": "Could not load data. Please try again.",
+      "notOpen": "This business API is not available yet.",
+      "forbidden": "You do not have permission to view this data.",
+      "empty": "No data yet.",
+      "retry": "Retry"
+    },
+    "pager": {
+      "label": "Pagination",
+      "prev": "Previous",
+      "next": "Next"
+    },
+    "status": {
+      "ChoXuLy": "Pending",
+      "DaXuLy": "Resolved"
+    },
+    "subject": {
+      "product": "Product #{id}",
+      "order": "Order #{id}",
+      "store": "Store #{id}"
+    },
+    "case": {
+      "noEvidence": "No evidence attached.",
+      "evidenceItem": "Evidence {index}",
+      "noHistory": "No handling actions yet.",
+      "actor": "Staff #{id}",
+      "result": "Outcome",
+      "closedAt": "Closed at {date}",
+      "requester": "Submitted by",
+      "subject": "Subject",
+      "content": "Content",
+      "evidence": "Evidence",
+      "notFound": "Case not found or the business API is not available yet.",
+      "breadcrumb": "Breadcrumb",
+      "invalidId": "Invalid case ID.",
+      "titles": {
+        "complaint": "Complaint {id}",
+        "report": "Product report {id}",
+        "dispute": "Dispute {id}"
+      },
+      "submitted": "Submitted by {name} at {date}",
+      "viewHistory": "Handling history",
+      "order": "Order",
+      "store": "Store",
+      "product": "Product",
+      "handler": "Handler",
+      "unassigned": "Unassigned",
+      "requesterRole": {
+        "complaint": "Complainant",
+        "report": "Buyer reporting a product",
+        "dispute": "Buyer requesting return"
+      },
+      "timeline": "Handling timeline",
+      "decisionTitle": {
+        "complaint": "Complaint resolution",
+        "report": "Product report resolution",
+        "dispute": "Arbitration decision"
+      },
+      "decisionHint": "The outcome is sent to the involved parties and recorded in the handling history.",
+      "evidenceCount": "Evidence ({count})",
+      "evidenceSides": {
+        "NguoiMua": "Buyer",
+        "CuaHang": "Store",
+        "NhanVien": "Staff"
+      },
+      "evidenceSources": {
+        "TaoHoSo": "Case created",
+        "TuChoi": "Refusal",
+        "BoSung": "Supplement"
+      }
+    },
+    "decision": {
+      "outcome": "Outcome",
+      "outcomeRequired": "Choose an outcome.",
+      "reason": "Grounds for decision",
+      "reasonPlaceholder": "Explain the grounds and evidence for this outcome",
+      "reasonRequired": "Enter the grounds for the decision.",
+      "reasonTooLong": "Grounds must be at most {max} characters.",
+      "lockProduct": "Lock the reported product",
+      "noPartialRefund": "A return dispute has only two outcomes, with no partial refunds (R-04, R-24). Arbitration comes first; the buyer ships the item back afterwards.",
+      "notice": "The outcome cannot be edited after submission.",
+      "submit": "Submit outcome",
+      "submitting": "Submitting…",
+      "confirmTitle": "Confirm outcome",
+      "confirmBody": "Record outcome “{outcome}” for case {caseId}? This cannot be undone.",
+      "cancel": "Cancel",
+      "confirm": "Confirm",
+      "success": "Outcome recorded.",
+      "conflict": "This case was already handled or has just changed. Data has been reloaded.",
+      "forbidden": "You do not have permission to handle this type of case.",
+      "notFound": "Case not found or the business API is not available yet.",
+      "failed": "Could not record the outcome. Please try again.",
+      "outcomes": {
+        "ChapNhan": {
+          "label": "Accept complaint",
+          "hint": "The complaint is justified"
+        },
+        "TuChoi": {
+          "label": "Reject complaint",
+          "hint": "Insufficient grounds to accept"
+        },
+        "ViPham": {
+          "label": "Violation",
+          "hint": "The reported product violates marketplace rules"
+        },
+        "KhongViPham": {
+          "label": "No violation",
+          "hint": "Close the report without action on the product"
+        },
+        "NguoiMuaThang": {
+          "label": "Buyer wins",
+          "hint": "Buyer ships the item back within 7 days; once the store confirms receipt, the refund goes to the Anhà Wallet"
+        },
+        "NguoiBanThang": {
+          "label": "Seller wins",
+          "hint": "Refund rejected; the order moves to Received and is paid out to the store"
+        }
+      }
+    },
+    "cases": {
+      "title": "Complaints & Disputes",
+      "description": "Handle buyer complaints, product reports and return disputes",
+      "tabsLabel": "Filter cases",
+      "tabs": {
+        "open": "All open",
+        "complaint": "Complaints",
+        "report": "Product reports",
+        "dispute": "Return disputes",
+        "closed": "Closed"
+      },
+      "kinds": {
+        "complaint": "Complaint",
+        "report": "Product report",
+        "dispute": "Return dispute"
+      },
+      "empty": "No cases.",
+      "columns": {
+        "id": "ID",
+        "requester": "Submitted by",
+        "subject": "Subject",
+        "evidence": "Evidence",
+        "status": "Status",
+        "createdAt": "Submitted"
+      },
+      "summary": "Page {page} · {total} cases",
+      "previewLabel": "Case preview",
+      "selectHint": "Select a case to view details and take action.",
+      "closePreview": "Close",
+      "openDetail": "Open arbitration page"
+    },
+    "history": {
+      "title": "Handling history",
+      "description": "Staff action log for each complaint, product report and dispute",
+      "caseIdLabel": "Case ID",
+      "placeholder": "Case ID, e.g. report:900000000501",
+      "hint": "Format complaint:id, report:id or dispute:orderId:storeId",
+      "invalidId": "Invalid case ID format.",
+      "search": "Look up",
+      "prompt": "Enter a case ID to view its handling log.",
+      "empty": "This case has no handling actions yet.",
+      "columns": {
+        "time": "Time",
+        "actor": "Handler",
+        "action": "Action",
+        "case": "Case",
+        "note": "Note"
+      },
+      "actor": "Staff #{id}",
+      "page": "Page {page}"
+    },
+    "analytics": {
+      "title": "Marketplace statistics",
+      "description": "Finance, operations, growth and rankings for the selected period",
+      "periodLabel": "Period",
+      "presets": {
+        "all": "All time",
+        "last7Days": "7 days",
+        "last30Days": "30 days",
+        "custom": "Custom"
+      },
+      "from": "From",
+      "to": "To",
+      "apply": "Apply",
+      "invalidRange": "Pick a start date before the end date, not later than today.",
+      "range": "Period {from} – {to}",
+      "rangeAll": "Since launch until {to}",
+      "finance": {
+        "title": "Finance",
+        "payments": "Total payments",
+        "refunds": "Refunds to buyers",
+        "buyerWallets": "Buyer wallet balance",
+        "sellerWallets": "Seller wallet balance",
+        "asOf": "Current balance · {date}"
+      },
+      "operations": {
+        "title": "Operations",
+        "totalOrders": "Total orders",
+        "successRate": "Delivered successfully",
+        "cancelRate": "Cancellation rate",
+        "orders": "{count} orders",
+        "byStatus": "Orders by status",
+        "status": {
+          "ThanhCong": "Successful",
+          "Cho": "Pending",
+          "ThatBai": "Failed",
+          "Huy": "Cancelled"
+        }
+      },
+      "growth": {
+        "title": "Growth",
+        "start": "Start of period",
+        "end": "End of period",
+        "series": {
+          "users": "Accounts",
+          "stores": "Stores"
+        },
+        "newUsers": "New accounts",
+        "newStores": "New stores",
+        "inactiveUsers": "Inactive accounts",
+        "inactiveHint": "No sign-in in 6 months"
+      },
+      "ranking": {
+        "title": "Rankings",
+        "viewLabel": "Ranking type",
+        "stores": "Stores",
+        "products": "Products",
+        "store": "Store",
+        "product": "Product",
+        "netRevenue": "Net revenue",
+        "unitsSold": "Units sold"
+      }
+    },
+    "dispute": {
+      "title": "Return request",
+      "code": "Return code",
+      "status": "Return status",
+      "reason": "Buyer reason",
+      "description": "Description",
+      "feeBearer": "Return shipping paid by",
+      "feeBearerHint": "Declared by the buyer with the request; recorded only",
+      "feeBearers": {
+        "NguoiBan": "Store",
+        "NguoiMua": "Buyer",
+        "unknown": "Not recorded"
+      },
+      "requestedAt": "Requested at",
+      "sellerDeadline": "Store response deadline",
+      "respondedAt": "Store responded at",
+      "buyerShipDeadline": "Buyer ship-back deadline",
+      "notYet": "Not at the ship-back step yet",
+      "notApplicable": "Not applicable",
+      "buyerEvidence": "Buyer evidence sent with the request",
+      "noUrls": "No attachments.",
+      "refusalTitle": "Store refused the return",
+      "refusedAt": "Refused at {date}",
+      "refusalEvidence": "Store evidence",
+      "returnStatus": {
+        "ChoNguoiBan": "Awaiting seller",
+        "ChoGuiTra": "Awaiting ship-back",
+        "DangGuiTra": "Shipping back",
+        "DangTranhChap": "In dispute",
+        "HoanTat": "Completed",
+        "TuChoi": "Rejected",
+        "DaHuy": "Cancelled"
+      },
+      "storeOrderStatusLabel": "Store order status",
+      "storeOrderStatus": {
+        "DangHoanHang": "Returning",
+        "DaNhan": "Received"
+      },
+      "resultTitle": "Decided: {outcome}",
+      "decidedAt": "Decided at {date}"
+    }
+  }
+}

@@ -1,0 +1,173 @@
+{
+  "adminShell": {
+    "brand": {
+      "name": "Anhà",
+      "internal": "Internal"
+    },
+    "nav": {
+      "label": "Internal navigation",
+      "overview": "Overview",
+      "groupOperations": "Operations",
+      "groupContent": "Content",
+      "groupMonitoring": "Monitoring",
+      "dashboard": "Overview",
+      "stores": "Stores",
+      "accounts": "Accounts",
+      "cases": "Complaints",
+      "categories": "Marketplace categories",
+      "homepage": "Homepage & banners",
+      "analytics": "Analytics",
+      "caseHistory": "Case history",
+      "notifications": "Notifications",
+      "badge": "{count} items to handle"
+    },
+    "account": {
+      "greeting": "Hello,",
+      "menu": "Open account menu",
+      "notifications": "Notifications",
+      "unreadNotifications": "Notifications, {count} unread",
+      "logout": "Sign out",
+      "loggingOut": "Signing out…",
+      "logoutFailed": "Could not sign out. Please try again."
+    },
+    "states": {
+      "loading": "Loading data…",
+      "notOpen": "This business API is not available yet",
+      "forbidden": "You do not have permission to view this data.",
+      "generic": "Could not load data. Check your connection and try again.",
+      "short": "Failed to load",
+      "retry": "Retry"
+    },
+    "auth": {
+      "show": "Show",
+      "hide": "Hide",
+      "showPassword": "Show password",
+      "hidePassword": "Hide password",
+      "errors": {
+        "emailRequired": "Please enter your email.",
+        "emailInvalid": "Invalid email address.",
+        "passwordRequired": "Please enter your password.",
+        "otpInvalid": "The OTP has 6 digits.",
+        "passwordMin": "Password must be at least {min} characters.",
+        "passwordMismatch": "Passwords do not match."
+      }
+    },
+    "login": {
+      "title": "Welcome back!",
+      "subtitle": "For marketplace staff",
+      "email": "Email",
+      "emailPlaceholder": "Enter your email address",
+      "password": "Password",
+      "passwordPlaceholder": "Enter your password",
+      "submit": "Sign in",
+      "submitting": "Signing in…",
+      "failed": "Sign-in failed. Please try again.",
+      "forgotPassword": "Forgot password?"
+    },
+    "forgot": {
+      "title": "Forgot password",
+      "subtitle": "Enter your registered email to receive an OTP.",
+      "email": "Email",
+      "emailPlaceholder": "Enter your email address",
+      "otp": "OTP code",
+      "otpPlaceholder": "Enter the 6-digit code",
+      "sendOtp": "Send OTP",
+      "newPassword": "New password",
+      "newPasswordPlaceholder": "Enter a new password",
+      "confirmPassword": "Confirm password",
+      "confirmPasswordPlaceholder": "Re-enter the new password",
+      "submit": "Reset password",
+      "unavailable": "This business API is not available yet: staff password recovery is not supported. Contact an administrator to reset your password.",
+      "backToLogin": "Back to sign in"
+    },
+    "dashboard": {
+      "title": "Marketplace overview",
+      "subtitle": "Marketplace-wide activity",
+      "rangeBetween": "{from} – {to}",
+      "rangeUntil": "until {to}",
+      "period": {
+        "label": "Choose reporting period",
+        "today": "Today",
+        "last7Days": "7 days",
+        "last30Days": "30 days",
+        "custom": "Custom",
+        "from": "From",
+        "to": "To",
+        "apply": "Apply",
+        "errors": {
+          "missing": "Pick both a start and an end date.",
+          "order": "The start date must be before the end date and not in the future."
+        }
+      },
+      "tasks": {
+        "title": "To handle",
+        "subtitle": "Operations staff queue",
+        "pendingStores": "Store applications awaiting review",
+        "pendingDisputes": "Open return disputes",
+        "pendingReports": "Open product reports"
+      },
+      "finance": {
+        "title": "Finance",
+        "subtitle": "For the selected period",
+        "totalPayments": "Total payments",
+        "totalRefunds": "Total refunds",
+        "successfulOrders": "Successful orders",
+        "newAccounts": "New accounts"
+      },
+      "growth": {
+        "title": "Growth",
+        "subtitle": "Start versus end of period",
+        "totalUsers": "Total accounts",
+        "totalStores": "Total stores",
+        "inactiveUsers": "Inactive accounts (6 months)",
+        "change": "{from} → {to} (+{delta})"
+      },
+      "operations": {
+        "title": "Operations",
+        "subtitle": "For the selected period",
+        "totalOrders": "Total orders",
+        "successRate": "Delivered successfully",
+        "cancelRate": "Cancellation rate",
+        "pendingOrders": "Pending orders",
+        "failedOrders": "Failed orders",
+        "activeStores": "Active stores"
+      },
+      "ranking": {
+        "stores": "Top stores",
+        "storesHint": "By net revenue in the period",
+        "products": "Top products",
+        "productsHint": "By units sold in the period",
+        "unitsSold": "{count} sold",
+        "empty": "No data for this period."
+      }
+    },
+    "notifications": {
+      "title": "Notifications",
+      "subtitle": "Notifications for your staff account",
+      "markAll": "Mark all as read",
+      "markingAll": "Updating…",
+      "markedAll": "Marked {count} notifications as read.",
+      "markAllFailed": "Could not mark as read. Please try again.",
+      "filter": "Filter notifications",
+      "all": "All",
+      "unread": "Unread",
+      "listLabel": "Notification list",
+      "today": "Today",
+      "earlier": "Earlier",
+      "unreadDot": "Unread",
+      "loading": "Loading notifications…",
+      "loadMore": "Load more",
+      "loadingMore": "Loading…",
+      "empty": "No notifications yet.",
+      "emptyUnread": "No unread notifications.",
+      "detail": {
+        "label": "Notification detail",
+        "placeholder": "Select a notification to see its detail.",
+        "loading": "Opening notification…",
+        "notFound": "This notification was not found.",
+        "type": "Type",
+        "related": "Related object"
+      }
+    }
+  }
+}

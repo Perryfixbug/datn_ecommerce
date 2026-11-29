@@ -1,0 +1,388 @@
+{
+  "commerce": {
+    "common": {
+      "retry": "Thử lại",
+      "backHome": "Về trang chủ",
+      "continueShopping": "Tiếp tục mua sắm",
+      "loadingMore": "Đang tải…",
+      "apiUnavailable": "API nghiệp vụ chưa được mở.",
+      "loadFailed": "Không tải được dữ liệu.",
+      "quantity": "Số lượng {count}",
+      "variant": "Phân loại: {name}",
+      "unauthorized": "Phiên đăng nhập đã hết hạn. Vui lòng đăng nhập lại.",
+      "forbidden": "Tài khoản không có quyền thực hiện thao tác này.",
+      "failed": "Không thể hoàn tất yêu cầu. Vui lòng thử lại."
+    },
+    "steps": {
+      "label": "Các bước đặt hàng",
+      "cart": "Giỏ hàng",
+      "voucher": "Voucher",
+      "address": "Địa chỉ",
+      "payment": "Thanh toán"
+    },
+    "summary": {
+      "title": "Tóm tắt đơn hàng",
+      "subtotal": "Tiền hàng · {count} sản phẩm",
+      "shipping": "Phí vận chuyển",
+      "discount": "Giảm từ voucher cửa hàng",
+      "total": "Tổng thanh toán",
+      "shippingPending": "0 ₫ (chưa chốt)",
+      "shippingPendingHint": "Công thức phí giao chưa được chốt; hiện hệ thống tính 0 ₫."
+    },
+    "checkout": {
+      "addressTitle": "Địa chỉ giao hàng",
+      "paymentTitle": "Thanh toán",
+      "noSelection": "Chọn ít nhất một sản phẩm từ giỏ hàng.",
+      "openCart": "Mở giỏ hàng",
+      "addressesLoading": "Đang tải sổ địa chỉ…",
+      "addressesEmpty": "Bạn chưa có địa chỉ giao hàng. Thêm địa chỉ mới để tiếp tục.",
+      "addressList": "Chọn địa chỉ giao hàng",
+      "default": "Mặc định",
+      "typeNhaRieng": "Nhà riêng",
+      "typeVanPhong": "Văn phòng",
+      "addAddress": "Thêm địa chỉ",
+      "manageAddresses": "Quản lý sổ địa chỉ",
+      "saveContinue": "Lưu và tiếp tục",
+      "quoting": "Đang tính tổng…",
+      "backCart": "Quay lại giỏ hàng",
+      "deliveryAddress": "Địa chỉ nhận hàng",
+      "changeAddress": "Thay đổi địa chỉ",
+      "paymentMethod": "Phương thức thanh toán",
+      "methods": {
+        "COD": "Thanh toán khi nhận hàng",
+        "CODHint": "Trả tiền khi nhận được đơn hàng.",
+        "Vi": "Ví Anhà",
+        "ViBalance": "Thanh toán bằng số dư khả dụng trong ví · Số dư {balance}.",
+        "ViUnavailable": "Chưa dùng được: số dư {balance} không đủ hoặc ví đang bị khóa.",
+        "QR": "Chuyển khoản QR",
+        "QRHint": "Quét mã QR bằng ứng dụng ngân hàng qua VNPay."
+      },
+      "itemsTitle": "Sản phẩm trong đơn",
+      "itemMeta": "{variant} · SL {count}",
+      "placeOrder": "Đặt hàng",
+      "placing": "Đang đặt hàng…",
+      "backAddress": "Quay lại địa chỉ giao hàng",
+      "paymentLinkError": "Không thể mở trang thanh toán VNPay sandbox.",
+      "successTitle": "Đặt hàng thành công",
+      "successBody": "Anhà đã nhận đơn hàng của bạn.",
+      "orderCode": "Mã đơn hàng · {code}",
+      "viewOrders": "Xem lịch sử đơn hàng",
+      "voucherTitle": "Voucher",
+      "quotingLoading": "Đang lấy báo giá…",
+      "toAddress": "Tiếp tục đến địa chỉ",
+      "backVoucher": "Quay lại voucher",
+      "wholesale": "Giá sỉ",
+      "qty": "SL {count}",
+      "noteLabel": "Ghi chú cho cửa hàng",
+      "optional": "(tùy chọn)",
+      "notePlaceholder": "Nhập ghi chú cho {store}…",
+      "expired": "Báo giá đã hết hiệu lực nên hệ thống đã tính lại. Kiểm tra lại trước khi tiếp tục.",
+      "quoteChanged": "Báo giá đã thay đổi: {reason} Kiểm tra báo giá mới rồi bấm Đặt hàng để xác nhận lại.",
+      "quoteChangedReason": "giá, tồn kho, voucher hoặc phí giao vừa được cập nhật.",
+      "alreadyPlaced": "Báo giá này đã được đặt thành đơn.",
+      "expiresAt": "Báo giá hiệu lực đến {time}.",
+      "successWallet": "Đơn hàng đã được thanh toán bằng Ví Anhà."
+    },
+    "addressForm": {
+      "title": "Thêm địa chỉ mới",
+      "description": "Địa chỉ mới được lưu vào sổ địa chỉ của bạn.",
+      "recipient": "Họ và tên người nhận",
+      "recipientPlaceholder": "Nhập họ và tên",
+      "phone": "Số điện thoại",
+      "phonePlaceholder": "Nhập số điện thoại",
+      "province": "Tỉnh / thành phố",
+      "provincePlaceholder": "Chọn tỉnh / thành phố",
+      "ward": "Phường / xã",
+      "wardPlaceholder": "Chọn phường / xã",
+      "detail": "Địa chỉ chi tiết",
+      "detailPlaceholder": "Số nhà, tên đường và thông tin bổ sung",
+      "type": "Loại địa chỉ",
+      "setDefault": "Đặt làm địa chỉ mặc định",
+      "cancel": "Hủy",
+      "save": "Lưu địa chỉ",
+      "saving": "Đang lưu…",
+      "invalid": "Kiểm tra lại họ tên, số điện thoại (10 số, bắt đầu bằng 0), tỉnh, phường và địa chỉ chi tiết.",
+      "locationsError": "Không tải được danh sách địa giới hành chính.",
+      "saveFailed": "Chưa lưu được địa chỉ. Vui lòng thử lại."
+    },
+    "status": {
+      "ChoXacNhan": "Chờ xác nhận",
+      "DangChuanBi": "Đang chuẩn bị",
+      "DangGiao": "Đang giao",
+      "DaGiao": "Đã giao",
+      "DaNhan": "Đã nhận",
+      "DaHuy": "Đã hủy",
+      "DangHoanHang": "Đang hoàn hàng",
+      "DaHoanTien": "Đã hoàn tiền"
+    },
+    "orders": {
+      "title": "Lịch sử đơn hàng",
+      "filterLabel": "Lọc theo trạng thái",
+      "all": "Tất cả",
+      "loading": "Đang tải đơn hàng…",
+      "empty": "Bạn chưa có đơn hàng phù hợp.",
+      "storeCode": "Mã đơn shop: {code}",
+      "orderCode": "Đơn chính: {code}",
+      "placedAt": "Ngày đặt: {date}",
+      "total": "Tổng tiền đơn",
+      "latest": "Cập nhật gần nhất: {title} · {time}",
+      "viewDetail": "Xem chi tiết",
+      "loadMore": "Xem thêm đơn hàng",
+      "unitPrice": "Đơn giá {price}",
+      "lineDiscount": "Giảm {value}",
+      "awaitingPayment": "Chờ thanh toán",
+      "returnBadge": "Hoàn hàng: {status}"
+    },
+    "detail": {
+      "back": "Về lịch sử đơn hàng",
+      "title": "Chi tiết đơn hàng",
+      "loading": "Đang tải đơn hàng…",
+      "progress": "Tiến trình giao hàng",
+      "shippingAddress": "Địa chỉ giao hàng",
+      "paymentSummary": "Tóm tắt thanh toán",
+      "subtotal": "Tiền hàng",
+      "shipping": "Phí vận chuyển",
+      "discount": "Giảm từ voucher",
+      "total": "Tổng tiền đơn",
+      "payment": {
+        "COD": "Thanh toán khi nhận hàng (COD)",
+        "QR": "VNPay QR",
+        "Vi": "Ví Anhà"
+      },
+      "timeline": "Nhật ký đơn hàng",
+      "timelineEmpty": "Chưa có cập nhật.",
+      "deliveredTitle": "Đơn hàng đã giao",
+      "deliveredBody": "Nếu bạn không xác nhận hoặc gửi yêu cầu hoàn hàng trong thời hạn quy định kể từ khi giao, hệ thống sẽ tự chuyển đơn sang Đã nhận.",
+      "actions": {
+        "cancel": "Hủy đơn",
+        "confirmReceipt": "Xác nhận nhận hàng",
+        "requestReturn": "Yêu cầu hoàn hàng",
+        "markReturnShipped": "Đã gửi hàng trả"
+      },
+      "cancelTitle": "Hủy đơn hàng",
+      "cancelSubtitle": "Đơn shop {code} · {store}",
+      "reason": "Lý do hủy",
+      "reasonPlaceholder": "Nhập lý do hủy đơn",
+      "goBack": "Quay lại",
+      "confirmCancel": "Xác nhận hủy đơn",
+      "receiptTitle": "Xác nhận đã nhận hàng?",
+      "receiptBody": "Sau khi xác nhận, đơn shop {code} chuyển sang Đã nhận và bạn không thể yêu cầu hoàn hàng nữa.",
+      "confirmReceipt": "Xác nhận",
+      "returnDeadline": "Hạn yêu cầu hoàn hàng: {time}.",
+      "cancelledTitle": "Đơn đã hủy bởi {actor}",
+      "cancelledReason": "Lý do: {reason}",
+      "awaitingPayment": "Đơn đang chờ thanh toán VNPay. Đơn sẽ tự hủy nếu thanh toán thất bại hoặc quá hạn 15 phút.",
+      "trackingCode": "Mã vận đơn: {code}",
+      "note": "Ghi chú cho cửa hàng: {note}",
+      "discountCode": "Giảm từ voucher {code}",
+      "timestamps": "Mốc thời gian",
+      "cancelled": "Đã hủy đơn hàng.",
+      "received": "Đã xác nhận nhận hàng.",
+      "returnRequested": "Đã gửi yêu cầu hoàn hàng.",
+      "paymentStatus": {
+        "Cho": "Chưa thanh toán",
+        "ThanhCong": "Đã thanh toán",
+        "ThatBai": "Thanh toán thất bại",
+        "Huy": "Đã hủy thanh toán"
+      },
+      "actors": {
+        "NguoiMua": "Người mua",
+        "NguoiBan": "Cửa hàng",
+        "HeThong": "Hệ thống",
+        "NhanVienSan": "Nhân viên sàn"
+      },
+      "moments": {
+        "placedAt": "Đặt hàng",
+        "confirmedAt": "Cửa hàng xác nhận",
+        "shippedAt": "Bàn giao vận chuyển",
+        "expectedDeliveryDate": "Dự kiến giao",
+        "deliveredAt": "Đã giao",
+        "receivedAt": "Đã nhận",
+        "cancelledAt": "Đã hủy"
+      }
+    },
+    "voucher": {
+      "label": "Voucher của {store}",
+      "none": "Chưa áp voucher cho đơn này.",
+      "loading": "Đang tải voucher…",
+      "empty": "Cửa hàng chưa có voucher khả dụng.",
+      "appliedDiscount": "Giảm {value} cho đơn {store}",
+      "apply": "Áp dụng",
+      "applyCode": "Áp dụng voucher {code}",
+      "remove": "Bỏ áp dụng",
+      "applied": "Đã áp voucher.",
+      "removed": "Đã bỏ voucher.",
+      "codeLabel": "Mã voucher của {store}",
+      "codePlaceholder": "Nhập mã voucher",
+      "codeInvalid": "Mã voucher gồm 3–30 chữ cái hoặc chữ số.",
+      "amount": "Giảm {value}",
+      "percent": "Giảm {value}%",
+      "percentMax": "Giảm {value}%, tối đa {max}",
+      "minOrder": "Đơn tối thiểu {value}",
+      "estimated": "Dự kiến giảm {value}",
+      "endsAt": "HSD {time}",
+      "reason": {
+        "ChuaDatDonToiThieu": "Chưa đạt giá trị đơn tối thiểu",
+        "DaSuDung": "Bạn đã dùng voucher này"
+      }
+    },
+    "vnpay": {
+      "title": "Kết quả thanh toán VNPay",
+      "missing": "Thiếu thông tin kết quả thanh toán từ VNPay.",
+      "verifying": "Đang xác minh kết quả thanh toán…",
+      "total": "Số tiền: {total}",
+      "responseCode": "Mã phản hồi VNPay: {code}",
+      "backCart": "Về giỏ hàng",
+      "status": {
+        "ThanhCong": "Thanh toán thành công",
+        "Cho": "Đang chờ xác nhận thanh toán",
+        "ThatBai": "Thanh toán thất bại",
+        "Huy": "Thanh toán đã hủy"
+      },
+      "body": {
+        "ThanhCong": "Anhà đã nhận đơn hàng và khoản thanh toán của bạn.",
+        "Cho": "Hệ thống chưa nhận xác nhận từ VNPay. Kiểm tra lại trạng thái trong lịch sử đơn hàng sau ít phút.",
+        "ThatBai": "Đơn hàng đã bị hủy và sản phẩm đã được đưa về giỏ hàng. Bạn có thể đặt lại từ giỏ.",
+        "Huy": "Đơn hàng đã bị hủy và sản phẩm đã được đưa về giỏ hàng. Bạn có thể đặt lại từ giỏ."
+      }
+    },
+    "returnStatus": {
+      "ChoNguoiBan": "Chờ cửa hàng phản hồi",
+      "ChoGuiTra": "Chờ gửi hàng trả",
+      "DangGuiTra": "Đang gửi hàng trả",
+      "DangTranhChap": "Đang tranh chấp",
+      "HoanTat": "Đã hoàn tiền",
+      "TuChoi": "Bị từ chối",
+      "DaHuy": "Đã hủy"
+    },
+    "returnForm": {
+      "title": "Yêu cầu hoàn hàng",
+      "description": "Đơn shop {code} · Hạn gửi yêu cầu: {deadline}",
+      "reason": "Lý do hoàn hàng",
+      "reasonPlaceholder": "Ví dụ: Sản phẩm bị lỗi, sai mô tả",
+      "detail": "Mô tả chi tiết",
+      "detailPlaceholder": "Mô tả tình trạng sản phẩm",
+      "evidence": "URL ảnh/video bằng chứng",
+      "evidenceCount": "({count}/{max})",
+      "evidencePlaceholder": "https://…",
+      "evidenceHint": "Mỗi dòng một URL https hoặc đường dẫn bắt đầu bằng /, tối đa {max} URL.",
+      "bearer": "Bên chịu phí gửi trả",
+      "bearers": {
+        "NguoiBan": "Cửa hàng",
+        "NguoiBanHint": "Hàng lỗi hoặc không đúng mô tả.",
+        "NguoiMua": "Người mua",
+        "NguoiMuaHint": "Bạn đổi ý, sản phẩm không lỗi."
+      },
+      "invalid": {
+        "reason": "Nhập lý do (tối đa 200 ký tự).",
+        "description": "Nhập mô tả (tối đa 2000 ký tự).",
+        "evidenceUrls": "Cần 1–6 URL hợp lệ.",
+        "returnShippingFeeBearer": "Chọn bên chịu phí gửi trả."
+      },
+      "cancel": "Quay lại",
+      "submit": "Gửi yêu cầu",
+      "submitting": "Đang gửi…"
+    },
+    "returns": {
+      "title": "Hoàn hàng",
+      "loading": "Đang tải yêu cầu hoàn hàng…",
+      "code": "Mã yêu cầu: {code}",
+      "reason": "Lý do",
+      "amount": "Số tiền đề nghị hoàn",
+      "bearer": "Bên chịu phí gửi trả",
+      "trackingCode": "Mã vận đơn gửi trả",
+      "description": "Mô tả",
+      "buyerEvidence": "Bằng chứng của bạn",
+      "sellerEvidence": "Bằng chứng của cửa hàng",
+      "refusalTitle": "Cửa hàng từ chối yêu cầu · {time}",
+      "resolutionLabel": "Hình thức chấp nhận",
+      "resolution": {
+        "TuDong": "Tự động chấp nhận khi cửa hàng quá hạn",
+        "NguoiBan": "Cửa hàng chấp nhận",
+        "NhanVien": "Sàn phân xử"
+      },
+      "deadlines": {
+        "sellerResponseDeadlineAt": "Hạn cửa hàng phản hồi",
+        "buyerShipDeadlineAt": "Hạn gửi hàng trả"
+      },
+      "moments": {
+        "requestedAt": "Gửi yêu cầu",
+        "respondedAt": "Cửa hàng phản hồi",
+        "acceptedAt": "Được chấp nhận",
+        "shippedBackAt": "Đã gửi hàng trả",
+        "receivedBackAt": "Cửa hàng đã nhận hàng trả",
+        "completedAt": "Kết thúc"
+      },
+      "statusHint": {
+        "ChoNguoiBan": "Cửa hàng có 3 ngày để chấp nhận hoặc từ chối; quá hạn hệ thống tự chấp nhận.",
+        "ChoGuiTra": "Yêu cầu đã được chấp nhận. Gửi hàng về cửa hàng trước hạn rồi bấm Đã gửi hàng trả.",
+        "DangGuiTra": "Chờ cửa hàng xác nhận đã nhận hàng trả để hoàn tiền vào Ví Anhà.",
+        "DangTranhChap": "Cửa hàng đã từ chối; sàn đang xem bằng chứng hai bên để phân xử.",
+        "HoanTat": "Đã hoàn toàn bộ khoản đã thanh toán vào Ví Anhà.",
+        "TuChoi": "Sàn phân xử cửa hàng đúng; đơn chuyển Đã nhận và không hoàn tiền.",
+        "DaHuy": "Yêu cầu bị hủy do không gửi hàng trả trong hạn; đơn chuyển Đã nhận."
+      },
+      "dispute": {
+        "ChoXuLy": "Tranh chấp đang chờ sàn xử lý",
+        "DaPhanQuyet": "Sàn đã phân xử",
+        "openedAt": "Mở lúc {time}",
+        "decidedAt": "phân xử lúc {time}",
+        "outcome": {
+          "NguoiMuaThang": "Kết quả: người mua được hoàn hàng",
+          "NguoiBanThang": "Kết quả: cửa hàng thắng, không hoàn tiền"
+        }
+      },
+      "shipTitle": "Gửi hàng trả",
+      "shipDeadline": "Hạn gửi hàng trả: {time}",
+      "trackingLabel": "Mã vận đơn gửi trả (tùy chọn)",
+      "trackingPlaceholder": "Mã vận đơn (tùy chọn)",
+      "trackingInvalid": "Mã vận đơn gồm tối đa 50 chữ, số, dấu chấm, gạch ngang hoặc gạch dưới.",
+      "markShipped": "Đã gửi hàng trả",
+      "shipping": "Đang gửi…",
+      "shipped": "Đã báo gửi hàng trả."
+    },
+    "refund": {
+      "status": {
+        "Khong": "",
+        "ChoKichHoatVi": "Khoản hoàn {amount} chờ bạn kích hoạt Ví Anhà để nhận.",
+        "DaHoan": "Đã hoàn {amount} vào Ví Anhà.",
+        "QuaHan": "Khoản hoàn {amount} đã quá hạn nhận vào Ví Anhà."
+      },
+      "refundedAt": "Hoàn lúc {time}",
+      "claimDeadline": "Hạn kích hoạt ví: {time}",
+      "openWallet": "Xem Ví Anhà"
+    },
+    "wallet": {
+      "title": "Ví Anhà",
+      "balanceLabel": "Số dư Ví Anhà",
+      "available": "Số dư khả dụng",
+      "loading": "Đang tải số dư…",
+      "note": "Tiền hoàn của mọi đơn hàng được ghi có vào Ví Anhà. Bản hiện tại chỉ hỗ trợ xem số dư và thanh toán đơn bằng ví.",
+      "status": {
+        "HoatDong": "Đang hoạt động",
+        "BiKhoa": "Đã khóa"
+      },
+      "history": "Lịch sử giao dịch",
+      "type": "Loại giao dịch",
+      "allTypes": "Tất cả",
+      "types": {
+        "ThanhToan": "Thanh toán đơn hàng",
+        "HoanTien": "Hoàn tiền"
+      },
+      "from": "Từ ngày",
+      "to": "Đến ngày",
+      "clear": "Xóa bộ lọc",
+      "loadingHistory": "Đang tải giao dịch…",
+      "empty": "Chưa có giao dịch nào.",
+      "emptyFiltered": "Không có giao dịch phù hợp bộ lọc.",
+      "loadMore": "Xem thêm giao dịch",
+      "order": "Đơn {code}",
+      "code": "Mã GD {code}",
+      "txStatus": {
+        "DangXuLy": "Đang xử lý",
+        "ThanhCong": "Thành công",
+        "ThatBai": "Thất bại"
+      }
+    }
+  }
+}

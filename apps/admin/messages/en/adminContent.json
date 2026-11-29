@@ -1,0 +1,203 @@
+{
+  "adminContent": {
+    "common": {
+      "loading": "Loading…",
+      "retry": "Retry",
+      "cancel": "Cancel",
+      "save": "Save",
+      "saving": "Saving…",
+      "delete": "Delete",
+      "edit": "Edit",
+      "processing": "Processing…"
+    },
+    "errors": {
+      "notOpened": "This business API is not available yet",
+      "forbidden": "You do not have permission to perform this action",
+      "network": "Cannot reach the server. Check your connection and try again.",
+      "loadFailed": "Could not load data",
+      "notFound": "Data not found; it may have been deleted",
+      "conflict": "The data was just changed by someone else. It has been reloaded, please try again.",
+      "validation": "Invalid data. Please check the fields.",
+      "unknown": "Something went wrong. Please try again."
+    },
+    "categories": {
+      "title": "Platform categories",
+      "subtitle": "Shared taxonomy used by every store when listing products",
+      "add": "Add category",
+      "tree": {
+        "title": "Category tree",
+        "summary": "{roots} groups · {children} subcategories",
+        "search": "Search categories",
+        "loading": "Loading categories…",
+        "emptyTitle": "No categories yet",
+        "emptyDescription": "Add the first root category so sellers can classify products.",
+        "noMatch": "No matching categories",
+        "collapse": "Collapse",
+        "expand": "Expand",
+        "childCount": "{count} children",
+        "addChild": "Add subcategory to “{name}”"
+      },
+      "editor": {
+        "editTitle": "Edit category",
+        "createTitle": "Add category",
+        "createHint": "Leave parent empty to create a root group",
+        "childCount": "{count, plural, =0 {no subcategories} one {# subcategory} other {# subcategories}}",
+        "deleteBlockedChildren": "This category has {count} subcategories and cannot be deleted. Move or delete them first.",
+        "placeholderTitle": "No category selected",
+        "placeholderDescription": "Select a category in the tree to edit it, or click “Add category”."
+      },
+      "fields": {
+        "name": "Category name",
+        "parent": "Parent category",
+        "rootOption": "None (root group)"
+      },
+      "errors": {
+        "nameRequired": "Enter a category name",
+        "nameTooLong": "Category name must be at most 100 characters",
+        "parentInvalid": "Invalid parent category"
+      },
+      "toast": {
+        "created": "Added category “{name}”",
+        "updated": "Saved category “{name}”",
+        "deleted": "Deleted category “{name}”"
+      },
+      "confirmDelete": {
+        "title": "Delete category?",
+        "description": "Category “{name}” will be permanently deleted. Deletion fails if it still has subcategories or products."
+      }
+    },
+    "homepage": {
+      "title": "Homepage configuration",
+      "subtitle": "Arrange sections and manage banners, ads and featured categories on the marketplace homepage",
+      "loading": "Loading homepage configuration…",
+      "preview": {
+        "open": "Preview",
+        "title": "Draft preview",
+        "description": "Sections that are enabled and scheduled at the selected time, in display order.",
+        "at": "Preview time (empty = now)",
+        "empty": "Nothing is displayed at this time"
+      },
+      "publish": {
+        "action": "Publish",
+        "confirmTitle": "Publish homepage?",
+        "confirmDescription": "Draft version {version} ({count, plural, =0 {no changes} one {# change} other {# changes}}) will replace the public homepage immediately.",
+        "done": "Homepage published"
+      },
+      "draft": {
+        "pending": "The draft has {count} unpublished changes (version {version})",
+        "synced": "The draft matches the published homepage (version {version})",
+        "lastPublished": "Last published {time} (version {version})",
+        "neverPublished": "Never published"
+      },
+      "order": {
+        "title": "Homepage sections",
+        "hint": "Drag <grip></grip> or use the arrows to reorder",
+        "empty": "No sections yet",
+        "categoryCount": "{count} categories",
+        "moveUp": "Move “{title}” up",
+        "moveDown": "Move “{title}” down",
+        "toggle": "Toggle “{title}”",
+        "saved": "Homepage order saved",
+        "enabled": "Enabled “{title}”",
+        "disabled": "Disabled “{title}”"
+      },
+      "kind": {
+        "banner": "Hero banner",
+        "ad": "Mid-page ad",
+        "category-section": "Featured categories"
+      },
+      "status": {
+        "running": "Live",
+        "scheduled": "Scheduled",
+        "expired": "Expired",
+        "off": "Off"
+      },
+      "schedule": {
+        "always": "Always shown",
+        "now": "Now",
+        "open": "No end"
+      },
+      "columns": {
+        "schedule": "Schedule",
+        "status": "Status",
+        "actions": "Actions"
+      },
+      "fields": {
+        "title": "Title",
+        "targetUrl": "Link",
+        "targetHint": "Internal path starting with “/”",
+        "startsAt": "Starts",
+        "endsAt": "Ends",
+        "imageUrl": "Image URL",
+        "imagePreview": "Image preview",
+        "imageFailed": "Cannot display the image from this URL (it may be blocked by the security policy)",
+        "imageEmpty": "Enter an image URL to preview",
+        "enabled": "Show on homepage",
+        "categories": "Categories"
+      },
+      "errors": {
+        "titleRequired": "Enter a title",
+        "titleTooLong": "Title must be at most 200 characters",
+        "targetRequired": "Enter a link",
+        "targetInvalid": "The link must be an internal path starting with “/” without spaces",
+        "imageRequired": "Enter an image URL",
+        "imageInvalid": "The image URL must start with https:// or “/” and contain no spaces",
+        "urlTooLong": "URL must be at most 2048 characters",
+        "scheduleOrder": "End time must be after start time",
+        "categoriesRequired": "Select at least one category",
+        "categoriesTooMany": "Select at most 30 categories",
+        "categoriesInvalid": "Invalid category"
+      },
+      "banner": {
+        "sectionTitle": "Hero banners",
+        "sectionHint": "Recommended size 1440 × 480 px",
+        "add": "Add banner",
+        "column": "Banner",
+        "emptyTitle": "No banners",
+        "emptyDescription": "Add a banner to show at the top of the homepage.",
+        "createTitle": "Add banner",
+        "editTitle": "Edit banner",
+        "save": "Save banner",
+        "created": "Banner added to the draft",
+        "updated": "Banner updated in the draft",
+        "imageHint": "Uploads are not supported yet; enter an https:// image URL or internal path (1440 × 480 px recommended)"
+      },
+      "ad": {
+        "sectionTitle": "Mid-page ads",
+        "sectionHint": "Recommended size 680 × 240 px",
+        "add": "Add ad",
+        "column": "Ad",
+        "emptyTitle": "No ads",
+        "emptyDescription": "Add an ad to show in the middle of the homepage.",
+        "createTitle": "Add ad",
+        "editTitle": "Edit ad",
+        "save": "Save ad",
+        "created": "Ad added to the draft",
+        "updated": "Ad updated in the draft",
+        "imageHint": "Uploads are not supported yet; enter an https:// image URL or internal path (680 × 240 px recommended)"
+      },
+      "section": {
+        "sectionTitle": "Featured categories",
+        "sectionHint": "Pick from platform categories · up to 30 per section",
+        "add": "Add",
+        "emptyTitle": "No featured category sections",
+        "emptyDescription": "Create a section to showcase categories on the homepage.",
+        "createTitle": "Add category section",
+        "editTitle": "Edit category section",
+        "save": "Save section",
+        "created": "Category section added to the draft",
+        "updated": "Category section updated in the draft",
+        "selectedCount": "({count}/{max} selected)",
+        "unknownCategory": "Category #{id}",
+        "removeCategory": "Remove “{name}”",
+        "addCategory": "+ Add category…",
+        "categoriesFailed": "Could not load categories; names may be shown as IDs."
+      },
+      "confirmDelete": {
+        "title": "Delete section?",
+        "description": "“{title}” will be removed from the draft. The public homepage changes only after publishing.",
+        "done": "Removed “{title}” from the draft"
+      }
+    }
+  }
+}

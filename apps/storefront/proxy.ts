@@ -1,0 +1,58 @@
+import createMiddleware from "next-intl/middleware"
+import { NextResponse, type NextRequest } from "next/server"
+
+import { routing } from "@/i18n/routing"
+import { splitLocale } from "@/lib/locale-path"
+import { hasSessionCookie, isPreviewAuth } from "@/lib/session-cookie"
+
+const PUBLIC_PATHS = [
+  "/login",
+  "/register",
+  "/forgot-password",
+  "/reset-password",
+]
+
+// Trang khách xem được không cần đăng nhập: catalog, tìm kiếm, chi tiết sản
+// phẩm, trang shop. Giỏ hàng, đặt hàng và tài khoản vẫn cần phiên.
+const PUBLIC_PREFIXES = ["/search", "/products/", "/stores/"]
+
+const intlMiddleware = createMiddleware(routing)
+
+function isPublic(path: string): boolean {
+  return (
+    path === "/" ||
+    PUBLIC_PATHS.includes(path) ||
+    PUBLIC_PREFIXES.some((prefix) =>
+      prefix.endsWith("/") ? path.startsWith(prefix) : path === prefix
+    )
+  )
+}
+
+export function proxy(request: NextRequest) {
+  const { pathname, search } = request.nextUrl
+  const { locale, path } = splitLocale(pathname)
+
+  if (!isPreviewAuth() && !isPublic(path) && !hasSessionCookie(request)) {
+    const url = request.nextUrl.clone()
+    // Returning a redirect skips the intl middleware, so the locale prefix has
+    // to be carried over here — otherwise an `/en/...` visitor lands on the
+    // default locale's sign-in page. Mirroring the incoming prefix keeps this
+    // correct for any `localePrefix` mode without importing the navigation
+    // helpers (and their React components) into the middleware bundle.
+    url.pathname = locale ? `/${locale}/login` : "/login"
+    // Drop the original query (it belongs to the requested page, not to /login)
+    // and store `next` locale-free: `useRouter` from `@/i18n/navigation`
+    // re-applies the prefix, so keeping it would yield `/en/en/settings`.
+    url.search = ""
+    url.searchParams.set("next", path + search)
+    return NextResponse.redirect(url)
+  }
+
+  return intlMiddleware(request)
+}
+
+export const config = {
+  matcher: [
+    "/((?!api|_next/static|_next/image|anha-[^/]+\\.(?:png|jpg|svg)|favicon.ico|robots.txt|sitemap.xml|manifest.webmanifest).*)",
+  ],
+}
