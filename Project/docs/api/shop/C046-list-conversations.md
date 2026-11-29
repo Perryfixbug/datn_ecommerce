@@ -2,12 +2,12 @@
 
 Trạng thái **CHƯA LÀM**. Xem [tiến độ Shop API](../shop-api.md#tổng-quan-tiến-độ).
 
-| Trường | Nội dung |
-| --- | --- |
-| Mã chức năng | [C-046](../../specs/functions.md#L195) |
-| Tham chiếu nghiệp vụ | U8; 1.105 |
-| Actor | Người mua |
-| Method/path | `GET /api/v1/conversations` |
+| Trường                     | Nội dung                                                                                                                   |
+| -------------------------- | -------------------------------------------------------------------------------------------------------------------------- |
+| Mã chức năng               | [C-046](../../specs/functions.md#L195)                                                                                     |
+| Tham chiếu nghiệp vụ       | U8; 1.105                                                                                                                  |
+| Actor                      | Người mua                                                                                                                  |
+| Method/path                | `GET /api/v1/conversations`                                                                                                |
 | Xác thực và quyền truy cập | Đề xuất yêu cầu Bearer access token và quyền người mua. Lấy người mua từ phiên và kiểm tra quyền với tài nguyên liên quan. |
 
 ### Request

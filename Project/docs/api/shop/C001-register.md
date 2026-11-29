@@ -1,14 +1,14 @@
 # C-001 Đăng ký tài khoản
 
-Trạng thái **CHƯA LÀM**. Xem [tiến độ Shop API](../shop-api.md#tổng-quan-tiến-độ).
+Trạng thái **ĐÃ LÀM**. Xem [tiến độ Shop API](../shop-api.md#tổng-quan-tiến-độ).
 
-| Trường | Nội dung |
-| --- | --- |
-| Mã chức năng | [C-001](../../specs/functions.md#L120) |
-| Tham chiếu nghiệp vụ | U4; 1.36 |
-| Actor | Người mua |
-| Method/path | `POST /api/v1/auth/register` |
-| Xác thực và quyền truy cập | Đăng ký công khai theo R-01. |
+| Trường                     | Nội dung                               |
+| -------------------------- | -------------------------------------- |
+| Mã chức năng               | [C-001](../../specs/functions.md#L120) |
+| Tham chiếu nghiệp vụ       | U4; 1.36                               |
+| Actor                      | Người mua                              |
+| Method/path                | `POST /api/v1/auth/register`           |
+| Xác thực và quyền truy cập | Đăng ký công khai theo R-01.           |
 
 ### Request
 
@@ -16,7 +16,7 @@ Trạng thái **CHƯA LÀM**. Xem [tiến độ Shop API](../shop-api.md#tổng-
 
 ### Response thành công
 
-- Kết quả tạo tài khoản. Sau khi thành công, frontend chuyển sang đăng nhập. Schema và mã HTTP xác định trong TypeSpec.
+- HTTP 201 trả id, email, name và role. Tên mặc định là “Người mua”. Điện thoại có 10 chữ số bắt đầu bằng 0 và mật khẩu dài 8–128 ký tự.
 
 ### Lỗi
 
@@ -33,4 +33,4 @@ Trạng thái **CHƯA LÀM**. Xem [tiến độ Shop API](../shop-api.md#tổng-
 
 ### Liên kết triển khai
 
-- Chưa có operation TypeSpec, handler và kiểm thử HTTP cho chức năng này.
+- [TypeSpec](../../../packages/api-spec/typespec/buyer-account.tsp) và [kiểm thử HTTP](../../../apps/api/test/buyer-account.spec.ts).

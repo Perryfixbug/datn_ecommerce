@@ -2,12 +2,12 @@
 
 Trạng thái **CHƯA LÀM**. Xem [tiến độ Shop API](../shop-api.md#tổng-quan-tiến-độ).
 
-| Trường | Nội dung |
-| --- | --- |
-| Mã chức năng | [C-048](../../specs/functions.md#L197) |
-| Tham chiếu nghiệp vụ | U8; 1.106 |
-| Actor | Người mua |
-| Method/path | `POST /api/v1/conversations/{conversationId}/messages` |
+| Trường                     | Nội dung                                                                                                                   |
+| -------------------------- | -------------------------------------------------------------------------------------------------------------------------- |
+| Mã chức năng               | [C-048](../../specs/functions.md#L197)                                                                                     |
+| Tham chiếu nghiệp vụ       | U8; 1.106                                                                                                                  |
+| Actor                      | Người mua                                                                                                                  |
+| Method/path                | `POST /api/v1/conversations/{conversationId}/messages`                                                                     |
 | Xác thực và quyền truy cập | Đề xuất yêu cầu Bearer access token và quyền người mua. Lấy người mua từ phiên và kiểm tra quyền với tài nguyên liên quan. |
 
 ### Request

@@ -45,4 +45,46 @@ export class RedisService implements OnModuleInit, OnModuleDestroy {
   async isBlacklisted(key: string) {
     return (await this.client.exists(key)) === 1
   }
+
+  async reserveRecoveryRequest(key: string, limit: number, seconds: number) {
+    const count = await this.client.eval(
+      "local n = redis.call('INCR', KEYS[1]); if n == 1 then redis.call('EXPIRE', KEYS[1], ARGV[1]) end; return n",
+      1,
+      key,
+      seconds
+    )
+    return Number(count) <= limit
+  }
+
+  async storeRecoveryCode(key: string, digest: string) {
+    await this.client
+      .multi()
+      .set(key, digest, "EX", 600)
+      .del(key + ":attempts")
+      .exec()
+  }
+
+  async consumeRecoveryCode(key: string, digest: string) {
+    const consumed = await this.client.eval(
+      `
+      local code = redis.call('GET', KEYS[1])
+      if not code then return 0 end
+      if code == ARGV[1] then
+        redis.call('DEL', KEYS[1], KEYS[2])
+        return 1
+      end
+      if redis.call('INCR', KEYS[2]) >= 5 then
+        redis.call('DEL', KEYS[1], KEYS[2])
+      else
+        redis.call('PEXPIRE', KEYS[2], redis.call('PTTL', KEYS[1]))
+      end
+      return 0
+      `,
+      2,
+      key,
+      key + ":attempts",
+      digest
+    )
+    return consumed === 1
+  }
 }

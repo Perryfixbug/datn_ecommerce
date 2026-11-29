@@ -2,12 +2,12 @@
 
 Trạng thái **CHƯA LÀM**. Xem [tiến độ Shop API](../shop-api.md#tổng-quan-tiến-độ).
 
-| Trường | Nội dung |
-| --- | --- |
-| Mã chức năng | [C-027](../../specs/functions.md#L156) |
-| Tham chiếu nghiệp vụ | U3; 1.33 |
-| Actor | Người mua |
-| Method/path | `PATCH /api/v1/cart/items/{itemId}` |
+| Trường                     | Nội dung                                                                                                                   |
+| -------------------------- | -------------------------------------------------------------------------------------------------------------------------- |
+| Mã chức năng               | [C-027](../../specs/functions.md#L156)                                                                                     |
+| Tham chiếu nghiệp vụ       | U3; 1.33                                                                                                                   |
+| Actor                      | Người mua                                                                                                                  |
+| Method/path                | `PATCH /api/v1/cart/items/{itemId}`                                                                                        |
 | Xác thực và quyền truy cập | Đề xuất yêu cầu Bearer access token và quyền người mua. Lấy người mua từ phiên và kiểm tra quyền với tài nguyên liên quan. |
 
 ### Request

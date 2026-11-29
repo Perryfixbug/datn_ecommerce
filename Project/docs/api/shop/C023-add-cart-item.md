@@ -2,12 +2,12 @@
 
 Trạng thái **CHƯA LÀM**. Xem [tiến độ Shop API](../shop-api.md#tổng-quan-tiến-độ).
 
-| Trường | Nội dung |
-| --- | --- |
-| Mã chức năng | [C-023](../../specs/functions.md#L152) |
-| Tham chiếu nghiệp vụ | U2; 1.30 |
-| Actor | Người mua |
-| Method/path | `POST /api/v1/cart/items` |
+| Trường                     | Nội dung                                                                                                                   |
+| -------------------------- | -------------------------------------------------------------------------------------------------------------------------- |
+| Mã chức năng               | [C-023](../../specs/functions.md#L152)                                                                                     |
+| Tham chiếu nghiệp vụ       | U2; 1.30                                                                                                                   |
+| Actor                      | Người mua                                                                                                                  |
+| Method/path                | `POST /api/v1/cart/items`                                                                                                  |
 | Xác thực và quyền truy cập | Đề xuất yêu cầu Bearer access token và quyền người mua. Lấy người mua từ phiên và kiểm tra quyền với tài nguyên liên quan. |
 
 ### Request

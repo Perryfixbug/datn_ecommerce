@@ -1,30 +1,18 @@
 # S-014 Cập nhật sản phẩm
 
-Trạng thái **CHƯA LÀM**. Xem [tiến độ Seller API](../seller-api.md#tổng-quan-tiến-độ).
+Trạng thái **ĐÃ LÀM**. Xem [tiến độ Seller API](../seller-api.md#tổng-quan-tiến-độ).
 
-| Trường | Nội dung |
-| --- | --- |
-| Mã chức năng | [S-014](../../specs/functions.md#L260) |
-| Tham chiếu nghiệp vụ | U11; 1.67 |
-| Actor | Người bán |
-| Method/path | `PATCH /api/v1/seller/stores/{storeId}/products/{productId}` |
+| Trường                     | Nội dung                                                                                                          |
+| -------------------------- | ----------------------------------------------------------------------------------------------------------------- |
+| Mã chức năng               | [S-014](../../specs/functions.md#L260)                                                                            |
+| Tham chiếu nghiệp vụ       | U11; 1.67                                                                                                         |
+| Actor                      | Người bán                                                                                                         |
+| Method/path                | `PATCH /api/v1/seller/stores/{storeId}/products/{productId}`                                                      |
 | Xác thực và quyền truy cập | Đề xuất dùng Bearer access token và kiểm tra quyền người bán trên tài khoản, gian hàng hoặc tài nguyên liên quan. |
 
-### Request
+### Hợp đồng API
 
-- Các trường sản phẩm và tham chiếu ảnh cần thay đổi.
-
-### Response thành công
-
-- Sản phẩm sau cập nhật cùng trạng thái hiển thị. Schema và mã HTTP xác định trong TypeSpec.
-
-### Lỗi
-
-- Trường sai hoặc sản phẩm ngoài phạm vi.
-
-### Quy tắc nghiệp vụ
-
-- Áp dụng thay đổi hợp lệ của gian hàng sở hữu. Bỏ bước duyệt lại thủ công. Khóa của Admin vẫn có hiệu lực sau khi người bán chỉnh sửa.
+PATCH cập nhật các trường sản phẩm và có thể đặt `visibility` thành `Hien` hoặc `An`. Khóa của Admin được giữ khi sửa thông tin. Yêu cầu thay đổi hiển thị của sản phẩm đang khóa trả HTTP 409. Cập nhật danh mục shop thay toàn bộ liên kết khi gửi `shopCategoryIds`.
 
 ### Đối chiếu thiết kế
 
@@ -33,4 +21,4 @@ Trạng thái **CHƯA LÀM**. Xem [tiến độ Seller API](../seller-api.md#t�
 
 ### Liên kết triển khai
 
-- Chưa có operation TypeSpec, handler và kiểm thử HTTP cho chức năng này.
+[TypeSpec](../../../packages/api-spec/typespec/seller-products.tsp) và [kiểm thử HTTP](../../../apps/api/test/seller-products.spec.ts).

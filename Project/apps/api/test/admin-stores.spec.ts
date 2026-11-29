@@ -14,6 +14,9 @@ import { PrismaService } from "../src/infrastructure/database/prisma.service.js"
 import { RedisService } from "../src/infrastructure/redis/redis.service.js"
 import { ApiExceptionFilter } from "../src/common/filters/api-exception.filter.js"
 
+import { SellerStoreSubmissionController } from "../src/modules/seller-account/seller-account.controller.js"
+import { SellerStoreSubmissionService } from "../src/modules/seller-account/seller-store-submission.service.js"
+
 const now = new Date("2026-11-26T00:00:00Z")
 const fixture = () => ({
   idCuaHang: 10n,
@@ -30,14 +33,14 @@ const fixture = () => ({
   diaChiChiTiet: "123",
   soDienThoai: "0900000000",
   ngayMoCuaHang: now,
+  trangThaiXacMinh: "ChoDuyet",
+  lyDoTuChoi: null as string | null,
+  thoiGianNop: now as Date | null,
+  thoiGianDuyet: null as Date | null,
   nguoiBan: {
-    trangThaiXacMinh: "ChoDuyet",
     loaiThue: null,
     tenDoanhNghiep: null,
     maSoThue: null,
-    lyDoTuChoi: null,
-    thoiGianNop: now,
-    thoiGianDuyet: null,
     soCCCD: "sensitive",
     nguoiDung: { hoTen: "Người bán", trangThai: "HoatDong" },
   },
@@ -45,6 +48,9 @@ const fixture = () => ({
 
 describe("Admin stores HTTP", () => {
   let store = fixture()
+  let sibling = { ...store, idCuaHang: 9n }
+  let sellerToken: string
+  let otherSellerToken: string
   let job = "QuanTriVien"
   let active = true
   let token: string
@@ -58,7 +64,12 @@ describe("Admin stores HTTP", () => {
       findUnique: async ({ where }: { where: { idNguoiDung: bigint } }) => ({
         trangThai: "HoatDong",
         authVersion: 0,
-        vaiTro: where.idNguoiDung === 2n ? "NguoiMua" : "NhanVien",
+        vaiTro:
+          where.idNguoiDung === 2n
+            ? "NguoiMua"
+            : where.idNguoiDung >= 20n
+              ? "NguoiBan"
+              : "NhanVien",
       }),
     },
     nhanVienSan: {
@@ -71,39 +82,89 @@ describe("Admin stores HTTP", () => {
       })),
     },
     cuaHang: {
-      findUnique: jest.fn(async () => store),
-      findMany: jest.fn(async () => [store, { ...store, idCuaHang: 9n }]),
-      count: jest.fn(async () => 2),
+      findUnique: jest.fn(async ({ where }: { where: { idCuaHang: bigint } }) =>
+        [store, sibling].find((item) => item.idCuaHang === where.idCuaHang)
+      ),
+      findFirst: jest.fn(
+        async ({
+          where,
+        }: {
+          where: { idCuaHang: bigint; idNguoiBan: bigint }
+        }) =>
+          [store, sibling]
+            .filter(
+              (item) =>
+                item.idCuaHang === where.idCuaHang &&
+                item.idNguoiBan === where.idNguoiBan
+            )
+            .map((item) => ({
+              tenShop: item.tenShop,
+              soDienThoai: item.soDienThoai,
+              tinh: item.tinh,
+              xa: item.xa,
+              diaChiChiTiet: item.diaChiChiTiet,
+            }))[0]
+      ),
+      findMany: jest.fn(
+        async ({ where }: { where: { trangThaiXacMinh?: string } }) =>
+          [store, sibling].filter(
+            (item) =>
+              !where.trangThaiXacMinh ||
+              item.trangThaiXacMinh === where.trangThaiXacMinh
+          )
+      ),
+      count: jest.fn(
+        async ({ where }: { where: { trangThaiXacMinh?: string } }) =>
+          [store, sibling].filter(
+            (item) =>
+              !where.trangThaiXacMinh ||
+              item.trangThaiXacMinh === where.trangThaiXacMinh
+          ).length
+      ),
       updateMany: jest.fn(
         async (args: {
-          where: { trangThai: string | { in: string[] }; nguoiBan?: unknown }
-          data: { trangThai: string }
+          where: {
+            idCuaHang: bigint
+            idNguoiBan?: bigint
+            trangThai?: string | { in?: string[]; not?: string }
+            trangThaiXacMinh?: string | { in: string[] }
+            nguoiBan?: unknown
+          }
+          data: Partial<ReturnType<typeof fixture>>
         }) => {
-          const expected = args.where.trangThai
-          const allowed =
-            typeof expected === "string"
-              ? store.trangThai === expected
-              : expected.in.includes(store.trangThai)
+          const selected = [store, sibling].find(
+            (item) => item.idCuaHang === args.where.idCuaHang
+          )
           if (
-            !allowed ||
-            (args.where.nguoiBan &&
-              (store.nguoiBan.trangThaiXacMinh !== "DaXacMinh" ||
-                store.nguoiBan.nguoiDung.trangThai !== "HoatDong"))
+            !selected ||
+            (args.where.idNguoiBan &&
+              selected.idNguoiBan !== args.where.idNguoiBan)
+          )
+            return { count: 0 }
+          const status = args.where.trangThai
+          const verification = args.where.trangThaiXacMinh
+          if (
+            typeof status === "string"
+              ? status !== selected.trangThai
+              : status?.in
+                ? !status.in.includes(selected.trangThai)
+                : status?.not === selected.trangThai
+          )
+            return { count: 0 }
+          if (
+            typeof verification === "string"
+              ? verification !== selected.trangThaiXacMinh
+              : verification &&
+                !verification.in.includes(selected.trangThaiXacMinh)
+          )
+            return { count: 0 }
+          if (
+            args.where.nguoiBan &&
+            selected.nguoiBan.nguoiDung.trangThai !== "HoatDong"
           )
             return { count: 0 }
           changes.push(args)
-          store.trangThai = args.data.trangThai
-          return { count: 1 }
-        }
-      ),
-    },
-    nguoiBan: {
-      updateMany: jest.fn(
-        async (args: { data: { trangThaiXacMinh: string } }) => {
-          if (store.nguoiBan.trangThaiXacMinh !== "ChoDuyet")
-            return { count: 0 }
-          changes.push(args)
-          store.nguoiBan.trangThaiXacMinh = args.data.trangThaiXacMinh
+          Object.assign(selected, args.data)
           return { count: 1 }
         }
       ),
@@ -125,9 +186,10 @@ describe("Admin stores HTTP", () => {
 
   beforeAll(async () => {
     const module = await Test.createTestingModule({
-      controllers: [AdminStoresController],
+      controllers: [AdminStoresController, SellerStoreSubmissionController],
       providers: [
         AdminStoresService,
+        SellerStoreSubmissionService,
         AccessTokenGuard,
         StorePermissionsGuard,
         Reflector,
@@ -154,6 +216,18 @@ describe("Admin stores HTTP", () => {
       name: "Staff",
       email: "staff@example.test",
     })
+    sellerToken = await jwt.signAccessToken({
+      id: "20",
+      role: "NguoiBan",
+      name: "Seller",
+      email: "seller@example.test",
+    })
+    otherSellerToken = await jwt.signAccessToken({
+      id: "21",
+      role: "NguoiBan",
+      name: "Other Seller",
+      email: "other@example.test",
+    })
     customerToken = await jwt.signAccessToken({
       id: "2",
       role: "NguoiMua",
@@ -163,6 +237,7 @@ describe("Admin stores HTTP", () => {
   })
   beforeEach(() => {
     store = fixture()
+    sibling = { ...store, idCuaHang: 9n }
     job = "QuanTriVien"
     active = true
     changes.length = 0
@@ -229,7 +304,7 @@ describe("Admin stores HTTP", () => {
     expect(db.cuaHang.count).toHaveBeenCalledWith({
       where: expect.objectContaining({
         trangThai: "HoatDong",
-        nguoiBan: { trangThaiXacMinh: "ChoDuyet" },
+        trangThaiXacMinh: "ChoDuyet",
       }),
     })
     await get("?cursor=9").expect(200)
@@ -290,7 +365,7 @@ describe("Admin stores HTTP", () => {
   it("locks then unlocks to TamDong only with verified active seller", async () => {
     await post("lock", { reason: " Vi phạm " }).expect(200)
     await post("unlock").expect(409)
-    store.nguoiBan.trangThaiXacMinh = "DaXacMinh"
+    store.trangThaiXacMinh = "DaXacMinh"
     store.nguoiBan.nguoiDung.trangThai = "BiKhoa"
     await post("unlock").expect(409)
     store.nguoiBan.nguoiDung.trangThai = "HoatDong"
@@ -309,5 +384,52 @@ describe("Admin stores HTTP", () => {
       ])
     )
     expect(notices).toHaveLength(2)
+  })
+
+  it("chỉ gửi và duyệt hồ sơ của đúng cửa hàng trong hai cửa hàng cùng chủ", async () => {
+    store.trangThaiXacMinh = "ChuaNop"
+    sibling.trangThaiXacMinh = "ChuaNop"
+    const submit = (id: string, authorization = sellerToken) =>
+      request(app.getHttpServer())
+        .post("/api/v1/seller/stores/" + id + "/submission")
+        .auth(authorization, { type: "bearer" })
+    await submit("10", customerToken).expect(403)
+    await submit("10", otherSellerToken).expect(404)
+    await submit("10")
+      .expect(200)
+      .expect(({ body }) => {
+        expect(body).toMatchObject({
+          storeId: "10",
+          verificationStatus: "ChoDuyet",
+        })
+      })
+    await submit("10").expect(409)
+    await submit("9").expect(200)
+    await post("approval").expect(200)
+    expect((await get("/10").expect(200)).body.verificationStatus).toBe(
+      "DaXacMinh"
+    )
+    expect((await get("/9").expect(200)).body.verificationStatus).toBe(
+      "ChoDuyet"
+    )
+    const pending = await get("?verificationStatus=ChoDuyet").expect(200)
+    expect(
+      pending.body.items.map((item: { storeId: string }) => item.storeId)
+    ).toEqual(["9"])
+    await request(app.getHttpServer())
+      .post("/api/v1/admin/stores/9/rejection")
+      .auth(token, { type: "bearer" })
+      .send({ reason: "Thiếu thông tin" })
+      .expect(200)
+    expect(
+      (await get("/9").expect(200)).body.verification.rejectionReason
+    ).toBe("Thiếu thông tin")
+    await submit("9").expect(200)
+    expect(
+      (await get("/9").expect(200)).body.verification.rejectionReason
+    ).toBeNull()
+    expect((await get("/10").expect(200)).body.verificationStatus).toBe(
+      "DaXacMinh"
+    )
   })
 })

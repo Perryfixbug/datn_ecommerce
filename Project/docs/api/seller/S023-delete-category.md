@@ -1,31 +1,18 @@
 # S-023 Xóa danh mục
 
-Trạng thái **CHƯA LÀM**. Xem [tiến độ Seller API](../seller-api.md#tổng-quan-tiến-độ).
+Trạng thái **ĐÃ LÀM**. Xem [tiến độ Seller API](../seller-api.md#tổng-quan-tiến-độ).
 
-| Trường | Nội dung |
-| --- | --- |
-| Mã chức năng | [S-023](../../specs/functions.md#L274) |
-| Tham chiếu nghiệp vụ | U13; 1.113 |
-| Actor | Người bán |
-| Method/path | `DELETE /api/v1/seller/stores/{storeId}/catalog/categories/{categoryId}` |
+| Trường                     | Nội dung                                                                                                          |
+| -------------------------- | ----------------------------------------------------------------------------------------------------------------- |
+| Mã chức năng               | [S-023](../../specs/functions.md#L274)                                                                            |
+| Tham chiếu nghiệp vụ       | U13; 1.113                                                                                                        |
+| Actor                      | Người bán                                                                                                         |
+| Method/path                | `DELETE /api/v1/seller/stores/{storeId}/catalog/categories/{categoryId}`                                          |
 | Xác thực và quyền truy cập | Đề xuất dùng Bearer access token và kiểm tra quyền người bán trên tài khoản, gian hàng hoặc tài nguyên liên quan. |
 
-### Request
+### Hợp đồng API
 
-- categoryId.
-
-### Response thành công
-
-- Kết quả xóa danh mục.
-- Schema và mã HTTP cần chốt trong TypeSpec.
-
-### Lỗi
-
-- Danh mục ngoài phạm vi.
-
-### Quy tắc nghiệp vụ
-
-- Xóa cây con và gỡ liên kết danh mục trong cùng giao dịch. Giữ sản phẩm và lịch sử giao dịch của sản phẩm.
+DELETE trả HTTP 204. Trong cùng transaction, xóa danh mục và các mục con, gỡ liên kết sản phẩm và bỏ các mục đã xóa khỏi danh sách hiển thị. Dữ liệu sản phẩm và đơn hàng được giữ.
 
 ### Đối chiếu thiết kế
 
@@ -34,4 +21,4 @@ Trạng thái **CHƯA LÀM**. Xem [tiến độ Seller API](../seller-api.md#t�
 
 ### Liên kết triển khai
 
-- Chưa có operation TypeSpec, handler và kiểm thử HTTP cho chức năng này.
+[TypeSpec](../../../packages/api-spec/typespec/seller-catalog.tsp).

@@ -2,12 +2,12 @@
 
 Trạng thái **CẦN XÁC NHẬN**. Xem [tiến độ Shop API](../shop-api.md#tổng-quan-tiến-độ).
 
-| Trường | Nội dung |
-| --- | --- |
-| Mã chức năng | [C-037](../../specs/functions.md#L171) |
-| Tham chiếu nghiệp vụ | U5; 1.46 |
-| Actor | Người mua |
-| Method/path | `POST /api/v1/orders` |
+| Trường                     | Nội dung                                                                                                                   |
+| -------------------------- | -------------------------------------------------------------------------------------------------------------------------- |
+| Mã chức năng               | [C-037](../../specs/functions.md#L171)                                                                                     |
+| Tham chiếu nghiệp vụ       | U5; 1.46                                                                                                                   |
+| Actor                      | Người mua                                                                                                                  |
+| Method/path                | `POST /api/v1/orders`                                                                                                      |
 | Xác thực và quyền truy cập | Đề xuất yêu cầu Bearer access token và quyền người mua. Lấy người mua từ phiên và kiểm tra quyền với tài nguyên liên quan. |
 
 ### Request

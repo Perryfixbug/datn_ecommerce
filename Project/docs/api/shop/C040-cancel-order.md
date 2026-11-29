@@ -2,12 +2,12 @@
 
 Trạng thái **CẦN XÁC NHẬN**. Xem [tiến độ Shop API](../shop-api.md#tổng-quan-tiến-độ).
 
-| Trường | Nội dung |
-| --- | --- |
-| Mã chức năng | [C-040](../../specs/functions.md#L179) |
-| Tham chiếu nghiệp vụ | U9; 1.55 |
-| Actor | Người mua |
-| Method/path | `POST /api/v1/orders/{orderId}/stores/{storeId}/cancellation` |
+| Trường                     | Nội dung                                                                                                                   |
+| -------------------------- | -------------------------------------------------------------------------------------------------------------------------- |
+| Mã chức năng               | [C-040](../../specs/functions.md#L179)                                                                                     |
+| Tham chiếu nghiệp vụ       | U9; 1.55                                                                                                                   |
+| Actor                      | Người mua                                                                                                                  |
+| Method/path                | `POST /api/v1/orders/{orderId}/stores/{storeId}/cancellation`                                                              |
 | Xác thực và quyền truy cập | Đề xuất yêu cầu Bearer access token và quyền người mua. Lấy người mua từ phiên và kiểm tra quyền với tài nguyên liên quan. |
 
 ### Request

@@ -2,12 +2,12 @@
 
 Trạng thái **CẦN XÁC NHẬN**. Xem [tiến độ Seller API](../seller-api.md#tổng-quan-tiến-độ).
 
-| Trường | Nội dung |
-| --- | --- |
-| Mã chức năng | [S-027](../../specs/functions.md#L283) |
-| Tham chiếu nghiệp vụ | U9; 1.59 |
-| Actor | Người bán |
-| Method/path | `POST /api/v1/seller/stores/{storeId}/orders/{orderId}/rejection` |
+| Trường                     | Nội dung                                                                                                          |
+| -------------------------- | ----------------------------------------------------------------------------------------------------------------- |
+| Mã chức năng               | [S-027](../../specs/functions.md#L283)                                                                            |
+| Tham chiếu nghiệp vụ       | U9; 1.59                                                                                                          |
+| Actor                      | Người bán                                                                                                         |
+| Method/path                | `POST /api/v1/seller/stores/{storeId}/orders/{orderId}/rejection`                                                 |
 | Xác thực và quyền truy cập | Đề xuất dùng Bearer access token và kiểm tra quyền người bán trên tài khoản, gian hàng hoặc tài nguyên liên quan. |
 
 ### Request

@@ -2,12 +2,12 @@
 
 Trạng thái **ĐÃ LÀM**. Xem [tiến độ Shop API](../shop-api.md#tổng-quan-tiến-độ).
 
-| Trường | Nội dung |
-| --- | --- |
-| Mã chức năng | [C-003](../../specs/functions.md#L122) |
-| Tham chiếu nghiệp vụ | U4; 1.37 |
-| Actor | Người mua |
-| Method/path | `POST /api/v1/auth/login` |
+| Trường                     | Nội dung                                   |
+| -------------------------- | ------------------------------------------ |
+| Mã chức năng               | [C-003](../../specs/functions.md#L122)     |
+| Tham chiếu nghiệp vụ       | U4; 1.37                                   |
+| Actor                      | Người mua                                  |
+| Method/path                | `POST /api/v1/auth/login`                  |
 | Xác thực và quyền truy cập | Xác thực tài khoản bằng email và mật khẩu. |
 
 ### Request

@@ -2,12 +2,12 @@
 
 Trạng thái **CHƯA LÀM**. Xem [tiến độ Shop API](../shop-api.md#tổng-quan-tiến-độ).
 
-| Trường | Nội dung |
-| --- | --- |
-| Mã chức năng | [C-034](../../specs/functions.md#L168) |
-| Tham chiếu nghiệp vụ | U5; U7; 1.50 |
-| Actor | Người mua |
-| Method/path | `POST /api/v1/checkout/payments/wallet` |
+| Trường                     | Nội dung                                                                                                                   |
+| -------------------------- | -------------------------------------------------------------------------------------------------------------------------- |
+| Mã chức năng               | [C-034](../../specs/functions.md#L168)                                                                                     |
+| Tham chiếu nghiệp vụ       | U5; U7; 1.50                                                                                                               |
+| Actor                      | Người mua                                                                                                                  |
+| Method/path                | `POST /api/v1/checkout/payments/wallet`                                                                                    |
 | Xác thực và quyền truy cập | Đề xuất yêu cầu Bearer access token và quyền người mua. Lấy người mua từ phiên và kiểm tra quyền với tài nguyên liên quan. |
 
 ### Request

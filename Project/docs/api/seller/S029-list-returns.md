@@ -2,12 +2,12 @@
 
 Trạng thái **CHƯA LÀM**. Xem [tiến độ Seller API](../seller-api.md#tổng-quan-tiến-độ).
 
-| Trường | Nội dung |
-| --- | --- |
-| Mã chức năng | [S-029](../../specs/functions.md#L285) |
-| Tham chiếu nghiệp vụ | U9; 1.61 |
-| Actor | Người bán |
-| Method/path | `GET /api/v1/seller/stores/{storeId}/returns`<br>`GET /api/v1/seller/stores/{storeId}/orders/{orderId}/return` |
+| Trường                     | Nội dung                                                                                                          |
+| -------------------------- | ----------------------------------------------------------------------------------------------------------------- |
+| Mã chức năng               | [S-029](../../specs/functions.md#L285)                                                                            |
+| Tham chiếu nghiệp vụ       | U9; 1.61                                                                                                          |
+| Actor                      | Người bán                                                                                                         |
+| Method/path                | `GET /api/v1/seller/stores/{storeId}/returns`<br>`GET /api/v1/seller/stores/{storeId}/orders/{orderId}/return`    |
 | Xác thực và quyền truy cập | Đề xuất dùng Bearer access token và kiểm tra quyền người bán trên tài khoản, gian hàng hoặc tài nguyên liên quan. |
 
 ### Request

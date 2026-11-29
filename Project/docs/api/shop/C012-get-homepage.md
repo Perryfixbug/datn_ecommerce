@@ -2,12 +2,12 @@
 
 Trạng thái **CHƯA LÀM**. Xem [tiến độ Shop API](../shop-api.md#tổng-quan-tiến-độ).
 
-| Trường | Nội dung |
-| --- | --- |
-| Mã chức năng | [C-012](../../specs/functions.md#L136) |
-| Tham chiếu nghiệp vụ | U1; 1.23 |
-| Actor | Khách truy cập hoặc người mua |
-| Method/path | `GET /api/v1/homepage` |
+| Trường                     | Nội dung                                                         |
+| -------------------------- | ---------------------------------------------------------------- |
+| Mã chức năng               | [C-012](../../specs/functions.md#L136)                           |
+| Tham chiếu nghiệp vụ       | U1; 1.23                                                         |
+| Actor                      | Khách truy cập hoặc người mua                                    |
+| Method/path                | `GET /api/v1/homepage`                                           |
 | Xác thực và quyền truy cập | Đề xuất đọc công khai; cá nhân hóa phụ thuộc chính sách dữ liệu. |
 
 ### Request

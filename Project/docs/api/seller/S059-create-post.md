@@ -2,12 +2,12 @@
 
 Trạng thái **CẦN XÁC NHẬN**. Xem [tiến độ Seller API](../seller-api.md#tổng-quan-tiến-độ).
 
-| Trường | Nội dung |
-| --- | --- |
-| Mã chức năng | [S-059](../../specs/functions.md#L335) |
-| Tham chiếu nghiệp vụ | U16; 1.140 |
-| Actor | Người bán |
-| Method/path | `POST /api/v1/seller/stores/{storeId}/short-videos` |
+| Trường                     | Nội dung                                                                                                          |
+| -------------------------- | ----------------------------------------------------------------------------------------------------------------- |
+| Mã chức năng               | [S-059](../../specs/functions.md#L335)                                                                            |
+| Tham chiếu nghiệp vụ       | U16; 1.140                                                                                                        |
+| Actor                      | Người bán                                                                                                         |
+| Method/path                | `POST /api/v1/seller/stores/{storeId}/short-videos`                                                               |
 | Xác thực và quyền truy cập | Đề xuất dùng Bearer access token và kiểm tra quyền người bán trên tài khoản, gian hàng hoặc tài nguyên liên quan. |
 
 ### Request

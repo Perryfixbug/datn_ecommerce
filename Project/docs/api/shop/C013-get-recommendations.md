@@ -2,12 +2,12 @@
 
 Trạng thái **CẦN XÁC NHẬN**. Xem [tiến độ Shop API](../shop-api.md#tổng-quan-tiến-độ).
 
-| Trường | Nội dung |
-| --- | --- |
-| Mã chức năng | [C-013](../../specs/functions.md#L137) |
-| Tham chiếu nghiệp vụ | YC; 1.23 |
-| Actor | Khách truy cập hoặc người mua |
-| Method/path | `GET /api/v1/products/recommendations` |
+| Trường                     | Nội dung                                                         |
+| -------------------------- | ---------------------------------------------------------------- |
+| Mã chức năng               | [C-013](../../specs/functions.md#L137)                           |
+| Tham chiếu nghiệp vụ       | YC; 1.23                                                         |
+| Actor                      | Khách truy cập hoặc người mua                                    |
+| Method/path                | `GET /api/v1/products/recommendations`                           |
 | Xác thực và quyền truy cập | Đề xuất đọc công khai; cá nhân hóa phụ thuộc chính sách dữ liệu. |
 
 ### Request

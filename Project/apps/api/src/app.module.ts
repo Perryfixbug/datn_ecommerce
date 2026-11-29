@@ -14,6 +14,9 @@ import { AdminReturnDisputesModule } from "./modules/admin-return-disputes/admin
 import { AdminCaseHistoryModule } from "./modules/admin-case-history/admin-case-history.module.js"
 import { AdminAnalyticsModule } from "./modules/admin-analytics/admin-analytics.module.js"
 import { AdminNotificationsModule } from "./modules/admin-notifications/admin-notifications.module.js"
+import { BuyerAccountModule } from "./modules/buyer-account/buyer-account.module.js"
+
+import { SellerAccountModule } from "./modules/seller-account/seller-account.module.js"
 
 @Module({
   imports: [
@@ -32,6 +35,8 @@ import { AdminNotificationsModule } from "./modules/admin-notifications/admin-no
     AdminCaseHistoryModule,
     AdminAnalyticsModule,
     AdminNotificationsModule,
+    BuyerAccountModule,
+    SellerAccountModule,
   ],
 })
 export class AppModule {}

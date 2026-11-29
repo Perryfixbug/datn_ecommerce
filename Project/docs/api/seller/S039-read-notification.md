@@ -2,12 +2,12 @@
 
 Trạng thái **CHƯA LÀM**. Xem [tiến độ Seller API](../seller-api.md#tổng-quan-tiến-độ).
 
-| Trường | Nội dung |
-| --- | --- |
-| Mã chức năng | [S-039](../../specs/functions.md#L305) |
-| Tham chiếu nghiệp vụ | U10; 1.63 |
-| Actor | Người bán |
-| Method/path | `GET /api/v1/seller/notifications/{notificationId}`<br>`POST /api/v1/seller/notifications/{notificationId}/read` |
+| Trường                     | Nội dung                                                                                                          |
+| -------------------------- | ----------------------------------------------------------------------------------------------------------------- |
+| Mã chức năng               | [S-039](../../specs/functions.md#L305)                                                                            |
+| Tham chiếu nghiệp vụ       | U10; 1.63                                                                                                         |
+| Actor                      | Người bán                                                                                                         |
+| Method/path                | `GET /api/v1/seller/notifications/{notificationId}`<br>`POST /api/v1/seller/notifications/{notificationId}/read`  |
 | Xác thực và quyền truy cập | Đề xuất dùng Bearer access token và kiểm tra quyền người bán trên tài khoản, gian hàng hoặc tài nguyên liên quan. |
 
 ### Request

@@ -1,30 +1,18 @@
 # S-013 Thêm sản phẩm
 
-Trạng thái **CHƯA LÀM**. Xem [tiến độ Seller API](../seller-api.md#tổng-quan-tiến-độ).
+Trạng thái **ĐÃ LÀM**. Xem [tiến độ Seller API](../seller-api.md#tổng-quan-tiến-độ).
 
-| Trường | Nội dung |
-| --- | --- |
-| Mã chức năng | [S-013](../../specs/functions.md#L259) |
-| Tham chiếu nghiệp vụ | U11; 1.66 |
-| Actor | Người bán |
-| Method/path | `POST /api/v1/seller/stores/{storeId}/products` |
+| Trường                     | Nội dung                                                                                                          |
+| -------------------------- | ----------------------------------------------------------------------------------------------------------------- |
+| Mã chức năng               | [S-013](../../specs/functions.md#L259)                                                                            |
+| Tham chiếu nghiệp vụ       | U11; 1.66                                                                                                         |
+| Actor                      | Người bán                                                                                                         |
+| Method/path                | `POST /api/v1/seller/stores/{storeId}/products`                                                                   |
 | Xác thực và quyền truy cập | Đề xuất dùng Bearer access token và kiểm tra quyền người bán trên tài khoản, gian hàng hoặc tài nguyên liên quan. |
 
-### Request
+### Hợp đồng API
 
-- Thông tin, danh mục, thông số, thẻ, ảnh và ít nhất một biến thể.
-
-### Response thành công
-
-- Sản phẩm vừa tạo và trạng thái hiển thị. Schema và mã HTTP xác định trong TypeSpec.
-
-### Lỗi
-
-- Gian hàng chưa duyệt hoặc dữ liệu/ảnh/biến thể không hợp lệ.
-
-### Quy tắc nghiệp vụ
-
-- Gian hàng phải có quyền bán. Kiểm tra thông tin bắt buộc, danh mục, ảnh và ít nhất một biến thể. Sản phẩm đủ điều kiện tự đăng bán, Admin xử lý báo cáo và khóa theo R-08.
+POST nhận tên, mô tả, một danh mục sàn, ảnh và ít nhất một biến thể. Có thể gửi danh mục shop, thông số và thẻ. Cửa hàng phải hoạt động và được duyệt. HTTP 201 trả sản phẩm đã tự đăng bán với `Hien` và `DaDuyet`. Kiểm tra trùng tổ hợp biến thể và quyền sở hữu danh mục shop.
 
 ### Đối chiếu thiết kế
 
@@ -33,4 +21,4 @@ Trạng thái **CHƯA LÀM**. Xem [tiến độ Seller API](../seller-api.md#t�
 
 ### Liên kết triển khai
 
-- Chưa có operation TypeSpec, handler và kiểm thử HTTP cho chức năng này.
+[TypeSpec](../../../packages/api-spec/typespec/seller-products.tsp) và [kiểm thử HTTP](../../../apps/api/test/seller-products.spec.ts).

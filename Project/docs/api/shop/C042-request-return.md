@@ -2,12 +2,12 @@
 
 Trạng thái **CẦN XÁC NHẬN**. Xem [tiến độ Shop API](../shop-api.md#tổng-quan-tiến-độ).
 
-| Trường | Nội dung |
-| --- | --- |
-| Mã chức năng | [C-042](../../specs/functions.md#L181) |
-| Tham chiếu nghiệp vụ | U9; 1.57 |
-| Actor | Người mua |
-| Method/path | `POST /api/v1/orders/{orderId}/stores/{storeId}/return` |
+| Trường                     | Nội dung                                                                                                                   |
+| -------------------------- | -------------------------------------------------------------------------------------------------------------------------- |
+| Mã chức năng               | [C-042](../../specs/functions.md#L181)                                                                                     |
+| Tham chiếu nghiệp vụ       | U9; 1.57                                                                                                                   |
+| Actor                      | Người mua                                                                                                                  |
+| Method/path                | `POST /api/v1/orders/{orderId}/stores/{storeId}/return`                                                                    |
 | Xác thực và quyền truy cập | Đề xuất yêu cầu Bearer access token và quyền người mua. Lấy người mua từ phiên và kiểm tra quyền với tài nguyên liên quan. |
 
 ### Request

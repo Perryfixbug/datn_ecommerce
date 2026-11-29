@@ -2,12 +2,12 @@
 
 Trạng thái **ĐÃ LÀM**. Xem [tiến độ Seller API](../seller-api.md#tổng-quan-tiến-độ).
 
-| Trường | Nội dung |
-| --- | --- |
-| Mã chức năng | [S-007](../../specs/functions.md#L243) |
-| Tham chiếu nghiệp vụ | U12; 1.79 |
-| Actor | Người bán |
-| Method/path | `POST /api/v1/auth/logout` |
+| Trường                     | Nội dung                                                                                           |
+| -------------------------- | -------------------------------------------------------------------------------------------------- |
+| Mã chức năng               | [S-007](../../specs/functions.md#L243)                                                             |
+| Tham chiếu nghiệp vụ       | U12; 1.79                                                                                          |
+| Actor                      | Người bán                                                                                          |
+| Method/path                | `POST /api/v1/auth/logout`                                                                         |
 | Xác thực và quyền truy cập | Body JSON có refresh token tùy chọn. Header Bearer access token dùng khi cần thu hồi access token. |
 
 ### Request

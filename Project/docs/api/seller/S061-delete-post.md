@@ -2,12 +2,12 @@
 
 Trạng thái **CẦN XÁC NHẬN**. Xem [tiến độ Seller API](../seller-api.md#tổng-quan-tiến-độ).
 
-| Trường | Nội dung |
-| --- | --- |
-| Mã chức năng | [S-061](../../specs/functions.md#L337) |
-| Tham chiếu nghiệp vụ | U16; Lớp BaiViet.delete |
-| Actor | Người bán |
-| Method/path | `DELETE /api/v1/seller/stores/{storeId}/short-videos/{videoId}` |
+| Trường                     | Nội dung                                                                                                          |
+| -------------------------- | ----------------------------------------------------------------------------------------------------------------- |
+| Mã chức năng               | [S-061](../../specs/functions.md#L337)                                                                            |
+| Tham chiếu nghiệp vụ       | U16; Lớp BaiViet.delete                                                                                           |
+| Actor                      | Người bán                                                                                                         |
+| Method/path                | `DELETE /api/v1/seller/stores/{storeId}/short-videos/{videoId}`                                                   |
 | Xác thực và quyền truy cập | Đề xuất dùng Bearer access token và kiểm tra quyền người bán trên tài khoản, gian hàng hoặc tài nguyên liên quan. |
 
 ### Request

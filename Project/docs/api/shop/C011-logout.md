@@ -2,12 +2,12 @@
 
 Trạng thái **ĐÃ LÀM**. Xem [tiến độ Shop API](../shop-api.md#tổng-quan-tiến-độ).
 
-| Trường | Nội dung |
-| --- | --- |
-| Mã chức năng | [C-011](../../specs/functions.md#L130) |
-| Tham chiếu nghiệp vụ | U4; 1.45 |
-| Actor | Người mua |
-| Method/path | `POST /api/v1/auth/logout` |
+| Trường                     | Nội dung                                                      |
+| -------------------------- | ------------------------------------------------------------- |
+| Mã chức năng               | [C-011](../../specs/functions.md#L130)                        |
+| Tham chiếu nghiệp vụ       | U4; 1.45                                                      |
+| Actor                      | Người mua                                                     |
+| Method/path                | `POST /api/v1/auth/logout`                                    |
 | Xác thực và quyền truy cập | Refresh token hoặc Bearer access token tùy token cần thu hồi. |
 
 ### Request

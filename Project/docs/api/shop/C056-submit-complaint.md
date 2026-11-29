@@ -2,12 +2,12 @@
 
 Trạng thái **CHƯA LÀM**. Xem [tiến độ Shop API](../shop-api.md#tổng-quan-tiến-độ).
 
-| Trường | Nội dung |
-| --- | --- |
-| Mã chức năng | [C-056](../../specs/functions.md#L210) |
-| Tham chiếu nghiệp vụ | U22; 1.124 |
-| Actor | Người mua |
-| Method/path | `POST /api/v1/complaints` |
+| Trường                     | Nội dung                                                                                                                   |
+| -------------------------- | -------------------------------------------------------------------------------------------------------------------------- |
+| Mã chức năng               | [C-056](../../specs/functions.md#L210)                                                                                     |
+| Tham chiếu nghiệp vụ       | U22; 1.124                                                                                                                 |
+| Actor                      | Người mua                                                                                                                  |
+| Method/path                | `POST /api/v1/complaints`                                                                                                  |
 | Xác thực và quyền truy cập | Đề xuất yêu cầu Bearer access token và quyền người mua. Lấy người mua từ phiên và kiểm tra quyền với tài nguyên liên quan. |
 
 ### Request

@@ -2,12 +2,12 @@
 
 Trạng thái **CHƯA LÀM**. Xem [tiến độ Shop API](../shop-api.md#tổng-quan-tiến-độ).
 
-| Trường | Nội dung |
-| --- | --- |
-| Mã chức năng | [C-022](../../specs/functions.md#L151) |
-| Tham chiếu nghiệp vụ | U2; 1.29 |
-| Actor | Khách truy cập hoặc người mua |
-| Method/path | `GET /api/v1/products/{productId}/variants/{variantId}` |
+| Trường                     | Nội dung                                                         |
+| -------------------------- | ---------------------------------------------------------------- |
+| Mã chức năng               | [C-022](../../specs/functions.md#L151)                           |
+| Tham chiếu nghiệp vụ       | U2; 1.29                                                         |
+| Actor                      | Khách truy cập hoặc người mua                                    |
+| Method/path                | `GET /api/v1/products/{productId}/variants/{variantId}`          |
 | Xác thực và quyền truy cập | Đề xuất đọc công khai; cá nhân hóa phụ thuộc chính sách dữ liệu. |
 
 ### Request

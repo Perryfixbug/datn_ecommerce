@@ -2,12 +2,12 @@
 
 Trạng thái **CHƯA LÀM**. Xem [tiến độ Shop API](../shop-api.md#tổng-quan-tiến-độ).
 
-| Trường | Nội dung |
-| --- | --- |
-| Mã chức năng | [C-035](../../specs/functions.md#L169) |
-| Tham chiếu nghiệp vụ | U5; 1.51 |
-| Actor | Người mua |
-| Method/path | `POST /api/v1/checkout/payments/qr` |
+| Trường                     | Nội dung                                                                                                                   |
+| -------------------------- | -------------------------------------------------------------------------------------------------------------------------- |
+| Mã chức năng               | [C-035](../../specs/functions.md#L169)                                                                                     |
+| Tham chiếu nghiệp vụ       | U5; 1.51                                                                                                                   |
+| Actor                      | Người mua                                                                                                                  |
+| Method/path                | `POST /api/v1/checkout/payments/qr`                                                                                        |
 | Xác thực và quyền truy cập | Đề xuất yêu cầu Bearer access token và quyền người mua. Lấy người mua từ phiên và kiểm tra quyền với tài nguyên liên quan. |
 
 ### Request

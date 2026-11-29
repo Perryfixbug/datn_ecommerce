@@ -2,12 +2,12 @@
 
 Trạng thái **CẦN XÁC NHẬN**. Xem [tiến độ Seller API](../seller-api.md#tổng-quan-tiến-độ).
 
-| Trường | Nội dung |
-| --- | --- |
-| Mã chức năng | [S-062](../../specs/functions.md#L338) |
-| Tham chiếu nghiệp vụ | U16; 1.141 |
-| Actor | Người bán |
-| Method/path | `GET /api/v1/seller/marketing/analytics` |
+| Trường                     | Nội dung                                                                                                          |
+| -------------------------- | ----------------------------------------------------------------------------------------------------------------- |
+| Mã chức năng               | [S-062](../../specs/functions.md#L338)                                                                            |
+| Tham chiếu nghiệp vụ       | U16; 1.141                                                                                                        |
+| Actor                      | Người bán                                                                                                         |
+| Method/path                | `GET /api/v1/seller/marketing/analytics`                                                                          |
 | Xác thực và quyền truy cập | Đề xuất dùng Bearer access token và kiểm tra quyền người bán trên tài khoản, gian hàng hoặc tài nguyên liên quan. |
 
 ### Request

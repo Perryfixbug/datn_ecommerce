@@ -1,32 +1,18 @@
 # S-010 Trang trí cửa hàng
 
-Trạng thái **CẦN XÁC NHẬN**. Xem [tiến độ Seller API](../seller-api.md#tổng-quan-tiến-độ).
+Trạng thái **ĐÃ LÀM**. Xem [tiến độ Seller API](../seller-api.md#tổng-quan-tiến-độ).
 
-| Trường | Nội dung |
-| --- | --- |
-| Mã chức năng | [S-010](../../specs/functions.md#L251) |
-| Tham chiếu nghiệp vụ | U14; 1.81 |
-| Actor | Người bán |
-| Method/path | `GET /api/v1/seller/stores/{storeId}/appearance`<br>`PATCH /api/v1/seller/stores/{storeId}/appearance` |
+| Trường                     | Nội dung                                                                                                          |
+| -------------------------- | ----------------------------------------------------------------------------------------------------------------- |
+| Mã chức năng               | [S-010](../../specs/functions.md#L251)                                                                            |
+| Tham chiếu nghiệp vụ       | U14; 1.81                                                                                                         |
+| Actor                      | Người bán                                                                                                         |
+| Method/path                | `GET /api/v1/seller/stores/{storeId}/appearance`<br>`PATCH /api/v1/seller/stores/{storeId}/appearance`            |
 | Xác thực và quyền truy cập | Đề xuất dùng Bearer access token và kiểm tra quyền người bán trên tài khoản, gian hàng hoặc tài nguyên liên quan. |
 
-### Request
+### Hợp đồng API
 
-- Cấu hình hiển thị máy tính và điện thoại.
-
-### Response thành công
-
-- Cấu hình giao diện gian hàng.
-- Schema và mã HTTP cần chốt trong TypeSpec.
-
-### Lỗi
-
-- Dữ liệu bố cục hoặc media sai.
-
-### Quy tắc nghiệp vụ
-
-- Cấu hình trang chủ cửa hàng cho máy tính và điện thoại.
-- Chốt cấu trúc bố cục và vòng đời lưu/hiển thị.
+GET trả cấu hình `desktop`, `mobile` và `categoryIds`. PATCH lưu từng trường được gửi, gồm mã mẫu bìa, ảnh bìa, tối đa 10 banner và 4 sản phẩm nổi bật trên mỗi thiết bị. Sản phẩm phải thuộc cửa hàng, ID duy nhất trong mỗi thiết bị và thứ tự được giữ nguyên. Cấu hình được lưu trực tiếp cho Seller; vòng đời xem trước và xuất bản sang giao diện Người mua vẫn cần review.
 
 ### Đối chiếu thiết kế
 
@@ -35,4 +21,4 @@ Trạng thái **CẦN XÁC NHẬN**. Xem [tiến độ Seller API](../seller-api
 
 ### Liên kết triển khai
 
-- Chưa có operation TypeSpec, handler và kiểm thử HTTP cho chức năng này.
+[TypeSpec](../../../packages/api-spec/typespec/seller-account.tsp) và [kiểm thử HTTP](../../../apps/api/test/seller-stores.spec.ts).

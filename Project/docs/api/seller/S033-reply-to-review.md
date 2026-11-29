@@ -2,12 +2,12 @@
 
 Trạng thái **CHƯA LÀM**. Xem [tiến độ Seller API](../seller-api.md#tổng-quan-tiến-độ).
 
-| Trường | Nội dung |
-| --- | --- |
-| Mã chức năng | [S-033](../../specs/functions.md#L294) |
-| Tham chiếu nghiệp vụ | U6; 1.104 |
-| Actor | Người bán |
-| Method/path | `POST /api/v1/seller/reviews/{reviewId}/reply` |
+| Trường                     | Nội dung                                                                                                          |
+| -------------------------- | ----------------------------------------------------------------------------------------------------------------- |
+| Mã chức năng               | [S-033](../../specs/functions.md#L294)                                                                            |
+| Tham chiếu nghiệp vụ       | U6; 1.104                                                                                                         |
+| Actor                      | Người bán                                                                                                         |
+| Method/path                | `POST /api/v1/seller/reviews/{reviewId}/reply`                                                                    |
 | Xác thực và quyền truy cập | Đề xuất dùng Bearer access token và kiểm tra quyền người bán trên tài khoản, gian hàng hoặc tài nguyên liên quan. |
 
 ### Request

@@ -2,12 +2,12 @@
 
 Trạng thái **ĐÃ LÀM**. Xem [tiến độ Seller API](../seller-api.md#tổng-quan-tiến-độ).
 
-| Trường | Nội dung |
-| --- | --- |
-| Mã chức năng | [S-002](../../specs/functions.md#L238) |
-| Tham chiếu nghiệp vụ | U12; 1.74 |
-| Actor | Người bán |
-| Method/path | `POST /api/v1/auth/login` |
+| Trường                     | Nội dung                                            |
+| -------------------------- | --------------------------------------------------- |
+| Mã chức năng               | [S-002](../../specs/functions.md#L238)              |
+| Tham chiếu nghiệp vụ       | U12; 1.74                                           |
+| Actor                      | Người bán                                           |
+| Method/path                | `POST /api/v1/auth/login`                           |
 | Xác thực và quyền truy cập | Email và mật khẩu. Response chứa vai trò tài khoản. |
 
 ### Request

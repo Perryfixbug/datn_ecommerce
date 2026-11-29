@@ -2,13 +2,13 @@
 
 Trạng thái **CẦN XÁC NHẬN**. Xem [tiến độ Seller API](../seller-api.md#tổng-quan-tiến-độ).
 
-| Trường | Nội dung |
-| --- | --- |
-| Mã chức năng | [S-057](../../specs/functions.md#L333) |
-| Tham chiếu nghiệp vụ | U16; 1.139 |
-| Actor | Người bán |
-| Method/path | `GET /api/v1/seller/stores/{storeId}/livestreams/{streamId}/comments`<br>`POST /api/v1/seller/stores/{storeId}/livestreams/{streamId}/comments/{commentId}/hide` |
-| Xác thực và quyền truy cập | Đề xuất dùng Bearer access token và kiểm tra quyền người bán trên tài khoản, gian hàng hoặc tài nguyên liên quan. |
+| Trường                     | Nội dung                                                                                                                                                         |
+| -------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Mã chức năng               | [S-057](../../specs/functions.md#L333)                                                                                                                           |
+| Tham chiếu nghiệp vụ       | U16; 1.139                                                                                                                                                       |
+| Actor                      | Người bán                                                                                                                                                        |
+| Method/path                | `GET /api/v1/seller/stores/{storeId}/livestreams/{streamId}/comments`<br>`POST /api/v1/seller/stores/{storeId}/livestreams/{streamId}/comments/{commentId}/hide` |
+| Xác thực và quyền truy cập | Đề xuất dùng Bearer access token và kiểm tra quyền người bán trên tài khoản, gian hàng hoặc tài nguyên liên quan.                                                |
 
 ### Request
 

@@ -1,5 +1,4 @@
 import {
-  BadRequestException,
   ConflictException,
   Injectable,
   NotFoundException,
@@ -15,6 +14,8 @@ import {
 import { Prisma } from "../../../generated/prisma/client.js"
 import { PrismaService } from "../../infrastructure/database/prisma.service.js"
 
+import { storeId } from "../../common/store-id.js"
+
 export type StoreQuery = z.infer<typeof StoresListAdminStoresQueryParams>
 export type StoreAction = "approval" | "rejection" | "lock" | "unlock"
 const include = {
@@ -23,16 +24,6 @@ const include = {
   },
 } satisfies Prisma.CuaHangInclude
 type Store = Prisma.CuaHangGetPayload<{ include: typeof include }>
-
-export function storeId(value: string): bigint {
-  const id = BigInt(value)
-  if (id < 1n || id > 9223372036854775807n)
-    throw new BadRequestException({
-      code: "VALIDATION_ERROR",
-      message: "ID vượt miền bigint",
-    })
-  return id
-}
 
 function summary(store: Store) {
   return StoresListAdminStoresResponse.shape.items.element.parse({
@@ -45,7 +36,7 @@ function summary(store: Store) {
     status: store.trangThai,
     sellerId: store.idNguoiBan.toString(),
     sellerName: store.nguoiBan.nguoiDung.hoTen,
-    verificationStatus: store.nguoiBan.trangThaiXacMinh,
+    verificationStatus: store.trangThaiXacMinh,
     createdAt: store.createdAt.toISOString(),
   })
 }
@@ -57,9 +48,7 @@ export class AdminStoresService {
   async list(query: StoreQuery) {
     const where: Prisma.CuaHangWhereInput = {
       trangThai: query.status,
-      nguoiBan: query.verificationStatus
-        ? { trangThaiXacMinh: query.verificationStatus }
-        : undefined,
+      trangThaiXacMinh: query.verificationStatus,
       OR: query.search
         ? [
             { tenShop: { contains: query.search.trim(), mode: "insensitive" } },
@@ -108,9 +97,9 @@ export class AdminStoresService {
         taxType: seller.loaiThue,
         companyName: seller.tenDoanhNghiep,
         taxCode: seller.maSoThue,
-        rejectionReason: seller.lyDoTuChoi,
-        submittedAt: seller.thoiGianNop?.toISOString() ?? null,
-        reviewedAt: seller.thoiGianDuyet?.toISOString() ?? null,
+        rejectionReason: store.lyDoTuChoi,
+        submittedAt: store.thoiGianNop?.toISOString() ?? null,
+        reviewedAt: store.thoiGianDuyet?.toISOString() ?? null,
       },
     })
   }
@@ -132,7 +121,7 @@ export class AdminStoresService {
           const now = new Date()
           const review = action === "approval" || action === "rejection"
           const previousStatus = review
-            ? store.nguoiBan.trangThaiXacMinh
+            ? store.trangThaiXacMinh
             : store.trangThai
           const nextStatus =
             action === "approval"
@@ -144,9 +133,9 @@ export class AdminStoresService {
                   : "TamDong"
           let changed: { count: number }
           if (review) {
-            changed = await tx.nguoiBan.updateMany({
+            changed = await tx.cuaHang.updateMany({
               where: {
-                idNguoiBan: store.idNguoiBan,
+                idCuaHang: id,
                 trangThaiXacMinh: "ChoDuyet",
               },
               data: {
@@ -166,8 +155,8 @@ export class AdminStoresService {
                     : "BiKhoa",
                 ...(action === "unlock"
                   ? {
+                      trangThaiXacMinh: "DaXacMinh",
                       nguoiBan: {
-                        trangThaiXacMinh: "DaXacMinh",
                         nguoiDung: { trangThai: "HoatDong" },
                       },
                     }
@@ -213,9 +202,7 @@ export class AdminStoresService {
             storeId: id.toString(),
             sellerId: store.idNguoiBan.toString(),
             status: review ? store.trangThai : nextStatus,
-            verificationStatus: review
-              ? nextStatus
-              : store.nguoiBan.trangThaiXacMinh,
+            verificationStatus: review ? nextStatus : store.trangThaiXacMinh,
             updatedAt: now.toISOString(),
           })
         },

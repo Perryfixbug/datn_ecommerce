@@ -2,12 +2,12 @@
 
 Trạng thái **CHƯA LÀM**. Xem [tiến độ Seller API](../seller-api.md#tổng-quan-tiến-độ).
 
-| Trường | Nội dung |
-| --- | --- |
-| Mã chức năng | [S-064](../../specs/functions.md#L347) |
-| Tham chiếu nghiệp vụ | U7; 1.128 |
-| Actor | Người bán |
-| Method/path | `GET /api/v1/seller/wallet`<br>`GET /api/v1/seller/wallet/transactions` |
+| Trường                     | Nội dung                                                                                                          |
+| -------------------------- | ----------------------------------------------------------------------------------------------------------------- |
+| Mã chức năng               | [S-064](../../specs/functions.md#L347)                                                                            |
+| Tham chiếu nghiệp vụ       | U7; 1.128                                                                                                         |
+| Actor                      | Người bán                                                                                                         |
+| Method/path                | `GET /api/v1/seller/wallet`<br>`GET /api/v1/seller/wallet/transactions`                                           |
 | Xác thực và quyền truy cập | Đề xuất dùng Bearer access token và kiểm tra quyền người bán trên tài khoản, gian hàng hoặc tài nguyên liên quan. |
 
 ### Request

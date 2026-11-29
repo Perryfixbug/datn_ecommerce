@@ -1,30 +1,18 @@
 # S-012 Xem danh sách sản phẩm
 
-Trạng thái **CHƯA LÀM**. Xem [tiến độ Seller API](../seller-api.md#tổng-quan-tiến-độ).
+Trạng thái **ĐÃ LÀM**. Xem [tiến độ Seller API](../seller-api.md#tổng-quan-tiến-độ).
 
-| Trường | Nội dung |
-| --- | --- |
-| Mã chức năng | [S-012](../../specs/functions.md#L258) |
-| Tham chiếu nghiệp vụ | U11; 1.65 |
-| Actor | Người bán |
-| Method/path | `GET /api/v1/seller/stores/{storeId}/products` |
+| Trường                     | Nội dung                                                                                                          |
+| -------------------------- | ----------------------------------------------------------------------------------------------------------------- |
+| Mã chức năng               | [S-012](../../specs/functions.md#L258)                                                                            |
+| Tham chiếu nghiệp vụ       | U11; 1.65                                                                                                         |
+| Actor                      | Người bán                                                                                                         |
+| Method/path                | `GET /api/v1/seller/stores/{storeId}/products`<br>`GET /api/v1/seller/stores/{storeId}/products/{productId}`      |
 | Xác thực và quyền truy cập | Đề xuất dùng Bearer access token và kiểm tra quyền người bán trên tài khoản, gian hàng hoặc tài nguyên liên quan. |
 
-### Request
+### Hợp đồng API
 
-- Cursor và bộ lọc trạng thái đề xuất.
-
-### Response thành công
-
-- Danh sách sản phẩm của gian hàng có ID, tên, số biến thể, giá, tồn và trạng thái. Frontend hiện đọc `items` và `nextCursor`. Schema và mã HTTP xác định trong TypeSpec.
-
-### Lỗi
-
-- Cursor hoặc bộ lọc không hợp lệ.
-
-### Quy tắc nghiệp vụ
-
-- Hiển thị sản phẩm thuộc gian hàng.
+GET trả danh sách theo cửa hàng sở hữu, giảm dần theo ID. Bộ lọc gồm `search` theo tên/mã, `categoryId`, `status` và `inStock`. Dùng `cursor` và `limit` từ 1 đến 100. Giá là giá thấp nhất trong các biến thể đang bán, tồn là tổng tồn các biến thể này. Sản phẩm xóa mềm được loại khỏi danh sách. GET chi tiết trả các biến thể đang bán, phiên bản hiện tại và các bậc giá sỉ.
 
 ### Đối chiếu thiết kế
 
@@ -33,4 +21,4 @@ Trạng thái **CHƯA LÀM**. Xem [tiến độ Seller API](../seller-api.md#t�
 
 ### Liên kết triển khai
 
-- Chưa có operation TypeSpec, handler và kiểm thử HTTP cho chức năng này.
+[TypeSpec](../../../packages/api-spec/typespec/seller-products.tsp) và [kiểm thử HTTP](../../../apps/api/test/seller-products.spec.ts).

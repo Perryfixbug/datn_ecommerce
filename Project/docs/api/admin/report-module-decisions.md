@@ -14,7 +14,7 @@ Phạm vi được người dùng xác nhận ngày 26/11/2026. Chỉ xử lý B
 
 Chỉ chuyển ChoXuLy sang DaKetLuan. Transaction Serializable cập nhật có điều kiện trạng thái, ghi kết quả/nhân viên/thời gian đóng vào BaoCao, ghi kết quả và lý do vào LichSuXuLy, tạo ThongBao loại HeThong cho người mua đã gửi báo cáo. Ghi thất bại ở bất kỳ bước nào đều rollback. Báo cáo đã kết luận hoặc xung đột transaction trả 409, không lặp lịch sử/thông báo.
 
-Không tạo AuditLog trùng lịch sử, không tự ẩn sản phẩm, khóa tài khoản/cửa hàng, hoàn tiền hay gọi provider. Không thay đổi trạng thái của báo cáo khác hoặc sản phẩm liên quan. Không cần migration mới.
+Khi Admin kết luận `ViPham` và chọn `lockProduct: true`, sản phẩm của báo cáo chuyển sang `Khoa`. Ghi AuditLog riêng cho thay đổi sản phẩm trong cùng transaction với kết luận, lịch sử và thông báo. Nếu bỏ trường này, API chỉ kết luận báo cáo. Cần áp dụng migration `20261129020000_seller_products` để nhận diện sản phẩm xóa mềm.
 
 A-030 tiếp tục hiển thị kết quả và lịch sử báo cáo; lý do kết luận nằm tại history[].reason, không thêm cột lý do vào BaoCao. Trạng thái tổng hợp DaXuLy ánh xạ từ DaKetLuan.
 

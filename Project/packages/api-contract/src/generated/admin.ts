@@ -3455,7 +3455,7 @@ export const ProductModerationRejectProductModerationResponse = zod.object({
 })
 
 /**
- * Chỉ QuanTriVien/KiemDuyetVien được kết luận báo cáo sản phẩm; không tự ẩn sản phẩm hay khóa tài khoản/cửa hàng. Ghi lịch sử và thông báo nguyên tử; đã kết luận trả 409.
+ * Chỉ QuanTriVien/KiemDuyetVien được kết luận báo cáo sản phẩm. Có thể chọn khóa sản phẩm khi kết luận có vi phạm. Ghi lịch sử và thông báo nguyên tử; đã kết luận trả 409.
  */
 export const reportsResolveAdminReportPathReportIdRegExp = new RegExp(
   "^[1-9][0-9]{0,18}$"
@@ -3471,6 +3471,10 @@ export const reportsResolveAdminReportBodyReasonRegExp = new RegExp("\\S")
 
 export const ReportsResolveAdminReportBody = zod.object({
   outcome: zod.enum(["ViPham", "KhongViPham"]),
+  lockProduct: zod
+    .boolean()
+    .optional()
+    .describe("Chọn khóa sản phẩm được báo cáo khi kết luận có vi phạm."),
   reason: zod
     .string()
     .min(1)
