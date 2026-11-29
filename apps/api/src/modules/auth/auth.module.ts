@@ -11,6 +11,6 @@ import { PasswordService } from "./password.service.js"
   imports: [DatabaseModule, ConfigModule],
   controllers: [AuthController],
   providers: [AuthService, JwtService, PasswordService, AccessTokenGuard],
-  exports: [AuthService, JwtService, AccessTokenGuard],
+  exports: [AuthService, JwtService, AccessTokenGuard, PasswordService],
 })
 export class AuthModule {}

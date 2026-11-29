@@ -11,15 +11,17 @@ Tài liệu này được sinh từ [danh sách thiết kế chức năng](../sp
 | `planned`     | Được đề xuất từ chức năng, chưa được thêm vào TypeSpec.          |
 | `blocked`     | Chưa thể chốt vì chính sách hoặc phạm vi còn thiếu.              |
 
-Hiện tại API thực tế chỉ có `GET /api/v1/health`, trạng thái `implemented` ở cả shop và admin. Các chức năng A, C và S trong tài liệu bên dưới chưa được coi là endpoint đã tồn tại.
+API hiện có health, xác thực dùng chung và các module quản trị. Tiến độ của từng nhóm nằm trong [Admin API](admin-api.md), [Shop API](shop-api.md) và [Seller API](seller-api.md).
 
 ## Tài liệu
 
 - [Danh mục API](api-catalog.md): ánh xạ mã chức năng, use case, actor và trạng thái.
 - [Quy ước dùng chung](common-conventions.md): các quy ước cần chốt trước khi đưa vào TypeSpec.
-- [Shop API](shop-api.md): bề mặt API dự kiến cho người mua.
+- [Shop API](shop-api.md): tiến độ và tài liệu từng mã C-001–C-066.
 - [Admin API](admin-api.md): bề mặt API dự kiến cho nhân viên sàn.
-- [Seller API](seller-api.md): bề mặt API dự kiến cho người bán.
+- [Seller API](seller-api.md): tiến độ và tài liệu từng mã S-001–S-070.
+- [Đối chiếu Figma Anha và Admin](shop-seller-alignment.md) cho Shop và Seller, kèm các mâu thuẫn cần review.
+- [Chuẩn bị triển khai API Shop và Seller](shop-seller-api-handoff.md) đối chiếu các màn đã gọi API, thứ tự viết TypeSpec và quyết định còn mở.
 - [Mẫu mô tả endpoint](endpoint-template.md): mẫu chuẩn cho từng operation.
 - [Ma trận truy vết](traceability-matrix.md): liên kết từ yêu cầu đến contract, mã nguồn và kiểm thử.
 

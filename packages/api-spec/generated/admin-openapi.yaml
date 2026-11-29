@@ -2045,7 +2045,7 @@ paths:
   /api/v1/admin/reports/{reportId}/resolution:
     post:
       operationId: Reports_resolveAdminReport
-      description: Chỉ QuanTriVien/KiemDuyetVien được kết luận báo cáo sản phẩm; không tự ẩn sản phẩm hay khóa tài khoản/cửa hàng. Ghi lịch sử và thông báo nguyên tử; đã kết luận trả 409.
+      description: Chỉ QuanTriVien/KiemDuyetVien được kết luận báo cáo sản phẩm. Có thể chọn khóa sản phẩm khi kết luận có vi phạm. Ghi lịch sử và thông báo nguyên tử; đã kết luận trả 409.
       parameters:
         - name: reportId
           in: path
@@ -3906,6 +3906,9 @@ components:
           enum:
             - ViPham
             - KhongViPham
+        lockProduct:
+          type: boolean
+          description: Chọn khóa sản phẩm được báo cáo khi kết luận có vi phạm.
         reason:
           type: string
           minLength: 1

@@ -3,6 +3,10 @@ import "@typespec/openapi";
 import "@typespec/openapi3";
 import "./common/health.tsp";
 import "./common/conventions.tsp";
+import "./buyer-account.tsp";
+import "./seller-account.tsp";
+import "./seller-products.tsp";
+import "./seller-catalog.tsp";
 using TypeSpec.Http;
 using TypeSpec.OpenAPI;
 

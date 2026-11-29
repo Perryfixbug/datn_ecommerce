@@ -28,17 +28,34 @@ Thao tác thành công trả 200, lỗi theo error envelope chung.
 
 ## Nghiệp vụ
 
-- Approval: hồ sơ người bán ChoDuyet → DaXacMinh, xóa lý do từ chối, ghi thời gian duyệt.
+- Approval: hồ sơ cửa hàng ChoDuyet → DaXacMinh, xóa lý do từ chối, ghi thời gian duyệt.
 - Rejection: ChoDuyet → TuChoi, bắt buộc reason; ghi thời gian xét duyệt.
-- Hai thao tác trên thay đổi hồ sơ người bán dùng chung cho các gian hàng, không đổi trạng thái shop.
+- Hai thao tác chỉ cập nhật hồ sơ xét duyệt của cửa hàng theo ID và giữ trạng thái kinh doanh hiện tại.
 - Lock: HoatDong/TamDong → BiKhoa, bắt buộc reason.
-- Unlock: BiKhoa → TamDong, người bán DaXacMinh và tài khoản HoatDong.
+- Unlock: BiKhoa → TamDong, cửa hàng DaXacMinh và tài khoản người bán HoatDong.
 - Retry sai trạng thái trả 409, không ghi thêm audit hoặc thông báo; chưa dùng Idempotency-Key.
 - Ghi trạng thái, AuditLog và ThongBao HeThong trong cùng transaction Serializable.
 - Không gửi email, gọi provider ngoài hoặc tự chuyển trạng thái đơn hàng/sản phẩm.
 
 ## Vận hành
 
-Migration 20261126020000_add_audit_log phải được chủ dự án áp dụng trước khi dùng thao tác ghi.
+Cần áp dụng migration 20261126020000_add_audit_log và 20261129000000_store_verification trước khi dùng luồng xét duyệt.
 Không chạy migration/seed trong quá trình triển khai. Test HTTP dùng Prisma mock,
 không thay thế kiểm chứng isolation/rollback/ràng buộc bằng PostgreSQL test riêng.
+
+### Chuyển trạng thái lịch sử
+
+Migration ưu tiên quyết định mới nhất trong AuditLog theo ID cửa hàng. Nếu người bán có đúng một cửa hàng, có thể dùng trạng thái cũ cấp người bán khi thiếu nhật ký. Với người bán có nhiều cửa hàng, bản ghi thiếu bằng chứng giữ `ChuaNop` để review trước khi vận hành.
+
+```sql
+SELECT s."idCuaHang", s."idNguoiBan", seller."trangThaiXacMinh" AS "trangThaiCu"
+FROM "CuaHang" s
+JOIN "NguoiBan" seller USING ("idNguoiBan")
+WHERE s."trangThaiXacMinh" = 'ChuaNop'
+  AND seller."trangThaiXacMinh" <> 'ChuaNop'
+  AND EXISTS (
+    SELECT 1 FROM "CuaHang" sibling
+    WHERE sibling."idNguoiBan" = s."idNguoiBan"
+      AND sibling."idCuaHang" <> s."idCuaHang"
+  );
+```

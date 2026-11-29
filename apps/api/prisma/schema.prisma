@@ -191,6 +191,12 @@ model CuaHang {
   moTa          String?  @db.Text
   ngayMoCuaHang DateTime @db.Date
   trangThai     String   @default("HoatDong") @db.VarChar(30)
+  trangThaiXacMinh String   @default("ChuaNop") @db.VarChar(30)
+  lyDoTuChoi       String?  @db.VarChar(500)
+  thoiGianNop      DateTime? @db.Timestamptz(3)
+  thoiGianDuyet    DateTime? @db.Timestamptz(3)
+  giaoDien         Json     @default("{}") @db.JsonB
+  danhMucHienThi   String[] @default([])
   createdAt     DateTime @default(now()) @db.Timestamp(0)
   updatedAt     DateTime @default(now()) @db.Timestamp(0)
 
@@ -202,6 +208,7 @@ model CuaHang {
   danhSachCuocTroChuyen CuocTroChuyen[] @relation("CuocTroChuyen_CuaHang_idCuaHang")
 
   @@index([idNguoiBan], map: "ix_cuahang_nguoiban")
+  @@index([trangThaiXacMinh, thoiGianNop], map: "ix_cuahang_xacminh")
   @@index([trangThai], map: "ix_cuahang_trangthai")
 }
 
@@ -222,6 +229,8 @@ model SanPham {
   moderationStatus String @default("ChoDuyet") @db.VarChar(30)
   moderationVersion Int @default(0)
   rejectionReason String? @db.VarChar(500)
+  deletedAt DateTime? @db.Timestamptz(3)
+  details Json @default("{}") @db.JsonB
   reviewedAt DateTime? @db.Timestamptz(3)
   createdAt  DateTime @default(now()) @db.Timestamp(0)
   updatedAt  DateTime @default(now()) @db.Timestamp(0)
@@ -250,6 +259,8 @@ model BienThe {
   anh        String?  @db.VarChar(255)
   gia        Decimal  @db.Decimal(15, 0)
   tonKho     Int      @default(0) @db.Integer
+  wholesaleTiers Json @default("[]") @db.JsonB
+  deletedAt DateTime? @db.Timestamptz(3)
   version    Int      @default(0) @db.Integer
   createdAt  DateTime @default(now()) @db.Timestamp(0)
   updatedAt  DateTime @default(now()) @db.Timestamp(0)
@@ -258,7 +269,6 @@ model BienThe {
   danhSachChiTietGioHang ChiTietGioHang[] @relation("ChiTietGioHang_BienThe_idBienThe")
   danhSachChiTietDonHang ChiTietDonHang[] @relation("ChiTietDonHang_BienThe_idBienThe")
 
-  @@unique([idSanPham, thuocTinh], map: "uq_bienthe_idsanpham")
   @@index([idSanPham], map: "ix_bienthe_sanpham")
 }
 

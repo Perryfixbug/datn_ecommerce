@@ -18,7 +18,8 @@ import {
 import { ZodValidationPipe } from "../../common/pipes/zod-validation.pipe.js"
 import { AccessTokenGuard } from "../auth/access-token.guard.js"
 import type { AuthRequest } from "../auth/auth.types.js"
-import { AdminStoresService, storeId } from "./admin-stores.service.js"
+import { storeId } from "../../common/store-id.js"
+import { AdminStoresService } from "./admin-stores.service.js"
 import type { StoreQuery } from "./admin-stores.service.js"
 import {
   RequireStorePermission,
