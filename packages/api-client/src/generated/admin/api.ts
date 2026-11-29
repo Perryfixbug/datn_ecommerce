@@ -4664,7 +4664,7 @@ export const useProductModerationRejectProductModeration = <
 }
 
 /**
- * Chỉ QuanTriVien/KiemDuyetVien được kết luận báo cáo sản phẩm; không tự ẩn sản phẩm hay khóa tài khoản/cửa hàng. Ghi lịch sử và thông báo nguyên tử; đã kết luận trả 409.
+ * Chỉ QuanTriVien/KiemDuyetVien được kết luận báo cáo sản phẩm. Có thể chọn khóa sản phẩm khi kết luận có vi phạm. Ghi lịch sử và thông báo nguyên tử; đã kết luận trả 409.
  */
 export const reportsResolveAdminReport = (
   reportId: AdminReportsReportId,

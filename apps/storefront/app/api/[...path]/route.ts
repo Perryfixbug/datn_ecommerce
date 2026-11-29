@@ -7,6 +7,7 @@ import {
   filterResponseHeaders,
 } from "@/lib/proxy-headers"
 import { hasSessionCookie, isPreviewAuth } from "@/lib/session-cookie"
+import { anhaAccessCookie, isSameOrigin } from "@/lib/anha-session"
 
 export const dynamic = "force-dynamic"
 export const runtime = "nodejs"
@@ -14,8 +15,13 @@ export const runtime = "nodejs"
 // Reachable without a session — auth endpoints, or nobody could ever log in.
 const PUBLIC_API_PREFIXES = new Set(["auth"])
 
-function isPublicPath(segments: string[]): boolean {
-  return segments.length > 0 && PUBLIC_API_PREFIXES.has(segments[0]!)
+function isPublicPath(segments: string[], method: string): boolean {
+  if (segments.length > 0 && PUBLIC_API_PREFIXES.has(segments[0]!)) return true
+  const path = segments.join("/")
+  return (
+    method === "POST" &&
+    (path === "v1/auth/register" || path === "v1/seller/auth/register")
+  )
 }
 
 function buildTargetUrl(request: NextRequest, segments: string[]): string {
@@ -38,7 +44,11 @@ async function proxy(
   // Optimistic edge gate (no backend round-trip): reject requests with no session
   // cookie so the proxy is not an open relay. The backend does the authoritative
   // check. Public auth endpoints are exempt (audit C-01).
-  if (!isPublicPath(path) && !isPreviewAuth() && !hasSessionCookie(request)) {
+  if (
+    !isPublicPath(path, request.method) &&
+    !isPreviewAuth() &&
+    !hasSessionCookie(request)
+  ) {
     return NextResponse.json({ message: "Unauthorized" }, { status: 401 })
   }
 
@@ -47,9 +57,35 @@ async function proxy(
   const logPath = `/api/${path.join("/")}`
 
   const method = request.method
+  const accountScopes = [
+    "cart",
+    "checkout",
+    "orders",
+    "me",
+    "notifications",
+    "wallet",
+    "seller",
+  ]
+  const accessToken =
+    path[0] === "v1" && accountScopes.includes(path[1] ?? "")
+      ? request.cookies.get(anhaAccessCookie)?.value
+      : undefined
+  if (
+    accessToken &&
+    method !== "GET" &&
+    method !== "HEAD" &&
+    !isSameOrigin(request)
+  ) {
+    return NextResponse.json({ message: "Forbidden" }, { status: 403 })
+  }
+  const upstreamHeaders = filterRequestHeaders(request.headers)
+  if (accessToken) {
+    upstreamHeaders.set("authorization", `Bearer ${accessToken}`)
+    upstreamHeaders.delete("cookie")
+  }
   const init: RequestInit = {
     method,
-    headers: filterRequestHeaders(request.headers),
+    headers: upstreamHeaders,
     redirect: "manual",
   }
 

@@ -6,11 +6,13 @@ import { cache } from "react"
 import { env } from "@/lib/env"
 import { logger } from "@/lib/logger"
 import { isPreviewAuth } from "@/lib/session-cookie"
+import { getAnhaAccessToken } from "@/lib/anha-session"
 
 interface Session {
   user: {
     id: string
     email: string
+    role?: string
     name?: string
     image?: string | null
   }
@@ -29,6 +31,7 @@ const PREVIEW_SESSION: Session = {
     id: "preview-user",
     email: "preview@turbo.local",
     name: "Preview User",
+    role: "NguoiBan",
   },
   session: {
     id: "preview-session",
@@ -55,6 +58,19 @@ export const getServerSession = cache(async (): Promise<Session | null> => {
   const cookie = (await headers()).get("cookie") ?? ""
 
   try {
+    const accessToken = await getAnhaAccessToken()
+    if (accessToken) {
+      const response = await fetch(
+        new URL("/api/v1/auth/me", env.BACKEND_URL),
+        {
+          headers: { Authorization: `Bearer ${accessToken}` },
+          cache: "no-store",
+        }
+      )
+      if (!response.ok) return null
+      const user = await response.json()
+      return { user, session: { id: user.id, expiresAt: "" } }
+    }
     const res = await fetch(`${env.BACKEND_URL}/api/auth/get-session`, {
       method: "GET",
       headers: {

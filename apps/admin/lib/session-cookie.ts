@@ -22,7 +22,10 @@ function stripCookiePrefix(name: string): string {
 export function hasSessionCookie(request: NextRequest): boolean {
   return request.cookies.getAll().some((cookie) => {
     const name = stripCookiePrefix(cookie.name)
-    return name.startsWith(SESSION_COOKIE_PREFIX) && name.includes("session")
+    return (
+      name === "anha-admin.session" ||
+      (name.startsWith(SESSION_COOKIE_PREFIX) && name.includes("session"))
+    )
   })
 }
 

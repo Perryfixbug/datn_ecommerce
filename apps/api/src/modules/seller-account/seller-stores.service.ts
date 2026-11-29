@@ -1,0 +1,243 @@
+import {
+  BadRequestException,
+  ConflictException,
+  Injectable,
+  NotFoundException,
+} from "@nestjs/common"
+import type { z } from "zod"
+import {
+  SellerStoresGetAppearanceResponse,
+  SellerStoresGetStoreResponse,
+  SellerStoresListResponse,
+  type SellerStoresUpdateAppearanceBody,
+  type SellerStoresUpdateStoreBody,
+} from "../../../../../packages/api-contract/src/generated/shop.js"
+import { Prisma } from "../../../generated/prisma/client.js"
+import { storeId } from "../../common/store-id.js"
+import { PrismaService } from "../../infrastructure/database/prisma.service.js"
+
+type StoreUpdate = z.infer<typeof SellerStoresUpdateStoreBody>
+type AppearanceUpdate = z.infer<typeof SellerStoresUpdateAppearanceBody>
+const summarySelect = {
+  idCuaHang: true,
+  tenShop: true,
+  maShop: true,
+  tinh: true,
+  trangThai: true,
+  trangThaiXacMinh: true,
+} satisfies Prisma.CuaHangSelect
+const detailSelect = {
+  ...summarySelect,
+  anh: true,
+  moTa: true,
+  xa: true,
+  diaChiChiTiet: true,
+  soDienThoai: true,
+  lyDoTuChoi: true,
+} satisfies Prisma.CuaHangSelect
+const appearanceSelect = {
+  giaoDien: true,
+  danhMucHienThi: true,
+  trangThai: true,
+} satisfies Prisma.CuaHangSelect
+
+function summary(
+  row: Prisma.CuaHangGetPayload<{ select: typeof summarySelect }>
+) {
+  return {
+    storeId: row.idCuaHang.toString(),
+    name: row.tenShop,
+    code: row.maShop,
+    province: row.tinh,
+    status: row.trangThai,
+    verificationStatus: row.trangThaiXacMinh,
+  }
+}
+
+function detail(
+  row: Prisma.CuaHangGetPayload<{ select: typeof detailSelect }>
+) {
+  return SellerStoresGetStoreResponse.parse({
+    ...summary(row),
+    imageUrl: row.anh,
+    description: row.moTa,
+    ward: row.xa,
+    address: row.diaChiChiTiet,
+    phone: row.soDienThoai,
+    rejectionReason: row.lyDoTuChoi,
+  })
+}
+
+function appearance(
+  row: Prisma.CuaHangGetPayload<{ select: typeof appearanceSelect }>
+) {
+  const config = row.giaoDien as { desktop?: unknown; mobile?: unknown }
+  return SellerStoresGetAppearanceResponse.parse({
+    desktop: config.desktop ?? {},
+    mobile: config.mobile ?? {},
+    categoryIds: row.danhMucHienThi,
+  })
+}
+
+function referenceIds(ids: string[]) {
+  if (new Set(ids).size !== ids.length)
+    throw new BadRequestException({
+      code: "DUPLICATE_REFERENCE",
+      message: "Danh sách có mã bị trùng",
+    })
+  return ids.map(storeId)
+}
+
+function notFound(): never {
+  throw new NotFoundException({
+    code: "NOT_FOUND",
+    message: "Không tìm thấy gian hàng",
+  })
+}
+
+function conflict(): never {
+  throw new ConflictException({
+    code: "STORE_WRITE_CONFLICT",
+    message: "Gian hàng bị khóa hoặc vừa thay đổi. Vui lòng tải lại.",
+  })
+}
+
+@Injectable()
+export class SellerStoresService {
+  constructor(private readonly db: PrismaService) {}
+
+  async list(sellerId: bigint) {
+    const rows = await this.db.cuaHang.findMany({
+      where: { idNguoiBan: sellerId },
+      orderBy: { idCuaHang: "desc" },
+      select: summarySelect,
+    })
+    return SellerStoresListResponse.parse({
+      items: rows.map(summary),
+      total: rows.length,
+    })
+  }
+
+  async get(store: bigint, seller: bigint) {
+    const row = await this.db.cuaHang.findFirst({
+      where: { idCuaHang: store, idNguoiBan: seller },
+      select: detailSelect,
+    })
+    return detail(row ?? notFound())
+  }
+
+  async update(store: bigint, seller: bigint, input: StoreUpdate) {
+    return this.mutate(store, seller, async (tx, where) =>
+      detail(
+        await tx.cuaHang.update({
+          where,
+          data: {
+            tenShop: input.name?.trim(),
+            moTa: input.description,
+            anh: input.imageUrl,
+            updatedAt: new Date(),
+          },
+          select: detailSelect,
+        })
+      )
+    )
+  }
+
+  async getAppearance(store: bigint, seller: bigint) {
+    const row = await this.db.cuaHang.findFirst({
+      where: { idCuaHang: store, idNguoiBan: seller },
+      select: appearanceSelect,
+    })
+    return appearance(row ?? notFound())
+  }
+
+  async updateAppearance(
+    store: bigint,
+    seller: bigint,
+    input: AppearanceUpdate
+  ) {
+    return this.mutate(store, seller, async (tx, where, current) => {
+      const desktopIds = referenceIds(input.desktop?.featuredProductIds ?? [])
+      const mobileIds = referenceIds(input.mobile?.featuredProductIds ?? [])
+      const ids = [...new Set([...desktopIds, ...mobileIds])]
+      if (
+        ids.length &&
+        (await tx.sanPham.count({
+          where: { idCuaHang: store, idSanPham: { in: ids } },
+        })) !== ids.length
+      )
+        throw new BadRequestException({
+          code: "INVALID_STORE_PRODUCT",
+          message: "Sản phẩm nổi bật phải thuộc gian hàng",
+        })
+
+      const existing = appearance(current)
+      const giaoDien = {
+        desktop: { ...existing.desktop, ...input.desktop },
+        mobile: { ...existing.mobile, ...input.mobile },
+      }
+      return appearance(
+        await tx.cuaHang.update({
+          where,
+          data: { giaoDien, updatedAt: new Date() },
+          select: appearanceSelect,
+        })
+      )
+    })
+  }
+
+  async updateCategories(store: bigint, seller: bigint, categoryIds: string[]) {
+    return this.mutate(store, seller, async (tx, where) => {
+      const ids = referenceIds(categoryIds)
+      if (
+        ids.length &&
+        (await tx.danhMucShop.count({
+          where: { idCuaHang: store, idDanhMucShop: { in: ids } },
+        })) !== ids.length
+      )
+        throw new BadRequestException({
+          code: "INVALID_STORE_CATEGORY",
+          message: "Danh mục hiển thị phải thuộc gian hàng",
+        })
+      await tx.cuaHang.update({
+        where,
+        data: { danhMucHienThi: categoryIds, updatedAt: new Date() },
+        select: { idCuaHang: true },
+      })
+      return { categoryIds }
+    })
+  }
+
+  private async mutate<T>(
+    store: bigint,
+    seller: bigint,
+    run: (
+      tx: Prisma.TransactionClient,
+      where: Prisma.CuaHangWhereUniqueInput,
+      current: Prisma.CuaHangGetPayload<{ select: typeof appearanceSelect }>
+    ) => Promise<T>
+  ) {
+    try {
+      return await this.db.$transaction(
+        async (tx) => {
+          const where = { idCuaHang: store, idNguoiBan: seller }
+          const current = await tx.cuaHang.findFirst({
+            where,
+            select: appearanceSelect,
+          })
+          if (!current) notFound()
+          if (current.trangThai === "BiKhoa") conflict()
+          return run(tx, { ...where, trangThai: { not: "BiKhoa" } }, current)
+        },
+        { isolationLevel: Prisma.TransactionIsolationLevel.Serializable }
+      )
+    } catch (error) {
+      if (
+        error instanceof Prisma.PrismaClientKnownRequestError &&
+        ["P2034", "P2025"].includes(error.code)
+      )
+        conflict()
+      throw error
+    }
+  }
+}

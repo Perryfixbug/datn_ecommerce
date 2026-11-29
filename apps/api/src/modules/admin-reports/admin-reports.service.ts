@@ -4,7 +4,7 @@ import {
   Injectable,
   NotFoundException,
 } from "@nestjs/common"
-import { randomBytes } from "node:crypto"
+import { randomBytes, randomUUID } from "node:crypto"
 import type { z } from "zod"
 import {
   ReportsResolveAdminReportBody,
@@ -34,12 +34,17 @@ export class AdminReportsService {
         message: "ID báo cáo vượt miền bigint",
       })
     const reason = input.reason.trim()
+    if (input.lockProduct && input.outcome !== "ViPham")
+      throw new BadRequestException({
+        code: "INVALID_REPORT_RESOLUTION",
+        message: "Chỉ được khóa sản phẩm khi kết luận có vi phạm",
+      })
     try {
       return await this.db.$transaction(
         async (tx) => {
           const report = await tx.baoCao.findUnique({
             where: { idBaoCao: id },
-            select: { idNguoiMua: true },
+            select: { idNguoiMua: true, idSanPham: true },
           })
           if (!report)
             throw new NotFoundException({
@@ -58,6 +63,43 @@ export class AdminReportsService {
             },
           })
           if (updated.count !== 1) this.conflict()
+          if (input.lockProduct) {
+            const before = await tx.sanPham.findFirst({
+              where: { idSanPham: report.idSanPham, deletedAt: null },
+              select: { trangThai: true },
+            })
+            if (!before)
+              throw new ConflictException({
+                code: "PRODUCT_CONFLICT",
+                message: "Sản phẩm đã bị xóa",
+              })
+            const product = await tx.sanPham.updateMany({
+              where: {
+                idSanPham: report.idSanPham,
+                deletedAt: null,
+                trangThai: before.trangThai,
+              },
+              data: { trangThai: "Khoa", updatedAt: now },
+            })
+            if (product.count !== 1)
+              throw new ConflictException({
+                code: "PRODUCT_CONFLICT",
+                message: "Trạng thái sản phẩm vừa thay đổi",
+              })
+            await tx.auditLog.create({
+              data: {
+                id: randomUUID(),
+                resourceType: "product",
+                resourceId: report.idSanPham,
+                actorId,
+                action: "lock",
+                previousStatus: before.trangThai,
+                nextStatus: "Khoa",
+                metadata: { reportId: value, reason },
+                createdAt: now,
+              },
+            })
+          }
           await tx.lichSuXuLy.create({
             data: {
               idLichSuXuLy: newId(),

@@ -7,6 +7,7 @@ import {
   filterResponseHeaders,
 } from "@/lib/proxy-headers"
 import { hasSessionCookie, isPreviewAuth } from "@/lib/session-cookie"
+import { anhaAccessCookie, isSameOrigin } from "@/lib/anha-session"
 
 export const dynamic = "force-dynamic"
 export const runtime = "nodejs"
@@ -47,9 +48,26 @@ async function proxy(
   const logPath = `/api/${path.join("/")}`
 
   const method = request.method
+  const accessToken =
+    path[0] === "v1" && path[1] === "admin"
+      ? request.cookies.get(anhaAccessCookie)?.value
+      : undefined
+  if (
+    accessToken &&
+    method !== "GET" &&
+    method !== "HEAD" &&
+    !isSameOrigin(request)
+  ) {
+    return NextResponse.json({ message: "Forbidden" }, { status: 403 })
+  }
+  const upstreamHeaders = filterRequestHeaders(request.headers)
+  if (accessToken) {
+    upstreamHeaders.set("authorization", `Bearer ${accessToken}`)
+    upstreamHeaders.delete("cookie")
+  }
   const init: RequestInit = {
     method,
-    headers: filterRequestHeaders(request.headers),
+    headers: upstreamHeaders,
     redirect: "manual",
   }
 

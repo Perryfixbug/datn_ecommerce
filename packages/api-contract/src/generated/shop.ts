@@ -37,6 +37,34 @@ export const MeResponse = zod.object({
   role: zod.string(),
 })
 
+export const buyerAccountRequestPasswordRecoveryBodyEmailMax = 255
+
+export const BuyerAccountRequestPasswordRecoveryBody = zod.object({
+  email: zod.email().max(buyerAccountRequestPasswordRecoveryBodyEmailMax),
+})
+
+export const buyerAccountResetPasswordBodyEmailMax = 255
+
+export const buyerAccountResetPasswordBodyOtpRegExp = new RegExp("^[0-9]{6}$")
+export const buyerAccountResetPasswordBodyNewPasswordMin = 8
+export const buyerAccountResetPasswordBodyNewPasswordMax = 128
+
+export const buyerAccountResetPasswordBodyConfirmPasswordMin = 8
+export const buyerAccountResetPasswordBodyConfirmPasswordMax = 128
+
+export const BuyerAccountResetPasswordBody = zod.object({
+  email: zod.email().max(buyerAccountResetPasswordBodyEmailMax),
+  otp: zod.string().regex(buyerAccountResetPasswordBodyOtpRegExp),
+  newPassword: zod
+    .string()
+    .min(buyerAccountResetPasswordBodyNewPasswordMin)
+    .max(buyerAccountResetPasswordBodyNewPasswordMax),
+  confirmPassword: zod
+    .string()
+    .min(buyerAccountResetPasswordBodyConfirmPasswordMin)
+    .max(buyerAccountResetPasswordBodyConfirmPasswordMax),
+})
+
 export const RefreshBody = zod.object({
   refreshToken: zod.string(),
 })
@@ -50,6 +78,23 @@ export const RefreshResponse = zod.object({
     name: zod.string(),
     role: zod.string(),
   }),
+})
+
+export const buyerAccountRegisterBuyerBodyEmailMax = 255
+
+export const buyerAccountRegisterBuyerBodyPhoneRegExp = new RegExp(
+  "^0[0-9]{9}$"
+)
+export const buyerAccountRegisterBuyerBodyPasswordMin = 8
+export const buyerAccountRegisterBuyerBodyPasswordMax = 128
+
+export const BuyerAccountRegisterBuyerBody = zod.object({
+  email: zod.email().max(buyerAccountRegisterBuyerBodyEmailMax),
+  phone: zod.string().regex(buyerAccountRegisterBuyerBodyPhoneRegExp),
+  password: zod
+    .string()
+    .min(buyerAccountRegisterBuyerBodyPasswordMin)
+    .max(buyerAccountRegisterBuyerBodyPasswordMax),
 })
 
 export const GetCommonConventionsResponse = zod.object({
@@ -89,4 +134,1887 @@ export const GetHealthResponse = zod.object({
   status: zod.enum(["ok", "degraded", "down"]),
   uptime: zod.number().min(getHealthResponseUptimeMin),
   timestamp: zod.iso.datetime({ offset: true }),
+})
+
+export const BuyerLocationsListProvincesResponse = zod.object({
+  items: zod.array(
+    zod.object({
+      code: zod.string(),
+      name: zod.string(),
+    })
+  ),
+})
+
+export const buyerLocationsListWardsPathProvinceCodeRegExp = new RegExp(
+  "^[0-9]{2}$"
+)
+
+export const BuyerLocationsListWardsParams = zod.object({
+  provinceCode: zod
+    .string()
+    .regex(buyerLocationsListWardsPathProvinceCodeRegExp),
+})
+
+export const BuyerLocationsListWardsResponse = zod.object({
+  items: zod.array(
+    zod.object({
+      code: zod.string(),
+      name: zod.string(),
+    })
+  ),
+})
+
+export const BuyerProfileGetProfileResponse = zod.object({
+  id: zod
+    .string()
+    .describe(
+      "ID truyền qua HTTP là chuỗi thập phân và được backend kiểm tra, chuyển sang bigint."
+    ),
+  name: zod.string(),
+  email: zod.string(),
+  phone: zod.string(),
+})
+
+export const buyerProfileUpdateProfileBodyNameMax = 100
+
+export const buyerProfileUpdateProfileBodyNameRegExp = new RegExp("\\S")
+
+export const BuyerProfileUpdateProfileBody = zod.object({
+  name: zod
+    .string()
+    .min(1)
+    .max(buyerProfileUpdateProfileBodyNameMax)
+    .regex(buyerProfileUpdateProfileBodyNameRegExp),
+})
+
+export const BuyerProfileUpdateProfileResponse = zod.object({
+  id: zod
+    .string()
+    .describe(
+      "ID truyền qua HTTP là chuỗi thập phân và được backend kiểm tra, chuyển sang bigint."
+    ),
+  name: zod.string(),
+  email: zod.string(),
+  phone: zod.string(),
+})
+
+export const buyerProfileCreateAddressBodyRecipientNameMax = 100
+
+export const buyerProfileCreateAddressBodyRecipientNameRegExp = new RegExp(
+  "\\S"
+)
+export const buyerProfileCreateAddressBodyPhoneRegExp = new RegExp(
+  "^0[0-9]{9}$"
+)
+export const buyerProfileCreateAddressBodyProvinceCodeRegExp = new RegExp(
+  "^[0-9]{2}$"
+)
+export const buyerProfileCreateAddressBodyWardCodeRegExp = new RegExp(
+  "^[0-9]{5}$"
+)
+export const buyerProfileCreateAddressBodyDetailMax = 255
+
+export const buyerProfileCreateAddressBodyDetailRegExp = new RegExp("\\S")
+
+export const BuyerProfileCreateAddressBody = zod.object({
+  recipientName: zod
+    .string()
+    .min(1)
+    .max(buyerProfileCreateAddressBodyRecipientNameMax)
+    .regex(buyerProfileCreateAddressBodyRecipientNameRegExp),
+  phone: zod.string().regex(buyerProfileCreateAddressBodyPhoneRegExp),
+  provinceCode: zod
+    .string()
+    .regex(buyerProfileCreateAddressBodyProvinceCodeRegExp),
+  wardCode: zod.string().regex(buyerProfileCreateAddressBodyWardCodeRegExp),
+  detail: zod
+    .string()
+    .min(1)
+    .max(buyerProfileCreateAddressBodyDetailMax)
+    .regex(buyerProfileCreateAddressBodyDetailRegExp),
+  type: zod.enum(["NhaRieng", "VanPhong"]),
+})
+
+export const buyerProfileListAddressesResponseItemsItemProvinceCodeRegExp =
+  new RegExp("^[0-9]{2}$")
+export const buyerProfileListAddressesResponseItemsItemWardCodeRegExp =
+  new RegExp("^[0-9]{5}$")
+
+export const BuyerProfileListAddressesResponse = zod.object({
+  items: zod.array(
+    zod.object({
+      addressId: zod
+        .string()
+        .describe(
+          "ID truyền qua HTTP là chuỗi thập phân và được backend kiểm tra, chuyển sang bigint."
+        ),
+      recipientName: zod.string(),
+      address: zod.string(),
+      phone: zod.string(),
+      isDefault: zod.boolean(),
+      provinceCode: zod
+        .string()
+        .regex(buyerProfileListAddressesResponseItemsItemProvinceCodeRegExp)
+        .optional(),
+      wardCode: zod
+        .string()
+        .regex(buyerProfileListAddressesResponseItemsItemWardCodeRegExp)
+        .optional(),
+      detail: zod.string().optional(),
+      type: zod.string().optional(),
+    })
+  ),
+})
+
+export const buyerProfileUpdateAddressPathAddressIdRegExp = new RegExp(
+  "^[1-9][0-9]{0,18}$"
+)
+
+export const BuyerProfileUpdateAddressParams = zod.object({
+  addressId: zod.string().regex(buyerProfileUpdateAddressPathAddressIdRegExp),
+})
+
+export const buyerProfileUpdateAddressBodyRecipientNameMax = 100
+
+export const buyerProfileUpdateAddressBodyRecipientNameRegExp = new RegExp(
+  "\\S"
+)
+export const buyerProfileUpdateAddressBodyPhoneRegExp = new RegExp(
+  "^0[0-9]{9}$"
+)
+export const buyerProfileUpdateAddressBodyProvinceCodeRegExp = new RegExp(
+  "^[0-9]{2}$"
+)
+export const buyerProfileUpdateAddressBodyWardCodeRegExp = new RegExp(
+  "^[0-9]{5}$"
+)
+export const buyerProfileUpdateAddressBodyDetailMax = 255
+
+export const buyerProfileUpdateAddressBodyDetailRegExp = new RegExp("\\S")
+
+export const BuyerProfileUpdateAddressBody = zod.object({
+  recipientName: zod
+    .string()
+    .min(1)
+    .max(buyerProfileUpdateAddressBodyRecipientNameMax)
+    .regex(buyerProfileUpdateAddressBodyRecipientNameRegExp),
+  phone: zod.string().regex(buyerProfileUpdateAddressBodyPhoneRegExp),
+  provinceCode: zod
+    .string()
+    .regex(buyerProfileUpdateAddressBodyProvinceCodeRegExp),
+  wardCode: zod.string().regex(buyerProfileUpdateAddressBodyWardCodeRegExp),
+  detail: zod
+    .string()
+    .min(1)
+    .max(buyerProfileUpdateAddressBodyDetailMax)
+    .regex(buyerProfileUpdateAddressBodyDetailRegExp),
+  type: zod.enum(["NhaRieng", "VanPhong"]),
+})
+
+export const buyerProfileUpdateAddressResponseProvinceCodeRegExp = new RegExp(
+  "^[0-9]{2}$"
+)
+export const buyerProfileUpdateAddressResponseWardCodeRegExp = new RegExp(
+  "^[0-9]{5}$"
+)
+
+export const BuyerProfileUpdateAddressResponse = zod.object({
+  addressId: zod
+    .string()
+    .describe(
+      "ID truyền qua HTTP là chuỗi thập phân và được backend kiểm tra, chuyển sang bigint."
+    ),
+  recipientName: zod.string(),
+  address: zod.string(),
+  phone: zod.string(),
+  isDefault: zod.boolean(),
+  provinceCode: zod
+    .string()
+    .regex(buyerProfileUpdateAddressResponseProvinceCodeRegExp)
+    .optional(),
+  wardCode: zod
+    .string()
+    .regex(buyerProfileUpdateAddressResponseWardCodeRegExp)
+    .optional(),
+  detail: zod.string().optional(),
+  type: zod.string().optional(),
+})
+
+export const buyerProfileDeleteAddressPathAddressIdRegExp = new RegExp(
+  "^[1-9][0-9]{0,18}$"
+)
+
+export const BuyerProfileDeleteAddressParams = zod.object({
+  addressId: zod.string().regex(buyerProfileDeleteAddressPathAddressIdRegExp),
+})
+
+export const buyerProfileSetDefaultAddressPathAddressIdRegExp = new RegExp(
+  "^[1-9][0-9]{0,18}$"
+)
+
+export const BuyerProfileSetDefaultAddressParams = zod.object({
+  addressId: zod
+    .string()
+    .regex(buyerProfileSetDefaultAddressPathAddressIdRegExp),
+})
+
+export const buyerProfileSetDefaultAddressResponseProvinceCodeRegExp =
+  new RegExp("^[0-9]{2}$")
+export const buyerProfileSetDefaultAddressResponseWardCodeRegExp = new RegExp(
+  "^[0-9]{5}$"
+)
+
+export const BuyerProfileSetDefaultAddressResponse = zod.object({
+  addressId: zod
+    .string()
+    .describe(
+      "ID truyền qua HTTP là chuỗi thập phân và được backend kiểm tra, chuyển sang bigint."
+    ),
+  recipientName: zod.string(),
+  address: zod.string(),
+  phone: zod.string(),
+  isDefault: zod.boolean(),
+  provinceCode: zod
+    .string()
+    .regex(buyerProfileSetDefaultAddressResponseProvinceCodeRegExp)
+    .optional(),
+  wardCode: zod
+    .string()
+    .regex(buyerProfileSetDefaultAddressResponseWardCodeRegExp)
+    .optional(),
+  detail: zod.string().optional(),
+  type: zod.string().optional(),
+})
+
+export const buyerProfileChangePasswordBodyCurrentPasswordMax = 128
+
+export const buyerProfileChangePasswordBodyNewPasswordMin = 8
+export const buyerProfileChangePasswordBodyNewPasswordMax = 128
+
+export const buyerProfileChangePasswordBodyConfirmPasswordMin = 8
+export const buyerProfileChangePasswordBodyConfirmPasswordMax = 128
+
+export const BuyerProfileChangePasswordBody = zod.object({
+  currentPassword: zod
+    .string()
+    .min(1)
+    .max(buyerProfileChangePasswordBodyCurrentPasswordMax),
+  newPassword: zod
+    .string()
+    .min(buyerProfileChangePasswordBodyNewPasswordMin)
+    .max(buyerProfileChangePasswordBodyNewPasswordMax),
+  confirmPassword: zod
+    .string()
+    .min(buyerProfileChangePasswordBodyConfirmPasswordMin)
+    .max(buyerProfileChangePasswordBodyConfirmPasswordMax),
+})
+
+export const sellerAuthRecoverBodyEmailMax = 255
+
+export const SellerAuthRecoverBody = zod.object({
+  email: zod.email().max(sellerAuthRecoverBodyEmailMax),
+})
+
+export const sellerAuthResetBodyEmailMax = 255
+
+export const sellerAuthResetBodyOtpRegExp = new RegExp("^[0-9]{6}$")
+export const sellerAuthResetBodyNewPasswordMin = 8
+export const sellerAuthResetBodyNewPasswordMax = 128
+
+export const sellerAuthResetBodyConfirmPasswordMin = 8
+export const sellerAuthResetBodyConfirmPasswordMax = 128
+
+export const SellerAuthResetBody = zod.object({
+  email: zod.email().max(sellerAuthResetBodyEmailMax),
+  otp: zod.string().regex(sellerAuthResetBodyOtpRegExp),
+  newPassword: zod
+    .string()
+    .min(sellerAuthResetBodyNewPasswordMin)
+    .max(sellerAuthResetBodyNewPasswordMax),
+  confirmPassword: zod
+    .string()
+    .min(sellerAuthResetBodyConfirmPasswordMin)
+    .max(sellerAuthResetBodyConfirmPasswordMax),
+})
+
+export const sellerAuthRegisterBodyEmailMax = 255
+
+export const sellerAuthRegisterBodyPhoneRegExp = new RegExp("^0[0-9]{9}$")
+export const sellerAuthRegisterBodyPasswordMin = 8
+export const sellerAuthRegisterBodyPasswordMax = 128
+
+export const SellerAuthRegisterBody = zod.object({
+  email: zod.email().max(sellerAuthRegisterBodyEmailMax),
+  phone: zod.string().regex(sellerAuthRegisterBodyPhoneRegExp),
+  password: zod
+    .string()
+    .min(sellerAuthRegisterBodyPasswordMin)
+    .max(sellerAuthRegisterBodyPasswordMax),
+})
+
+export const SellerProfileGetProfileResponse = zod.object({
+  id: zod
+    .string()
+    .describe(
+      "ID truyền qua HTTP là chuỗi thập phân và được backend kiểm tra, chuyển sang bigint."
+    ),
+  name: zod.string(),
+  email: zod.string(),
+  phone: zod.string(),
+})
+
+export const sellerProfileUpdateProfileBodyNameMax = 100
+
+export const sellerProfileUpdateProfileBodyNameRegExp = new RegExp("\\S")
+
+export const SellerProfileUpdateProfileBody = zod.object({
+  name: zod
+    .string()
+    .min(1)
+    .max(sellerProfileUpdateProfileBodyNameMax)
+    .regex(sellerProfileUpdateProfileBodyNameRegExp),
+})
+
+export const SellerProfileUpdateProfileResponse = zod.object({
+  id: zod
+    .string()
+    .describe(
+      "ID truyền qua HTTP là chuỗi thập phân và được backend kiểm tra, chuyển sang bigint."
+    ),
+  name: zod.string(),
+  email: zod.string(),
+  phone: zod.string(),
+})
+
+export const sellerProfileChangePasswordBodyCurrentPasswordMax = 128
+
+export const sellerProfileChangePasswordBodyNewPasswordMin = 8
+export const sellerProfileChangePasswordBodyNewPasswordMax = 128
+
+export const sellerProfileChangePasswordBodyConfirmPasswordMin = 8
+export const sellerProfileChangePasswordBodyConfirmPasswordMax = 128
+
+export const SellerProfileChangePasswordBody = zod.object({
+  currentPassword: zod
+    .string()
+    .min(1)
+    .max(sellerProfileChangePasswordBodyCurrentPasswordMax),
+  newPassword: zod
+    .string()
+    .min(sellerProfileChangePasswordBodyNewPasswordMin)
+    .max(sellerProfileChangePasswordBodyNewPasswordMax),
+  confirmPassword: zod
+    .string()
+    .min(sellerProfileChangePasswordBodyConfirmPasswordMin)
+    .max(sellerProfileChangePasswordBodyConfirmPasswordMax),
+})
+
+export const SellerStoresListResponse = zod.object({
+  items: zod.array(
+    zod.object({
+      storeId: zod
+        .string()
+        .describe(
+          "ID truyền qua HTTP là chuỗi thập phân và được backend kiểm tra, chuyển sang bigint."
+        ),
+      name: zod.string(),
+      code: zod.string().nullable(),
+      province: zod.string(),
+      status: zod.enum(["HoatDong", "TamDong", "BiKhoa"]),
+      verificationStatus: zod.enum([
+        "ChuaNop",
+        "ChoDuyet",
+        "DaXacMinh",
+        "TuChoi",
+      ]),
+    })
+  ),
+  total: zod.number(),
+})
+
+export const sellerStoresGetStorePathStoreIdRegExp = new RegExp(
+  "^[1-9][0-9]{0,18}$"
+)
+
+export const SellerStoresGetStoreParams = zod.object({
+  storeId: zod.string().regex(sellerStoresGetStorePathStoreIdRegExp),
+})
+
+export const SellerStoresGetStoreResponse = zod
+  .object({
+    storeId: zod
+      .string()
+      .describe(
+        "ID truyền qua HTTP là chuỗi thập phân và được backend kiểm tra, chuyển sang bigint."
+      ),
+    name: zod.string(),
+    code: zod.string().nullable(),
+    province: zod.string(),
+    status: zod.enum(["HoatDong", "TamDong", "BiKhoa"]),
+    verificationStatus: zod.enum([
+      "ChuaNop",
+      "ChoDuyet",
+      "DaXacMinh",
+      "TuChoi",
+    ]),
+  })
+  .and(
+    zod.object({
+      imageUrl: zod.string().nullable(),
+      description: zod.string().nullable(),
+      ward: zod.string(),
+      address: zod.string(),
+      phone: zod.string(),
+      rejectionReason: zod.string().nullable(),
+    })
+  )
+
+export const sellerStoresUpdateStorePathStoreIdRegExp = new RegExp(
+  "^[1-9][0-9]{0,18}$"
+)
+
+export const SellerStoresUpdateStoreParams = zod.object({
+  storeId: zod.string().regex(sellerStoresUpdateStorePathStoreIdRegExp),
+})
+
+export const sellerStoresUpdateStoreBodyNameMax = 100
+
+export const sellerStoresUpdateStoreBodyNameRegExp = new RegExp("\\S")
+export const sellerStoresUpdateStoreBodyDescriptionMax = 2000
+
+export const sellerStoresUpdateStoreBodyImageUrlOneMax = 255
+
+export const sellerStoresUpdateStoreBodyImageUrlOneRegExp = new RegExp(
+  "^(?!.\*\\x5c)(https:\/\/[^\/\\s]+\/|\/(?!\/))[^\\s]\*$"
+)
+
+export const SellerStoresUpdateStoreBody = zod.object({
+  name: zod
+    .string()
+    .min(1)
+    .max(sellerStoresUpdateStoreBodyNameMax)
+    .regex(sellerStoresUpdateStoreBodyNameRegExp)
+    .optional(),
+  description: zod
+    .string()
+    .max(sellerStoresUpdateStoreBodyDescriptionMax)
+    .nullish(),
+  imageUrl: zod
+    .string()
+    .max(sellerStoresUpdateStoreBodyImageUrlOneMax)
+    .regex(sellerStoresUpdateStoreBodyImageUrlOneRegExp)
+    .nullish(),
+})
+
+export const SellerStoresUpdateStoreResponse = zod
+  .object({
+    storeId: zod
+      .string()
+      .describe(
+        "ID truyền qua HTTP là chuỗi thập phân và được backend kiểm tra, chuyển sang bigint."
+      ),
+    name: zod.string(),
+    code: zod.string().nullable(),
+    province: zod.string(),
+    status: zod.enum(["HoatDong", "TamDong", "BiKhoa"]),
+    verificationStatus: zod.enum([
+      "ChuaNop",
+      "ChoDuyet",
+      "DaXacMinh",
+      "TuChoi",
+    ]),
+  })
+  .and(
+    zod.object({
+      imageUrl: zod.string().nullable(),
+      description: zod.string().nullable(),
+      ward: zod.string(),
+      address: zod.string(),
+      phone: zod.string(),
+      rejectionReason: zod.string().nullable(),
+    })
+  )
+
+export const sellerStoresGetAppearancePathStoreIdRegExp = new RegExp(
+  "^[1-9][0-9]{0,18}$"
+)
+
+export const SellerStoresGetAppearanceParams = zod.object({
+  storeId: zod.string().regex(sellerStoresGetAppearancePathStoreIdRegExp),
+})
+
+export const sellerStoresGetAppearanceResponseDesktopCoverTemplateMax = 50
+
+export const sellerStoresGetAppearanceResponseDesktopCoverTemplateRegExp =
+  new RegExp("^[A-Za-z0-9_-]+$")
+export const sellerStoresGetAppearanceResponseDesktopCoverImageUrlOneMax = 255
+
+export const sellerStoresGetAppearanceResponseDesktopCoverImageUrlOneRegExp =
+  new RegExp("^(?!.\*\\x5c)(https:\/\/[^\/\\s]+\/|\/(?!\/))[^\\s]\*$")
+export const sellerStoresGetAppearanceResponseDesktopBannerUrlsItemMax = 255
+
+export const sellerStoresGetAppearanceResponseDesktopBannerUrlsItemRegExp =
+  new RegExp("^(?!.\*\\x5c)(https:\/\/[^\/\\s]+\/|\/(?!\/))[^\\s]\*$")
+export const sellerStoresGetAppearanceResponseDesktopBannerUrlsMax = 10
+
+export const sellerStoresGetAppearanceResponseDesktopFeaturedProductIdsItemRegExp =
+  new RegExp("^[1-9][0-9]{0,18}$")
+export const sellerStoresGetAppearanceResponseDesktopFeaturedProductIdsMax = 4
+
+export const sellerStoresGetAppearanceResponseMobileCoverTemplateMax = 50
+
+export const sellerStoresGetAppearanceResponseMobileCoverTemplateRegExp =
+  new RegExp("^[A-Za-z0-9_-]+$")
+export const sellerStoresGetAppearanceResponseMobileCoverImageUrlOneMax = 255
+
+export const sellerStoresGetAppearanceResponseMobileCoverImageUrlOneRegExp =
+  new RegExp("^(?!.\*\\x5c)(https:\/\/[^\/\\s]+\/|\/(?!\/))[^\\s]\*$")
+export const sellerStoresGetAppearanceResponseMobileBannerUrlsItemMax = 255
+
+export const sellerStoresGetAppearanceResponseMobileBannerUrlsItemRegExp =
+  new RegExp("^(?!.\*\\x5c)(https:\/\/[^\/\\s]+\/|\/(?!\/))[^\\s]\*$")
+export const sellerStoresGetAppearanceResponseMobileBannerUrlsMax = 10
+
+export const sellerStoresGetAppearanceResponseMobileFeaturedProductIdsItemRegExp =
+  new RegExp("^[1-9][0-9]{0,18}$")
+export const sellerStoresGetAppearanceResponseMobileFeaturedProductIdsMax = 4
+
+export const sellerStoresGetAppearanceResponseCategoryIdsItemRegExp =
+  new RegExp("^[1-9][0-9]{0,18}$")
+
+export const SellerStoresGetAppearanceResponse = zod.object({
+  desktop: zod.object({
+    coverTemplate: zod
+      .string()
+      .min(1)
+      .max(sellerStoresGetAppearanceResponseDesktopCoverTemplateMax)
+      .regex(sellerStoresGetAppearanceResponseDesktopCoverTemplateRegExp)
+      .nullish(),
+    coverImageUrl: zod
+      .string()
+      .max(sellerStoresGetAppearanceResponseDesktopCoverImageUrlOneMax)
+      .regex(sellerStoresGetAppearanceResponseDesktopCoverImageUrlOneRegExp)
+      .nullish(),
+    bannerUrls: zod
+      .array(
+        zod
+          .string()
+          .max(sellerStoresGetAppearanceResponseDesktopBannerUrlsItemMax)
+          .regex(sellerStoresGetAppearanceResponseDesktopBannerUrlsItemRegExp)
+      )
+      .max(sellerStoresGetAppearanceResponseDesktopBannerUrlsMax)
+      .optional(),
+    featuredProductIds: zod
+      .array(
+        zod
+          .string()
+          .regex(
+            sellerStoresGetAppearanceResponseDesktopFeaturedProductIdsItemRegExp
+          )
+      )
+      .max(sellerStoresGetAppearanceResponseDesktopFeaturedProductIdsMax)
+      .optional(),
+  }),
+  mobile: zod.object({
+    coverTemplate: zod
+      .string()
+      .min(1)
+      .max(sellerStoresGetAppearanceResponseMobileCoverTemplateMax)
+      .regex(sellerStoresGetAppearanceResponseMobileCoverTemplateRegExp)
+      .nullish(),
+    coverImageUrl: zod
+      .string()
+      .max(sellerStoresGetAppearanceResponseMobileCoverImageUrlOneMax)
+      .regex(sellerStoresGetAppearanceResponseMobileCoverImageUrlOneRegExp)
+      .nullish(),
+    bannerUrls: zod
+      .array(
+        zod
+          .string()
+          .max(sellerStoresGetAppearanceResponseMobileBannerUrlsItemMax)
+          .regex(sellerStoresGetAppearanceResponseMobileBannerUrlsItemRegExp)
+      )
+      .max(sellerStoresGetAppearanceResponseMobileBannerUrlsMax)
+      .optional(),
+    featuredProductIds: zod
+      .array(
+        zod
+          .string()
+          .regex(
+            sellerStoresGetAppearanceResponseMobileFeaturedProductIdsItemRegExp
+          )
+      )
+      .max(sellerStoresGetAppearanceResponseMobileFeaturedProductIdsMax)
+      .optional(),
+  }),
+  categoryIds: zod.array(
+    zod.string().regex(sellerStoresGetAppearanceResponseCategoryIdsItemRegExp)
+  ),
+})
+
+export const sellerStoresUpdateAppearancePathStoreIdRegExp = new RegExp(
+  "^[1-9][0-9]{0,18}$"
+)
+
+export const SellerStoresUpdateAppearanceParams = zod.object({
+  storeId: zod.string().regex(sellerStoresUpdateAppearancePathStoreIdRegExp),
+})
+
+export const sellerStoresUpdateAppearanceBodyDesktopCoverTemplateMax = 50
+
+export const sellerStoresUpdateAppearanceBodyDesktopCoverTemplateRegExp =
+  new RegExp("^[A-Za-z0-9_-]+$")
+export const sellerStoresUpdateAppearanceBodyDesktopCoverImageUrlOneMax = 255
+
+export const sellerStoresUpdateAppearanceBodyDesktopCoverImageUrlOneRegExp =
+  new RegExp("^(?!.\*\\x5c)(https:\/\/[^\/\\s]+\/|\/(?!\/))[^\\s]\*$")
+export const sellerStoresUpdateAppearanceBodyDesktopBannerUrlsItemMax = 255
+
+export const sellerStoresUpdateAppearanceBodyDesktopBannerUrlsItemRegExp =
+  new RegExp("^(?!.\*\\x5c)(https:\/\/[^\/\\s]+\/|\/(?!\/))[^\\s]\*$")
+export const sellerStoresUpdateAppearanceBodyDesktopBannerUrlsMax = 10
+
+export const sellerStoresUpdateAppearanceBodyDesktopFeaturedProductIdsItemRegExp =
+  new RegExp("^[1-9][0-9]{0,18}$")
+export const sellerStoresUpdateAppearanceBodyDesktopFeaturedProductIdsMax = 4
+
+export const sellerStoresUpdateAppearanceBodyMobileCoverTemplateMax = 50
+
+export const sellerStoresUpdateAppearanceBodyMobileCoverTemplateRegExp =
+  new RegExp("^[A-Za-z0-9_-]+$")
+export const sellerStoresUpdateAppearanceBodyMobileCoverImageUrlOneMax = 255
+
+export const sellerStoresUpdateAppearanceBodyMobileCoverImageUrlOneRegExp =
+  new RegExp("^(?!.\*\\x5c)(https:\/\/[^\/\\s]+\/|\/(?!\/))[^\\s]\*$")
+export const sellerStoresUpdateAppearanceBodyMobileBannerUrlsItemMax = 255
+
+export const sellerStoresUpdateAppearanceBodyMobileBannerUrlsItemRegExp =
+  new RegExp("^(?!.\*\\x5c)(https:\/\/[^\/\\s]+\/|\/(?!\/))[^\\s]\*$")
+export const sellerStoresUpdateAppearanceBodyMobileBannerUrlsMax = 10
+
+export const sellerStoresUpdateAppearanceBodyMobileFeaturedProductIdsItemRegExp =
+  new RegExp("^[1-9][0-9]{0,18}$")
+export const sellerStoresUpdateAppearanceBodyMobileFeaturedProductIdsMax = 4
+
+export const SellerStoresUpdateAppearanceBody = zod.object({
+  desktop: zod
+    .object({
+      coverTemplate: zod
+        .string()
+        .min(1)
+        .max(sellerStoresUpdateAppearanceBodyDesktopCoverTemplateMax)
+        .regex(sellerStoresUpdateAppearanceBodyDesktopCoverTemplateRegExp)
+        .nullish(),
+      coverImageUrl: zod
+        .string()
+        .max(sellerStoresUpdateAppearanceBodyDesktopCoverImageUrlOneMax)
+        .regex(sellerStoresUpdateAppearanceBodyDesktopCoverImageUrlOneRegExp)
+        .nullish(),
+      bannerUrls: zod
+        .array(
+          zod
+            .string()
+            .max(sellerStoresUpdateAppearanceBodyDesktopBannerUrlsItemMax)
+            .regex(sellerStoresUpdateAppearanceBodyDesktopBannerUrlsItemRegExp)
+        )
+        .max(sellerStoresUpdateAppearanceBodyDesktopBannerUrlsMax)
+        .optional(),
+      featuredProductIds: zod
+        .array(
+          zod
+            .string()
+            .regex(
+              sellerStoresUpdateAppearanceBodyDesktopFeaturedProductIdsItemRegExp
+            )
+        )
+        .max(sellerStoresUpdateAppearanceBodyDesktopFeaturedProductIdsMax)
+        .optional(),
+    })
+    .optional(),
+  mobile: zod
+    .object({
+      coverTemplate: zod
+        .string()
+        .min(1)
+        .max(sellerStoresUpdateAppearanceBodyMobileCoverTemplateMax)
+        .regex(sellerStoresUpdateAppearanceBodyMobileCoverTemplateRegExp)
+        .nullish(),
+      coverImageUrl: zod
+        .string()
+        .max(sellerStoresUpdateAppearanceBodyMobileCoverImageUrlOneMax)
+        .regex(sellerStoresUpdateAppearanceBodyMobileCoverImageUrlOneRegExp)
+        .nullish(),
+      bannerUrls: zod
+        .array(
+          zod
+            .string()
+            .max(sellerStoresUpdateAppearanceBodyMobileBannerUrlsItemMax)
+            .regex(sellerStoresUpdateAppearanceBodyMobileBannerUrlsItemRegExp)
+        )
+        .max(sellerStoresUpdateAppearanceBodyMobileBannerUrlsMax)
+        .optional(),
+      featuredProductIds: zod
+        .array(
+          zod
+            .string()
+            .regex(
+              sellerStoresUpdateAppearanceBodyMobileFeaturedProductIdsItemRegExp
+            )
+        )
+        .max(sellerStoresUpdateAppearanceBodyMobileFeaturedProductIdsMax)
+        .optional(),
+    })
+    .optional(),
+})
+
+export const sellerStoresUpdateAppearanceResponseDesktopCoverTemplateMax = 50
+
+export const sellerStoresUpdateAppearanceResponseDesktopCoverTemplateRegExp =
+  new RegExp("^[A-Za-z0-9_-]+$")
+export const sellerStoresUpdateAppearanceResponseDesktopCoverImageUrlOneMax = 255
+
+export const sellerStoresUpdateAppearanceResponseDesktopCoverImageUrlOneRegExp =
+  new RegExp("^(?!.\*\\x5c)(https:\/\/[^\/\\s]+\/|\/(?!\/))[^\\s]\*$")
+export const sellerStoresUpdateAppearanceResponseDesktopBannerUrlsItemMax = 255
+
+export const sellerStoresUpdateAppearanceResponseDesktopBannerUrlsItemRegExp =
+  new RegExp("^(?!.\*\\x5c)(https:\/\/[^\/\\s]+\/|\/(?!\/))[^\\s]\*$")
+export const sellerStoresUpdateAppearanceResponseDesktopBannerUrlsMax = 10
+
+export const sellerStoresUpdateAppearanceResponseDesktopFeaturedProductIdsItemRegExp =
+  new RegExp("^[1-9][0-9]{0,18}$")
+export const sellerStoresUpdateAppearanceResponseDesktopFeaturedProductIdsMax = 4
+
+export const sellerStoresUpdateAppearanceResponseMobileCoverTemplateMax = 50
+
+export const sellerStoresUpdateAppearanceResponseMobileCoverTemplateRegExp =
+  new RegExp("^[A-Za-z0-9_-]+$")
+export const sellerStoresUpdateAppearanceResponseMobileCoverImageUrlOneMax = 255
+
+export const sellerStoresUpdateAppearanceResponseMobileCoverImageUrlOneRegExp =
+  new RegExp("^(?!.\*\\x5c)(https:\/\/[^\/\\s]+\/|\/(?!\/))[^\\s]\*$")
+export const sellerStoresUpdateAppearanceResponseMobileBannerUrlsItemMax = 255
+
+export const sellerStoresUpdateAppearanceResponseMobileBannerUrlsItemRegExp =
+  new RegExp("^(?!.\*\\x5c)(https:\/\/[^\/\\s]+\/|\/(?!\/))[^\\s]\*$")
+export const sellerStoresUpdateAppearanceResponseMobileBannerUrlsMax = 10
+
+export const sellerStoresUpdateAppearanceResponseMobileFeaturedProductIdsItemRegExp =
+  new RegExp("^[1-9][0-9]{0,18}$")
+export const sellerStoresUpdateAppearanceResponseMobileFeaturedProductIdsMax = 4
+
+export const sellerStoresUpdateAppearanceResponseCategoryIdsItemRegExp =
+  new RegExp("^[1-9][0-9]{0,18}$")
+
+export const SellerStoresUpdateAppearanceResponse = zod.object({
+  desktop: zod.object({
+    coverTemplate: zod
+      .string()
+      .min(1)
+      .max(sellerStoresUpdateAppearanceResponseDesktopCoverTemplateMax)
+      .regex(sellerStoresUpdateAppearanceResponseDesktopCoverTemplateRegExp)
+      .nullish(),
+    coverImageUrl: zod
+      .string()
+      .max(sellerStoresUpdateAppearanceResponseDesktopCoverImageUrlOneMax)
+      .regex(sellerStoresUpdateAppearanceResponseDesktopCoverImageUrlOneRegExp)
+      .nullish(),
+    bannerUrls: zod
+      .array(
+        zod
+          .string()
+          .max(sellerStoresUpdateAppearanceResponseDesktopBannerUrlsItemMax)
+          .regex(
+            sellerStoresUpdateAppearanceResponseDesktopBannerUrlsItemRegExp
+          )
+      )
+      .max(sellerStoresUpdateAppearanceResponseDesktopBannerUrlsMax)
+      .optional(),
+    featuredProductIds: zod
+      .array(
+        zod
+          .string()
+          .regex(
+            sellerStoresUpdateAppearanceResponseDesktopFeaturedProductIdsItemRegExp
+          )
+      )
+      .max(sellerStoresUpdateAppearanceResponseDesktopFeaturedProductIdsMax)
+      .optional(),
+  }),
+  mobile: zod.object({
+    coverTemplate: zod
+      .string()
+      .min(1)
+      .max(sellerStoresUpdateAppearanceResponseMobileCoverTemplateMax)
+      .regex(sellerStoresUpdateAppearanceResponseMobileCoverTemplateRegExp)
+      .nullish(),
+    coverImageUrl: zod
+      .string()
+      .max(sellerStoresUpdateAppearanceResponseMobileCoverImageUrlOneMax)
+      .regex(sellerStoresUpdateAppearanceResponseMobileCoverImageUrlOneRegExp)
+      .nullish(),
+    bannerUrls: zod
+      .array(
+        zod
+          .string()
+          .max(sellerStoresUpdateAppearanceResponseMobileBannerUrlsItemMax)
+          .regex(sellerStoresUpdateAppearanceResponseMobileBannerUrlsItemRegExp)
+      )
+      .max(sellerStoresUpdateAppearanceResponseMobileBannerUrlsMax)
+      .optional(),
+    featuredProductIds: zod
+      .array(
+        zod
+          .string()
+          .regex(
+            sellerStoresUpdateAppearanceResponseMobileFeaturedProductIdsItemRegExp
+          )
+      )
+      .max(sellerStoresUpdateAppearanceResponseMobileFeaturedProductIdsMax)
+      .optional(),
+  }),
+  categoryIds: zod.array(
+    zod
+      .string()
+      .regex(sellerStoresUpdateAppearanceResponseCategoryIdsItemRegExp)
+  ),
+})
+
+export const sellerStoresUpdateCategoriesPathStoreIdRegExp = new RegExp(
+  "^[1-9][0-9]{0,18}$"
+)
+
+export const SellerStoresUpdateCategoriesParams = zod.object({
+  storeId: zod.string().regex(sellerStoresUpdateCategoriesPathStoreIdRegExp),
+})
+
+export const sellerStoresUpdateCategoriesBodyCategoryIdsItemRegExp = new RegExp(
+  "^[1-9][0-9]{0,18}$"
+)
+export const sellerStoresUpdateCategoriesBodyCategoryIdsMax = 100
+
+export const SellerStoresUpdateCategoriesBody = zod.object({
+  categoryIds: zod
+    .array(
+      zod.string().regex(sellerStoresUpdateCategoriesBodyCategoryIdsItemRegExp)
+    )
+    .max(sellerStoresUpdateCategoriesBodyCategoryIdsMax),
+})
+
+export const sellerStoresUpdateCategoriesResponseCategoryIdsItemRegExp =
+  new RegExp("^[1-9][0-9]{0,18}$")
+export const sellerStoresUpdateCategoriesResponseCategoryIdsMax = 100
+
+export const SellerStoresUpdateCategoriesResponse = zod.object({
+  categoryIds: zod
+    .array(
+      zod
+        .string()
+        .regex(sellerStoresUpdateCategoriesResponseCategoryIdsItemRegExp)
+    )
+    .max(sellerStoresUpdateCategoriesResponseCategoryIdsMax),
+})
+
+export const catalogCategoriesListPathStoreIdRegExp = new RegExp(
+  "^[1-9][0-9]{0,18}$"
+)
+
+export const CatalogCategoriesListParams = zod.object({
+  storeId: zod.string().regex(catalogCategoriesListPathStoreIdRegExp),
+})
+
+export const catalogCategoriesListResponseItemsItemCategoryIdRegExp =
+  new RegExp("^[1-9][0-9]{0,18}$")
+export const catalogCategoriesListResponseItemsItemParentIdOneRegExp =
+  new RegExp("^[1-9][0-9]{0,18}$")
+
+export const CatalogCategoriesListResponse = zod.object({
+  items: zod.array(
+    zod.object({
+      categoryId: zod
+        .string()
+        .regex(catalogCategoriesListResponseItemsItemCategoryIdRegExp),
+      parentId: zod
+        .string()
+        .regex(catalogCategoriesListResponseItemsItemParentIdOneRegExp)
+        .nullable(),
+      name: zod.string(),
+      productCount: zod.number(),
+    })
+  ),
+})
+
+export const catalogCategoriesCreatePathStoreIdRegExp = new RegExp(
+  "^[1-9][0-9]{0,18}$"
+)
+
+export const CatalogCategoriesCreateParams = zod.object({
+  storeId: zod.string().regex(catalogCategoriesCreatePathStoreIdRegExp),
+})
+
+export const catalogCategoriesCreateBodyNameMax = 100
+
+export const catalogCategoriesCreateBodyNameRegExp = new RegExp("\\S")
+export const catalogCategoriesCreateBodyParentIdOneRegExp = new RegExp(
+  "^[1-9][0-9]{0,18}$"
+)
+export const catalogCategoriesCreateBodyProductIdsItemRegExp = new RegExp(
+  "^[1-9][0-9]{0,18}$"
+)
+export const catalogCategoriesCreateBodyProductIdsMax = 100
+
+export const CatalogCategoriesCreateBody = zod.object({
+  name: zod
+    .string()
+    .min(1)
+    .max(catalogCategoriesCreateBodyNameMax)
+    .regex(catalogCategoriesCreateBodyNameRegExp),
+  parentId: zod
+    .string()
+    .regex(catalogCategoriesCreateBodyParentIdOneRegExp)
+    .nullish(),
+  productIds: zod
+    .array(zod.string().regex(catalogCategoriesCreateBodyProductIdsItemRegExp))
+    .max(catalogCategoriesCreateBodyProductIdsMax)
+    .optional(),
+})
+
+export const catalogCategoriesUpdatePathStoreIdRegExp = new RegExp(
+  "^[1-9][0-9]{0,18}$"
+)
+export const catalogCategoriesUpdatePathCategoryIdRegExp = new RegExp(
+  "^[1-9][0-9]{0,18}$"
+)
+
+export const CatalogCategoriesUpdateParams = zod.object({
+  storeId: zod.string().regex(catalogCategoriesUpdatePathStoreIdRegExp),
+  categoryId: zod.string().regex(catalogCategoriesUpdatePathCategoryIdRegExp),
+})
+
+export const catalogCategoriesUpdateBodyNameMax = 100
+
+export const catalogCategoriesUpdateBodyNameRegExp = new RegExp("\\S")
+export const catalogCategoriesUpdateBodyParentIdOneRegExp = new RegExp(
+  "^[1-9][0-9]{0,18}$"
+)
+export const catalogCategoriesUpdateBodyProductIdsItemRegExp = new RegExp(
+  "^[1-9][0-9]{0,18}$"
+)
+export const catalogCategoriesUpdateBodyProductIdsMax = 100
+
+export const CatalogCategoriesUpdateBody = zod.object({
+  name: zod
+    .string()
+    .min(1)
+    .max(catalogCategoriesUpdateBodyNameMax)
+    .regex(catalogCategoriesUpdateBodyNameRegExp)
+    .optional(),
+  parentId: zod
+    .string()
+    .regex(catalogCategoriesUpdateBodyParentIdOneRegExp)
+    .nullish(),
+  productIds: zod
+    .array(zod.string().regex(catalogCategoriesUpdateBodyProductIdsItemRegExp))
+    .max(catalogCategoriesUpdateBodyProductIdsMax)
+    .optional(),
+})
+
+export const catalogCategoriesUpdateResponseCategoryIdRegExp = new RegExp(
+  "^[1-9][0-9]{0,18}$"
+)
+export const catalogCategoriesUpdateResponseParentIdOneRegExp = new RegExp(
+  "^[1-9][0-9]{0,18}$"
+)
+
+export const CatalogCategoriesUpdateResponse = zod.object({
+  categoryId: zod
+    .string()
+    .regex(catalogCategoriesUpdateResponseCategoryIdRegExp),
+  parentId: zod
+    .string()
+    .regex(catalogCategoriesUpdateResponseParentIdOneRegExp)
+    .nullable(),
+  name: zod.string(),
+  productCount: zod.number(),
+})
+
+export const catalogCategoriesRemovePathStoreIdRegExp = new RegExp(
+  "^[1-9][0-9]{0,18}$"
+)
+export const catalogCategoriesRemovePathCategoryIdRegExp = new RegExp(
+  "^[1-9][0-9]{0,18}$"
+)
+
+export const CatalogCategoriesRemoveParams = zod.object({
+  storeId: zod.string().regex(catalogCategoriesRemovePathStoreIdRegExp),
+  categoryId: zod.string().regex(catalogCategoriesRemovePathCategoryIdRegExp),
+})
+
+export const productsListPathStoreIdRegExp = new RegExp("^[1-9][0-9]{0,18}$")
+
+export const ProductsListParams = zod.object({
+  storeId: zod.string().regex(productsListPathStoreIdRegExp),
+})
+
+export const productsListQueryCursorRegExp = new RegExp("^[1-9][0-9]{0,18}$")
+export const productsListQueryLimitMax = 100
+
+export const productsListQuerySearchMax = 200
+
+export const productsListQueryCategoryIdRegExp = new RegExp(
+  "^[1-9][0-9]{0,18}$"
+)
+
+export const ProductsListQueryParams = zod.object({
+  cursor: zod.string().regex(productsListQueryCursorRegExp).optional(),
+  limit: zod.number().min(1).max(productsListQueryLimitMax).optional(),
+  search: zod.string().max(productsListQuerySearchMax).optional(),
+  categoryId: zod.string().regex(productsListQueryCategoryIdRegExp).optional(),
+  status: zod.enum(["Hien", "An", "Khoa"]).optional(),
+  inStock: zod.enum(["true", "false"]).optional(),
+})
+
+export const productsListResponseItemsItemProductIdRegExp = new RegExp(
+  "^[1-9][0-9]{0,18}$"
+)
+export const productsListResponseItemsItemCategoryIdRegExp = new RegExp(
+  "^[1-9][0-9]{0,18}$"
+)
+export const productsListResponseItemsItemPriceRegExp = new RegExp(
+  "^(0|[1-9][0-9]{0,14})$"
+)
+export const productsListResponseNextCursorOneRegExp = new RegExp(
+  "^[1-9][0-9]{0,18}$"
+)
+
+export const ProductsListResponse = zod.object({
+  items: zod.array(
+    zod.object({
+      productId: zod
+        .string()
+        .regex(productsListResponseItemsItemProductIdRegExp),
+      name: zod.string(),
+      categoryId: zod
+        .string()
+        .regex(productsListResponseItemsItemCategoryIdRegExp),
+      code: zod.string().nullable(),
+      price: zod.string().regex(productsListResponseItemsItemPriceRegExp),
+      stock: zod.number(),
+      variantCount: zod.number(),
+      status: zod.enum(["Hien", "An", "Khoa"]),
+      moderationStatus: zod.enum(["ChoDuyet", "DaDuyet", "TuChoi"]),
+    })
+  ),
+  nextCursor: zod
+    .string()
+    .regex(productsListResponseNextCursorOneRegExp)
+    .nullable(),
+})
+
+export const productsCreatePathStoreIdRegExp = new RegExp("^[1-9][0-9]{0,18}$")
+
+export const ProductsCreateParams = zod.object({
+  storeId: zod.string().regex(productsCreatePathStoreIdRegExp),
+})
+
+export const productsCreateBodyNameMax = 200
+
+export const productsCreateBodyNameRegExp = new RegExp("\\S")
+export const productsCreateBodyDescriptionMax = 5000
+
+export const productsCreateBodyDescriptionRegExp = new RegExp("\\S")
+export const productsCreateBodyCategoryIdRegExp = new RegExp(
+  "^[1-9][0-9]{0,18}$"
+)
+export const productsCreateBodyShopCategoryIdsItemRegExp = new RegExp(
+  "^[1-9][0-9]{0,18}$"
+)
+export const productsCreateBodyShopCategoryIdsMax = 100
+
+export const productsCreateBodyImageUrlsItemMax = 255
+
+export const productsCreateBodyImageUrlsItemRegExp = new RegExp(
+  "^(?!.\*\\x5c)(https:\/\/[^\/\\s]+\/|\/(?!\/))[^\\s]\*$"
+)
+export const productsCreateBodyImageUrlsMax = 10
+
+export const productsCreateBodyTagsItemMax = 100
+
+export const productsCreateBodyTagsMax = 30
+
+export const productsCreateBodySpecificationsItemNameMax = 100
+
+export const productsCreateBodySpecificationsItemNameRegExp = new RegExp("\\S")
+export const productsCreateBodySpecificationsItemValueMax = 255
+
+export const productsCreateBodySpecificationsItemValueRegExp = new RegExp("\\S")
+export const productsCreateBodySpecificationsMax = 30
+
+export const productsCreateBodyVariantsItemNameMax = 200
+
+export const productsCreateBodyVariantsItemNameRegExp = new RegExp("\\S")
+export const productsCreateBodyVariantsItemAttributesMax = 255
+
+export const productsCreateBodyVariantsItemAttributesRegExp = new RegExp("\\S")
+export const productsCreateBodyVariantsItemPriceRegExp = new RegExp(
+  "^(0|[1-9][0-9]{0,14})$"
+)
+export const productsCreateBodyVariantsItemStockMin = 0
+
+export const productsCreateBodyVariantsItemImageUrlOneMax = 255
+
+export const productsCreateBodyVariantsItemImageUrlOneRegExp = new RegExp(
+  "^(?!.\*\\x5c)(https:\/\/[^\/\\s]+\/|\/(?!\/))[^\\s]\*$"
+)
+export const productsCreateBodyVariantsMax = 100
+
+export const ProductsCreateBody = zod.object({
+  name: zod
+    .string()
+    .max(productsCreateBodyNameMax)
+    .regex(productsCreateBodyNameRegExp),
+  description: zod
+    .string()
+    .max(productsCreateBodyDescriptionMax)
+    .regex(productsCreateBodyDescriptionRegExp),
+  categoryId: zod.string().regex(productsCreateBodyCategoryIdRegExp),
+  shopCategoryIds: zod
+    .array(zod.string().regex(productsCreateBodyShopCategoryIdsItemRegExp))
+    .max(productsCreateBodyShopCategoryIdsMax)
+    .optional(),
+  imageUrls: zod
+    .array(
+      zod
+        .string()
+        .max(productsCreateBodyImageUrlsItemMax)
+        .regex(productsCreateBodyImageUrlsItemRegExp)
+    )
+    .min(1)
+    .max(productsCreateBodyImageUrlsMax),
+  tags: zod
+    .array(zod.string().max(productsCreateBodyTagsItemMax))
+    .max(productsCreateBodyTagsMax)
+    .optional(),
+  specifications: zod
+    .array(
+      zod.object({
+        name: zod
+          .string()
+          .max(productsCreateBodySpecificationsItemNameMax)
+          .regex(productsCreateBodySpecificationsItemNameRegExp),
+        value: zod
+          .string()
+          .max(productsCreateBodySpecificationsItemValueMax)
+          .regex(productsCreateBodySpecificationsItemValueRegExp),
+      })
+    )
+    .max(productsCreateBodySpecificationsMax)
+    .optional(),
+  variants: zod
+    .array(
+      zod.object({
+        name: zod
+          .string()
+          .max(productsCreateBodyVariantsItemNameMax)
+          .regex(productsCreateBodyVariantsItemNameRegExp),
+        attributes: zod
+          .string()
+          .max(productsCreateBodyVariantsItemAttributesMax)
+          .regex(productsCreateBodyVariantsItemAttributesRegExp),
+        price: zod.string().regex(productsCreateBodyVariantsItemPriceRegExp),
+        stock: zod.number().min(productsCreateBodyVariantsItemStockMin),
+        imageUrl: zod
+          .string()
+          .max(productsCreateBodyVariantsItemImageUrlOneMax)
+          .regex(productsCreateBodyVariantsItemImageUrlOneRegExp)
+          .nullish(),
+      })
+    )
+    .min(1)
+    .max(productsCreateBodyVariantsMax),
+})
+
+export const productsGetProductPathStoreIdRegExp = new RegExp(
+  "^[1-9][0-9]{0,18}$"
+)
+export const productsGetProductPathProductIdRegExp = new RegExp(
+  "^[1-9][0-9]{0,18}$"
+)
+
+export const ProductsGetProductParams = zod.object({
+  storeId: zod.string().regex(productsGetProductPathStoreIdRegExp),
+  productId: zod.string().regex(productsGetProductPathProductIdRegExp),
+})
+
+export const productsGetProductResponseOneProductIdRegExp = new RegExp(
+  "^[1-9][0-9]{0,18}$"
+)
+export const productsGetProductResponseOneCategoryIdRegExp = new RegExp(
+  "^[1-9][0-9]{0,18}$"
+)
+export const productsGetProductResponseOnePriceRegExp = new RegExp(
+  "^(0|[1-9][0-9]{0,14})$"
+)
+export const productsGetProductResponseTwoImageUrlsItemMax = 255
+
+export const productsGetProductResponseTwoImageUrlsItemRegExp = new RegExp(
+  "^(?!.\*\\x5c)(https:\/\/[^\/\\s]+\/|\/(?!\/))[^\\s]\*$"
+)
+export const productsGetProductResponseTwoShopCategoryIdsItemRegExp =
+  new RegExp("^[1-9][0-9]{0,18}$")
+export const productsGetProductResponseTwoSpecificationsItemNameMax = 100
+
+export const productsGetProductResponseTwoSpecificationsItemNameRegExp =
+  new RegExp("\\S")
+export const productsGetProductResponseTwoSpecificationsItemValueMax = 255
+
+export const productsGetProductResponseTwoSpecificationsItemValueRegExp =
+  new RegExp("\\S")
+export const productsGetProductResponseTwoVariantsItemOneNameMax = 200
+
+export const productsGetProductResponseTwoVariantsItemOneNameRegExp =
+  new RegExp("\\S")
+export const productsGetProductResponseTwoVariantsItemOneAttributesMax = 255
+
+export const productsGetProductResponseTwoVariantsItemOneAttributesRegExp =
+  new RegExp("\\S")
+export const productsGetProductResponseTwoVariantsItemOnePriceRegExp =
+  new RegExp("^(0|[1-9][0-9]{0,14})$")
+export const productsGetProductResponseTwoVariantsItemOneStockMin = 0
+
+export const productsGetProductResponseTwoVariantsItemOneImageUrlOneMax = 255
+
+export const productsGetProductResponseTwoVariantsItemOneImageUrlOneRegExp =
+  new RegExp("^(?!.\*\\x5c)(https:\/\/[^\/\\s]+\/|\/(?!\/))[^\\s]\*$")
+export const productsGetProductResponseTwoVariantsItemTwoVariantIdRegExp =
+  new RegExp("^[1-9][0-9]{0,18}$")
+export const productsGetProductResponseTwoVariantsItemTwoWholesaleTiersItemMinQuantityMax = 2147483647
+
+export const productsGetProductResponseTwoVariantsItemTwoWholesaleTiersItemMaxQuantityMax = 2147483647
+
+export const productsGetProductResponseTwoVariantsItemTwoWholesaleTiersItemUnitPriceRegExp =
+  new RegExp("^(0|[1-9][0-9]{0,14})$")
+
+export const ProductsGetProductResponse = zod
+  .object({
+    productId: zod.string().regex(productsGetProductResponseOneProductIdRegExp),
+    name: zod.string(),
+    categoryId: zod
+      .string()
+      .regex(productsGetProductResponseOneCategoryIdRegExp),
+    code: zod.string().nullable(),
+    price: zod.string().regex(productsGetProductResponseOnePriceRegExp),
+    stock: zod.number(),
+    variantCount: zod.number(),
+    status: zod.enum(["Hien", "An", "Khoa"]),
+    moderationStatus: zod.enum(["ChoDuyet", "DaDuyet", "TuChoi"]),
+  })
+  .and(
+    zod.object({
+      description: zod.string().nullable(),
+      imageUrls: zod.array(
+        zod
+          .string()
+          .max(productsGetProductResponseTwoImageUrlsItemMax)
+          .regex(productsGetProductResponseTwoImageUrlsItemRegExp)
+      ),
+      shopCategoryIds: zod.array(
+        zod
+          .string()
+          .regex(productsGetProductResponseTwoShopCategoryIdsItemRegExp)
+      ),
+      tags: zod.array(zod.string()),
+      specifications: zod.array(
+        zod.object({
+          name: zod
+            .string()
+            .max(productsGetProductResponseTwoSpecificationsItemNameMax)
+            .regex(productsGetProductResponseTwoSpecificationsItemNameRegExp),
+          value: zod
+            .string()
+            .max(productsGetProductResponseTwoSpecificationsItemValueMax)
+            .regex(productsGetProductResponseTwoSpecificationsItemValueRegExp),
+        })
+      ),
+      variants: zod.array(
+        zod
+          .object({
+            name: zod
+              .string()
+              .max(productsGetProductResponseTwoVariantsItemOneNameMax)
+              .regex(productsGetProductResponseTwoVariantsItemOneNameRegExp),
+            attributes: zod
+              .string()
+              .max(productsGetProductResponseTwoVariantsItemOneAttributesMax)
+              .regex(
+                productsGetProductResponseTwoVariantsItemOneAttributesRegExp
+              ),
+            price: zod
+              .string()
+              .regex(productsGetProductResponseTwoVariantsItemOnePriceRegExp),
+            stock: zod
+              .number()
+              .min(productsGetProductResponseTwoVariantsItemOneStockMin),
+            imageUrl: zod
+              .string()
+              .max(productsGetProductResponseTwoVariantsItemOneImageUrlOneMax)
+              .regex(
+                productsGetProductResponseTwoVariantsItemOneImageUrlOneRegExp
+              )
+              .nullish(),
+          })
+          .and(
+            zod.object({
+              variantId: zod
+                .string()
+                .regex(
+                  productsGetProductResponseTwoVariantsItemTwoVariantIdRegExp
+                ),
+              version: zod.number(),
+              wholesaleTiers: zod.array(
+                zod.object({
+                  minQuantity: zod
+                    .number()
+                    .min(1)
+                    .max(
+                      productsGetProductResponseTwoVariantsItemTwoWholesaleTiersItemMinQuantityMax
+                    ),
+                  maxQuantity: zod
+                    .number()
+                    .min(1)
+                    .max(
+                      productsGetProductResponseTwoVariantsItemTwoWholesaleTiersItemMaxQuantityMax
+                    )
+                    .optional(),
+                  unitPrice: zod
+                    .string()
+                    .regex(
+                      productsGetProductResponseTwoVariantsItemTwoWholesaleTiersItemUnitPriceRegExp
+                    ),
+                })
+              ),
+            })
+          )
+      ),
+    })
+  )
+
+export const productsUpdatePathStoreIdRegExp = new RegExp("^[1-9][0-9]{0,18}$")
+export const productsUpdatePathProductIdRegExp = new RegExp(
+  "^[1-9][0-9]{0,18}$"
+)
+
+export const ProductsUpdateParams = zod.object({
+  storeId: zod.string().regex(productsUpdatePathStoreIdRegExp),
+  productId: zod.string().regex(productsUpdatePathProductIdRegExp),
+})
+
+export const productsUpdateBodyNameMax = 200
+
+export const productsUpdateBodyNameRegExp = new RegExp("\\S")
+export const productsUpdateBodyDescriptionMax = 5000
+
+export const productsUpdateBodyDescriptionRegExp = new RegExp("\\S")
+export const productsUpdateBodyCategoryIdRegExp = new RegExp(
+  "^[1-9][0-9]{0,18}$"
+)
+export const productsUpdateBodyShopCategoryIdsItemRegExp = new RegExp(
+  "^[1-9][0-9]{0,18}$"
+)
+export const productsUpdateBodyShopCategoryIdsMax = 100
+
+export const productsUpdateBodyImageUrlsItemMax = 255
+
+export const productsUpdateBodyImageUrlsItemRegExp = new RegExp(
+  "^(?!.\*\\x5c)(https:\/\/[^\/\\s]+\/|\/(?!\/))[^\\s]\*$"
+)
+export const productsUpdateBodyImageUrlsMax = 10
+
+export const productsUpdateBodyTagsItemMax = 100
+
+export const productsUpdateBodyTagsMax = 30
+
+export const productsUpdateBodySpecificationsItemNameMax = 100
+
+export const productsUpdateBodySpecificationsItemNameRegExp = new RegExp("\\S")
+export const productsUpdateBodySpecificationsItemValueMax = 255
+
+export const productsUpdateBodySpecificationsItemValueRegExp = new RegExp("\\S")
+export const productsUpdateBodySpecificationsMax = 30
+
+export const ProductsUpdateBody = zod.object({
+  name: zod
+    .string()
+    .max(productsUpdateBodyNameMax)
+    .regex(productsUpdateBodyNameRegExp)
+    .optional(),
+  description: zod
+    .string()
+    .max(productsUpdateBodyDescriptionMax)
+    .regex(productsUpdateBodyDescriptionRegExp)
+    .optional(),
+  categoryId: zod.string().regex(productsUpdateBodyCategoryIdRegExp).optional(),
+  shopCategoryIds: zod
+    .array(zod.string().regex(productsUpdateBodyShopCategoryIdsItemRegExp))
+    .max(productsUpdateBodyShopCategoryIdsMax)
+    .optional(),
+  imageUrls: zod
+    .array(
+      zod
+        .string()
+        .max(productsUpdateBodyImageUrlsItemMax)
+        .regex(productsUpdateBodyImageUrlsItemRegExp)
+    )
+    .min(1)
+    .max(productsUpdateBodyImageUrlsMax)
+    .optional(),
+  tags: zod
+    .array(zod.string().max(productsUpdateBodyTagsItemMax))
+    .max(productsUpdateBodyTagsMax)
+    .optional(),
+  specifications: zod
+    .array(
+      zod.object({
+        name: zod
+          .string()
+          .max(productsUpdateBodySpecificationsItemNameMax)
+          .regex(productsUpdateBodySpecificationsItemNameRegExp),
+        value: zod
+          .string()
+          .max(productsUpdateBodySpecificationsItemValueMax)
+          .regex(productsUpdateBodySpecificationsItemValueRegExp),
+      })
+    )
+    .max(productsUpdateBodySpecificationsMax)
+    .optional(),
+  visibility: zod.enum(["Hien", "An"]).optional(),
+})
+
+export const productsUpdateResponseOneProductIdRegExp = new RegExp(
+  "^[1-9][0-9]{0,18}$"
+)
+export const productsUpdateResponseOneCategoryIdRegExp = new RegExp(
+  "^[1-9][0-9]{0,18}$"
+)
+export const productsUpdateResponseOnePriceRegExp = new RegExp(
+  "^(0|[1-9][0-9]{0,14})$"
+)
+export const productsUpdateResponseTwoImageUrlsItemMax = 255
+
+export const productsUpdateResponseTwoImageUrlsItemRegExp = new RegExp(
+  "^(?!.\*\\x5c)(https:\/\/[^\/\\s]+\/|\/(?!\/))[^\\s]\*$"
+)
+export const productsUpdateResponseTwoShopCategoryIdsItemRegExp = new RegExp(
+  "^[1-9][0-9]{0,18}$"
+)
+export const productsUpdateResponseTwoSpecificationsItemNameMax = 100
+
+export const productsUpdateResponseTwoSpecificationsItemNameRegExp = new RegExp(
+  "\\S"
+)
+export const productsUpdateResponseTwoSpecificationsItemValueMax = 255
+
+export const productsUpdateResponseTwoSpecificationsItemValueRegExp =
+  new RegExp("\\S")
+export const productsUpdateResponseTwoVariantsItemOneNameMax = 200
+
+export const productsUpdateResponseTwoVariantsItemOneNameRegExp = new RegExp(
+  "\\S"
+)
+export const productsUpdateResponseTwoVariantsItemOneAttributesMax = 255
+
+export const productsUpdateResponseTwoVariantsItemOneAttributesRegExp =
+  new RegExp("\\S")
+export const productsUpdateResponseTwoVariantsItemOnePriceRegExp = new RegExp(
+  "^(0|[1-9][0-9]{0,14})$"
+)
+export const productsUpdateResponseTwoVariantsItemOneStockMin = 0
+
+export const productsUpdateResponseTwoVariantsItemOneImageUrlOneMax = 255
+
+export const productsUpdateResponseTwoVariantsItemOneImageUrlOneRegExp =
+  new RegExp("^(?!.\*\\x5c)(https:\/\/[^\/\\s]+\/|\/(?!\/))[^\\s]\*$")
+export const productsUpdateResponseTwoVariantsItemTwoVariantIdRegExp =
+  new RegExp("^[1-9][0-9]{0,18}$")
+export const productsUpdateResponseTwoVariantsItemTwoWholesaleTiersItemMinQuantityMax = 2147483647
+
+export const productsUpdateResponseTwoVariantsItemTwoWholesaleTiersItemMaxQuantityMax = 2147483647
+
+export const productsUpdateResponseTwoVariantsItemTwoWholesaleTiersItemUnitPriceRegExp =
+  new RegExp("^(0|[1-9][0-9]{0,14})$")
+
+export const ProductsUpdateResponse = zod
+  .object({
+    productId: zod.string().regex(productsUpdateResponseOneProductIdRegExp),
+    name: zod.string(),
+    categoryId: zod.string().regex(productsUpdateResponseOneCategoryIdRegExp),
+    code: zod.string().nullable(),
+    price: zod.string().regex(productsUpdateResponseOnePriceRegExp),
+    stock: zod.number(),
+    variantCount: zod.number(),
+    status: zod.enum(["Hien", "An", "Khoa"]),
+    moderationStatus: zod.enum(["ChoDuyet", "DaDuyet", "TuChoi"]),
+  })
+  .and(
+    zod.object({
+      description: zod.string().nullable(),
+      imageUrls: zod.array(
+        zod
+          .string()
+          .max(productsUpdateResponseTwoImageUrlsItemMax)
+          .regex(productsUpdateResponseTwoImageUrlsItemRegExp)
+      ),
+      shopCategoryIds: zod.array(
+        zod.string().regex(productsUpdateResponseTwoShopCategoryIdsItemRegExp)
+      ),
+      tags: zod.array(zod.string()),
+      specifications: zod.array(
+        zod.object({
+          name: zod
+            .string()
+            .max(productsUpdateResponseTwoSpecificationsItemNameMax)
+            .regex(productsUpdateResponseTwoSpecificationsItemNameRegExp),
+          value: zod
+            .string()
+            .max(productsUpdateResponseTwoSpecificationsItemValueMax)
+            .regex(productsUpdateResponseTwoSpecificationsItemValueRegExp),
+        })
+      ),
+      variants: zod.array(
+        zod
+          .object({
+            name: zod
+              .string()
+              .max(productsUpdateResponseTwoVariantsItemOneNameMax)
+              .regex(productsUpdateResponseTwoVariantsItemOneNameRegExp),
+            attributes: zod
+              .string()
+              .max(productsUpdateResponseTwoVariantsItemOneAttributesMax)
+              .regex(productsUpdateResponseTwoVariantsItemOneAttributesRegExp),
+            price: zod
+              .string()
+              .regex(productsUpdateResponseTwoVariantsItemOnePriceRegExp),
+            stock: zod
+              .number()
+              .min(productsUpdateResponseTwoVariantsItemOneStockMin),
+            imageUrl: zod
+              .string()
+              .max(productsUpdateResponseTwoVariantsItemOneImageUrlOneMax)
+              .regex(productsUpdateResponseTwoVariantsItemOneImageUrlOneRegExp)
+              .nullish(),
+          })
+          .and(
+            zod.object({
+              variantId: zod
+                .string()
+                .regex(productsUpdateResponseTwoVariantsItemTwoVariantIdRegExp),
+              version: zod.number(),
+              wholesaleTiers: zod.array(
+                zod.object({
+                  minQuantity: zod
+                    .number()
+                    .min(1)
+                    .max(
+                      productsUpdateResponseTwoVariantsItemTwoWholesaleTiersItemMinQuantityMax
+                    ),
+                  maxQuantity: zod
+                    .number()
+                    .min(1)
+                    .max(
+                      productsUpdateResponseTwoVariantsItemTwoWholesaleTiersItemMaxQuantityMax
+                    )
+                    .optional(),
+                  unitPrice: zod
+                    .string()
+                    .regex(
+                      productsUpdateResponseTwoVariantsItemTwoWholesaleTiersItemUnitPriceRegExp
+                    ),
+                })
+              ),
+            })
+          )
+      ),
+    })
+  )
+
+export const productsRemovePathStoreIdRegExp = new RegExp("^[1-9][0-9]{0,18}$")
+export const productsRemovePathProductIdRegExp = new RegExp(
+  "^[1-9][0-9]{0,18}$"
+)
+
+export const ProductsRemoveParams = zod.object({
+  storeId: zod.string().regex(productsRemovePathStoreIdRegExp),
+  productId: zod.string().regex(productsRemovePathProductIdRegExp),
+})
+
+export const productsAddVariantPathStoreIdRegExp = new RegExp(
+  "^[1-9][0-9]{0,18}$"
+)
+export const productsAddVariantPathProductIdRegExp = new RegExp(
+  "^[1-9][0-9]{0,18}$"
+)
+
+export const ProductsAddVariantParams = zod.object({
+  storeId: zod.string().regex(productsAddVariantPathStoreIdRegExp),
+  productId: zod.string().regex(productsAddVariantPathProductIdRegExp),
+})
+
+export const productsAddVariantBodyNameMax = 200
+
+export const productsAddVariantBodyNameRegExp = new RegExp("\\S")
+export const productsAddVariantBodyAttributesMax = 255
+
+export const productsAddVariantBodyAttributesRegExp = new RegExp("\\S")
+export const productsAddVariantBodyPriceRegExp = new RegExp(
+  "^(0|[1-9][0-9]{0,14})$"
+)
+export const productsAddVariantBodyStockMin = 0
+
+export const productsAddVariantBodyImageUrlOneMax = 255
+
+export const productsAddVariantBodyImageUrlOneRegExp = new RegExp(
+  "^(?!.\*\\x5c)(https:\/\/[^\/\\s]+\/|\/(?!\/))[^\\s]\*$"
+)
+
+export const ProductsAddVariantBody = zod.object({
+  name: zod
+    .string()
+    .max(productsAddVariantBodyNameMax)
+    .regex(productsAddVariantBodyNameRegExp),
+  attributes: zod
+    .string()
+    .max(productsAddVariantBodyAttributesMax)
+    .regex(productsAddVariantBodyAttributesRegExp),
+  price: zod.string().regex(productsAddVariantBodyPriceRegExp),
+  stock: zod.number().min(productsAddVariantBodyStockMin),
+  imageUrl: zod
+    .string()
+    .max(productsAddVariantBodyImageUrlOneMax)
+    .regex(productsAddVariantBodyImageUrlOneRegExp)
+    .nullish(),
+})
+
+export const productsUpdateVariantPathStoreIdRegExp = new RegExp(
+  "^[1-9][0-9]{0,18}$"
+)
+export const productsUpdateVariantPathProductIdRegExp = new RegExp(
+  "^[1-9][0-9]{0,18}$"
+)
+export const productsUpdateVariantPathVariantIdRegExp = new RegExp(
+  "^[1-9][0-9]{0,18}$"
+)
+
+export const ProductsUpdateVariantParams = zod.object({
+  storeId: zod.string().regex(productsUpdateVariantPathStoreIdRegExp),
+  productId: zod.string().regex(productsUpdateVariantPathProductIdRegExp),
+  variantId: zod.string().regex(productsUpdateVariantPathVariantIdRegExp),
+})
+
+export const productsUpdateVariantBodyPriceRegExp = new RegExp(
+  "^(0|[1-9][0-9]{0,14})$"
+)
+export const productsUpdateVariantBodyStockMin = 0
+
+export const productsUpdateVariantBodyVersionMin = 0
+
+export const ProductsUpdateVariantBody = zod.object({
+  price: zod.string().regex(productsUpdateVariantBodyPriceRegExp).optional(),
+  stock: zod.number().min(productsUpdateVariantBodyStockMin).optional(),
+  version: zod.number().min(productsUpdateVariantBodyVersionMin),
+})
+
+export const productsUpdateVariantResponseOneNameMax = 200
+
+export const productsUpdateVariantResponseOneNameRegExp = new RegExp("\\S")
+export const productsUpdateVariantResponseOneAttributesMax = 255
+
+export const productsUpdateVariantResponseOneAttributesRegExp = new RegExp(
+  "\\S"
+)
+export const productsUpdateVariantResponseOnePriceRegExp = new RegExp(
+  "^(0|[1-9][0-9]{0,14})$"
+)
+export const productsUpdateVariantResponseOneStockMin = 0
+
+export const productsUpdateVariantResponseOneImageUrlOneMax = 255
+
+export const productsUpdateVariantResponseOneImageUrlOneRegExp = new RegExp(
+  "^(?!.\*\\x5c)(https:\/\/[^\/\\s]+\/|\/(?!\/))[^\\s]\*$"
+)
+export const productsUpdateVariantResponseTwoVariantIdRegExp = new RegExp(
+  "^[1-9][0-9]{0,18}$"
+)
+export const productsUpdateVariantResponseTwoWholesaleTiersItemMinQuantityMax = 2147483647
+
+export const productsUpdateVariantResponseTwoWholesaleTiersItemMaxQuantityMax = 2147483647
+
+export const productsUpdateVariantResponseTwoWholesaleTiersItemUnitPriceRegExp =
+  new RegExp("^(0|[1-9][0-9]{0,14})$")
+
+export const ProductsUpdateVariantResponse = zod
+  .object({
+    name: zod
+      .string()
+      .max(productsUpdateVariantResponseOneNameMax)
+      .regex(productsUpdateVariantResponseOneNameRegExp),
+    attributes: zod
+      .string()
+      .max(productsUpdateVariantResponseOneAttributesMax)
+      .regex(productsUpdateVariantResponseOneAttributesRegExp),
+    price: zod.string().regex(productsUpdateVariantResponseOnePriceRegExp),
+    stock: zod.number().min(productsUpdateVariantResponseOneStockMin),
+    imageUrl: zod
+      .string()
+      .max(productsUpdateVariantResponseOneImageUrlOneMax)
+      .regex(productsUpdateVariantResponseOneImageUrlOneRegExp)
+      .nullish(),
+  })
+  .and(
+    zod.object({
+      variantId: zod
+        .string()
+        .regex(productsUpdateVariantResponseTwoVariantIdRegExp),
+      version: zod.number(),
+      wholesaleTiers: zod.array(
+        zod.object({
+          minQuantity: zod
+            .number()
+            .min(1)
+            .max(
+              productsUpdateVariantResponseTwoWholesaleTiersItemMinQuantityMax
+            ),
+          maxQuantity: zod
+            .number()
+            .min(1)
+            .max(
+              productsUpdateVariantResponseTwoWholesaleTiersItemMaxQuantityMax
+            )
+            .optional(),
+          unitPrice: zod
+            .string()
+            .regex(
+              productsUpdateVariantResponseTwoWholesaleTiersItemUnitPriceRegExp
+            ),
+        })
+      ),
+    })
+  )
+
+export const productsRemoveVariantPathStoreIdRegExp = new RegExp(
+  "^[1-9][0-9]{0,18}$"
+)
+export const productsRemoveVariantPathProductIdRegExp = new RegExp(
+  "^[1-9][0-9]{0,18}$"
+)
+export const productsRemoveVariantPathVariantIdRegExp = new RegExp(
+  "^[1-9][0-9]{0,18}$"
+)
+
+export const ProductsRemoveVariantParams = zod.object({
+  storeId: zod.string().regex(productsRemoveVariantPathStoreIdRegExp),
+  productId: zod.string().regex(productsRemoveVariantPathProductIdRegExp),
+  variantId: zod.string().regex(productsRemoveVariantPathVariantIdRegExp),
+})
+
+export const productsSetWholesalePricesPathStoreIdRegExp = new RegExp(
+  "^[1-9][0-9]{0,18}$"
+)
+export const productsSetWholesalePricesPathProductIdRegExp = new RegExp(
+  "^[1-9][0-9]{0,18}$"
+)
+
+export const ProductsSetWholesalePricesParams = zod.object({
+  storeId: zod.string().regex(productsSetWholesalePricesPathStoreIdRegExp),
+  productId: zod.string().regex(productsSetWholesalePricesPathProductIdRegExp),
+})
+
+export const productsSetWholesalePricesBodyVariantIdRegExp = new RegExp(
+  "^[1-9][0-9]{0,18}$"
+)
+export const productsSetWholesalePricesBodyVersionMin = 0
+export const productsSetWholesalePricesBodyVersionMax = 2147483646
+
+export const productsSetWholesalePricesBodyTiersItemMinQuantityMax = 2147483647
+
+export const productsSetWholesalePricesBodyTiersItemMaxQuantityMax = 2147483647
+
+export const productsSetWholesalePricesBodyTiersItemUnitPriceRegExp =
+  new RegExp("^(0|[1-9][0-9]{0,14})$")
+export const productsSetWholesalePricesBodyTiersMax = 50
+
+export const ProductsSetWholesalePricesBody = zod.object({
+  variantId: zod.string().regex(productsSetWholesalePricesBodyVariantIdRegExp),
+  version: zod
+    .number()
+    .min(productsSetWholesalePricesBodyVersionMin)
+    .max(productsSetWholesalePricesBodyVersionMax),
+  tiers: zod
+    .array(
+      zod.object({
+        minQuantity: zod
+          .number()
+          .min(1)
+          .max(productsSetWholesalePricesBodyTiersItemMinQuantityMax),
+        maxQuantity: zod
+          .number()
+          .min(1)
+          .max(productsSetWholesalePricesBodyTiersItemMaxQuantityMax)
+          .optional(),
+        unitPrice: zod
+          .string()
+          .regex(productsSetWholesalePricesBodyTiersItemUnitPriceRegExp),
+      })
+    )
+    .max(productsSetWholesalePricesBodyTiersMax),
+})
+
+export const productsSetWholesalePricesResponseVariantIdRegExp = new RegExp(
+  "^[1-9][0-9]{0,18}$"
+)
+export const productsSetWholesalePricesResponseTiersItemMinQuantityMax = 2147483647
+
+export const productsSetWholesalePricesResponseTiersItemMaxQuantityMax = 2147483647
+
+export const productsSetWholesalePricesResponseTiersItemUnitPriceRegExp =
+  new RegExp("^(0|[1-9][0-9]{0,14})$")
+
+export const ProductsSetWholesalePricesResponse = zod.object({
+  variantId: zod
+    .string()
+    .regex(productsSetWholesalePricesResponseVariantIdRegExp),
+  version: zod.number(),
+  tiers: zod.array(
+    zod.object({
+      minQuantity: zod
+        .number()
+        .min(1)
+        .max(productsSetWholesalePricesResponseTiersItemMinQuantityMax),
+      maxQuantity: zod
+        .number()
+        .min(1)
+        .max(productsSetWholesalePricesResponseTiersItemMaxQuantityMax)
+        .optional(),
+      unitPrice: zod
+        .string()
+        .regex(productsSetWholesalePricesResponseTiersItemUnitPriceRegExp),
+    })
+  ),
+})
+
+export const sellerStoreSubmissionSubmitPathStoreIdRegExp = new RegExp(
+  "^[1-9][0-9]{0,18}$"
+)
+
+export const SellerStoreSubmissionSubmitParams = zod.object({
+  storeId: zod.string().regex(sellerStoreSubmissionSubmitPathStoreIdRegExp),
+})
+
+export const SellerStoreSubmissionSubmitResponse = zod.object({
+  storeId: zod
+    .string()
+    .describe(
+      "ID truyền qua HTTP là chuỗi thập phân và được backend kiểm tra, chuyển sang bigint."
+    ),
+  verificationStatus: zod.enum(["ChoDuyet"]),
+  submittedAt: zod.iso.datetime({ offset: true }),
 })

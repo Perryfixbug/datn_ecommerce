@@ -8,6 +8,8 @@ import type { AdminReportsResolutionOutcome } from "./adminReportsResolutionOutc
 
 export interface AdminReportsResolution {
   outcome: AdminReportsResolutionOutcome
+  /** Chọn khóa sản phẩm được báo cáo khi kết luận có vi phạm. */
+  lockProduct?: boolean
   /**
    * @minLength 1
    * @maxLength 1000
