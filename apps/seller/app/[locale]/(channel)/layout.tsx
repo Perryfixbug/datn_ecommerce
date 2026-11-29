@@ -5,6 +5,7 @@ import { SellerNavigation } from "@/components/anha-seller-navigation"
 import { SellerHeader } from "@/components/seller/seller-header"
 import { Link, redirect } from "@/i18n/navigation"
 import { getServerSession } from "@/lib/auth-server"
+import { withSessionRefresh } from "@/lib/refresh-navigation"
 
 export default async function SellerLayout({
   children,
@@ -12,7 +13,7 @@ export default async function SellerLayout({
   children: ReactNode
 }) {
   const [session, locale, t] = await Promise.all([
-    getServerSession(),
+    withSessionRefresh(getServerSession),
     getLocale(),
     getTranslations("seller.shell"),
   ])

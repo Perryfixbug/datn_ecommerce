@@ -1,4 +1,6 @@
 import { Module } from "@nestjs/common"
+import { LoggerModule } from "nestjs-pino"
+import { requestLogOptions } from "./common/logging/request-log-options.js"
 import { DatabaseModule } from "./infrastructure/database/database.module.js"
 import { HealthModule } from "./modules/health/health.module.js"
 import { RedisModule } from "./infrastructure/redis/redis.module.js"
@@ -38,6 +40,7 @@ import { SellerSupportModule } from "./modules/seller-support/seller-support.mod
 
 @Module({
   imports: [
+    LoggerModule.forRoot({ pinoHttp: requestLogOptions }),
     DatabaseModule,
     RedisModule,
     HealthModule,

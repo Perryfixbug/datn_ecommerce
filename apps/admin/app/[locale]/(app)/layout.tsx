@@ -5,6 +5,7 @@ import { AdminAccountMenu } from "@/components/admin-shell/admin-account-menu"
 import { AdminShellNav } from "@/components/admin-shell/admin-shell-nav"
 import { Link, redirect } from "@/i18n/navigation"
 import { getServerSession } from "@/lib/auth-server"
+import { withSessionRefresh } from "@/lib/refresh-navigation"
 import "./anha-admin.css"
 
 export default async function AdminLayout({
@@ -12,7 +13,7 @@ export default async function AdminLayout({
 }: {
   children: ReactNode
 }) {
-  const session = await getServerSession()
+  const session = await withSessionRefresh(getServerSession)
   // Locale-aware redirect: `next/navigation`'s would drop the `/en` prefix and
   // bounce an English visitor onto the default-locale sign-in page. Returned so
   // TypeScript narrows `session` — the destructured `redirect` returns `never`

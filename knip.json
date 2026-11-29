@@ -78,9 +78,7 @@
         "@nestjs/throttler",
         "@prisma/client",
         "better-auth",
-        "nestjs-pino",
-        "pino",
-        "pino-http"
+        "pino-pretty"
       ]
     }
   }

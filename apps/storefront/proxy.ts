@@ -39,7 +39,7 @@ export function proxy(request: NextRequest) {
     // default locale's sign-in page. Mirroring the incoming prefix keeps this
     // correct for any `localePrefix` mode without importing the navigation
     // helpers (and their React components) into the middleware bundle.
-    url.pathname = locale ? `/${locale}/login` : "/login"
+    url.pathname = `/${locale ?? "vi"}/login`
     // Drop the original query (it belongs to the requested page, not to /login)
     // and store `next` locale-free: `useRouter` from `@/i18n/navigation`
     // re-applies the prefix, so keeping it would yield `/en/en/settings`.
@@ -48,7 +48,20 @@ export function proxy(request: NextRequest) {
     return NextResponse.redirect(url)
   }
 
-  return intlMiddleware(request)
+  const response = intlMiddleware(request)
+  if (response.headers.get("location")) return response
+  const headers = new Headers(request.headers)
+  headers.set("x-current-path", pathname + search)
+  if (request.nextUrl.searchParams.has("__session_refreshed"))
+    headers.set("x-shop-refresh-attempt", "1")
+  headers.forEach((value, key) => {
+    response.headers.set("x-middleware-request-" + key, value)
+  })
+  response.headers.set(
+    "x-middleware-override-headers",
+    Array.from(headers.keys()).join(",")
+  )
+  return response
 }
 
 export const config = {

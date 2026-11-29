@@ -7,9 +7,10 @@ import { AppHeader } from "@/components/app-header"
 import { AppSidebar } from "@/components/app-sidebar"
 import { redirect } from "@/i18n/navigation"
 import { getServerSession } from "@/lib/auth-server"
+import { withSessionRefresh } from "@/lib/refresh-navigation"
 
 export default async function AppLayout({ children }: { children: ReactNode }) {
-  const session = await getServerSession()
+  const session = await withSessionRefresh(getServerSession)
   // Locale-aware redirect: `next/navigation`'s would drop the `/en` prefix and
   // bounce an English visitor onto the default-locale sign-in page. Returned so
   // TypeScript narrows `session` — the destructured `redirect` returns `never`

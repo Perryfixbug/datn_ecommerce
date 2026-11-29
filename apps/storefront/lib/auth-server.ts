@@ -1,12 +1,12 @@
 import "server-only"
 
-import { headers } from "next/headers"
 import { cache } from "react"
 
 import { env } from "@/lib/env"
 import { logger } from "@/lib/logger"
 import { isPreviewAuth } from "@/lib/session-cookie"
 import { getAnhaAccessToken } from "@/lib/anha-session"
+import { SessionExpiredError } from "@/lib/session-expired"
 
 interface Session {
   user: {
@@ -39,8 +39,6 @@ const PREVIEW_SESSION: Session = {
   },
 }
 
-const UNAUTHORIZED = 401
-
 /**
  * Server-side session lookup. Skips the public proxy and talks to the backend
  * directly — we're already on the server, so no extra hop needed.
@@ -55,42 +53,25 @@ const UNAUTHORIZED = 401
 export const getServerSession = cache(async (): Promise<Session | null> => {
   if (isPreviewAuth()) return PREVIEW_SESSION
 
-  const cookie = (await headers()).get("cookie") ?? ""
+  // Đọc cookie ngoài try: lỗi "dynamic server usage" của Next phải được ném ra
+  // để route chuyển sang render động thay vì bị ghi log như lỗi xác thực.
+  const accessToken = await getAnhaAccessToken()
+  if (!accessToken) return null
 
   try {
-    const accessToken = await getAnhaAccessToken()
-    if (accessToken) {
-      const response = await fetch(
-        new URL("/api/v1/auth/me", env.BACKEND_URL),
-        {
-          headers: { Authorization: `Bearer ${accessToken}` },
-          cache: "no-store",
-        }
-      )
-      if (!response.ok) return null
-      const user = await response.json()
-      return { user, session: { id: user.id, expiresAt: "" } }
-    }
-    const res = await fetch(`${env.BACKEND_URL}/api/auth/get-session`, {
-      method: "GET",
-      headers: {
-        cookie,
-        accept: "application/json",
-      },
+    const response = await fetch(new URL("/api/v1/auth/me", env.BACKEND_URL), {
+      headers: { Authorization: "Bearer " + accessToken },
       cache: "no-store",
     })
-
-    if (!res.ok) {
-      if (res.status !== UNAUTHORIZED) {
-        logger.warn({ status: res.status }, "session lookup rejected")
-      }
-      return null
-    }
-
-    const data = (await res.json()) as Session | null
-    return data?.user ? data : null
+    if (response.status === 401) throw new SessionExpiredError()
+    if (!response.ok) throw new Error("Không thể xác minh phiên Shop")
+    const user = await response.json()
+    // Storefront chỉ nhận phiên người mua; người bán dùng apps/seller.
+    if (user.role !== "NguoiMua") return null
+    return { user, session: { id: user.id, expiresAt: "" } }
   } catch (error) {
+    if (error instanceof SessionExpiredError) throw error
     logger.error({ err: error }, "session lookup failed")
-    return null
+    throw error
   }
 })

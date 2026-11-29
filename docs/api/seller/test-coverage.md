@@ -38,3 +38,5 @@ S-018 kiểm tra lưu riêng theo biến thể, khoảng chồng nhau, giá sỉ
 ### Danh mục riêng cửa hàng
 
 [Kiểm thử service](../../../apps/api/test/seller-catalog.spec.ts) bao phủ chặn xóa khác chủ và gỡ nhánh khỏi liên kết sản phẩm, danh mục và cấu hình hiển thị cùng giao dịch. Prisma dùng giả lập. S-020–S-022 chưa có kiểm thử HTTP riêng.
+
+[Kiểm thử HTTP danh mục](../../../apps/api/test/seller-catalog-routes.spec.ts) bao phủ cả bốn endpoint. Các ca kiểm tra quyền sở hữu, danh sách trống, đếm sản phẩm chưa xóa, giới hạn hai cấp, tên trùng, thay liên kết và xóa nhánh giữ sản phẩm. [Kiểm thử service](../../../apps/api/test/seller-catalog.spec.ts) bổ sung kiểm tra thứ tự xóa liên kết, xóa nhánh và dọn cấu hình hiển thị. Prisma và Redis dùng giả lập.

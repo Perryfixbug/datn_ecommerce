@@ -6,6 +6,7 @@ import { env } from "@/lib/env"
 import { logger } from "@/lib/logger"
 import { isPreviewAuth } from "@/lib/session-cookie"
 import { getSellerAccessToken } from "@/lib/anha-session"
+import { SessionExpiredError } from "@/lib/session-expired"
 
 interface Session {
   user: {
@@ -38,17 +39,16 @@ const PREVIEW_SESSION: Session = {
   },
 }
 
-const UNAUTHORIZED = 401
-
 /**
  * Tra phiên người bán phía server bằng access token trong cookie
  * `anha-seller.session`, gọi thẳng backend (`/api/v1/auth/me`) thay vì đi qua
  * proxy công khai.
  *
  * Bọc `React.cache()` để các RSC trong cùng request dùng chung một lượt gọi.
- * Lỗi nào cũng trả null để nơi gọi chuyển về đăng nhập, nhưng lỗi không phải
- * 401 được ghi log — backend xác thực hỏng không được trông như khách chưa
- * đăng nhập.
+ * Không có cookie thì trả null để nơi gọi chuyển về đăng nhập. Access token bị
+ * từ chối (401) ném `SessionExpiredError` để `withSessionRefresh` làm mới phiên;
+ * lỗi khác được ghi log rồi ném tiếp — backend xác thực hỏng không được trông
+ * như người bán chưa đăng nhập.
  */
 export const getServerSession = cache(async (): Promise<Session | null> => {
   if (isPreviewAuth()) return PREVIEW_SESSION
@@ -63,15 +63,15 @@ export const getServerSession = cache(async (): Promise<Session | null> => {
       headers: { Authorization: `Bearer ${accessToken}` },
       cache: "no-store",
     })
-    if (!response.ok) {
-      if (response.status !== UNAUTHORIZED)
-        logger.warn({ status: response.status }, "session lookup rejected")
-      return null
-    }
+    if (response.status === 401) throw new SessionExpiredError()
+    if (!response.ok) throw new Error("Không thể xác minh phiên người bán")
+    // Không lọc vai trò ở đây: layout kênh hiển thị thông báo thiếu quyền cho
+    // tài khoản không phải NguoiBan.
     const user = (await response.json()) as Session["user"]
     return { user, session: { id: user.id, expiresAt: "" } }
   } catch (error) {
+    if (error instanceof SessionExpiredError) throw error
     logger.error({ err: error }, "session lookup failed")
-    return null
+    throw error
   }
 })
