@@ -4,13 +4,17 @@ import { Suspense, type ReactNode } from "react"
 import { SellerNavigation } from "@/components/anha-seller-navigation"
 import { Link, redirect } from "@/i18n/navigation"
 import { getServerSession } from "@/lib/auth-server"
+import { withSessionRefresh } from "@/lib/refresh-navigation"
 
 export default async function SellerLayout({
   children,
 }: {
   children: ReactNode
 }) {
-  const [session, locale] = await Promise.all([getServerSession(), getLocale()])
+  const [session, locale] = await Promise.all([
+    withSessionRefresh(getServerSession),
+    getLocale(),
+  ])
   if (!session)
     return redirect({
       href: { pathname: "/login", query: { next: "/seller" } },

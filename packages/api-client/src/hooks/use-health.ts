@@ -1,9 +1,9 @@
 import { useQuery, type UseQueryOptions } from "@tanstack/react-query"
-import type { HealthStatus } from "../../../api-contract/src/index.js"
+import type { HealthStatus } from "../../../api-contract/src/index"
 
-import { apiClient, type ApiError } from "../lib/axios-instance.js"
+import { apiClient, type ApiError } from "../lib/axios-instance"
 
-export type { HealthStatus } from "../../../api-contract/src/index.js"
+export type { HealthStatus } from "../../../api-contract/src/index"
 
 const fetchHealth = async (): Promise<HealthStatus> => {
   const { data } = await apiClient.get<HealthStatus>("/api/v1/health")

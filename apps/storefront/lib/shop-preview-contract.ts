@@ -1,4 +1,5 @@
 import { z } from "zod"
+import { shopFetch } from "@/lib/shop-fetch"
 
 const amount = z.string().regex(/^\d+$/)
 export const money = new Intl.NumberFormat("vi-VN", {
@@ -46,7 +47,7 @@ export async function readShop<T>(
   schema: z.ZodType<T>,
   signal: AbortSignal
 ) {
-  const response = await fetch(`/api/v1${path}`, { signal })
+  const response = await shopFetch(`/api/v1${path}`, { signal })
   if (response.status === 404) throw new Error("API nghiệp vụ chưa được mở.")
   if (response.status === 401) throw new Error("Vui lòng đăng nhập lại.")
   if (!response.ok) throw new Error("Không tải được dữ liệu.")
@@ -58,7 +59,7 @@ export async function writeShop(
   method: "POST" | "PATCH" | "DELETE",
   body?: object
 ) {
-  const response = await fetch(`/api/v1${path}`, {
+  const response = await shopFetch(`/api/v1${path}`, {
     method,
     headers: { "Content-Type": "application/json" },
     body: body ? JSON.stringify(body) : undefined,
