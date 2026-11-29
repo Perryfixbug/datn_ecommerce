@@ -1,0 +1,36 @@
+# C-030 Kiểm tra thông tin đặt hàng
+
+Trạng thái **CẦN XÁC NHẬN**. Xem [tiến độ Shop API](../shop-api.md#tổng-quan-tiến-độ).
+
+| Trường | Nội dung |
+| --- | --- |
+| Mã chức năng | [C-030](../../specs/functions.md#L164) |
+| Tham chiếu nghiệp vụ | U5; 1.46 |
+| Actor | Người mua |
+| Method/path | `POST /api/v1/checkout/preview` |
+| Xác thực và quyền truy cập | Đề xuất yêu cầu Bearer access token và quyền người mua. Lấy người mua từ phiên và kiểm tra quyền với tài nguyên liên quan. |
+
+### Request
+
+- Tham chiếu dòng giỏ hoặc biến thể mua ngay. Khi có thông tin giao nhận, gửi địa chỉ đã lưu thuộc người mua. Frontend hiện thử `cartItemIds` và `addressId`.
+
+### Response thành công
+
+- Đề xuất trả `checkoutId`, tổng tiền hàng, phí giao, giảm giá và tổng thanh toán theo shop và toàn checkout. Kèm các phương thức khả dụng, trong đó Ví Anhà chỉ khả dụng khi số dư đủ. Schema và mã HTTP xác định trong TypeSpec.
+
+### Lỗi
+
+- Dòng hàng không hợp lệ hoặc chi phí không tính được.
+
+### Quy tắc nghiệp vụ
+
+- Giá, tồn, phí và voucher do backend tính. Khi dữ liệu thay đổi, trả báo giá mới để người mua xác nhận lại theo R-03.
+
+### Đối chiếu thiết kế
+
+- Bảng chi phí gồm tiền hàng, phí giao, giảm giá và tổng theo từng nhóm gian hàng, kèm tổng toàn checkout. Xem R-03. [Figma Anha](https://www.figma.com/design/zrYJwYamW161iC8fMboYBo/Anha?node-id=89-5764)
+- [Ma trận tương thích và các điểm cần review](../shop-seller-alignment.md#quyết-định-sau-review-ngày-29112026).
+
+### Liên kết triển khai
+
+- Chưa có operation TypeSpec, handler và kiểm thử HTTP cho chức năng này.
