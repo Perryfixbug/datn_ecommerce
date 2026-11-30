@@ -70,6 +70,13 @@
       "loadingMore": "Loading…",
       "loadMoreError": "Could not load more products. Please try again."
     },
+    "quickBuy": {
+      "description": "Choose a variant and quantity.",
+      "loading": "Loading variants…",
+      "failed": "Could not load product variants. Please try again.",
+      "confirmBuyNow": "Buy now",
+      "confirmAddToCart": "Add to cart"
+    },
     "state": {
       "loading": "Loading…",
       "empty": "Nothing here yet.",

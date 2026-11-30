@@ -70,6 +70,13 @@
       "loadingMore": "Đang tải…",
       "loadMoreError": "Không tải thêm được sản phẩm. Vui lòng thử lại."
     },
+    "quickBuy": {
+      "description": "Chọn phân loại và số lượng.",
+      "loading": "Đang tải phân loại…",
+      "failed": "Không tải được phân loại sản phẩm. Vui lòng thử lại.",
+      "confirmBuyNow": "Mua ngay",
+      "confirmAddToCart": "Thêm vào giỏ hàng"
+    },
     "state": {
       "loading": "Đang tải dữ liệu…",
       "empty": "Chưa có dữ liệu.",

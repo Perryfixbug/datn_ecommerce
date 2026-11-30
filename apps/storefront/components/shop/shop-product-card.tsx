@@ -1,6 +1,7 @@
 import { ImageOff, Star } from "lucide-react"
 import { useTranslations } from "next-intl"
 import { Link } from "@/i18n/navigation"
+import { ProductQuickBuy } from "./product-quick-buy"
 import {
   backgroundImage,
   formatRating,
@@ -12,8 +13,9 @@ import type { ProductCard } from "./shop-types"
 /**
  * Thẻ sản phẩm theo khung Figma the-san-pham: ảnh vuông, tên, giá, đánh giá,
  * lượt bán; khi rê chuột hoặc focus hiện lớp phủ "Mua ngay" / "Thêm vào giỏ
- * hàng". Danh sách không trả biến thể nên cả hai nút dẫn tới trang chi tiết để
- * chọn phân loại. Dùng được ở cả Server và Client Component.
+ * hàng". Bấm vào thẻ (kể cả vùng phủ) mở trang chi tiết; hai nút mở hộp chọn
+ * phân loại rồi chuyển tới thanh toán hoặc giỏ hàng. Dùng được ở cả Server và
+ * Client Component.
  */
 export function ShopProductCard({ product }: { product: ProductCard }) {
   const t = useTranslations("shop.catalog")
@@ -72,20 +74,11 @@ export function ShopProductCard({ product }: { product: ProductCard }) {
           {product.provinceName ? ` · ${product.provinceName}` : ""}
         </p>
       </div>
-      <div className="pointer-events-none absolute inset-0 z-10 flex items-start justify-center bg-[#3d3a35]/70 px-5 pt-[22%] opacity-0 transition-opacity group-focus-within:pointer-events-auto group-focus-within:opacity-100 group-hover:pointer-events-auto group-hover:opacity-100 max-md:hidden">
-        <div className="grid w-full gap-3">
-          <Link
-            href={href}
-            className="grid h-10 place-items-center rounded-sm bg-[#65be9c] text-sm font-semibold text-[#163a2d] hover:bg-[#57b08e]"
-          >
-            {t("buyNow")}
-          </Link>
-          <Link
-            href={href}
-            className="grid h-10 place-items-center rounded-sm bg-white text-sm font-semibold text-[#247456] hover:bg-[#f3efe9]"
-          >
-            {t("addToCart")}
-          </Link>
+      {/* Lớp phủ luôn để chuột xuyên qua: bấm vào vùng tối vẫn trúng liên kết
+          phủ toàn thẻ (tên sản phẩm) và mở chi tiết; chỉ hai nút nhận chuột. */}
+      <div className="pointer-events-none absolute inset-0 z-10 flex items-start justify-center bg-[#3d3a35]/70 px-5 pt-[calc(50%-46px)] opacity-0 transition-opacity group-focus-within:opacity-100 group-hover:opacity-100 max-md:hidden">
+        <div className="grid w-full gap-3 group-focus-within:pointer-events-auto group-hover:pointer-events-auto">
+          <ProductQuickBuy productId={product.productId} name={product.name} />
         </div>
       </div>
     </article>
