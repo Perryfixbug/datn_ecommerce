@@ -10,6 +10,7 @@ import {
   useShopConversationsSendMessage,
   type ShopConversationsListConversationsQueryResult,
 } from "@shared/api-client/shop"
+import { AnhaSelect } from "@shared/ui/components/anha-select"
 import * as shop from "@shared/api-contract/shop"
 import { ChevronLeft, Mail, Search, SendHorizontal } from "lucide-react"
 import { useLocale, useTranslations } from "next-intl"
@@ -125,15 +126,16 @@ export function MessagesView({
             <label className="sr-only" htmlFor="conversation-filter">
               {t("filter")}
             </label>
-            <select
+            <AnhaSelect
               id="conversation-filter"
               value={unread ? "unread" : "all"}
-              className="h-8 bg-transparent text-xs text-[#252821]"
-              onChange={(event) => setUnread(event.target.value === "unread")}
-            >
-              <option value="all">{t("all")}</option>
-              <option value="unread">{t("unread")}</option>
-            </select>
+              className="h-8 w-auto border-transparent bg-transparent px-2 text-xs"
+              onValueChange={(next) => setUnread(next === "unread")}
+              options={[
+                { value: "all", label: t("all") },
+                { value: "unread", label: t("unread") },
+              ]}
+            />
           </div>
           <div className="flex-1 space-y-1 overflow-y-auto px-2 pb-3">
             <QueryStatus

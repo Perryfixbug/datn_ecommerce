@@ -21,6 +21,13 @@ import {
   TableHeader,
   TableRow,
 } from "@shared/ui/components/table"
+import { anhaMenuPanelClass } from "@shared/ui/lib/anha-menu"
+import { cn } from "@shared/ui/lib/utils"
+
+import {
+  adminMenuItemClass,
+  adminMenuSeparatorClass,
+} from "@/components/admin-shell/menu-classes"
 
 type Role = "admin" | "member" | "viewer"
 type Status = "active" | "invited" | "suspended"
@@ -232,11 +239,23 @@ export function UsersTable() {
                       <MoreHorizontal className="size-4" />
                     </Button>
                   </DropdownMenuTrigger>
-                  <DropdownMenuContent align="end">
-                    <DropdownMenuItem>{t("columns.user")}</DropdownMenuItem>
-                    <DropdownMenuItem>{t("roles.admin")}</DropdownMenuItem>
-                    <DropdownMenuSeparator />
-                    <DropdownMenuItem variant="destructive">
+                  <DropdownMenuContent
+                    align="end"
+                    className={cn(anhaMenuPanelClass, "w-auto min-w-44 ring-0")}
+                  >
+                    <DropdownMenuItem className={adminMenuItemClass}>
+                      {t("columns.user")}
+                    </DropdownMenuItem>
+                    <DropdownMenuItem className={adminMenuItemClass}>
+                      {t("roles.admin")}
+                    </DropdownMenuItem>
+                    <DropdownMenuSeparator
+                      className={adminMenuSeparatorClass}
+                    />
+                    <DropdownMenuItem
+                      variant="destructive"
+                      className={adminMenuItemClass}
+                    >
                       {t("status.suspended")}
                     </DropdownMenuItem>
                   </DropdownMenuContent>

@@ -10,6 +10,7 @@ import {
   type SellerConversationsListSellerConversationsQueryResult,
 } from "@shared/api-client/shop"
 import * as shop from "@shared/api-contract/shop"
+import { AnhaSelect } from "@shared/ui/components/anha-select"
 import { useInfiniteQuery, useQueryClient } from "@tanstack/react-query"
 import { ChevronLeft, Mail, Search, SendHorizontal } from "lucide-react"
 import { useLocale, useTranslations } from "next-intl"
@@ -154,15 +155,16 @@ export function SellerMessages({
               <label className="sr-only" htmlFor="seller-conversation-filter">
                 {t("filter")}
               </label>
-              <select
+              <AnhaSelect
                 id="seller-conversation-filter"
                 value={unread ? "unread" : "all"}
-                className="h-9 bg-transparent text-sm text-[#252821]"
-                onChange={(event) => setUnread(event.target.value === "unread")}
-              >
-                <option value="all">{t("all")}</option>
-                <option value="unread">{t("unread")}</option>
-              </select>
+                className="h-9 w-auto shrink-0 border-transparent bg-transparent px-2 text-sm text-[#252821]"
+                onValueChange={(value) => setUnread(value === "unread")}
+                options={[
+                  { value: "all", label: t("all") },
+                  { value: "unread", label: t("unread") },
+                ]}
+              />
             </div>
             <div className="flex-1 space-y-1 overflow-y-auto px-2 pb-3">
               {list.isPending && (

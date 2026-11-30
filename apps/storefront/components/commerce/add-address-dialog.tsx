@@ -14,6 +14,7 @@ import {
   DialogDescription,
   DialogTitle,
 } from "@shared/ui/components/dialog"
+import { AnhaSelect } from "@shared/ui/components/anha-select"
 import { useMutation, useQueryClient } from "@tanstack/react-query"
 import { useTranslations } from "next-intl"
 import { useState, type FormEvent } from "react"
@@ -138,36 +139,31 @@ export function AddAddressDialog({
             </label>
             <label className="grid gap-1.5 font-medium">
               {t("addressForm.province")}
-              <select
+              <AnhaSelect
                 name="provinceCode"
                 value={province}
-                onChange={(event) => setProvince(event.target.value)}
+                onValueChange={setProvince}
                 className={field}
-              >
-                <option value="">{t("addressForm.provincePlaceholder")}</option>
-                {provinces.data?.items.map((item) => (
-                  <option key={item.code} value={item.code}>
-                    {item.name}
-                  </option>
-                ))}
-              </select>
+                placeholder={t("addressForm.provincePlaceholder")}
+                options={(provinces.data?.items ?? []).map((item) => ({
+                  value: item.code,
+                  label: item.name,
+                }))}
+              />
             </label>
             <label className="grid gap-1.5 font-medium">
               {t("addressForm.ward")}
-              <select
+              <AnhaSelect
                 key={province}
                 name="wardCode"
-                defaultValue=""
                 disabled={!province}
                 className={field}
-              >
-                <option value="">{t("addressForm.wardPlaceholder")}</option>
-                {wards.data?.items.map((item) => (
-                  <option key={item.code} value={item.code}>
-                    {item.name}
-                  </option>
-                ))}
-              </select>
+                placeholder={t("addressForm.wardPlaceholder")}
+                options={(wards.data?.items ?? []).map((item) => ({
+                  value: item.code,
+                  label: item.name,
+                }))}
+              />
             </label>
             <label className="grid gap-1.5 font-medium sm:col-span-2">
               {t("addressForm.detail")}

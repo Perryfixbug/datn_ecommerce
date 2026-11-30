@@ -4,7 +4,7 @@ import { zodResolver } from "@hookform/resolvers/zod"
 import { useQueryClient } from "@tanstack/react-query"
 import { useLocale, useTranslations } from "next-intl"
 import { useId, useRef, useState, type ReactNode } from "react"
-import { useForm } from "react-hook-form"
+import { Controller, useForm } from "react-hook-form"
 import { toast } from "sonner"
 import { z } from "zod"
 import {
@@ -17,6 +17,7 @@ import {
   useStoresUnlockAdminStore,
 } from "@shared/api-client/admin"
 import * as admin from "@shared/api-contract/admin"
+import { AnhaSelect } from "@shared/ui/components/anha-select"
 import { cn } from "@shared/ui/lib/utils"
 
 import { Link } from "@/i18n/navigation"
@@ -91,7 +92,7 @@ function RejectPanel({
   onSubmit,
 }: {
   store: StoreDetail
-  focusRef: React.RefObject<HTMLSelectElement | null>
+  focusRef: React.RefObject<HTMLButtonElement | null>
   onSubmit: (reason: string) => void
 }) {
   const t = useTranslations("adminOps.storeReview")
@@ -120,7 +121,6 @@ function RejectPanel({
     resolver: zodResolver(schema),
     defaultValues: { preset: "", note: "" },
   })
-  const { ref: presetRef, ...presetField } = form.register("preset")
   const errors = form.formState.errors
 
   return (
@@ -135,23 +135,30 @@ function RejectPanel({
         <label htmlFor={presetId} className="text-sm font-medium">
           {tc("reason")} <span className="text-[#b42318]">*</span>
         </label>
-        <select
-          id={presetId}
-          className={fieldClass}
-          aria-invalid={Boolean(errors.preset)}
-          {...presetField}
-          ref={(element) => {
-            presetRef(element)
-            focusRef.current = element
-          }}
-        >
-          <option value="">{t("reject.choose")}</option>
-          {REJECT_PRESETS.map((preset) => (
-            <option key={preset} value={t(`presets.${preset}`)}>
-              {t(`presets.${preset}`)}
-            </option>
-          ))}
-        </select>
+        <Controller
+          control={form.control}
+          name="preset"
+          render={({ field }) => (
+            // Ref tới nút kích hoạt để form và nút "Từ chối" phía trên có thể
+            // focus vào ô chọn lý do.
+            <AnhaSelect
+              ref={(trigger) => {
+                field.ref(trigger)
+                focusRef.current = trigger
+              }}
+              id={presetId}
+              className={fieldClass}
+              aria-invalid={Boolean(errors.preset)}
+              placeholder={t("reject.choose")}
+              value={field.value}
+              onValueChange={field.onChange}
+              options={REJECT_PRESETS.map((preset) => ({
+                value: t(`presets.${preset}`),
+                label: t(`presets.${preset}`),
+              }))}
+            />
+          )}
+        />
         <label htmlFor={noteId} className="sr-only">
           {t("reject.note")}
         </label>
@@ -195,7 +202,7 @@ export function StoreReview({ storeId }: { storeId: string }) {
   const queryClient = useQueryClient()
   const detail = useStoresGetAdminStore(storeId)
   const [pending, setPending] = useState<PendingAction>()
-  const rejectFocus = useRef<HTMLSelectElement | null>(null)
+  const rejectFocus = useRef<HTMLButtonElement | null>(null)
 
   const callbacks = (message: string) => ({
     onSuccess: async () => {

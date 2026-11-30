@@ -6,6 +6,7 @@ import {
   useShopStoreReviewsListStoreReviews,
   type ShopProductReviewsListProductReviewsQueryResult,
 } from "@shared/api-client/shop"
+import { AnhaSelect } from "@shared/ui/components/anha-select"
 import { ChevronLeft, ChevronRight } from "lucide-react"
 import { useLocale, useTranslations } from "next-intl"
 import { useId, useState } from "react"
@@ -149,25 +150,21 @@ export function ReviewsBoard({
         <label className="sr-only" htmlFor={filterId}>
           {t("ratingFilter")}
         </label>
-        <select
+        <AnhaSelect
           id={filterId}
-          value={rating ?? ""}
+          value={rating === undefined ? "" : String(rating)}
           className={`${engageField} h-9 w-auto py-1 text-xs text-[#247456]`}
-          onChange={(event) =>
-            resetTo(() =>
-              setRating(
-                event.target.value ? Number(event.target.value) : undefined
-              )
-            )
+          onValueChange={(next) =>
+            resetTo(() => setRating(next ? Number(next) : undefined))
           }
-        >
-          <option value="">{t("allRatings")}</option>
-          {[5, 4, 3, 2, 1].map((value) => (
-            <option key={value} value={value}>
-              {t("ratingOption", { value })}
-            </option>
-          ))}
-        </select>
+          options={[
+            { value: "", label: t("allRatings") },
+            ...[5, 4, 3, 2, 1].map((value) => ({
+              value: String(value),
+              label: t("ratingOption", { value }),
+            })),
+          ]}
+        />
       </div>
       <QueryStatus
         isPending={query.isPending}

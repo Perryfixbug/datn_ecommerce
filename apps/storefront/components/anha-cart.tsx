@@ -8,6 +8,7 @@ import {
   useShopCartRemoveCartItem,
   useShopCartUpdateCartItem,
 } from "@shared/api-client/shop"
+import { AnhaSelect } from "@shared/ui/components/anha-select"
 import { useQueryClient } from "@tanstack/react-query"
 import { Minus, Plus } from "lucide-react"
 import { useTranslations } from "next-intl"
@@ -429,40 +430,46 @@ function VariantPicker({
     )
 
   return (
-    <label className="mt-1 flex flex-wrap items-center gap-2 text-xs text-[#6b6863]">
-      {t("variantLabel")}
-      <select
-        autoFocus
-        className="h-7 rounded-sm border border-[#d8ccbe] bg-white px-2 text-xs text-[#252821] disabled:opacity-60"
+    <div className="mt-1 flex flex-wrap items-center gap-2 text-xs text-[#6b6863]">
+      <span id={`variant-label-${item.itemId}`}>{t("variantLabel")}</span>
+      {/* Mở sẵn danh sách; đóng mà không chọn thì quay lại dòng chữ. */}
+      <AnhaSelect
+        defaultOpen
+        aria-labelledby={`variant-label-${item.itemId}`}
+        className="h-7 w-auto rounded-sm px-2 text-xs"
         value={item.variantId}
-        disabled={disabled || !detail.isSuccess}
-        onBlur={() => setOpen(false)}
-        onChange={(event) => {
-          if (event.target.value !== item.variantId)
-            onChange({ itemId: item.itemId, variantId: event.target.value })
+        disabled={disabled}
+        onOpenChange={(next) => {
+          if (!next) setOpen(false)
+        }}
+        onValueChange={(next) => {
+          if (next !== item.variantId)
+            onChange({ itemId: item.itemId, variantId: next })
           setOpen(false)
         }}
-      >
-        {!detail.isSuccess && (
-          <option value={item.variantId}>
-            {detail.isError ? t("variantsUnavailable") : t("variantsLoading")}
-          </option>
-        )}
-        {detail.data?.variants.map((variant) => (
-          <option
-            key={variant.variantId}
-            value={variant.variantId}
-            disabled={
-              variant.stock <= 0 && variant.variantId !== item.variantId
-            }
-          >
-            {variant.stock > 0
-              ? variant.name
-              : t("variantOutOfStock", { name: variant.name })}
-          </option>
-        ))}
-      </select>
-    </label>
+        options={
+          detail.isSuccess
+            ? detail.data.variants.map((variant) => ({
+                value: variant.variantId,
+                label:
+                  variant.stock > 0
+                    ? variant.name
+                    : t("variantOutOfStock", { name: variant.name }),
+                disabled:
+                  variant.stock <= 0 && variant.variantId !== item.variantId,
+              }))
+            : [
+                {
+                  value: item.variantId,
+                  label: detail.isError
+                    ? t("variantsUnavailable")
+                    : t("variantsLoading"),
+                  disabled: true,
+                },
+              ]
+        }
+      />
+    </div>
   )
 }
 

@@ -14,6 +14,12 @@ import {
   DropdownMenuTrigger,
 } from "@shared/ui/components/dropdown-menu"
 import {
+  anhaMenuItemActiveClass,
+  anhaMenuItemClass,
+  anhaMenuPanelClass,
+} from "@shared/ui/lib/anha-menu"
+import { cn } from "@shared/ui/lib/utils"
+import {
   Bell,
   Check,
   ChevronDown,
@@ -34,6 +40,12 @@ import {
 } from "./seller-helpers"
 
 const BADGE_POLL_MS = 60_000
+
+// Ghi đè màu focus mặc định của DropdownMenuItem bằng màu xanh theo mẫu Figma.
+const menuItemClass = cn(
+  anhaMenuItemClass,
+  "gap-2 focus:bg-[#e4efe7] focus:text-[#246247] not-data-[variant=destructive]:focus:**:text-[#246247]"
+)
 
 function HeaderIconLink({
   icon: Icon,
@@ -139,11 +151,20 @@ export function SellerHeader({ userName }: { userName: string }) {
             </span>
             <ChevronDown size={16} aria-hidden className="text-[#6b6863]" />
           </DropdownMenuTrigger>
-          <DropdownMenuContent align="end" className="w-64">
-            <DropdownMenuLabel>{t("switchStore")}</DropdownMenuLabel>
+          <DropdownMenuContent
+            align="end"
+            className={cn(anhaMenuPanelClass, "w-64 ring-0")}
+          >
+            <DropdownMenuLabel className="px-3.5 py-1.5 text-xs text-[#6b6863]">
+              {t("switchStore")}
+            </DropdownMenuLabel>
             {items.map((store) => (
               <DropdownMenuItem
                 key={store.storeId}
+                className={cn(
+                  menuItemClass,
+                  store.storeId === current?.storeId && anhaMenuItemActiveClass
+                )}
                 onSelect={() =>
                   router.push({
                     pathname: switchStorePath(pathname),
@@ -158,12 +179,12 @@ export function SellerHeader({ userName }: { userName: string }) {
               </DropdownMenuItem>
             ))}
             {!items.length && (
-              <DropdownMenuItem disabled>
+              <DropdownMenuItem disabled className={menuItemClass}>
                 {stores.isError ? t("storeError") : t("noStore")}
               </DropdownMenuItem>
             )}
-            <DropdownMenuSeparator />
-            <DropdownMenuItem asChild>
+            <DropdownMenuSeparator className="-mx-2 my-1.5 bg-[#ddd5cb]" />
+            <DropdownMenuItem asChild className={menuItemClass}>
               <Link
                 href={{
                   pathname: "/stores",

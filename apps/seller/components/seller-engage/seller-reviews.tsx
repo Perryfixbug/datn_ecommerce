@@ -7,6 +7,7 @@ import {
   type SellerStoreReviewsListSellerReviewsQueryResult,
 } from "@shared/api-client/shop"
 import * as shop from "@shared/api-contract/shop"
+import { AnhaSelect } from "@shared/ui/components/anha-select"
 import { keepPreviousData, useQueryClient } from "@tanstack/react-query"
 import { useLocale, useTranslations } from "next-intl"
 import { useId, useState } from "react"
@@ -235,18 +236,13 @@ function SelectField({
       <label htmlFor={id} className={sellerField.label}>
         {label}
       </label>
-      <select
+      <AnhaSelect
         id={id}
         value={value}
         className={`${sellerField.input} h-9`}
-        onChange={(event) => onChange(event.target.value)}
-      >
-        {options.map((option) => (
-          <option key={option.value} value={option.value}>
-            {option.label}
-          </option>
-        ))}
-      </select>
+        onValueChange={onChange}
+        options={options}
+      />
     </div>
   )
 }

@@ -8,6 +8,7 @@ import { Controller, useForm } from "react-hook-form"
 import { toast } from "sonner"
 import { z } from "zod"
 import * as admin from "@shared/api-contract/admin"
+import { AnhaSelect } from "@shared/ui/components/anha-select"
 import { cn } from "@shared/ui/lib/utils"
 
 import { normalizeFieldName, readApiError } from "./api-error"
@@ -217,28 +218,22 @@ export function HomepageSectionForm({
                 ))}
               </ul>
             )}
-            <select
+            <AnhaSelect
               id={`${idPrefix}-add-category`}
               className={ui.input}
               value=""
+              placeholder={t("section.addCategory")}
               aria-invalid={Boolean(errors.categoryIds)}
               disabled={submitting || value.length >= MAX_CATEGORIES}
-              onChange={(event) => {
-                const id = event.target.value
+              onValueChange={(id) => {
                 if (id && !value.includes(id)) onChange([...value, id])
               }}
-            >
-              <option value="">{t("section.addCategory")}</option>
-              {options.map((row) => (
-                <option
-                  key={row.category.categoryId}
-                  value={row.category.categoryId}
-                  disabled={value.includes(row.category.categoryId)}
-                >
-                  {`${"  ".repeat(row.depth)}${row.depth ? "· " : ""}${row.category.name}`}
-                </option>
-              ))}
-            </select>
+              options={options.map((row) => ({
+                value: row.category.categoryId,
+                disabled: value.includes(row.category.categoryId),
+                label: `${"  ".repeat(row.depth)}${row.depth ? "· " : ""}${row.category.name}`,
+              }))}
+            />
             {message("categoryIds") && (
               <span className={ui.fieldError}>{message("categoryIds")}</span>
             )}

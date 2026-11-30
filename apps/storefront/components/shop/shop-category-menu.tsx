@@ -1,14 +1,16 @@
 "use client"
 
 import { usePublicCategoriesListPublicCategories } from "@shared/api-client/shop"
+import {
+  anhaMenuItemClass as itemClass,
+  anhaMenuPanelClass,
+} from "@shared/ui/lib/anha-menu"
+import { cn } from "@shared/ui/lib/utils"
 import { ChevronDown } from "lucide-react"
 import { useTranslations } from "next-intl"
 import { Link } from "@/i18n/navigation"
 import { loadFailureOf } from "./shop-helpers"
 import { useDismissable } from "./use-dismissable"
-
-const itemClass =
-  "block rounded-md px-3 py-2.5 text-sm text-[#252821] hover:bg-[#f3efe9] focus-visible:bg-[#f3efe9] focus-visible:outline-none"
 
 /**
  * Menu thả xuống "Danh mục sản phẩm" theo khung Figma menu-tha-xuong. Danh
@@ -39,21 +41,26 @@ export function ShopCategoryMenu() {
         />
       </button>
       {open && (
-        <div className="absolute top-[calc(100%+0.75rem)] left-0 z-30 grid max-h-[70vh] w-[280px] gap-0.5 overflow-y-auto rounded-lg border border-[#ddd5cb] bg-[#fbf8f3] p-2 shadow-[0_12px_32px_rgb(37_40_33/0.12)]">
+        <div
+          className={cn(
+            anhaMenuPanelClass,
+            "absolute top-[calc(100%+0.75rem)] left-0 z-30 grid max-h-[70vh] w-[280px] gap-0.5 overflow-y-auto"
+          )}
+        >
           <Link
             href="/search"
             onClick={() => setOpen(false)}
-            className={`${itemClass} font-semibold`}
+            className={cn(itemClass, "font-semibold")}
           >
             {t("header.allProducts")}
           </Link>
           {categories.isPending && (
-            <p role="status" className="px-3 py-2.5 text-sm text-[#6b6863]">
+            <p role="status" className="px-3.5 py-2.5 text-sm text-[#6b6863]">
               {t("state.loading")}
             </p>
           )}
           {categories.isError && (
-            <p role="alert" className="px-3 py-2.5 text-sm text-[#6b6863]">
+            <p role="alert" className="px-3.5 py-2.5 text-sm text-[#6b6863]">
               {loadFailureOf(categories.error) === "unavailable"
                 ? t("state.unavailable")
                 : t("state.error")}
@@ -81,7 +88,7 @@ export function ShopCategoryMenu() {
                       query: { categoryId: child.categoryId },
                     }}
                     onClick={() => setOpen(false)}
-                    className={`${itemClass} pl-7 text-[13px] text-[#4a4741]`}
+                    className={cn(itemClass, "min-h-9 pl-7 text-[13px]")}
                   >
                     {child.name}
                   </Link>

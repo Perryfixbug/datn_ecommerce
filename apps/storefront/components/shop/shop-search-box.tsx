@@ -2,6 +2,8 @@
 
 import { useCatalogSearchSuggestKeywords } from "@shared/api-client/shop"
 import * as shop from "@shared/api-contract/shop"
+import { anhaMenuItemClass, anhaMenuPanelClass } from "@shared/ui/lib/anha-menu"
+import { cn } from "@shared/ui/lib/utils"
 import { Search } from "lucide-react"
 import { useTranslations } from "next-intl"
 import { useEffect, useId, useState } from "react"
@@ -106,7 +108,10 @@ export function ShopSearchBox({
         role="listbox"
         aria-label={t("suggestions")}
         hidden={!expanded}
-        className="absolute top-[calc(100%+0.25rem)] right-0 left-0 z-30 grid gap-0.5 rounded-md border border-[#ddd5cb] bg-[#fbf8f3] p-1.5 shadow-[0_12px_32px_rgb(37_40_33/0.12)]"
+        className={cn(
+          anhaMenuPanelClass,
+          "absolute top-[calc(100%+0.375rem)] right-0 left-0 z-30 grid gap-0.5"
+        )}
       >
         {items.map((item, index) => (
           <li
@@ -118,7 +123,10 @@ export function ShopSearchBox({
               event.preventDefault()
               choose(item.keyword)
             }}
-            className="cursor-pointer rounded px-3 py-2 text-sm text-[#252821] hover:bg-[#f3efe9] aria-selected:bg-[#e3efe8]"
+            className={cn(
+              anhaMenuItemClass,
+              "aria-selected:bg-[#e4efe7] aria-selected:text-[#246247]"
+            )}
           >
             {item.keyword}
           </li>

@@ -9,6 +9,8 @@ import {
   DropdownMenuSeparator,
   DropdownMenuTrigger,
 } from "@shared/ui/components/dropdown-menu"
+import { anhaMenuPanelClass } from "@shared/ui/lib/anha-menu"
+import { cn } from "@shared/ui/lib/utils"
 import { Bell, ChevronDown, LogOut } from "lucide-react"
 import { useTranslations } from "next-intl"
 import { useState } from "react"
@@ -16,6 +18,7 @@ import { toast } from "sonner"
 
 import { Link, useRouter } from "@/i18n/navigation"
 
+import { adminMenuItemClass, adminMenuSeparatorClass } from "./menu-classes"
 import { formatBadgeCount } from "./nav-config"
 
 export function AdminAccountMenu({ name }: { name: string }) {
@@ -74,10 +77,16 @@ export function AdminAccountMenu({ name }: { name: string }) {
           </span>
           <ChevronDown aria-hidden size={14} className="text-[#6b6863]" />
         </DropdownMenuTrigger>
-        <DropdownMenuContent align="end" className="w-56">
-          <DropdownMenuLabel className="truncate">{name}</DropdownMenuLabel>
-          <DropdownMenuSeparator />
+        <DropdownMenuContent
+          align="end"
+          className={cn(anhaMenuPanelClass, "w-56 ring-0")}
+        >
+          <DropdownMenuLabel className="truncate px-3.5 py-1.5 text-xs text-[#6b6863]">
+            {name}
+          </DropdownMenuLabel>
+          <DropdownMenuSeparator className={adminMenuSeparatorClass} />
           <DropdownMenuItem
+            className={adminMenuItemClass}
             disabled={pending}
             onSelect={(event) => {
               event.preventDefault()

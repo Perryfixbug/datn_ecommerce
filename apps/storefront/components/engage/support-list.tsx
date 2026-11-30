@@ -5,6 +5,7 @@ import {
   getShopSupportCasesListSupportCasesQueryKey,
   shopSupportCasesListSupportCases,
 } from "@shared/api-client/shop"
+import { AnhaSelect } from "@shared/ui/components/anha-select"
 import { LifeBuoy, Plus } from "lucide-react"
 import { useLocale, useTranslations } from "next-intl"
 import { useState } from "react"
@@ -73,39 +74,37 @@ export function SupportCaseList() {
       <div className="flex flex-wrap items-center gap-3">
         <label className="flex items-center gap-2 text-xs">
           {t("kindFilter")}
-          <select
+          <AnhaSelect
             value={kind ?? ""}
             className={`${engageField} h-9 w-auto py-1 text-xs`}
-            onChange={(event) =>
-              setKind((event.target.value || undefined) as CaseKind | undefined)
+            onValueChange={(next) =>
+              setKind((next || undefined) as CaseKind | undefined)
             }
-          >
-            <option value="">{t("allKinds")}</option>
-            {Object.values(CASE_KINDS).map((value) => (
-              <option key={value} value={value}>
-                {t(`kinds.${value}`)}
-              </option>
-            ))}
-          </select>
+            options={[
+              { value: "", label: t("allKinds") },
+              ...Object.values(CASE_KINDS).map((value) => ({
+                value,
+                label: t(`kinds.${value}`),
+              })),
+            ]}
+          />
         </label>
         <label className="flex items-center gap-2 text-xs">
           {t("statusFilter")}
-          <select
+          <AnhaSelect
             value={status ?? ""}
             className={`${engageField} h-9 w-auto py-1 text-xs`}
-            onChange={(event) =>
-              setStatus(
-                (event.target.value || undefined) as CaseStatus | undefined
-              )
+            onValueChange={(next) =>
+              setStatus((next || undefined) as CaseStatus | undefined)
             }
-          >
-            <option value="">{t("allStatuses")}</option>
-            {Object.values(CASE_STATUSES).map((value) => (
-              <option key={value} value={value}>
-                {t(`statuses.${value}`)}
-              </option>
-            ))}
-          </select>
+            options={[
+              { value: "", label: t("allStatuses") },
+              ...Object.values(CASE_STATUSES).map((value) => ({
+                value,
+                label: t(`statuses.${value}`),
+              })),
+            ]}
+          />
         </label>
         {total !== undefined && (
           <span className="text-xs text-[#6b6863]">

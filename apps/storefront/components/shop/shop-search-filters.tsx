@@ -4,6 +4,7 @@ import {
   useBuyerLocationsListProvinces,
   usePublicCategoriesListPublicCategories,
 } from "@shared/api-client/shop"
+import { AnhaSelect } from "@shared/ui/components/anha-select"
 import { useTranslations } from "next-intl"
 import { useState, type FormEvent } from "react"
 import { Link, useRouter } from "@/i18n/navigation"
@@ -70,51 +71,53 @@ export function ShopSearchFilters({ filters }: { filters: CatalogFilters }) {
       {!stores && (
         <label className={label}>
           {t("category")}
-          <select
+          <AnhaSelect
             className={field}
             value={draft.categoryId}
             disabled={!categories.isSuccess}
-            onChange={(event) =>
-              setDraft((d) => ({ ...d, categoryId: event.target.value }))
+            onValueChange={(next) =>
+              setDraft((d) => ({ ...d, categoryId: next }))
             }
-          >
-            <option value="">
-              {categories.isError
-                ? t("categoriesUnavailable")
-                : t("allCategories")}
-            </option>
-            {topCategories.map((category) => [
-              <option key={category.categoryId} value={category.categoryId}>
-                {category.name}
-              </option>,
-              ...childrenOf(category.categoryId).map((child) => (
-                <option key={child.categoryId} value={child.categoryId}>
-                  {`— ${child.name}`}
-                </option>
-              )),
-            ])}
-          </select>
+            options={[
+              {
+                value: "",
+                label: categories.isError
+                  ? t("categoriesUnavailable")
+                  : t("allCategories"),
+              },
+              ...topCategories.flatMap((category) => [
+                { value: category.categoryId, label: category.name },
+                ...childrenOf(category.categoryId).map((child) => ({
+                  value: child.categoryId,
+                  label: `— ${child.name}`,
+                })),
+              ]),
+            ]}
+          />
         </label>
       )}
       <label className={label}>
         {t("province")}
-        <select
+        <AnhaSelect
           className={field}
           value={draft.provinceCode}
           disabled={!provinces.isSuccess}
-          onChange={(event) =>
-            setDraft((d) => ({ ...d, provinceCode: event.target.value }))
+          onValueChange={(next) =>
+            setDraft((d) => ({ ...d, provinceCode: next }))
           }
-        >
-          <option value="">
-            {provinces.isError ? t("provincesUnavailable") : t("allProvinces")}
-          </option>
-          {provinces.data?.items.map((province) => (
-            <option key={province.code} value={province.code}>
-              {province.name}
-            </option>
-          ))}
-        </select>
+          options={[
+            {
+              value: "",
+              label: provinces.isError
+                ? t("provincesUnavailable")
+                : t("allProvinces"),
+            },
+            ...(provinces.data?.items ?? []).map((province) => ({
+              value: province.code,
+              label: province.name,
+            })),
+          ]}
+        />
       </label>
       {!stores && (
         <>
@@ -178,22 +181,20 @@ export function ShopSearchFilters({ filters }: { filters: CatalogFilters }) {
           </fieldset>
           <label className={label}>
             {t("sort")}
-            <select
+            <AnhaSelect
               className={field}
               value={draft.sort}
-              onChange={(event) =>
-                setDraft((d) => ({ ...d, sort: event.target.value }))
-              }
-            >
-              <option value="">{t("sortDefault")}</option>
-              {PRODUCT_SORTS.filter(
-                (value) => value !== "relevance" || filters.q
-              ).map((value) => (
-                <option key={value} value={value}>
-                  {t(`sortOptions.${value}`)}
-                </option>
-              ))}
-            </select>
+              onValueChange={(next) => setDraft((d) => ({ ...d, sort: next }))}
+              options={[
+                { value: "", label: t("sortDefault") },
+                ...PRODUCT_SORTS.filter(
+                  (value) => value !== "relevance" || filters.q
+                ).map((value) => ({
+                  value,
+                  label: t(`sortOptions.${value}`),
+                })),
+              ]}
+            />
           </label>
         </>
       )}

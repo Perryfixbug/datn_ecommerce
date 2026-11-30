@@ -9,6 +9,7 @@ import {
   useBuyerLocationsListProvinces,
   useBuyerLocationsListWards,
 } from "@shared/api-client/shop"
+import { AnhaSelect } from "@shared/ui/components/anha-select"
 import { cn } from "@shared/ui/lib/utils"
 
 import {
@@ -150,59 +151,53 @@ export function AddressForm({
           label={t("province")}
           error={fieldError(errors.provinceCode?.message)}
         >
-          <select
+          <AnhaSelect
             id={id("province")}
             aria-invalid={Boolean(errors.provinceCode) || undefined}
             disabled={provinces.isPending || provinces.isError}
             className={accountInputClass}
             name="provinceCode"
             value={provinceCode}
-            onChange={(event) => {
-              setValue("provinceCode", event.target.value, selectOptions)
+            placeholder={
+              provinces.isPending
+                ? tCommon("loading")
+                : t("provincePlaceholder")
+            }
+            options={(provinces.data?.items ?? []).map((item) => ({
+              value: item.code,
+              label: item.name,
+            }))}
+            onValueChange={(next) => {
+              setValue("provinceCode", next, selectOptions)
               setValue("wardCode", "", selectOptions)
             }}
-          >
-            <option value="">
-              {provinces.isPending
-                ? tCommon("loading")
-                : t("provincePlaceholder")}
-            </option>
-            {provinces.data?.items.map((item) => (
-              <option key={item.code} value={item.code}>
-                {item.name}
-              </option>
-            ))}
-          </select>
+          />
         </FormField>
         <FormField
           id={id("ward")}
           label={t("ward")}
           error={fieldError(errors.wardCode?.message)}
         >
-          <select
+          <AnhaSelect
             id={id("ward")}
             aria-invalid={Boolean(errors.wardCode) || undefined}
             disabled={provinceCode === "" || wards.isPending || wards.isError}
             className={accountInputClass}
             name="wardCode"
             value={wardCode}
-            onChange={(event) =>
-              setValue("wardCode", event.target.value, selectOptions)
-            }
-          >
-            <option value="">
-              {provinceCode === ""
+            placeholder={
+              provinceCode === ""
                 ? t("wardNeedsProvince")
                 : wards.isPending
                   ? tCommon("loading")
-                  : t("wardPlaceholder")}
-            </option>
-            {wards.data?.items.map((item) => (
-              <option key={item.code} value={item.code}>
-                {item.name}
-              </option>
-            ))}
-          </select>
+                  : t("wardPlaceholder")
+            }
+            options={(wards.data?.items ?? []).map((item) => ({
+              value: item.code,
+              label: item.name,
+            }))}
+            onValueChange={(next) => setValue("wardCode", next, selectOptions)}
+          />
         </FormField>
       </div>
       {locationsFailed && (

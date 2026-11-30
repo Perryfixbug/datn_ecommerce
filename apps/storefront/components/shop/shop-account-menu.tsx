@@ -1,13 +1,15 @@
 "use client"
 
+import {
+  anhaMenuItemClass as itemClass,
+  anhaMenuPanelClass,
+} from "@shared/ui/lib/anha-menu"
+import { cn } from "@shared/ui/lib/utils"
 import { UserRound } from "lucide-react"
 import { useTranslations } from "next-intl"
 import { useState } from "react"
 import { Link, useRouter } from "@/i18n/navigation"
 import { useDismissable } from "./use-dismissable"
-
-const itemClass =
-  "block w-full rounded-md px-3 py-2.5 text-left text-sm text-[#252821] hover:bg-[#f3efe9] focus-visible:bg-[#f3efe9] focus-visible:outline-none"
 
 const links = [
   { href: "/account/profile", key: "profile" },
@@ -54,7 +56,12 @@ export function ShopAccountMenu({ name }: { name?: string }) {
         <UserRound aria-hidden className="size-5" strokeWidth={1.6} />
       </button>
       {open && (
-        <div className="absolute top-[calc(100%+0.75rem)] right-0 z-30 w-[244px] rounded-lg border border-[#ddd5cb] bg-[#fbf8f3] p-2 shadow-[0_12px_32px_rgb(37_40_33/0.12)]">
+        <div
+          className={cn(
+            anhaMenuPanelClass,
+            "absolute top-[calc(100%+0.75rem)] right-0 z-30 grid w-[246px] gap-0.5"
+          )}
+        >
           {links.map(({ href, key }) =>
             href ? (
               <Link
@@ -70,7 +77,10 @@ export function ShopAccountMenu({ name }: { name?: string }) {
                 key={key}
                 aria-disabled="true"
                 title={t("comingSoon")}
-                className={`${itemClass} cursor-not-allowed text-[#9a948c] hover:bg-transparent`}
+                className={cn(
+                  itemClass,
+                  "cursor-not-allowed text-[#9a948c] hover:bg-transparent hover:text-[#9a948c]"
+                )}
               >
                 {t(key)}
               </span>
@@ -81,7 +91,10 @@ export function ShopAccountMenu({ name }: { name?: string }) {
             type="button"
             onClick={logout}
             disabled={pending}
-            className={`${itemClass} font-semibold text-[#247456] disabled:opacity-60`}
+            className={cn(
+              itemClass,
+              "font-semibold text-[#247456] disabled:opacity-60"
+            )}
           >
             {pending ? t("loggingOut") : t("logout")}
           </button>

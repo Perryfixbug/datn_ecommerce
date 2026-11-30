@@ -4,7 +4,7 @@ import { zodResolver } from "@hookform/resolvers/zod"
 import { useQueryClient } from "@tanstack/react-query"
 import { useTranslations } from "next-intl"
 import { useMemo, useState } from "react"
-import { useForm } from "react-hook-form"
+import { Controller, useForm } from "react-hook-form"
 import { toast } from "sonner"
 import { z } from "zod"
 import {
@@ -13,6 +13,7 @@ import {
   useCategoriesUpdateAdminCategory,
 } from "@shared/api-client/admin"
 import * as admin from "@shared/api-contract/admin"
+import { AnhaSelect } from "@shared/ui/components/anha-select"
 import { cn } from "@shared/ui/lib/utils"
 
 import { apiErrorKind, normalizeFieldName, readApiError } from "./api-error"
@@ -221,22 +222,26 @@ export function CategoryEditor({
 
       <label className={ui.label}>
         {t("fields.parent")}
-        <select
-          className={ui.input}
-          aria-invalid={Boolean(errors.parentId)}
-          disabled={pending}
-          {...form.register("parentId")}
-        >
-          <option value="">{t("fields.rootOption")}</option>
-          {parentOptions.map((row) => (
-            <option
-              key={row.category.categoryId}
-              value={row.category.categoryId}
-            >
-              {`${"  ".repeat(row.depth)}${row.depth ? "· " : ""}${row.category.name}`}
-            </option>
-          ))}
-        </select>
+        <Controller
+          control={form.control}
+          name="parentId"
+          render={({ field }) => (
+            <AnhaSelect
+              className={ui.input}
+              aria-invalid={Boolean(errors.parentId)}
+              disabled={pending}
+              value={field.value}
+              onValueChange={field.onChange}
+              options={[
+                { value: "", label: t("fields.rootOption") },
+                ...parentOptions.map((row) => ({
+                  value: row.category.categoryId,
+                  label: `${"  ".repeat(row.depth)}${row.depth ? "· " : ""}${row.category.name}`,
+                })),
+              ]}
+            />
+          )}
+        />
         {fieldError("parentId") && (
           <span className={ui.fieldError}>{fieldError("parentId")}</span>
         )}

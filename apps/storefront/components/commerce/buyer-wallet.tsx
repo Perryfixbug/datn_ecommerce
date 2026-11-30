@@ -5,6 +5,7 @@ import {
   getBuyerWalletListTransactionsQueryKey,
   useBuyerWalletGetSummary,
 } from "@shared/api-client/shop"
+import { AnhaSelect } from "@shared/ui/components/anha-select"
 import { useInfiniteQuery } from "@tanstack/react-query"
 import { Wallet } from "lucide-react"
 import { useTranslations } from "next-intl"
@@ -118,23 +119,23 @@ export function BuyerWallet() {
         <div className="flex flex-wrap items-end gap-3 text-xs">
           <label className="grid gap-1">
             {t("wallet.type")}
-            <select
+            <AnhaSelect
               className={input}
               value={filter.type}
-              onChange={(event) =>
+              onValueChange={(next) =>
                 setFilter((current) => ({
                   ...current,
-                  type: event.target.value as WalletFilter["type"],
+                  type: next as WalletFilter["type"],
                 }))
               }
-            >
-              <option value="">{t("wallet.allTypes")}</option>
-              {WALLET_TYPE_FILTERS.map((type) => (
-                <option key={type} value={type}>
-                  {t(`wallet.types.${type}`)}
-                </option>
-              ))}
-            </select>
+              options={[
+                { value: "", label: t("wallet.allTypes") },
+                ...WALLET_TYPE_FILTERS.map((type) => ({
+                  value: type,
+                  label: t(`wallet.types.${type}`),
+                })),
+              ]}
+            />
           </label>
           <label className="grid gap-1">
             {t("wallet.from")}

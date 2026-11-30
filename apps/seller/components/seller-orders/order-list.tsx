@@ -1,6 +1,7 @@
 "use client"
 
 import { useSellerOrdersListSellerOrders } from "@shared/api-client/shop"
+import { AnhaSelect } from "@shared/ui/components/anha-select"
 import { cn } from "@shared/ui/lib/utils"
 import { keepPreviousData } from "@tanstack/react-query"
 import { Check, Eye, Search, X } from "lucide-react"
@@ -165,22 +166,22 @@ export function OrderList({
             className={cn(sellerField.input, "w-auto")}
           />
         </label>
-        <label>
-          <span className="sr-only">{t("list.paymentLabel")}</span>
-          <select
+        <div>
+          <AnhaSelect
             key={`payment-${filters.paymentMethod ?? ""}`}
             name="payment"
             defaultValue={filters.paymentMethod ?? ""}
             className={sellerField.input}
-          >
-            <option value="">{t("list.paymentAll")}</option>
-            {paymentMethods.map((method) => (
-              <option key={method} value={method}>
-                {t(`payment.${method}`)}
-              </option>
-            ))}
-          </select>
-        </label>
+            aria-label={t("list.paymentLabel")}
+            options={[
+              { value: "", label: t("list.paymentAll") },
+              ...paymentMethods.map((method) => ({
+                value: method,
+                label: t(`payment.${method}`),
+              })),
+            ]}
+          />
+        </div>
         <button type="submit" className={sellerButton.primary}>
           {t("list.apply")}
         </button>

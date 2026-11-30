@@ -6,6 +6,7 @@ import {
   useShopSupportSubmissionsCreateReport,
   type ShopSupportSubmissionsCreateReportMutationBody,
 } from "@shared/api-client/shop"
+import { AnhaSelect } from "@shared/ui/components/anha-select"
 import * as shop from "@shared/api-contract/shop"
 import {
   Dialog,
@@ -139,20 +140,17 @@ function ReportForm({
           <label htmlFor={`${id}-reason`} className="block text-sm font-medium">
             {t("reason")}
           </label>
-          <select
+          <AnhaSelect
             id={`${id}-reason`}
-            required
             value={reason}
             className={engageField}
-            onChange={(event) => setReason(event.target.value as Reason | "")}
-          >
-            <option value="">{t("reasonPlaceholder")}</option>
-            {REASONS.map((value) => (
-              <option key={value} value={value}>
-                {reasons(value)}
-              </option>
-            ))}
-          </select>
+            placeholder={t("reasonPlaceholder")}
+            onValueChange={(next) => setReason(next as Reason | "")}
+            options={REASONS.map((value) => ({
+              value,
+              label: reasons(value),
+            }))}
+          />
         </div>
         <div className="space-y-1.5">
           <label htmlFor={`${id}-desc`} className="block text-sm font-medium">

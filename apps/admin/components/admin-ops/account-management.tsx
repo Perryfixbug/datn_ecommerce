@@ -13,6 +13,7 @@ import {
   useAccountsUnlockAdminAccount,
 } from "@shared/api-client/admin"
 import * as admin from "@shared/api-contract/admin"
+import { AnhaSelect } from "@shared/ui/components/anha-select"
 import { cn } from "@shared/ui/lib/utils"
 
 import { useRouter } from "@/i18n/navigation"
@@ -272,20 +273,21 @@ export function AccountManagement({
           maxLength={admin.accountsListAdminAccountsQuerySearchMax}
           onChange={(event) => setInput(event.target.value)}
         />
-        <select
+        <AnhaSelect
           aria-label={t("statusFilter")}
-          className={cn(fieldClass, "min-w-40")}
+          className={cn(fieldClass, "w-auto min-w-40")}
           value={status ?? ""}
-          onChange={(event) =>
+          onValueChange={(value) =>
             navigate({
-              status: (event.target.value || null) as AccountStatus | null,
+              status: (value || null) as AccountStatus | null,
             })
           }
-        >
-          <option value="">{t("allStatuses")}</option>
-          <option value="HoatDong">{t("status.HoatDong")}</option>
-          <option value="BiKhoa">{t("status.BiKhoa")}</option>
-        </select>
+          options={[
+            { value: "", label: t("allStatuses") },
+            { value: "HoatDong", label: t("status.HoatDong") },
+            { value: "BiKhoa", label: t("status.BiKhoa") },
+          ]}
+        />
         <button type="submit" className={pillOutline}>
           {tc("search")}
         </button>

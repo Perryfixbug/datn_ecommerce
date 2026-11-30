@@ -10,6 +10,7 @@ import {
   useCatalogCategoriesUpdate,
   useProductsList,
 } from "@shared/api-client/shop"
+import { AnhaSelect } from "@shared/ui/components/anha-select"
 import { cn } from "@shared/ui/lib/utils"
 import { keepPreviousData, useQueryClient } from "@tanstack/react-query"
 import { ChevronDown, ChevronRight, Dot, Plus, Search } from "lucide-react"
@@ -426,19 +427,27 @@ function CategoryEditor({
             <label htmlFor="category-parent" className={ui.label}>
               {t("parent")}
             </label>
-            <select
-              id="category-parent"
-              className={ui.input}
-              disabled={childCount > 0}
-              {...register("parentId")}
-            >
-              <option value="">{t("noParent")}</option>
-              {options.map((option) => (
-                <option key={option.categoryId} value={option.categoryId}>
-                  {option.name}
-                </option>
-              ))}
-            </select>
+            <Controller
+              control={control}
+              name="parentId"
+              render={({ field }) => (
+                <AnhaSelect
+                  id="category-parent"
+                  className={ui.input}
+                  disabled={childCount > 0}
+                  value={field.value}
+                  onValueChange={field.onChange}
+                  aria-invalid={!!errors.parentId}
+                  options={[
+                    { value: "", label: t("noParent") },
+                    ...options.map((option) => ({
+                      value: option.categoryId,
+                      label: option.name,
+                    })),
+                  ]}
+                />
+              )}
+            />
             <p className="text-xs text-[#6b6863]">
               {childCount > 0 ? t("parentLocked") : t("parentHint")}
             </p>
