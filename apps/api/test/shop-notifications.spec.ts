@@ -53,17 +53,66 @@ const fixture = () => [
   // Đến sau mốc bắt đầu read-all, phải giữ chưa đọc.
   notification(6n, 2n, { thoiGianGui: new Date("2099-01-01T00:00:00.000Z") }),
   notification(9n, 3n, { tieuDe: "Riêng của B" }),
+  // Đích có mã công khai: sản phẩm, gian hàng ẩn và khiếu nại (đã đọc, cũ hơn).
+  notification(8n, 2n, {
+    daDoc: true,
+    thoiGianGui: new Date("2026-11-26T09:00:00.000Z"),
+    doiTuongLienQuan: "100",
+    loaiDoiTuong: "product",
+  }),
+  notification(7n, 2n, {
+    daDoc: true,
+    thoiGianGui: new Date("2026-11-26T09:00:00.000Z"),
+    doiTuongLienQuan: "11",
+    loaiDoiTuong: "store",
+  }),
+  notification(2n, 2n, {
+    daDoc: true,
+    thoiGianGui: new Date("2026-11-26T09:00:00.000Z"),
+    doiTuongLienQuan: "complaint:41",
+    loaiDoiTuong: "case",
+  }),
 ]
+const publicStore = { trangThai: "HoatDong", trangThaiXacMinh: "DaXacMinh" }
+const complaint = (
+  idKhieuNai: bigint,
+  idNguoiGui: bigint,
+  thoiGianGui: string
+) => ({
+  idKhieuNai,
+  idNguoiGui,
+  idDonHang: 500n,
+  idCuaHang: 10n,
+  thoiGianGui: new Date(thoiGianGui),
+  donHang: { maDonHang: "DH500" },
+  donHangRieng: { maDonHangRieng: "DS500" },
+})
 
 describe("Shop notifications HTTP (C-051–C-053)", () => {
   let app: INestApplication
   const tokens: Record<string, string> = {}
   let notifications = new Table(fixture())
   const orders = new Table([
-    { idDonHang: 500n, idCuaHang: 10n, donHang: { idNguoiMua: 2n } },
-    { idDonHang: 600n, idCuaHang: 10n, donHang: { idNguoiMua: 3n } },
+    {
+      idDonHang: 500n,
+      idCuaHang: 10n,
+      maDonHangRieng: "DS500",
+      donHang: { idNguoiMua: 2n },
+    },
+    {
+      idDonHang: 600n,
+      idCuaHang: 10n,
+      maDonHangRieng: "DS600",
+      donHang: { idNguoiMua: 3n },
+    },
   ])
-  const conversations = new Table([{ idNguoiMua: 2n, idCuaHang: 10n }])
+  const conversations = new Table([
+    {
+      idNguoiMua: 2n,
+      idCuaHang: 10n,
+      cuaHang: { maShop: "CH10", tenShop: "Gỗ Việt" },
+    },
+  ])
   const empty = () => new Table<Row>([])
   const db = {
     nguoiDung: {
@@ -81,12 +130,34 @@ describe("Shop notifications HTTP (C-051–C-053)", () => {
     hoanHang: empty(),
     danhGia: empty(),
     danhGiaCuaHang: empty(),
-    khieuNai: empty(),
+    // Khiếu nại 39 của người mua khác không được tính vào thứ tự của người mua A.
+    khieuNai: new Table([
+      complaint(39n, 3n, "2026-11-20T00:00:00.000Z"),
+      complaint(40n, 2n, "2026-11-21T00:00:00.000Z"),
+      complaint(41n, 2n, "2026-11-22T00:00:00.000Z"),
+    ]),
     baoCao: empty(),
     tranhChap: empty(),
     giaoDichVi: empty(),
-    sanPham: empty(),
-    cuaHang: empty(),
+    sanPham: new Table([
+      {
+        idSanPham: 100n,
+        maSanPham: "SP100",
+        tenSanPham: "Ghế gỗ",
+        trangThai: "Hien",
+        moderationStatus: "DaDuyet",
+        deletedAt: null,
+        cuaHang: publicStore,
+      },
+    ]),
+    cuaHang: new Table([
+      {
+        idCuaHang: 11n,
+        maShop: "CH11",
+        tenShop: "Tạm đóng",
+        trangThai: "TamDong",
+      },
+    ]),
     $transaction: async (work: (tx: unknown) => Promise<unknown>) => work(db),
   }
 
@@ -222,7 +293,7 @@ describe("Shop notifications HTTP (C-051–C-053)", () => {
     expect(owned.body).toMatchObject({
       id: "5",
       read: false,
-      target: { kind: "order", id: "500:10" },
+      target: { kind: "order", id: "500:10", code: "DS500", name: null },
     })
     expect(unread(5n)).toBe(true)
     const foreign = await http()
@@ -237,6 +308,33 @@ describe("Shop notifications HTTP (C-051–C-053)", () => {
     expect(conversation.body.target).toEqual({
       kind: "conversation",
       id: "2:10",
+      code: "CH10",
+      name: "Gỗ Việt",
+    })
+    const target = async (id: string) => {
+      const { body } = await http()
+        .get("/api/v1/notifications/" + id)
+        .auth(tokens.a!, { type: "bearer" })
+        .expect(200)
+      expect(
+        ShopNotificationsGetNotificationResponse.safeParse(body).success
+      ).toBe(true)
+      return body.target
+    }
+    expect(await target("8")).toEqual({
+      kind: "product",
+      id: "100",
+      code: "SP100",
+      name: "Ghế gỗ",
+    })
+    // Gian hàng không công khai: không trả đích, kể cả mã.
+    expect(await target("7")).toBeNull()
+    // Khiếu nại thứ hai của người mua A trên đơn shop DS500.
+    expect(await target("2")).toEqual({
+      kind: "case",
+      id: "complaint:41",
+      code: "DS500-2",
+      name: null,
     })
     await http()
       .get("/api/v1/notifications/9")

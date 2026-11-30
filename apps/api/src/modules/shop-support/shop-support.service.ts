@@ -14,6 +14,13 @@ import type {
   ShopSupportSubmissionsCreateReportBody,
 } from "../../../../../packages/api-contract/src/generated/shop.js"
 import { Prisma } from "../../../generated/prisma/client.js"
+import {
+  complaintCaseCodes,
+  displayCode,
+  ORDERLESS_COMPLAINT_BASE,
+  parseCaseCode,
+  requireCode,
+} from "../../common/public-code.js"
 import { PrismaService } from "../../infrastructure/database/prisma.service.js"
 import {
   exceedsEvidenceLimit,
@@ -75,6 +82,7 @@ function notFound(): never {
 
 const complaintSelect = {
   idKhieuNai: true,
+  idNguoiGui: true,
   idDonHang: true,
   idCuaHang: true,
   noiDung: true,
@@ -86,11 +94,15 @@ const complaintSelect = {
   thoiGianDong: true,
   donHang: { select: { maDonHang: true } },
   donHangRieng: {
-    select: { maDonHangRieng: true, cuaHang: { select: { tenShop: true } } },
+    select: {
+      maDonHangRieng: true,
+      cuaHang: { select: { tenShop: true, maShop: true } },
+    },
   },
 } satisfies Prisma.KhieuNaiSelect
 const reportSelect = {
   idBaoCao: true,
+  maBaoCao: true,
   idSanPham: true,
   lyDo: true,
   moTa: true,
@@ -102,14 +114,16 @@ const reportSelect = {
   sanPham: {
     select: {
       tenSanPham: true,
+      maSanPham: true,
       idCuaHang: true,
-      cuaHang: { select: { tenShop: true } },
+      cuaHang: { select: { tenShop: true, maShop: true } },
     },
   },
 } satisfies Prisma.BaoCaoSelect
 const disputeSelect = {
   idDonHang: true,
   idCuaHang: true,
+  maTranhChap: true,
   trangThaiTranhChap: true,
   ketQua: true,
   lyDoPhanQuyet: true,
@@ -123,7 +137,7 @@ const disputeSelect = {
       donHangRieng: {
         select: {
           maDonHangRieng: true,
-          cuaHang: { select: { tenShop: true } },
+          cuaHang: { select: { tenShop: true, maShop: true } },
           donHang: { select: { maDonHang: true } },
         },
       },
@@ -151,6 +165,7 @@ type CaseRecord = {
 
 function summary(
   key: CaseKey,
+  caseCode: string,
   open: boolean,
   createdAt: Date,
   closedAt: Date | null,
@@ -158,6 +173,7 @@ function summary(
 ): Summary {
   return {
     caseId: `${key.kind}:${key.ids.join(":")}`,
+    caseCode,
     kind: key.kind,
     status: open ? "ChoXuLy" : "DaXuLy",
     subject,
@@ -166,13 +182,21 @@ function summary(
   }
 }
 
-function complaintRecord(row: ComplaintRow): CaseRecord {
+/** Mã đơn làm gốc mã hồ sơ khiếu nại: đơn shop nếu nhắm một đơn shop, ngược lại đơn chính. */
+function complaintOrderCode(row: ComplaintRow) {
+  return row.idCuaHang !== null
+    ? (row.donHangRieng?.maDonHangRieng ?? null)
+    : (row.donHang?.maDonHang ?? null)
+}
+
+function complaintRecord(row: ComplaintRow, caseCode: string): CaseRecord {
   const key: CaseKey = { kind: "complaint", ids: [row.idKhieuNai] }
   return {
     key,
     createdAt: row.thoiGianGui,
     summary: summary(
       key,
+      caseCode,
       row.trangThai === "ChoXuLy",
       row.thoiGianGui,
       row.thoiGianDong,
@@ -181,8 +205,10 @@ function complaintRecord(row: ComplaintRow): CaseRecord {
         orderCode:
           row.donHangRieng?.maDonHangRieng ?? row.donHang?.maDonHang ?? null,
         storeId: row.idCuaHang?.toString() ?? null,
+        storeCode: row.donHangRieng?.cuaHang.maShop ?? null,
         storeName: row.donHangRieng?.cuaHang.tenShop ?? null,
         productId: null,
+        productCode: null,
         productName: null,
       }
     ),
@@ -201,6 +227,7 @@ function reportRecord(row: ReportRow): CaseRecord {
     createdAt: row.thoiGianGui,
     summary: summary(
       key,
+      requireCode(row.maBaoCao, "báo cáo"),
       row.trangThai === "ChoXuLy",
       row.thoiGianGui,
       row.thoiGianDong,
@@ -208,8 +235,10 @@ function reportRecord(row: ReportRow): CaseRecord {
         orderId: null,
         orderCode: null,
         storeId: row.sanPham.idCuaHang.toString(),
+        storeCode: row.sanPham.cuaHang.maShop,
         storeName: row.sanPham.cuaHang.tenShop,
         productId: row.idSanPham.toString(),
+        productCode: row.sanPham.maSanPham,
         productName: row.sanPham.tenSanPham,
       }
     ),
@@ -230,6 +259,7 @@ function disputeRecord(row: DisputeRow): CaseRecord {
     createdAt: row.thoiGianMo,
     summary: summary(
       key,
+      requireCode(row.maTranhChap, "tranh chấp"),
       row.trangThaiTranhChap === "ChoXuLy",
       row.thoiGianMo,
       row.thoiDiemPhanXu,
@@ -237,8 +267,10 @@ function disputeRecord(row: DisputeRow): CaseRecord {
         orderId: row.idDonHang.toString(),
         orderCode: order.maDonHangRieng ?? order.donHang.maDonHang ?? null,
         storeId: row.idCuaHang.toString(),
+        storeCode: order.cuaHang.maShop,
         storeName: order.cuaHang.tenShop,
         productId: null,
+        productCode: null,
         productName: null,
       }
     ),
@@ -411,8 +443,17 @@ export class ShopSupportService {
             wants("dispute") ? tx.tranhChap.count({ where: disputeWhere }) : 0,
           ]),
         ])
+        const codes = await complaintCaseCodes(
+          tx,
+          complaints.map((row) => ({
+            ...row,
+            orderCode: complaintOrderCode(row),
+          }))
+        )
         const records = [
-          ...complaints.map(complaintRecord),
+          ...complaints.map((row) =>
+            complaintRecord(row, codes.get(row.idKhieuNai)!)
+          ),
           ...reports.map(reportRecord),
           ...disputes.map(disputeRecord),
         ].sort(compareDesc)
@@ -482,6 +523,68 @@ export class ShopSupportService {
     }
   }
 
+  /**
+   * Chi tiết hồ sơ theo mã công khai. Mọi truy vấn đều giới hạn theo người mua nên
+   * mã của người khác, mã sai hoặc thứ tự khiếu nại không tồn tại đều trả 404.
+   */
+  async detailByCode(buyerId: bigint, caseCode: string): Promise<Detail> {
+    const parsed = parseCaseCode(caseCode) ?? notFound()
+    const own = { idNguoiMua: buyerId }
+    if (parsed.kind === "record") {
+      const [report, dispute] = await Promise.all([
+        this.db.baoCao.findFirst({
+          where: { maBaoCao: parsed.code, ...own },
+          select: { idBaoCao: true },
+        }),
+        this.db.tranhChap.findFirst({
+          where: {
+            maTranhChap: parsed.code,
+            hoanHang: { donHangRieng: { donHang: own } },
+          },
+          select: { idDonHang: true, idCuaHang: true },
+        }),
+      ])
+      if (report) return this.detail(buyerId, `report:${report.idBaoCao}`)
+      if (dispute)
+        return this.detail(
+          buyerId,
+          `dispute:${dispute.idDonHang}:${dispute.idCuaHang}`
+        )
+      notFound()
+    }
+    let group: { idDonHang: bigint | null; idCuaHang: bigint | null } | null =
+      null
+    if (parsed.base === ORDERLESS_COMPLAINT_BASE)
+      group = { idDonHang: null, idCuaHang: null }
+    else {
+      const [shopOrder, order] = await Promise.all([
+        this.db.donHangRieng.findFirst({
+          where: { maDonHangRieng: parsed.base, donHang: own },
+          select: { idDonHang: true, idCuaHang: true },
+        }),
+        this.db.donHang.findFirst({
+          where: { maDonHang: parsed.base, ...own },
+          select: { idDonHang: true },
+        }),
+      ])
+      group = shopOrder
+        ? { idDonHang: shopOrder.idDonHang, idCuaHang: shopOrder.idCuaHang }
+        : order
+          ? { idDonHang: order.idDonHang, idCuaHang: null }
+          : null
+    }
+    if (!group) notFound()
+    const [complaint] = await this.db.khieuNai.findMany({
+      where: { idNguoiGui: buyerId, ...group },
+      orderBy: [{ thoiGianGui: "asc" }, { idKhieuNai: "asc" }],
+      skip: parsed.position - 1,
+      take: 1,
+      select: { idKhieuNai: true },
+    })
+    if (!complaint) notFound()
+    return this.detail(buyerId, `complaint:${complaint.idKhieuNai}`)
+  }
+
   async createReport(buyerId: bigint, input: ReportInput): Promise<Detail> {
     const idSanPham = bigintId(input.productId, "productId")
     try {
@@ -511,6 +614,7 @@ export class ShopSupportService {
         await tx.baoCao.create({
           data: {
             idBaoCao: id,
+            maBaoCao: displayCode("BC", now),
             idNguoiMua: buyerId,
             idSanPham,
             lyDo: input.reason,
@@ -659,7 +763,11 @@ export class ShopSupportService {
         where: { idKhieuNai: key.ids[0]!, idNguoiGui: buyerId },
         select: complaintSelect,
       })
-      return row ? complaintRecord(row) : notFound()
+      if (!row) notFound()
+      const codes = await complaintCaseCodes(tx, [
+        { ...row, orderCode: complaintOrderCode(row) },
+      ])
+      return complaintRecord(row, codes.get(row.idKhieuNai)!)
     }
     if (key.kind === "report") {
       const row = await tx.baoCao.findFirst({

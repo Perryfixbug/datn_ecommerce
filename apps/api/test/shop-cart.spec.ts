@@ -51,8 +51,10 @@ describe("Quy tắc thuần của giỏ hàng", () => {
     const line = (itemId: string, storeId: string, addedAt: string) => ({
       itemId,
       storeId,
+      storeCode: "CH" + storeId,
       storeName: "Shop " + storeId,
       productId: "1",
+      productCode: "SP1",
       variantId: itemId,
       name: "SP",
       variantName: "BT",
@@ -72,6 +74,8 @@ describe("Quy tắc thuần của giỏ hàng", () => {
       line("4", "10", "2026-01-03T00:00:00.000Z"),
     ])
     expect(cart.groups.map((group) => group.storeId)).toEqual(["10", "11"])
+    expect(cart.groups[0]).toMatchObject({ storeCode: "CH10" })
+    expect(cart.groups[0]!.items[0]).not.toHaveProperty("storeCode")
     expect(cart.groups[0]!.items.map((item) => item.itemId)).toEqual([
       "4",
       "3",
@@ -91,18 +95,21 @@ describe("Shop API giỏ hàng", () => {
   const stores: Row[] = [
     {
       idCuaHang: 10n,
+      maShop: "CH10",
       tenShop: "Nhà Gỗ",
       trangThai: "HoatDong",
       trangThaiXacMinh: "DaXacMinh",
     },
     {
       idCuaHang: 11n,
+      maShop: "CH11",
       tenShop: "Sofa SG",
       trangThai: "HoatDong",
       trangThaiXacMinh: "DaXacMinh",
     },
     {
       idCuaHang: 12n,
+      maShop: "CH12",
       tenShop: "Tạm đóng",
       trangThai: "TamDong",
       trangThaiXacMinh: "DaXacMinh",
@@ -111,6 +118,7 @@ describe("Shop API giỏ hàng", () => {
   const product = (idSanPham: bigint, idCuaHang: bigint): Row => ({
     idSanPham,
     idCuaHang,
+    maSanPham: "SP" + idSanPham,
     tenSanPham: "Sản phẩm " + idSanPham,
     anh: "/media/" + idSanPham + ".png",
     trangThai: "Hien",
@@ -293,11 +301,13 @@ describe("Shop API giỏ hàng", () => {
       groups: [
         {
           storeId: "10",
+          storeCode: "CH10",
           storeName: "Nhà Gỗ",
           items: [
             {
               itemId: "1000",
               productId: "100",
+              productCode: "SP100",
               variantId: "1000",
               name: "Sản phẩm 100",
               variantName: "Biến thể 1000",

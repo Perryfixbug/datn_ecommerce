@@ -5,6 +5,7 @@ import type {
   PublicStoresGetPublicStoreResponse,
 } from "../../../../../packages/api-contract/src/generated/shop.js"
 import type { Prisma } from "../../../generated/prisma/client.js"
+import { normalizeCode, requireCode } from "../../common/public-code.js"
 import { PrismaService } from "../../infrastructure/database/prisma.service.js"
 import {
   fingerprint,
@@ -58,6 +59,16 @@ export class PublicStoreService {
     private readonly catalog: ShopCatalogService
   ) {}
 
+  /** Trang cửa hàng theo mã công khai trên URL; cùng điều kiện công khai với store. */
+  async storeByCode(code: string): Promise<PublicStore> {
+    const row =
+      (await this.db.cuaHang.findFirst({
+        where: { ...publicStoreWhere, maShop: normalizeCode(code) },
+        select: { idCuaHang: true },
+      })) ?? storeMissing()
+    return this.store(row.idCuaHang.toString())
+  }
+
   /** C-018: chỉ gian hàng DaXacMinh và HoatDong; còn lại 404 chung (R-23). */
   async store(storeId: string): Promise<PublicStore> {
     const id = BigInt(storeId)
@@ -65,6 +76,7 @@ export class PublicStoreService {
       (await this.db.cuaHang.findFirst({
         where: { ...publicStoreWhere, idCuaHang: id },
         select: {
+          maShop: true,
           tenShop: true,
           anh: true,
           moTa: true,
@@ -137,6 +149,7 @@ export class PublicStoreService {
     )
     return {
       storeId,
+      code: requireCode(row.maShop, "gian hàng"),
       name: row.tenShop,
       imageUrl: row.anh,
       description: row.moTa,
@@ -226,7 +239,13 @@ export class PublicStoreService {
     const [stores, stats, counts] = await Promise.all([
       this.db.cuaHang.findMany({
         where: { idCuaHang: { in: ids } },
-        select: { idCuaHang: true, tenShop: true, anh: true, tinh: true },
+        select: {
+          idCuaHang: true,
+          maShop: true,
+          tenShop: true,
+          anh: true,
+          tinh: true,
+        },
       }),
       this.catalog.storeStats(ids),
       this.db.sanPham.groupBy({
@@ -245,6 +264,7 @@ export class PublicStoreService {
         return [
           {
             storeId: id.toString(),
+            code: requireCode(store.maShop, "gian hàng"),
             name: store.tenShop,
             imageUrl: store.anh,
             provinceName: store.tinh,

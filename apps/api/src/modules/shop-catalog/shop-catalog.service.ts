@@ -12,6 +12,7 @@ import type {
   PublicProductsListRecommendationsResponse,
 } from "../../../../../packages/api-contract/src/generated/shop.js"
 import type { Prisma } from "../../../generated/prisma/client.js"
+import { normalizeCode, requireCode } from "../../common/public-code.js"
 import { PrismaService } from "../../infrastructure/database/prisma.service.js"
 import { provinces } from "../buyer-account/buyer-locations.js"
 import {
@@ -61,16 +62,24 @@ const inStockVariant = { deletedAt: null, tonKho: { gt: 0 } }
 
 const cardSelect = {
   idSanPham: true,
+  maSanPham: true,
   tenSanPham: true,
   anh: true,
   details: true,
   idCuaHang: true,
-  cuaHang: { select: { tenShop: true, tinh: true } },
+  cuaHang: { select: { tenShop: true, maShop: true, tinh: true } },
   danhSachBienThe: {
     ...liveVariants,
     select: { gia: true, tonKho: true },
   },
 } satisfies Prisma.SanPhamSelect
+
+function productMissing(): never {
+  throw new NotFoundException({
+    code: "PRODUCT_NOT_FOUND",
+    message: "Không tìm thấy sản phẩm",
+  })
+}
 
 function invalid(message: string): never {
   throw new BadRequestException({ code: "VALIDATION_ERROR", message })
@@ -221,12 +230,14 @@ export class ShopCatalogService {
       return [
         {
           productId: id.toString(),
+          code: requireCode(row.maSanPham, "sản phẩm"),
           name: row.tenSanPham,
           image: row.anh ?? details(row.details).imageUrls?.[0] ?? null,
           price: range.min.toString(),
           maxPrice: range.max.toString(),
           inStock: range.stock > 0,
           storeId: row.idCuaHang.toString(),
+          storeCode: requireCode(row.cuaHang.maShop, "gian hàng"),
           storeName: row.cuaHang.tenShop,
           provinceName: row.cuaHang.tinh,
           ratingAverage: review?.ratingAverage ?? null,
@@ -314,6 +325,16 @@ export class ShopCatalogService {
     }
   }
 
+  /** Chi tiết sản phẩm theo mã công khai trên URL; cùng điều kiện công khai với productDetail. */
+  async productDetailByCode(code: string): Promise<ProductDetail> {
+    const row = await this.db.sanPham.findFirst({
+      where: { ...publicProductWhere, maSanPham: normalizeCode(code) },
+      select: { idSanPham: true },
+    })
+    if (!row) productMissing()
+    return this.productDetail(row.idSanPham.toString())
+  }
+
   /** C-020: chi tiết sản phẩm công khai; mọi trường hợp không công khai trả 404 chung. */
   async productDetail(productId: string): Promise<ProductDetail> {
     const id = BigInt(productId)
@@ -323,15 +344,13 @@ export class ShopCatalogService {
         ...cardSelect,
         moTa: true,
         idDanhMuc: true,
-        cuaHang: { select: { tenShop: true, tinh: true, anh: true } },
+        cuaHang: {
+          select: { tenShop: true, maShop: true, tinh: true, anh: true },
+        },
         danhSachBienThe: { ...liveVariants, orderBy: { idBienThe: "asc" } },
       },
     })
-    if (!row)
-      throw new NotFoundException({
-        code: "PRODUCT_NOT_FOUND",
-        message: "Không tìm thấy sản phẩm",
-      })
+    if (!row) productMissing()
     const [reviews, sold, stores, breadcrumb] = await Promise.all([
       this.reviewStats([id]),
       this.soldCounts([id]),
@@ -343,11 +362,13 @@ export class ShopCatalogService {
     const store = stores.get(row.idCuaHang)
     return {
       productId: id.toString(),
+      code: requireCode(row.maSanPham, "sản phẩm"),
       name: row.tenSanPham,
       description: row.moTa,
       images: data.imageUrls ?? (row.anh ? [row.anh] : []),
       store: {
         storeId: row.idCuaHang.toString(),
+        code: requireCode(row.cuaHang.maShop, "gian hàng"),
         name: row.cuaHang.tenShop,
         imageUrl: row.cuaHang.anh,
         provinceName: row.cuaHang.tinh,

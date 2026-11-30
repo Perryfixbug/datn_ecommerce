@@ -12,6 +12,8 @@ export interface ShopCartCartLine {
   /** ID dòng giỏ, mờ với client. Mỗi giỏ có tối đa một dòng cho một biến thể; đổi biến thể có thể đổi itemId. */
   itemId: BuyerAccountAddressId
   productId: BuyerAccountAddressId
+  /** Mã sản phẩm công khai (SP…) dùng trên URL trình duyệt. */
+  productCode: string
   variantId: BuyerAccountAddressId
   /** Tên sản phẩm. */
   name: string

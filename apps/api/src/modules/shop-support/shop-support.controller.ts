@@ -12,6 +12,7 @@ import {
 import { z } from "zod"
 import {
   ShopSupportCasesAddCaseEvidenceBody,
+  ShopSupportCasesGetSupportCaseByCodeParams,
   ShopSupportCasesGetSupportCaseParams,
   ShopSupportCasesListSupportCasesQueryParams,
   ShopSupportSubmissionsCreateComplaintBody,
@@ -92,6 +93,16 @@ export class ShopSupportCasesController {
     @Query(new ZodValidationPipe(caseQuery)) query: CaseQuery
   ) {
     return this.support.list(buyerId(request), query)
+  }
+
+  // Hai đoạn path nên không trùng /:caseId; khai báo trước để thứ tự route rõ ràng.
+  @Get("by-code/:caseCode")
+  detailByCode(
+    @Req() request: AuthRequest,
+    @Param(new ZodValidationPipe(ShopSupportCasesGetSupportCaseByCodeParams))
+    params: z.infer<typeof ShopSupportCasesGetSupportCaseByCodeParams>
+  ) {
+    return this.support.detailByCode(buyerId(request), params.caseCode)
   }
 
   @Get(":caseId")

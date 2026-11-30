@@ -9,6 +9,7 @@ import type {
   ShopCartUpdateCartItemBody,
 } from "../../../../../packages/api-contract/src/generated/shop.js"
 import { Prisma } from "../../../generated/prisma/client.js"
+import { requireCode } from "../../common/public-code.js"
 import { PrismaService } from "../../infrastructure/database/prisma.service.js"
 import { PublicCatalogPolicy } from "../shop-catalog/public-catalog.policy.js"
 import { groupCart, lineStatus, type Cart } from "./cart-lines.js"
@@ -39,11 +40,17 @@ const lineSelect = {
       sanPham: {
         select: {
           ...visibilitySelect,
+          maSanPham: true,
           tenSanPham: true,
           anh: true,
           idCuaHang: true,
           cuaHang: {
-            select: { tenShop: true, trangThai: true, trangThaiXacMinh: true },
+            select: {
+              maShop: true,
+              tenShop: true,
+              trangThai: true,
+              trangThaiXacMinh: true,
+            },
           },
         },
       },
@@ -106,9 +113,11 @@ export class ShopCartService {
         )
         return {
           storeId: product.idCuaHang.toString(),
+          storeCode: requireCode(product.cuaHang.maShop, "gian hàng"),
           storeName: product.cuaHang.tenShop,
           itemId: row.idBienThe.toString(),
           productId: variant.idSanPham.toString(),
+          productCode: requireCode(product.maSanPham, "sản phẩm"),
           variantId: row.idBienThe.toString(),
           name: product.tenSanPham,
           variantName: variant.tenBienThe,

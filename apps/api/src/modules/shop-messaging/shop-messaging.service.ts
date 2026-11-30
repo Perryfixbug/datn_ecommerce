@@ -14,6 +14,7 @@ import type {
   ShopConversationsOpenConversationResponse,
 } from "../../../../../packages/api-contract/src/generated/shop.js"
 import { Prisma } from "../../../generated/prisma/client.js"
+import { requireCode } from "../../common/public-code.js"
 import { PrismaService } from "../../infrastructure/database/prisma.service.js"
 import { nextMessageId } from "./message-id.js"
 
@@ -68,7 +69,9 @@ function ownConversation(buyerId: bigint, value: string) {
 
 function conversationInclude() {
   return {
-    cuaHang: { select: { idCuaHang: true, tenShop: true, anh: true } },
+    cuaHang: {
+      select: { idCuaHang: true, maShop: true, tenShop: true, anh: true },
+    },
     danhSachTinNhan: {
       orderBy: [{ thoiGian: "desc" }, { idTinNhan: "desc" }],
       take: 1,
@@ -91,6 +94,7 @@ function conversationView(row: ConversationRow): Conversation {
     conversationId: `${row.idNguoiMua}:${row.idCuaHang}`,
     store: {
       storeId: row.cuaHang.idCuaHang.toString(),
+      code: requireCode(row.cuaHang.maShop, "gian hàng"),
       name: row.cuaHang.tenShop,
       imageUrl: row.cuaHang.anh,
     },

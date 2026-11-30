@@ -1,5 +1,6 @@
 import "@typespec/http";
 import "./buyer-account.tsp";
+import "./common/conventions.tsp";
 using TypeSpec.Http;
 
 namespace Furniture.Shop.ShopCatalog;
@@ -60,12 +61,14 @@ model ProductFilters {
 @doc("Thẻ sản phẩm công khai dùng ở trang chủ, tìm kiếm, gian hàng và gợi ý.")
 model ProductCard {
   productId: Id;
+  @doc("Mã sản phẩm công khai (SP…) dùng trên URL trình duyệt.") code: string;
   name: string;
   @doc("Ảnh đại diện; null khi sản phẩm chưa có ảnh hợp lệ.") image: string | null;
   @doc("Giá thấp nhất trong các biến thể đang bán (VND), chưa áp giá sỉ.") price: Price;
   @doc("Giá cao nhất trong các biến thể đang bán (VND).") maxPrice: Price;
   inStock: boolean;
   storeId: Id;
+  @doc("Mã gian hàng công khai (CH…) dùng trên URL trình duyệt.") storeCode: string;
   storeName: string;
   @doc("Tên tỉnh/thành của gian hàng.") provinceName: string;
   ratingAverage: RatingAverage | null;
@@ -82,6 +85,7 @@ model ProductPage {
 @doc("Thẻ cửa hàng trong kết quả tìm kiếm (C-015). Chỉ gồm gian hàng đã duyệt và HoatDong; gian hàng TamDong/BiKhoa bị ẩn (R-23).")
 model StoreCard {
   storeId: Id;
+  @doc("Mã gian hàng công khai (CH…) dùng trên URL trình duyệt.") code: string;
   name: string;
   imageUrl: string | null;
   provinceName: string;
@@ -167,6 +171,7 @@ model BreadcrumbItem {
 @doc("Thông tin gian hàng hiển thị trên trang chi tiết sản phẩm.")
 model ProductStore {
   storeId: Id;
+  @doc("Mã gian hàng công khai (CH…) dùng trên URL trình duyệt.") code: string;
   name: string;
   imageUrl: string | null;
   provinceName: string;
@@ -176,6 +181,7 @@ model ProductStore {
 
 model ProductDetail {
   productId: Id;
+  @doc("Mã sản phẩm công khai (SP…) dùng trên URL trình duyệt.") code: string;
   name: string;
   description: string | null;
   @doc("Bộ ảnh sản phẩm theo thứ tự hiển thị.") images: string[];
@@ -225,6 +231,7 @@ model PublicStoreAppearance {
 @doc("Trang cửa hàng công khai; chỉ trả khi gian hàng đã duyệt và HoatDong. Gian hàng TamDong/BiKhoa bị ẩn hoàn toàn và trả 404 (R-23).")
 model PublicStore {
   storeId: Id;
+  @doc("Mã gian hàng công khai (CH…) dùng trên URL trình duyệt.") code: string;
   name: string;
   imageUrl: string | null;
   description: string | null;
@@ -279,6 +286,12 @@ interface PublicProducts {
   ): VariantQuote | PublicErrors;
 }
 
+@route("/api/v1/products/by-code/{code}")
+interface PublicProductsByCode {
+  @doc("Chi tiết sản phẩm công khai theo mã sản phẩm cho URL trình duyệt (slug-tên-MÃ); cùng quy tắc hiển thị với getProductDetail, mã không phân biệt hoa thường. Sản phẩm không công khai hoặc của gian hàng TamDong/BiKhoa trả 404 (R-23).")
+  @get getProductDetailByCode(@path code: Common.PublicCode): ProductDetail | PublicErrors;
+}
+
 @route("/api/v1/search")
 interface CatalogSearch {
   @doc("C-015–C-017: tìm sản phẩm theo từ khóa. Mặc định sort=relevance, limit 30, tối đa 60 (R-23).")
@@ -303,6 +316,12 @@ interface CatalogSearch {
     @query @minLength(1) @maxLength(100) @pattern("\\S") q: string,
     @query @minValue(1) @maxValue(10) limit?: int32 = 8,
   ): KeywordSuggestionList | Account.Failure<400>;
+}
+
+@route("/api/v1/stores/by-code/{code}")
+interface PublicStoresByCode {
+  @doc("Trang cửa hàng công khai theo mã gian hàng cho URL trình duyệt; cùng quy tắc với getPublicStore, mã không phân biệt hoa thường. Gian hàng không tồn tại, chưa duyệt, TamDong hoặc BiKhoa trả 404 (R-23).")
+  @get getPublicStoreByCode(@path code: Common.PublicCode): PublicStore | PublicErrors;
 }
 
 @route("/api/v1/stores/{storeId}")

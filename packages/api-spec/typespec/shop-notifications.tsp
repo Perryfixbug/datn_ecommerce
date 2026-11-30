@@ -23,6 +23,8 @@ model NotificationQuery {
 model NotificationTarget {
   kind: "order" | "return" | "review" | "conversation" | "case" | "wallet" | "product" | "store";
   @maxLength(80) id: string;
+  @doc("Mã công khai để dựng URL trình duyệt: product → mã sản phẩm, store và conversation → mã gian hàng, order/return/review → mã đơn shop, case → mã hồ sơ (CaseCode); null với wallet, khi không xác định được, và luôn null ở thông báo người bán.") code: string | null;
+  @doc("Tên dùng làm slug URL: tên sản phẩm (product) hoặc tên gian hàng (store, conversation); null với loại khác và ở thông báo người bán.") name: string | null;
 }
 
 model NotificationItem {

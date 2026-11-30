@@ -26,7 +26,9 @@ import { PublicStoreService } from "../src/modules/shop-catalog/public-store.ser
 import {
   CatalogSearchController,
   PublicCategoriesController,
+  PublicProductsByCodeController,
   PublicProductsController,
+  PublicStoresByCodeController,
   PublicStoresController,
   ShopHomepageController,
 } from "../src/modules/shop-catalog/shop-catalog.controller.js"
@@ -88,6 +90,7 @@ function groupBy(
 const date = (value: string) => new Date(value + "T00:00:00.000Z")
 const store = (idCuaHang: bigint, tenShop: string, extra: Row = {}): Row => ({
   idCuaHang,
+  maShop: "CH" + idCuaHang,
   tenShop,
   anh: null,
   moTa: null,
@@ -149,6 +152,7 @@ const product = (
 ): Row => {
   const row: Row = {
     idSanPham,
+    maSanPham: "SP" + idSanPham,
     idCuaHang,
     idDanhMuc,
     tenSanPham,
@@ -449,8 +453,10 @@ describe("Shop API catalog công khai", () => {
       controllers: [
         ShopHomepageController,
         PublicCategoriesController,
+        PublicProductsByCodeController,
         PublicProductsController,
         CatalogSearchController,
+        PublicStoresByCodeController,
         PublicStoresController,
       ],
       providers: [
@@ -499,12 +505,14 @@ describe("Shop API catalog công khai", () => {
     expect(body.nextCursor).toBeNull()
     expect(body.items[3]).toEqual({
       productId: "100",
+      code: "SP100",
       name: "Sofa da bò",
       image: "/media/sofa.png",
       price: "5000000",
       maxPrice: "7000000",
       inStock: true,
       storeId: "10",
+      storeCode: "CH10",
       storeName: "Nhà Gỗ Việt",
       provinceName: "Thành phố Hà Nội",
       ratingAverage: 4.5,
@@ -602,6 +610,7 @@ describe("Shop API catalog công khai", () => {
       items: [
         {
           storeId: "10",
+          code: "CH10",
           name: "Nhà Gỗ Việt",
           imageUrl: "/media/shop.png",
           provinceName: "Thành phố Hà Nội",
@@ -653,6 +662,7 @@ describe("Shop API catalog công khai", () => {
     const { body } = await get("/products/100").expect(200)
     expect(body).toMatchObject({
       productId: "100",
+      code: "SP100",
       images: ["/media/sofa.png", "/media/sofa-2.png"],
       price: "5000000",
       maxPrice: "7000000",
@@ -667,6 +677,7 @@ describe("Shop API catalog công khai", () => {
       ],
       store: {
         storeId: "10",
+        code: "CH10",
         imageUrl: "/media/shop.png",
         ratingAverage: 4.3,
         responseRate: 50,
@@ -689,6 +700,24 @@ describe("Shop API catalog công khai", () => {
       )
     await get("/products/abc").expect(400)
     await get("/products/9223372036854775808").expect(400)
+  })
+
+  it("tra chi tiết sản phẩm theo mã công khai, không phân biệt hoa thường", async () => {
+    const byId = (await get("/products/100").expect(200)).body
+    expect((await get("/products/by-code/SP100").expect(200)).body).toEqual(
+      byId
+    )
+    expect((await get("/products/by-code/sp100").expect(200)).body).toEqual(
+      byId
+    )
+    // Cùng quy tắc công khai với chi tiết theo ID: sản phẩm ẩn/khóa/xóa hoặc của
+    // gian hàng tạm đóng/chưa duyệt đều trả 404.
+    for (const code of ["SP104", "SP105", "SP106", "SP107", "SP999"])
+      expect(
+        (await get("/products/by-code/" + code).expect(404)).body.error.code
+      ).toBe("PRODUCT_NOT_FOUND")
+    await get("/products/by-code/SP-100").expect(400)
+    await get("/products/by-code/" + "A".repeat(21)).expect(400)
   })
 
   it("báo giá biến thể theo bậc giá sỉ và kiểm tra tồn", async () => {
@@ -818,6 +847,7 @@ describe("Shop API catalog công khai", () => {
     const { body } = await get("/stores/10").expect(200)
     expect(body).toMatchObject({
       storeId: "10",
+      code: "CH10",
       name: "Nhà Gỗ Việt",
       description: "Đồ gỗ",
       openedOn: "2025-06-01",
@@ -849,6 +879,16 @@ describe("Shop API catalog công khai", () => {
       )
       await get("/stores/" + id + "/products").expect(404)
     }
+    expect(body.featuredProducts[0]).toMatchObject({
+      code: "SP101",
+      storeCode: "CH10",
+    })
+    expect((await get("/stores/by-code/ch10").expect(200)).body).toEqual(body)
+    for (const code of ["CH12", "CH13", "CH99"])
+      expect(
+        (await get("/stores/by-code/" + code).expect(404)).body.error.code
+      ).toBe("STORE_NOT_FOUND")
+    await get("/stores/by-code/CH_10").expect(400)
   })
 
   it("liệt kê sản phẩm theo danh mục shop, gồm danh mục con", async () => {

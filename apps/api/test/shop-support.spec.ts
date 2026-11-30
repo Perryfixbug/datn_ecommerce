@@ -30,12 +30,14 @@ const later = (date: Date, hours: number) =>
 const stores = [
   {
     idCuaHang: 10n,
+    maShop: "CH10",
     tenShop: "Gỗ Việt",
     trangThai: "HoatDong",
     trangThaiXacMinh: "DaXacMinh",
   },
   {
     idCuaHang: 13n,
+    maShop: "CH13",
     tenShop: "Tạm đóng",
     trangThai: "TamDong",
     trangThaiXacMinh: "DaXacMinh",
@@ -43,8 +45,8 @@ const stores = [
 ]
 const storeOf = (id: unknown) => stores.find((row) => row.idCuaHang === id)
 const products = [
-  { idSanPham: 100n, idCuaHang: 10n, tenSanPham: "Ghế gỗ" },
-  { idSanPham: 102n, idCuaHang: 13n, tenSanPham: "Bàn ẩn" },
+  { idSanPham: 100n, idCuaHang: 10n, tenSanPham: "Ghế gỗ", maSanPham: "SP100" },
+  { idSanPham: 102n, idCuaHang: 13n, tenSanPham: "Bàn ẩn", maSanPham: "SP102" },
 ].map((row) => ({
   ...row,
   trangThai: "Hien",
@@ -126,6 +128,7 @@ describe("Shop support HTTP (C-055–C-058)", () => {
       [
         {
           idBaoCao: 21n,
+          maBaoCao: "BC21",
           idNguoiMua: 2n,
           idSanPham: 100n,
           lyDo: "HangGia",
@@ -154,6 +157,7 @@ describe("Shop support HTTP (C-055–C-058)", () => {
         {
           idDonHang: 700n,
           idCuaHang: 10n,
+          maTranhChap: "TC700",
           trangThaiTranhChap: "ChoXuLy",
           ketQua: null,
           lyDoPhanQuyet: null,
@@ -163,6 +167,7 @@ describe("Shop support HTTP (C-055–C-058)", () => {
         {
           idDonHang: 800n,
           idCuaHang: 10n,
+          maTranhChap: "TC800",
           trangThaiTranhChap: "ChoXuLy",
           ketQua: null,
           lyDoPhanQuyet: null,
@@ -253,7 +258,11 @@ describe("Shop support HTTP (C-055–C-058)", () => {
       view: (row) => ({ cuaHang: storeOf(row.idCuaHang) }),
     }),
     donHang: new Table<Row>(orders),
-    donHangRieng: new Table<Row>(shopOrders),
+    donHangRieng: new Table<Row>(shopOrders, {
+      view: (row) => ({
+        donHang: orders.find((item) => item.idDonHang === row.idDonHang),
+      }),
+    }),
     $transaction: async (work: (tx: unknown) => Promise<unknown>) => work(db),
   }
 
@@ -353,6 +362,19 @@ describe("Shop support HTTP (C-055–C-058)", () => {
       orderId: "500",
       orderCode: "DHS500",
       storeId: "10",
+      storeCode: "CH10",
+      productCode: null,
+    })
+    expect(
+      all.body.items.map((item: { caseCode: string }) => item.caseCode)
+    ).toEqual(["TC700", "DHS500-1", "BC21"])
+    expect(all.body.items[2].subject).toMatchObject({
+      storeCode: "CH10",
+      productCode: "SP100",
+    })
+    expect(all.body.items[0].subject).toMatchObject({
+      storeCode: "CH10",
+      productCode: null,
     })
     const reportsOnly = await as("a")
       .get("/support/cases", { kind: "report" })
@@ -443,6 +465,12 @@ describe("Shop support HTTP (C-055–C-058)", () => {
     expect(
       ShopSupportCasesGetSupportCaseResponse.safeParse(created.body).success
     ).toBe(true)
+    expect(created.body.caseCode).toMatch(/^BC[A-Z0-9]{1,18}$/)
+    expect(reports.rows.at(-1)?.maBaoCao).toBe(created.body.caseCode)
+    expect(
+      (await as("a").get("/support/cases/by-code/" + created.body.caseCode))
+        .body.caseId
+    ).toBe(created.body.caseId)
     expect(created.body).toMatchObject({
       kind: "report",
       status: "ChoXuLy",
@@ -526,6 +554,65 @@ describe("Shop support HTTP (C-055–C-058)", () => {
       .post("/complaints", { orderId: "500", content: "  " })
       .expect(400)
     expect(complaints.rows.length).toBe(before)
+  })
+
+  it("tra hồ sơ theo mã công khai chỉ trong phạm vi người mua gửi", async () => {
+    const byCode = (who: string, code: string) =>
+      as(who).get("/support/cases/by-code/" + code)
+    for (const [code, caseId] of [
+      ["BC21", "report:21"],
+      ["bc21", "report:21"],
+      ["TC700", "dispute:700:10"],
+      ["DHS500-1", "complaint:11"],
+      ["dhs500-1", "complaint:11"],
+    ] as const) {
+      const { body } = await byCode("a", code).expect(200)
+      expect(
+        ShopSupportCasesGetSupportCaseResponse.safeParse(body).success
+      ).toBe(true)
+      expect(body).toEqual(
+        (
+          await as("a")
+            .get("/support/cases/" + caseId)
+            .expect(200)
+        ).body
+      )
+    }
+    // Hồ sơ của người mua khác, thứ tự không tồn tại hoặc mã đơn sai gốc đều 404.
+    for (const code of ["TC800", "DH600-1", "DHS500-2", "DH500-1", "XX1"])
+      expect((await byCode("a", code).expect(404)).body.error.code).toBe(
+        "NOT_FOUND"
+      )
+    await byCode("b", "BC21").expect(404)
+    expect((await byCode("b", "DH600-1").expect(200)).body.caseId).toBe(
+      "complaint:12"
+    )
+    for (const code of ["DHS500-0", "DHS500-10000", "BC_21", "A".repeat(21)])
+      await byCode("a", code).expect(400)
+  })
+
+  it("đánh số khiếu nại theo từng đơn của người mua, theo thời điểm gửi", async () => {
+    const second = await as("a")
+      .post("/complaints", { orderId: "500", storeId: "10", content: "Lần 2" })
+      .expect(201)
+    expect(second.body.caseCode).toBe("DHS500-2")
+    const whole = await as("a")
+      .post("/complaints", { orderId: "500", content: "Cả đơn" })
+      .expect(201)
+    expect(whole.body.caseCode).toBe("DH500-1")
+    expect(
+      (await as("a").get("/support/cases/by-code/DHS500-2").expect(200)).body
+        .caseId
+    ).toBe(second.body.caseId)
+    expect(
+      (await as("a").get("/support/cases/by-code/DH500-1").expect(200)).body
+        .caseId
+    ).toBe(whole.body.caseId)
+    // Khiếu nại cũ giữ mã khi có khiếu nại mới.
+    expect(
+      (await as("a").get("/support/cases/complaint:11").expect(200)).body
+        .caseCode
+    ).toBe("DHS500-1")
   })
 
   it("adds evidence while the case is open and enforces six URLs per case", async () => {

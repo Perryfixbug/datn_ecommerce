@@ -13,6 +13,8 @@ import type { ShopCatalogSpecification } from "./shopCatalogSpecification.js"
 
 export interface ShopCatalogProductDetail {
   productId: BuyerAccountAddressId
+  /** Mã sản phẩm công khai (SP…) dùng trên URL trình duyệt. */
+  code: string
   name: string
   /** @nullable */
   description: string | null

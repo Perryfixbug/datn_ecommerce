@@ -274,6 +274,33 @@ describe("API đơn hàng người mua (C-038–C-043)", () => {
     await get("/901/stores/10", BUYER_B).expect(200)
   })
 
+  it("tra chi tiết đơn shop theo mã đơn shop, chỉ chủ đơn và không phân biệt hoa thường", async () => {
+    addOrder({ id: 900n, status: "ChoXacNhan" })
+    addOrder({ id: 901n, buyer: BUYER_B, status: "ChoXacNhan" })
+    const byId = await get("/900/stores/10").expect(200)
+    const byCode = await get("/by-code/DS900").expect(200)
+    expect(BuyerOrdersGetBuyerOrderResponse.parse(byCode.body)).toEqual(
+      byId.body
+    )
+    expect(byCode.body).toMatchObject({
+      orderId: "900",
+      storeId: "10",
+      orderCode: "DH900",
+      storeOrderCode: "DS900",
+      items: [{ productId: "100", productCode: "SP100" }],
+    })
+    expect((await get("/by-code/ds900").expect(200)).body.orderId).toBe("900")
+    // Mã đơn của người mua khác hoặc mã đơn chính (không phải mã đơn shop) trả 404.
+    expect((await get("/by-code/DS901").expect(404)).body.error.code).toBe(
+      "NOT_FOUND"
+    )
+    await get("/by-code/DH900").expect(404)
+    await get("/by-code/DS901", BUYER_B).expect(200)
+    await get("/by-code/DS-900").expect(400)
+    await get("/by-code/" + "A".repeat(21)).expect(400)
+    await http().get("/api/v1/orders/by-code/DS900").expect(401)
+  })
+
   it("lọc trạng thái, ngày, phân trang cursor và từ chối query sai", async () => {
     addOrder({ id: 900n, status: "ChoXacNhan", placed: at(-3) })
     addOrder({ id: 902n, status: "DangChuanBi", placed: at(-2) })

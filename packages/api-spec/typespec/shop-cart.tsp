@@ -27,6 +27,7 @@ enum CartLineStatus {
 model CartLine {
   @doc("ID dòng giỏ, mờ với client. Mỗi giỏ có tối đa một dòng cho một biến thể; đổi biến thể có thể đổi itemId.") itemId: Id;
   productId: Id;
+  @doc("Mã sản phẩm công khai (SP…) dùng trên URL trình duyệt.") productCode: string;
   variantId: Id;
   @doc("Tên sản phẩm.") name: string;
   variantName: string;
@@ -43,6 +44,7 @@ model CartLine {
 @doc("Nhóm dòng giỏ theo gian hàng. Phí giao không tính ở giỏ; báo giá theo địa chỉ tại checkout (C-030).")
 model CartGroup {
   storeId: Id;
+  @doc("Mã gian hàng công khai (CH…) dùng trên URL trình duyệt.") storeCode: string;
   storeName: string;
   @doc("Sắp xếp theo thời điểm thêm mới nhất trước.") items: CartLine[];
 }

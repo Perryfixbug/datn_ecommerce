@@ -48,6 +48,7 @@ import type {
   CommonLoginRequest,
   CommonLoginResponse,
   CommonLogoutRequest,
+  CommonPublicCode,
   CommonRefreshRequest,
   GetCommonConventions200,
   Logout200,
@@ -175,6 +176,7 @@ import type {
   ShopReviewsReviewId,
   ShopReviewsStoreReviewInput,
   ShopStoreReviewsListStoreReviewsParams,
+  ShopSupportCaseCode,
   ShopSupportCaseId,
   ShopSupportCasesListSupportCasesParams,
   ShopSupportComplaintInput,
@@ -5131,6 +5133,176 @@ export function useBuyerOrdersListBuyerOrders<
 }
 
 /**
+ * C-039: chi tiết đơn shop theo mã đơn shop (storeOrderCode, DS…) cho URL trình duyệt; mã không phân biệt hoa thường. Trả 404 khi mã không tồn tại hoặc đơn không thuộc người mua.
+ */
+export const buyerOrdersGetBuyerOrderByCode = (
+  storeOrderCode: CommonPublicCode,
+  options?: SecondParameter<typeof customAxiosInstance>,
+  signal?: AbortSignal
+) => {
+  return customAxiosInstance<ShopOrdersBuyerOrderDetail>(
+    { url: `/api/v1/orders/by-code/${storeOrderCode}`, method: "GET", signal },
+    options
+  )
+}
+
+export const getBuyerOrdersGetBuyerOrderByCodeQueryKey = (
+  storeOrderCode: CommonPublicCode
+) => {
+  return [`/api/v1/orders/by-code/${storeOrderCode}`] as const
+}
+
+export const getBuyerOrdersGetBuyerOrderByCodeQueryOptions = <
+  TData = Awaited<ReturnType<typeof buyerOrdersGetBuyerOrderByCode>>,
+  TError = CommonErrorResponse,
+>(
+  storeOrderCode: CommonPublicCode,
+  options?: {
+    query?: Partial<
+      UseQueryOptions<
+        Awaited<ReturnType<typeof buyerOrdersGetBuyerOrderByCode>>,
+        TError,
+        TData
+      >
+    >
+    request?: SecondParameter<typeof customAxiosInstance>
+  }
+) => {
+  const { query: queryOptions, request: requestOptions } = options ?? {}
+
+  const queryKey =
+    queryOptions?.queryKey ??
+    getBuyerOrdersGetBuyerOrderByCodeQueryKey(storeOrderCode)
+
+  const queryFn: QueryFunction<
+    Awaited<ReturnType<typeof buyerOrdersGetBuyerOrderByCode>>
+  > = ({ signal }) =>
+    buyerOrdersGetBuyerOrderByCode(storeOrderCode, requestOptions, signal)
+
+  return {
+    queryKey,
+    queryFn,
+    enabled: storeOrderCode !== null && storeOrderCode !== undefined,
+    ...queryOptions,
+  } as UseQueryOptions<
+    Awaited<ReturnType<typeof buyerOrdersGetBuyerOrderByCode>>,
+    TError,
+    TData
+  > & { queryKey: DataTag<QueryKey, TData, TError> }
+}
+
+export type BuyerOrdersGetBuyerOrderByCodeQueryResult = NonNullable<
+  Awaited<ReturnType<typeof buyerOrdersGetBuyerOrderByCode>>
+>
+export type BuyerOrdersGetBuyerOrderByCodeQueryError = CommonErrorResponse
+
+export function useBuyerOrdersGetBuyerOrderByCode<
+  TData = Awaited<ReturnType<typeof buyerOrdersGetBuyerOrderByCode>>,
+  TError = CommonErrorResponse,
+>(
+  storeOrderCode: CommonPublicCode,
+  options: {
+    query: Partial<
+      UseQueryOptions<
+        Awaited<ReturnType<typeof buyerOrdersGetBuyerOrderByCode>>,
+        TError,
+        TData
+      >
+    > &
+      Pick<
+        DefinedInitialDataOptions<
+          Awaited<ReturnType<typeof buyerOrdersGetBuyerOrderByCode>>,
+          TError,
+          Awaited<ReturnType<typeof buyerOrdersGetBuyerOrderByCode>>
+        >,
+        "initialData"
+      >
+    request?: SecondParameter<typeof customAxiosInstance>
+  },
+  queryClient?: QueryClient
+): DefinedUseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, TData, TError>
+}
+export function useBuyerOrdersGetBuyerOrderByCode<
+  TData = Awaited<ReturnType<typeof buyerOrdersGetBuyerOrderByCode>>,
+  TError = CommonErrorResponse,
+>(
+  storeOrderCode: CommonPublicCode,
+  options?: {
+    query?: Partial<
+      UseQueryOptions<
+        Awaited<ReturnType<typeof buyerOrdersGetBuyerOrderByCode>>,
+        TError,
+        TData
+      >
+    > &
+      Pick<
+        UndefinedInitialDataOptions<
+          Awaited<ReturnType<typeof buyerOrdersGetBuyerOrderByCode>>,
+          TError,
+          Awaited<ReturnType<typeof buyerOrdersGetBuyerOrderByCode>>
+        >,
+        "initialData"
+      >
+    request?: SecondParameter<typeof customAxiosInstance>
+  },
+  queryClient?: QueryClient
+): UseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, TData, TError>
+}
+export function useBuyerOrdersGetBuyerOrderByCode<
+  TData = Awaited<ReturnType<typeof buyerOrdersGetBuyerOrderByCode>>,
+  TError = CommonErrorResponse,
+>(
+  storeOrderCode: CommonPublicCode,
+  options?: {
+    query?: Partial<
+      UseQueryOptions<
+        Awaited<ReturnType<typeof buyerOrdersGetBuyerOrderByCode>>,
+        TError,
+        TData
+      >
+    >
+    request?: SecondParameter<typeof customAxiosInstance>
+  },
+  queryClient?: QueryClient
+): UseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, TData, TError>
+}
+
+export function useBuyerOrdersGetBuyerOrderByCode<
+  TData = Awaited<ReturnType<typeof buyerOrdersGetBuyerOrderByCode>>,
+  TError = CommonErrorResponse,
+>(
+  storeOrderCode: CommonPublicCode,
+  options?: {
+    query?: Partial<
+      UseQueryOptions<
+        Awaited<ReturnType<typeof buyerOrdersGetBuyerOrderByCode>>,
+        TError,
+        TData
+      >
+    >
+    request?: SecondParameter<typeof customAxiosInstance>
+  },
+  queryClient?: QueryClient
+): UseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, TData, TError>
+} {
+  const queryOptions = getBuyerOrdersGetBuyerOrderByCodeQueryOptions(
+    storeOrderCode,
+    options
+  )
+
+  const query = useQuery(queryOptions, queryClient) as UseQueryResult<
+    TData,
+    TError
+  > & { queryKey: DataTag<QueryKey, TData, TError> }
+
+  return { ...query, queryKey: queryOptions.queryKey }
+}
+
+/**
  * C-039: chi tiết một đơn shop; 404 nếu đơn chính không thuộc người mua.
  */
 export const buyerOrdersGetBuyerOrder = (
@@ -6674,6 +6846,189 @@ export function usePublicProductsListProducts<
     params,
     options
   )
+
+  const query = useQuery(queryOptions, queryClient) as UseQueryResult<
+    TData,
+    TError
+  > & { queryKey: DataTag<QueryKey, TData, TError> }
+
+  return { ...query, queryKey: queryOptions.queryKey }
+}
+
+/**
+ * Chi tiết sản phẩm công khai theo mã sản phẩm cho URL trình duyệt (slug-tên-MÃ); cùng quy tắc hiển thị với getProductDetail, mã không phân biệt hoa thường. Sản phẩm không công khai hoặc của gian hàng TamDong/BiKhoa trả 404 (R-23).
+ */
+export const publicProductsByCodeGetProductDetailByCode = (
+  code: CommonPublicCode,
+  options?: SecondParameter<typeof customAxiosInstance>,
+  signal?: AbortSignal
+) => {
+  return customAxiosInstance<ShopCatalogProductDetail>(
+    { url: `/api/v1/products/by-code/${code}`, method: "GET", signal },
+    options
+  )
+}
+
+export const getPublicProductsByCodeGetProductDetailByCodeQueryKey = (
+  code: CommonPublicCode
+) => {
+  return [`/api/v1/products/by-code/${code}`] as const
+}
+
+export const getPublicProductsByCodeGetProductDetailByCodeQueryOptions = <
+  TData = Awaited<
+    ReturnType<typeof publicProductsByCodeGetProductDetailByCode>
+  >,
+  TError = CommonErrorResponse,
+>(
+  code: CommonPublicCode,
+  options?: {
+    query?: Partial<
+      UseQueryOptions<
+        Awaited<ReturnType<typeof publicProductsByCodeGetProductDetailByCode>>,
+        TError,
+        TData
+      >
+    >
+    request?: SecondParameter<typeof customAxiosInstance>
+  }
+) => {
+  const { query: queryOptions, request: requestOptions } = options ?? {}
+
+  const queryKey =
+    queryOptions?.queryKey ??
+    getPublicProductsByCodeGetProductDetailByCodeQueryKey(code)
+
+  const queryFn: QueryFunction<
+    Awaited<ReturnType<typeof publicProductsByCodeGetProductDetailByCode>>
+  > = ({ signal }) =>
+    publicProductsByCodeGetProductDetailByCode(code, requestOptions, signal)
+
+  return {
+    queryKey,
+    queryFn,
+    enabled: code !== null && code !== undefined,
+    ...queryOptions,
+  } as UseQueryOptions<
+    Awaited<ReturnType<typeof publicProductsByCodeGetProductDetailByCode>>,
+    TError,
+    TData
+  > & { queryKey: DataTag<QueryKey, TData, TError> }
+}
+
+export type PublicProductsByCodeGetProductDetailByCodeQueryResult = NonNullable<
+  Awaited<ReturnType<typeof publicProductsByCodeGetProductDetailByCode>>
+>
+export type PublicProductsByCodeGetProductDetailByCodeQueryError =
+  CommonErrorResponse
+
+export function usePublicProductsByCodeGetProductDetailByCode<
+  TData = Awaited<
+    ReturnType<typeof publicProductsByCodeGetProductDetailByCode>
+  >,
+  TError = CommonErrorResponse,
+>(
+  code: CommonPublicCode,
+  options: {
+    query: Partial<
+      UseQueryOptions<
+        Awaited<ReturnType<typeof publicProductsByCodeGetProductDetailByCode>>,
+        TError,
+        TData
+      >
+    > &
+      Pick<
+        DefinedInitialDataOptions<
+          Awaited<
+            ReturnType<typeof publicProductsByCodeGetProductDetailByCode>
+          >,
+          TError,
+          Awaited<ReturnType<typeof publicProductsByCodeGetProductDetailByCode>>
+        >,
+        "initialData"
+      >
+    request?: SecondParameter<typeof customAxiosInstance>
+  },
+  queryClient?: QueryClient
+): DefinedUseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, TData, TError>
+}
+export function usePublicProductsByCodeGetProductDetailByCode<
+  TData = Awaited<
+    ReturnType<typeof publicProductsByCodeGetProductDetailByCode>
+  >,
+  TError = CommonErrorResponse,
+>(
+  code: CommonPublicCode,
+  options?: {
+    query?: Partial<
+      UseQueryOptions<
+        Awaited<ReturnType<typeof publicProductsByCodeGetProductDetailByCode>>,
+        TError,
+        TData
+      >
+    > &
+      Pick<
+        UndefinedInitialDataOptions<
+          Awaited<
+            ReturnType<typeof publicProductsByCodeGetProductDetailByCode>
+          >,
+          TError,
+          Awaited<ReturnType<typeof publicProductsByCodeGetProductDetailByCode>>
+        >,
+        "initialData"
+      >
+    request?: SecondParameter<typeof customAxiosInstance>
+  },
+  queryClient?: QueryClient
+): UseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, TData, TError>
+}
+export function usePublicProductsByCodeGetProductDetailByCode<
+  TData = Awaited<
+    ReturnType<typeof publicProductsByCodeGetProductDetailByCode>
+  >,
+  TError = CommonErrorResponse,
+>(
+  code: CommonPublicCode,
+  options?: {
+    query?: Partial<
+      UseQueryOptions<
+        Awaited<ReturnType<typeof publicProductsByCodeGetProductDetailByCode>>,
+        TError,
+        TData
+      >
+    >
+    request?: SecondParameter<typeof customAxiosInstance>
+  },
+  queryClient?: QueryClient
+): UseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, TData, TError>
+}
+
+export function usePublicProductsByCodeGetProductDetailByCode<
+  TData = Awaited<
+    ReturnType<typeof publicProductsByCodeGetProductDetailByCode>
+  >,
+  TError = CommonErrorResponse,
+>(
+  code: CommonPublicCode,
+  options?: {
+    query?: Partial<
+      UseQueryOptions<
+        Awaited<ReturnType<typeof publicProductsByCodeGetProductDetailByCode>>,
+        TError,
+        TData
+      >
+    >
+    request?: SecondParameter<typeof customAxiosInstance>
+  },
+  queryClient?: QueryClient
+): UseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, TData, TError>
+} {
+  const queryOptions =
+    getPublicProductsByCodeGetProductDetailByCodeQueryOptions(code, options)
 
   const query = useQuery(queryOptions, queryClient) as UseQueryResult<
     TData,
@@ -17529,6 +17884,177 @@ export function useSellerWalletListTransactions<
 }
 
 /**
+ * Trang cửa hàng công khai theo mã gian hàng cho URL trình duyệt; cùng quy tắc với getPublicStore, mã không phân biệt hoa thường. Gian hàng không tồn tại, chưa duyệt, TamDong hoặc BiKhoa trả 404 (R-23).
+ */
+export const publicStoresByCodeGetPublicStoreByCode = (
+  code: CommonPublicCode,
+  options?: SecondParameter<typeof customAxiosInstance>,
+  signal?: AbortSignal
+) => {
+  return customAxiosInstance<ShopCatalogPublicStore>(
+    { url: `/api/v1/stores/by-code/${code}`, method: "GET", signal },
+    options
+  )
+}
+
+export const getPublicStoresByCodeGetPublicStoreByCodeQueryKey = (
+  code: CommonPublicCode
+) => {
+  return [`/api/v1/stores/by-code/${code}`] as const
+}
+
+export const getPublicStoresByCodeGetPublicStoreByCodeQueryOptions = <
+  TData = Awaited<ReturnType<typeof publicStoresByCodeGetPublicStoreByCode>>,
+  TError = CommonErrorResponse,
+>(
+  code: CommonPublicCode,
+  options?: {
+    query?: Partial<
+      UseQueryOptions<
+        Awaited<ReturnType<typeof publicStoresByCodeGetPublicStoreByCode>>,
+        TError,
+        TData
+      >
+    >
+    request?: SecondParameter<typeof customAxiosInstance>
+  }
+) => {
+  const { query: queryOptions, request: requestOptions } = options ?? {}
+
+  const queryKey =
+    queryOptions?.queryKey ??
+    getPublicStoresByCodeGetPublicStoreByCodeQueryKey(code)
+
+  const queryFn: QueryFunction<
+    Awaited<ReturnType<typeof publicStoresByCodeGetPublicStoreByCode>>
+  > = ({ signal }) =>
+    publicStoresByCodeGetPublicStoreByCode(code, requestOptions, signal)
+
+  return {
+    queryKey,
+    queryFn,
+    enabled: code !== null && code !== undefined,
+    ...queryOptions,
+  } as UseQueryOptions<
+    Awaited<ReturnType<typeof publicStoresByCodeGetPublicStoreByCode>>,
+    TError,
+    TData
+  > & { queryKey: DataTag<QueryKey, TData, TError> }
+}
+
+export type PublicStoresByCodeGetPublicStoreByCodeQueryResult = NonNullable<
+  Awaited<ReturnType<typeof publicStoresByCodeGetPublicStoreByCode>>
+>
+export type PublicStoresByCodeGetPublicStoreByCodeQueryError =
+  CommonErrorResponse
+
+export function usePublicStoresByCodeGetPublicStoreByCode<
+  TData = Awaited<ReturnType<typeof publicStoresByCodeGetPublicStoreByCode>>,
+  TError = CommonErrorResponse,
+>(
+  code: CommonPublicCode,
+  options: {
+    query: Partial<
+      UseQueryOptions<
+        Awaited<ReturnType<typeof publicStoresByCodeGetPublicStoreByCode>>,
+        TError,
+        TData
+      >
+    > &
+      Pick<
+        DefinedInitialDataOptions<
+          Awaited<ReturnType<typeof publicStoresByCodeGetPublicStoreByCode>>,
+          TError,
+          Awaited<ReturnType<typeof publicStoresByCodeGetPublicStoreByCode>>
+        >,
+        "initialData"
+      >
+    request?: SecondParameter<typeof customAxiosInstance>
+  },
+  queryClient?: QueryClient
+): DefinedUseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, TData, TError>
+}
+export function usePublicStoresByCodeGetPublicStoreByCode<
+  TData = Awaited<ReturnType<typeof publicStoresByCodeGetPublicStoreByCode>>,
+  TError = CommonErrorResponse,
+>(
+  code: CommonPublicCode,
+  options?: {
+    query?: Partial<
+      UseQueryOptions<
+        Awaited<ReturnType<typeof publicStoresByCodeGetPublicStoreByCode>>,
+        TError,
+        TData
+      >
+    > &
+      Pick<
+        UndefinedInitialDataOptions<
+          Awaited<ReturnType<typeof publicStoresByCodeGetPublicStoreByCode>>,
+          TError,
+          Awaited<ReturnType<typeof publicStoresByCodeGetPublicStoreByCode>>
+        >,
+        "initialData"
+      >
+    request?: SecondParameter<typeof customAxiosInstance>
+  },
+  queryClient?: QueryClient
+): UseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, TData, TError>
+}
+export function usePublicStoresByCodeGetPublicStoreByCode<
+  TData = Awaited<ReturnType<typeof publicStoresByCodeGetPublicStoreByCode>>,
+  TError = CommonErrorResponse,
+>(
+  code: CommonPublicCode,
+  options?: {
+    query?: Partial<
+      UseQueryOptions<
+        Awaited<ReturnType<typeof publicStoresByCodeGetPublicStoreByCode>>,
+        TError,
+        TData
+      >
+    >
+    request?: SecondParameter<typeof customAxiosInstance>
+  },
+  queryClient?: QueryClient
+): UseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, TData, TError>
+}
+
+export function usePublicStoresByCodeGetPublicStoreByCode<
+  TData = Awaited<ReturnType<typeof publicStoresByCodeGetPublicStoreByCode>>,
+  TError = CommonErrorResponse,
+>(
+  code: CommonPublicCode,
+  options?: {
+    query?: Partial<
+      UseQueryOptions<
+        Awaited<ReturnType<typeof publicStoresByCodeGetPublicStoreByCode>>,
+        TError,
+        TData
+      >
+    >
+    request?: SecondParameter<typeof customAxiosInstance>
+  },
+  queryClient?: QueryClient
+): UseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, TData, TError>
+} {
+  const queryOptions = getPublicStoresByCodeGetPublicStoreByCodeQueryOptions(
+    code,
+    options
+  )
+
+  const query = useQuery(queryOptions, queryClient) as UseQueryResult<
+    TData,
+    TError
+  > & { queryKey: DataTag<QueryKey, TData, TError> }
+
+  return { ...query, queryKey: queryOptions.queryKey }
+}
+
+/**
  * C-018: trang cửa hàng công khai. Gian hàng không tồn tại, chưa duyệt, TamDong hoặc BiKhoa trả 404 (R-23).
  */
 export const publicStoresGetPublicStore = (
@@ -18218,6 +18744,176 @@ export function useShopSupportCasesListSupportCases<
 } {
   const queryOptions = getShopSupportCasesListSupportCasesQueryOptions(
     params,
+    options
+  )
+
+  const query = useQuery(queryOptions, queryClient) as UseQueryResult<
+    TData,
+    TError
+  > & { queryKey: DataTag<QueryKey, TData, TError> }
+
+  return { ...query, queryKey: queryOptions.queryKey }
+}
+
+/**
+ * C-058 chi tiết hồ sơ theo mã hồ sơ công khai (CaseCode) cho URL trình duyệt. Mã không tồn tại hoặc hồ sơ không do người mua gửi trả 404.
+ */
+export const shopSupportCasesGetSupportCaseByCode = (
+  caseCode: ShopSupportCaseCode,
+  options?: SecondParameter<typeof customAxiosInstance>,
+  signal?: AbortSignal
+) => {
+  return customAxiosInstance<ShopSupportSupportCaseDetail>(
+    { url: `/api/v1/support/cases/by-code/${caseCode}`, method: "GET", signal },
+    options
+  )
+}
+
+export const getShopSupportCasesGetSupportCaseByCodeQueryKey = (
+  caseCode: ShopSupportCaseCode
+) => {
+  return [`/api/v1/support/cases/by-code/${caseCode}`] as const
+}
+
+export const getShopSupportCasesGetSupportCaseByCodeQueryOptions = <
+  TData = Awaited<ReturnType<typeof shopSupportCasesGetSupportCaseByCode>>,
+  TError = CommonErrorResponse,
+>(
+  caseCode: ShopSupportCaseCode,
+  options?: {
+    query?: Partial<
+      UseQueryOptions<
+        Awaited<ReturnType<typeof shopSupportCasesGetSupportCaseByCode>>,
+        TError,
+        TData
+      >
+    >
+    request?: SecondParameter<typeof customAxiosInstance>
+  }
+) => {
+  const { query: queryOptions, request: requestOptions } = options ?? {}
+
+  const queryKey =
+    queryOptions?.queryKey ??
+    getShopSupportCasesGetSupportCaseByCodeQueryKey(caseCode)
+
+  const queryFn: QueryFunction<
+    Awaited<ReturnType<typeof shopSupportCasesGetSupportCaseByCode>>
+  > = ({ signal }) =>
+    shopSupportCasesGetSupportCaseByCode(caseCode, requestOptions, signal)
+
+  return {
+    queryKey,
+    queryFn,
+    enabled: caseCode !== null && caseCode !== undefined,
+    ...queryOptions,
+  } as UseQueryOptions<
+    Awaited<ReturnType<typeof shopSupportCasesGetSupportCaseByCode>>,
+    TError,
+    TData
+  > & { queryKey: DataTag<QueryKey, TData, TError> }
+}
+
+export type ShopSupportCasesGetSupportCaseByCodeQueryResult = NonNullable<
+  Awaited<ReturnType<typeof shopSupportCasesGetSupportCaseByCode>>
+>
+export type ShopSupportCasesGetSupportCaseByCodeQueryError = CommonErrorResponse
+
+export function useShopSupportCasesGetSupportCaseByCode<
+  TData = Awaited<ReturnType<typeof shopSupportCasesGetSupportCaseByCode>>,
+  TError = CommonErrorResponse,
+>(
+  caseCode: ShopSupportCaseCode,
+  options: {
+    query: Partial<
+      UseQueryOptions<
+        Awaited<ReturnType<typeof shopSupportCasesGetSupportCaseByCode>>,
+        TError,
+        TData
+      >
+    > &
+      Pick<
+        DefinedInitialDataOptions<
+          Awaited<ReturnType<typeof shopSupportCasesGetSupportCaseByCode>>,
+          TError,
+          Awaited<ReturnType<typeof shopSupportCasesGetSupportCaseByCode>>
+        >,
+        "initialData"
+      >
+    request?: SecondParameter<typeof customAxiosInstance>
+  },
+  queryClient?: QueryClient
+): DefinedUseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, TData, TError>
+}
+export function useShopSupportCasesGetSupportCaseByCode<
+  TData = Awaited<ReturnType<typeof shopSupportCasesGetSupportCaseByCode>>,
+  TError = CommonErrorResponse,
+>(
+  caseCode: ShopSupportCaseCode,
+  options?: {
+    query?: Partial<
+      UseQueryOptions<
+        Awaited<ReturnType<typeof shopSupportCasesGetSupportCaseByCode>>,
+        TError,
+        TData
+      >
+    > &
+      Pick<
+        UndefinedInitialDataOptions<
+          Awaited<ReturnType<typeof shopSupportCasesGetSupportCaseByCode>>,
+          TError,
+          Awaited<ReturnType<typeof shopSupportCasesGetSupportCaseByCode>>
+        >,
+        "initialData"
+      >
+    request?: SecondParameter<typeof customAxiosInstance>
+  },
+  queryClient?: QueryClient
+): UseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, TData, TError>
+}
+export function useShopSupportCasesGetSupportCaseByCode<
+  TData = Awaited<ReturnType<typeof shopSupportCasesGetSupportCaseByCode>>,
+  TError = CommonErrorResponse,
+>(
+  caseCode: ShopSupportCaseCode,
+  options?: {
+    query?: Partial<
+      UseQueryOptions<
+        Awaited<ReturnType<typeof shopSupportCasesGetSupportCaseByCode>>,
+        TError,
+        TData
+      >
+    >
+    request?: SecondParameter<typeof customAxiosInstance>
+  },
+  queryClient?: QueryClient
+): UseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, TData, TError>
+}
+
+export function useShopSupportCasesGetSupportCaseByCode<
+  TData = Awaited<ReturnType<typeof shopSupportCasesGetSupportCaseByCode>>,
+  TError = CommonErrorResponse,
+>(
+  caseCode: ShopSupportCaseCode,
+  options?: {
+    query?: Partial<
+      UseQueryOptions<
+        Awaited<ReturnType<typeof shopSupportCasesGetSupportCaseByCode>>,
+        TError,
+        TData
+      >
+    >
+    request?: SecondParameter<typeof customAxiosInstance>
+  },
+  queryClient?: QueryClient
+): UseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, TData, TError>
+} {
+  const queryOptions = getShopSupportCasesGetSupportCaseByCodeQueryOptions(
+    caseCode,
     options
   )
 

@@ -50,6 +50,7 @@ export function seed(now = new Date()): Record<string, Row[]> {
       {
         idCuaHang: 10n,
         idNguoiBan: SELLER,
+        maShop: "CH10",
         tenShop: "Shop Gỗ",
         trangThai: "HoatDong",
         trangThaiXacMinh: "DaXacMinh",
@@ -57,6 +58,7 @@ export function seed(now = new Date()): Record<string, Row[]> {
       {
         idCuaHang: 11n,
         idNguoiBan: SELLER,
+        maShop: "CH11",
         tenShop: "Shop Đèn",
         trangThai: "HoatDong",
         trangThaiXacMinh: "DaXacMinh",
@@ -64,6 +66,7 @@ export function seed(now = new Date()): Record<string, Row[]> {
       {
         idCuaHang: 12n,
         idNguoiBan: SELLER,
+        maShop: "CH12",
         tenShop: "Shop Đóng",
         trangThai: "TamDong",
         trangThaiXacMinh: "DaXacMinh",
@@ -72,6 +75,7 @@ export function seed(now = new Date()): Record<string, Row[]> {
     sanPham: [
       {
         idSanPham: 100n,
+        maSanPham: "SP100",
         idCuaHang: 10n,
         tenSanPham: "Bàn gỗ",
         anh: "/p/100.jpg",
@@ -81,6 +85,7 @@ export function seed(now = new Date()): Record<string, Row[]> {
       },
       {
         idSanPham: 101n,
+        maSanPham: "SP101",
         idCuaHang: 11n,
         tenSanPham: "Đèn bàn",
         anh: null,
@@ -90,6 +95,7 @@ export function seed(now = new Date()): Record<string, Row[]> {
       },
       {
         idSanPham: 102n,
+        maSanPham: "SP102",
         idCuaHang: 12n,
         tenSanPham: "Ghế",
         anh: null,

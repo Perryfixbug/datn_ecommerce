@@ -31,6 +31,7 @@ model MessagePreview {
 
 model StoreParty {
   storeId: Id;
+  @doc("Mã gian hàng công khai (CH…) dùng trên URL trình duyệt.") code: string;
   name: string;
   imageUrl: string | null;
 }

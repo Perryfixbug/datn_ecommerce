@@ -15,10 +15,20 @@ export interface ShopSupportCaseSubject {
   orderCode: string | null
   /** @nullable */
   storeId: string | null
+  /**
+   * Mã gian hàng công khai (CH…); null khi hồ sơ không gắn gian hàng.
+   * @nullable
+   */
+  storeCode: string | null
   /** @nullable */
   storeName: string | null
   /** @nullable */
   productId: string | null
+  /**
+   * Mã sản phẩm công khai (SP…); null khi hồ sơ không gắn sản phẩm.
+   * @nullable
+   */
+  productCode: string | null
   /** @nullable */
   productName: string | null
 }

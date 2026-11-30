@@ -12,6 +12,8 @@ import type { ShopCartCartLine } from "./shopCartCartLine.js"
  */
 export interface ShopCartCartGroup {
   storeId: BuyerAccountAddressId
+  /** Mã gian hàng công khai (CH…) dùng trên URL trình duyệt. */
+  storeCode: string
   storeName: string
   /** Sắp xếp theo thời điểm thêm mới nhất trước. */
   items: ShopCartCartLine[]

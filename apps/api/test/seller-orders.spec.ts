@@ -126,6 +126,7 @@ describe("API đơn hàng và hoàn hàng người bán (S-024–S-031)", () => 
     fake.table("cuaHang").push({
       idCuaHang: 20n,
       idNguoiBan: SELLER_B,
+      maShop: "CH20",
       tenShop: "Shop B",
       trangThai: "HoatDong",
       trangThaiXacMinh: "DaXacMinh",

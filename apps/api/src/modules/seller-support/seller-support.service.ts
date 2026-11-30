@@ -84,7 +84,7 @@ const disputeSelect = {
       donHangRieng: {
         select: {
           maDonHangRieng: true,
-          cuaHang: { select: { tenShop: true } },
+          cuaHang: { select: { tenShop: true, maShop: true } },
           donHang: {
             select: {
               maDonHang: true,
@@ -107,8 +107,10 @@ function summary(row: DisputeRow): Summary {
       orderId: row.idDonHang.toString(),
       orderCode: order.maDonHangRieng ?? order.donHang.maDonHang ?? null,
       storeId: row.idCuaHang.toString(),
+      storeCode: order.cuaHang.maShop,
       storeName: order.cuaHang.tenShop,
       productId: null,
+      productCode: null,
       productName: null,
     },
     // Chỉ tên hiển thị; không trả email hoặc số điện thoại người mua.

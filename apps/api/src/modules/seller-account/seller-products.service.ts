@@ -15,6 +15,7 @@ import type {
   ProductsUpdateVariantBody,
 } from "../../../../../packages/api-contract/src/generated/shop.js"
 import { Prisma } from "../../../generated/prisma/client.js"
+import { displayCode } from "../../common/public-code.js"
 import { storeId as parseId } from "../../common/store-id.js"
 import { PrismaService } from "../../infrastructure/database/prisma.service.js"
 
@@ -176,6 +177,7 @@ export class SellerProductsService {
       const row = await tx.sanPham.create({
         data: {
           idSanPham: nextId(),
+          maSanPham: displayCode("SP"),
           idCuaHang: store,
           idDanhMuc: category,
           tenSanPham: input.name.trim(),

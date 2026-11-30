@@ -18,12 +18,8 @@ export function nextId() {
   )
 }
 
-/** Mã hiển thị dạng tiền tố + thời gian base36 + phần ngẫu nhiên, tối đa 20 ký tự. */
-export function displayCode(prefix: string, now: Date) {
-  const time = now.getTime().toString(36).toUpperCase()
-  const random = randomBytes(4).readUInt32BE().toString(36).toUpperCase()
-  return (prefix + time + random.padStart(7, "0")).slice(0, 20)
-}
+// Mã hiển thị chuyển sang common/public-code.ts; giữ re-export cho import hiện có.
+export { displayCode } from "../../common/public-code.js"
 
 /** Số tiền VND nguyên từ Decimal/chuỗi/số của Prisma. */
 export function vnd(value: { toString(): string } | null | undefined): bigint {

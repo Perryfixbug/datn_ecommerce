@@ -8,6 +8,8 @@ import type { BuyerAccountAddressId } from "./buyerAccountAddressId.js"
 
 export interface ShopMessagingStoreParty {
   storeId: BuyerAccountAddressId
+  /** Mã gian hàng công khai (CH…) dùng trên URL trình duyệt. */
+  code: string
   name: string
   /** @nullable */
   imageUrl: string | null

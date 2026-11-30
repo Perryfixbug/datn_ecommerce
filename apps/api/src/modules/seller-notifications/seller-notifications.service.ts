@@ -196,7 +196,11 @@ export class SellerNotificationsService {
       kind && id && KINDS.includes(kind)
         ? await this.canView(tx, seller, kind, id)
         : false
-    return { ...item(row), target: visible ? { kind: kind!, id: id! } : null }
+    // Kênh người bán điều hướng bằng ID nên không cần mã công khai/tên slug.
+    return {
+      ...item(row),
+      target: visible ? { kind: kind!, id: id!, code: null, name: null } : null,
+    }
   }
 
   // Xác minh độc lập người bán còn sở hữu gian hàng/đối tượng đích trước khi trả điều hướng (R-06).

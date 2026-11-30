@@ -69,6 +69,9 @@ interface BuyerOrders {
   @doc("C-039: chi tiết một đơn shop; 404 nếu đơn chính không thuộc người mua.")
   @get @route("/{orderId}/stores/{storeId}") getBuyerOrder(@path orderId: O.EntityId, @path storeId: O.EntityId): BuyerOrderDetail | O.Errors;
 
+  @doc("C-039: chi tiết đơn shop theo mã đơn shop (storeOrderCode, DS…) cho URL trình duyệt; mã không phân biệt hoa thường. Trả 404 khi mã không tồn tại hoặc đơn không thuộc người mua.")
+  @get @route("/by-code/{storeOrderCode}") getBuyerOrderByCode(@path storeOrderCode: Common.PublicCode): BuyerOrderDetail | O.ListErrors;
+
   @doc("C-040: hủy đơn shop khi còn ChoXacNhan (R-12); hoàn tồn và hoàn khoản đã thu vào Ví Anhà (R-15). Gọi lặp khi đã DaHuy do chính người mua trả 200.")
   @post @route("/{orderId}/stores/{storeId}/cancellation") cancelBuyerOrder(@path orderId: O.EntityId, @path storeId: O.EntityId, @body body: CancelOrderInput): BuyerOrderDetail | O.WriteErrors;
 

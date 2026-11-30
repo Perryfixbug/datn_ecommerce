@@ -11,6 +11,7 @@ import type {
   ShopNotificationsMarkAllNotificationsReadResponse,
 } from "../../../../../packages/api-contract/src/generated/shop.js"
 import { Prisma } from "../../../generated/prisma/client.js"
+import { complaintCaseCodes } from "../../common/public-code.js"
 import { PrismaService } from "../../infrastructure/database/prisma.service.js"
 import type { NotificationTargetKind } from "./notification-writer.service.js"
 
@@ -20,6 +21,7 @@ export type NotificationQuery = z.infer<
 type Page = z.infer<typeof ShopNotificationsListNotificationsResponse>
 type Detail = z.infer<typeof ShopNotificationsGetNotificationResponse>
 type Tx = Prisma.TransactionClient
+type ResolvedTarget = { code: string | null; name: string | null }
 
 const MAX_ID = 9223372036854775807n
 const ID = "[1-9][0-9]{0,18}"
@@ -182,122 +184,168 @@ export class ShopNotificationsService {
   private async withTarget(tx: Tx, userId: bigint, row: Row): Promise<Detail> {
     const kind = row.loaiDoiTuong as NotificationTargetKind | null
     const id = row.doiTuongLienQuan
-    const visible =
+    const resolved =
       kind && id && KINDS.includes(kind)
-        ? await this.canView(tx, userId, kind, id)
-        : false
-    return { ...item(row), target: visible ? { kind: kind!, id: id! } : null }
+        ? await this.resolve(tx, userId, kind, id)
+        : null
+    return {
+      ...item(row),
+      target: resolved ? { kind: kind!, id: id!, ...resolved } : null,
+    }
   }
 
-  // Xác minh độc lập quyền xem đối tượng đích trước khi trả điều hướng (R-06).
-  private async canView(
+  /**
+   * Xác minh độc lập quyền xem đối tượng đích trước khi trả điều hướng (R-06) và
+   * lấy mã công khai/tên để client dựng URL trình duyệt; null khi không còn quyền.
+   * Mỗi đích chỉ tốn một truy vấn (khiếu nại thêm một truy vấn đánh số).
+   */
+  private async resolve(
     tx: Tx,
     userId: bigint,
     kind: NotificationTargetKind,
     id: string
-  ): Promise<boolean> {
+  ): Promise<ResolvedTarget | null> {
     const own = { idNguoiMua: userId }
     if (kind === "order" || kind === "return") {
       const parts = ids(id, pair)
-      if (!parts) return false
+      if (!parts) return null
       const [idDonHang, idCuaHang] = parts as [bigint, bigint]
-      return kind === "order"
-        ? (await tx.donHangRieng.count({
-            where: { idDonHang, idCuaHang, donHang: own },
-          })) > 0
-        : (await tx.hoanHang.count({
-            where: { idDonHang, idCuaHang, donHangRieng: { donHang: own } },
-          })) > 0
+      // Đích order và return đều dẫn tới trang đơn shop nên dùng mã đơn shop.
+      if (kind === "order") {
+        const row = await tx.donHangRieng.findFirst({
+          where: { idDonHang, idCuaHang, donHang: own },
+          select: { maDonHangRieng: true },
+        })
+        return row ? { code: row.maDonHangRieng, name: null } : null
+      }
+      const row = await tx.hoanHang.findFirst({
+        where: { idDonHang, idCuaHang, donHangRieng: { donHang: own } },
+        select: { donHangRieng: { select: { maDonHangRieng: true } } },
+      })
+      return row ? { code: row.donHangRieng.maDonHangRieng, name: null } : null
     }
     if (kind === "conversation") {
       const parts = ids(id, pair)
-      if (!parts || parts[0] !== userId) return false
-      return (
-        (await tx.cuocTroChuyen.count({
-          where: { idNguoiMua: userId, idCuaHang: parts[1]! },
-        })) > 0
-      )
+      if (!parts || parts[0] !== userId) return null
+      const row = await tx.cuocTroChuyen.findFirst({
+        where: { idNguoiMua: userId, idCuaHang: parts[1]! },
+        select: { cuaHang: { select: { maShop: true, tenShop: true } } },
+      })
+      return row
+        ? { code: row.cuaHang.maShop, name: row.cuaHang.tenShop }
+        : null
     }
     if (kind === "review") {
       // product:<orderId>:<storeId>:<variantId> (R-25).
       const product = ids(id.replace(/^product:/, ""), /^(\d+):(\d+):(\d+)$/)
-      if (id.startsWith("product:") && product)
-        return (
-          (await tx.danhGia.count({
-            where: {
-              idDonHang: product[0]!,
-              idCuaHang: product[1]!,
-              idBienThe: product[2]!,
-              chiTietDonHang: { donHangRieng: { donHang: own } },
+      if (id.startsWith("product:") && product) {
+        const row = await tx.danhGia.findFirst({
+          where: {
+            idDonHang: product[0]!,
+            idCuaHang: product[1]!,
+            idBienThe: product[2]!,
+            chiTietDonHang: { donHangRieng: { donHang: own } },
+          },
+          select: {
+            chiTietDonHang: {
+              select: { donHangRieng: { select: { maDonHangRieng: true } } },
             },
-          })) > 0
-        )
+          },
+        })
+        return row
+          ? {
+              code: row.chiTietDonHang.donHangRieng.maDonHangRieng,
+              name: null,
+            }
+          : null
+      }
       const store = ids(id.replace(/^store:/, ""), pair)
-      if (id.startsWith("store:") && store)
-        return (
-          (await tx.danhGiaCuaHang.count({
-            where: {
-              idDonHang: store[0]!,
-              idCuaHang: store[1]!,
-              donHangRieng: { donHang: own },
-            },
-          })) > 0
-        )
-      return false
+      if (id.startsWith("store:") && store) {
+        const row = await tx.danhGiaCuaHang.findFirst({
+          where: {
+            idDonHang: store[0]!,
+            idCuaHang: store[1]!,
+            donHangRieng: { donHang: own },
+          },
+          select: { donHangRieng: { select: { maDonHangRieng: true } } },
+        })
+        return row
+          ? { code: row.donHangRieng.maDonHangRieng, name: null }
+          : null
+      }
+      return null
     }
     if (kind === "case") {
       const [type, ...rest] = id.split(":")
       const parts = ids(rest.join(":"), type === "dispute" ? pair : single)
-      if (!parts) return false
-      if (type === "complaint")
-        return (
-          (await tx.khieuNai.count({
-            where: { idKhieuNai: parts[0]!, idNguoiGui: userId },
-          })) > 0
-        )
-      if (type === "report")
-        return (
-          (await tx.baoCao.count({
-            where: { idBaoCao: parts[0]!, idNguoiMua: userId },
-          })) > 0
-        )
-      if (type === "dispute")
-        return (
-          (await tx.tranhChap.count({
-            where: {
-              idDonHang: parts[0]!,
-              idCuaHang: parts[1]!,
-              hoanHang: { donHangRieng: { donHang: own } },
-            },
-          })) > 0
-        )
-      return false
+      if (!parts) return null
+      if (type === "complaint") {
+        const row = await tx.khieuNai.findFirst({
+          where: { idKhieuNai: parts[0]!, idNguoiGui: userId },
+          select: {
+            idKhieuNai: true,
+            idNguoiGui: true,
+            idDonHang: true,
+            idCuaHang: true,
+            thoiGianGui: true,
+            donHang: { select: { maDonHang: true } },
+            donHangRieng: { select: { maDonHangRieng: true } },
+          },
+        })
+        if (!row) return null
+        const orderCode =
+          row.idCuaHang !== null
+            ? (row.donHangRieng?.maDonHangRieng ?? null)
+            : (row.donHang?.maDonHang ?? null)
+        const codes = await complaintCaseCodes(tx, [{ ...row, orderCode }])
+        return { code: codes.get(row.idKhieuNai) ?? null, name: null }
+      }
+      if (type === "report") {
+        const row = await tx.baoCao.findFirst({
+          where: { idBaoCao: parts[0]!, idNguoiMua: userId },
+          select: { maBaoCao: true },
+        })
+        return row ? { code: row.maBaoCao, name: null } : null
+      }
+      if (type === "dispute") {
+        const row = await tx.tranhChap.findFirst({
+          where: {
+            idDonHang: parts[0]!,
+            idCuaHang: parts[1]!,
+            hoanHang: { donHangRieng: { donHang: own } },
+          },
+          select: { maTranhChap: true },
+        })
+        return row ? { code: row.maTranhChap, name: null } : null
+      }
+      return null
     }
     const parts = ids(id, single)
-    if (!parts) return false
+    if (!parts) return null
     if (kind === "wallet")
-      return (
-        (await tx.giaoDichVi.count({
-          where: { idGiaoDich: parts[0]!, idNguoiDung: userId },
-        })) > 0
-      )
-    const publicStore = { trangThai: "HoatDong", trangThaiXacMinh: "DaXacMinh" }
-    if (kind === "product")
-      return (
-        (await tx.sanPham.count({
-          where: {
-            idSanPham: parts[0]!,
-            trangThai: "Hien",
-            moderationStatus: { not: "TuChoi" },
-            deletedAt: null,
-            cuaHang: publicStore,
-          },
-        })) > 0
-      )
-    return (
-      (await tx.cuaHang.count({
-        where: { idCuaHang: parts[0]!, ...publicStore },
+      return (await tx.giaoDichVi.count({
+        where: { idGiaoDich: parts[0]!, idNguoiDung: userId },
       })) > 0
-    )
+        ? { code: null, name: null }
+        : null
+    const publicStore = { trangThai: "HoatDong", trangThaiXacMinh: "DaXacMinh" }
+    if (kind === "product") {
+      const row = await tx.sanPham.findFirst({
+        where: {
+          idSanPham: parts[0]!,
+          trangThai: "Hien",
+          moderationStatus: { not: "TuChoi" },
+          deletedAt: null,
+          cuaHang: publicStore,
+        },
+        select: { maSanPham: true, tenSanPham: true },
+      })
+      return row ? { code: row.maSanPham, name: row.tenSanPham } : null
+    }
+    const row = await tx.cuaHang.findFirst({
+      where: { idCuaHang: parts[0]!, ...publicStore },
+      select: { maShop: true, tenShop: true },
+    })
+    return row ? { code: row.maShop, name: row.tenShop } : null
   }
 }

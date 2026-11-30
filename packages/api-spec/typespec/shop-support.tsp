@@ -16,6 +16,10 @@ scalar CaseId extends string;
 @pattern("^[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}:[0-9]{2}\\.[0-9]{3}Z\\|(complaint|report|dispute):[0-9:]{1,40}$")
 scalar CaseCursor extends string;
 
+@doc("Mã hồ sơ công khai cho URL trình duyệt: báo cáo dùng mã báo cáo (BC…), tranh chấp dùng mã tranh chấp (TC…); khiếu nại dùng <mã đơn>-<n> với mã đơn shop (DS…) khi khiếu nại nhắm một đơn shop, ngược lại mã đơn chính (DH…), hoặc KN khi khiếu nại không gắn đơn, và n là thứ tự (từ 1) của khiếu nại trong các khiếu nại của cùng người mua cho cùng đơn đó theo thời điểm gửi rồi ID. Tra cứu không phân biệt hoa thường.")
+@pattern("^[A-Za-z0-9]{1,20}(-[1-9][0-9]{0,3})?$")
+scalar CaseCode extends string;
+
 @minLength(1) @maxLength(2000) @pattern("\\S") scalar CaseText extends string;
 
 @doc("Báo cáo vi phạm chỉ nhắm vào sản phẩm; không có báo cáo gian hàng (R-23).")
@@ -57,13 +61,16 @@ model CaseSubject {
   orderId: Id | null;
   @doc("Mã hiển thị đơn shop hoặc đơn chính.") orderCode: string | null;
   storeId: Id | null;
+  @doc("Mã gian hàng công khai (CH…); null khi hồ sơ không gắn gian hàng.") storeCode: string | null;
   storeName: string | null;
   productId: Id | null;
+  @doc("Mã sản phẩm công khai (SP…); null khi hồ sơ không gắn sản phẩm.") productCode: string | null;
   productName: string | null;
 }
 
 model SupportCaseSummary {
   caseId: CaseId;
+  @doc("Mã hồ sơ công khai dùng trên URL trình duyệt; xem CaseCode.") caseCode: string;
   kind: "complaint" | "report" | "dispute";
   @doc("ChoXuLy: còn mở; DaXuLy: đã kết luận và khóa bổ sung. Cùng miền với Admin A-029.") status: "ChoXuLy" | "DaXuLy";
   subject: CaseSubject;
@@ -113,6 +120,8 @@ interface ShopSupportSubmissions {
 interface ShopSupportCases {
   @doc("C-058 liệt kê báo cáo, khiếu nại và tranh chấp hoàn hàng mà người mua là bên gửi; tạo mới nhất trước, cùng thời điểm theo CaseId giảm dần.")
   @get listSupportCases(...CaseListQuery): SupportCasePage | Errors;
+  @doc("C-058 chi tiết hồ sơ theo mã hồ sơ công khai (CaseCode) cho URL trình duyệt. Mã không tồn tại hoặc hồ sơ không do người mua gửi trả 404.")
+  @get @route("/by-code/{caseCode}") getSupportCaseByCode(@path caseCode: CaseCode): SupportCaseDetail | Errors;
   @doc("C-058 xem chi tiết, bằng chứng, lịch sử công khai và kết quả của hồ sơ thuộc người mua. Hồ sơ của người khác trả 404.")
   @get @route("/{caseId}") getSupportCase(@path caseId: CaseId): SupportCaseDetail | Errors;
   @doc("C-057 bổ sung ghi chú hoặc URL bằng chứng khi hồ sơ còn ChoXuLy (gồm khi sàn yêu cầu bổ sung). Hồ sơ đã kết luận, kể cả đóng đồng thời, trả 409; tổng URL của hồ sơ vượt 6 trả 409 EVIDENCE_LIMIT_EXCEEDED (R-19).")

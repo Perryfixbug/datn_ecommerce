@@ -41,6 +41,7 @@ type Row = {
   details: object
   danhSachBienThe: { create: Variant[] }
   deletedAt?: Date
+  maSanPham?: string | null
 }
 describe("Seller API sản phẩm và biến thể", () => {
   let app: INestApplication
@@ -55,8 +56,8 @@ describe("Seller API sản phẩm và biến thể", () => {
     version: item.version ?? 0,
   })
   const view = (row: Row) => ({
-    ...row,
     maSanPham: null,
+    ...row,
     danhSachChiTietDanhMuc: [],
     danhSachBienThe: row.danhSachBienThe.create
       .filter((item) => !item.deletedAt)
@@ -226,8 +227,17 @@ describe("Seller API sản phẩm và biến thể", () => {
       stock: 3,
       variantCount: 1,
     })
+    // Mã sản phẩm công khai sinh khi tạo: tiền tố SP, chữ in hoa và số, không có "-".
+    expect(created.body.code).toMatch(/^SP[A-Z0-9]{1,18}$/)
+    expect(stored?.maSanPham).toBe(created.body.code)
     expect((await get("?limit=1").expect(200)).body).toMatchObject({
-      items: [{ productId: created.body.productId, price: "2000" }],
+      items: [
+        {
+          productId: created.body.productId,
+          code: created.body.code,
+          price: "2000",
+        },
+      ],
       nextCursor: null,
     })
     await get("?limit=1.5").expect(400)

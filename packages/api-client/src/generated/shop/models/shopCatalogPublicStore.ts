@@ -14,6 +14,8 @@ import type { ShopCatalogPublicStoreCategory } from "./shopCatalogPublicStoreCat
  */
 export interface ShopCatalogPublicStore {
   storeId: BuyerAccountAddressId
+  /** Mã gian hàng công khai (CH…) dùng trên URL trình duyệt. */
+  code: string
   name: string
   /** @nullable */
   imageUrl: string | null

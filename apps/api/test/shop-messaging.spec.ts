@@ -30,6 +30,7 @@ const AUTO_TEXT = "Cảm ơn bạn, shop sẽ trả lời sớm."
 const storeFixture = () => [
   {
     idCuaHang: 10n,
+    maShop: "CH10",
     tenShop: "Gỗ Việt",
     anh: "/stores/10.jpg",
     trangThai: "HoatDong",
@@ -38,6 +39,7 @@ const storeFixture = () => [
   },
   {
     idCuaHang: 11n,
+    maShop: "CH11",
     tenShop: "Nhà Xinh",
     anh: null,
     trangThai: "HoatDong",
@@ -46,6 +48,7 @@ const storeFixture = () => [
   },
   {
     idCuaHang: 12n,
+    maShop: "CH12",
     tenShop: "Bị khóa",
     anh: null,
     trangThai: "BiKhoa",
@@ -54,6 +57,7 @@ const storeFixture = () => [
   },
   {
     idCuaHang: 13n,
+    maShop: "CH13",
     tenShop: "Tạm đóng",
     anh: null,
     trangThai: "TamDong",
@@ -255,7 +259,12 @@ describe("Shop messaging HTTP (C-046–C-050)", () => {
     expect(ids(all.body)).toEqual(["2:11", "2:10", "2:12"])
     expect(all.body.unreadConversationCount).toBe(1)
     expect(all.body.items[1]).toMatchObject({
-      store: { storeId: "10", name: "Gỗ Việt", imageUrl: "/stores/10.jpg" },
+      store: {
+        storeId: "10",
+        code: "CH10",
+        name: "Gỗ Việt",
+        imageUrl: "/stores/10.jpg",
+      },
       lastMessage: { content: "Tin 1001", sender: "CuaHang" },
       unreadCount: 1,
     })

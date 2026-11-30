@@ -5,6 +5,7 @@ import type {
   BuyerOrdersListBuyerOrdersResponse,
 } from "../../../../../packages/api-contract/src/generated/shop.js"
 import type { Prisma } from "../../../generated/prisma/client.js"
+import { requireCode } from "../../common/public-code.js"
 import { orderClock } from "./order-lifecycle.service.js"
 import {
   buyerActions,
@@ -56,7 +57,7 @@ export const buyerOrderInclude = {
         select: {
           idSanPham: true,
           anh: true,
-          sanPham: { select: { anh: true } },
+          sanPham: { select: { anh: true, maSanPham: true } },
         },
       },
     },
@@ -123,12 +124,14 @@ function event(row: BuyerOrderRow["danhSachSuKien"][number]): OrderEvent {
   }
 }
 
+// Mã đơn luôn được sinh khi đặt và đã bù bằng migration public_codes; không dựng
+// mã từ ID để URL trình duyệt không lộ ID nội bộ.
 function orderCode(row: BuyerOrderRow) {
-  return row.donHang.maDonHang ?? row.idDonHang.toString()
+  return requireCode(row.donHang.maDonHang, "đơn hàng")
 }
 
 function storeOrderCode(row: BuyerOrderRow) {
-  return row.maDonHangRieng ?? `${row.idDonHang}-${row.idCuaHang}`
+  return requireCode(row.maDonHangRieng, "đơn shop")
 }
 
 export function orderTotals(row: BuyerOrderRow) {
@@ -178,6 +181,7 @@ export function toBuyerOrderSummary(row: BuyerOrderRow): BuyerOrderSummary {
       return {
         variantId: line.idBienThe.toString(),
         productId: line.bienThe.idSanPham.toString(),
+        productCode: requireCode(line.bienThe.sanPham.maSanPham, "sản phẩm"),
         name: line.tenSanPham,
         variantName: line.tenBienThe,
         quantity: line.soLuong,

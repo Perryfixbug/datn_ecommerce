@@ -39,7 +39,7 @@ const sellers = [
     business: "Xưởng Gỗ Mộc",
     store: {
       idCuaHang: 900000000202n,
-      maShop: "DEMO-GOMOC",
+      maShop: "DEMOGOMOC",
       tenShop: "Gỗ Mộc Hà Nội",
       tinh: "Thành phố Hà Nội",
       maTinh: "01",
@@ -57,7 +57,7 @@ const sellers = [
     business: "Nội thất Biển Xanh",
     store: {
       idCuaHang: 900000000203n,
-      maShop: "DEMO-BIENXANH",
+      maShop: "DEMOBIENXANH",
       tenShop: "Biển Xanh Home",
       tinh: "Thành phố Đà Nẵng",
       maTinh: "48",
@@ -75,7 +75,7 @@ const sellers = [
     business: "Nhà Lụa Decor",
     store: {
       idCuaHang: 900000000204n,
-      maShop: "DEMO-NHALUA",
+      maShop: "DEMONHALUA",
       tenShop: "Nhà Lụa Decor",
       tinh: "Thành phố Hồ Chí Minh",
       maTinh: "79",
@@ -111,7 +111,7 @@ const size = "Kích thước"
 
 const catalog: DemoProduct[] = [
   {
-    code: "DM-SOFA-MAY",
+    code: "DMSOFAMAY",
     store: 900000000203n,
     category: CAT.sofa,
     name: "Ghế sofa Mây",
@@ -128,7 +128,7 @@ const catalog: DemoProduct[] = [
     ],
   },
   {
-    code: "DM-GHE-NEP",
+    code: "DMGHENEP",
     store: 900000000203n,
     category: CAT.ghe,
     name: "Ghế thư giãn Nếp",
@@ -142,7 +142,7 @@ const catalog: DemoProduct[] = [
     ],
   },
   {
-    code: "DM-BAN-TRA-SOI",
+    code: "DMBANTRASOI",
     store: 900000000202n,
     category: CAT.ban,
     name: "Bàn trà Gỗ Sồi",
@@ -164,7 +164,7 @@ const catalog: DemoProduct[] = [
     ],
   },
   {
-    code: "DM-DEN-SUONG",
+    code: "DMDENSUONG",
     store: 900000000203n,
     category: CAT.den,
     name: "Đèn đứng Sương",
@@ -175,7 +175,7 @@ const catalog: DemoProduct[] = [
     variants: [{ name: "Trắng sữa", attr: color, price: 1_590_000, stock: 20 }],
   },
   {
-    code: "DM-KE-TANG",
+    code: "DMKETANG",
     store: 900000000202n,
     category: CAT.ke,
     name: "Kệ gỗ Tầng",
@@ -186,7 +186,7 @@ const catalog: DemoProduct[] = [
     variants: [{ name: "Gỗ thông", attr: color, price: 3_890_000, stock: 8 }],
   },
   {
-    code: "DM-THAM-VAN",
+    code: "DMTHAMVAN",
     store: 900000000204n,
     category: CAT.tham,
     name: "Thảm dệt Vân",
@@ -200,7 +200,7 @@ const catalog: DemoProduct[] = [
     ],
   },
   {
-    code: "DM-GHE-AN-CONG",
+    code: "DMGHEANCONG",
     store: 900000000202n,
     category: CAT.ghe,
     name: "Ghế ăn Lưng Cong",
@@ -219,7 +219,7 @@ const catalog: DemoProduct[] = [
     ],
   },
   {
-    code: "DM-TU-THAP-MOC",
+    code: "DMTUTHAPMOC",
     store: 900000000204n,
     category: CAT.tu,
     name: "Tủ thấp Mộc",
@@ -230,7 +230,7 @@ const catalog: DemoProduct[] = [
     variants: [{ name: "Óc chó", attr: color, price: 6_490_000, stock: 0 }],
   },
   {
-    code: "DM-SOFA-GOC-LUA",
+    code: "DMSOFAGOCLUA",
     store: 900000000204n,
     category: CAT.sofa,
     name: "Sofa góc Lụa",
@@ -243,7 +243,7 @@ const catalog: DemoProduct[] = [
     ],
   },
   {
-    code: "DM-BAN-AN-TRON",
+    code: "DMBANANTRON",
     store: 900000000202n,
     category: CAT.ban,
     name: "Bàn ăn Tròn",
@@ -257,7 +257,7 @@ const catalog: DemoProduct[] = [
     ],
   },
   {
-    code: "DM-GHE-BANH-OM",
+    code: "DMGHEBANHOM",
     store: DEMO_STORE_ID,
     category: CAT.ghe,
     name: "Ghế bành Ôm",
@@ -271,7 +271,7 @@ const catalog: DemoProduct[] = [
     ],
   },
   {
-    code: "DM-DEN-BAN-NANG",
+    code: "DMDENBANNANG",
     store: 900000000203n,
     category: CAT.den,
     name: "Đèn bàn Nắng",
@@ -282,7 +282,7 @@ const catalog: DemoProduct[] = [
     variants: [{ name: "Đồng", attr: color, price: 990_000, stock: 25 }],
   },
   {
-    code: "DM-KE-SACH-THEM",
+    code: "DMKESACHTHEM",
     store: DEMO_STORE_ID,
     category: CAT.ke,
     name: "Kệ sách Thềm",
@@ -293,7 +293,7 @@ const catalog: DemoProduct[] = [
     variants: [{ name: "Xám than", attr: color, price: 5_490_000, stock: 4 }],
   },
   {
-    code: "DM-BAN-PHU-NAU",
+    code: "DMBANPHUNAU",
     store: 900000000204n,
     category: CAT.ban,
     name: "Bàn phụ Nâu",
@@ -304,7 +304,7 @@ const catalog: DemoProduct[] = [
     variants: [{ name: "Gỗ sồi", attr: color, price: 1_490_000, stock: 18 }],
   },
   {
-    code: "DM-GHE-DON-DEM",
+    code: "DMGHEDONDEM",
     store: DEMO_STORE_ID,
     category: CAT.ghe,
     name: "Ghế đôn Đệm",
@@ -315,7 +315,7 @@ const catalog: DemoProduct[] = [
     variants: [{ name: "Đỏ rượu", attr: color, price: 1_290_000, stock: 14 }],
   },
   {
-    code: "DM-TU-DAU-GIUONG",
+    code: "DMTUDAUGIUONG",
     store: 900000000202n,
     category: CAT.tu,
     name: "Tủ đầu giường Nhã",

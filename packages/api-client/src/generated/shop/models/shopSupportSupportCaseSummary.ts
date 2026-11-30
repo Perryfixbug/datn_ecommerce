@@ -11,6 +11,8 @@ import type { ShopSupportSupportCaseSummaryStatus } from "./shopSupportSupportCa
 
 export interface ShopSupportSupportCaseSummary {
   caseId: ShopSupportCaseId
+  /** Mã hồ sơ công khai dùng trên URL trình duyệt; xem CaseCode. */
+  caseCode: string
   kind: ShopSupportSupportCaseSummaryKind
   /** ChoXuLy: còn mở; DaXuLy: đã kết luận và khóa bổ sung. Cùng miền với Admin A-029. */
   status: ShopSupportSupportCaseSummaryStatus

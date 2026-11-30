@@ -12,6 +12,8 @@ import type { ShopCatalogPrice } from "./shopCatalogPrice.js"
  */
 export interface ShopCatalogProductCard {
   productId: BuyerAccountAddressId
+  /** Mã sản phẩm công khai (SP…) dùng trên URL trình duyệt. */
+  code: string
   name: string
   /**
    * Ảnh đại diện; null khi sản phẩm chưa có ảnh hợp lệ.
@@ -24,6 +26,8 @@ export interface ShopCatalogProductCard {
   maxPrice: ShopCatalogPrice
   inStock: boolean
   storeId: BuyerAccountAddressId
+  /** Mã gian hàng công khai (CH…) dùng trên URL trình duyệt. */
+  storeCode: string
   storeName: string
   /** Tên tỉnh/thành của gian hàng. */
   provinceName: string

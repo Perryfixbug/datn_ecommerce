@@ -8,7 +8,9 @@ import { PublicStoreService } from "./public-store.service.js"
 import {
   CatalogSearchController,
   PublicCategoriesController,
+  PublicProductsByCodeController,
   PublicProductsController,
+  PublicStoresByCodeController,
   PublicStoresController,
   ShopHomepageController,
 } from "./shop-catalog.controller.js"
@@ -19,8 +21,10 @@ import { ShopCatalogService } from "./shop-catalog.service.js"
   controllers: [
     ShopHomepageController,
     PublicCategoriesController,
+    PublicProductsByCodeController,
     PublicProductsController,
     CatalogSearchController,
+    PublicStoresByCodeController,
     PublicStoresController,
   ],
   providers: [

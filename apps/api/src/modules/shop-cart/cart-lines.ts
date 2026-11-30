@@ -21,7 +21,11 @@ export function lineStatus(
  * nhóm mới nhất trước; trùng thời điểm thì itemId giảm dần để thứ tự ổn định.
  */
 export function groupCart(
-  lines: (CartLine & { storeId: string; storeName: string })[]
+  lines: (CartLine & {
+    storeId: string
+    storeCode: string
+    storeName: string
+  })[]
 ): Cart {
   const newestFirst = [...lines].sort(
     (a, b) =>
@@ -29,8 +33,13 @@ export function groupCart(
       (BigInt(b.itemId) > BigInt(a.itemId) ? 1 : -1)
   )
   const groups = new Map<string, Cart["groups"][number]>()
-  for (const { storeId, storeName, ...line } of newestFirst) {
-    const group = groups.get(storeId) ?? { storeId, storeName, items: [] }
+  for (const { storeId, storeCode, storeName, ...line } of newestFirst) {
+    const group = groups.get(storeId) ?? {
+      storeId,
+      storeCode,
+      storeName,
+      items: [],
+    }
     group.items.push(line)
     groups.set(storeId, group)
   }

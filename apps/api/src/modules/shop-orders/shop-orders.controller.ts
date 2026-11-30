@@ -12,6 +12,7 @@ import {
 import type { z } from "zod"
 import {
   BuyerOrdersCancelBuyerOrderBody,
+  BuyerOrdersGetBuyerOrderByCodeParams,
   BuyerOrdersGetBuyerOrderParams,
   BuyerOrdersListBuyerOrdersQueryParams,
   BuyerOrdersMarkBuyerReturnShippedBody,
@@ -53,6 +54,19 @@ export class ShopOrdersController {
     @Query(new ZodValidationPipe(listQuery)) query: BuyerOrderQuery
   ) {
     return this.orders.list(requireBuyer(request), query)
+  }
+
+  // Hai đoạn by-code/:storeOrderCode không trùng route ba đoạn :orderId/stores/:storeId.
+  @Get("by-code/:storeOrderCode")
+  detailByCode(
+    @Req() request: AuthRequest,
+    @Param(new ZodValidationPipe(BuyerOrdersGetBuyerOrderByCodeParams))
+    params: z.infer<typeof BuyerOrdersGetBuyerOrderByCodeParams>
+  ) {
+    return this.orders.detailByCode(
+      requireBuyer(request),
+      params.storeOrderCode
+    )
   }
 
   @Get(":orderId/stores/:storeId")

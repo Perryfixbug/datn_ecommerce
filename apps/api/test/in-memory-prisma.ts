@@ -126,12 +126,12 @@ export class Table<T extends Row> {
   }
 
   findMany = async (
-    args: { where?: Row; orderBy?: unknown; take?: number } = {}
+    args: { where?: Row; orderBy?: unknown; skip?: number; take?: number } = {}
   ) =>
     sort(
       this.filter(args.where).map((row) => this.view(row)),
       args.orderBy
-    ).slice(0, args.take ?? Infinity)
+    ).slice(args.skip ?? 0, (args.skip ?? 0) + (args.take ?? Infinity))
 
   findFirst = async (args: { where?: Row; orderBy?: unknown } = {}) =>
     (await this.findMany({ ...args, take: 1 }))[0] ?? null

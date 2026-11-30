@@ -11,6 +11,7 @@ import type {
   BuyerOrdersRequestBuyerReturnBody,
 } from "../../../../../packages/api-contract/src/generated/shop.js"
 import { Prisma } from "../../../generated/prisma/client.js"
+import { normalizeCode } from "../../common/public-code.js"
 import { PrismaService } from "../../infrastructure/database/prisma.service.js"
 import {
   OrderLifecycleService,
@@ -190,6 +191,27 @@ export class ShopOrdersService {
       this.settled(tx, buyerId, key, now)
     )
     return toBuyerOrderDetail(row, now)
+  }
+
+  /** Chi tiết theo mã đơn shop trên URL; mã không tồn tại hoặc đơn của người khác đều trả 404. */
+  async detailByCode(
+    buyerId: bigint,
+    storeOrderCode: string,
+    now = new Date()
+  ) {
+    const row = await this.db.donHangRieng.findFirst({
+      where: {
+        maDonHangRieng: normalizeCode(storeOrderCode),
+        donHang: { idNguoiMua: buyerId },
+      },
+      select: { idDonHang: true, idCuaHang: true },
+    })
+    if (!row) notFound()
+    return this.detail(
+      buyerId,
+      { idDonHang: row.idDonHang, idCuaHang: row.idCuaHang },
+      now
+    )
   }
 
   async cancel(

@@ -107,7 +107,7 @@ describe("Seller return disputes HTTP (S-043, S-044)", () => {
                 thoiGianGui: T0,
                 donHangRieng: {
                   maDonHangRieng: `DH${row.idDonHang}`,
-                  cuaHang: { tenShop: "Gỗ Việt" },
+                  cuaHang: { tenShop: "Gỗ Việt", maShop: "CH10" },
                   donHang: {
                     maDonHang: null,
                     nguoiMua: { nguoiDung: { hoTen: "Nguyễn Văn An" } },

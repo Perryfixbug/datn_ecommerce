@@ -155,13 +155,13 @@ describe("Seller notifications HTTP (S-038–S-040)", () => {
     ).toBeNull()
     expect(
       (await t.as("a").get("/seller/notifications/4").expect(200)).body.target
-    ).toEqual({ kind: "case", id: "dispute:5:10" })
+    ).toEqual({ kind: "case", id: "dispute:5:10", code: null, name: null })
     expect(
       (await t.as("a").get("/seller/notifications/3").expect(200)).body.target
-    ).toEqual({ kind: "store", id: "11" })
+    ).toEqual({ kind: "store", id: "11", code: null, name: null })
     expect(
       (await t.as("b").get("/seller/notifications/5").expect(200)).body.target
-    ).toEqual({ kind: "order", id: "6:20" })
+    ).toEqual({ kind: "order", id: "6:20", code: null, name: null })
     await t.as("a").get("/seller/notifications/5").expect(404)
     await t.as("a").get("/seller/notifications/0").expect(400)
     expect(notices.writes).toBe(0)

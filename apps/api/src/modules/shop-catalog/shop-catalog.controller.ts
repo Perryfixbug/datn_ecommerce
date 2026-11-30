@@ -4,11 +4,13 @@ import {
   CatalogSearchSearchProductsQueryParams,
   CatalogSearchSearchStoresQueryParams,
   CatalogSearchSuggestKeywordsQueryParams,
+  PublicProductsByCodeGetProductDetailByCodeParams,
   PublicProductsGetProductDetailParams,
   PublicProductsGetVariantQuoteParams,
   PublicProductsGetVariantQuoteQueryParams,
   PublicProductsListProductsQueryParams,
   PublicProductsListRecommendationsQueryParams,
+  PublicStoresByCodeGetPublicStoreByCodeParams,
   PublicStoresGetPublicStoreParams,
   PublicStoresListStoreProductsParams,
   PublicStoresListStoreProductsQueryParams,
@@ -128,6 +130,23 @@ export class PublicProductsController {
   }
 }
 
+// Route hai đoạn by-code/:code không trùng /:productId (một đoạn) hay
+// /:productId/variants/:variantId (ba đoạn).
+@Controller("products/by-code")
+export class PublicProductsByCodeController {
+  constructor(private readonly service: ShopCatalogService) {}
+
+  @Get(":code")
+  detail(
+    @Param(
+      new ZodValidationPipe(PublicProductsByCodeGetProductDetailByCodeParams)
+    )
+    params: z.infer<typeof PublicProductsByCodeGetProductDetailByCodeParams>
+  ) {
+    return this.service.productDetailByCode(params.code)
+  }
+}
+
 @Controller("search")
 export class CatalogSearchController {
   constructor(
@@ -161,6 +180,21 @@ export class CatalogSearchController {
     query: z.infer<typeof suggestQuery>
   ) {
     return this.catalog.suggestions(query.q, query.limit)
+  }
+}
+
+// stores/by-code/:code là hai đoạn sau stores nên không trùng stores/:storeId;
+// stores/:storeId/products chỉ khớp đoạn cuối "products".
+@Controller("stores/by-code")
+export class PublicStoresByCodeController {
+  constructor(private readonly service: PublicStoreService) {}
+
+  @Get(":code")
+  store(
+    @Param(new ZodValidationPipe(PublicStoresByCodeGetPublicStoreByCodeParams))
+    params: z.infer<typeof PublicStoresByCodeGetPublicStoreByCodeParams>
+  ) {
+    return this.service.storeByCode(params.code)
   }
 }
 

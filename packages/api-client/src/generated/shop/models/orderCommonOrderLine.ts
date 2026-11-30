@@ -14,6 +14,8 @@ export interface OrderCommonOrderLine {
   /** Dòng đơn khóa theo (orderId, storeId, variantId). */
   variantId: OrderCommonEntityId
   productId: OrderCommonEntityId
+  /** Mã sản phẩm công khai (SP…) để dẫn tới trang sản phẩm trên storefront; vẫn có khi sản phẩm đã ẩn/xóa (trang sản phẩm khi đó trả 404). */
+  productCode: string
   name: string
   variantName: string
   /** @minimum 1 */

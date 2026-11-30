@@ -109,6 +109,7 @@ model OrderEvent {
 model OrderLine {
   @doc("Dòng đơn khóa theo (orderId, storeId, variantId).") variantId: EntityId;
   productId: EntityId;
+  @doc("Mã sản phẩm công khai (SP…) để dẫn tới trang sản phẩm trên storefront; vẫn có khi sản phẩm đã ẩn/xóa (trang sản phẩm khi đó trả 404).") productCode: string;
   name: string;
   variantName: string;
   @minValue(1) quantity: int32;
