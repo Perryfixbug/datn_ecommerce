@@ -7,6 +7,7 @@ import {
   useProductsGetProduct,
   useProductsUpdate,
 } from "@shared/api-client/shop"
+import { productPath } from "@shared/ui/lib/public-refs"
 import { cn } from "@shared/ui/lib/utils"
 import { useQueryClient } from "@tanstack/react-query"
 import { useLocale, useTranslations } from "next-intl"
@@ -115,15 +116,21 @@ function DetailContent({
       <div className="flex flex-wrap items-center justify-between gap-4">
         <h1 className={ui.pageTitle}>{t("title")}</h1>
         <div className="flex flex-wrap gap-2">
-          {/* Trang sản phẩm công khai nằm ở storefront (ứng dụng người mua). */}
-          <a
-            href={storefrontHref(`/products/${product.productId}`, locale)}
-            target="_blank"
-            rel="noreferrer noopener"
-            className={cn(ui.outline, "text-[#247456]")}
-          >
-            {t("viewAsBuyer")}
-          </a>
+          {/* Trang sản phẩm công khai nằm ở storefront (ứng dụng người mua);
+              URL theo slug tên + mã sản phẩm, không lộ id. */}
+          {product.code && (
+            <a
+              href={storefrontHref(
+                productPath({ name: product.name, code: product.code }),
+                locale
+              )}
+              target="_blank"
+              rel="noreferrer noopener"
+              className={cn(ui.outline, "text-[#247456]")}
+            >
+              {t("viewAsBuyer")}
+            </a>
+          )}
           <button
             type="button"
             className={ui.outline}

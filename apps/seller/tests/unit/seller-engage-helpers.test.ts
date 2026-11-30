@@ -131,48 +131,103 @@ describe("tin nhắn", () => {
 
 describe("đích thông báo", () => {
   it("điều hướng theo kind và định dạng id", () => {
-    expect(sellerNotificationHref({ kind: "order", id: "41:7" }, null)).toEqual(
-      { pathname: "/orders/41", query: { store: "7" } }
-    )
-    expect(sellerNotificationHref({ kind: "order", id: "41" }, "7")).toBeNull()
     expect(
-      sellerNotificationHref({ kind: "case", id: "dispute:41:7" }, null)
+      sellerNotificationHref(
+        { kind: "order", id: "41:7", code: null, name: null },
+        null
+      )
+    ).toEqual({ pathname: "/orders/41", query: { store: "7" } })
+    expect(
+      sellerNotificationHref(
+        { kind: "order", id: "41", code: null, name: null },
+        "7"
+      )
+    ).toBeNull()
+    expect(
+      sellerNotificationHref(
+        { kind: "case", id: "dispute:41:7", code: null, name: null },
+        null
+      )
     ).toEqual({
       pathname: "/disputes/dispute%3A41%3A7",
       query: { store: "7" },
     })
     expect(
-      sellerNotificationHref({ kind: "case", id: "report:1" }, "7")
+      sellerNotificationHref(
+        { kind: "case", id: "report:1", code: null, name: null },
+        "7"
+      )
     ).toBeNull()
     expect(
-      sellerNotificationHref({ kind: "conversation", id: "3:7" }, null)
+      sellerNotificationHref(
+        { kind: "conversation", id: "3:7", code: null, name: null },
+        null
+      )
     ).toEqual({ pathname: "/messages", query: { store: "7", c: "3:7" } })
     expect(
-      sellerNotificationHref({ kind: "conversation", id: "bad" }, "7")
+      sellerNotificationHref(
+        { kind: "conversation", id: "bad", code: null, name: null },
+        "7"
+      )
     ).toBeNull()
-    expect(sellerNotificationHref({ kind: "review", id: "1" }, "7")).toEqual({
+    expect(
+      sellerNotificationHref(
+        { kind: "review", id: "1", code: null, name: null },
+        "7"
+      )
+    ).toEqual({
       pathname: "/reviews",
       query: { store: "7" },
     })
-    expect(sellerNotificationHref({ kind: "return", id: "1" }, "7")).toEqual({
+    expect(
+      sellerNotificationHref(
+        { kind: "return", id: "1", code: null, name: null },
+        "7"
+      )
+    ).toEqual({
       pathname: "/returns",
       query: { store: "7" },
     })
-    expect(sellerNotificationHref({ kind: "wallet", id: "1" }, "7")).toEqual({
+    expect(
+      sellerNotificationHref(
+        { kind: "wallet", id: "1", code: null, name: null },
+        "7"
+      )
+    ).toEqual({
       pathname: "/wallet",
       query: { store: "7" },
     })
-    expect(sellerNotificationHref({ kind: "product", id: "30" }, "7")).toEqual({
+    expect(
+      sellerNotificationHref(
+        { kind: "product", id: "30", code: null, name: null },
+        "7"
+      )
+    ).toEqual({
       pathname: "/products/30",
       query: { store: "7" },
     })
-    expect(sellerNotificationHref({ kind: "product", id: "x" }, "7")).toBeNull()
-    expect(sellerNotificationHref({ kind: "store", id: "8" }, null)).toEqual({
+    expect(
+      sellerNotificationHref(
+        { kind: "product", id: "x", code: null, name: null },
+        "7"
+      )
+    ).toBeNull()
+    expect(
+      sellerNotificationHref(
+        { kind: "store", id: "8", code: null, name: null },
+        null
+      )
+    ).toEqual({
       pathname: "/store",
       query: { store: "8" },
     })
     // Thiếu cửa hàng thì không đoán đích.
-    expect(sellerNotificationHref({ kind: "review", id: "1" }, null)).toBeNull()
+    expect(
+      sellerNotificationHref(
+        { kind: "review", id: "1", code: null, name: null },
+        null
+      )
+    ).toBeNull()
     expect(sellerNotificationHref(null, "7")).toBeNull()
   })
 
