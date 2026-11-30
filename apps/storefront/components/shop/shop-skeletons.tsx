@@ -40,7 +40,7 @@ export function ShopSkeleton({
 }
 
 /** Đầu trang người mua (ShopHeader): logo, menu, ô tìm kiếm, biểu tượng. */
-export function ShopHeaderSkeleton() {
+function ShopHeaderSkeleton() {
   return (
     <div className="bg-[#fcf3e8]">
       <div className="anha-shop-width flex items-center gap-8 py-4 lg:min-h-28">
@@ -61,7 +61,7 @@ export function ShopHeaderSkeleton() {
 }
 
 /** Thẻ sản phẩm (ShopProductCard): ảnh vuông và ba dòng chữ. */
-export function ProductCardSkeleton() {
+function ProductCardSkeleton() {
   return (
     <li className="flex flex-col overflow-hidden rounded-lg bg-[#f3efe9]">
       <Bone className="aspect-square rounded-none" />
