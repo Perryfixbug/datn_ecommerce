@@ -24,29 +24,32 @@ export type CheckoutSource =
     }
 
 /**
- * Đọc nguồn báo giá từ URL: `?items=id1,id2` (dòng giỏ đã chọn) hoặc
- * `?buyNow=<productId>:<variantId>:<quantity>` (mua ngay). Ưu tiên mua ngay
- * khi hợp lệ; trả null khi không có nguồn hợp lệ.
+ * Kiểm tra nguồn báo giá đọc lại từ sessionStorage (dữ liệu có thể cũ hoặc bị
+ * sửa tay): id dòng giỏ hợp lệ, bỏ trùng, tối đa 100; mua ngay cần id sản
+ * phẩm/biến thể hợp lệ và số lượng trong biên. Trả null khi không hợp lệ.
  */
-export function parseCheckoutSource(params: {
-  items?: string | string[]
-  buyNow?: string | string[]
-}): CheckoutSource | null {
-  const buyNow = typeof params.buyNow === "string" ? params.buyNow : ""
-  const [productId = "", variantId = "", rawQuantity = ""] = buyNow.split(":")
-  const quantity = /^[1-9][0-9]{0,9}$/.test(rawQuantity)
-    ? Number(rawQuantity)
-    : 0
-  if (
-    ID.test(productId) &&
-    ID.test(variantId) &&
-    quantity >= 1 &&
-    quantity <= MAX_QUANTITY
-  )
-    return { kind: "buyNow", productId, variantId, quantity }
-  const items = typeof params.items === "string" ? params.items : ""
+export function normalizeCheckoutSource(value: unknown): CheckoutSource | null {
+  if (!value || typeof value !== "object") return null
+  const raw = value as Record<string, unknown>
+  if (raw.kind === "buyNow") {
+    const { productId, variantId, quantity } = raw
+    return typeof productId === "string" &&
+      ID.test(productId) &&
+      typeof variantId === "string" &&
+      ID.test(variantId) &&
+      Number.isInteger(quantity) &&
+      (quantity as number) >= 1 &&
+      (quantity as number) <= MAX_QUANTITY
+      ? { kind: "buyNow", productId, variantId, quantity: quantity as number }
+      : null
+  }
+  if (raw.kind !== "cart" || !Array.isArray(raw.cartItemIds)) return null
   const cartItemIds = [
-    ...new Set(items.split(",").filter((id) => ID.test(id))),
+    ...new Set(
+      raw.cartItemIds.filter(
+        (id): id is string => typeof id === "string" && ID.test(id)
+      )
+    ),
   ].slice(0, 100)
   return cartItemIds.length ? { kind: "cart", cartItemIds } : null
 }

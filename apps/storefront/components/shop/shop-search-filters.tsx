@@ -6,9 +6,11 @@ import {
 } from "@shared/api-client/shop"
 import { AnhaSelect } from "@shared/ui/components/anha-select"
 import { useTranslations } from "next-intl"
-import { useState, type FormEvent } from "react"
+import { categorySlugIndex } from "@shared/ui/lib/public-refs"
+import { useMemo, useState, type FormEvent } from "react"
 import { Link, useRouter } from "@/i18n/navigation"
 import {
+  CATEGORY_PARAM,
   filtersToQuery,
   parseCatalogFilters,
   PRODUCT_SORTS,
@@ -35,7 +37,7 @@ export function ShopSearchFilters({ filters }: { filters: CatalogFilters }) {
     query: { staleTime: 60 * 60_000, retry: false },
   })
   const [draft, setDraft] = useState({
-    categoryId: filters.categoryId ?? "",
+    category: filters.category ?? "",
     provinceCode: filters.provinceCode ?? "",
     minPrice: filters.minPrice ?? "",
     maxPrice: filters.maxPrice ?? "",
@@ -47,14 +49,22 @@ export function ShopSearchFilters({ filters }: { filters: CatalogFilters }) {
   function submit(event: FormEvent) {
     event.preventDefault()
     // Chuẩn hóa qua cùng bộ đọc URL để bỏ giá trị sai định dạng.
+    const { category, ...rest } = draft
     const next = parseCatalogFilters({
       q: filters.q,
       tab: filters.tab,
-      ...draft,
+      [CATEGORY_PARAM]: category,
+      ...rest,
     })
     router.push({ pathname: "/search", query: filtersToQuery(next) })
   }
 
+  // Giá trị chọn là slug danh mục (tham số URL), không phải id.
+  const slugs = useMemo(
+    () => categorySlugIndex(categories.data?.items ?? []).slugById,
+    [categories.data]
+  )
+  const slugOf = (id: string) => slugs.get(id) ?? ""
   const topCategories = (categories.data?.items ?? []).filter(
     (item) => item.parentId == null
   )
@@ -73,10 +83,10 @@ export function ShopSearchFilters({ filters }: { filters: CatalogFilters }) {
           {t("category")}
           <AnhaSelect
             className={field}
-            value={draft.categoryId}
+            value={draft.category}
             disabled={!categories.isSuccess}
             onValueChange={(next) =>
-              setDraft((d) => ({ ...d, categoryId: next }))
+              setDraft((d) => ({ ...d, category: next }))
             }
             options={[
               {
@@ -86,9 +96,9 @@ export function ShopSearchFilters({ filters }: { filters: CatalogFilters }) {
                   : t("allCategories"),
               },
               ...topCategories.flatMap((category) => [
-                { value: category.categoryId, label: category.name },
+                { value: slugOf(category.categoryId), label: category.name },
                 ...childrenOf(category.categoryId).map((child) => ({
-                  value: child.categoryId,
+                  value: slugOf(child.categoryId),
                   label: `— ${child.name}`,
                 })),
               ]),

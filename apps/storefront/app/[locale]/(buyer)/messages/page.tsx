@@ -1,14 +1,15 @@
+import { CONVERSATION_PARAM } from "@/components/engage/engage-helpers"
 import { MessagesView } from "@/components/engage/messages-view"
 
 export default async function MessagesPage({
   searchParams,
 }: {
-  searchParams: Promise<{ c?: string | string[] }>
+  searchParams: Promise<Record<string, string | string[] | undefined>>
 }) {
-  const { c } = await searchParams
+  const shop = (await searchParams)[CONVERSATION_PARAM]
   return (
     <MessagesView
-      initialConversationId={typeof c === "string" && c ? c : undefined}
+      initialStoreCode={typeof shop === "string" && shop ? shop : undefined}
     />
   )
 }

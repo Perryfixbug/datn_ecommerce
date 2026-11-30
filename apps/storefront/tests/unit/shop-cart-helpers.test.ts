@@ -2,7 +2,7 @@ import { describe, expect, it } from "vitest"
 
 import {
   cartSelectionSummary,
-  checkoutItemsParam,
+  checkoutCartSource,
   groupSelection,
   isSelectable,
   lineStatusInfo,
@@ -19,6 +19,7 @@ function line(
   return {
     itemId,
     productId: `p${itemId}`,
+    productCode: `SP${itemId}`,
     variantId: `v${itemId}`,
     name: `Sản phẩm ${itemId}`,
     variantName: "Mặc định",
@@ -40,6 +41,7 @@ const cart: ShopCart = {
   groups: [
     {
       storeId: "1",
+      storeCode: "CH1",
       storeName: "Nhà Gỗ",
       items: [
         line("11", { quantity: 2, price: "90000", lineTotal: "180000" }),
@@ -48,6 +50,7 @@ const cart: ShopCart = {
     },
     {
       storeId: "2",
+      storeCode: "CH2",
       storeName: "Vân Home",
       items: [
         line("21", { quantity: 3, lineTotal: "300000" }),
@@ -88,7 +91,10 @@ describe("giỏ hàng", () => {
     expect(summary.count).toBe(2)
     expect(summary.quantity).toBe(5)
     expect(summary.subtotal).toBe(480000n)
-    expect(checkoutItemsParam(summary.lines)).toBe("11,21")
+    expect(checkoutCartSource(summary.lines)).toEqual({
+      kind: "cart",
+      cartItemIds: ["11", "21"],
+    })
     expect(cartSelectionSummary(undefined, ["11"]).count).toBe(0)
   })
 })

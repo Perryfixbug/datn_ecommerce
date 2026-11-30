@@ -138,9 +138,10 @@ it("only sends a scoped cancellation after a non-blank reason is confirmed", asy
     availableActions: ["cancel"],
   }
   const bodies: unknown[] = []
+  // Trang tải đơn theo mã đơn shop; thao tác vẫn gọi theo id lấy từ dữ liệu.
   const DETAIL = `${API}/orders/12/stores/34`
   server.use(
-    http.get(DETAIL, () => HttpResponse.json(order)),
+    http.get(`${API}/orders/by-code/DR34`, () => HttpResponse.json(order)),
     http.post(`${DETAIL}/cancellation`, async ({ request }) => {
       bodies.push(await request.json())
       order.status = "DaHuy"
@@ -156,7 +157,7 @@ it("only sends a scoped cancellation after a non-blank reason is confirmed", asy
   )
   renderWithProviders(
     <WithMessages>
-      <BuyerOrderDetails orderId="12" storeId="34" />
+      <BuyerOrderDetails storeOrderCode="DR34" />
     </WithMessages>
   )
 

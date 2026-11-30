@@ -113,7 +113,7 @@ it("hiện thống kê đơn theo trạng thái và đơn gần đây như Figma
   }
 
   const recent = await screen.findByRole("link", { name: /Ghế bành Ôm × 1/ })
-  expect(recent).toHaveAttribute("href", "/orders/500/stores/10")
+  expect(recent).toHaveAttribute("href", "/orders/DH50010")
   expect(recent).toHaveTextContent("Đơn DH50010 · Nhà Gỗ")
   expect(await screen.findByText("0900000123")).toBeInTheDocument()
   expect(

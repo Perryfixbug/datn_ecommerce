@@ -5,6 +5,7 @@ import { afterEach, expect, it, vi } from "vitest"
 
 import { ShopProductCard } from "@/components/shop/shop-product-card"
 import type { ProductCard } from "@/components/shop/shop-types"
+import { useCheckoutStore } from "@/lib/stores/checkout-store"
 
 import shop from "../../messages/vi/shop.json"
 import { server } from "../mocks/server"
@@ -28,12 +29,17 @@ vi.mock("@/i18n/navigation", () => ({
   useRouter: () => ({ push, replace: vi.fn(), refresh: vi.fn() }),
 }))
 
-afterEach(() => push.mockReset())
+afterEach(() => {
+  push.mockReset()
+  sessionStorage.clear()
+  useCheckoutStore.setState({ source: null })
+})
 
 const API = "http://localhost:3000/api/v1"
 
 const card = {
   productId: "100",
+  code: "SPGBO1",
   name: "Ghế bành Ôm",
   storeName: "Nhà Gỗ",
   price: "4990000",
@@ -75,7 +81,7 @@ it("bấm vào thẻ (kể cả vùng phủ) dẫn tới chi tiết sản phẩm
   renderCard()
   expect(screen.getByRole("link", { name: "Ghế bành Ôm" })).toHaveAttribute(
     "href",
-    "/products/100"
+    "/products/ghe-banh-om-SPGBO1"
   )
 })
 
@@ -92,9 +98,13 @@ it("Mua ngay: chọn phân loại rồi chuyển tới thanh toán", async () =>
     [...dialog.querySelectorAll("button[type=submit]")][0] as HTMLElement
   )
 
-  expect(push).toHaveBeenCalledWith({
-    pathname: "/checkout",
-    query: { buyNow: "100:1002:2" },
+  // Lựa chọn mua ngay nằm trong store phiên, URL chỉ là /checkout.
+  expect(push).toHaveBeenCalledWith("/checkout")
+  expect(useCheckoutStore.getState().source).toEqual({
+    kind: "buyNow",
+    productId: "100",
+    variantId: "1002",
+    quantity: 2,
   })
 })
 

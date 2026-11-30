@@ -3,7 +3,6 @@ import { describe, expect, it } from "vitest"
 import {
   apiErrorStatus,
   backgroundImage,
-  buyNowParam,
   clampQuantity,
   cycleIndex,
   formatPriceRange,
@@ -115,9 +114,5 @@ describe("shop helpers", () => {
     expect(wholesaleUnitPrice("1000", tiers, 10)).toBe("800")
     expect(wholesaleUnitPrice("1000", tiers, 500)).toBe("800")
     expect(wholesaleUnitPrice("1000", [], 50)).toBe("1000")
-  })
-
-  it("tạo tham số mua ngay cho trang đặt hàng", () => {
-    expect(buyNowParam("12", "34", 2)).toBe("12:34:2")
   })
 })

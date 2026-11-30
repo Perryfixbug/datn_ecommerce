@@ -10,6 +10,7 @@ import {
   Truck,
   type LucideIcon,
 } from "lucide-react"
+import { orderPath } from "@shared/ui/lib/public-refs"
 import { useTranslations } from "next-intl"
 import type { ReactNode } from "react"
 import {
@@ -119,7 +120,7 @@ function RecentOrders() {
         return (
           <li key={`${order.orderId}:${order.storeId}`}>
             <Link
-              href={`/orders/${order.orderId}/stores/${order.storeId}`}
+              href={orderPath(order.storeOrderCode)}
               className="flex gap-3 rounded-lg p-1 transition-colors hover:bg-[#f3efe9]"
             >
               <LineThumb src={first?.imageUrl} size="sm" />

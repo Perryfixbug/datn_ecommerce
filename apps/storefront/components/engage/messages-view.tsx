@@ -50,16 +50,17 @@ function conversationsKey(unread: boolean) {
 
 /**
  * Trang tin nhắn người mua theo khung chat-noi-nguoi-mua: danh sách hội thoại
- * (lọc chưa đọc, tìm theo tên) và luồng tin của hội thoại đang chọn.
+ * (lọc chưa đọc, tìm theo tên) và luồng tin của hội thoại đang chọn. Hội thoại
+ * được chọn theo mã gian hàng trên URL (`?shop=`), không theo id hội thoại.
  */
 export function MessagesView({
-  initialConversationId,
+  initialStoreCode,
 }: {
-  initialConversationId?: string
+  initialStoreCode?: string
 }) {
   const t = useTranslations("engage.messages")
   const router = useRouter()
-  const [selected, setSelected] = useState(initialConversationId)
+  const [selected, setSelected] = useState(initialStoreCode?.toUpperCase())
   const [unread, setUnread] = useState(false)
   const [search, setSearch] = useState("")
   const list = useInfiniteQuery({
@@ -85,12 +86,16 @@ export function MessagesView({
         item.store.name.toLocaleLowerCase("vi").includes(keyword)
       )
     : conversations
-  const active = conversations.find((item) => item.conversationId === selected)
+  const active = conversations.find((item) => item.store.code === selected)
+  // Mã gian hàng trên URL chưa khớp hội thoại nào (sau khi tải) thì về danh sách.
+  const showThread = Boolean(active || (selected && list.isPending))
   const unreadTotal = list.data?.pages[0]?.unreadConversationCount ?? 0
 
-  function select(id: string | undefined) {
-    setSelected(id)
-    router.replace(id ? conversationHref(id) : "/messages", { scroll: false })
+  function select(storeCode: string | undefined) {
+    setSelected(storeCode)
+    router.replace(storeCode ? conversationHref(storeCode) : "/messages", {
+      scroll: false,
+    })
   }
 
   return (
@@ -105,7 +110,7 @@ export function MessagesView({
       </h1>
       <div className="grid min-h-[560px] overflow-hidden rounded-lg border border-[#d8ccbe] bg-[#fbf8f3] md:grid-cols-[300px_1fr]">
         <aside
-          className={`flex flex-col border-[#d8ccbe] md:border-r ${selected ? "hidden md:flex" : "flex"}`}
+          className={`flex flex-col border-[#d8ccbe] md:border-r ${showThread ? "hidden md:flex" : "flex"}`}
         >
           <div className="flex items-center gap-2 p-3">
             <label className="relative flex-1">
@@ -158,8 +163,8 @@ export function MessagesView({
                 <li key={item.conversationId}>
                   <ConversationRow
                     item={item}
-                    active={item.conversationId === selected}
-                    onSelect={() => select(item.conversationId)}
+                    active={item.store.code === selected}
+                    onSelect={() => select(item.store.code)}
                   />
                 </li>
               ))}
@@ -177,15 +182,19 @@ export function MessagesView({
           </div>
         </aside>
         <div
-          className={`min-w-0 ${selected ? "flex" : "hidden md:flex"} flex-col`}
+          className={`min-w-0 ${showThread ? "flex" : "hidden md:flex"} flex-col`}
         >
-          {selected ? (
+          {active ? (
             <Thread
-              key={selected}
-              conversationId={selected}
+              key={active.conversationId}
+              conversationId={active.conversationId}
               conversation={active}
               onBack={() => select(undefined)}
             />
+          ) : showThread ? (
+            <p role="status" className="m-auto p-8 text-sm text-[#6b6863]">
+              {t("loadingConversations")}
+            </p>
           ) : (
             <div className="m-auto grid place-items-center gap-2 p-8 text-center">
               <span className="grid size-12 place-items-center rounded-full bg-[#e3efe8] text-[#247456]">

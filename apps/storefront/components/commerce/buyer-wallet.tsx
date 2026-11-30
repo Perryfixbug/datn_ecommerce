@@ -7,6 +7,7 @@ import {
 } from "@shared/api-client/shop"
 import { AnhaSelect } from "@shared/ui/components/anha-select"
 import { useInfiniteQuery } from "@tanstack/react-query"
+import { orderPath } from "@shared/ui/lib/public-refs"
 import { Wallet } from "lucide-react"
 import { useTranslations } from "next-intl"
 import { useState } from "react"
@@ -17,7 +18,6 @@ import {
   failureText,
   formatDateTime,
   formatMoney,
-  orderDetailPath,
   readFailure,
 } from "./commerce-helpers"
 import type { WalletTransaction } from "./commerce-types"
@@ -246,9 +246,9 @@ function TransactionRow({ item }: { item: WalletTransaction }) {
             .join(" · ")}
         </span>
         {order &&
-          (item.orderId && item.storeId ? (
+          (item.storeOrderCode ? (
             <Link
-              href={orderDetailPath(item.orderId, item.storeId)}
+              href={orderPath(item.storeOrderCode)}
               className="block text-xs font-semibold text-[#247456] hover:underline"
             >
               {order}

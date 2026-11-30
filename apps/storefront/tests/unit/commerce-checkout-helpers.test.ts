@@ -5,7 +5,7 @@ import {
   conflictQuote,
   isExpired,
   newIdempotencyKey,
-  parseCheckoutSource,
+  normalizeCheckoutSource,
   pickMethod,
   placeFingerprint,
   previewBody,
@@ -21,32 +21,63 @@ const conflict = (data: unknown) =>
   readFailure({ response: { status: 409, data } })
 
 describe("nguồn báo giá", () => {
-  it("đọc dòng giỏ đã chọn, bỏ id sai và trùng", () => {
-    expect(parseCheckoutSource({ items: "11,abc,12,11,0" })).toEqual({
-      kind: "cart",
-      cartItemIds: ["11", "12"],
-    })
-    expect(parseCheckoutSource({ items: "" })).toBeNull()
-    expect(parseCheckoutSource({})).toBeNull()
-    expect(parseCheckoutSource({ items: ["11"] })).toBeNull()
+  it("kiểm tra lại dòng giỏ đọc từ storage, bỏ id sai và trùng", () => {
+    expect(
+      normalizeCheckoutSource({
+        kind: "cart",
+        cartItemIds: ["11", "abc", "12", "11", "0", 5],
+      })
+    ).toEqual({ kind: "cart", cartItemIds: ["11", "12"] })
+    expect(
+      normalizeCheckoutSource({
+        kind: "cart",
+        cartItemIds: Array.from({ length: 120 }, (_, i) => String(i + 1)),
+      })
+    ).toMatchObject({ cartItemIds: expect.any(Array) })
+    expect(
+      (
+        normalizeCheckoutSource({
+          kind: "cart",
+          cartItemIds: Array.from({ length: 120 }, (_, i) => String(i + 1)),
+        }) as { cartItemIds: string[] }
+      ).cartItemIds
+    ).toHaveLength(100)
+    expect(
+      normalizeCheckoutSource({ kind: "cart", cartItemIds: [] })
+    ).toBeNull()
+    expect(
+      normalizeCheckoutSource({ kind: "cart", cartItemIds: "11" })
+    ).toBeNull()
+    expect(normalizeCheckoutSource({ kind: "other" })).toBeNull()
+    expect(normalizeCheckoutSource(null)).toBeNull()
+    expect(normalizeCheckoutSource("cart")).toBeNull()
   })
 
-  it("ưu tiên mua ngay hợp lệ và kiểm tra biên số lượng", () => {
-    expect(parseCheckoutSource({ buyNow: "5:7:2", items: "11" })).toEqual({
+  it("kiểm tra mua ngay và biên số lượng", () => {
+    const buyNow = (
+      productId: unknown,
+      variantId: unknown,
+      quantity: unknown
+    ) =>
+      normalizeCheckoutSource({
+        kind: "buyNow",
+        productId,
+        variantId,
+        quantity,
+      })
+    expect(buyNow("5", "7", 2)).toEqual({
       kind: "buyNow",
       productId: "5",
       variantId: "7",
       quantity: 2,
     })
-    expect(parseCheckoutSource({ buyNow: "5:7:2147483647" })).toMatchObject({
-      quantity: 2147483647,
-    })
-    expect(parseCheckoutSource({ buyNow: "5:7:2147483648" })).toBeNull()
-    expect(parseCheckoutSource({ buyNow: "5:7:0" })).toBeNull()
-    expect(parseCheckoutSource({ buyNow: "5:x:1", items: "11" })).toEqual({
-      kind: "cart",
-      cartItemIds: ["11"],
-    })
+    expect(buyNow("5", "7", 2147483647)).toMatchObject({ quantity: 2147483647 })
+    expect(buyNow("5", "7", 2147483648)).toBeNull()
+    expect(buyNow("5", "7", 0)).toBeNull()
+    expect(buyNow("5", "7", 1.5)).toBeNull()
+    expect(buyNow("5", "7", "2")).toBeNull()
+    expect(buyNow("5", "x", 1)).toBeNull()
+    expect(buyNow(5, "7", 1)).toBeNull()
   })
 
   it("dựng body preview one-of", () => {

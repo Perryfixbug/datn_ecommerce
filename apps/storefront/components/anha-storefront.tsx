@@ -4,6 +4,7 @@ import Image from "next/image"
 import { getTranslations } from "next-intl/server"
 import type { ReactNode } from "react"
 import { Link } from "@/i18n/navigation"
+import { loadCategoryIndex } from "@/lib/public-ref"
 import { ShopFooter } from "./shop/shop-footer"
 import { ShopHeader } from "./shop/shop-header"
 import {
@@ -13,6 +14,7 @@ import {
 } from "./shop/shop-helpers"
 import { ShopProductFeed, type FeedSource } from "./shop/shop-product-feed"
 import { shopRooms } from "./shop/shop-rooms"
+import { categoryQuery } from "./shop/shop-search-params"
 import { ShopState, type ShopStateKind } from "./shop/shop-state"
 import { ShopProductCard } from "./shop/shop-product-card"
 import type { HomepageItem, ProductCard, ProductPage } from "./shop/shop-types"
@@ -107,8 +109,13 @@ export async function HomepageSections({
 }: {
   items: readonly HomepageItem[]
 }) {
-  const t = await getTranslations("shop.home")
   if (!items.length) return null
+  const [t, categories] = await Promise.all([
+    getTranslations("shop.home"),
+    items.some((item) => item.kind === "category-section")
+      ? loadCategoryIndex()
+      : null,
+  ])
   return (
     <div className="anha-shop-width mt-12 grid gap-10">
       {items.map((item) =>
@@ -124,7 +131,9 @@ export async function HomepageSections({
                     <Link
                       href={{
                         pathname: "/search",
-                        query: { categoryId: category.categoryId },
+                        query: categoryQuery(
+                          categories?.slugById.get(category.categoryId)
+                        ),
                       }}
                       className="inline-flex h-10 items-center rounded-full border border-[#d8ccbe] bg-white px-5 text-sm font-medium text-[#252821] hover:border-[#247456] hover:text-[#247456]"
                     >

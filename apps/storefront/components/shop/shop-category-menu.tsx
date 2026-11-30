@@ -5,11 +5,14 @@ import {
   anhaMenuItemClass as itemClass,
   anhaMenuPanelClass,
 } from "@shared/ui/lib/anha-menu"
+import { categorySlugIndex } from "@shared/ui/lib/public-refs"
 import { cn } from "@shared/ui/lib/utils"
 import { ChevronDown } from "lucide-react"
 import { useTranslations } from "next-intl"
+import { useMemo } from "react"
 import { Link } from "@/i18n/navigation"
 import { loadFailureOf } from "./shop-helpers"
+import { categoryQuery } from "./shop-search-params"
 import { useDismissable } from "./use-dismissable"
 
 /**
@@ -24,6 +27,14 @@ export function ShopCategoryMenu() {
   })
   const all = categories.data?.items ?? []
   const roots = all.filter((item) => item.parentId == null)
+  const slugs = useMemo(
+    () => categorySlugIndex(categories.data?.items ?? []).slugById,
+    [categories.data]
+  )
+  const searchHref = (categoryId: string) => ({
+    pathname: "/search",
+    query: categoryQuery(slugs.get(categoryId)),
+  })
 
   return (
     <div ref={ref} className="relative">
@@ -69,10 +80,7 @@ export function ShopCategoryMenu() {
           {roots.map((root) => (
             <div key={root.categoryId}>
               <Link
-                href={{
-                  pathname: "/search",
-                  query: { categoryId: root.categoryId },
-                }}
+                href={searchHref(root.categoryId)}
                 onClick={() => setOpen(false)}
                 className={itemClass}
               >
@@ -83,10 +91,7 @@ export function ShopCategoryMenu() {
                 .map((child) => (
                   <Link
                     key={child.categoryId}
-                    href={{
-                      pathname: "/search",
-                      query: { categoryId: child.categoryId },
-                    }}
+                    href={searchHref(child.categoryId)}
                     onClick={() => setOpen(false)}
                     className={cn(itemClass, "min-h-9 pl-7 text-[13px]")}
                   >

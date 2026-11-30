@@ -2,13 +2,14 @@
 
 import {
   buyerOrdersListBuyerOrders,
+  getBuyerOrdersGetBuyerOrderByCodeQueryKey,
   getBuyerOrdersGetBuyerOrderQueryKey,
   getBuyerOrdersGetBuyerReturnQueryKey,
   getBuyerOrdersListBuyerOrdersQueryKey,
   getBuyerWalletGetSummaryQueryKey,
   useBuyerOrdersCancelBuyerOrder,
   useBuyerOrdersConfirmBuyerOrderReceipt,
-  useBuyerOrdersGetBuyerOrder,
+  useBuyerOrdersGetBuyerOrderByCode,
   useBuyerOrdersRequestBuyerReturn,
 } from "@shared/api-client/shop"
 import { useInfiniteQuery, useQueryClient } from "@tanstack/react-query"
@@ -21,6 +22,7 @@ import {
   Truck,
   X,
 } from "lucide-react"
+import { orderPath } from "@shared/ui/lib/public-refs"
 import { useTranslations } from "next-intl"
 import { useState } from "react"
 import { toast } from "sonner"
@@ -35,7 +37,6 @@ import {
   formatDate,
   formatDateTime,
   formatMoney,
-  orderDetailPath,
   orderProgress,
   readFailure,
   returnTone,
@@ -185,7 +186,7 @@ function OrderCard({
             </span>
             <Link
               className="ml-auto inline-flex items-center gap-1 font-semibold text-[#252821] hover:text-[#247456]"
-              href={orderDetailPath(order.orderId, order.storeId)}
+              href={orderPath(order.storeOrderCode)}
             >
               {t("orders.viewDetail")}
               <ChevronRight size={12} aria-hidden />
@@ -395,27 +396,35 @@ function StatusNotice({ order }: { order: BuyerOrderDetail }) {
   return null
 }
 
+/**
+ * Chi tiết đơn shop theo mã đơn shop trên URL. Id đơn/gian hàng lấy từ dữ
+ * liệu đã tải để gọi các thao tác; thao tác chỉ hiện khi đơn đã tải xong.
+ */
 export function BuyerOrderDetails({
-  orderId,
-  storeId,
+  storeOrderCode,
 }: {
-  orderId: string
-  storeId: string
+  storeOrderCode: string
 }) {
   const t = useTranslations("commerce")
   const errorText = useErrorText()
   const client = useQueryClient()
-  const detailKey = getBuyerOrdersGetBuyerOrderQueryKey(orderId, storeId)
-  const query = useBuyerOrdersGetBuyerOrder(orderId, storeId, {
+  const detailKey = getBuyerOrdersGetBuyerOrderByCodeQueryKey(storeOrderCode)
+  const query = useBuyerOrdersGetBuyerOrderByCode(storeOrderCode, {
     query: { retry: false },
   })
   const [action, setAction] = useState<BuyerOrderAction>()
+  const orderId = query.data?.orderId ?? ""
+  const storeId = query.data?.storeId ?? ""
 
   async function refreshAfter(detail?: BuyerOrderDetail) {
     setAction(undefined)
     if (detail) client.setQueryData(detailKey, detail)
     await Promise.all([
       client.invalidateQueries({ queryKey: detailKey }),
+      // Bản đệm theo id (nếu màn hình khác đã tải) cũng làm mới.
+      client.invalidateQueries({
+        queryKey: getBuyerOrdersGetBuyerOrderQueryKey(orderId, storeId),
+      }),
       client.invalidateQueries({
         queryKey: getBuyerOrdersListBuyerOrdersQueryKey(),
       }),

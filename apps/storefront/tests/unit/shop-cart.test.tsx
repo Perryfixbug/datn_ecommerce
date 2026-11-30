@@ -1,16 +1,20 @@
 import { http, HttpResponse } from "msw"
 import { NextIntlClientProvider } from "next-intl"
 import type { ReactNode } from "react"
-import { expect, it, vi } from "vitest"
+import { beforeEach, expect, it, vi } from "vitest"
 
 import { AnhaCart } from "@/components/anha-cart"
+import { useCheckoutStore } from "@/lib/stores/checkout-store"
 
 import commerce from "../../messages/vi/commerce.json"
 import shop from "../../messages/vi/shop.json"
 import { server } from "../mocks/server"
 import { fireEvent, renderWithProviders, screen, waitFor } from "../test-utils"
 
+const push = vi.hoisted(() => vi.fn())
+
 vi.mock("@/i18n/navigation", () => ({
+  useRouter: () => ({ push }),
   Link: ({
     href,
     children,
@@ -34,6 +38,12 @@ vi.mock("@/i18n/navigation", () => ({
 
 const API = "http://localhost:3000/api/v1"
 
+beforeEach(() => {
+  push.mockReset()
+  sessionStorage.clear()
+  useCheckoutStore.setState({ source: null })
+})
+
 function WithMessages({ children }: { children: ReactNode }) {
   return (
     <NextIntlClientProvider
@@ -50,6 +60,7 @@ function line(itemId: string, name: string, extra: Record<string, unknown>) {
   return {
     itemId,
     productId: `p${itemId}`,
+    productCode: `SP${itemId}`,
     variantId: `v${itemId}`,
     name,
     variantName: "Vải lanh",
@@ -71,6 +82,7 @@ const cart = {
   groups: [
     {
       storeId: "1",
+      storeCode: "CH1",
       storeName: "Nhà Gỗ",
       items: [
         line("11", "Ghế bành Ôm", { price: "4990000", lineTotal: "4990000" }),
@@ -105,9 +117,25 @@ it("chọn cả cửa hàng (bỏ dòng hết hàng) rồi chuyển itemId sang 
   fireEvent.click(
     screen.getByRole("checkbox", { name: "Chọn tất cả sản phẩm của Nhà Gỗ" })
   )
-  const next = await screen.findByRole("link", { name: "Tiếp tục đặt hàng" })
-  expect(next).toHaveAttribute("href", "/checkout?items=11%2C12")
   expect(screen.getByText("Tiền hàng · 2 sản phẩm")).toBeInTheDocument()
+  // Liên kết sản phẩm/gian hàng dùng slug + mã, không dùng id.
+  expect(screen.getByRole("link", { name: "Ghế bành Ôm" })).toHaveAttribute(
+    "href",
+    "/products/ghe-banh-om-SP11"
+  )
+  expect(screen.getByRole("link", { name: "Nhà Gỗ" })).toHaveAttribute(
+    "href",
+    "/stores/nha-go-CH1"
+  )
+  const next = screen.getByRole("button", { name: "Tiếp tục đặt hàng" })
+  await waitFor(() => expect(next).toBeEnabled())
+  fireEvent.click(next)
+  // Dòng đã chọn đi qua store phiên; URL đặt hàng không chứa id.
+  expect(push).toHaveBeenCalledWith("/checkout")
+  expect(useCheckoutStore.getState().source).toEqual({
+    kind: "cart",
+    cartItemIds: ["11", "12"],
+  })
 })
 
 it("đổi số lượng bằng PATCH và hiển thị giỏ mới trả về", async () => {

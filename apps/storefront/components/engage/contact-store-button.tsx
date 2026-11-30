@@ -42,7 +42,7 @@ export function ContactStoreButton({
         await client.invalidateQueries({
           queryKey: getShopConversationsListConversationsQueryKey(),
         })
-        router.push(conversationHref(result.conversation.conversationId))
+        router.push(conversationHref(result.conversation.store.code))
       },
       onError: (error) => {
         // 401 đã được interceptor chuyển hướng sang trang đăng nhập.

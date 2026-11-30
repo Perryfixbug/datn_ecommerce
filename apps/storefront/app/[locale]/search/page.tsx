@@ -20,6 +20,7 @@ import { ShopState } from "@/components/shop/shop-state"
 import { ShopStoreFeed } from "@/components/shop/shop-store-feed"
 import { Link } from "@/i18n/navigation"
 import { loadCatalog } from "@/lib/catalog"
+import { loadCategoryIndex } from "@/lib/public-ref"
 
 const tabClass =
   "border-b-2 border-transparent px-1 pb-2 text-sm font-semibold text-[#6b6863] hover:text-[#247456] aria-[current=page]:border-[#247456] aria-[current=page]:text-[#247456]"
@@ -36,7 +37,9 @@ export default async function SearchPage({
   const t = await getTranslations("shop.search")
   const filters = parseCatalogFilters(query)
   const stores = storeSearchParams(filters, SEARCH_PAGE_SIZE)
-  const source = productSource(filters, SEARCH_PAGE_SIZE)
+  // Chỉ tra slug danh mục khi URL có lọc danh mục.
+  const categories = filters.category ? await loadCategoryIndex() : null
+  const source = productSource(filters, SEARCH_PAGE_SIZE, categories?.idBySlug)
 
   const [storeResult, productResult] = await Promise.all([
     filters.tab === "stores" && stores

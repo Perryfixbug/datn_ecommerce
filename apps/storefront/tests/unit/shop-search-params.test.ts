@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest"
 
 import {
+  categoryQuery,
   filtersToQuery,
   parseCatalogFilters,
   productSource,
@@ -13,7 +14,7 @@ describe("bộ lọc tìm kiếm", () => {
     expect(
       parseCatalogFilters({
         q: "  ghế  ",
-        categoryId: "12",
+        "danh-muc": "phong-khach.sofa-3-cho",
         provinceCode: "01",
         minPrice: "100000",
         maxPrice: "500000",
@@ -22,7 +23,7 @@ describe("bộ lọc tìm kiếm", () => {
     ).toEqual({
       q: "ghế",
       tab: "products",
-      categoryId: "12",
+      category: "phong-khach.sofa-3-cho",
       provinceCode: "01",
       minPrice: "100000",
       maxPrice: "500000",
@@ -33,7 +34,7 @@ describe("bộ lọc tìm kiếm", () => {
 
   it("bỏ giá trị sai định dạng thay vì gửi lên API", () => {
     const filters = parseCatalogFilters({
-      categoryId: "0",
+      "danh-muc": "Phong Khach",
       provinceCode: "1",
       minPrice: "-5",
       maxPrice: "1e5",
@@ -45,7 +46,7 @@ describe("bộ lọc tìm kiếm", () => {
     expect(filters).toEqual({
       q: "",
       tab: "products",
-      categoryId: undefined,
+      category: undefined,
       provinceCode: undefined,
       minPrice: undefined,
       maxPrice: undefined,
@@ -79,6 +80,19 @@ describe("bộ lọc tìm kiếm", () => {
     expect(filtersToQuery(parseCatalogFilters({}))).toEqual({})
   })
 
+  it("lọc danh mục theo slug trên URL, không theo id", () => {
+    const filters = parseCatalogFilters({ "danh-muc": "phong-khach.sofa" })
+    expect(filtersToQuery(filters)).toEqual({ "danh-muc": "phong-khach.sofa" })
+    expect(categoryQuery("phong-ngu")).toEqual({ "danh-muc": "phong-ngu" })
+    expect(categoryQuery(undefined)).toEqual({})
+    expect(categoryQuery("")).toEqual({})
+    for (const bad of ["12", "a..b", ".a", "a-", "-a", "a b", "x".repeat(401)])
+      expect(
+        parseCatalogFilters({ "danh-muc": bad }).category,
+        bad.slice(0, 10)
+      ).toBe(bad === "12" ? "12" : undefined)
+  })
+
   it("gọi GET /search khi có từ khóa, GET /products khi duyệt danh mục", () => {
     const search = productSource(
       parseCatalogFilters({ q: "sofa", stock: "TatCa", sort: "relevance" }),
@@ -88,14 +102,27 @@ describe("bộ lọc tìm kiếm", () => {
       kind: "search",
       params: { q: "sofa", limit: 30, stockStatus: "TatCa", sort: "relevance" },
     })
+    const categoryIds = new Map([["phong-khach", "3"]])
     const browse = productSource(
-      parseCatalogFilters({ categoryId: "3", sort: "relevance" }),
-      8
+      parseCatalogFilters({ "danh-muc": "phong-khach", sort: "relevance" }),
+      8,
+      categoryIds
     )
     expect(browse).toEqual({
       kind: "products",
       params: { limit: 8, categoryId: "3" },
     })
+    // Slug không còn khớp danh mục nào thì bỏ lọc.
+    expect(
+      productSource(
+        parseCatalogFilters({ "danh-muc": "da-xoa" }),
+        8,
+        categoryIds
+      )
+    ).toEqual({ kind: "products", params: { limit: 8 } })
+    expect(
+      productSource(parseCatalogFilters({ "danh-muc": "phong-khach" }), 8)
+    ).toEqual({ kind: "products", params: { limit: 8 } })
   })
 
   it("tìm cửa hàng cần từ khóa và chỉ lọc theo tỉnh/thành", () => {
@@ -108,12 +135,23 @@ describe("bộ lọc tìm kiếm", () => {
     ).toEqual({ q: "nhà gỗ", limit: 30, provinceCode: "48" })
   })
 
-  it("lọc sản phẩm gian hàng theo danh mục shop hợp lệ", () => {
+  it("lọc sản phẩm gian hàng theo slug danh mục shop", () => {
+    const ids = new Map([
+      ["ghe", "7"],
+      ["ban", "x"],
+    ])
     expect(
-      storeProductParams({ category: "7", sort: "priceDesc" }, 30)
+      storeProductParams({ "danh-muc": "ghe", sort: "priceDesc" }, 30, ids)
     ).toEqual({ limit: 30, shopCategoryId: "7", sort: "priceDesc" })
+    // Slug lạ, id map sai định dạng và tham số id kiểu cũ đều bị bỏ.
     expect(
-      storeProductParams({ category: "abc", sort: "relevance" }, 30)
+      storeProductParams({ "danh-muc": "tu", sort: "relevance" }, 30, ids)
     ).toEqual({ limit: 30 })
+    expect(storeProductParams({ "danh-muc": "ban" }, 30, ids)).toEqual({
+      limit: 30,
+    })
+    expect(storeProductParams({ category: "7" }, 30, ids)).toEqual({
+      limit: 30,
+    })
   })
 })

@@ -225,7 +225,8 @@
       "submit": "Send complaint",
       "submitting": "Sending…",
       "success": "Complaint sent.",
-      "notFound": "Your order was not found, or the business API is not available yet."
+      "notFound": "Your order was not found, or the business API is not available yet.",
+      "loadingOrder": "Loading order…"
     }
   }
 }

@@ -1,7 +1,9 @@
 import {
+  publicStoresByCodeGetPublicStoreByCode,
   publicStoresGetPublicStore,
   publicStoresListStoreProducts,
 } from "@shared/api-client/shop"
+import { categorySlugIndex, storePath } from "@shared/ui/lib/public-refs"
 import { getTranslations } from "next-intl/server"
 import {
   AnhaStorefront,
@@ -11,6 +13,7 @@ import { StoreReviewsSection } from "@/components/engage/store-reviews-section"
 import { searchActionFor } from "@/components/shop/shop-helpers"
 import { ShopProductFeed } from "@/components/shop/shop-product-feed"
 import {
+  categoryQuery,
   PRODUCT_SORTS,
   SEARCH_PAGE_SIZE,
   storeProductParams,
@@ -23,6 +26,7 @@ import {
 } from "@/components/shop/shop-store-profile"
 import { Link } from "@/i18n/navigation"
 import { loadCatalog } from "@/lib/catalog"
+import { loadByPublicRef } from "@/lib/public-ref"
 
 const pill =
   "inline-flex h-8 items-center rounded-full border border-[#d8ccbe] bg-white px-3.5 text-xs font-semibold text-[#252821] hover:border-[#247456] hover:text-[#247456] aria-[current=page]:border-[#247456] aria-[current=page]:bg-[#e3efe8] aria-[current=page]:text-[#163a2d]"
@@ -32,18 +36,28 @@ export default async function StorePage({
   params,
   searchParams,
 }: {
-  params: Promise<{ locale: string; storeId: string }>
+  params: Promise<{ locale: string; storeRef: string }>
   searchParams: Promise<RawSearchParams>
 }) {
-  const [{ locale, storeId }, query] = await Promise.all([params, searchParams])
-  const id = encodeURIComponent(storeId)
-  const productParams = storeProductParams(query, SEARCH_PAGE_SIZE)
-  const [t, store, products] = await Promise.all([
+  const [{ locale, storeRef }, query] = await Promise.all([
+    params,
+    searchParams,
+  ])
+  const [t, store] = await Promise.all([
     getTranslations("shop.store"),
-    loadCatalog((options) => publicStoresGetPublicStore(id, options)),
-    loadCatalog((options) =>
-      publicStoresListStoreProducts(id, productParams, options)
-    ),
+    loadByPublicRef({
+      ref: storeRef,
+      locale,
+      pathOf: storePath,
+      // Giữ sắp xếp/lọc khi chuyển về URL chuẩn (id cũ thì bỏ lọc kiểu cũ).
+      query: Object.fromEntries(
+        Object.entries(query).filter(
+          (entry): entry is [string, string] => typeof entry[1] === "string"
+        )
+      ),
+      byId: publicStoresGetPublicStore,
+      byCode: publicStoresByCodeGetPublicStoreByCode,
+    }),
   ])
 
   if (store.status !== "ready")
@@ -74,14 +88,21 @@ export default async function StorePage({
     )
 
   const data = store.data
-  const base = `/stores/${encodeURIComponent(data.storeId)}`
+  const id = encodeURIComponent(data.storeId)
+  const base = storePath(data)
+  // Danh mục shop trên URL theo slug-path tên (`danh-muc=`), không theo id.
+  const { slugById, idBySlug } = categorySlugIndex(data.categories)
+  const productParams = storeProductParams(query, SEARCH_PAGE_SIZE, idBySlug)
+  const products = await loadCatalog((options) =>
+    publicStoresListStoreProducts(id, productParams, options)
+  )
   const featured = data.categories.filter((item) =>
     data.featuredCategoryIds.includes(item.categoryId)
   )
   const sortQuery = (sort?: string) => ({
-    ...(productParams.shopCategoryId && {
-      category: productParams.shopCategoryId,
-    }),
+    ...categoryQuery(
+      productParams.shopCategoryId && slugById.get(productParams.shopCategoryId)
+    ),
     ...(sort && { sort }),
   })
 
@@ -117,7 +138,7 @@ export default async function StorePage({
                   <Link
                     href={{
                       pathname: base,
-                      query: { category: category.categoryId },
+                      query: categoryQuery(slugById.get(category.categoryId)),
                     }}
                     aria-current={
                       productParams.shopCategoryId === category.categoryId

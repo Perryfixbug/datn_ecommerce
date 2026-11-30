@@ -6,6 +6,7 @@ import {
   shopSupportCasesListSupportCases,
 } from "@shared/api-client/shop"
 import { AnhaSelect } from "@shared/ui/components/anha-select"
+import { casePath } from "@shared/ui/lib/public-refs"
 import { LifeBuoy, Plus } from "lucide-react"
 import { useLocale, useTranslations } from "next-intl"
 import { useState } from "react"
@@ -13,7 +14,6 @@ import { useState } from "react"
 import { BackLink } from "@/components/commerce/commerce-ui"
 import { Link } from "@/i18n/navigation"
 
-import { caseHref } from "./engage-helpers"
 import {
   engageField,
   engageOutline,
@@ -136,7 +136,7 @@ export function SupportCaseList() {
             return (
               <li key={item.caseId}>
                 <Link
-                  href={caseHref(item.caseId)}
+                  href={casePath(item.caseCode)}
                   className="grid gap-1 px-4 py-4 hover:bg-[#f3efe9] sm:grid-cols-[1fr_auto] sm:items-center"
                 >
                   <span className="min-w-0">

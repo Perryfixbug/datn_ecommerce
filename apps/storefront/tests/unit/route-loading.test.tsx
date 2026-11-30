@@ -3,6 +3,7 @@ import type { ReactElement } from "react"
 import { describe, expect, it, vi } from "vitest"
 
 import HomeLoading from "@/app/[locale]/(home)/loading"
+import OrderDetailLoading from "@/app/[locale]/(buyer)/orders/[orderCode]/loading"
 import OrdersLoading from "@/app/[locale]/(buyer)/orders/(list)/loading"
 import CartLoading from "@/app/[locale]/cart/loading"
 
@@ -22,6 +23,7 @@ describe("khung chờ theo route", () => {
     ["trang chủ", HomeLoading, true],
     ["giỏ hàng", CartLoading, true],
     ["đơn hàng", OrdersLoading, false],
+    ["chi tiết đơn theo mã", OrderDetailLoading, false],
   ])(
     "%s đánh dấu vùng đang tải kèm nhãn ẩn",
     async (_name, component, header) => {

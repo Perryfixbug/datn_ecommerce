@@ -15,7 +15,9 @@ import { useTranslations } from "next-intl"
 import { useState } from "react"
 import { toast } from "sonner"
 
-import { Link } from "@/i18n/navigation"
+import { productPath, storePath } from "@shared/ui/lib/public-refs"
+import { Link, useRouter } from "@/i18n/navigation"
+import { useCheckoutStore } from "@/lib/stores/checkout-store"
 
 import {
   BackLink,
@@ -28,7 +30,7 @@ import {
 } from "./commerce/commerce-ui"
 import {
   cartSelectionSummary,
-  checkoutItemsParam,
+  checkoutCartSource,
   groupSelection,
   isSelectable,
   lineStatusInfo,
@@ -54,6 +56,8 @@ type LineChange = { itemId: string; quantity?: number; variantId?: string }
 /** Giỏ hàng theo khung Figma gio-hang (C-025–C-029). */
 export function AnhaCart() {
   const t = useTranslations("shop.cart")
+  const router = useRouter()
+  const setCheckoutSource = useCheckoutStore((state) => state.setSource)
   const client = useQueryClient()
   const cart = useShopCartGetCart({ query: { retry: false } })
   const [picked, setPicked] = useState<string[]>([])
@@ -190,15 +194,17 @@ export function AnhaCart() {
                 />
               </dl>
               {summary.count > 0 ? (
-                <Link
+                <button
+                  type="button"
                   className={`${pillButton} w-full`}
-                  href={{
-                    pathname: "/checkout",
-                    query: { items: checkoutItemsParam(summary.lines) },
+                  onClick={() => {
+                    // Dòng đã chọn đi qua store phiên, URL chỉ là /checkout.
+                    setCheckoutSource(checkoutCartSource(summary.lines))
+                    router.push("/checkout")
                   }}
                 >
                   {t("continue")}
-                </Link>
+                </button>
               ) : (
                 <>
                   <button
@@ -262,7 +268,7 @@ function CartStore({
         <StoreBadge name={group.storeName} />
         <h2 className="text-sm font-semibold">
           <Link
-            href={`/stores/${encodeURIComponent(group.storeId)}`}
+            href={storePath({ name: group.storeName, code: group.storeCode })}
             className="hover:text-[#247456]"
           >
             {group.storeName}
@@ -323,14 +329,14 @@ function CartLine({
         onChange={(event) => onSelect([item.itemId], event.target.checked)}
       />
       <Link
-        href={`/products/${encodeURIComponent(item.productId)}`}
+        href={productPath({ name: item.name, code: item.productCode })}
         tabIndex={-1}
       >
         <LineThumb src={item.imageUrl} />
       </Link>
       <div className="min-w-0 flex-1">
         <Link
-          href={`/products/${encodeURIComponent(item.productId)}`}
+          href={productPath({ name: item.name, code: item.productCode })}
           className="block text-base font-semibold hover:text-[#247456]"
         >
           {item.name}

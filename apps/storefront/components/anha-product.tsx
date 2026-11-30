@@ -22,10 +22,11 @@ import { useEffect, useState } from "react"
 import { toast } from "sonner"
 import { ContactStoreButton } from "@/components/engage/contact-store-button"
 import { ReportProductButton } from "@/components/engage/report-product-button"
+import { categorySlugPath, storePath } from "@shared/ui/lib/public-refs"
 import { Link, useRouter } from "@/i18n/navigation"
+import { useCheckoutStore } from "@/lib/stores/checkout-store"
 import {
   backgroundImage,
-  buyNowParam,
   clampQuantity,
   cycleIndex,
   formatRating,
@@ -35,6 +36,7 @@ import {
   loadFailureOf,
   wholesaleUnitPrice,
 } from "./shop/shop-helpers"
+import { categoryQuery } from "./shop/shop-search-params"
 import type { ProductDetail, ProductVariant } from "./shop/shop-types"
 
 const QUOTE_DELAY_MS = 300
@@ -152,7 +154,7 @@ function ProductStoreCard({ product }: { product: ProductDetail }) {
   const { store } = product
   const rating = formatRating(store.ratingAverage)
   const response = formatResponseRate(store.responseRate)
-  const href = `/stores/${encodeURIComponent(store.storeId)}`
+  const href = storePath(store)
   return (
     <section
       aria-label={t("store")}
@@ -228,6 +230,7 @@ export function AnhaProduct({ product }: { product: ProductDetail }) {
   const t = useTranslations("shop.product")
   const router = useRouter()
   const client = useQueryClient()
+  const setCheckoutSource = useCheckoutStore((state) => state.setSource)
   const [selection, setSelection] = useState(() =>
     initialVariant(product.variants)
   )
@@ -308,12 +311,14 @@ export function AnhaProduct({ product }: { product: ProductDetail }) {
 
   function buyNow() {
     if (!variant || !canBuy) return
-    router.push({
-      pathname: "/checkout",
-      query: {
-        buyNow: buyNowParam(product.productId, variant.variantId, quantity),
-      },
+    // Lựa chọn mua ngay đi qua store phiên, URL chỉ là /checkout.
+    setCheckoutSource({
+      kind: "buyNow",
+      productId: product.productId,
+      variantId: variant.variantId,
+      quantity,
     })
+    router.push("/checkout")
   }
 
   const stepper =
@@ -335,7 +340,14 @@ export function AnhaProduct({ product }: { product: ProductDetail }) {
                     <Link
                       href={{
                         pathname: "/search",
-                        query: { categoryId: item.categoryId },
+                        // Breadcrumb đi từ gốc tới lá nên slug là tên các mục đến đây.
+                        query: categoryQuery(
+                          categorySlugPath(
+                            product.breadcrumb
+                              .slice(0, index + 1)
+                              .map((entry) => entry.name)
+                          )
+                        ),
                       }}
                       className="hover:underline"
                     >

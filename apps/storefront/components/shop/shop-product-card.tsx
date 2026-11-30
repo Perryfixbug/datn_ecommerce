@@ -1,5 +1,6 @@
 import { ImageOff, Star } from "lucide-react"
 import { useTranslations } from "next-intl"
+import { productPath } from "@shared/ui/lib/public-refs"
 import { Link } from "@/i18n/navigation"
 import { ProductQuickBuy } from "./product-quick-buy"
 import {
@@ -19,7 +20,7 @@ import type { ProductCard } from "./shop-types"
  */
 export function ShopProductCard({ product }: { product: ProductCard }) {
   const t = useTranslations("shop.catalog")
-  const href = `/products/${encodeURIComponent(product.productId)}`
+  const href = productPath(product)
   const rating = formatRating(product.ratingAverage)
 
   return (

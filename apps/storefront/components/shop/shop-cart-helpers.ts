@@ -1,5 +1,7 @@
 import type { shopCartGetCart } from "@shared/api-client/shop"
 
+import type { CheckoutSource } from "@/components/commerce/checkout-helpers"
+
 // Helper thuần cho giỏ hàng theo hợp đồng `GET /cart` được sinh.
 
 export type ShopCart = Awaited<ReturnType<typeof shopCartGetCart>>
@@ -81,7 +83,9 @@ export function cartSelectionSummary(
   return { lines, count: lines.length, quantity, subtotal }
 }
 
-/** Giá trị `items` cho `/checkout?items=id1,id2` theo thứ tự trong giỏ. */
-export function checkoutItemsParam(lines: readonly ShopCartLine[]) {
-  return lines.map((line) => line.itemId).join(",")
+/** Nguồn báo giá cho trang đặt hàng: dòng giỏ đã chọn theo thứ tự trong giỏ. */
+export function checkoutCartSource(
+  lines: readonly ShopCartLine[]
+): CheckoutSource {
+  return { kind: "cart", cartItemIds: lines.map((line) => line.itemId) }
 }

@@ -18,6 +18,10 @@ import { useEffect, useRef, useState } from "react"
 import { toast } from "sonner"
 
 import { Link } from "@/i18n/navigation"
+import {
+  hydrateCheckoutStore,
+  useCheckoutStore,
+} from "@/lib/stores/checkout-store"
 
 import { AddAddressDialog } from "./commerce/add-address-dialog"
 import {
@@ -68,8 +72,32 @@ type PlaceRequest = {
 const card = "rounded-md bg-[#f3efe9] p-5"
 const METHOD_ORDER = ["COD", "Vi", "QR"] as const satisfies PaymentMethod[]
 
-export function AnhaCheckout({ source }: { source: CheckoutSource | null }) {
+/**
+ * Trang đặt hàng: nguồn báo giá lấy từ store phiên (sessionStorage), không từ
+ * URL. Chờ đọc lại storage ở client trước khi quyết định "chưa chọn hàng".
+ */
+export function AnhaCheckout() {
   const t = useTranslations("commerce")
+  const source = useCheckoutStore((state) => state.source)
+  const hydrated = useCheckoutStore((state) => state.hydrated)
+  useEffect(() => {
+    void hydrateCheckoutStore()
+  }, [])
+  if (!hydrated)
+    return (
+      <section className="anha-shop-width space-y-6 py-8 text-[#252821]">
+        <CheckoutSteps current="voucher" />
+        <p role="status" className="text-sm">
+          {t("checkout.quotingLoading")}
+        </p>
+      </section>
+    )
+  return <CheckoutFlow source={source} />
+}
+
+function CheckoutFlow({ source }: { source: CheckoutSource | null }) {
+  const t = useTranslations("commerce")
+  const clearSource = useCheckoutStore((state) => state.clearSource)
   const client = useQueryClient()
   const text = (
     key: "apiUnavailable" | "unauthorized" | "forbidden" | "failed"
@@ -193,6 +221,8 @@ export function AnhaCheckout({ source }: { source: CheckoutSource | null }) {
       {
         onSuccess: async (result) => {
           attempt.current = undefined
+          // Đơn đã tạo: bỏ nguồn báo giá để không đặt lại từ cùng lựa chọn.
+          clearSource()
           await Promise.all([
             client.invalidateQueries({
               queryKey: getShopCartGetCartQueryKey(),
@@ -239,6 +269,8 @@ export function AnhaCheckout({ source }: { source: CheckoutSource | null }) {
     )
   }
 
+  if (placement) return <PlacedOrder placement={placement} quote={quote} />
+
   if (!source)
     return (
       <section className="anha-shop-width space-y-6 py-8 text-[#252821]">
@@ -251,8 +283,6 @@ export function AnhaCheckout({ source }: { source: CheckoutSource | null }) {
         </div>
       </section>
     )
-
-  if (placement) return <PlacedOrder placement={placement} quote={quote} />
 
   const needsAddress = addresses.isSuccess && !defaultAddressId
   const view: Step | "quoting" = quote

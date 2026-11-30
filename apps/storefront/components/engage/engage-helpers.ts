@@ -1,6 +1,13 @@
 // Logic thuần cho các màn hình tương tác người mua (đánh giá, nhắn tin, thông
 // báo, hỗ trợ). Không phụ thuộc React để kiểm thử độc lập.
 
+import {
+  casePath,
+  orderPath,
+  productPath,
+  storePath,
+} from "@shared/ui/lib/public-refs"
+
 import { readAccountApiError } from "@/lib/validation/account-api-error"
 
 /** Trạng thái lỗi hiển thị chung cho các màn hình engage. */
@@ -149,14 +156,15 @@ export function contactInput({
   return null
 }
 
-/** Đường dẫn tới chi tiết hồ sơ hỗ trợ (ID có dấu `:`). */
-export function caseHref(caseId: string) {
-  return `/support/${encodeURIComponent(caseId)}`
-}
+/** Tham số URL chọn hội thoại trên trang tin nhắn: mã gian hàng công khai. */
+export const CONVERSATION_PARAM = "shop"
 
-/** Đường dẫn hội thoại trên trang tin nhắn. */
-export function conversationHref(conversationId: string) {
-  return `/messages?c=${encodeURIComponent(conversationId)}`
+/**
+ * Đường dẫn hội thoại trên trang tin nhắn theo mã gian hàng (mỗi người mua có
+ * tối đa một hội thoại với một gian hàng), không lộ id hội thoại.
+ */
+export function conversationHref(storeCode: string) {
+  return `/messages?${CONVERSATION_PARAM}=${encodeURIComponent(storeCode)}`
 }
 
 /** Giải mã tham số route an toàn (Next có thể giữ nguyên dạng mã hóa). */
@@ -171,28 +179,32 @@ export function decodeRouteParam(value: string) {
 const bigintId = /^[1-9][0-9]{0,18}$/
 
 /**
- * Đích điều hướng của thông báo theo định dạng id của từng kind (xem
- * NotificationTarget). Kind chưa có màn hình người mua trả null.
+ * Đích điều hướng của thông báo theo mã công khai của từng kind (xem
+ * NotificationTarget.code/name): đơn, hoàn hàng và đánh giá mở chi tiết đơn
+ * shop; hội thoại chọn theo mã gian hàng. Thiếu mã hoặc kind chưa có màn hình
+ * người mua (ví) trả null.
  */
 export function notificationTargetHref(
-  target: { kind: string; id: string } | null | undefined
+  target:
+    | { kind: string; code: string | null; name: string | null }
+    | null
+    | undefined
 ) {
-  if (!target) return null
+  const code = target?.code
+  if (!target || !code) return null
   switch (target.kind) {
-    case "order": {
-      const [orderId = "", storeId = "", ...rest] = target.id.split(":")
-      if (rest.length || !bigintId.test(orderId) || !bigintId.test(storeId))
-        return null
-      return `/orders/${orderId}/stores/${storeId}`
-    }
+    case "order":
+    case "return":
+    case "review":
+      return orderPath(code)
     case "conversation":
-      return conversationHref(target.id)
+      return conversationHref(code)
     case "case":
-      return caseHref(target.id)
+      return casePath(code)
     case "product":
-      return bigintId.test(target.id) ? `/products/${target.id}` : null
+      return productPath({ name: target.name ?? "", code })
     case "store":
-      return bigintId.test(target.id) ? `/stores/${target.id}` : null
+      return storePath({ name: target.name ?? "", code })
     default:
       return null
   }

@@ -2,7 +2,6 @@ import * as shop from "@shared/api-contract/shop"
 import { describe, expect, it } from "vitest"
 
 import {
-  caseHref,
   chronological,
   complaintInput,
   contactInput,
@@ -163,32 +162,28 @@ describe("contactInput", () => {
 })
 
 describe("routes", () => {
-  it("encodes case and conversation ids", () => {
-    expect(caseHref("dispute:1:2")).toBe("/support/dispute%3A1%3A2")
-    expect(conversationHref("3:4")).toBe("/messages?c=3%3A4")
-    expect(decodeRouteParam("complaint%3A9")).toBe("complaint:9")
+  it("chọn hội thoại theo mã gian hàng, không theo id hội thoại", () => {
+    expect(conversationHref("CHABC123")).toBe("/messages?shop=CHABC123")
+    expect(decodeRouteParam("DS1%2D1")).toBe("DS1-1")
     expect(decodeRouteParam("%E0%A4%A")).toBe("%E0%A4%A")
   })
 
-  it("maps notification targets by kind", () => {
-    expect(notificationTargetHref({ kind: "order", id: "12:34" })).toBe(
-      "/orders/12/stores/34"
-    )
-    expect(notificationTargetHref({ kind: "order", id: "12" })).toBeNull()
-    expect(notificationTargetHref({ kind: "order", id: "1:2:3" })).toBeNull()
-    expect(notificationTargetHref({ kind: "conversation", id: "5:6" })).toBe(
-      "/messages?c=5%3A6"
-    )
-    expect(notificationTargetHref({ kind: "case", id: "report:7" })).toBe(
-      "/support/report%3A7"
-    )
-    expect(notificationTargetHref({ kind: "product", id: "8" })).toBe(
-      "/products/8"
-    )
-    expect(notificationTargetHref({ kind: "store", id: "9" })).toBe("/stores/9")
-    expect(notificationTargetHref({ kind: "product", id: "x" })).toBeNull()
-    expect(notificationTargetHref({ kind: "store", id: "0" })).toBeNull()
-    expect(notificationTargetHref({ kind: "wallet", id: "1" })).toBeNull()
+  it("dựng đích thông báo theo mã công khai của từng kind", () => {
+    const target = (kind: string, code: string | null, name: string | null) =>
+      notificationTargetHref({ kind, code, name })
+    expect(target("order", "DS12", null)).toBe("/orders/DS12")
+    expect(target("return", "DS12", null)).toBe("/orders/DS12")
+    expect(target("review", "DS12", null)).toBe("/orders/DS12")
+    expect(target("conversation", "CH5", "Nhà Gỗ")).toBe("/messages?shop=CH5")
+    expect(target("case", "DS12-2", null)).toBe("/support/DS12-2")
+    expect(target("product", "SP8", "Ghế đôn")).toBe("/products/ghe-don-SP8")
+    expect(target("store", "CH9", "Đồ Gỗ Việt")).toBe("/stores/do-go-viet-CH9")
+    // Thiếu tên vẫn mở được (slug rỗng → chỉ mã).
+    expect(target("product", "SP8", null)).toBe("/products/SP8")
+    // Thiếu mã hoặc kind không có màn hình người mua thì không có liên kết.
+    expect(target("order", null, null)).toBeNull()
+    expect(target("wallet", null, null)).toBeNull()
+    expect(target("wallet", "X1", null)).toBeNull()
     expect(notificationTargetHref(null)).toBeNull()
   })
 })

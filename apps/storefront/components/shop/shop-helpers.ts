@@ -116,12 +116,3 @@ export function wholesaleUnitPrice(
   )
   return tier?.unitPrice ?? retail
 }
-
-/** Tham số `buyNow` của trang đặt hàng: `<productId>:<variantId>:<quantity>`. */
-export function buyNowParam(
-  productId: string,
-  variantId: string,
-  quantity: number
-) {
-  return `${productId}:${variantId}:${quantity}`
-}

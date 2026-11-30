@@ -3,9 +3,11 @@
 import { useQueryClient } from "@tanstack/react-query"
 import {
   getShopSupportCasesListSupportCasesQueryKey,
+  useBuyerOrdersGetBuyerOrderByCode,
   useShopSupportSubmissionsCreateComplaint,
 } from "@shared/api-client/shop"
 import * as shop from "@shared/api-contract/shop"
+import { casePath } from "@shared/ui/lib/public-refs"
 import { useTranslations } from "next-intl"
 import { useId, useState } from "react"
 import { toast } from "sonner"
@@ -14,7 +16,6 @@ import { BackLink } from "@/components/commerce/commerce-ui"
 import { useRouter } from "@/i18n/navigation"
 
 import {
-  caseHref,
   complaintInput,
   isBigintId,
   parseUrlList,
@@ -37,10 +38,33 @@ const URL_LIMITS = {
 }
 
 /**
- * Gửi khiếu nại về đơn hàng của chính người mua (POST /complaints). Mở từ chi
- * tiết đơn qua /support/new?orderId=&storeId=. Không thay thế yêu cầu hoàn hàng.
+ * Gửi khiếu nại về đơn hàng của chính người mua (POST /complaints). Mở kèm đơn
+ * qua /support/new?order=<mã đơn shop>: tra đơn theo mã để điền sẵn id đơn và
+ * gian hàng, URL không chứa id. Không thay thế yêu cầu hoàn hàng.
  */
-export function ComplaintForm({
+export function ComplaintForm({ orderCode }: { orderCode?: string }) {
+  const t = useTranslations("engage.complaint")
+  const order = useBuyerOrdersGetBuyerOrderByCode(orderCode ?? "", {
+    query: { enabled: Boolean(orderCode), retry: false },
+  })
+  if (orderCode && order.isPending)
+    return (
+      <section className="anha-shop-width min-h-[480px] py-8 text-[#252821]">
+        <p role="status" className="text-sm text-[#6b6863]">
+          {t("loadingOrder")}
+        </p>
+      </section>
+    )
+  // Tra cứu lỗi (không phải đơn của mình, mã sai) thì mở form trống.
+  return (
+    <ComplaintFields
+      orderId={order.data?.orderId}
+      storeId={order.data?.storeId}
+    />
+  )
+}
+
+function ComplaintFields({
   orderId: initialOrderId = "",
   storeId: initialStoreId = "",
 }: {
@@ -65,7 +89,7 @@ export function ComplaintForm({
         await client.invalidateQueries({
           queryKey: getShopSupportCasesListSupportCasesQueryKey(),
         })
-        router.push(caseHref(result.caseId))
+        router.push(casePath(result.caseCode))
       },
       onError: (error) => {
         const parsed = readEngageError(error)

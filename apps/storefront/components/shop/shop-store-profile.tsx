@@ -6,6 +6,7 @@ import {
   Star,
   Store,
 } from "lucide-react"
+import { categorySlugIndex, storePath } from "@shared/ui/lib/public-refs"
 import { getFormatter, getTranslations } from "next-intl/server"
 import { ContactStoreButton } from "@/components/engage/contact-store-button"
 import { Link } from "@/i18n/navigation"
@@ -15,6 +16,7 @@ import {
   formatResponseRate,
   isRemoteImage,
 } from "./shop-helpers"
+import { categoryQuery } from "./shop-search-params"
 import type { PublicStore } from "./shop-types"
 
 /** Ảnh bìa gian hàng theo cấu hình trang trí desktop/mobile (S-010). */
@@ -168,7 +170,12 @@ export async function ShopStoreCategories({
   active?: string
 }) {
   const t = await getTranslations("shop.store")
-  const base = `/stores/${encodeURIComponent(store.storeId)}`
+  const base = storePath(store)
+  const { slugById } = categorySlugIndex(store.categories)
+  const href = (categoryId: string) => ({
+    pathname: base,
+    query: categoryQuery(slugById.get(categoryId)),
+  })
   const roots = store.categories.filter((item) => item.parentId == null)
   const item =
     "flex justify-between gap-2 rounded px-3 py-2 text-sm text-[#252821] hover:bg-[#ece5da] aria-[current=page]:bg-[#e3efe8] aria-[current=page]:font-semibold aria-[current=page]:text-[#163a2d]"
@@ -190,7 +197,7 @@ export async function ShopStoreCategories({
       {roots.map((root) => (
         <div key={root.categoryId} className="grid gap-0.5">
           <Link
-            href={{ pathname: base, query: { category: root.categoryId } }}
+            href={href(root.categoryId)}
             aria-current={active === root.categoryId ? "page" : undefined}
             className={item}
           >
@@ -202,7 +209,7 @@ export async function ShopStoreCategories({
             .map((child) => (
               <Link
                 key={child.categoryId}
-                href={{ pathname: base, query: { category: child.categoryId } }}
+                href={href(child.categoryId)}
                 aria-current={active === child.categoryId ? "page" : undefined}
                 className={`${item} pl-6 text-[13px]`}
               >

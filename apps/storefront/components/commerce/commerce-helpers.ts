@@ -79,10 +79,6 @@ export function returnTone(status: ReturnStatus) {
 
 export const RETURN_STATUSES = Object.keys(returnTones) as ReturnStatus[]
 
-export function orderDetailPath(orderId: string, storeId: string) {
-  return `/orders/${encodeURIComponent(orderId)}/stores/${encodeURIComponent(storeId)}`
-}
-
 const TIME_ZONE = "Asia/Ho_Chi_Minh"
 const dayFormat = new Intl.DateTimeFormat("en-CA", {
   timeZone: TIME_ZONE,

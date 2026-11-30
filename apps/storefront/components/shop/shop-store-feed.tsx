@@ -9,6 +9,7 @@ import { MapPin, Star, Store } from "lucide-react"
 import { useTranslations } from "next-intl"
 import { useEffect } from "react"
 import { toast } from "sonner"
+import { storePath } from "@shared/ui/lib/public-refs"
 import { Link } from "@/i18n/navigation"
 import {
   backgroundImage,
@@ -42,7 +43,7 @@ function ShopStoreCard({ store }: { store: StoreCard }) {
       <div className="min-w-0 flex-1">
         <h3 className="truncate text-base font-semibold text-[#252821]">
           <Link
-            href={`/stores/${encodeURIComponent(store.storeId)}`}
+            href={storePath(store)}
             className="after:absolute after:inset-0"
           >
             {store.name}

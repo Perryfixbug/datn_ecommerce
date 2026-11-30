@@ -1,9 +1,11 @@
 import { http, HttpResponse } from "msw"
 import { NextIntlClientProvider } from "next-intl"
 import type { ReactNode } from "react"
-import { expect, it, vi } from "vitest"
+import { beforeEach, expect, it, vi } from "vitest"
 
 import { AnhaCheckout } from "@/components/anha-checkout"
+import type { CheckoutSource } from "@/components/commerce/checkout-helpers"
+import { useCheckoutStore } from "@/lib/stores/checkout-store"
 
 import commerce from "../../messages/vi/commerce.json"
 import { server } from "../mocks/server"
@@ -32,6 +34,21 @@ vi.mock("@/i18n/navigation", () => ({
 }))
 
 const API = "http://localhost:3000/api/v1"
+
+beforeEach(() => {
+  sessionStorage.clear()
+  useCheckoutStore.setState({ source: null, hydrated: false })
+})
+
+/** Nguồn báo giá do giỏ/mua ngay ghi vào store phiên trước khi mở /checkout. */
+function renderCheckout(source?: CheckoutSource) {
+  if (source) useCheckoutStore.getState().setSource(source)
+  return renderWithProviders(
+    <WithMessages>
+      <AnhaCheckout />
+    </WithMessages>
+  )
+}
 
 function WithMessages({ children }: { children: ReactNode }) {
   return (
@@ -165,11 +182,7 @@ it("lấy báo giá bằng địa chỉ mặc định, xác nhận lại báo gi
       )
     })
   )
-  renderWithProviders(
-    <WithMessages>
-      <AnhaCheckout source={{ kind: "cart", cartItemIds: ["11"] }} />
-    </WithMessages>
-  )
+  renderCheckout({ kind: "cart", cartItemIds: ["11"] })
 
   expect(await screen.findByText("Ghế bành Ôm")).toBeInTheDocument()
   expect(screen.getByRole("heading", { name: "Voucher" })).toBeInTheDocument()
@@ -206,6 +219,46 @@ it("lấy báo giá bằng địa chỉ mặc định, xác nhận lại báo gi
   ])
   expect(placed[0]?.key).toMatch(/^[A-Za-z0-9_-]{16,128}$/)
   expect(placed[1]?.key).not.toBe(placed[0]?.key)
+  // Đặt xong thì bỏ nguồn báo giá nhưng vẫn giữ màn hình kết quả.
+  expect(useCheckoutStore.getState().source).toBeNull()
+  expect(sessionStorage.getItem("checkout-source")).toContain('"source":null')
+  expect(
+    screen.getByRole("heading", { name: "Đặt hàng thành công" })
+  ).toBeInTheDocument()
+})
+
+it("đọc lại nguồn báo giá từ sessionStorage khi tải lại trang", async () => {
+  let previewBody: unknown
+  server.use(
+    http.get(`${API}/me/addresses`, () => HttpResponse.json(addressBook)),
+    http.post(`${API}/checkout/preview`, async ({ request }) => {
+      previewBody = await request.json()
+      return HttpResponse.json(quote("c1", "4990000"))
+    }),
+    http.get(`${API}/checkout/:checkoutId/stores/1/vouchers`, () =>
+      HttpResponse.json({ items: [] })
+    )
+  )
+  sessionStorage.setItem(
+    "checkout-source",
+    JSON.stringify({
+      state: { source: { kind: "cart", cartItemIds: ["11", "x"] } },
+      version: 0,
+    })
+  )
+  renderCheckout()
+  expect(await screen.findByText("Ghế bành Ôm")).toBeInTheDocument()
+  expect(previewBody).toEqual({ cartItemIds: ["11"], addressId: "6" })
+})
+
+it("báo chưa chọn sản phẩm khi không có nguồn báo giá", async () => {
+  renderCheckout()
+  expect(
+    await screen.findByText(commerce.commerce.checkout.noSelection)
+  ).toBeInTheDocument()
+  expect(
+    screen.getByRole("link", { name: commerce.commerce.checkout.openCart })
+  ).toHaveAttribute("href", "/cart")
 })
 
 it("báo API chưa mở khi route báo giá trả 404 không có mã nghiệp vụ", async () => {
@@ -218,13 +271,12 @@ it("báo API chưa mở khi route báo giá trả 404 không có mã nghiệp v�
       )
     )
   )
-  renderWithProviders(
-    <WithMessages>
-      <AnhaCheckout
-        source={{ kind: "buyNow", productId: "1", variantId: "2", quantity: 1 }}
-      />
-    </WithMessages>
-  )
+  renderCheckout({
+    kind: "buyNow",
+    productId: "1",
+    variantId: "2",
+    quantity: 1,
+  })
   expect(
     await screen.findByText("API nghiệp vụ chưa được mở.")
   ).toBeInTheDocument()

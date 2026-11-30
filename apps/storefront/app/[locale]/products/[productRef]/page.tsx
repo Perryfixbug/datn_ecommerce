@@ -1,8 +1,10 @@
 import {
+  publicProductsByCodeGetProductDetailByCode,
   publicProductsGetProductDetail,
   publicProductsListRecommendations,
   publicStoresListStoreProducts,
 } from "@shared/api-client/shop"
+import { productPath, storePath } from "@shared/ui/lib/public-refs"
 import { ArrowLeft } from "lucide-react"
 import { getTranslations } from "next-intl/server"
 import {
@@ -14,6 +16,7 @@ import { ProductReviewsSection } from "@/components/engage/product-reviews-secti
 import { searchActionFor } from "@/components/shop/shop-helpers"
 import { Link } from "@/i18n/navigation"
 import { loadCatalog } from "@/lib/catalog"
+import { loadByPublicRef } from "@/lib/public-ref"
 
 const STORE_PRODUCTS = 4
 const SUGGESTIONS = 8
@@ -22,14 +25,18 @@ const SUGGESTIONS = 8
 export default async function ProductPage({
   params,
 }: {
-  params: Promise<{ locale: string; productId: string }>
+  params: Promise<{ locale: string; productRef: string }>
 }) {
-  const { locale, productId } = await params
+  const { locale, productRef } = await params
   const [t, product] = await Promise.all([
     getTranslations("shop.product"),
-    loadCatalog((options) =>
-      publicProductsGetProductDetail(encodeURIComponent(productId), options)
-    ),
+    loadByPublicRef({
+      ref: productRef,
+      locale,
+      pathOf: productPath,
+      byId: publicProductsGetProductDetail,
+      byCode: publicProductsByCodeGetProductDetailByCode,
+    }),
   ])
 
   const ready = product.status === "ready" ? product.data : null
@@ -108,7 +115,7 @@ export default async function ProductPage({
               : storeProducts
           }
           more={{
-            href: `/stores/${encodeURIComponent(ready.store.storeId)}`,
+            href: storePath(ready.store),
             label: t("viewStore"),
           }}
         />

@@ -2,13 +2,15 @@
 
 import { useQueryClient } from "@tanstack/react-query"
 import {
+  getShopSupportCasesGetSupportCaseByCodeQueryKey,
   getShopSupportCasesGetSupportCaseQueryKey,
   getShopSupportCasesListSupportCasesQueryKey,
   useShopSupportCasesAddCaseEvidence,
-  useShopSupportCasesGetSupportCase,
-  type ShopSupportCasesGetSupportCaseQueryResult,
+  useShopSupportCasesGetSupportCaseByCode,
+  type ShopSupportCasesGetSupportCaseByCodeQueryResult,
 } from "@shared/api-client/shop"
 import * as shop from "@shared/api-contract/shop"
+import { orderPath, productPath } from "@shared/ui/lib/public-refs"
 import { useLocale, useTranslations } from "next-intl"
 import { useId, useState, type ReactNode } from "react"
 import { toast } from "sonner"
@@ -33,16 +35,19 @@ import {
 import { StatusBadge } from "./support-list"
 import { UrlListField } from "./url-list-field"
 
-type Detail = ShopSupportCasesGetSupportCaseQueryResult
+type Detail = ShopSupportCasesGetSupportCaseByCodeQueryResult
 
 const NOTE_MAX = shop.shopSupportCasesAddCaseEvidenceBodyNoteMax
 const EVIDENCE_MAX = shop.shopSupportCasesAddCaseEvidenceBodyEvidenceUrlsMax
 
-/** Chi tiết hồ sơ hỗ trợ của người mua: nội dung, bằng chứng, lịch sử, kết quả. */
-export function SupportCaseDetail({ caseId }: { caseId: string }) {
+/**
+ * Chi tiết hồ sơ hỗ trợ của người mua theo mã hồ sơ trên URL: nội dung, bằng
+ * chứng, lịch sử, kết quả. Id hồ sơ lấy từ dữ liệu để gọi thao tác tiếp theo.
+ */
+export function SupportCaseDetail({ caseCode }: { caseCode: string }) {
   const t = useTranslations("engage.support")
   const locale = useLocale()
-  const query = useShopSupportCasesGetSupportCase(caseId, {
+  const query = useShopSupportCasesGetSupportCaseByCode(caseCode, {
     query: { retry: false },
   })
   const data = query.data
@@ -64,7 +69,7 @@ export function SupportCaseDetail({ caseId }: { caseId: string }) {
             </span>
             <div className="flex flex-wrap items-center gap-3">
               <h1 className="text-2xl font-bold tracking-tight md:text-3xl">
-                {t("caseTitle", { id: data.caseId })}
+                {t("caseTitle", { id: data.caseCode })}
               </h1>
               <StatusBadge status={data.status} />
             </div>
@@ -202,9 +207,10 @@ function Subject({ detail }: { detail: Detail }) {
         <>
           <dt className="text-[#6b6863]">{t("order")}</dt>
           <dd>
-            {subject.orderId && subject.storeId ? (
+            {/* Có mã gian hàng nghĩa là mã đơn là mã đơn shop (DS…). */}
+            {subject.storeCode ? (
               <Link
-                href={`/orders/${subject.orderId}/stores/${subject.storeId}`}
+                href={orderPath(subject.orderCode)}
                 className="text-[#247456] underline"
               >
                 {subject.orderCode}
@@ -225,9 +231,12 @@ function Subject({ detail }: { detail: Detail }) {
         <>
           <dt className="text-[#6b6863]">{t("product")}</dt>
           <dd>
-            {subject.productId ? (
+            {subject.productCode ? (
               <Link
-                href={`/products/${subject.productId}`}
+                href={productPath({
+                  name: subject.productName,
+                  code: subject.productCode,
+                })}
                 className="text-[#247456] underline"
               >
                 {subject.productName}
@@ -264,6 +273,11 @@ function EvidenceForm({ detail }: { detail: Detail }) {
         setUrlText("")
         toast.success(t("evidenceAdded"))
         await Promise.all([
+          client.invalidateQueries({
+            queryKey: getShopSupportCasesGetSupportCaseByCodeQueryKey(
+              detail.caseCode
+            ),
+          }),
           client.invalidateQueries({
             queryKey: getShopSupportCasesGetSupportCaseQueryKey(detail.caseId),
           }),

@@ -1,22 +1,18 @@
+import * as shop from "@shared/api-contract/shop"
+
 import { ComplaintForm } from "@/components/engage/complaint-form"
 
-function single(value: string | string[] | undefined) {
-  return typeof value === "string" ? value : undefined
-}
-
+/** Gửi khiếu nại; `?order=<mã đơn shop>` điền sẵn đơn mà không lộ id. */
 export default async function NewComplaintPage({
   searchParams,
 }: {
-  searchParams: Promise<{
-    orderId?: string | string[]
-    storeId?: string | string[]
-  }>
+  searchParams: Promise<{ order?: string | string[] }>
 }) {
-  const params = await searchParams
-  return (
-    <ComplaintForm
-      orderId={single(params.orderId)}
-      storeId={single(params.storeId)}
-    />
-  )
+  const { order } = await searchParams
+  const code =
+    typeof order === "string" &&
+    shop.buyerOrdersGetBuyerOrderByCodePathStoreOrderCodeRegExp.test(order)
+      ? order.toUpperCase()
+      : undefined
+  return <ComplaintForm orderCode={code} />
 }

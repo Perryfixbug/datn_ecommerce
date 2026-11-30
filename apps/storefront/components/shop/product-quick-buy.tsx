@@ -18,12 +18,8 @@ import { useState } from "react"
 import { toast } from "sonner"
 
 import { useRouter } from "@/i18n/navigation"
-import {
-  buyNowParam,
-  clampQuantity,
-  formatVnd,
-  loadFailureOf,
-} from "./shop-helpers"
+import { useCheckoutStore } from "@/lib/stores/checkout-store"
+import { clampQuantity, formatVnd, loadFailureOf } from "./shop-helpers"
 import type { ProductDetail } from "./shop-types"
 
 type Mode = "buyNow" | "addToCart"
@@ -46,6 +42,7 @@ function VariantPicker({
   const q = useTranslations("shop.quickBuy")
   const router = useRouter()
   const client = useQueryClient()
+  const setCheckoutSource = useCheckoutStore((state) => state.setSource)
   const [selection, setSelection] = useState(() =>
     Math.max(
       0,
@@ -90,12 +87,14 @@ function VariantPicker({
       })
       return
     }
-    router.push({
-      pathname: "/checkout",
-      query: {
-        buyNow: buyNowParam(product.productId, variant.variantId, quantity),
-      },
+    // Lựa chọn mua ngay đi qua store phiên, URL chỉ là /checkout.
+    setCheckoutSource({
+      kind: "buyNow",
+      productId: product.productId,
+      variantId: variant.variantId,
+      quantity,
     })
+    router.push("/checkout")
   }
 
   if (product.variants.length === 0)

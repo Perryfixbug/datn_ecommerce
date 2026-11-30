@@ -225,7 +225,8 @@
       "submit": "Gửi khiếu nại",
       "submitting": "Đang gửi…",
       "success": "Đã gửi khiếu nại.",
-      "notFound": "Không tìm thấy đơn hàng của bạn, hoặc API nghiệp vụ chưa được mở."
+      "notFound": "Không tìm thấy đơn hàng của bạn, hoặc API nghiệp vụ chưa được mở.",
+      "loadingOrder": "Đang tải đơn hàng…"
     }
   }
 }

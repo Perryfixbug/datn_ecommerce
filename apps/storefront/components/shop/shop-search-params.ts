@@ -33,10 +33,37 @@ type ProductSort = (typeof PRODUCT_SORTS)[number]
 
 type SearchTab = "products" | "stores"
 
+/**
+ * Tham số URL lọc danh mục: slug đường dẫn tên từ gốc (`phong-khach.sofa`)
+ * thay cho id nội bộ. Trang tra slug → id từ danh sách danh mục trước khi gọi
+ * API; slug không còn khớp danh mục nào thì bỏ lọc.
+ */
+export const CATEGORY_PARAM = "danh-muc"
+const CATEGORY_SLUG =
+  /^[a-z0-9]+(?:-[a-z0-9]+)*(?:\.[a-z0-9]+(?:-[a-z0-9]+)*)*$/
+const CATEGORY_SLUG_MAX = 400
+
+/** Map slug-path → id danh mục, dựng bằng `categorySlugIndex`. */
+type CategoryIds = ReadonlyMap<string, string>
+
+/** Query của liên kết lọc theo một danh mục (slug-path); rỗng thì không lọc. */
+export function categoryQuery(
+  slug: string | undefined
+): Record<string, string> {
+  return slug ? { [CATEGORY_PARAM]: slug } : {}
+}
+
+function categorySlug(value: string) {
+  return value.length <= CATEGORY_SLUG_MAX
+    ? matching(value, CATEGORY_SLUG)
+    : undefined
+}
+
 export type CatalogFilters = {
   q: string
   tab: SearchTab
-  categoryId?: string
+  /** Slug-path danh mục trên URL; id thật tra qua `CategoryIds`. */
+  category?: string
   provinceCode?: string
   minPrice?: string
   maxPrice?: string
@@ -81,10 +108,7 @@ export function parseCatalogFilters(raw: RawSearchParams): CatalogFilters {
   return {
     q,
     tab: single(raw.tab) === "stores" && q ? "stores" : "products",
-    categoryId: matching(
-      single(raw.categoryId),
-      shop.catalogSearchSearchProductsQueryCategoryIdRegExp
-    ),
+    category: categorySlug(single(raw[CATEGORY_PARAM])),
     provinceCode: matching(
       single(raw.provinceCode),
       shop.catalogSearchSearchProductsQueryProvinceCodeRegExp
@@ -105,7 +129,7 @@ export function filtersToQuery(
   const query: Record<string, string> = {}
   if (next.q) query.q = next.q
   if (next.tab === "stores" && next.q) query.tab = "stores"
-  if (next.categoryId) query.categoryId = next.categoryId
+  if (next.category) query[CATEGORY_PARAM] = next.category
   if (next.provinceCode) query.provinceCode = next.provinceCode
   if (next.minPrice) query.minPrice = next.minPrice
   if (next.maxPrice) query.maxPrice = next.maxPrice
@@ -118,10 +142,17 @@ export function filtersToQuery(
  * Nguồn danh sách sản phẩm: có từ khóa thì gọi `GET /search`, không có thì
  * duyệt `GET /products` với cùng bộ lọc. "relevance" chỉ có nghĩa khi tìm kiếm.
  */
-export function productSource(filters: CatalogFilters, limit: number) {
+export function productSource(
+  filters: CatalogFilters,
+  limit: number,
+  categoryIds: CategoryIds = new Map()
+) {
+  const categoryId = filters.category
+    ? categoryIds.get(filters.category)
+    : undefined
   const common = {
     limit,
-    ...(filters.categoryId && { categoryId: filters.categoryId }),
+    ...(categoryId && { categoryId }),
     ...(filters.provinceCode && { provinceCode: filters.provinceCode }),
     ...(filters.minPrice && { minPrice: filters.minPrice }),
     ...(filters.maxPrice && { maxPrice: filters.maxPrice }),
@@ -156,12 +187,14 @@ export function storeSearchParams(
   }
 }
 
-/** Tham số sản phẩm của gian hàng theo danh mục shop và sắp xếp. */
+/** Tham số sản phẩm của gian hàng theo slug danh mục shop và sắp xếp. */
 export function storeProductParams(
   raw: RawSearchParams,
-  limit: number
+  limit: number,
+  categoryIds: CategoryIds
 ): StoreProductParams {
-  const category = single(raw.category)
+  const slug = categorySlug(single(raw[CATEGORY_PARAM]))
+  const category = slug ? categoryIds.get(slug) : undefined
   const sort = oneOf(single(raw.sort), PRODUCT_SORTS)
   return {
     limit,

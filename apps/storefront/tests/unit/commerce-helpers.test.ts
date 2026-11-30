@@ -9,7 +9,6 @@ import {
   formatDateTime,
   formatMoney,
   notificationDay,
-  orderDetailPath,
   orderProgress,
   readFailure,
   returnTone,
@@ -46,7 +45,6 @@ describe("đơn hàng", () => {
     expect(statusTone("DaHuy")).toBe("danger")
     expect(statusTone("DaHoanTien")).toBe("neutral")
     expect(statusTone("DangGiao")).toBe("success")
-    expect(orderDetailPath("12", "3/4")).toBe("/orders/12/stores/3%2F4")
   })
 })
 
