@@ -96,33 +96,34 @@
       "changePhoto": "Đổi ảnh",
       "changePhotoUnavailable": "Chưa hỗ trợ đổi ảnh đại diện.",
       "editProfile": "Chỉnh sửa hồ sơ",
-      "coverAlt": "Ảnh bìa phòng khách",
-      "nav": "Điều hướng tài khoản",
-      "tabs": {
-        "profile": "Hồ sơ",
-        "addresses": "Sổ địa chỉ",
-        "password": "Đổi mật khẩu",
-        "orders": "Đơn hàng"
-      }
+      "coverAlt": "Ảnh bìa phòng khách"
     },
     "profile": {
       "title": "Hồ sơ của tôi",
       "personal": "Thông tin cá nhân",
-      "email": "Email",
       "phone": "Số điện thoại",
       "defaultAddress": "Địa chỉ mặc định",
       "noDefaultAddress": "Chưa có địa chỉ mặc định.",
-      "manageAddresses": "Quản lý sổ địa chỉ",
-      "shortcuts": "Lối tắt",
-      "orders": "Lịch sử đơn hàng",
-      "ordersHint": "Theo dõi trạng thái đơn đã đặt",
-      "addresses": "Sổ địa chỉ",
-      "addressesHint": "Địa chỉ nhận hàng của bạn",
-      "password": "Đổi mật khẩu",
-      "passwordHint": "Cập nhật mật khẩu đăng nhập",
-      "notifications": "Thông báo",
-      "notificationsHint": "Cập nhật đơn hàng và khuyến mãi",
-      "loadFailed": "Không tải được hồ sơ."
+      "loadFailed": "Không tải được hồ sơ.",
+      "membership": "Hạng thành viên",
+      "points": "Điểm tích lũy",
+      "pointsValue": "{points} điểm",
+      "unavailable": "Chưa có",
+      "birthday": "Ngày sinh",
+      "stats": {
+        "label": "Thống kê đơn hàng",
+        "total": "Tổng số đơn",
+        "shipping": "Đang giao",
+        "pending": "Chờ xác nhận",
+        "received": "Đã nhận"
+      },
+      "recent": "Đơn gần đây",
+      "recentEmpty": "Bạn chưa có đơn hàng nào.",
+      "recentFailed": "Không tải được đơn hàng.",
+      "recentLine": "{name} × {quantity}",
+      "recentMeta": "Đơn {code} · {store}",
+      "moreItems": "và {count} sản phẩm khác",
+      "viewAllOrders": "Xem tất cả đơn hàng"
     },
     "edit": {
       "title": "Chỉnh sửa hồ sơ",

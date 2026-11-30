@@ -2,17 +2,9 @@
 
 import Image from "next/image"
 import { useTranslations } from "next-intl"
-import { cn } from "@shared/ui/lib/utils"
 
-import { Link, usePathname } from "@/i18n/navigation"
+import { Link } from "@/i18n/navigation"
 import { useAccountProfile } from "./use-account"
-
-const tabs = [
-  { href: "/account/profile", key: "profile" },
-  { href: "/account/addresses", key: "addresses" },
-  { href: "/account/password", key: "password" },
-  { href: "/orders", key: "orders" },
-] as const
 
 /** Chữ cái đầu của tên hiển thị trong avatar (API chưa có ảnh đại diện). */
 function initials(name: string) {
@@ -26,11 +18,10 @@ function initials(name: string) {
 }
 
 // Ảnh bìa + avatar + tên/email + nút "Đổi ảnh"/"Chỉnh sửa hồ sơ" theo frame
-// buyer/ho-so-cua-toi. Thanh tab bên dưới bổ sung điều hướng giữa các trang
-// tài khoản (Figma không vẽ menu riêng).
+// buyer/ho-so-cua-toi. Điều hướng giữa các trang tài khoản nằm ở menu tài
+// khoản trên header, đúng như Figma (không có thanh tab dưới ảnh bìa).
 export function AccountCover() {
   const t = useTranslations("account.cover")
-  const pathname = usePathname()
   const profile = useAccountProfile()
   const name = profile.data?.name ?? ""
 
@@ -87,30 +78,6 @@ export function AccountCover() {
           </Link>
         </div>
       </div>
-      <nav
-        aria-label={t("nav")}
-        className="flex gap-1 overflow-x-auto border-t border-[#ddd5cb] px-3 sm:px-12"
-      >
-        {tabs.map((tab) => {
-          const active =
-            pathname === tab.href || pathname.startsWith(`${tab.href}/`)
-          return (
-            <Link
-              key={tab.key}
-              href={tab.href}
-              aria-current={active ? "page" : undefined}
-              className={cn(
-                "shrink-0 border-b-2 px-3 py-3 text-sm font-semibold transition-colors",
-                active
-                  ? "border-[#247456] text-[#247456]"
-                  : "border-transparent text-[#6b6863] hover:text-[#252821]"
-              )}
-            >
-              {t(`tabs.${tab.key}`)}
-            </Link>
-          )
-        })}
-      </nav>
     </section>
   )
 }

@@ -96,33 +96,34 @@
       "changePhoto": "Change photo",
       "changePhotoUnavailable": "Changing the avatar is not supported yet.",
       "editProfile": "Edit profile",
-      "coverAlt": "Living room cover photo",
-      "nav": "Account navigation",
-      "tabs": {
-        "profile": "Profile",
-        "addresses": "Addresses",
-        "password": "Change password",
-        "orders": "Orders"
-      }
+      "coverAlt": "Living room cover photo"
     },
     "profile": {
       "title": "My profile",
       "personal": "Personal information",
-      "email": "Email",
       "phone": "Phone number",
       "defaultAddress": "Default address",
       "noDefaultAddress": "No default address yet.",
-      "manageAddresses": "Manage address book",
-      "shortcuts": "Shortcuts",
-      "orders": "Order history",
-      "ordersHint": "Track the orders you placed",
-      "addresses": "Address book",
-      "addressesHint": "Your delivery addresses",
-      "password": "Change password",
-      "passwordHint": "Update your sign-in password",
-      "notifications": "Notifications",
-      "notificationsHint": "Order updates and promotions",
-      "loadFailed": "Unable to load your profile."
+      "loadFailed": "Unable to load your profile.",
+      "membership": "Membership tier",
+      "points": "Reward points",
+      "pointsValue": "{points} points",
+      "unavailable": "Not available",
+      "birthday": "Date of birth",
+      "stats": {
+        "label": "Order statistics",
+        "total": "Total orders",
+        "shipping": "Shipping",
+        "pending": "Awaiting confirmation",
+        "received": "Received"
+      },
+      "recent": "Recent orders",
+      "recentEmpty": "You have no orders yet.",
+      "recentFailed": "Unable to load orders.",
+      "recentLine": "{name} × {quantity}",
+      "recentMeta": "Order {code} · {store}",
+      "moreItems": "and {count} more items",
+      "viewAllOrders": "View all orders"
     },
     "edit": {
       "title": "Edit profile",
