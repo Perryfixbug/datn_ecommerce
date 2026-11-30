@@ -110,17 +110,21 @@ export function LoginForm() {
             {...register("password")}
           />
         </FormField>
-        <FormMessage>
-          {message}
-          {sellerAccount && (
-            <>
-              {" "}
-              <a className={linkClass} href={sellerAppHref("/login", locale)}>
-                {t("sellerLogin")}
-              </a>
-            </>
-          )}
-        </FormMessage>
+        {/* Chỉ hiện khung lỗi khi thật sự có thông báo: children dạng mảng
+            luôn truthy nên FormMessage không tự ẩn được. */}
+        {(message || sellerAccount) && (
+          <FormMessage>
+            {message}
+            {sellerAccount && (
+              <>
+                {" "}
+                <a className={linkClass} href={sellerAppHref("/login", locale)}>
+                  {t("sellerLogin")}
+                </a>
+              </>
+            )}
+          </FormMessage>
+        )}
         <button
           type="submit"
           disabled={isSubmitting}

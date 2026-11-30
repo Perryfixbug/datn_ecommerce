@@ -77,3 +77,13 @@ it("người bán đăng nhập thành công thì về trang tổng quan", async
     screen.queryByRole("link", { name: "Đăng nhập trang người mua" })
   ).not.toBeInTheDocument()
 })
+
+// Hồi quy: khung lỗi rỗng từng hiện sẵn phía trên nút đăng nhập.
+it("không hiện khung lỗi khi chưa có thông báo", () => {
+  render(
+    <NextIntlClientProvider locale="vi" messages={account}>
+      <LoginForm />
+    </NextIntlClientProvider>
+  )
+  expect(screen.queryByRole("alert")).not.toBeInTheDocument()
+})

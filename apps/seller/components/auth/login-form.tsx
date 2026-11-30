@@ -117,17 +117,24 @@ export function LoginForm() {
         >
           {t("forgot")}
         </Link>
-        <FormMessage>
-          {message}
-          {notSeller && (
-            <>
-              {" "}
-              <a className={linkClass} href={storefrontHref("/login", locale)}>
-                {t("buyerLogin")}
-              </a>
-            </>
-          )}
-        </FormMessage>
+        {/* Chỉ hiện khung lỗi khi thật sự có thông báo: children dạng mảng
+            luôn truthy nên FormMessage không tự ẩn được. */}
+        {(message || notSeller) && (
+          <FormMessage>
+            {message}
+            {notSeller && (
+              <>
+                {" "}
+                <a
+                  className={linkClass}
+                  href={storefrontHref("/login", locale)}
+                >
+                  {t("buyerLogin")}
+                </a>
+              </>
+            )}
+          </FormMessage>
+        )}
         <button
           type="submit"
           disabled={isSubmitting}
