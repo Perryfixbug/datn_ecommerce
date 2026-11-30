@@ -2,6 +2,7 @@ import { Bell, LockKeyhole, ShoppingBasket } from "lucide-react"
 import { getLocale, getTranslations } from "next-intl/server"
 import { Link } from "@/i18n/navigation"
 import { getServerSession } from "@/lib/auth-server"
+import { withSessionRefresh } from "@/lib/refresh-navigation"
 import { sellerAppHref } from "@/lib/seller-link"
 import { ShopAccountMenu } from "./shop-account-menu"
 import { ShopCategoryMenu } from "./shop-category-menu"
@@ -21,9 +22,11 @@ export async function ShopHeader({
   search: string
   searchAction: string
 }) {
+  // Phiên bị thu hồi (vd. vừa đặt lại mật khẩu) làm /auth/me trả 401: thử làm
+  // mới phiên một lần, không làm sập cả trang.
   const [t, session, locale] = await Promise.all([
     getTranslations("shop.header"),
-    getServerSession(),
+    withSessionRefresh(getServerSession),
     getLocale(),
   ])
 

@@ -28,10 +28,15 @@ function destination(request: NextRequest) {
 
 // Route handler không có cấu hình i18n nên `nextUrl.locale` là chuỗi rỗng; dùng
 // `||` để không tạo URL `//login` (bị hiểu là host "login").
+// Xoá luôn cookie phiên cũ: phiên đã bị thu hồi (vd. sau khi đặt lại mật khẩu)
+// thì giữ cookie chỉ khiến lần điều hướng sau lại vòng qua route này.
 function loginRedirect(request: NextRequest) {
-  return NextResponse.redirect(
+  const response = NextResponse.redirect(
     new URL(`/${request.nextUrl.locale || "vi"}/login`, request.url)
   )
+  response.cookies.delete(sellerAccessCookie)
+  response.cookies.delete(sellerRefreshCookie)
+  return response
 }
 
 async function rotate(request: NextRequest) {

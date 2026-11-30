@@ -7,10 +7,15 @@ import { AccountLoadError, AccountSkeleton } from "./query-state"
 import { useAccountProfile } from "./use-account"
 
 // "Đặt lại mật khẩu" trong tài khoản: dùng email đã liên kết của hồ sơ với luồng
-// OTP password-recovery/password-reset của người mua.
+// OTP password-recovery/password-reset của người mua. API thu hồi mọi phiên của
+// tài khoản khi đặt lại, nên xoá cookie phiên rồi về trang đăng nhập.
 export function AccountPasswordReset() {
   const t = useTranslations("account")
   const profile = useAccountProfile()
+
+  async function signOut() {
+    await fetch("/api/shop-session", { method: "DELETE" })
+  }
 
   return (
     <section className="mx-auto mt-6 w-full max-w-[880px]">
@@ -30,7 +35,8 @@ export function AccountPasswordReset() {
           split
           lockedEmail={profile.data.email}
           emailLabel={t("reset.linkedEmail")}
-          successHref="/account/profile"
+          afterReset={signOut}
+          successHref="/login"
           backHref="/account/password"
           backLabel={t("reset.back")}
         />

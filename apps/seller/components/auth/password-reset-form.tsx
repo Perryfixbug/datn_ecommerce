@@ -80,8 +80,6 @@ export function PasswordResetForm() {
     setMessage("")
     try {
       await reset.mutateAsync({ data: toResetRequest(values) })
-      toast.success(t("forgot.success"))
-      router.replace("/login")
     } catch (error) {
       applyApiFieldErrors(error, setError, [
         "email",
@@ -92,7 +90,17 @@ export function PasswordResetForm() {
       const text = apiError(error, t("forgot.failed"))
       setMessage(text)
       toast.error(text)
+      return
     }
+    // API thu hồi mọi phiên của tài khoản vừa đặt lại; người bán có thể mở trang
+    // này từ "Tài khoản" khi đang đăng nhập, nên xoá cookie phiên cũ trước khi
+    // về trang đăng nhập. Lỗi ở bước này không làm việc đặt lại thất bại.
+    await fetch("/api/seller-session", { method: "DELETE" }).catch(
+      () => undefined
+    )
+    toast.success(t("forgot.success"))
+    router.replace("/login")
+    router.refresh()
   }
 
   return (

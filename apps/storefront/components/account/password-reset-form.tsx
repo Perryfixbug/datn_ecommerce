@@ -41,6 +41,7 @@ export function PasswordResetForm({
   emailLabel,
   split = false,
   successHref,
+  afterReset,
   backHref,
   backLabel,
 }: {
@@ -50,6 +51,8 @@ export function PasswordResetForm({
   /** Bố cục hai cột như frame "Đặt lại mật khẩu trong tài khoản". */
   split?: boolean
   successHref: Href
+  /** Chạy sau khi đặt lại thành công, trước khi chuyển trang. */
+  afterReset?: () => Promise<void>
   backHref: Href
   backLabel: string
 }) {
@@ -99,8 +102,6 @@ export function PasswordResetForm({
     setMessage("")
     try {
       await reset.mutateAsync({ data: toResetRequest(values) })
-      toast.success(t("success"))
-      router.replace(successHref)
     } catch (error) {
       applyApiFieldErrors(error, setError, [
         "email",
@@ -111,7 +112,13 @@ export function PasswordResetForm({
       const text = apiError(error, t("failed"))
       setMessage(text)
       toast.error(text)
+      return
     }
+    // Mật khẩu đã đổi: lỗi ở bước dọn phiên không được báo là đặt lại thất bại.
+    await afterReset?.().catch(() => undefined)
+    toast.success(t("success"))
+    router.replace(successHref)
+    router.refresh()
   }
 
   const emailField = (

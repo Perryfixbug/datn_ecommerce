@@ -101,7 +101,9 @@ export async function DELETE(request: Request) {
           cache: "no-store",
         }
       )
-      if (!upstream.ok)
+      // 401: phiên đã bị thu hồi phía API (vd. sau khi đặt lại mật khẩu), coi
+      // như đã đăng xuất và vẫn xoá cookie.
+      if (!upstream.ok && upstream.status !== 401)
         return NextResponse.json(
           { message: "Không thể thu hồi phiên." },
           { status: upstream.status }

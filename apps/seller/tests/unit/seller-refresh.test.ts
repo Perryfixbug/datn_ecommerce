@@ -6,7 +6,14 @@ vi.mock("server-only", () => ({}))
 vi.mock("@/lib/env", () => ({
   env: { BACKEND_URL: "http://localhost:4000", NODE_ENV: "test" },
 }))
+vi.mock("next/headers", () => ({
+  cookies: async () => ({
+    get: (name: string) =>
+      name.startsWith("anha-seller.") ? { value: "revoked" } : undefined,
+  }),
+}))
 import { GET, POST } from "@/app/api/seller-session/refresh/route"
+import { DELETE } from "@/app/api/seller-session/route"
 
 const user = {
   id: "3",
@@ -122,6 +129,32 @@ it("sends the browser to the seller login page when refresh is rejected", async 
   expect(response.headers.get("location")).toBe(
     "http://localhost:3001/vi/login"
   )
+})
+
+it("clears revoked seller cookies so the next visit does not loop back", async () => {
+  vi.stubGlobal(
+    "fetch",
+    vi.fn().mockResolvedValue(new Response(null, { status: 401 }))
+  )
+  const response = await GET(request("GET"))
+  const cleared = response.headers.get("set-cookie") ?? ""
+  expect(cleared).toContain("anha-seller.session=;")
+  expect(cleared).toContain("anha-seller.refresh=;")
+})
+
+it("still signs out locally when the API already revoked the session", async () => {
+  vi.stubGlobal(
+    "fetch",
+    vi.fn().mockResolvedValue(new Response(null, { status: 401 }))
+  )
+  const response = await DELETE(
+    new Request("http://localhost:3001/api/seller-session", {
+      method: "DELETE",
+      headers: { host: "localhost:3001", origin: "http://localhost:3001" },
+    })
+  )
+  expect(response.status).toBe(204)
+  expect(response.headers.get("set-cookie")).toContain("anha-seller.session=;")
 })
 
 it("refuses non-navigation GET requests", async () => {
