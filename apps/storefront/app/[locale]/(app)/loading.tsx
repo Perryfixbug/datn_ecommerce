@@ -1,9 +1,9 @@
 import { getTranslations } from "next-intl/server"
 
 /**
- * Khung chờ chung cho các trang trong `[locale]` chưa có loading riêng (giỏ
- * hàng, tài khoản…): trung tính, theo bảng màu Anhà. Trang chủ
- * dùng khung riêng trong `(home)/loading.tsx`.
+ * Khung chờ chung cho các màn hình mẫu trong nhóm `(app)`. Không đặt ở
+ * `[locale]/loading.tsx`: Next.js prefetch tới loading gần gốc nhất, nên một
+ * khung chung ở đó sẽ che mọi khung riêng của từng trang người mua.
  */
 const block = "animate-pulse rounded-md bg-[#ece5da]"
 
