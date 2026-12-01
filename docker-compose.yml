@@ -1,4 +1,4 @@
-services:
+﻿services:
   postgres:
     image: postgres:18
     restart: unless-stopped
@@ -90,6 +90,34 @@ services:
       retries: 3
       start_period: 20s
 
+  seller:
+    build:
+      context: .
+      dockerfile: apps/seller/Dockerfile
+      args:
+        NEXT_PUBLIC_APP_URL: ${SELLER_URL:-http://localhost:3001}
+    image: furniture-ecommerce/seller:local
+    restart: unless-stopped
+    ports:
+      - "127.0.0.1:${SELLER_PORT:-3001}:3000"
+    environment:
+      NEXT_PUBLIC_APP_URL: ${SELLER_URL:-http://localhost:3001}
+      NEXT_PUBLIC_STOREFRONT_URL: ${STOREFRONT_URL:-http://localhost:3000}
+      BACKEND_URL: http://api:4000
+      LOG_LEVEL: ${LOG_LEVEL:-info}
+    depends_on:
+      api:
+        condition: service_healthy
+    healthcheck:
+      test:
+        - CMD
+        - node
+        - -e
+        - "fetch('http://127.0.0.1:3000/api/health').then(r=>process.exit(r.ok?0:1)).catch(()=>process.exit(1))"
+      interval: 30s
+      timeout: 5s
+      retries: 3
+      start_period: 20s
   admin:
     build:
       context: .
@@ -117,6 +145,13 @@ services:
       timeout: 5s
       retries: 3
       start_period: 20s
+
+  cloudflared:
+    image: cloudflare/cloudflared:latest
+    restart: always
+    command: tunnel --no-autoupdate run
+    volumes:
+      - ./cloudflared:/etc/cloudflared:ro
 
 volumes:
   postgres-data:

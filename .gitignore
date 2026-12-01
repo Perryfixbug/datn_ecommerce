@@ -43,6 +43,9 @@ Desktop.ini
 *.key
 *.p12
 *.pfx
+cloudflared/*.json
+cloudflared/*.yml
+
 
 # Playwright
 test-results/

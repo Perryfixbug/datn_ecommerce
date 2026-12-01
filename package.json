@@ -10,6 +10,7 @@
     "clean": "turbo clean",
     "codegen": "node scripts/codegen.mjs",
     "dev": "turbo dev",
+    "start": "turbo run start",
     "format": "prettier --write .",
     "knip": "knip",
     "lint": "pnpm lint:shared && turbo lint",

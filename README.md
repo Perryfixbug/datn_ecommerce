@@ -71,12 +71,17 @@ pnpm typecheck
 pnpm lint
 pnpm test
 pnpm build
+pnpm start                  # Chạy API, storefront, seller và admin đã build trên máy local
 pnpm --filter api test
 pnpm --filter storefront build
 pnpm clean
 ```
 
 Root typecheck/lint bao gồm cả source dùng chung; các app cũng có thể chạy độc lập bằng filter. Turbo theo dõi packages/\*\* như dependency đầu vào toàn cục để tránh cache cũ khi source dùng chung đổi.
+
+## Cloudflare Tunnel (tùy chọn)
+
+Thư mục `cloudflared/` chứa cấu hình local cho Cloudflare Tunnel; repo chỉ giữ `.gitkeep`. Tạo `cloudflared/config.yml` theo mẫu, thay `<TUNNEL_UUID>` bằng ID tunnel **locally-managed** của bạn và đặt file credential `<TUNNEL_UUID>.json` do Cloudflare cấp trong cùng thư mục. Đường dẫn `credentials-file` là đường dẫn **bên trong container**. Giữ `config.yml`, JSON credential và `cert.pem` ngoài Git; không chia sẻ nội dung các file credential.
 
 ## Codegen
 

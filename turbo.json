@@ -78,6 +78,10 @@
         "LOG_LEVEL"
       ]
     },
+    "start": {
+      "cache": false,
+      "persistent": true
+    },
     "clean": {
       "cache": false
     }
