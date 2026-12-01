@@ -43,6 +43,15 @@ export default defineConfig({
   },
   resolve: {
     alias: {
+      // Subpath phải đứng trước alias gốc tương ứng.
+      "@shared/api-contract/admin": resolve(
+        __dirname,
+        "../../packages/api-contract/src/generated/admin.ts"
+      ),
+      "@shared/api-client/admin": resolve(
+        __dirname,
+        "../../packages/api-client/src/generated/admin/api.ts"
+      ),
       "@shared/api-contract": resolve(
         __dirname,
         "../../packages/api-contract/src/index.ts"

@@ -14,6 +14,7 @@ export type SellerProductsProduct = SellerProductsProductSummary & {
   /** @nullable */
   description: string | null
   imageUrls: SellerAccountStoreMediaUrl[]
+  /** Danh mục shop hiệu lực của sản phẩm; danh mục cha của mọi danh mục con được chọn luôn có mặt. */
   shopCategoryIds: BuyerAccountAddressId[]
   tags: string[]
   specifications: SellerProductsSpecification[]

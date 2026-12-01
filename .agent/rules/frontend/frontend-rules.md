@@ -1,6 +1,7 @@
 ---
 paths:
   - "apps/storefront/**"
+  - "apps/seller/**"
   - "apps/admin/**"
   - "packages/ui/**"
   - "packages/api-client/**"
@@ -8,7 +9,7 @@ paths:
 
 # Frontend Next.js và UI dùng chung
 
-Cả storefront và admin dùng Next.js App Router. Giữ tuyến trong app/, component trong components/, helper trong lib/, routing đa ngôn ngữ theo i18n/ hiện có.
+Storefront, seller và admin đều dùng Next.js App Router; mỗi app giữ phiên (cookie), proxy `/api/*` và i18n riêng. Giữ tuyến trong app/, component trong components/, helper trong lib/, routing đa ngôn ngữ theo i18n/ hiện có.
 
 - Mặc định Server Components; chỉ đặt use client ở ranh giới cần tương tác, hook hoặc browser API. Không import server-only code vào Client Components.
 - Backend NestJS là nơi xử lý nghiệp vụ và database. Route handler/proxy Next.js phục vụ giao tiếp/session theo thiết kế hiện có, không trở thành backend nghiệp vụ thứ hai.

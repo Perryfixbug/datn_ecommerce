@@ -20,7 +20,10 @@
         "../../packages/api-client/src/lib/axios-instance.ts"
       ],
       "@shared/api-client/hooks/*": ["../../packages/api-client/src/hooks/*"],
-      "@shared/api-contract": ["../../packages/api-contract/src/index.ts"]
+      "@shared/api-contract": ["../../packages/api-contract/src/index.ts"],
+      "@shared/api-contract/admin": [
+        "../../packages/api-contract/src/generated/admin.ts"
+      ]
     },
     "plugins": [
       {

@@ -5,6 +5,7 @@
  * OpenAPI spec version: 0.0.0
  */
 import type { AdminNotificationsNotificationId } from "./adminNotificationsNotificationId.js"
+import type { AdminNotificationsNotificationTarget } from "./adminNotificationsNotificationTarget.js"
 
 export interface AdminNotificationsNotificationItem {
   id: AdminNotificationsNotificationId
@@ -18,4 +19,9 @@ export interface AdminNotificationsNotificationItem {
    * @nullable
    */
   relatedObject: string | null
+  /**
+   * Đích điều hướng khi thông báo gắn loại đối tượng client hỗ trợ; null với thông báo khác.
+   * @nullable
+   */
+  target: AdminNotificationsNotificationTarget | null
 }

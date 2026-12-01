@@ -7,6 +7,10 @@ import {
 } from "@/lib/anha-session"
 import { env } from "@/lib/env"
 
+// Storefront chỉ giữ phiên người mua, giống `/api/shop-session`; người bán dùng
+// apps/seller với cookie riêng.
+const BUYER_ROLE = "NguoiMua"
+
 function destination(request: NextRequest) {
   const next = request.nextUrl.searchParams.get("next")
   const url = new URL(
@@ -37,8 +41,7 @@ async function rotate(request: NextRequest) {
     )
     if (!upstream.ok) return { status: upstream.status }
     const session = RefreshResponse.parse(await upstream.json())
-    if (session.user.role !== "NguoiMua" && session.user.role !== "NguoiBan")
-      return { status: 403 as const }
+    if (session.user.role !== BUYER_ROLE) return { status: 403 as const }
     return { status: 204 as const, session }
   } catch {
     return { status: 502 as const }
@@ -77,10 +80,7 @@ export async function GET(request: NextRequest) {
         headers: { Authorization: "Bearer " + accessToken },
         cache: "no-store",
       })
-      if (
-        current.ok &&
-        ["NguoiMua", "NguoiBan"].includes((await current.json()).role)
-      )
+      if (current.ok && (await current.json()).role === BUYER_ROLE)
         return NextResponse.redirect(destination(request))
       if (current.status !== 401)
         return new NextResponse(null, { status: current.status })
@@ -94,10 +94,16 @@ export async function GET(request: NextRequest) {
       NextResponse.redirect(destination(request)),
       result.session
     )
-  if (result.status === 401 || result.status === 403)
-    return NextResponse.redirect(
-      new URL(`/${request.nextUrl.locale ?? "vi"}/login`, request.url)
+  if (result.status === 401 || result.status === 403) {
+    // Phiên đã bị thu hồi: xoá cookie cũ, nếu không trang đăng nhập sẽ lại thấy
+    // cookie và chuyển về đây lần nữa.
+    const response = NextResponse.redirect(
+      new URL(`/${request.nextUrl.locale || "vi"}/login`, request.url)
     )
+    response.cookies.delete(anhaAccessCookie)
+    response.cookies.delete(anhaRefreshCookie)
+    return response
+  }
   return new NextResponse(
     "Không thể kết nối máy chủ xác thực. Vui lòng thử lại.",
     { status: 503 }

@@ -32,8 +32,46 @@ const fixture = (kind: string, id: string) => ({
   outcome: null as string | null,
   reason: null as string | null,
   handlerId: null as string | null,
+  evidenceCount: kind === "dispute" ? 2 : 0,
   privateField: "never expose",
 })
+const evidenceRows = [
+  {
+    idBangChung: 71n,
+    idDonHang: 3n,
+    idCuaHang: 4n,
+    idNguoiGui: 2n,
+    benGui: "NguoiMua",
+    nguon: "TaoHoSo",
+    ghiChu: null,
+    urls: ["https://cdn.example.test/buyer-1.jpg"],
+    thoiGianGui: new Date("2026-11-20T00:00:00Z"),
+  },
+  {
+    idBangChung: 72n,
+    idDonHang: 3n,
+    idCuaHang: 4n,
+    idNguoiGui: 8n,
+    benGui: "CuaHang",
+    nguon: "TuChoi",
+    ghiChu: null,
+    urls: ["https://cdn.example.test/seller-1.jpg"],
+    thoiGianGui: new Date("2026-11-21T00:00:00Z"),
+  },
+]
+const returnRow = {
+  maHoanHang: "HH3",
+  trangThai: "DangTranhChap",
+  lyDoHoan: "Hàng lỗi",
+  moTa: "Trầy mặt bàn",
+  benChiuPhiGuiTra: "NguoiBan",
+  thoiGianGui: new Date("2026-11-20T00:00:00Z"),
+  hanPhanHoi: new Date("2026-11-23T00:00:00Z"),
+  thoiGianPhanHoi: new Date("2026-11-21T00:00:00Z"),
+  hanGuiTra: null,
+  lyDoTuChoi: "Hàng đúng mô tả",
+  thoiGianTuChoi: new Date("2026-11-21T00:00:00Z"),
+}
 describe("Admin cases HTTP", () => {
   let app: INestApplication
   let token: string
@@ -63,7 +101,7 @@ describe("Admin cases HTTP", () => {
       (row) =>
         (!kind || row.kind === kind) && (!status || row.status === status)
     )
-    if (sql.text.includes("count(*)"))
+    if (sql.text.includes("count(*) AS total"))
       return [{ total: BigInt(filtered.length) }]
     const cursor = sql.values.at(-3)
     const limit = Number(sql.values.at(-1))
@@ -108,6 +146,35 @@ describe("Admin cases HTTP", () => {
         })
         return { count: 1 }
       },
+    },
+    bangChungHoSo: {
+      findMany: jest.fn(
+        async ({
+          where,
+        }: {
+          where: { idDonHang?: bigint; idCuaHang?: bigint | null }
+        }) =>
+          evidenceRows.filter(
+            (row) =>
+              row.idDonHang === where.idDonHang &&
+              row.idCuaHang === where.idCuaHang
+          )
+      ),
+    },
+    hoanHang: {
+      findUnique: jest.fn(
+        async ({
+          where,
+        }: {
+          where: {
+            idDonHang_idCuaHang: { idDonHang: bigint; idCuaHang: bigint }
+          }
+        }) =>
+          where.idDonHang_idCuaHang.idDonHang === 3n &&
+          where.idDonHang_idCuaHang.idCuaHang === 4n
+            ? returnRow
+            : null
+      ),
     },
     lichSuXuLy: {
       findMany: jest.fn(async () => history),
@@ -275,6 +342,61 @@ describe("Admin cases HTTP", () => {
       expect.objectContaining({ where: { idDonHang: 3n, idCuaHang: 4n } })
     )
     await get("/complaint:99").expect(404)
+  })
+  it("returns evidence entries, counts and the return request of disputes (A-029, A-030)", async () => {
+    const list = await get("?kind=dispute").expect(200)
+    expect(list.body.items[0]).toMatchObject({
+      caseId: "dispute:3:4",
+      evidenceCount: 2,
+    })
+    const dispute = await get("/dispute:3:4").expect(200)
+    expect(CasesGetAdminCaseResponse.safeParse(dispute.body).success).toBe(true)
+    expect(db.bangChungHoSo.findMany).toHaveBeenLastCalledWith(
+      expect.objectContaining({ where: { idDonHang: 3n, idCuaHang: 4n } })
+    )
+    expect(dispute.body.evidenceEntries).toEqual([
+      {
+        evidenceId: "71",
+        submittedBy: "NguoiMua",
+        submitterId: "2",
+        source: "TaoHoSo",
+        note: null,
+        urls: ["https://cdn.example.test/buyer-1.jpg"],
+        submittedAt: "2026-11-20T00:00:00.000Z",
+      },
+      expect.objectContaining({
+        evidenceId: "72",
+        submittedBy: "CuaHang",
+        source: "TuChoi",
+      }),
+    ])
+    expect(dispute.body.returnRequest).toEqual({
+      returnCode: "HH3",
+      status: "DangTranhChap",
+      reason: "Hàng lỗi",
+      description: "Trầy mặt bàn",
+      evidenceUrls: ["https://cdn.example.test/buyer-1.jpg"],
+      returnShippingFeeBearer: "NguoiBan",
+      requestedAt: "2026-11-20T00:00:00.000Z",
+      sellerResponseDeadlineAt: "2026-11-23T00:00:00.000Z",
+      respondedAt: "2026-11-21T00:00:00.000Z",
+      buyerShipDeadlineAt: null,
+      refusal: {
+        reason: "Hàng đúng mô tả",
+        evidenceUrls: ["https://cdn.example.test/seller-1.jpg"],
+        refusedAt: "2026-11-21T00:00:00.000Z",
+      },
+    })
+    const complaint = await get("/complaint:1").expect(200)
+    expect(complaint.body).toMatchObject({
+      evidenceCount: 0,
+      evidenceEntries: [],
+      returnRequest: null,
+    })
+    expect(db.bangChungHoSo.findMany).toHaveBeenLastCalledWith(
+      expect.objectContaining({ where: { idKhieuNai: 1n } })
+    )
+    expect(db.hoanHang.findUnique).toHaveBeenCalledTimes(1)
   })
   it("resolves once with history and notification, refusing other case kinds", async () => {
     await resolve("report:5").expect(400)

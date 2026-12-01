@@ -1,37 +1,52 @@
 # C-042 Gửi yêu cầu hoàn hàng
 
-Trạng thái **CẦN XÁC NHẬN**. Xem [tiến độ Shop API](../shop-api.md#tổng-quan-tiến-độ).
+Trạng thái **CÓ HỢP ĐỒNG** — đã có TypeSpec, chưa có handler NestJS. Xem [TypeSpec](../../../packages/api-spec/typespec/shop-orders.tsp) và [mô hình dùng chung](../../../packages/api-spec/typespec/order-common.tsp).
 
-| Trường                     | Nội dung                                                                                                                   |
-| -------------------------- | -------------------------------------------------------------------------------------------------------------------------- |
-| Mã chức năng               | [C-042](../../specs/functions.md#L181)                                                                                     |
-| Tham chiếu nghiệp vụ       | U9; 1.57                                                                                                                   |
-| Actor                      | Người mua                                                                                                                  |
-| Method/path                | `POST /api/v1/orders/{orderId}/stores/{storeId}/return`                                                                    |
-| Xác thực và quyền truy cập | Đề xuất yêu cầu Bearer access token và quyền người mua. Lấy người mua từ phiên và kiểm tra quyền với tài nguyên liên quan. |
+| Trường                     | Nội dung                                                                                                                |
+| -------------------------- | ----------------------------------------------------------------------------------------------------------------------- |
+| Mã chức năng               | [C-042](../../specs/functions.md#L181)                                                                                  |
+| Tham chiếu nghiệp vụ       | U9; 1.57                                                                                                                |
+| Actor                      | Người mua                                                                                                               |
+| Method/path                | `POST /api/v1/orders/{orderId}/stores/{storeId}/return`                                                                 |
+| Operation                  | `BuyerOrders.requestBuyerReturn`                                                                                        |
+| Xác thực và quyền truy cập | Bearer access token, vai trò `NguoiMua`. Người mua lấy từ phiên; đơn chính phải thuộc người mua trước khi đọc đơn shop. |
+| Idempotency/transaction    | Một phiếu cho mỗi đơn shop (khóa chính `orderId`, `storeId`). Gọi lặp khi đã có phiếu trả `409 RETURN_ALREADY_EXISTS`.  |
 
 ### Request
 
-- Lý do, mô tả và tham chiếu bằng chứng.
+- Path `orderId`, `storeId`.
+- Body `ReturnRequestInput`:
+  - `reason` 1–200 ký tự; `description` 1–2000 ký tự.
+  - `returnShippingFeeBearer`: `NguoiBan` (lỗi của shop: hàng lỗi, sai mô tả) hoặc `NguoiMua` (đổi ý). Chỉ ghi nhận bên chịu phí gửi trả, không có số tiền.
+  - `evidenceUrls` 1–6 `EvidenceUrl` (https tuyệt đối hoặc đường dẫn nội bộ `/...`, ≤ 500 ký tự). File tải lên Cloudinary qua `POST /api/v1/uploads/signature` (purpose `evidence`), xem [hướng dẫn](../../guides/media-uploads.md).
 
 ### Response thành công
 
-- Hồ sơ hoàn hàng vừa tạo.
-- Schema và mã HTTP sẽ được xác định khi chốt hợp đồng TypeSpec.
+- `201` `ReturnDetail`: `status = ChoNguoiBan`, `requestedAt`, `sellerResponseDeadlineAt = requestedAt + 3 ngày`, `requestedAmount` = toàn bộ khoản đã thu của đơn shop, `returnShippingFeeBearer`; `acceptedAt`, `buyerShipDeadlineAt`, `shippedBackAt`, `receivedBackAt` là `null`.
 
 ### Lỗi
 
-- Quá 15 ngày, đã xác nhận nhận hàng hoặc bằng chứng sai.
+- `401`: thiếu, sai hoặc hết hạn access token.
+- `403 FORBIDDEN`: phiên không có vai trò người mua.
+- `404 NOT_FOUND`: đơn không tồn tại hoặc không thuộc người mua (không phân biệt để tránh dò ID).
+- `400 VALIDATION_ERROR`: thiếu trường, quá độ dài, quá 6 URL, URL sai định dạng hoặc `returnShippingFeeBearer` ngoài miền.
+- `409 ORDER_STATUS_CONFLICT`: đơn không ở `DaGiao` (gồm đơn đã `DaNhan` do người mua bấm Đã nhận hoặc hệ thống tự chuyển).
+- `409 RETURN_WINDOW_EXPIRED`: quá `returnDeadlineAt`.
+- `409 RETURN_ALREADY_EXISTS`: đơn shop đã có phiếu.
 
 ### Quy tắc nghiệp vụ
 
-- Tạo phiếu theo cặp `orderId`/`storeId`, lưu lý do và bằng chứng. Điều kiện, mốc tính thời hạn và SLA còn cần xác nhận. Khi người mua thắng, hoàn toàn bộ khoản đã thu của đơn shop theo R-04.
+- R-19 (thay R-14): chỉ yêu cầu khi đơn shop **`DaGiao`** và trước `returnDeadlineAt = deliveredAt + 7 ngày`. Đơn `DaNhan` không còn quyền hoàn. Thay mốc 15 ngày trong `functions.md`.
+- Đơn shop chuyển `DangHoanHang`, dừng tự chuyển `DaNhan`; ghi sự kiện `YeuCauHoan`, thông báo shop.
+- Luồng phiếu (R-19): `ChoNguoiBan` → shop có 3 ngày chấp nhận (S-030) hoặc kháng cáo (S-031), quá hạn tự chấp nhận (`resolution = TuDong`) → `ChoGuiTra`: người mua có 7 ngày gửi hàng trả (C-043, `POST .../return/shipment`), quá hạn thì phiếu `DaHuy` và đơn `DaNhan` → `DangGuiTra` → shop xác nhận đã nhận hàng trả → `HoanTat`, hoàn toàn bộ vào Ví Anhà (R-15). Shop được kháng cáo cả sau khi nhận hàng trả nếu hàng không đúng mô tả.
+- Bằng chứng tối đa **6 URL cho cả hồ sơ** (gồm bằng chứng kháng cáo của shop và bổ sung qua C-057/S-043); hai bên xem được bằng chứng của nhau.
 
 ### Đối chiếu thiết kế
 
-- Đề xuất một phiếu HoanHang cho cặp orderId/storeId theo schema. Chốt SLA phản hồi, bằng chứng và nguồn tiền. Xem R-04. [Figma Anha](https://www.figma.com/design/zrYJwYamW161iC8fMboYBo/Anha?node-id=173-10529)
+- Một phiếu HoanHang cho cặp orderId/storeId theo schema. DB cần bổ sung trạng thái phiếu (`ChoGuiTra`, `DangGuiTra`, `TuChoi`, `DaHuy`), bên chịu phí gửi trả và các mốc gửi/nhận hàng trả. Xem R-04, R-19. [Figma Anha](https://www.figma.com/design/zrYJwYamW161iC8fMboYBo/Anha?node-id=173-10529)
 - [Ma trận tương thích và các điểm cần review](../shop-seller-alignment.md#quyết-định-sau-review-ngày-29112026).
 
 ### Liên kết triển khai
 
-- Chưa có operation TypeSpec, handler và kiểm thử HTTP cho chức năng này.
+- TypeSpec: [shop-orders.tsp](../../../packages/api-spec/typespec/shop-orders.tsp), operation `BuyerOrders_requestBuyerReturn`; hook sinh `useBuyerOrdersRequestBuyerReturn`.
+- Chưa có controller/service NestJS và kiểm thử HTTP.

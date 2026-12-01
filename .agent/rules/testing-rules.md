@@ -2,6 +2,7 @@
 paths:
   - "apps/api/**"
   - "apps/storefront/**"
+  - "apps/seller/**"
   - "apps/admin/**"
   - "packages/api-client/**"
   - "packages/api-contract/**"
@@ -41,7 +42,7 @@ Không dùng mock repository để khẳng định truy vấn DB lọc đúng qu
 - Khi A sửa/xóa dữ liệu B, kiểm tra cả mã lỗi và dữ liệu B nguyên vẹn; có đường thành công của chủ sở hữu để tránh test chỉ chứng minh mọi thao tác đều bị chặn.
 - Không áp điều kiện sở hữu cho catalog công khai. Auth/admin khi triển khai cần cả chưa đăng nhập và thiếu quyền theo hợp đồng đã chốt.
 - Tiền, tồn kho, giảm giá, trạng thái cần biên/đường lỗi theo quyết định sản phẩm. Transaction cần test không lưu dở dang khi thất bại.
-- API hiện dùng Jest `--runInBand`, chưa có setup DB test. Không tự thêm migration hoặc thao tác xóa dữ liệu vào setup kiểm thử. Khi tích hợp DB test, xác nhận database riêng, phạm vi dọn dữ liệu và cách cô lập trước khi chạy song song.
+- API hiện chạy Jest với `--maxWorkers=2` và `workerIdleMemoryLimit` (chạy một tiến trình bị hết heap do module ESM tích lũy); các suite dùng Prisma giả lập, chưa có setup DB test. Không tự thêm migration hoặc thao tác xóa dữ liệu vào setup kiểm thử. Khi tích hợp DB test, xác nhận database riêng, phạm vi dọn dữ liệu và cách cô lập trước khi chạy song song.
 
 ## Frontend và assertion
 
@@ -52,7 +53,7 @@ Không dùng mock repository để khẳng định truy vấn DB lọc đúng qu
 - Test hồi quy nên thất bại với hành vi lỗi và qua sau sửa khi tái hiện an toàn được; không hủy thay đổi người dùng để thử. Mutation testing là lựa chọn, chưa là công cụ được cài.
 - Tránh chỉ kiểm tra mock được gọi/snapshot lớn. Dùng fixture khiến bỏ điều kiện quan trọng sẽ làm test thất bại; đóng Nest app, dọn handler/mock/timer, không phụ thuộc thứ tự hoặc mạng ngoài.
 - API tìm `apps/api/test/**/*.spec.ts`; frontend tìm `tests/unit/**/*.{test,spec}.{ts,tsx}`. Không đặt test cạnh source rồi mặc định runner tìm thấy.
-- Chạy `pnpm --filter api test`, `pnpm --filter storefront test`, `pnpm --filter admin test` theo phạm vi. Shared source cần xét mọi app sử dụng; đo coverage bằng `test:coverage`.
+- Chạy `pnpm --filter api test`, `pnpm --filter storefront test`, `pnpm --filter seller test`, `pnpm --filter admin test` theo phạm vi. Shared source cần xét mọi app sử dụng; đo coverage bằng `test:coverage`.
 - `pnpm test:e2e` theo cấu hình build production; chạy trực tiếp filter/app phải có build tương ứng. Không đổi sang dev server để vượt lỗi.
 - Chỉ giảm kiểm thử trùng lặp khi đã xác minh cơ chế khác thực sự bảo đảm cùng hành vi. Hiện chưa có kiểm tra tự động toàn cục cho ranh giới module hoặc response runtime; typecheck/lint không thay thế test HTTP và test quyền truy cập.
 - Không ghi số lượng test cố định thành cam kết lâu dài; báo kết quả thực tế và kiểm tra chưa chạy cùng lý do.

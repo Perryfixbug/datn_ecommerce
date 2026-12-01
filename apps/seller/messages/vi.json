@@ -1,0 +1,10 @@
+{
+  "meta": {
+    "title": "Anhà – Kênh Người Bán",
+    "template": "%s · Anhà Kênh Người Bán",
+    "description": "Quản lý cửa hàng, sản phẩm, đơn hàng và tiếp thị trên Anhà."
+  },
+  "state": {
+    "loading": "Đang tải…"
+  }
+}

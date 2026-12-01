@@ -27,7 +27,7 @@ model NguoiDung {
   email           String    @db.VarChar(255)
   soDienThoai     String    @db.VarChar(10)
   matKhauHash     String    @db.VarChar(255)
-  authVersion    Int       @default(0)
+  authVersion     Int       @default(0)
   hoTen           String    @db.VarChar(100)
   ngaySinh        DateTime? @db.Date
   gioiTinh        String?   @db.VarChar(30)
@@ -37,12 +37,13 @@ model NguoiDung {
   createdAt       DateTime  @default(now()) @db.Timestamp(0)
   updatedAt       DateTime  @default(now()) @db.Timestamp(0)
 
-  nguoiMua         NguoiMua?    @relation("NguoiMua_NguoiDung_idNguoiMua")
-  nguoiBan         NguoiBan?    @relation("NguoiBan_NguoiDung_idNguoiBan")
-  nhanVienSan      NhanVienSan? @relation("NhanVienSan_NguoiDung_idNhanVien")
-  viDienTu         ViDienTu?    @relation("ViDienTu_NguoiDung_idNguoiDung")
-  danhSachThongBao ThongBao[]   @relation("ThongBao_NguoiDung_idNguoiDung")
-  danhSachRefreshToken RefreshToken[] @relation("RefreshToken_NguoiDung_idNguoiDung")
+  nguoiMua              NguoiMua?       @relation("NguoiMua_NguoiDung_idNguoiMua")
+  nguoiBan              NguoiBan?       @relation("NguoiBan_NguoiDung_idNguoiBan")
+  nhanVienSan           NhanVienSan?    @relation("NhanVienSan_NguoiDung_idNhanVien")
+  viDienTu              ViDienTu?       @relation("ViDienTu_NguoiDung_idNguoiDung")
+  danhSachThongBao      ThongBao[]      @relation("ThongBao_NguoiDung_idNguoiDung")
+  danhSachRefreshToken  RefreshToken[]  @relation("RefreshToken_NguoiDung_idNguoiDung")
+  danhSachBangChungHoSo BangChungHoSo[] @relation("BangChungHoSo_NguoiDung_idNguoiGui")
 
   @@unique([email, vaiTro], map: "uq_nguoidung_email")
   @@unique([soDienThoai, vaiTro], map: "uq_nguoidung_sodienthoai")
@@ -50,21 +51,22 @@ model NguoiDung {
 }
 
 model RefreshToken {
-  id             BigInt    @id(map: "pk_refreshtoken")
-  tokenHash      String    @unique(map: "uq_refreshtoken_hash") @db.VarChar(128)
-  idNguoiDung    BigInt    @db.BigInt
-  expiresAt      DateTime  @db.Timestamp(0)
-  revokedAt      DateTime? @db.Timestamp(0)
-  replacedById   BigInt?   @db.BigInt
-  createdAt      DateTime  @default(now()) @db.Timestamp(0)
+  id           BigInt    @id(map: "pk_refreshtoken")
+  tokenHash    String    @unique(map: "uq_refreshtoken_hash") @db.VarChar(128)
+  idNguoiDung  BigInt    @db.BigInt
+  expiresAt    DateTime  @db.Timestamp(0)
+  revokedAt    DateTime? @db.Timestamp(0)
+  replacedById BigInt?   @db.BigInt
+  createdAt    DateTime  @default(now()) @db.Timestamp(0)
 
-  nguoiDung      NguoiDung  @relation("RefreshToken_NguoiDung_idNguoiDung", fields: [idNguoiDung], references: [idNguoiDung], onDelete: Cascade, onUpdate: NoAction, map: "RefreshToken_idNguoiDung_fkey")
-  replacedBy     RefreshToken? @relation("RefreshToken_Rotation", fields: [replacedById], references: [id], onDelete: SetNull, onUpdate: NoAction, map: "RefreshToken_replacedById_fkey")
-  replaces       RefreshToken[] @relation("RefreshToken_Rotation")
+  nguoiDung  NguoiDung      @relation("RefreshToken_NguoiDung_idNguoiDung", fields: [idNguoiDung], references: [idNguoiDung], onDelete: Cascade, onUpdate: NoAction, map: "RefreshToken_idNguoiDung_fkey")
+  replacedBy RefreshToken?  @relation("RefreshToken_Rotation", fields: [replacedById], references: [id], onDelete: SetNull, onUpdate: NoAction, map: "RefreshToken_replacedById_fkey")
+  replaces   RefreshToken[] @relation("RefreshToken_Rotation")
 
   @@index([idNguoiDung, revokedAt], map: "ix_refreshtoken_user_revoked")
   @@index([expiresAt], map: "ix_refreshtoken_expires")
 }
+
 model NguoiMua {
   // CHECK ck_nguoimua_hang: hangThanhVien IN ('Dong','Bac','Vang','KimCuong')
   // CHECK ck_nguoimua_diem: diemTichLuy >= 0
@@ -72,14 +74,18 @@ model NguoiMua {
   idNguoiMua    BigInt   @id(map: "pk_nguoimua") @db.BigInt
   hangThanhVien String   @default("Dong") @db.VarChar(30)
   diemTichLuy   Int      @default(0) @db.Integer
+  anhDaiDien    String?  @db.VarChar(255)
   updatedAt     DateTime @default(now()) @db.Timestamp(0)
 
-  nguoiDung              NguoiDung        @relation("NguoiMua_NguoiDung_idNguoiMua", fields: [idNguoiMua], references: [idNguoiDung], onDelete: Restrict, onUpdate: NoAction, map: "NguoiMua_idNguoiMua_fkey")
-  danhSachChiTietGioHang ChiTietGioHang[] @relation("ChiTietGioHang_NguoiMua_idNguoiMua")
-  danhSachDiaChi         DiaChi[]         @relation("DiaChi_NguoiMua_idNguoiMua")
-  danhSachDonHang        DonHang[]        @relation("DonHang_NguoiMua_idNguoiMua")
-  danhSachBaoCao         BaoCao[]         @relation("BaoCao_NguoiMua_idNguoiMua")
-  danhSachCuocTroChuyen  CuocTroChuyen[]  @relation("CuocTroChuyen_NguoiMua_idNguoiMua")
+  nguoiDung               NguoiDung         @relation("NguoiMua_NguoiDung_idNguoiMua", fields: [idNguoiMua], references: [idNguoiDung], onDelete: Restrict, onUpdate: NoAction, map: "NguoiMua_idNguoiMua_fkey")
+  danhSachChiTietGioHang  ChiTietGioHang[]  @relation("ChiTietGioHang_NguoiMua_idNguoiMua")
+  danhSachDiaChi          DiaChi[]          @relation("DiaChi_NguoiMua_idNguoiMua")
+  danhSachDonHang         DonHang[]         @relation("DonHang_NguoiMua_idNguoiMua")
+  danhSachBaoCao          BaoCao[]          @relation("BaoCao_NguoiMua_idNguoiMua")
+  danhSachCuocTroChuyen   CuocTroChuyen[]   @relation("CuocTroChuyen_NguoiMua_idNguoiMua")
+  danhSachPhienThanhToan  PhienThanhToan[]  @relation("PhienThanhToan_NguoiMua_idNguoiMua")
+  danhSachKhoaChongTrung  KhoaChongTrung[]  @relation("KhoaChongTrung_NguoiMua_idNguoiMua")
+  danhSachLuotDungVoucher LuotDungVoucher[] @relation("LuotDungVoucher_NguoiMua_idNguoiMua")
 
   @@index([hangThanhVien], map: "ix_nguoimua_hang")
 }
@@ -111,11 +117,11 @@ model NguoiBan {
 
 model NhanVienSan {
   danhSachKhieuNai KhieuNai[] @relation("KhieuNai_NhanVienSan")
-  auditLogs AuditLog[]
-  idNhanVien BigInt   @id(map: "pk_nhanviensan") @db.BigInt
-  chucVu     String   @db.VarChar(50)
-  ngayVaoLam DateTime @db.Date
-  updatedAt  DateTime @default(now()) @db.Timestamp(0)
+  auditLogs        AuditLog[]
+  idNhanVien       BigInt     @id(map: "pk_nhanviensan") @db.BigInt
+  chucVu           String     @db.VarChar(50)
+  ngayVaoLam       DateTime   @db.Date
+  updatedAt        DateTime   @default(now()) @db.Timestamp(0)
 
   nguoiDung          NguoiDung    @relation("NhanVienSan_NguoiDung_idNhanVien", fields: [idNhanVien], references: [idNguoiDung], onDelete: NoAction, onUpdate: NoAction, map: "NhanVienSan_idNhanVien_fkey")
   danhSachDanhMuc    DanhMuc[]    @relation("DanhMuc_NhanVienSan_idNhanVien")
@@ -178,68 +184,75 @@ model GiaoDichVi {
 
 model CuaHang {
   // CHECK ck_cuahang_trangthai: trangThai IN ('HoatDong','TamDong','BiKhoa')
+  // CHECK ck_cuahang_xacminh: trangThaiXacMinh IN ('ChuaNop','ChoDuyet','DaXacMinh','TuChoi')
+  // CHECK ck_cuahang_matinh: maTinh IS NULL OR maTinh ~ '^[0-9]{2}$'
 
-  idCuaHang     BigInt   @id(map: "pk_cuahang") @db.BigInt
-  idNguoiBan    BigInt   @db.BigInt
-  maShop        String?  @unique(map: "uq_cuahang_mashop") @db.VarChar(20)
-  tenShop       String   @db.VarChar(100)
-  anh           String?  @db.VarChar(255)
-  tinh          String   @db.VarChar(100)
-  xa            String   @db.VarChar(100)
-  diaChiChiTiet String   @db.VarChar(255)
-  soDienThoai   String   @db.VarChar(15)
-  moTa          String?  @db.Text
-  ngayMoCuaHang DateTime @db.Date
-  trangThai     String   @default("HoatDong") @db.VarChar(30)
-  trangThaiXacMinh String   @default("ChuaNop") @db.VarChar(30)
-  lyDoTuChoi       String?  @db.VarChar(500)
+  idCuaHang        BigInt    @id(map: "pk_cuahang") @db.BigInt
+  idNguoiBan       BigInt    @db.BigInt
+  maShop           String?   @unique(map: "uq_cuahang_mashop") @db.VarChar(20)
+  tenShop          String    @db.VarChar(100)
+  anh              String?   @db.VarChar(255)
+  tinh             String    @db.VarChar(100)
+  // Mã tỉnh trong danh mục 34 đơn vị cho bộ lọc provinceCode (R-02); ứng dụng ghi khi lưu địa chỉ.
+  maTinh           String?   @db.VarChar(2)
+  xa               String    @db.VarChar(100)
+  diaChiChiTiet    String    @db.VarChar(255)
+  soDienThoai      String    @db.VarChar(15)
+  moTa             String?   @db.Text
+  ngayMoCuaHang    DateTime  @db.Date
+  trangThai        String    @default("HoatDong") @db.VarChar(30)
+  trangThaiXacMinh String    @default("ChuaNop") @db.VarChar(30)
+  lyDoTuChoi       String?   @db.VarChar(500)
   thoiGianNop      DateTime? @db.Timestamptz(3)
   thoiGianDuyet    DateTime? @db.Timestamptz(3)
-  giaoDien         Json     @default("{}") @db.JsonB
-  danhMucHienThi   String[] @default([])
-  createdAt     DateTime @default(now()) @db.Timestamp(0)
-  updatedAt     DateTime @default(now()) @db.Timestamp(0)
+  giaoDien         Json      @default("{}") @db.JsonB
+  danhMucHienThi   String[]  @default([])
+  createdAt        DateTime  @default(now()) @db.Timestamp(0)
+  updatedAt        DateTime  @default(now()) @db.Timestamp(0)
 
-  nguoiBan              NguoiBan        @relation("CuaHang_NguoiBan_idNguoiBan", fields: [idNguoiBan], references: [idNguoiBan], onDelete: NoAction, onUpdate: NoAction, map: "CuaHang_idNguoiBan_fkey")
-  danhSachSanPham       SanPham[]       @relation("SanPham_CuaHang_idCuaHang")
-  danhSachDanhMucShop   DanhMucShop[]   @relation("DanhMucShop_CuaHang_idCuaHang")
-  danhSachVoucher       Voucher[]       @relation("Voucher_CuaHang_idCuaHang")
-  danhSachDonHangRieng  DonHangRieng[]  @relation("DonHangRieng_CuaHang_idCuaHang")
-  danhSachCuocTroChuyen CuocTroChuyen[] @relation("CuocTroChuyen_CuaHang_idCuaHang")
+  nguoiBan              NguoiBan             @relation("CuaHang_NguoiBan_idNguoiBan", fields: [idNguoiBan], references: [idNguoiBan], onDelete: NoAction, onUpdate: NoAction, map: "CuaHang_idNguoiBan_fkey")
+  danhSachSanPham       SanPham[]            @relation("SanPham_CuaHang_idCuaHang")
+  danhSachDanhMucShop   DanhMucShop[]        @relation("DanhMucShop_CuaHang_idCuaHang")
+  danhSachVoucher       Voucher[]            @relation("Voucher_CuaHang_idCuaHang")
+  danhSachDonHangRieng  DonHangRieng[]       @relation("DonHangRieng_CuaHang_idCuaHang")
+  danhSachCuocTroChuyen CuocTroChuyen[]      @relation("CuocTroChuyen_CuaHang_idCuaHang")
+  cauHinhTraLoiTuDong   CauHinhTraLoiTuDong? @relation("CauHinhTraLoiTuDong_CuaHang_idCuaHang")
+  danhSachThongBao      ThongBao[]           @relation("ThongBao_CuaHang_idCuaHang")
+  danhSachVideoNgan     VideoNgan[]          @relation("VideoNgan_CuaHang_idCuaHang")
 
   @@index([idNguoiBan], map: "ix_cuahang_nguoiban")
+  @@index([maTinh, trangThai], map: "ix_cuahang_matinh_tt")
   @@index([trangThaiXacMinh, thoiGianNop], map: "ix_cuahang_xacminh")
   @@index([trangThai], map: "ix_cuahang_trangthai")
 }
 
-
-
 model SanPham {
   // CHECK ck_sanpham_trangthai: trangThai IN ('Hien','An','Khoa')
 
-  idSanPham  BigInt   @id(map: "pk_sanpham") @db.BigInt
-  maSanPham  String?  @unique(map: "uq_sanpham_masanpham") @db.VarChar(20)
-  idCuaHang  BigInt   @db.BigInt
-  idDanhMuc  BigInt   @db.BigInt
-  tenSanPham String   @db.VarChar(200)
-  moTa       String?  @db.Text
-  phanLoai   String?  @db.VarChar(100)
-  anh        String?  @db.Text
-  trangThai  String   @default("Hien") @db.VarChar(30)
-  moderationStatus String @default("ChoDuyet") @db.VarChar(30)
-  moderationVersion Int @default(0)
-  rejectionReason String? @db.VarChar(500)
-  deletedAt DateTime? @db.Timestamptz(3)
-  details Json @default("{}") @db.JsonB
-  reviewedAt DateTime? @db.Timestamptz(3)
-  createdAt  DateTime @default(now()) @db.Timestamp(0)
-  updatedAt  DateTime @default(now()) @db.Timestamp(0)
+  idSanPham         BigInt    @id(map: "pk_sanpham") @db.BigInt
+  maSanPham         String?   @unique(map: "uq_sanpham_masanpham") @db.VarChar(20)
+  idCuaHang         BigInt    @db.BigInt
+  idDanhMuc         BigInt    @db.BigInt
+  tenSanPham        String    @db.VarChar(200)
+  moTa              String?   @db.Text
+  phanLoai          String?   @db.VarChar(100)
+  anh               String?   @db.Text
+  trangThai         String    @default("Hien") @db.VarChar(30)
+  moderationStatus  String    @default("ChoDuyet") @db.VarChar(30)
+  moderationVersion Int       @default(0)
+  rejectionReason   String?   @db.VarChar(500)
+  deletedAt         DateTime? @db.Timestamptz(3)
+  details           Json      @default("{}") @db.JsonB
+  reviewedAt        DateTime? @db.Timestamptz(3)
+  createdAt         DateTime  @default(now()) @db.Timestamp(0)
+  updatedAt         DateTime  @default(now()) @db.Timestamp(0)
 
   cuaHang                CuaHang          @relation("SanPham_CuaHang_idCuaHang", fields: [idCuaHang], references: [idCuaHang], onDelete: NoAction, onUpdate: NoAction, map: "SanPham_idCuaHang_fkey")
   danhMuc                DanhMuc          @relation("SanPham_DanhMuc_idDanhMuc", fields: [idDanhMuc], references: [idDanhMuc], onDelete: NoAction, onUpdate: NoAction, map: "SanPham_idDanhMuc_fkey")
   danhSachBienThe        BienThe[]        @relation("BienThe_SanPham_idSanPham")
   danhSachChiTietDanhMuc ChiTietDanhMuc[] @relation("ChiTietDanhMuc_SanPham_idSanPham_idCuaHang")
   danhSachBaoCao         BaoCao[]         @relation("BaoCao_SanPham_idSanPham")
+  danhSachSanPhamVideo   SanPhamVideo[]   @relation("SanPhamVideo_SanPham_idSanPham_idCuaHang")
 
   @@unique([idSanPham, idCuaHang], map: "uq_sanpham_idsanpham")
   @@index([idCuaHang, trangThai], map: "ix_sanpham_cuahang_tt")
@@ -247,23 +260,22 @@ model SanPham {
   @@index([moderationStatus, idSanPham])
 }
 
-
 model BienThe {
   // CHECK ck_bienthe_gia: gia >= 0
   // CHECK ck_bienthe_tonkho: tonKho >= 0
 
-  idBienThe  BigInt   @id(map: "pk_bienthe") @db.BigInt
-  idSanPham  BigInt   @db.BigInt
-  thuocTinh  String   @db.VarChar(255)
-  tenBienThe String   @db.VarChar(200)
-  anh        String?  @db.VarChar(255)
-  gia        Decimal  @db.Decimal(15, 0)
-  tonKho     Int      @default(0) @db.Integer
-  wholesaleTiers Json @default("[]") @db.JsonB
-  deletedAt DateTime? @db.Timestamptz(3)
-  version    Int      @default(0) @db.Integer
-  createdAt  DateTime @default(now()) @db.Timestamp(0)
-  updatedAt  DateTime @default(now()) @db.Timestamp(0)
+  idBienThe      BigInt    @id(map: "pk_bienthe") @db.BigInt
+  idSanPham      BigInt    @db.BigInt
+  thuocTinh      String    @db.VarChar(255)
+  tenBienThe     String    @db.VarChar(200)
+  anh            String?   @db.VarChar(255)
+  gia            Decimal   @db.Decimal(15, 0)
+  tonKho         Int       @default(0) @db.Integer
+  wholesaleTiers Json      @default("[]") @db.JsonB
+  deletedAt      DateTime? @db.Timestamptz(3)
+  version        Int       @default(0) @db.Integer
+  createdAt      DateTime  @default(now()) @db.Timestamp(0)
+  updatedAt      DateTime  @default(now()) @db.Timestamp(0)
 
   sanPham                SanPham          @relation("BienThe_SanPham_idSanPham", fields: [idSanPham], references: [idSanPham], onDelete: NoAction, onUpdate: NoAction, map: "BienThe_idSanPham_fkey")
   danhSachChiTietGioHang ChiTietGioHang[] @relation("ChiTietGioHang_BienThe_idBienThe")
@@ -273,17 +285,17 @@ model BienThe {
 }
 
 model AuditLog {
-  id String @id @db.Uuid
-  resourceType String @db.VarChar(30)
-  resourceId BigInt
-  actorId BigInt
-  action String @db.VarChar(30)
-  previousStatus String @db.VarChar(30)
-  nextStatus String @db.VarChar(30)
-  reason String? @db.VarChar(500)
-  metadata Json?
-  createdAt DateTime @default(now()) @db.Timestamptz(3)
-  actor NhanVienSan @relation(fields: [actorId], references: [idNhanVien], onDelete: Restrict)
+  id             String      @id @db.Uuid
+  resourceType   String      @db.VarChar(30)
+  resourceId     BigInt
+  actorId        BigInt
+  action         String      @db.VarChar(30)
+  previousStatus String      @db.VarChar(30)
+  nextStatus     String      @db.VarChar(30)
+  reason         String?     @db.VarChar(500)
+  metadata       Json?
+  createdAt      DateTime    @default(now()) @db.Timestamptz(3)
+  actor          NhanVienSan @relation(fields: [actorId], references: [idNhanVien], onDelete: Restrict)
 
   @@index([resourceType, resourceId, createdAt])
   @@index([actorId, createdAt])
@@ -344,23 +356,27 @@ model Voucher {
   // CHECK ck_voucher_thoigian: ketThuc > batDau
   // CHECK ck_voucher_trangthai: trangThai IN ('DangChay','TamDung')
 
-  idVoucher   BigInt   @id(map: "pk_voucher") @db.BigInt
-  idCuaHang   BigInt   @db.BigInt
-  code        String?  @unique(map: "uq_voucher_code") @db.VarChar(30)
-  tenVoucher  String   @db.VarChar(100)
-  loaiGiam    String   @db.VarChar(30)
-  giaTri      Decimal  @db.Decimal(15, 2)
-  giamToiDa   Decimal? @db.Decimal(15, 0)
-  donToiThieu Decimal  @default(0) @db.Decimal(15, 0)
-  soLuong     Int      @db.Integer
-  batDau      DateTime @db.Timestamp(0)
-  ketThuc     DateTime @db.Timestamp(0)
-  trangThai   String   @default("DangChay") @db.VarChar(30)
-  createdAt   DateTime @default(now()) @db.Timestamp(0)
-  updatedAt   DateTime @default(now()) @db.Timestamp(0)
+  idVoucher          BigInt    @id(map: "pk_voucher") @db.BigInt
+  idCuaHang          BigInt    @db.BigInt
+  // Mã duy nhất theo gian hàng (uq_voucher_idcuahang), không duy nhất toàn sàn (R-21).
+  code               String?   @db.VarChar(30)
+  tenVoucher         String    @db.VarChar(100)
+  loaiGiam           String    @db.VarChar(30)
+  giaTri             Decimal   @db.Decimal(15, 2)
+  giamToiDa          Decimal?  @db.Decimal(15, 0)
+  donToiThieu        Decimal   @default(0) @db.Decimal(15, 0)
+  soLuong            Int       @db.Integer
+  batDau             DateTime  @db.Timestamp(0)
+  ketThuc            DateTime  @db.Timestamp(0)
+  trangThai          String    @default("DangChay") @db.VarChar(30)
+  // Người bán kết thúc sớm (S-054); voucher không sửa sau khi tạo (R-21).
+  thoiGianKetThucSom DateTime? @db.Timestamptz(3)
+  createdAt          DateTime  @default(now()) @db.Timestamp(0)
+  updatedAt          DateTime  @default(now()) @db.Timestamp(0)
 
-  cuaHang              CuaHang        @relation("Voucher_CuaHang_idCuaHang", fields: [idCuaHang], references: [idCuaHang], onDelete: NoAction, onUpdate: NoAction, map: "Voucher_idCuaHang_fkey")
-  danhSachDonHangRieng DonHangRieng[] @relation("DonHangRieng_Voucher_idCuaHang_idVoucher")
+  cuaHang              CuaHang           @relation("Voucher_CuaHang_idCuaHang", fields: [idCuaHang], references: [idCuaHang], onDelete: NoAction, onUpdate: NoAction, map: "Voucher_idCuaHang_fkey")
+  danhSachDonHangRieng DonHangRieng[]    @relation("DonHangRieng_Voucher_idCuaHang_idVoucher")
+  danhSachLuotDung     LuotDungVoucher[] @relation("LuotDungVoucher_Voucher_idVoucher_idCuaHang")
 
   @@unique([idVoucher, idCuaHang], map: "uq_voucher_idvoucher")
   @@unique([idCuaHang, code], map: "uq_voucher_idcuahang")
@@ -398,7 +414,8 @@ model DiaChi {
   createdAt     DateTime @default(now()) @db.Timestamp(0)
   updatedAt     DateTime @default(now()) @db.Timestamp(0)
 
-  nguoiMua NguoiMua @relation("DiaChi_NguoiMua_idNguoiMua", fields: [idNguoiMua], references: [idNguoiMua], onDelete: Cascade, onUpdate: NoAction, map: "DiaChi_idNguoiMua_fkey")
+  nguoiMua               NguoiMua         @relation("DiaChi_NguoiMua_idNguoiMua", fields: [idNguoiMua], references: [idNguoiMua], onDelete: Cascade, onUpdate: NoAction, map: "DiaChi_idNguoiMua_fkey")
+  danhSachPhienThanhToan PhienThanhToan[] @relation("PhienThanhToan_DiaChi_idDiaChi")
 
   @@index([idNguoiMua], map: "ix_diachi_nguoimua")
 }
@@ -428,9 +445,11 @@ model DonHang {
   createdAt          DateTime  @default(now()) @db.Timestamp(0)
   updatedAt          DateTime  @default(now()) @db.Timestamp(0)
 
-  danhSachGiaoDichVi   GiaoDichVi[]   @relation("GiaoDichVi_DonHang_idDonHang")
-  nguoiMua             NguoiMua       @relation("DonHang_NguoiMua_idNguoiMua", fields: [idNguoiMua], references: [idNguoiMua], onDelete: NoAction, onUpdate: NoAction, map: "DonHang_idNguoiMua_fkey")
-  danhSachDonHangRieng DonHangRieng[] @relation("DonHangRieng_DonHang_idDonHang")
+  danhSachGiaoDichVi     GiaoDichVi[]     @relation("GiaoDichVi_DonHang_idDonHang")
+  nguoiMua               NguoiMua         @relation("DonHang_NguoiMua_idNguoiMua", fields: [idNguoiMua], references: [idNguoiMua], onDelete: NoAction, onUpdate: NoAction, map: "DonHang_idNguoiMua_fkey")
+  danhSachDonHangRieng   DonHangRieng[]   @relation("DonHangRieng_DonHang_idDonHang")
+  phienThanhToan         PhienThanhToan?  @relation("PhienThanhToan_DonHang_idDonHang")
+  danhSachKhoaChongTrung KhoaChongTrung[] @relation("KhoaChongTrung_DonHang_idDonHang")
 
   @@index([idNguoiMua, thoiGianDat], map: "ix_donhang_nguoimua_time")
   @@index([trangThai, hanThanhToan], map: "ix_donhang_tt_han")
@@ -441,6 +460,8 @@ model DonHangRieng {
   // CHECK ck_dhr_tyle: tyLeHoaHong BETWEEN 0 AND 100
   // CHECK ck_dhr_nguoixacnhan: nguoiXacNhanNhan IS NULL OR nguoiXacNhanNhan IN ('NguoiMua','HeThong')
   // CHECK ck_dhr_hoantien: trangThaiHoanTien IN ('Khong','ChoKichHoatVi','DaHoan','QuaHan')
+  // CHECK ck_dhr_nguoihuy: nguoiHuy IS NULL OR nguoiHuy IN ('NguoiMua','NguoiBan','HeThong','NhanVienSan')
+  // Mốc: thoiGianGiao = deliveredAt, hanNhanHang = autoCompleteAt, thoiGianNhan = receivedAt.
 
   idDonHang         BigInt    @db.BigInt
   idCuaHang         BigInt    @db.BigInt
@@ -460,6 +481,13 @@ model DonHangRieng {
   trangThaiHoanTien String    @default("Khong") @db.VarChar(30)
   soTienHoan        Decimal?  @db.Decimal(15, 0)
   hanNhanHoan       DateTime? @db.Timestamp(0)
+  // Ghi chú người mua cho shop khi đặt (R-03).
+  ghiChu            String?   @db.VarChar(500)
+  maVanDon          String?   @db.VarChar(50)
+  thoiGianXacNhan   DateTime? @db.Timestamptz(3)
+  // Thời điểm shop chuyển DangGiao (shippedAt, R-13).
+  thoiGianBanGiao   DateTime? @db.Timestamptz(3)
+  nguoiHuy          String?   @db.VarChar(30)
   version           Int       @default(0) @db.Integer
   createdAt         DateTime  @default(now()) @db.Timestamp(0)
   updatedAt         DateTime  @default(now()) @db.Timestamp(0)
@@ -470,6 +498,10 @@ model DonHangRieng {
   voucher                Voucher?         @relation("DonHangRieng_Voucher_idCuaHang_idVoucher", fields: [idCuaHang, idVoucher], references: [idCuaHang, idVoucher], onDelete: NoAction, onUpdate: NoAction, map: "DonHangRieng_idCuaHang_idVoucher_fkey")
   danhSachChiTietDonHang ChiTietDonHang[] @relation("ChiTietDonHang_DonHangRieng_idDonHang_idCuaHang")
   hoanHang               HoanHang?        @relation("HoanHang_DonHangRieng_idDonHang_idCuaHang")
+  danhSachSuKien         SuKienDonHang[]  @relation("SuKienDonHang_DonHangRieng_idDonHang_idCuaHang")
+  danhGiaCuaHang         DanhGiaCuaHang?  @relation("DanhGiaCuaHang_DonHangRieng_idDonHang_idCuaHang")
+  luotDungVoucher        LuotDungVoucher? @relation("LuotDungVoucher_DonHangRieng_idDonHang_idCuaHang")
+  danhSachKhieuNai       KhieuNai[]       @relation("KhieuNai_DonHangRieng")
 
   @@id([idDonHang, idCuaHang], map: "pk_donhangrieng")
   @@index([idCuaHang, trangThaiDon, createdAt], map: "ix_dhr_shop_tt")
@@ -501,14 +533,18 @@ model ChiTietDonHang {
 }
 
 model DanhGia {
+  // Đánh giá lưu theo biến thể (R-25): mỗi dòng biến thể của đơn shop một bản ghi;
+  // hiển thị công khai gộp theo sản phẩm qua BienThe.idSanPham.
   // CHECK ck_danhgia_sosao: soSao BETWEEN 1 AND 5
+  // CHECK ck_danhgia_anh: cardinality(anh) <= 6
+  // CHECK ck_danhgia_phanhoi: (phanHoiShop IS NULL) = (thoiGianPhanHoi IS NULL)
 
   idDonHang       BigInt    @db.BigInt
   idCuaHang       BigInt    @db.BigInt
   idBienThe       BigInt    @db.BigInt
   soSao           Int       @db.Integer
   noiDung         String?   @db.Text
-  anh             String?   @db.Text
+  anh             String[]  @default([])
   thoiGianDanhGia DateTime  @db.Timestamp(0)
   phanHoiShop     String?   @db.Text
   thoiGianPhanHoi DateTime? @db.Timestamp(0)
@@ -518,34 +554,74 @@ model DanhGia {
 
   @@id([idDonHang, idCuaHang, idBienThe], map: "pk_danhgia")
   @@index([idBienThe, soSao], map: "ix_danhgia_bienthe_sao")
+  @@index([idBienThe, thoiGianDanhGia], map: "ix_danhgia_bienthe_time")
+  @@index([idCuaHang, thoiGianDanhGia], map: "ix_danhgia_shop_time")
 }
 
-model HoanHang {
-  // CHECK ck_hoanhang_trangthai: trangThai IN ('ChoNguoiBan','DaChapNhan','DangTranhChap','HoanTat')
-  // CHECK ck_hoanhang_ketqua: ketQua IS NULL OR ketQua IN ('NguoiMuaThang','NguoiBanThang')
-  // CHECK ck_hoanhang_cachxuly: cachXuLy IS NULL OR cachXuLy IN ('TuDong','NguoiBan','NhanVien')
+model DanhGiaCuaHang {
+  // Một đánh giá cửa hàng cho mỗi đơn shop (C-045, R-18).
+  // CHECK ck_dgch_sosao: soSao BETWEEN 1 AND 5
+  // CHECK ck_dgch_anh: cardinality(anh) <= 6
+  // CHECK ck_dgch_phanhoi: (phanHoiShop IS NULL) = (thoiGianPhanHoi IS NULL)
 
   idDonHang       BigInt    @db.BigInt
   idCuaHang       BigInt    @db.BigInt
-  maHoanHang      String?   @unique(map: "uq_hoanhang_mahoanhang") @db.VarChar(20)
-  lyDoHoan        String    @db.VarChar(200)
-  moTa            String?   @db.Text
-  bangChung       String?   @db.Text
-  trangThai       String    @default("ChoNguoiBan") @db.VarChar(30)
-  thoiGianGui     DateTime  @db.Timestamp(0)
-  hanPhanHoi      DateTime  @db.Timestamp(0)
-  thoiGianPhanHoi DateTime? @db.Timestamp(0)
-  ketQua          String?   @db.VarChar(30)
-  lyDoTuChoi      String?   @db.VarChar(500)
-  cachXuLy        String?   @db.VarChar(30)
-  thoiGianHoanTat DateTime? @db.Timestamp(0)
-  updatedAt       DateTime  @default(now()) @db.Timestamp(0)
+  soSao           Int       @db.Integer
+  noiDung         String    @db.Text
+  anh             String[]  @default([])
+  thoiGianDanhGia DateTime  @db.Timestamptz(3)
+  phanHoiShop     String?   @db.Text
+  thoiGianPhanHoi DateTime? @db.Timestamptz(3)
+  updatedAt       DateTime  @default(now()) @db.Timestamptz(3)
 
-  donHangRieng DonHangRieng @relation("HoanHang_DonHangRieng_idDonHang_idCuaHang", fields: [idDonHang, idCuaHang], references: [idDonHang, idCuaHang], onDelete: NoAction, onUpdate: NoAction, map: "HoanHang_idDonHang_idCuaHang_fkey")
-  tranhChap    TranhChap?   @relation("TranhChap_HoanHang_idDonHang_idCuaHang")
+  donHangRieng DonHangRieng @relation("DanhGiaCuaHang_DonHangRieng_idDonHang_idCuaHang", fields: [idDonHang, idCuaHang], references: [idDonHang, idCuaHang], onDelete: NoAction, onUpdate: NoAction, map: "DanhGiaCuaHang_idDonHang_idCuaHang_fkey")
+
+  @@id([idDonHang, idCuaHang], map: "pk_danhgiacuahang")
+  @@index([idCuaHang, thoiGianDanhGia], map: "ix_dgch_shop_time")
+}
+
+model HoanHang {
+  // Luồng R-24 (thay R-19): người bán chấp nhận → ChoGuiTra hoặc từ chối → DangTranhChap; không kháng cáo.
+  // CHECK ck_hoanhang_trangthai: trangThai IN ('ChoNguoiBan','ChoGuiTra','DangGuiTra','DangTranhChap','HoanTat','TuChoi','DaHuy')
+  // CHECK ck_hoanhang_benchiuphi: benChiuPhiGuiTra IS NULL OR benChiuPhiGuiTra IN ('NguoiBan','NguoiMua')
+  // CHECK ck_hoanhang_tuchoi: thoiGianTuChoi IS NULL OR lyDoTuChoi IS NOT NULL
+  // hanPhanHoi = sellerResponseDeadlineAt, thoiGianPhanHoi = respondedAt.
+  // CHECK ck_hoanhang_ketqua: ketQua IS NULL OR ketQua IN ('NguoiMuaThang','NguoiBanThang')
+  // CHECK ck_hoanhang_cachxuly: cachXuLy IS NULL OR cachXuLy IN ('TuDong','NguoiBan','NhanVien')
+
+  idDonHang        BigInt    @db.BigInt
+  idCuaHang        BigInt    @db.BigInt
+  maHoanHang       String?   @unique(map: "uq_hoanhang_mahoanhang") @db.VarChar(20)
+  lyDoHoan         String    @db.VarChar(200)
+  moTa             String?   @db.Text
+  bangChung        String?   @db.Text
+  trangThai        String    @default("ChoNguoiBan") @db.VarChar(30)
+  thoiGianGui      DateTime  @db.Timestamp(0)
+  hanPhanHoi       DateTime  @db.Timestamp(0)
+  thoiGianPhanHoi  DateTime? @db.Timestamp(0)
+  ketQua           String?   @db.VarChar(30)
+  // Lý do người bán từ chối yêu cầu hoàn (mở tranh chấp).
+  lyDoTuChoi       String?   @db.VarChar(1000)
+  cachXuLy         String?   @db.VarChar(30)
+  thoiGianHoanTat  DateTime? @db.Timestamp(0)
+  // Người mua khai bên chịu phí gửi trả; chỉ ghi nhận.
+  benChiuPhiGuiTra String?   @db.VarChar(30)
+  thoiGianChapNhan DateTime? @db.Timestamptz(3)
+  hanGuiTra        DateTime? @db.Timestamptz(3)
+  thoiGianGuiTra   DateTime? @db.Timestamptz(3)
+  maVanDonTra      String?   @db.VarChar(50)
+  thoiGianNhanTra  DateTime? @db.Timestamptz(3)
+  thoiGianTuChoi   DateTime? @db.Timestamptz(3)
+  updatedAt        DateTime  @default(now()) @db.Timestamp(0)
+
+  donHangRieng      DonHangRieng    @relation("HoanHang_DonHangRieng_idDonHang_idCuaHang", fields: [idDonHang, idCuaHang], references: [idDonHang, idCuaHang], onDelete: NoAction, onUpdate: NoAction, map: "HoanHang_idDonHang_idCuaHang_fkey")
+  tranhChap         TranhChap?      @relation("TranhChap_HoanHang_idDonHang_idCuaHang")
+  danhSachBangChung BangChungHoSo[] @relation("BangChungHoSo_HoanHang_idDonHang_idCuaHang")
 
   @@id([idDonHang, idCuaHang], map: "pk_hoanhang")
   @@index([trangThai, hanPhanHoi], map: "ix_hoanhang_tt_han")
+  @@index([trangThai, hanGuiTra], map: "ix_hoanhang_tt_hangui")
+  @@index([idCuaHang, thoiGianGui], map: "ix_hoanhang_shop_gui")
 }
 
 model TranhChap {
@@ -591,21 +667,21 @@ model BaoCao {
   thoiGianDong DateTime? @db.Timestamp(0)
   updatedAt    DateTime  @default(now()) @db.Timestamp(0)
 
-  nguoiMua           NguoiMua     @relation("BaoCao_NguoiMua_idNguoiMua", fields: [idNguoiMua], references: [idNguoiMua], onDelete: NoAction, onUpdate: NoAction, map: "BaoCao_idNguoiMua_fkey")
-  sanPham            SanPham      @relation("BaoCao_SanPham_idSanPham", fields: [idSanPham], references: [idSanPham], onDelete: NoAction, onUpdate: NoAction, map: "BaoCao_idSanPham_fkey")
-  nhanVienSan        NhanVienSan? @relation("BaoCao_NhanVienSan_idNhanVien", fields: [idNhanVien], references: [idNhanVien], onDelete: NoAction, onUpdate: NoAction, map: "BaoCao_idNhanVien_fkey")
-  danhSachLichSuXuLy LichSuXuLy[] @relation("LichSuXuLy_BaoCao_idBaoCao")
+  nguoiMua           NguoiMua        @relation("BaoCao_NguoiMua_idNguoiMua", fields: [idNguoiMua], references: [idNguoiMua], onDelete: NoAction, onUpdate: NoAction, map: "BaoCao_idNguoiMua_fkey")
+  sanPham            SanPham         @relation("BaoCao_SanPham_idSanPham", fields: [idSanPham], references: [idSanPham], onDelete: NoAction, onUpdate: NoAction, map: "BaoCao_idSanPham_fkey")
+  nhanVienSan        NhanVienSan?    @relation("BaoCao_NhanVienSan_idNhanVien", fields: [idNhanVien], references: [idNhanVien], onDelete: NoAction, onUpdate: NoAction, map: "BaoCao_idNhanVien_fkey")
+  danhSachLichSuXuLy LichSuXuLy[]    @relation("LichSuXuLy_BaoCao_idBaoCao")
+  danhSachBangChung  BangChungHoSo[] @relation("BangChungHoSo_BaoCao_idBaoCao")
 
+  // Unique một phần uq_baocao_nguoimua_sanpham_mo (idNguoiMua, idSanPham) WHERE trangThai = 'ChoXuLy' chỉ có trong SQL.
   @@index([idSanPham], map: "ix_baocao_sanpham")
   @@index([idNguoiMua], map: "ix_baocao_nguoimua")
   @@index([idNhanVien, trangThai], map: "ix_baocao_nv_tt")
 }
 
 model LichSuXuLy {
-  idKhieuNai BigInt? @db.BigInt
-  khieuNai KhieuNai? @relation("LichSuXuLy_KhieuNai", fields: [idKhieuNai], references: [idKhieuNai], onDelete: NoAction, onUpdate: NoAction)
-
-  @@index([idKhieuNai, thoiGian], map: "ix_lsxl_khieunai")
+  idKhieuNai BigInt?   @db.BigInt
+  khieuNai   KhieuNai? @relation("LichSuXuLy_KhieuNai", fields: [idKhieuNai], references: [idKhieuNai], onDelete: NoAction, onUpdate: NoAction)
   // CHECK ck_lsxl_loaitru: chỉ tham chiếu đúng một khiếu nại, báo cáo hoặc tranh chấp đầy đủ hai khóa.
 
   idLichSuXuLy BigInt   @id(map: "pk_lichsuxuly") @db.BigInt
@@ -621,42 +697,50 @@ model LichSuXuLy {
   baoCao      BaoCao?     @relation("LichSuXuLy_BaoCao_idBaoCao", fields: [idBaoCao], references: [idBaoCao], onDelete: NoAction, onUpdate: NoAction, map: "LichSuXuLy_idBaoCao_fkey")
   nhanVienSan NhanVienSan @relation("LichSuXuLy_NhanVienSan_idNhanVien", fields: [idNhanVien], references: [idNhanVien], onDelete: NoAction, onUpdate: NoAction, map: "LichSuXuLy_idNhanVien_fkey")
 
+  @@index([idKhieuNai, thoiGian], map: "ix_lsxl_khieunai")
   @@index([idDonHang, idCuaHang, thoiGian], map: "ix_lsxl_tranhchap")
   @@index([idBaoCao, thoiGian], map: "ix_lsxl_baocao")
   @@index([idNhanVien], map: "ix_lsxl_nhanvien")
 }
 
 model KhieuNai {
-  idKhieuNai BigInt @id(map: "pk_khieunai") @db.BigInt
-  idNguoiGui BigInt @db.BigInt
-  idDonHang BigInt? @db.BigInt
-  idNhanVien BigInt? @db.BigInt
-  noiDung String @db.Text
-  bangChung String? @db.Text
-  trangThai String @default("ChoXuLy") @db.VarChar(30)
-  ketQua String? @db.VarChar(30)
-  lyDoXuLy String? @db.VarChar(1000)
-  thoiGianGui DateTime @default(now()) @db.Timestamp(0)
+  idKhieuNai   BigInt    @id(map: "pk_khieunai") @db.BigInt
+  idNguoiGui   BigInt    @db.BigInt
+  idDonHang    BigInt?   @db.BigInt
+  // Đơn shop cụ thể trong đơn chính (C-056); CHECK ck_khieunai_cuahang: idCuaHang IS NULL OR idDonHang IS NOT NULL
+  idCuaHang    BigInt?   @db.BigInt
+  idNhanVien   BigInt?   @db.BigInt
+  noiDung      String    @db.Text
+  bangChung    String?   @db.Text
+  trangThai    String    @default("ChoXuLy") @db.VarChar(30)
+  ketQua       String?   @db.VarChar(30)
+  lyDoXuLy     String?   @db.VarChar(1000)
+  thoiGianGui  DateTime  @default(now()) @db.Timestamp(0)
   thoiGianDong DateTime? @db.Timestamp(0)
-  updatedAt DateTime @default(now()) @db.Timestamp(0)
+  updatedAt    DateTime  @default(now()) @db.Timestamp(0)
 
-  nguoiGui NguoiDung @relation("KhieuNai_NguoiDung", fields: [idNguoiGui], references: [idNguoiDung], onDelete: NoAction, onUpdate: NoAction)
-  donHang DonHang? @relation("KhieuNai_DonHang", fields: [idDonHang], references: [idDonHang], onDelete: NoAction, onUpdate: NoAction)
-  nhanVienSan NhanVienSan? @relation("KhieuNai_NhanVienSan", fields: [idNhanVien], references: [idNhanVien], onDelete: NoAction, onUpdate: NoAction)
-  danhSachLichSuXuLy LichSuXuLy[] @relation("LichSuXuLy_KhieuNai")
+  nguoiGui           NguoiDung       @relation("KhieuNai_NguoiDung", fields: [idNguoiGui], references: [idNguoiDung], onDelete: NoAction, onUpdate: NoAction)
+  donHang            DonHang?        @relation("KhieuNai_DonHang", fields: [idDonHang], references: [idDonHang], onDelete: NoAction, onUpdate: NoAction)
+  donHangRieng       DonHangRieng?   @relation("KhieuNai_DonHangRieng", fields: [idDonHang, idCuaHang], references: [idDonHang, idCuaHang], onDelete: NoAction, onUpdate: NoAction, map: "KhieuNai_idDonHang_idCuaHang_fkey")
+  danhSachBangChung  BangChungHoSo[] @relation("BangChungHoSo_KhieuNai_idKhieuNai")
+  nhanVienSan        NhanVienSan?    @relation("KhieuNai_NhanVienSan", fields: [idNhanVien], references: [idNhanVien], onDelete: NoAction, onUpdate: NoAction)
+  danhSachLichSuXuLy LichSuXuLy[]    @relation("LichSuXuLy_KhieuNai")
 
   @@index([trangThai, idKhieuNai], map: "ix_khieunai_tt_id")
   @@index([idNguoiGui], map: "ix_khieunai_nguoigui")
   @@index([idDonHang], map: "ix_khieunai_donhang")
+  @@index([idDonHang, idCuaHang], map: "ix_khieunai_donhangrieng")
   @@index([idNhanVien], map: "ix_khieunai_nhanvien")
 }
 
 model CuocTroChuyen {
-  idNguoiMua      BigInt    @db.BigInt
-  idCuaHang       BigInt    @db.BigInt
-  thoiGianTinCuoi DateTime? @db.Timestamp(0)
-  createdAt       DateTime  @default(now()) @db.Timestamp(0)
-  updatedAt       DateTime  @default(now()) @db.Timestamp(0)
+  idNguoiMua         BigInt    @db.BigInt
+  idCuaHang          BigInt    @db.BigInt
+  thoiGianTinCuoi    DateTime? @db.Timestamp(0)
+  // Mốc tin tự động gần nhất; tối đa một tin mỗi 24 giờ cho mỗi hội thoại (R-23).
+  thoiGianTuDongCuoi DateTime? @db.Timestamptz(3)
+  createdAt          DateTime  @default(now()) @db.Timestamp(0)
+  updatedAt          DateTime  @default(now()) @db.Timestamp(0)
 
   nguoiMua        NguoiMua  @relation("CuocTroChuyen_NguoiMua_idNguoiMua", fields: [idNguoiMua], references: [idNguoiMua], onDelete: NoAction, onUpdate: NoAction, map: "CuocTroChuyen_idNguoiMua_fkey")
   cuaHang         CuaHang   @relation("CuocTroChuyen_CuaHang_idCuaHang", fields: [idCuaHang], references: [idCuaHang], onDelete: NoAction, onUpdate: NoAction, map: "CuocTroChuyen_idCuaHang_fkey")
@@ -669,6 +753,7 @@ model CuocTroChuyen {
 
 model TinNhan {
   // CHECK ck_tinnhan_bengui: benGui IN ('NguoiMua','CuaHang')
+  // CHECK ck_tinnhan_tudong: NOT tuDong OR benGui = 'CuaHang'
 
   idTinNhan  BigInt   @id(map: "pk_tinnhan") @db.BigInt
   idNguoiMua BigInt   @db.BigInt
@@ -677,6 +762,8 @@ model TinNhan {
   thoiGian   DateTime @db.Timestamp(0)
   benGui     String   @db.VarChar(30)
   daDoc      Boolean  @default(false) @db.Boolean
+  // Tin trả lời tự động (S-037); không tính vào tỷ lệ phản hồi R-02.
+  tuDong     Boolean  @default(false) @db.Boolean
 
   cuocTroChuyen CuocTroChuyen @relation("TinNhan_CuocTroChuyen_idNguoiMua_idCuaHang", fields: [idNguoiMua, idCuaHang], references: [idNguoiMua, idCuaHang], onDelete: NoAction, onUpdate: NoAction, map: "TinNhan_idNguoiMua_idCuaHang_fkey")
 
@@ -686,6 +773,7 @@ model TinNhan {
 
 model ThongBao {
   // CHECK ck_thongbao_loai: loai IN ('DonHang','ThanhToan','HoanTien','TranhChap','TinNhan','HeThong')
+  // CHECK ck_thongbao_loaidoituong: loaiDoiTuong IS NULL OR loaiDoiTuong IN ('order','return','review','conversation','case','wallet','product','store')
 
   idThongBao       BigInt   @id(map: "pk_thongbao") @db.BigInt
   idNguoiDung      BigInt   @db.BigInt
@@ -694,11 +782,17 @@ model ThongBao {
   noiDung          String   @db.Text
   daDoc            Boolean  @default(false) @db.Boolean
   thoiGianGui      DateTime @db.Timestamp(0)
-  doiTuongLienQuan String?  @db.VarChar(50)
+  // ID đích điều hướng theo loaiDoiTuong (NotificationTarget.id).
+  doiTuongLienQuan String?  @db.VarChar(80)
+  loaiDoiTuong     String?  @db.VarChar(30)
+  // Gian hàng liên quan với thông báo người bán (S-038); null với thông báo cấp tài khoản.
+  idCuaHang        BigInt?  @db.BigInt
 
   nguoiDung NguoiDung @relation("ThongBao_NguoiDung_idNguoiDung", fields: [idNguoiDung], references: [idNguoiDung], onDelete: Cascade, onUpdate: NoAction, map: "ThongBao_idNguoiDung_fkey")
+  cuaHang   CuaHang?  @relation("ThongBao_CuaHang_idCuaHang", fields: [idCuaHang], references: [idCuaHang], onDelete: NoAction, onUpdate: NoAction, map: "ThongBao_idCuaHang_fkey")
 
   @@index([idNguoiDung, daDoc, thoiGianGui], map: "ix_thongbao_user_chuadoc")
+  @@index([idNguoiDung, idCuaHang, thoiGianGui], map: "ix_thongbao_user_shop")
 }
 
 model Banner {
@@ -722,11 +816,178 @@ model Banner {
 }
 
 model HomepageConfig {
-  id Int @id
-  version Int @default(0)
-  draft Json
-  published Json?
+  id               Int       @id
+  version          Int       @default(0)
+  draft            Json
+  published        Json?
   publishedVersion Int?
-  publishedAt DateTime? @db.Timestamptz(3)
+  publishedAt      DateTime? @db.Timestamptz(3)
+  updatedAt        DateTime  @default(now()) @db.Timestamptz(3)
+}
+
+model PhienThanhToan {
+  // Báo giá checkout hiệu lực 15 phút, không giữ tồn (R-16, R-21).
+  // CHECK ck_ptt_nguon: nguon IN ('GioHang','MuaNgay')
+  // CHECK ck_ptt_dongnguon: jsonb_typeof(dongNguon) = 'array'
+  // CHECK ck_ptt_voucher: jsonb_typeof(voucherTheoCuaHang) = 'object'
+  // CHECK ck_ptt_baogia: jsonb_typeof(baoGia) = 'object'
+
+  idPhien            String   @id(map: "pk_phienthanhtoan") @db.VarChar(64)
+  idNguoiMua         BigInt   @db.BigInt
+  nguon              String   @db.VarChar(30)
+  // Dòng giỏ đã chọn hoặc một dòng mua ngay {productId, variantId, quantity}.
+  dongNguon          Json     @db.JsonB
+  idDiaChi           BigInt?  @db.BigInt
+  // Ánh xạ storeId → voucherId đang áp cho từng đơn shop.
+  voucherTheoCuaHang Json     @default("{}") @db.JsonB
+  // Snapshot CheckoutQuote của lần tính gần nhất.
+  baoGia             Json     @db.JsonB
+  hetHanLuc          DateTime @db.Timestamptz(3)
+  // Đơn đã đặt từ báo giá; báo giá không dùng lại sau khi đặt.
+  idDonHang          BigInt?  @db.BigInt
+  createdAt          DateTime @default(now()) @db.Timestamptz(3)
+  updatedAt          DateTime @default(now()) @db.Timestamptz(3)
+
+  nguoiMua NguoiMua @relation("PhienThanhToan_NguoiMua_idNguoiMua", fields: [idNguoiMua], references: [idNguoiMua], onDelete: Cascade, onUpdate: NoAction, map: "PhienThanhToan_idNguoiMua_fkey")
+  diaChi   DiaChi?  @relation("PhienThanhToan_DiaChi_idDiaChi", fields: [idDiaChi], references: [idDiaChi], onDelete: SetNull, onUpdate: NoAction, map: "PhienThanhToan_idDiaChi_fkey")
+  donHang  DonHang? @relation("PhienThanhToan_DonHang_idDonHang", fields: [idDonHang], references: [idDonHang], onDelete: NoAction, onUpdate: NoAction, map: "PhienThanhToan_idDonHang_fkey")
+
+  @@unique([idDonHang], map: "uq_phienthanhtoan_iddonhang")
+  @@index([idNguoiMua, createdAt], map: "ix_ptt_nguoimua")
+  @@index([hetHanLuc], map: "ix_ptt_hethan")
+}
+
+model KhoaChongTrung {
+  // Idempotency-Key của POST /orders, lưu 24 giờ (R-21).
+  // CHECK ck_kct_trangthai: trangThai IN ('DangXuLy','HoanTat')
+  // CHECK ck_kct_hoantat: trangThai = 'DangXuLy' OR (maHttp IS NOT NULL AND phanHoi IS NOT NULL)
+
+  idNguoiMua BigInt   @db.BigInt
+  khoa       String   @db.VarChar(128)
+  // SHA-256 hex của payload để phát hiện cùng khóa khác nội dung.
+  bamYeuCau  String   @db.Char(64)
+  trangThai  String   @default("DangXuLy") @db.VarChar(30)
+  maHttp     Int?     @db.Integer
+  phanHoi    Json?    @db.JsonB
+  idDonHang  BigInt?  @db.BigInt
+  createdAt  DateTime @default(now()) @db.Timestamptz(3)
+  hetHanLuc  DateTime @db.Timestamptz(3)
+
+  nguoiMua NguoiMua @relation("KhoaChongTrung_NguoiMua_idNguoiMua", fields: [idNguoiMua], references: [idNguoiMua], onDelete: Cascade, onUpdate: NoAction, map: "KhoaChongTrung_idNguoiMua_fkey")
+  donHang  DonHang? @relation("KhoaChongTrung_DonHang_idDonHang", fields: [idDonHang], references: [idDonHang], onDelete: NoAction, onUpdate: NoAction, map: "KhoaChongTrung_idDonHang_fkey")
+
+  @@id([idNguoiMua, khoa], map: "pk_khoachongtrung")
+  @@index([hetHanLuc], map: "ix_kct_hethan")
+}
+
+model SuKienDonHang {
+  // Dòng thời gian đơn shop và hoàn hàng (OrderEvent).
+  // CHECK ck_skdh_loai: loai thuộc OrderEventType
+  // CHECK ck_skdh_ben: benThucHien IN ('NguoiMua','NguoiBan','HeThong','NhanVienSan')
+
+  idSuKien    BigInt   @id(map: "pk_sukiendonhang") @db.BigInt
+  idDonHang   BigInt   @db.BigInt
+  idCuaHang   BigInt   @db.BigInt
+  loai        String   @db.VarChar(30)
+  benThucHien String   @db.VarChar(30)
+  moTa        String?  @db.VarChar(1000)
+  nguoiMuaXem Boolean  @default(true)
+  nguoiBanXem Boolean  @default(true)
+  thoiGian    DateTime @db.Timestamptz(3)
+
+  donHangRieng DonHangRieng @relation("SuKienDonHang_DonHangRieng_idDonHang_idCuaHang", fields: [idDonHang, idCuaHang], references: [idDonHang, idCuaHang], onDelete: Cascade, onUpdate: NoAction, map: "SuKienDonHang_idDonHang_idCuaHang_fkey")
+
+  @@index([idDonHang, idCuaHang, thoiGian], map: "ix_skdh_don_time")
+}
+
+model BangChungHoSo {
+  // Bằng chứng từng lần gửi của khiếu nại, báo cáo hoặc hoàn hàng/tranh chấp (R-05, R-24).
+  // Tổng 6 URL cho cả hồ sơ do ứng dụng kiểm tra trong giao dịch.
+  // CHECK ck_bchs_loaitru: đúng một trong khiếu nại, báo cáo hoặc cặp (idDonHang, idCuaHang)
+  // CHECK ck_bchs_bengui: benGui IN ('NguoiMua','CuaHang','NhanVien')
+  // CHECK ck_bchs_nguon: nguon IN ('TaoHoSo','TuChoi','BoSung')
+  // CHECK ck_bchs_urls: cardinality(urls) <= 6
+  // CHECK ck_bchs_noidung: ghiChu IS NOT NULL OR cardinality(urls) > 0
+
+  idBangChung BigInt   @id(map: "pk_bangchunghoso") @db.BigInt
+  idKhieuNai  BigInt?  @db.BigInt
+  idBaoCao    BigInt?  @db.BigInt
+  idDonHang   BigInt?  @db.BigInt
+  idCuaHang   BigInt?  @db.BigInt
+  idNguoiGui  BigInt   @db.BigInt
+  benGui      String   @db.VarChar(30)
+  nguon       String   @default("BoSung") @db.VarChar(30)
+  ghiChu      String?  @db.Text
+  urls        String[] @default([])
+  thoiGianGui DateTime @default(now()) @db.Timestamptz(3)
+
+  khieuNai KhieuNai? @relation("BangChungHoSo_KhieuNai_idKhieuNai", fields: [idKhieuNai], references: [idKhieuNai], onDelete: NoAction, onUpdate: NoAction, map: "BangChungHoSo_idKhieuNai_fkey")
+  baoCao   BaoCao?   @relation("BangChungHoSo_BaoCao_idBaoCao", fields: [idBaoCao], references: [idBaoCao], onDelete: NoAction, onUpdate: NoAction, map: "BangChungHoSo_idBaoCao_fkey")
+  hoanHang HoanHang? @relation("BangChungHoSo_HoanHang_idDonHang_idCuaHang", fields: [idDonHang, idCuaHang], references: [idDonHang, idCuaHang], onDelete: NoAction, onUpdate: NoAction, map: "BangChungHoSo_idDonHang_idCuaHang_fkey")
+  nguoiGui NguoiDung @relation("BangChungHoSo_NguoiDung_idNguoiGui", fields: [idNguoiGui], references: [idNguoiDung], onDelete: NoAction, onUpdate: NoAction, map: "BangChungHoSo_idNguoiGui_fkey")
+
+  @@index([idKhieuNai, thoiGianGui], map: "ix_bchs_khieunai")
+  @@index([idBaoCao, thoiGianGui], map: "ix_bchs_baocao")
+  @@index([idDonHang, idCuaHang, thoiGianGui], map: "ix_bchs_hoanhang")
+}
+
+model LuotDungVoucher {
+  // Mỗi người mua dùng một voucher tối đa một lượt (R-16); xóa dòng khi đơn VNPay thất bại/hết hạn.
+  idVoucher  BigInt   @db.BigInt
+  idCuaHang  BigInt   @db.BigInt
+  idNguoiMua BigInt   @db.BigInt
+  idDonHang  BigInt   @db.BigInt
+  createdAt  DateTime @default(now()) @db.Timestamptz(3)
+
+  voucher      Voucher      @relation("LuotDungVoucher_Voucher_idVoucher_idCuaHang", fields: [idVoucher, idCuaHang], references: [idVoucher, idCuaHang], onDelete: NoAction, onUpdate: NoAction, map: "LuotDungVoucher_idVoucher_idCuaHang_fkey")
+  nguoiMua     NguoiMua     @relation("LuotDungVoucher_NguoiMua_idNguoiMua", fields: [idNguoiMua], references: [idNguoiMua], onDelete: NoAction, onUpdate: NoAction, map: "LuotDungVoucher_idNguoiMua_fkey")
+  donHangRieng DonHangRieng @relation("LuotDungVoucher_DonHangRieng_idDonHang_idCuaHang", fields: [idDonHang, idCuaHang], references: [idDonHang, idCuaHang], onDelete: Cascade, onUpdate: NoAction, map: "LuotDungVoucher_idDonHang_idCuaHang_fkey")
+
+  @@id([idVoucher, idNguoiMua], map: "pk_luotdungvoucher")
+  @@unique([idDonHang, idCuaHang], map: "uq_luotdungvoucher_donhang")
+}
+
+model CauHinhTraLoiTuDong {
+  // Trả lời tự động theo gian hàng (S-037, R-18); không có bản ghi nghĩa là chưa cấu hình.
+  // CHECK ck_chtltd_noidung: NOT batTuDong OR noiDung IS NOT NULL
+  idCuaHang BigInt   @id(map: "pk_cauhinhtraloitudong") @db.BigInt
+  batTuDong Boolean  @default(false)
+  noiDung   String?  @db.VarChar(1000)
   updatedAt DateTime @default(now()) @db.Timestamptz(3)
+
+  cuaHang CuaHang @relation("CauHinhTraLoiTuDong_CuaHang_idCuaHang", fields: [idCuaHang], references: [idCuaHang], onDelete: Cascade, onUpdate: NoAction, map: "CauHinhTraLoiTuDong_idCuaHang_fkey")
+}
+
+model VideoNgan {
+  // Video ngắn của gian hàng (S-059–S-061); gỡ là xóa cứng, liên kết sản phẩm xóa theo (R-23).
+  idVideo   BigInt   @id(map: "pk_videongan") @db.BigInt
+  idCuaHang BigInt   @db.BigInt
+  tieuDe    String   @db.VarChar(150)
+  moTa      String?  @db.VarChar(2000)
+  videoUrl  String   @db.VarChar(255)
+  anhBia    String   @db.VarChar(255)
+  createdAt DateTime @default(now()) @db.Timestamptz(3)
+  updatedAt DateTime @default(now()) @db.Timestamptz(3)
+
+  cuaHang         CuaHang        @relation("VideoNgan_CuaHang_idCuaHang", fields: [idCuaHang], references: [idCuaHang], onDelete: NoAction, onUpdate: NoAction, map: "VideoNgan_idCuaHang_fkey")
+  danhSachSanPham SanPhamVideo[] @relation("SanPhamVideo_VideoNgan_idVideo_idCuaHang")
+
+  @@unique([idVideo, idCuaHang], map: "uq_videongan_idvideo")
+  @@index([idCuaHang, createdAt], map: "ix_videongan_shop_time")
+}
+
+model SanPhamVideo {
+  // Tối đa 6 sản phẩm mỗi video nhờ thuTu 0–5 duy nhất; sản phẩm phải cùng gian hàng với video.
+  // CHECK ck_spv_thutu: thuTu BETWEEN 0 AND 5
+  idVideo   BigInt @db.BigInt
+  idSanPham BigInt @db.BigInt
+  idCuaHang BigInt @db.BigInt
+  thuTu     Int    @db.SmallInt
+
+  videoNgan VideoNgan @relation("SanPhamVideo_VideoNgan_idVideo_idCuaHang", fields: [idVideo, idCuaHang], references: [idVideo, idCuaHang], onDelete: Cascade, onUpdate: NoAction, map: "SanPhamVideo_idVideo_idCuaHang_fkey")
+  sanPham   SanPham   @relation("SanPhamVideo_SanPham_idSanPham_idCuaHang", fields: [idSanPham, idCuaHang], references: [idSanPham, idCuaHang], onDelete: NoAction, onUpdate: NoAction, map: "SanPhamVideo_idSanPham_idCuaHang_fkey")
+
+  @@id([idVideo, idSanPham], map: "pk_sanphamvideo")
+  @@unique([idVideo, thuTu], map: "uq_sanphamvideo_thutu")
+  @@index([idSanPham], map: "ix_spv_sanpham")
 }

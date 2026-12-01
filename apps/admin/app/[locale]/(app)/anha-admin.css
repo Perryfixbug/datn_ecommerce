@@ -15,7 +15,7 @@
 }
 .anha-admin-grid {
   display: grid;
-  grid-template-columns: minmax(190px, 1fr) minmax(0, 5fr);
+  grid-template-columns: 240px minmax(0, 1fr);
   min-height: calc(100svh - 112px);
 }
 .anha-admin-nav {
@@ -43,17 +43,22 @@
 .anha-admin-nav a:hover,
 .anha-admin-nav a[aria-current="page"] {
   color: #215c47;
-  background: #bcdccc;
+  background: #bcdcc9;
+}
+/* Số đếm trên mục menu (gian hàng chờ duyệt, khiếu nại, thông báo chưa đọc). */
+.anha-admin-nav-badge {
+  min-width: 1.5rem;
+  padding: 0.05rem 0.45rem;
+  border-radius: 999px;
+  background: #e8f3ee;
+  color: #247456;
+  font-size: 0.72rem;
+  font-weight: 700;
+  text-align: center;
 }
 .anha-admin-main {
   min-width: 0;
   padding: 2rem clamp(1rem, 7.7vw, 7rem) 4rem;
-}
-.anha-admin-main h1 {
-  font-size: clamp(1.75rem, 2.65vw, 2.5rem);
-  font-weight: 750;
-  line-height: 1.15;
-  letter-spacing: -0.035em;
 }
 .anha-admin-muted {
   color: #716b62;

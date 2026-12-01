@@ -23,6 +23,7 @@ export default defineConfig({
         "lib/locale-path.ts",
         "lib/proxy-headers.ts",
         "lib/session-cookie.ts",
+        "lib/seller-link.ts",
       ],
       exclude: [
         "tests/**",
@@ -43,6 +44,15 @@ export default defineConfig({
   },
   resolve: {
     alias: {
+      // Subpath phải đứng trước alias gốc tương ứng.
+      "@shared/api-contract/shop": resolve(
+        __dirname,
+        "../../packages/api-contract/src/generated/shop.ts"
+      ),
+      "@shared/api-client/shop": resolve(
+        __dirname,
+        "../../packages/api-client/src/generated/shop/api.ts"
+      ),
       "@shared/api-contract": resolve(
         __dirname,
         "../../packages/api-contract/src/index.ts"

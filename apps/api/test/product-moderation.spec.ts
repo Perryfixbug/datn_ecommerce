@@ -215,7 +215,7 @@ describe("Product moderation HTTP", () => {
     await get().expect(403)
     job = "NhanVienVanHanh"
     await get().expect(200)
-    await post("approval").expect(403)
+    await get("/10").expect(200)
     expect(rows[0]!.moderationStatus).toBe("ChoDuyet")
     expect(events).toHaveLength(0)
   })
@@ -271,62 +271,16 @@ describe("Product moderation HTTP", () => {
   ])("validates request %s", async (path) => {
     await get(path).expect(400)
   })
-  it("validates decision version and reason", async () => {
-    await post("approval", {}).expect(400)
-    await post("approval", { version: 0.5 }).expect(400)
-    await post("approval", { version: -1 }).expect(400)
-    await post("approval", { version: 2147483647 }).expect(400)
-    await post("rejection", { version: 0, reason: " " }).expect(400)
-    await post("rejection", { version: 0, reason: "x".repeat(501) }).expect(400)
-    expect(events).toHaveLength(0)
-  })
-  it.each([
-    ["approval", "DaDuyet"],
-    ["rejection", "TuChoi"],
-  ])(
-    "records %s once without changing visibility or another product",
-    async (action, status) => {
-      job = "QuanTriVien"
-      const response = await post(action!, {
-        version: 0,
-        reason: " Thiếu ảnh ",
-      }).expect(200)
-      expect(response.body).toMatchObject({
-        productId: "10",
-        moderationStatus: status,
-        version: 1,
-      })
-      expect(rows[0]!.trangThai).toBe("An")
-      expect(rows[1]!.moderationStatus).toBe("ChoDuyet")
-      await post(action!, { version: 0, reason: "Thiếu ảnh" }).expect(409)
-      expect(events).toHaveLength(1)
-      expect(events).toEqual([
-        expect.objectContaining({
-          data: expect.objectContaining({
-            resourceType: "product",
-            resourceId: 10n,
-            actorId: 1n,
-            metadata: { version: 1 },
-          }),
-        }),
-      ])
-      expect(notices).toHaveLength(1)
-      if (action === "rejection")
-        expect(rows[0]!.rejectionReason).toBe("Thiếu ảnh")
-    }
-  )
-  it("rejects stale versions and missing products with no side effects", async () => {
-    await post("approval", { version: 1 }).expect(409)
-    await post("approval", { version: 0 }, "99").expect(404)
+  it("removes manual approval and rejection routes (R-08) without writes", async () => {
+    job = "QuanTriVien"
+    for (const action of ["approval", "rejection"])
+      await post(action, { version: 0, reason: "Thiếu ảnh" }).expect(404)
+    expect(rows.map((row) => row.moderationStatus)).toEqual([
+      "ChoDuyet",
+      "ChoDuyet",
+    ])
+    expect(rows[0]!.moderationVersion).toBe(0)
     expect(events).toHaveLength(0)
     expect(notices).toHaveLength(0)
-  })
-  it("does not return success or internal errors when transaction fails", async () => {
-    failNotice = true
-    const response = await post("approval").expect(500)
-    expect(response.body.error.code).toBe("INTERNAL_ERROR")
-    expect(JSON.stringify(response.body)).not.toContain("SQL")
-    expect(rows[0]!.moderationStatus).toBe("ChoDuyet")
-    expect(events).toHaveLength(0)
   })
 })

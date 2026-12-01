@@ -1,24 +1,11 @@
-import {
-  Body,
-  Controller,
-  Get,
-  HttpCode,
-  Param,
-  Post,
-  Query,
-  Req,
-  UseGuards,
-} from "@nestjs/common"
+import { Controller, Get, Param, Query, UseGuards } from "@nestjs/common"
 import { z } from "zod"
 import {
   ProductModerationListProductModerationQueryParams,
   ProductModerationGetProductModerationParams,
-  ProductModerationApproveProductModerationBody,
-  ProductModerationRejectProductModerationBody,
 } from "../../../../../packages/api-contract/src/generated/admin.js"
 import { ZodValidationPipe } from "../../common/pipes/zod-validation.pipe.js"
 import { AccessTokenGuard } from "../auth/access-token.guard.js"
-import type { AuthRequest } from "../auth/auth.types.js"
 import {
   ProductModerationService,
   moderationId,
@@ -42,17 +29,8 @@ const querySchema = z
     message: "limit phải là số nguyên",
   })
 type Params = z.infer<typeof ProductModerationGetProductModerationParams>
-type Approval = z.infer<typeof ProductModerationApproveProductModerationBody>
-type Rejection = z.infer<typeof ProductModerationRejectProductModerationBody>
-const approvalSchema = ProductModerationApproveProductModerationBody.refine(
-  (body) => Number.isInteger(body.version),
-  { path: ["version"], message: "version phải là số nguyên" }
-)
-const rejectionSchema = ProductModerationRejectProductModerationBody.refine(
-  (body) => Number.isInteger(body.version),
-  { path: ["version"], message: "version phải là số nguyên" }
-)
 
+// R-08: bỏ duyệt sản phẩm thủ công; chỉ giữ tra cứu chỉ đọc A-013/A-014.
 @Controller("admin/product-moderation")
 @UseGuards(AccessTokenGuard, ModerationPermissionsGuard)
 export class ProductModerationController {
@@ -69,38 +47,5 @@ export class ProductModerationController {
     params: Params
   ) {
     return this.moderation.detail(moderationId(params.productId))
-  }
-  @Post(":productId/approval")
-  @HttpCode(200)
-  @RequireModerationPermission("review")
-  approve(
-    @Param(new ZodValidationPipe(ProductModerationGetProductModerationParams))
-    params: Params,
-    @Body(new ZodValidationPipe(approvalSchema)) body: Approval,
-    @Req() request: AuthRequest
-  ) {
-    return this.moderation.decide(
-      moderationId(params.productId),
-      BigInt(request.user.id),
-      body.version,
-      "DaDuyet"
-    )
-  }
-  @Post(":productId/rejection")
-  @HttpCode(200)
-  @RequireModerationPermission("review")
-  reject(
-    @Param(new ZodValidationPipe(ProductModerationGetProductModerationParams))
-    params: Params,
-    @Body(new ZodValidationPipe(rejectionSchema)) body: Rejection,
-    @Req() request: AuthRequest
-  ) {
-    return this.moderation.decide(
-      moderationId(params.productId),
-      BigInt(request.user.id),
-      body.version,
-      "TuChoi",
-      body.reason
-    )
   }
 }

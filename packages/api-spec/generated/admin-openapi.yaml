@@ -1922,130 +1922,10 @@ paths:
                 $ref: "#/components/schemas/Common.ErrorResponse"
       security:
         - BearerAuth: []
-  /api/v1/admin/product-moderation/{productId}/approval:
-    post:
-      operationId: ProductModeration_approveProductModeration
-      parameters:
-        - name: productId
-          in: path
-          required: true
-          schema:
-            $ref: "#/components/schemas/AdminModeration.ProductId"
-      responses:
-        "200":
-          description: The request has succeeded.
-          content:
-            application/json:
-              schema:
-                $ref: "#/components/schemas/AdminModeration.ModerationResult"
-        "400":
-          description: The server could not understand the request due to invalid syntax.
-          content:
-            application/json:
-              schema:
-                $ref: "#/components/schemas/Common.ErrorResponse"
-        "401":
-          description: Access is unauthorized.
-          content:
-            application/json:
-              schema:
-                $ref: "#/components/schemas/Common.ErrorResponse"
-        "403":
-          description: Access is forbidden.
-          content:
-            application/json:
-              schema:
-                $ref: "#/components/schemas/Common.ErrorResponse"
-        "404":
-          description: The server cannot find the requested resource.
-          content:
-            application/json:
-              schema:
-                $ref: "#/components/schemas/Common.ErrorResponse"
-        "409":
-          description: The request conflicts with the current state of the server.
-          content:
-            application/json:
-              schema:
-                $ref: "#/components/schemas/Common.ErrorResponse"
-        "500":
-          description: Server error
-          content:
-            application/json:
-              schema:
-                $ref: "#/components/schemas/Common.ErrorResponse"
-      requestBody:
-        required: true
-        content:
-          application/json:
-            schema:
-              $ref: "#/components/schemas/AdminModeration.Approval"
-      security:
-        - BearerAuth: []
-  /api/v1/admin/product-moderation/{productId}/rejection:
-    post:
-      operationId: ProductModeration_rejectProductModeration
-      parameters:
-        - name: productId
-          in: path
-          required: true
-          schema:
-            $ref: "#/components/schemas/AdminModeration.ProductId"
-      responses:
-        "200":
-          description: The request has succeeded.
-          content:
-            application/json:
-              schema:
-                $ref: "#/components/schemas/AdminModeration.ModerationResult"
-        "400":
-          description: The server could not understand the request due to invalid syntax.
-          content:
-            application/json:
-              schema:
-                $ref: "#/components/schemas/Common.ErrorResponse"
-        "401":
-          description: Access is unauthorized.
-          content:
-            application/json:
-              schema:
-                $ref: "#/components/schemas/Common.ErrorResponse"
-        "403":
-          description: Access is forbidden.
-          content:
-            application/json:
-              schema:
-                $ref: "#/components/schemas/Common.ErrorResponse"
-        "404":
-          description: The server cannot find the requested resource.
-          content:
-            application/json:
-              schema:
-                $ref: "#/components/schemas/Common.ErrorResponse"
-        "409":
-          description: The request conflicts with the current state of the server.
-          content:
-            application/json:
-              schema:
-                $ref: "#/components/schemas/Common.ErrorResponse"
-        "500":
-          description: Server error
-          content:
-            application/json:
-              schema:
-                $ref: "#/components/schemas/Common.ErrorResponse"
-      requestBody:
-        required: true
-        content:
-          application/json:
-            schema:
-              $ref: "#/components/schemas/AdminModeration.Rejection"
-      security:
-        - BearerAuth: []
   /api/v1/admin/reports/{reportId}/resolution:
     post:
       operationId: Reports_resolveAdminReport
-      description: Chỉ QuanTriVien/KiemDuyetVien được kết luận báo cáo sản phẩm. Có thể chọn khóa sản phẩm khi kết luận có vi phạm. Ghi lịch sử và thông báo nguyên tử; đã kết luận trả 409.
+      description: Báo cáo chỉ nhắm sản phẩm, không có báo cáo gian hàng (R-23). Chỉ QuanTriVien/KiemDuyetVien được kết luận báo cáo sản phẩm. Có thể chọn khóa sản phẩm khi kết luận có vi phạm. Ghi lịch sử và thông báo nguyên tử; đã kết luận trả 409.
       parameters:
         - name: reportId
           in: path
@@ -2106,7 +1986,7 @@ paths:
   /api/v1/admin/return-disputes/{disputeId}/decision:
     post:
       operationId: ReturnDisputes_decideReturnDispute
-      description: Chỉ QuanTriVien/NhanVienVanHanh phân xử tranh chấp đang chờ xử lý. Ghi lịch sử và thông báo hai bên; không hoàn tiền hay đổi trạng thái hoàn hàng/đơn hàng.
+      description: "Chỉ QuanTriVien/NhanVienVanHanh phân xử tranh chấp đang chờ xử lý (phiếu DangTranhChap, R-24). Phân xử trước, gửi hàng sau: NguoiMuaThang → phiếu ChoGuiTra, người mua có 7 ngày gửi hàng trả, hoàn toàn bộ vào Ví Anhà khi shop xác nhận đã nhận hàng; NguoiBanThang → phiếu TuChoi, đơn shop DaNhan và giải ngân. Không hoàn một phần (R-04). Cập nhật tranh chấp, phiếu, đơn, lịch sử và thông báo hai bên trong một giao dịch."
       parameters:
         - name: disputeId
           in: path
@@ -2344,6 +2224,7 @@ paths:
   /api/v1/admin/stores/{storeId}/lock:
     post:
       operationId: Stores_lockAdminStore
+      description: "A-006: HoatDong/TamDong → BiKhoa, bắt buộc lý do. Trong cùng giao dịch hủy các đơn shop ChoXacNhan và DangChuanBi của gian hàng, hoàn toàn bộ phần đã thu vào Ví Anhà của người mua (R-15, R-20); đơn DangGiao tiếp tục. Người bán không tự mở lại gian hàng BiKhoa (R-07)."
       parameters:
         - name: storeId
           in: path
@@ -2464,6 +2345,7 @@ paths:
   /api/v1/admin/stores/{storeId}/unlock:
     post:
       operationId: Stores_unlockAdminStore
+      description: "A-007: BiKhoa → TamDong; người bán tự mở lại bằng POST /api/v1/seller/stores/{storeId}/resume (R-07)."
       parameters:
         - name: storeId
           in: path
@@ -2513,6 +2395,50 @@ paths:
             application/json:
               schema:
                 $ref: "#/components/schemas/Common.ErrorResponse"
+      security:
+        - BearerAuth: []
+  /api/v1/admin/uploads/signature:
+    post:
+      operationId: Uploads_createUploadSignature
+      description: Cấp chữ ký tải ảnh trang chủ lên Cloudinary; cần quyền sửa trang chủ (QuanTriVien, NhanVienVanHanh). 400 khi purpose sai, 403 khi thiếu quyền, 503 UPLOAD_UNAVAILABLE khi máy chủ chưa cấu hình Cloudinary.
+      parameters: []
+      responses:
+        "200":
+          description: The request has succeeded.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Common.UploadSignature"
+        "400":
+          description: The server could not understand the request due to invalid syntax.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Common.ErrorResponse"
+        "401":
+          description: Access is unauthorized.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Common.ErrorResponse"
+        "403":
+          description: Access is forbidden.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Common.ErrorResponse"
+        "503":
+          description: Service unavailable.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Common.ErrorResponse"
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/AdminUploads.UploadSignatureInput"
       security:
         - BearerAuth: []
   /api/v1/auth/login:
@@ -2845,6 +2771,7 @@ components:
       name: status
       in: query
       required: false
+      description: Trạng thái kiểm duyệt cũ, giữ để tương thích; theo R-08 sản phẩm mới không qua duyệt nên mặc định ChoDuyet cần rà lại khi sửa handler.
       schema:
         type: string
         enum:
@@ -3280,6 +3207,8 @@ components:
       required:
         - content
         - evidence
+        - evidenceEntries
+        - returnRequest
         - outcome
         - reason
         - handlerId
@@ -3290,7 +3219,18 @@ components:
         evidence:
           type: string
           nullable: true
-          description: Bằng chứng lưu trong nguồn dữ liệu, không tự tải hoặc diễn giải URL.
+          description: Bằng chứng văn bản cũ (cột bangChung), giữ để tương thích; không tự tải hoặc diễn giải URL. Dữ liệu mới nằm ở evidenceEntries.
+        evidenceEntries:
+          type: array
+          items:
+            $ref: "#/components/schemas/AdminCases.CaseEvidence"
+          description: Các lần gửi bằng chứng của mọi bên từ BangChungHoSo, tăng dần theo thời gian/ID.
+        returnRequest:
+          type: object
+          allOf:
+            - $ref: "#/components/schemas/AdminCases.CaseReturnRequest"
+          nullable: true
+          description: Phiếu hoàn hàng và lời từ chối của shop; chỉ có với kind dispute, null với complaint/report.
         outcome:
           type: string
           nullable: true
@@ -3306,6 +3246,48 @@ components:
             $ref: "#/components/schemas/AdminCases.CaseHistory"
       allOf:
         - $ref: "#/components/schemas/AdminCases.CaseSummary"
+    AdminCases.CaseEvidence:
+      type: object
+      required:
+        - evidenceId
+        - submittedBy
+        - submitterId
+        - source
+        - note
+        - urls
+        - submittedAt
+      properties:
+        evidenceId:
+          type: string
+        submittedBy:
+          type: string
+          enum:
+            - NguoiMua
+            - CuaHang
+            - NhanVien
+          description: "Bên gửi: NguoiMua, CuaHang hoặc NhanVien (ghi chú/yêu cầu bổ sung của sàn)."
+        submitterId:
+          type: string
+          description: ID tài khoản người gửi (NguoiDung).
+        source:
+          type: string
+          enum:
+            - TaoHoSo
+            - TuChoi
+            - BoSung
+          description: "Nguồn: TaoHoSo (kèm lúc tạo hồ sơ hoặc yêu cầu hoàn), TuChoi (kèm lời từ chối hoàn của shop), BoSung (bổ sung sau)."
+        note:
+          type: string
+          nullable: true
+        urls:
+          type: array
+          items:
+            type: string
+          description: URL ảnh/video nguyên trạng; backend không tải hay diễn giải. Tổng URL của cả hồ sơ không vượt 6.
+        submittedAt:
+          type: string
+          format: date-time
+      description: Một lần gửi bằng chứng trong BangChungHoSo (R-05, R-24). Admin xem toàn bộ bằng chứng của mọi bên.
     AdminCases.CaseHistory:
       type: object
       required:
@@ -3331,6 +3313,91 @@ components:
       type: string
       pattern: ^(complaint:[1-9][0-9]{0,18}|report:[1-9][0-9]{0,18}|dispute:[1-9][0-9]{0,18}:[1-9][0-9]{0,18})$
       description: ID có tiền tố complaint:id, report:id hoặc dispute:orderId:storeId; các thành phần số thuộc bigint dương PostgreSQL.
+    AdminCases.CaseReturnRefusal:
+      type: object
+      required:
+        - reason
+        - evidenceUrls
+        - refusedAt
+      properties:
+        reason:
+          type: string
+        evidenceUrls:
+          type: array
+          items:
+            type: string
+          description: URL bằng chứng shop gửi kèm lời từ chối (BangChungHoSo nguồn TuChoi); có thể rỗng.
+        refusedAt:
+          type: string
+          format: date-time
+      description: Lời từ chối hoàn của shop đã mở tranh chấp (R-24).
+    AdminCases.CaseReturnRequest:
+      type: object
+      required:
+        - returnCode
+        - status
+        - reason
+        - description
+        - evidenceUrls
+        - returnShippingFeeBearer
+        - requestedAt
+        - sellerResponseDeadlineAt
+        - respondedAt
+        - buyerShipDeadlineAt
+        - refusal
+      properties:
+        returnCode:
+          type: string
+          nullable: true
+        status:
+          type: string
+          enum:
+            - ChoNguoiBan
+            - ChoGuiTra
+            - DangGuiTra
+            - DangTranhChap
+            - HoanTat
+            - TuChoi
+            - DaHuy
+        reason:
+          type: string
+        description:
+          type: string
+          nullable: true
+        evidenceUrls:
+          type: array
+          items:
+            type: string
+          description: URL bằng chứng người mua gửi kèm yêu cầu (BangChungHoSo nguồn TaoHoSo); dữ liệu cũ chỉ có ở trường evidence văn bản nên có thể rỗng.
+        returnShippingFeeBearer:
+          type: string
+          enum:
+            - NguoiBan
+            - NguoiMua
+          nullable: true
+          description: Bên chịu phí gửi trả do người mua khai; chỉ ghi nhận, không có số tiền. null với dữ liệu cũ.
+        requestedAt:
+          type: string
+          format: date-time
+        sellerResponseDeadlineAt:
+          type: string
+          format: date-time
+          description: "Hạn shop phản hồi: requestedAt + 3 ngày."
+        respondedAt:
+          type: string
+          format: date-time
+          nullable: true
+        buyerShipDeadlineAt:
+          type: string
+          format: date-time
+          nullable: true
+          description: Hạn người mua gửi hàng trả (7 ngày từ khi được chấp nhận hoặc người mua thắng tranh chấp); null khi chưa tới bước gửi trả.
+        refusal:
+          type: object
+          allOf:
+            - $ref: "#/components/schemas/AdminCases.CaseReturnRefusal"
+          nullable: true
+      description: Phiếu hoàn hàng gắn với tranh chấp (HoanHang, R-19, R-24).
     AdminCases.CaseSummary:
       type: object
       required:
@@ -3344,6 +3411,7 @@ components:
         - productId
         - createdAt
         - closedAt
+        - evidenceCount
       properties:
         caseId:
           $ref: "#/components/schemas/AdminCases.CaseId"
@@ -3378,6 +3446,10 @@ components:
           type: string
           format: date-time
           nullable: true
+        evidenceCount:
+          type: integer
+          format: int32
+          description: Số lần gửi bằng chứng trong BangChungHoSo của hồ sơ (mọi bên); không tính trường bằng chứng văn bản cũ.
     AdminCases.Resolution:
       type: object
       required:
@@ -3641,39 +3713,6 @@ components:
       format: int32
       minimum: 0
       maximum: 2147483646
-    AdminModeration.Approval:
-      type: object
-      required:
-        - version
-      properties:
-        version:
-          type: integer
-          format: int32
-          minimum: 0
-          maximum: 2147483646
-          description: Phiên bản kiểm duyệt đã đọc; thay đổi nội dung phải tăng phiên bản này.
-    AdminModeration.ModerationResult:
-      type: object
-      required:
-        - productId
-        - moderationStatus
-        - version
-        - reviewedAt
-      properties:
-        productId:
-          $ref: "#/components/schemas/AdminModeration.ProductId"
-        moderationStatus:
-          type: string
-          enum:
-            - ChoDuyet
-            - DaDuyet
-            - TuChoi
-        version:
-          type: integer
-          format: int32
-        reviewedAt:
-          type: string
-          format: date-time
     AdminModeration.ProductDetail:
       type: object
       required:
@@ -3761,18 +3800,6 @@ components:
         createdAt:
           type: string
           format: date-time
-    AdminModeration.Rejection:
-      type: object
-      required:
-        - reason
-      properties:
-        reason:
-          type: string
-          minLength: 1
-          maxLength: 500
-          pattern: \S
-      allOf:
-        - $ref: "#/components/schemas/AdminModeration.Approval"
     AdminModeration.Variant:
       type: object
       required:
@@ -3826,6 +3853,7 @@ components:
         - read
         - sentAt
         - relatedObject
+        - target
       properties:
         id:
           $ref: "#/components/schemas/AdminNotifications.NotificationId"
@@ -3844,6 +3872,12 @@ components:
           type: string
           nullable: true
           description: Định danh liên quan chưa được xác nhận quyền truy cập; client không tự mở đích.
+        target:
+          type: object
+          allOf:
+            - $ref: "#/components/schemas/AdminNotifications.NotificationTarget"
+          nullable: true
+          description: Đích điều hướng khi thông báo gắn loại đối tượng client hỗ trợ; null với thông báo khác.
     AdminNotifications.NotificationPage:
       type: object
       required:
@@ -3863,6 +3897,20 @@ components:
         unreadCount:
           type: integer
           format: int32
+    AdminNotifications.NotificationTarget:
+      type: object
+      required:
+        - kind
+        - id
+      properties:
+        kind:
+          type: string
+          enum:
+            - store
+        id:
+          type: string
+          pattern: ^[1-9][0-9]{0,18}$
+      description: "Đích điều hướng đã biết của thông báo nhân viên. store: hồ sơ cửa hàng chờ duyệt, client mở trang duyệt cửa hàng theo id; quyền xem vẫn do API đích kiểm tra."
     AdminReports.ReportId:
       type: string
       pattern: ^[1-9][0-9]{0,18}$
@@ -3908,7 +3956,7 @@ components:
             - KhongViPham
         lockProduct:
           type: boolean
-          description: Chọn khóa sản phẩm được báo cáo khi kết luận có vi phạm.
+          description: Chọn khóa sản phẩm được báo cáo (visibility Khoa) khi kết luận ViPham (R-08); bỏ qua khi KhongViPham.
         reason:
           type: string
           minLength: 1
@@ -3939,6 +3987,9 @@ components:
         - reason
         - handlerId
         - decidedAt
+        - returnStatus
+        - storeOrderStatus
+        - buyerShipDeadlineAt
       properties:
         disputeId:
           $ref: "#/components/schemas/AdminReturnDisputes.DisputeId"
@@ -3958,6 +4009,23 @@ components:
         decidedAt:
           type: string
           format: date-time
+        returnStatus:
+          type: string
+          enum:
+            - ChoGuiTra
+            - TuChoi
+          description: "Trạng thái phiếu hoàn sau phán quyết: ChoGuiTra khi NguoiMuaThang (người mua có 7 ngày gửi hàng trả), TuChoi khi NguoiBanThang."
+        storeOrderStatus:
+          type: string
+          enum:
+            - DangHoanHang
+            - DaNhan
+          description: "Trạng thái đơn shop sau phán quyết: giữ DangHoanHang khi NguoiMuaThang; DaNhan và giải ngân cho shop khi NguoiBanThang."
+        buyerShipDeadlineAt:
+          type: string
+          format: date-time
+          nullable: true
+          description: Hạn người mua gửi hàng trả = decidedAt + 7 ngày khi NguoiMuaThang; null khi NguoiBanThang.
     AdminReturnDisputes.DisputeId:
       type: string
       pattern: ^dispute:[1-9][0-9]{0,18}:[1-9][0-9]{0,18}$
@@ -3997,6 +4065,18 @@ components:
             taxCode:
               type: string
               nullable: true
+            idNumberMasked:
+              type: string
+              nullable: true
+              description: Số CCCD của người bán đã che, chỉ hiện 4 số cuối; null khi chưa lưu. API không bao giờ trả số đầy đủ.
+            idFrontUrl:
+              type: string
+              nullable: true
+              description: Ảnh mặt trước CCCD; chỉ trả cho nhân viên có quyền stores.review (QuanTriVien, KiemDuyetVien), người khác nhận null. Ảnh Cloudinary riêng tư (authenticated) được trả kèm chữ ký URL.
+            idBackUrl:
+              type: string
+              nullable: true
+              description: Ảnh mặt sau CCCD; cùng quy tắc với idFrontUrl.
             rejectionReason:
               type: string
               nullable: true
@@ -4012,6 +4092,9 @@ components:
             - taxType
             - companyName
             - taxCode
+            - idNumberMasked
+            - idFrontUrl
+            - idBackUrl
             - rejectionReason
             - submittedAt
             - reviewedAt
@@ -4108,6 +4191,21 @@ components:
         createdAt:
           type: string
           format: date-time
+    AdminUploads.UploadSignatureInput:
+      type: object
+      required:
+        - purpose
+      properties:
+        purpose:
+          type: string
+          enum:
+            - homepage-media
+        name:
+          type: string
+          minLength: 1
+          maxLength: 60
+          description: Nhãn ngắn để đặt tên file (ví dụ tiêu đề banner); được chuyển thành chữ thường không dấu.
+      description: "Mục đích tải lên của quản trị: homepage-media là ảnh banner/quảng cáo trang chủ."
     Common.AuthUser:
       type: object
       required:
@@ -4231,6 +4329,59 @@ components:
           type: string
         refreshToken:
           type: string
+    Common.UploadSignature:
+      type: object
+      required:
+        - uploadUrl
+        - cloudName
+        - apiKey
+        - timestamp
+        - signature
+        - publicId
+        - resourceType
+        - deliveryType
+        - allowedFormats
+        - maxBytes
+      properties:
+        uploadUrl:
+          type: string
+          description: Địa chỉ tải lên https://api.cloudinary.com/v1_1/<cloudName>/<resourceType>/upload.
+        cloudName:
+          type: string
+        apiKey:
+          type: string
+          description: API key công khai của tài khoản Cloudinary, gửi trong trường api_key; không phải secret.
+        timestamp:
+          type: integer
+          format: int64
+          description: Giây Unix (UTC) lúc ký.
+        signature:
+          type: string
+          description: SHA-1 hex theo thuật toán chữ ký tải lên của Cloudinary.
+        publicId:
+          type: string
+          description: "public_id đầy đủ (gồm thư mục, không có đuôi) client gửi trong trường public_id: thư mục cuối theo mã nghiệp vụ khi có ngữ cảnh, ngược lại anha/tam/<id người dùng>/<purpose>/<ngẫu nhiên>."
+        resourceType:
+          type: string
+          enum:
+            - image
+            - video
+        deliveryType:
+          type: string
+          enum:
+            - upload
+            - authenticated
+          description: authenticated cho ảnh CCCD (không xem được qua URL công khai; API trả URL có chữ ký cho người được phép xem), upload cho các mục đích còn lại.
+        allowedFormats:
+          type: array
+          items:
+            type: string
+          description: "Định dạng được nhận: ảnh jpg, jpeg, png, webp; video mp4, webm. Cloudinary từ chối định dạng khác."
+        maxBytes:
+          type: integer
+          format: int32
+          description: "Dung lượng tối đa client cần kiểm tra trước khi tải: ảnh 5 MB, video 50 MB. Cloudinary không thực thi giới hạn này qua chữ ký."
+      description: "Chữ ký tải trực tiếp lên Cloudinary (signed direct upload): trình duyệt POST multipart tới uploadUrl với các trường file, api_key = apiKey, timestamp, signature, public_id = publicId, allowed_formats = allowedFormats nối bằng dấu phẩy và type = deliveryType, giữ nguyên giá trị đã ký. API chỉ ký, không nhận file; chữ ký hết hạn khoảng 1 giờ sau timestamp. Sau khi tải xong, client gửi secure_url Cloudinary trả về vào trường URL của API nghiệp vụ như trước."
     Common.VndAmount:
       type: string
       description: Số tiền nguyên theo đơn vị đồng Việt Nam, không dùng số thực trong JSON.

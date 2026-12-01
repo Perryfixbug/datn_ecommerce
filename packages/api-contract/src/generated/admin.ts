@@ -490,6 +490,11 @@ export const CasesListAdminCasesResponse = zod.object({
       productId: zod.string().nullable(),
       createdAt: zod.iso.datetime({ offset: true }),
       closedAt: zod.iso.datetime({ offset: true }).nullable(),
+      evidenceCount: zod
+        .number()
+        .describe(
+          "Số lần gửi bằng chứng trong BangChungHoSo của hồ sơ (mọi bên); không tính trường bằng chứng văn bản cũ."
+        ),
     })
   ),
 })
@@ -523,6 +528,11 @@ export const CasesGetAdminCaseResponse = zod
     productId: zod.string().nullable(),
     createdAt: zod.iso.datetime({ offset: true }),
     closedAt: zod.iso.datetime({ offset: true }).nullable(),
+    evidenceCount: zod
+      .number()
+      .describe(
+        "Số lần gửi bằng chứng trong BangChungHoSo của hồ sơ (mọi bên); không tính trường bằng chứng văn bản cũ."
+      ),
   })
   .and(
     zod.object({
@@ -531,7 +541,94 @@ export const CasesGetAdminCaseResponse = zod
         .string()
         .nullable()
         .describe(
-          "Bằng chứng lưu trong nguồn dữ liệu, không tự tải hoặc diễn giải URL."
+          "Bằng chứng văn bản cũ (cột bangChung), giữ để tương thích; không tự tải hoặc diễn giải URL. Dữ liệu mới nằm ở evidenceEntries."
+        ),
+      evidenceEntries: zod
+        .array(
+          zod
+            .object({
+              evidenceId: zod.string(),
+              submittedBy: zod
+                .enum(["NguoiMua", "CuaHang", "NhanVien"])
+                .describe(
+                  "Bên gửi: NguoiMua, CuaHang hoặc NhanVien (ghi chú\/yêu cầu bổ sung của sàn)."
+                ),
+              submitterId: zod
+                .string()
+                .describe("ID tài khoản người gửi (NguoiDung)."),
+              source: zod
+                .enum(["TaoHoSo", "TuChoi", "BoSung"])
+                .describe(
+                  "Nguồn: TaoHoSo (kèm lúc tạo hồ sơ hoặc yêu cầu hoàn), TuChoi (kèm lời từ chối hoàn của shop), BoSung (bổ sung sau)."
+                ),
+              note: zod.string().nullable(),
+              urls: zod
+                .array(zod.string())
+                .describe(
+                  "URL ảnh\/video nguyên trạng; backend không tải hay diễn giải. Tổng URL của cả hồ sơ không vượt 6."
+                ),
+              submittedAt: zod.iso.datetime({ offset: true }),
+            })
+            .describe(
+              "Một lần gửi bằng chứng trong BangChungHoSo (R-05, R-24). Admin xem toàn bộ bằng chứng của mọi bên."
+            )
+        )
+        .describe(
+          "Các lần gửi bằng chứng của mọi bên từ BangChungHoSo, tăng dần theo thời gian\/ID."
+        ),
+      returnRequest: zod
+        .object({
+          returnCode: zod.string().nullable(),
+          status: zod.enum([
+            "ChoNguoiBan",
+            "ChoGuiTra",
+            "DangGuiTra",
+            "DangTranhChap",
+            "HoanTat",
+            "TuChoi",
+            "DaHuy",
+          ]),
+          reason: zod.string(),
+          description: zod.string().nullable(),
+          evidenceUrls: zod
+            .array(zod.string())
+            .describe(
+              "URL bằng chứng người mua gửi kèm yêu cầu (BangChungHoSo nguồn TaoHoSo); dữ liệu cũ chỉ có ở trường evidence văn bản nên có thể rỗng."
+            ),
+          returnShippingFeeBearer: zod
+            .enum(["NguoiBan", "NguoiMua"])
+            .nullable()
+            .describe(
+              "Bên chịu phí gửi trả do người mua khai; chỉ ghi nhận, không có số tiền. null với dữ liệu cũ."
+            ),
+          requestedAt: zod.iso.datetime({ offset: true }),
+          sellerResponseDeadlineAt: zod.iso
+            .datetime({ offset: true })
+            .describe("Hạn shop phản hồi: requestedAt + 3 ngày."),
+          respondedAt: zod.iso.datetime({ offset: true }).nullable(),
+          buyerShipDeadlineAt: zod.iso
+            .datetime({ offset: true })
+            .nullable()
+            .describe(
+              "Hạn người mua gửi hàng trả (7 ngày từ khi được chấp nhận hoặc người mua thắng tranh chấp); null khi chưa tới bước gửi trả."
+            ),
+          refusal: zod
+            .object({
+              reason: zod.string(),
+              evidenceUrls: zod
+                .array(zod.string())
+                .describe(
+                  "URL bằng chứng shop gửi kèm lời từ chối (BangChungHoSo nguồn TuChoi); có thể rỗng."
+                ),
+              refusedAt: zod.iso.datetime({ offset: true }),
+            })
+            .describe("Lời từ chối hoàn của shop đã mở tranh chấp (R-24).")
+            .nullable(),
+        })
+        .describe("Phiếu hoàn hàng gắn với tranh chấp (HoanHang, R-19, R-24).")
+        .nullable()
+        .describe(
+          "Phiếu hoàn hàng và lời từ chối của shop; chỉ có với kind dispute, null với complaint\/report."
         ),
       outcome: zod.string().nullable(),
       reason: zod.string().nullable(),
@@ -590,6 +687,11 @@ export const CasesResolveAdminCaseResponse = zod
     productId: zod.string().nullable(),
     createdAt: zod.iso.datetime({ offset: true }),
     closedAt: zod.iso.datetime({ offset: true }).nullable(),
+    evidenceCount: zod
+      .number()
+      .describe(
+        "Số lần gửi bằng chứng trong BangChungHoSo của hồ sơ (mọi bên); không tính trường bằng chứng văn bản cũ."
+      ),
   })
   .and(
     zod.object({
@@ -598,7 +700,94 @@ export const CasesResolveAdminCaseResponse = zod
         .string()
         .nullable()
         .describe(
-          "Bằng chứng lưu trong nguồn dữ liệu, không tự tải hoặc diễn giải URL."
+          "Bằng chứng văn bản cũ (cột bangChung), giữ để tương thích; không tự tải hoặc diễn giải URL. Dữ liệu mới nằm ở evidenceEntries."
+        ),
+      evidenceEntries: zod
+        .array(
+          zod
+            .object({
+              evidenceId: zod.string(),
+              submittedBy: zod
+                .enum(["NguoiMua", "CuaHang", "NhanVien"])
+                .describe(
+                  "Bên gửi: NguoiMua, CuaHang hoặc NhanVien (ghi chú\/yêu cầu bổ sung của sàn)."
+                ),
+              submitterId: zod
+                .string()
+                .describe("ID tài khoản người gửi (NguoiDung)."),
+              source: zod
+                .enum(["TaoHoSo", "TuChoi", "BoSung"])
+                .describe(
+                  "Nguồn: TaoHoSo (kèm lúc tạo hồ sơ hoặc yêu cầu hoàn), TuChoi (kèm lời từ chối hoàn của shop), BoSung (bổ sung sau)."
+                ),
+              note: zod.string().nullable(),
+              urls: zod
+                .array(zod.string())
+                .describe(
+                  "URL ảnh\/video nguyên trạng; backend không tải hay diễn giải. Tổng URL của cả hồ sơ không vượt 6."
+                ),
+              submittedAt: zod.iso.datetime({ offset: true }),
+            })
+            .describe(
+              "Một lần gửi bằng chứng trong BangChungHoSo (R-05, R-24). Admin xem toàn bộ bằng chứng của mọi bên."
+            )
+        )
+        .describe(
+          "Các lần gửi bằng chứng của mọi bên từ BangChungHoSo, tăng dần theo thời gian\/ID."
+        ),
+      returnRequest: zod
+        .object({
+          returnCode: zod.string().nullable(),
+          status: zod.enum([
+            "ChoNguoiBan",
+            "ChoGuiTra",
+            "DangGuiTra",
+            "DangTranhChap",
+            "HoanTat",
+            "TuChoi",
+            "DaHuy",
+          ]),
+          reason: zod.string(),
+          description: zod.string().nullable(),
+          evidenceUrls: zod
+            .array(zod.string())
+            .describe(
+              "URL bằng chứng người mua gửi kèm yêu cầu (BangChungHoSo nguồn TaoHoSo); dữ liệu cũ chỉ có ở trường evidence văn bản nên có thể rỗng."
+            ),
+          returnShippingFeeBearer: zod
+            .enum(["NguoiBan", "NguoiMua"])
+            .nullable()
+            .describe(
+              "Bên chịu phí gửi trả do người mua khai; chỉ ghi nhận, không có số tiền. null với dữ liệu cũ."
+            ),
+          requestedAt: zod.iso.datetime({ offset: true }),
+          sellerResponseDeadlineAt: zod.iso
+            .datetime({ offset: true })
+            .describe("Hạn shop phản hồi: requestedAt + 3 ngày."),
+          respondedAt: zod.iso.datetime({ offset: true }).nullable(),
+          buyerShipDeadlineAt: zod.iso
+            .datetime({ offset: true })
+            .nullable()
+            .describe(
+              "Hạn người mua gửi hàng trả (7 ngày từ khi được chấp nhận hoặc người mua thắng tranh chấp); null khi chưa tới bước gửi trả."
+            ),
+          refusal: zod
+            .object({
+              reason: zod.string(),
+              evidenceUrls: zod
+                .array(zod.string())
+                .describe(
+                  "URL bằng chứng shop gửi kèm lời từ chối (BangChungHoSo nguồn TuChoi); có thể rỗng."
+                ),
+              refusedAt: zod.iso.datetime({ offset: true }),
+            })
+            .describe("Lời từ chối hoàn của shop đã mở tranh chấp (R-24).")
+            .nullable(),
+        })
+        .describe("Phiếu hoàn hàng gắn với tranh chấp (HoanHang, R-19, R-24).")
+        .nullable()
+        .describe(
+          "Phiếu hoàn hàng và lời từ chối của shop; chỉ có với kind dispute, null với complaint\/report."
         ),
       outcome: zod.string().nullable(),
       reason: zod.string().nullable(),
@@ -3142,6 +3331,8 @@ export const NotificationsListNotificationsQueryParams = zod.object({
 
 export const notificationsListNotificationsResponseItemsItemIdRegExp =
   new RegExp("^[1-9][0-9]{0,18}$")
+export const notificationsListNotificationsResponseItemsItemTargetOneIdRegExp =
+  new RegExp("^[1-9][0-9]{0,18}$")
 export const notificationsListNotificationsResponseNextCursorOneRegExp =
   new RegExp(
     "^[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}:[0-9]{2}\\.[0-9]{3}Z\\|[1-9][0-9]{0,18}$"
@@ -3164,6 +3355,22 @@ export const NotificationsListNotificationsResponse = zod.object({
         .nullable()
         .describe(
           "Định danh liên quan chưa được xác nhận quyền truy cập; client không tự mở đích."
+        ),
+      target: zod
+        .object({
+          kind: zod.enum(["store"]),
+          id: zod
+            .string()
+            .regex(
+              notificationsListNotificationsResponseItemsItemTargetOneIdRegExp
+            ),
+        })
+        .describe(
+          "Đích điều hướng đã biết của thông báo nhân viên. store: hồ sơ cửa hàng chờ duyệt, client mở trang duyệt cửa hàng theo id; quyền xem vẫn do API đích kiểm tra."
+        )
+        .nullable()
+        .describe(
+          "Đích điều hướng khi thông báo gắn loại đối tượng client hỗ trợ; null với thông báo khác."
         ),
     })
   ),
@@ -3204,6 +3411,9 @@ export const NotificationsGetNotificationParams = zod.object({
 export const notificationsGetNotificationResponseIdRegExp = new RegExp(
   "^[1-9][0-9]{0,18}$"
 )
+export const notificationsGetNotificationResponseTargetOneIdRegExp = new RegExp(
+  "^[1-9][0-9]{0,18}$"
+)
 
 export const NotificationsGetNotificationResponse = zod.object({
   id: zod
@@ -3220,6 +3430,20 @@ export const NotificationsGetNotificationResponse = zod.object({
     .nullable()
     .describe(
       "Định danh liên quan chưa được xác nhận quyền truy cập; client không tự mở đích."
+    ),
+  target: zod
+    .object({
+      kind: zod.enum(["store"]),
+      id: zod
+        .string()
+        .regex(notificationsGetNotificationResponseTargetOneIdRegExp),
+    })
+    .describe(
+      "Đích điều hướng đã biết của thông báo nhân viên. store: hồ sơ cửa hàng chờ duyệt, client mở trang duyệt cửa hàng theo id; quyền xem vẫn do API đích kiểm tra."
+    )
+    .nullable()
+    .describe(
+      "Đích điều hướng khi thông báo gắn loại đối tượng client hỗ trợ; null với thông báo khác."
     ),
 })
 
@@ -3258,7 +3482,10 @@ export const ProductModerationListProductModerationQueryParams = zod.object({
     .optional(),
   status: zod
     .enum(["ChoDuyet", "DaDuyet", "TuChoi"])
-    .default(productModerationListProductModerationQueryStatusDefault),
+    .default(productModerationListProductModerationQueryStatusDefault)
+    .describe(
+      "Trạng thái kiểm duyệt cũ, giữ để tương thích; theo R-08 sản phẩm mới không qua duyệt nên mặc định ChoDuyet cần rà lại khi sửa handler."
+    ),
 })
 
 export const productModerationListProductModerationResponseItemsItemProductIdRegExp =
@@ -3371,91 +3598,8 @@ export const ProductModerationGetProductModerationResponse = zod
     })
   )
 
-export const productModerationApproveProductModerationPathProductIdRegExp =
-  new RegExp("^[1-9][0-9]{0,18}$")
-
-export const ProductModerationApproveProductModerationParams = zod.object({
-  productId: zod
-    .string()
-    .regex(productModerationApproveProductModerationPathProductIdRegExp),
-})
-
-export const productModerationApproveProductModerationBodyVersionMin = 0
-export const productModerationApproveProductModerationBodyVersionMax = 2147483646
-
-export const ProductModerationApproveProductModerationBody = zod.object({
-  version: zod
-    .number()
-    .min(productModerationApproveProductModerationBodyVersionMin)
-    .max(productModerationApproveProductModerationBodyVersionMax)
-    .describe(
-      "Phiên bản kiểm duyệt đã đọc; thay đổi nội dung phải tăng phiên bản này."
-    ),
-})
-
-export const productModerationApproveProductModerationResponseProductIdRegExp =
-  new RegExp("^[1-9][0-9]{0,18}$")
-
-export const ProductModerationApproveProductModerationResponse = zod.object({
-  productId: zod
-    .string()
-    .regex(productModerationApproveProductModerationResponseProductIdRegExp),
-  moderationStatus: zod.enum(["ChoDuyet", "DaDuyet", "TuChoi"]),
-  version: zod.number(),
-  reviewedAt: zod.iso.datetime({ offset: true }),
-})
-
-export const productModerationRejectProductModerationPathProductIdRegExp =
-  new RegExp("^[1-9][0-9]{0,18}$")
-
-export const ProductModerationRejectProductModerationParams = zod.object({
-  productId: zod
-    .string()
-    .regex(productModerationRejectProductModerationPathProductIdRegExp),
-})
-
-export const productModerationRejectProductModerationBodyOneVersionMin = 0
-export const productModerationRejectProductModerationBodyOneVersionMax = 2147483646
-
-export const productModerationRejectProductModerationBodyTwoReasonMax = 500
-
-export const productModerationRejectProductModerationBodyTwoReasonRegExp =
-  new RegExp("\\S")
-
-export const ProductModerationRejectProductModerationBody = zod
-  .object({
-    version: zod
-      .number()
-      .min(productModerationRejectProductModerationBodyOneVersionMin)
-      .max(productModerationRejectProductModerationBodyOneVersionMax)
-      .describe(
-        "Phiên bản kiểm duyệt đã đọc; thay đổi nội dung phải tăng phiên bản này."
-      ),
-  })
-  .and(
-    zod.object({
-      reason: zod
-        .string()
-        .min(1)
-        .max(productModerationRejectProductModerationBodyTwoReasonMax)
-        .regex(productModerationRejectProductModerationBodyTwoReasonRegExp),
-    })
-  )
-
-export const productModerationRejectProductModerationResponseProductIdRegExp =
-  new RegExp("^[1-9][0-9]{0,18}$")
-
-export const ProductModerationRejectProductModerationResponse = zod.object({
-  productId: zod
-    .string()
-    .regex(productModerationRejectProductModerationResponseProductIdRegExp),
-  moderationStatus: zod.enum(["ChoDuyet", "DaDuyet", "TuChoi"]),
-  version: zod.number(),
-  reviewedAt: zod.iso.datetime({ offset: true }),
-})
-
 /**
- * Chỉ QuanTriVien/KiemDuyetVien được kết luận báo cáo sản phẩm. Có thể chọn khóa sản phẩm khi kết luận có vi phạm. Ghi lịch sử và thông báo nguyên tử; đã kết luận trả 409.
+ * Báo cáo chỉ nhắm sản phẩm, không có báo cáo gian hàng (R-23). Chỉ QuanTriVien/KiemDuyetVien được kết luận báo cáo sản phẩm. Có thể chọn khóa sản phẩm khi kết luận có vi phạm. Ghi lịch sử và thông báo nguyên tử; đã kết luận trả 409.
  */
 export const reportsResolveAdminReportPathReportIdRegExp = new RegExp(
   "^[1-9][0-9]{0,18}$"
@@ -3474,7 +3618,9 @@ export const ReportsResolveAdminReportBody = zod.object({
   lockProduct: zod
     .boolean()
     .optional()
-    .describe("Chọn khóa sản phẩm được báo cáo khi kết luận có vi phạm."),
+    .describe(
+      "Chọn khóa sản phẩm được báo cáo (visibility Khoa) khi kết luận ViPham (R-08); bỏ qua khi KhongViPham."
+    ),
   reason: zod
     .string()
     .min(1)
@@ -3501,7 +3647,7 @@ export const ReportsResolveAdminReportResponse = zod.object({
 })
 
 /**
- * Chỉ QuanTriVien/NhanVienVanHanh phân xử tranh chấp đang chờ xử lý. Ghi lịch sử và thông báo hai bên; không hoàn tiền hay đổi trạng thái hoàn hàng/đơn hàng.
+ * Chỉ QuanTriVien/NhanVienVanHanh phân xử tranh chấp đang chờ xử lý (phiếu DangTranhChap, R-24). Phân xử trước, gửi hàng sau: NguoiMuaThang → phiếu ChoGuiTra, người mua có 7 ngày gửi hàng trả, hoàn toàn bộ vào Ví Anhà khi shop xác nhận đã nhận hàng; NguoiBanThang → phiếu TuChoi, đơn shop DaNhan và giải ngân. Không hoàn một phần (R-04). Cập nhật tranh chấp, phiếu, đơn, lịch sử và thông báo hai bên trong một giao dịch.
  */
 export const returnDisputesDecideReturnDisputePathDisputeIdRegExp = new RegExp(
   "^dispute:[1-9][0-9]{0,18}:[1-9][0-9]{0,18}$"
@@ -3543,6 +3689,22 @@ export const ReturnDisputesDecideReturnDisputeResponse = zod.object({
   reason: zod.string(),
   handlerId: zod.string(),
   decidedAt: zod.iso.datetime({ offset: true }),
+  returnStatus: zod
+    .enum(["ChoGuiTra", "TuChoi"])
+    .describe(
+      "Trạng thái phiếu hoàn sau phán quyết: ChoGuiTra khi NguoiMuaThang (người mua có 7 ngày gửi hàng trả), TuChoi khi NguoiBanThang."
+    ),
+  storeOrderStatus: zod
+    .enum(["DangHoanHang", "DaNhan"])
+    .describe(
+      "Trạng thái đơn shop sau phán quyết: giữ DangHoanHang khi NguoiMuaThang; DaNhan và giải ngân cho shop khi NguoiBanThang."
+    ),
+  buyerShipDeadlineAt: zod.iso
+    .datetime({ offset: true })
+    .nullable()
+    .describe(
+      "Hạn người mua gửi hàng trả = decidedAt + 7 ngày khi NguoiMuaThang; null khi NguoiBanThang."
+    ),
 })
 
 export const storesListAdminStoresQueryCursorRegExp = new RegExp(
@@ -3652,6 +3814,22 @@ export const StoresGetAdminStoreResponse = zod
         taxType: zod.string().nullable(),
         companyName: zod.string().nullable(),
         taxCode: zod.string().nullable(),
+        idNumberMasked: zod
+          .string()
+          .nullable()
+          .describe(
+            "Số CCCD của người bán đã che, chỉ hiện 4 số cuối; null khi chưa lưu. API không bao giờ trả số đầy đủ."
+          ),
+        idFrontUrl: zod
+          .string()
+          .nullable()
+          .describe(
+            "Ảnh mặt trước CCCD; chỉ trả cho nhân viên có quyền stores.review (QuanTriVien, KiemDuyetVien), người khác nhận null. Ảnh Cloudinary riêng tư (authenticated) được trả kèm chữ ký URL."
+          ),
+        idBackUrl: zod
+          .string()
+          .nullable()
+          .describe("Ảnh mặt sau CCCD; cùng quy tắc với idFrontUrl."),
         rejectionReason: zod.string().nullable(),
         submittedAt: zod.iso.datetime({ offset: true }).nullable(),
         reviewedAt: zod.iso.datetime({ offset: true }).nullable(),
@@ -3682,6 +3860,9 @@ export const StoresApproveAdminStoreResponse = zod.object({
   updatedAt: zod.iso.datetime({ offset: true }),
 })
 
+/**
+ * A-006: HoatDong/TamDong → BiKhoa, bắt buộc lý do. Trong cùng giao dịch hủy các đơn shop ChoXacNhan và DangChuanBi của gian hàng, hoàn toàn bộ phần đã thu vào Ví Anhà của người mua (R-15, R-20); đơn DangGiao tiếp tục. Người bán không tự mở lại gian hàng BiKhoa (R-07).
+ */
 export const storesLockAdminStorePathStoreIdRegExp = new RegExp(
   "^[1-9][0-9]{0,18}$"
 )
@@ -3752,6 +3933,9 @@ export const StoresRejectAdminStoreResponse = zod.object({
   updatedAt: zod.iso.datetime({ offset: true }),
 })
 
+/**
+ * A-007: BiKhoa → TamDong; người bán tự mở lại bằng POST /api/v1/seller/stores/{storeId}/resume (R-07).
+ */
 export const storesUnlockAdminStorePathStoreIdRegExp = new RegExp(
   "^[1-9][0-9]{0,18}$"
 )
@@ -3774,6 +3958,70 @@ export const StoresUnlockAdminStoreResponse = zod.object({
   verificationStatus: zod.enum(["ChuaNop", "ChoDuyet", "DaXacMinh", "TuChoi"]),
   updatedAt: zod.iso.datetime({ offset: true }),
 })
+
+/**
+ * Cấp chữ ký tải ảnh trang chủ lên Cloudinary; cần quyền sửa trang chủ (QuanTriVien, NhanVienVanHanh). 400 khi purpose sai, 403 khi thiếu quyền, 503 UPLOAD_UNAVAILABLE khi máy chủ chưa cấu hình Cloudinary.
+ */
+export const uploadsCreateUploadSignatureBodyNameMax = 60
+
+export const UploadsCreateUploadSignatureBody = zod
+  .object({
+    purpose: zod.enum(["homepage-media"]),
+    name: zod
+      .string()
+      .min(1)
+      .max(uploadsCreateUploadSignatureBodyNameMax)
+      .optional()
+      .describe(
+        "Nhãn ngắn để đặt tên file (ví dụ tiêu đề banner); được chuyển thành chữ thường không dấu."
+      ),
+  })
+  .describe(
+    "Mục đích tải lên của quản trị: homepage-media là ảnh banner\/quảng cáo trang chủ."
+  )
+
+export const UploadsCreateUploadSignatureResponse = zod
+  .object({
+    uploadUrl: zod
+      .string()
+      .describe(
+        "Địa chỉ tải lên https:\/\/api.cloudinary.com\/v1_1\/<cloudName>\/<resourceType>\/upload."
+      ),
+    cloudName: zod.string(),
+    apiKey: zod
+      .string()
+      .describe(
+        "API key công khai của tài khoản Cloudinary, gửi trong trường api_key; không phải secret."
+      ),
+    timestamp: zod.number().describe("Giây Unix (UTC) lúc ký."),
+    signature: zod
+      .string()
+      .describe("SHA-1 hex theo thuật toán chữ ký tải lên của Cloudinary."),
+    publicId: zod
+      .string()
+      .describe(
+        "public_id đầy đủ (gồm thư mục, không có đuôi) client gửi trong trường public_id: thư mục cuối theo mã nghiệp vụ khi có ngữ cảnh, ngược lại anha\/tam\/<id người dùng>\/<purpose>\/<ngẫu nhiên>."
+      ),
+    resourceType: zod.enum(["image", "video"]),
+    deliveryType: zod
+      .enum(["upload", "authenticated"])
+      .describe(
+        "authenticated cho ảnh CCCD (không xem được qua URL công khai; API trả URL có chữ ký cho người được phép xem), upload cho các mục đích còn lại."
+      ),
+    allowedFormats: zod
+      .array(zod.string())
+      .describe(
+        "Định dạng được nhận: ảnh jpg, jpeg, png, webp; video mp4, webm. Cloudinary từ chối định dạng khác."
+      ),
+    maxBytes: zod
+      .number()
+      .describe(
+        "Dung lượng tối đa client cần kiểm tra trước khi tải: ảnh 5 MB, video 50 MB. Cloudinary không thực thi giới hạn này qua chữ ký."
+      ),
+  })
+  .describe(
+    "Chữ ký tải trực tiếp lên Cloudinary (signed direct upload): trình duyệt POST multipart tới uploadUrl với các trường file, api_key = apiKey, timestamp, signature, public_id = publicId, allowed_formats = allowedFormats nối bằng dấu phẩy và type = deliveryType, giữ nguyên giá trị đã ký. API chỉ ký, không nhận file; chữ ký hết hạn khoảng 1 giờ sau timestamp. Sau khi tải xong, client gửi secure_url Cloudinary trả về vào trường URL của API nghiệp vụ như trước."
+  )
 
 export const LoginBody = zod.object({
   email: zod.string(),

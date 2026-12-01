@@ -97,6 +97,1882 @@ export const BuyerAccountRegisterBuyerBody = zod.object({
     .max(buyerAccountRegisterBuyerBodyPasswordMax),
 })
 
+/**
+ * C-025: giỏ hàng của người mua trong phiên.
+ */
+export const shopCartGetCartResponseGroupsItemStoreIdRegExp = new RegExp(
+  "^[1-9][0-9]{0,18}$"
+)
+export const shopCartGetCartResponseGroupsItemItemsItemItemIdOneRegExp =
+  new RegExp("^[1-9][0-9]{0,18}$")
+export const shopCartGetCartResponseGroupsItemItemsItemProductIdRegExp =
+  new RegExp("^[1-9][0-9]{0,18}$")
+export const shopCartGetCartResponseGroupsItemItemsItemVariantIdRegExp =
+  new RegExp("^[1-9][0-9]{0,18}$")
+export const shopCartGetCartResponseGroupsItemItemsItemPriceOneRegExp =
+  new RegExp("^(0|[1-9][0-9]{0,14})$")
+export const shopCartGetCartResponseGroupsItemItemsItemBasePriceOneRegExp =
+  new RegExp("^(0|[1-9][0-9]{0,14})$")
+export const shopCartGetCartResponseGroupsItemItemsItemLineTotalOneRegExp =
+  new RegExp("^(0|[1-9][0-9]{0,14})$")
+
+export const ShopCartGetCartResponse = zod.object({
+  groups: zod
+    .array(
+      zod
+        .object({
+          storeId: zod
+            .string()
+            .regex(shopCartGetCartResponseGroupsItemStoreIdRegExp),
+          storeCode: zod
+            .string()
+            .describe(
+              "Mã gian hàng công khai (CH…) dùng trên URL trình duyệt."
+            ),
+          storeName: zod.string(),
+          items: zod
+            .array(
+              zod.object({
+                itemId: zod
+                  .string()
+                  .regex(
+                    shopCartGetCartResponseGroupsItemItemsItemItemIdOneRegExp
+                  )
+                  .describe(
+                    "ID dòng giỏ, mờ với client. Mỗi giỏ có tối đa một dòng cho một biến thể; đổi biến thể có thể đổi itemId."
+                  ),
+                productId: zod
+                  .string()
+                  .regex(
+                    shopCartGetCartResponseGroupsItemItemsItemProductIdRegExp
+                  ),
+                productCode: zod
+                  .string()
+                  .describe(
+                    "Mã sản phẩm công khai (SP…) dùng trên URL trình duyệt."
+                  ),
+                variantId: zod
+                  .string()
+                  .regex(
+                    shopCartGetCartResponseGroupsItemItemsItemVariantIdRegExp
+                  ),
+                name: zod.string().describe("Tên sản phẩm."),
+                variantName: zod.string(),
+                imageUrl: zod.string().nullable(),
+                quantity: zod.number(),
+                price: zod
+                  .string()
+                  .regex(
+                    shopCartGetCartResponseGroupsItemItemsItemPriceOneRegExp
+                  )
+                  .describe(
+                    "Số tiền VND nguyên, biểu diễn bằng chuỗi thập phân."
+                  )
+                  .describe(
+                    "Đơn giá áp dụng sau bậc giá sỉ khớp quantity (VND)."
+                  ),
+                basePrice: zod
+                  .string()
+                  .regex(
+                    shopCartGetCartResponseGroupsItemItemsItemBasePriceOneRegExp
+                  )
+                  .describe(
+                    "Số tiền VND nguyên, biểu diễn bằng chuỗi thập phân."
+                  )
+                  .describe("Giá lẻ của biến thể (VND)."),
+                lineTotal: zod
+                  .string()
+                  .regex(
+                    shopCartGetCartResponseGroupsItemItemsItemLineTotalOneRegExp
+                  )
+                  .describe(
+                    "Số tiền VND nguyên, biểu diễn bằng chuỗi thập phân."
+                  )
+                  .describe("price × quantity (VND)."),
+                stock: zod
+                  .number()
+                  .describe("Tồn kho khả dụng hiện tại; 0 khi NgungBan."),
+                status: zod
+                  .enum(["ConHang", "KhongDuTon", "HetHang", "NgungBan"])
+                  .describe(
+                    "Tình trạng dòng giỏ tại thời điểm đọc. ConHang: đủ tồn. KhongDuTon: tồn nhỏ hơn số lượng trong giỏ. HetHang: tồn bằng 0. NgungBan: sản phẩm\/biến thể bị ẩn, khóa, xóa hoặc gian hàng không còn hoạt động."
+                  ),
+                addedAt: zod.iso.datetime({ offset: true }),
+              })
+            )
+            .describe("Sắp xếp theo thời điểm thêm mới nhất trước."),
+        })
+        .describe(
+          "Nhóm dòng giỏ theo gian hàng. Phí giao không tính ở giỏ; báo giá theo địa chỉ tại checkout (C-030)."
+        )
+    )
+    .describe(
+      "Nhóm theo gian hàng, gian hàng có dòng thêm gần nhất đứng trước. Giỏ trống trả groups rỗng."
+    ),
+  itemCount: zod.number().describe("Tổng số dòng trong giỏ."),
+  totalQuantity: zod.number().describe("Tổng số lượng các dòng."),
+})
+
+/**
+ * C-023: thêm biến thể vào giỏ. Nếu đã có dòng cùng biến thể thì cộng dồn số lượng (R-21), nên gọi lặp sẽ cộng tiếp; không có khóa chống ghi trùng, client phải khóa nút trong lúc request đang chờ. Trả giỏ sau cập nhật.
+ */
+export const shopCartAddCartItemBodyProductIdRegExp = new RegExp(
+  "^[1-9][0-9]{0,18}$"
+)
+export const shopCartAddCartItemBodyVariantIdOneRegExp = new RegExp(
+  "^[1-9][0-9]{0,18}$"
+)
+export const shopCartAddCartItemBodyQuantityMax = 2147483647
+
+export const ShopCartAddCartItemBody = zod.object({
+  productId: zod.string().regex(shopCartAddCartItemBodyProductIdRegExp),
+  variantId: zod
+    .string()
+    .regex(shopCartAddCartItemBodyVariantIdOneRegExp)
+    .describe("Biến thể phải thuộc productId."),
+  quantity: zod
+    .number()
+    .min(1)
+    .max(shopCartAddCartItemBodyQuantityMax)
+    .describe(
+      "Số lượng trên một dòng giỏ; giới hạn thực tế là tồn kho khả dụng của biến thể."
+    ),
+})
+
+export const shopCartAddCartItemResponseGroupsItemStoreIdRegExp = new RegExp(
+  "^[1-9][0-9]{0,18}$"
+)
+export const shopCartAddCartItemResponseGroupsItemItemsItemItemIdOneRegExp =
+  new RegExp("^[1-9][0-9]{0,18}$")
+export const shopCartAddCartItemResponseGroupsItemItemsItemProductIdRegExp =
+  new RegExp("^[1-9][0-9]{0,18}$")
+export const shopCartAddCartItemResponseGroupsItemItemsItemVariantIdRegExp =
+  new RegExp("^[1-9][0-9]{0,18}$")
+export const shopCartAddCartItemResponseGroupsItemItemsItemPriceOneRegExp =
+  new RegExp("^(0|[1-9][0-9]{0,14})$")
+export const shopCartAddCartItemResponseGroupsItemItemsItemBasePriceOneRegExp =
+  new RegExp("^(0|[1-9][0-9]{0,14})$")
+export const shopCartAddCartItemResponseGroupsItemItemsItemLineTotalOneRegExp =
+  new RegExp("^(0|[1-9][0-9]{0,14})$")
+
+export const ShopCartAddCartItemResponse = zod.object({
+  groups: zod
+    .array(
+      zod
+        .object({
+          storeId: zod
+            .string()
+            .regex(shopCartAddCartItemResponseGroupsItemStoreIdRegExp),
+          storeCode: zod
+            .string()
+            .describe(
+              "Mã gian hàng công khai (CH…) dùng trên URL trình duyệt."
+            ),
+          storeName: zod.string(),
+          items: zod
+            .array(
+              zod.object({
+                itemId: zod
+                  .string()
+                  .regex(
+                    shopCartAddCartItemResponseGroupsItemItemsItemItemIdOneRegExp
+                  )
+                  .describe(
+                    "ID dòng giỏ, mờ với client. Mỗi giỏ có tối đa một dòng cho một biến thể; đổi biến thể có thể đổi itemId."
+                  ),
+                productId: zod
+                  .string()
+                  .regex(
+                    shopCartAddCartItemResponseGroupsItemItemsItemProductIdRegExp
+                  ),
+                productCode: zod
+                  .string()
+                  .describe(
+                    "Mã sản phẩm công khai (SP…) dùng trên URL trình duyệt."
+                  ),
+                variantId: zod
+                  .string()
+                  .regex(
+                    shopCartAddCartItemResponseGroupsItemItemsItemVariantIdRegExp
+                  ),
+                name: zod.string().describe("Tên sản phẩm."),
+                variantName: zod.string(),
+                imageUrl: zod.string().nullable(),
+                quantity: zod.number(),
+                price: zod
+                  .string()
+                  .regex(
+                    shopCartAddCartItemResponseGroupsItemItemsItemPriceOneRegExp
+                  )
+                  .describe(
+                    "Số tiền VND nguyên, biểu diễn bằng chuỗi thập phân."
+                  )
+                  .describe(
+                    "Đơn giá áp dụng sau bậc giá sỉ khớp quantity (VND)."
+                  ),
+                basePrice: zod
+                  .string()
+                  .regex(
+                    shopCartAddCartItemResponseGroupsItemItemsItemBasePriceOneRegExp
+                  )
+                  .describe(
+                    "Số tiền VND nguyên, biểu diễn bằng chuỗi thập phân."
+                  )
+                  .describe("Giá lẻ của biến thể (VND)."),
+                lineTotal: zod
+                  .string()
+                  .regex(
+                    shopCartAddCartItemResponseGroupsItemItemsItemLineTotalOneRegExp
+                  )
+                  .describe(
+                    "Số tiền VND nguyên, biểu diễn bằng chuỗi thập phân."
+                  )
+                  .describe("price × quantity (VND)."),
+                stock: zod
+                  .number()
+                  .describe("Tồn kho khả dụng hiện tại; 0 khi NgungBan."),
+                status: zod
+                  .enum(["ConHang", "KhongDuTon", "HetHang", "NgungBan"])
+                  .describe(
+                    "Tình trạng dòng giỏ tại thời điểm đọc. ConHang: đủ tồn. KhongDuTon: tồn nhỏ hơn số lượng trong giỏ. HetHang: tồn bằng 0. NgungBan: sản phẩm\/biến thể bị ẩn, khóa, xóa hoặc gian hàng không còn hoạt động."
+                  ),
+                addedAt: zod.iso.datetime({ offset: true }),
+              })
+            )
+            .describe("Sắp xếp theo thời điểm thêm mới nhất trước."),
+        })
+        .describe(
+          "Nhóm dòng giỏ theo gian hàng. Phí giao không tính ở giỏ; báo giá theo địa chỉ tại checkout (C-030)."
+        )
+    )
+    .describe(
+      "Nhóm theo gian hàng, gian hàng có dòng thêm gần nhất đứng trước. Giỏ trống trả groups rỗng."
+    ),
+  itemCount: zod.number().describe("Tổng số dòng trong giỏ."),
+  totalQuantity: zod.number().describe("Tổng số lượng các dòng."),
+})
+
+/**
+ * C-026, C-027: đổi số lượng hoặc biến thể của một dòng. Trả giỏ sau cập nhật.
+ */
+export const shopCartUpdateCartItemPathItemIdRegExp = new RegExp(
+  "^[1-9][0-9]{0,18}$"
+)
+
+export const ShopCartUpdateCartItemParams = zod.object({
+  itemId: zod.string().regex(shopCartUpdateCartItemPathItemIdRegExp),
+})
+
+export const shopCartUpdateCartItemBodyQuantityMax = 2147483647
+
+export const shopCartUpdateCartItemBodyVariantIdRegExp = new RegExp(
+  "^[1-9][0-9]{0,18}$"
+)
+
+export const ShopCartUpdateCartItemBody = zod
+  .object({
+    quantity: zod
+      .number()
+      .min(1)
+      .max(shopCartUpdateCartItemBodyQuantityMax)
+      .optional()
+      .describe(
+        "Số lượng trên một dòng giỏ; giới hạn thực tế là tồn kho khả dụng của biến thể."
+      ),
+    variantId: zod
+      .string()
+      .regex(shopCartUpdateCartItemBodyVariantIdRegExp)
+      .optional(),
+  })
+  .describe(
+    "Cập nhật dòng giỏ: cần ít nhất một trường. quantity là giá trị tuyệt đối (C-026); variantId đổi phân loại cùng sản phẩm (C-027)."
+  )
+
+export const shopCartUpdateCartItemResponseGroupsItemStoreIdRegExp = new RegExp(
+  "^[1-9][0-9]{0,18}$"
+)
+export const shopCartUpdateCartItemResponseGroupsItemItemsItemItemIdOneRegExp =
+  new RegExp("^[1-9][0-9]{0,18}$")
+export const shopCartUpdateCartItemResponseGroupsItemItemsItemProductIdRegExp =
+  new RegExp("^[1-9][0-9]{0,18}$")
+export const shopCartUpdateCartItemResponseGroupsItemItemsItemVariantIdRegExp =
+  new RegExp("^[1-9][0-9]{0,18}$")
+export const shopCartUpdateCartItemResponseGroupsItemItemsItemPriceOneRegExp =
+  new RegExp("^(0|[1-9][0-9]{0,14})$")
+export const shopCartUpdateCartItemResponseGroupsItemItemsItemBasePriceOneRegExp =
+  new RegExp("^(0|[1-9][0-9]{0,14})$")
+export const shopCartUpdateCartItemResponseGroupsItemItemsItemLineTotalOneRegExp =
+  new RegExp("^(0|[1-9][0-9]{0,14})$")
+
+export const ShopCartUpdateCartItemResponse = zod.object({
+  groups: zod
+    .array(
+      zod
+        .object({
+          storeId: zod
+            .string()
+            .regex(shopCartUpdateCartItemResponseGroupsItemStoreIdRegExp),
+          storeCode: zod
+            .string()
+            .describe(
+              "Mã gian hàng công khai (CH…) dùng trên URL trình duyệt."
+            ),
+          storeName: zod.string(),
+          items: zod
+            .array(
+              zod.object({
+                itemId: zod
+                  .string()
+                  .regex(
+                    shopCartUpdateCartItemResponseGroupsItemItemsItemItemIdOneRegExp
+                  )
+                  .describe(
+                    "ID dòng giỏ, mờ với client. Mỗi giỏ có tối đa một dòng cho một biến thể; đổi biến thể có thể đổi itemId."
+                  ),
+                productId: zod
+                  .string()
+                  .regex(
+                    shopCartUpdateCartItemResponseGroupsItemItemsItemProductIdRegExp
+                  ),
+                productCode: zod
+                  .string()
+                  .describe(
+                    "Mã sản phẩm công khai (SP…) dùng trên URL trình duyệt."
+                  ),
+                variantId: zod
+                  .string()
+                  .regex(
+                    shopCartUpdateCartItemResponseGroupsItemItemsItemVariantIdRegExp
+                  ),
+                name: zod.string().describe("Tên sản phẩm."),
+                variantName: zod.string(),
+                imageUrl: zod.string().nullable(),
+                quantity: zod.number(),
+                price: zod
+                  .string()
+                  .regex(
+                    shopCartUpdateCartItemResponseGroupsItemItemsItemPriceOneRegExp
+                  )
+                  .describe(
+                    "Số tiền VND nguyên, biểu diễn bằng chuỗi thập phân."
+                  )
+                  .describe(
+                    "Đơn giá áp dụng sau bậc giá sỉ khớp quantity (VND)."
+                  ),
+                basePrice: zod
+                  .string()
+                  .regex(
+                    shopCartUpdateCartItemResponseGroupsItemItemsItemBasePriceOneRegExp
+                  )
+                  .describe(
+                    "Số tiền VND nguyên, biểu diễn bằng chuỗi thập phân."
+                  )
+                  .describe("Giá lẻ của biến thể (VND)."),
+                lineTotal: zod
+                  .string()
+                  .regex(
+                    shopCartUpdateCartItemResponseGroupsItemItemsItemLineTotalOneRegExp
+                  )
+                  .describe(
+                    "Số tiền VND nguyên, biểu diễn bằng chuỗi thập phân."
+                  )
+                  .describe("price × quantity (VND)."),
+                stock: zod
+                  .number()
+                  .describe("Tồn kho khả dụng hiện tại; 0 khi NgungBan."),
+                status: zod
+                  .enum(["ConHang", "KhongDuTon", "HetHang", "NgungBan"])
+                  .describe(
+                    "Tình trạng dòng giỏ tại thời điểm đọc. ConHang: đủ tồn. KhongDuTon: tồn nhỏ hơn số lượng trong giỏ. HetHang: tồn bằng 0. NgungBan: sản phẩm\/biến thể bị ẩn, khóa, xóa hoặc gian hàng không còn hoạt động."
+                  ),
+                addedAt: zod.iso.datetime({ offset: true }),
+              })
+            )
+            .describe("Sắp xếp theo thời điểm thêm mới nhất trước."),
+        })
+        .describe(
+          "Nhóm dòng giỏ theo gian hàng. Phí giao không tính ở giỏ; báo giá theo địa chỉ tại checkout (C-030)."
+        )
+    )
+    .describe(
+      "Nhóm theo gian hàng, gian hàng có dòng thêm gần nhất đứng trước. Giỏ trống trả groups rỗng."
+    ),
+  itemCount: zod.number().describe("Tổng số dòng trong giỏ."),
+  totalQuantity: zod.number().describe("Tổng số lượng các dòng."),
+})
+
+/**
+ * C-028: xóa một dòng khỏi giỏ. Trả giỏ sau cập nhật.
+ */
+export const shopCartRemoveCartItemPathItemIdRegExp = new RegExp(
+  "^[1-9][0-9]{0,18}$"
+)
+
+export const ShopCartRemoveCartItemParams = zod.object({
+  itemId: zod.string().regex(shopCartRemoveCartItemPathItemIdRegExp),
+})
+
+export const shopCartRemoveCartItemResponseGroupsItemStoreIdRegExp = new RegExp(
+  "^[1-9][0-9]{0,18}$"
+)
+export const shopCartRemoveCartItemResponseGroupsItemItemsItemItemIdOneRegExp =
+  new RegExp("^[1-9][0-9]{0,18}$")
+export const shopCartRemoveCartItemResponseGroupsItemItemsItemProductIdRegExp =
+  new RegExp("^[1-9][0-9]{0,18}$")
+export const shopCartRemoveCartItemResponseGroupsItemItemsItemVariantIdRegExp =
+  new RegExp("^[1-9][0-9]{0,18}$")
+export const shopCartRemoveCartItemResponseGroupsItemItemsItemPriceOneRegExp =
+  new RegExp("^(0|[1-9][0-9]{0,14})$")
+export const shopCartRemoveCartItemResponseGroupsItemItemsItemBasePriceOneRegExp =
+  new RegExp("^(0|[1-9][0-9]{0,14})$")
+export const shopCartRemoveCartItemResponseGroupsItemItemsItemLineTotalOneRegExp =
+  new RegExp("^(0|[1-9][0-9]{0,14})$")
+
+export const ShopCartRemoveCartItemResponse = zod.object({
+  groups: zod
+    .array(
+      zod
+        .object({
+          storeId: zod
+            .string()
+            .regex(shopCartRemoveCartItemResponseGroupsItemStoreIdRegExp),
+          storeCode: zod
+            .string()
+            .describe(
+              "Mã gian hàng công khai (CH…) dùng trên URL trình duyệt."
+            ),
+          storeName: zod.string(),
+          items: zod
+            .array(
+              zod.object({
+                itemId: zod
+                  .string()
+                  .regex(
+                    shopCartRemoveCartItemResponseGroupsItemItemsItemItemIdOneRegExp
+                  )
+                  .describe(
+                    "ID dòng giỏ, mờ với client. Mỗi giỏ có tối đa một dòng cho một biến thể; đổi biến thể có thể đổi itemId."
+                  ),
+                productId: zod
+                  .string()
+                  .regex(
+                    shopCartRemoveCartItemResponseGroupsItemItemsItemProductIdRegExp
+                  ),
+                productCode: zod
+                  .string()
+                  .describe(
+                    "Mã sản phẩm công khai (SP…) dùng trên URL trình duyệt."
+                  ),
+                variantId: zod
+                  .string()
+                  .regex(
+                    shopCartRemoveCartItemResponseGroupsItemItemsItemVariantIdRegExp
+                  ),
+                name: zod.string().describe("Tên sản phẩm."),
+                variantName: zod.string(),
+                imageUrl: zod.string().nullable(),
+                quantity: zod.number(),
+                price: zod
+                  .string()
+                  .regex(
+                    shopCartRemoveCartItemResponseGroupsItemItemsItemPriceOneRegExp
+                  )
+                  .describe(
+                    "Số tiền VND nguyên, biểu diễn bằng chuỗi thập phân."
+                  )
+                  .describe(
+                    "Đơn giá áp dụng sau bậc giá sỉ khớp quantity (VND)."
+                  ),
+                basePrice: zod
+                  .string()
+                  .regex(
+                    shopCartRemoveCartItemResponseGroupsItemItemsItemBasePriceOneRegExp
+                  )
+                  .describe(
+                    "Số tiền VND nguyên, biểu diễn bằng chuỗi thập phân."
+                  )
+                  .describe("Giá lẻ của biến thể (VND)."),
+                lineTotal: zod
+                  .string()
+                  .regex(
+                    shopCartRemoveCartItemResponseGroupsItemItemsItemLineTotalOneRegExp
+                  )
+                  .describe(
+                    "Số tiền VND nguyên, biểu diễn bằng chuỗi thập phân."
+                  )
+                  .describe("price × quantity (VND)."),
+                stock: zod
+                  .number()
+                  .describe("Tồn kho khả dụng hiện tại; 0 khi NgungBan."),
+                status: zod
+                  .enum(["ConHang", "KhongDuTon", "HetHang", "NgungBan"])
+                  .describe(
+                    "Tình trạng dòng giỏ tại thời điểm đọc. ConHang: đủ tồn. KhongDuTon: tồn nhỏ hơn số lượng trong giỏ. HetHang: tồn bằng 0. NgungBan: sản phẩm\/biến thể bị ẩn, khóa, xóa hoặc gian hàng không còn hoạt động."
+                  ),
+                addedAt: zod.iso.datetime({ offset: true }),
+              })
+            )
+            .describe("Sắp xếp theo thời điểm thêm mới nhất trước."),
+        })
+        .describe(
+          "Nhóm dòng giỏ theo gian hàng. Phí giao không tính ở giỏ; báo giá theo địa chỉ tại checkout (C-030)."
+        )
+    )
+    .describe(
+      "Nhóm theo gian hàng, gian hàng có dòng thêm gần nhất đứng trước. Giỏ trống trả groups rỗng."
+    ),
+  itemCount: zod.number().describe("Tổng số dòng trong giỏ."),
+  totalQuantity: zod.number().describe("Tổng số lượng các dòng."),
+})
+
+/**
+ * Danh mục sàn công khai cho điều hướng và bộ lọc.
+ */
+export const publicCategoriesListPublicCategoriesResponseItemsItemCategoryIdRegExp =
+  new RegExp("^[1-9][0-9]{0,18}$")
+export const publicCategoriesListPublicCategoriesResponseItemsItemParentIdOneRegExp =
+  new RegExp("^[1-9][0-9]{0,18}$")
+
+export const PublicCategoriesListPublicCategoriesResponse = zod.object({
+  items: zod.array(
+    zod
+      .object({
+        categoryId: zod
+          .string()
+          .regex(
+            publicCategoriesListPublicCategoriesResponseItemsItemCategoryIdRegExp
+          ),
+        parentId: zod
+          .string()
+          .regex(
+            publicCategoriesListPublicCategoriesResponseItemsItemParentIdOneRegExp
+          )
+          .nullable(),
+        name: zod.string(),
+      })
+      .describe("Danh mục sàn công khai (nguồn A-017), dạng phẳng có parentId.")
+  ),
+})
+
+/**
+ * C-030/C-024/C-029: tạo báo giá từ các dòng giỏ đã chọn hoặc từ một biến thể mua ngay, kèm địa chỉ. Không giữ tồn.
+ */
+export const checkoutPreviewBodyOneCartItemIdsItemRegExp = new RegExp(
+  "^[1-9][0-9]{0,18}$"
+)
+export const checkoutPreviewBodyOneCartItemIdsMax = 100
+
+export const checkoutPreviewBodyOneAddressIdOneRegExp = new RegExp(
+  "^[1-9][0-9]{0,18}$"
+)
+export const checkoutPreviewBodyTwoBuyNowProductIdRegExp = new RegExp(
+  "^[1-9][0-9]{0,18}$"
+)
+export const checkoutPreviewBodyTwoBuyNowVariantIdRegExp = new RegExp(
+  "^[1-9][0-9]{0,18}$"
+)
+export const checkoutPreviewBodyTwoBuyNowQuantityMax = 2147483647
+
+export const checkoutPreviewBodyTwoAddressIdOneRegExp = new RegExp(
+  "^[1-9][0-9]{0,18}$"
+)
+
+export const CheckoutPreviewBody = zod
+  .union([
+    zod
+      .object({
+        cartItemIds: zod
+          .array(
+            zod.string().regex(checkoutPreviewBodyOneCartItemIdsItemRegExp)
+          )
+          .min(1)
+          .max(checkoutPreviewBodyOneCartItemIdsMax)
+          .describe(
+            "ID dòng giỏ (ShopCart.CartLine.itemId), không trùng nhau."
+          ),
+        addressId: zod
+          .string()
+          .regex(checkoutPreviewBodyOneAddressIdOneRegExp)
+          .describe("Địa chỉ đã lưu thuộc người mua hiện tại."),
+      })
+      .describe(
+        "Báo giá từ các dòng giỏ đã chọn (C-029). Lựa chọn dòng giữ ở client."
+      ),
+    zod
+      .object({
+        buyNow: zod.object({
+          productId: zod
+            .string()
+            .regex(checkoutPreviewBodyTwoBuyNowProductIdRegExp),
+          variantId: zod
+            .string()
+            .regex(checkoutPreviewBodyTwoBuyNowVariantIdRegExp),
+          quantity: zod
+            .number()
+            .min(1)
+            .max(checkoutPreviewBodyTwoBuyNowQuantityMax),
+        }),
+        addressId: zod
+          .string()
+          .regex(checkoutPreviewBodyTwoAddressIdOneRegExp)
+          .describe("Địa chỉ đã lưu thuộc người mua hiện tại."),
+      })
+      .describe(
+        "Báo giá mua ngay một biến thể (C-024), không đọc hay ghi giỏ hàng."
+      ),
+  ])
+  .describe(
+    "Nguồn báo giá: đúng một trong cartItemIds (giỏ) hoặc buyNow (mua ngay). Gửi cả hai hoặc không có trường nào trả 400."
+  )
+
+export const checkoutPreviewResponseCheckoutIdRegExp = new RegExp(
+  "^[A-Za-z0-9_-]{1,256}$"
+)
+export const checkoutPreviewResponseAddressAddressIdRegExp = new RegExp(
+  "^[1-9][0-9]{0,18}$"
+)
+export const checkoutPreviewResponseAddressProvinceCodeRegExp = new RegExp(
+  "^[0-9]{2}$"
+)
+export const checkoutPreviewResponseAddressWardCodeRegExp = new RegExp(
+  "^[0-9]{5}$"
+)
+export const checkoutPreviewResponseGroupsItemStoreIdRegExp = new RegExp(
+  "^[1-9][0-9]{0,18}$"
+)
+export const checkoutPreviewResponseGroupsItemItemsItemCartItemIdOneRegExp =
+  new RegExp("^[1-9][0-9]{0,18}$")
+export const checkoutPreviewResponseGroupsItemItemsItemProductIdRegExp =
+  new RegExp("^[1-9][0-9]{0,18}$")
+export const checkoutPreviewResponseGroupsItemItemsItemVariantIdRegExp =
+  new RegExp("^[1-9][0-9]{0,18}$")
+
+export const checkoutPreviewResponseGroupsItemItemsItemRetailPriceOneRegExp =
+  new RegExp("^(0|[1-9][0-9]{0,14})$")
+export const checkoutPreviewResponseGroupsItemItemsItemUnitPriceOneRegExp =
+  new RegExp("^(0|[1-9][0-9]{0,14})$")
+export const checkoutPreviewResponseGroupsItemItemsItemLineTotalOneRegExp =
+  new RegExp("^(0|[1-9][0-9]{0,14})$")
+export const checkoutPreviewResponseGroupsItemSubtotalOneRegExp = new RegExp(
+  "^(0|[1-9][0-9]{0,14})$"
+)
+export const checkoutPreviewResponseGroupsItemShippingFeeOneRegExp = new RegExp(
+  "^(0|[1-9][0-9]{0,14})$"
+)
+export const checkoutPreviewResponseGroupsItemVoucherOneVoucherIdRegExp =
+  new RegExp("^[1-9][0-9]{0,18}$")
+export const checkoutPreviewResponseGroupsItemVoucherOneMaxDiscountOneRegExp =
+  new RegExp("^(0|[1-9][0-9]{0,14})$")
+export const checkoutPreviewResponseGroupsItemVoucherOneMinOrderValueRegExp =
+  new RegExp("^(0|[1-9][0-9]{0,14})$")
+export const checkoutPreviewResponseGroupsItemDiscountOneRegExp = new RegExp(
+  "^(0|[1-9][0-9]{0,14})$"
+)
+export const checkoutPreviewResponseGroupsItemTotalOneRegExp = new RegExp(
+  "^(0|[1-9][0-9]{0,14})$"
+)
+
+export const checkoutPreviewResponseSubtotalOneRegExp = new RegExp(
+  "^(0|[1-9][0-9]{0,14})$"
+)
+export const checkoutPreviewResponseShippingFeeOneRegExp = new RegExp(
+  "^(0|[1-9][0-9]{0,14})$"
+)
+export const checkoutPreviewResponseDiscountOneRegExp = new RegExp(
+  "^(0|[1-9][0-9]{0,14})$"
+)
+export const checkoutPreviewResponseTotalOneRegExp = new RegExp(
+  "^(0|[1-9][0-9]{0,14})$"
+)
+export const checkoutPreviewResponseWalletBalanceOneRegExp = new RegExp(
+  "^(0|[1-9][0-9]{0,14})$"
+)
+
+export const CheckoutPreviewResponse = zod
+  .object({
+    checkoutId: zod
+      .string()
+      .regex(checkoutPreviewResponseCheckoutIdRegExp)
+      .describe(
+        "Định danh báo giá dạng chuỗi mờ do backend cấp. Mỗi response báo giá có thể trả checkoutId mới; client luôn dùng giá trị của báo giá gần nhất."
+      ),
+    expiresAt: zod.iso
+      .datetime({ offset: true })
+      .describe(
+        "Thời điểm ISO 8601 có offset; hiển thị theo Asia\/Ho_Chi_Minh."
+      )
+      .describe(
+        "Thời điểm báo giá hết hiệu lực = thời điểm tính báo giá + 15 phút (R-21). Sau mốc này PATCH\/POST trên checkoutId trả 409 CHECKOUT_EXPIRED; đặt đơn trả 409 kèm báo giá mới."
+      ),
+    address: zod
+      .object({
+        addressId: zod
+          .string()
+          .regex(checkoutPreviewResponseAddressAddressIdRegExp),
+        recipientName: zod.string(),
+        phone: zod.string(),
+        address: zod.string().describe("Địa chỉ đầy đủ để hiển thị."),
+        provinceCode: zod
+          .string()
+          .regex(checkoutPreviewResponseAddressProvinceCodeRegExp),
+        wardCode: zod
+          .string()
+          .regex(checkoutPreviewResponseAddressWardCodeRegExp),
+      })
+      .describe(
+        "Snapshot địa chỉ giao dùng cho báo giá; đơn lưu lại snapshot khi đặt."
+      ),
+    groups: zod
+      .array(
+        zod
+          .object({
+            storeId: zod
+              .string()
+              .regex(checkoutPreviewResponseGroupsItemStoreIdRegExp),
+            storeName: zod.string(),
+            items: zod.array(
+              zod.object({
+                cartItemId: zod
+                  .string()
+                  .regex(
+                    checkoutPreviewResponseGroupsItemItemsItemCartItemIdOneRegExp
+                  )
+                  .nullable()
+                  .describe("Dòng giỏ nguồn; null với báo giá mua ngay."),
+                productId: zod
+                  .string()
+                  .regex(
+                    checkoutPreviewResponseGroupsItemItemsItemProductIdRegExp
+                  ),
+                variantId: zod
+                  .string()
+                  .regex(
+                    checkoutPreviewResponseGroupsItemItemsItemVariantIdRegExp
+                  ),
+                productName: zod.string(),
+                variantName: zod.string(),
+                imageUrl: zod.string().nullable(),
+                quantity: zod.number().min(1),
+                retailPrice: zod
+                  .string()
+                  .regex(
+                    checkoutPreviewResponseGroupsItemItemsItemRetailPriceOneRegExp
+                  )
+                  .describe(
+                    "Số tiền VND nguyên, không âm, dạng chuỗi thập phân."
+                  )
+                  .describe("Giá lẻ hiện tại của biến thể."),
+                unitPrice: zod
+                  .string()
+                  .regex(
+                    checkoutPreviewResponseGroupsItemItemsItemUnitPriceOneRegExp
+                  )
+                  .describe(
+                    "Số tiền VND nguyên, không âm, dạng chuỗi thập phân."
+                  )
+                  .describe(
+                    "Đơn giá áp dụng sau giá sỉ theo số lượng của cùng biến thể (S-018); bằng retailPrice khi không khớp bậc sỉ."
+                  ),
+                wholesaleApplied: zod.boolean(),
+                lineTotal: zod
+                  .string()
+                  .regex(
+                    checkoutPreviewResponseGroupsItemItemsItemLineTotalOneRegExp
+                  )
+                  .describe(
+                    "Số tiền VND nguyên, không âm, dạng chuỗi thập phân."
+                  )
+                  .describe("unitPrice × quantity."),
+              })
+            ),
+            subtotal: zod
+              .string()
+              .regex(checkoutPreviewResponseGroupsItemSubtotalOneRegExp)
+              .describe("Số tiền VND nguyên, không âm, dạng chuỗi thập phân.")
+              .describe("Tổng tiền hàng sau giá sỉ."),
+            shippingFee: zod
+              .string()
+              .regex(checkoutPreviewResponseGroupsItemShippingFeeOneRegExp)
+              .describe("Số tiền VND nguyên, không âm, dạng chuỗi thập phân.")
+              .describe(
+                "Phí giao của đơn shop. Không bị voucher trừ. Công thức tính phí giao còn mở (R-21); hợp đồng giữ trường, backend trả giá trị đã tính."
+              ),
+            voucher: zod
+              .object({
+                voucherId: zod
+                  .string()
+                  .regex(
+                    checkoutPreviewResponseGroupsItemVoucherOneVoucherIdRegExp
+                  ),
+                code: zod.string(),
+                name: zod.string(),
+                discountType: zod.enum(["SoTien", "PhanTram"]),
+                discountValue: zod
+                  .string()
+                  .describe("SoTien: số đồng; PhanTram: số nguyên 1–100."),
+                maxDiscount: zod
+                  .string()
+                  .regex(
+                    checkoutPreviewResponseGroupsItemVoucherOneMaxDiscountOneRegExp
+                  )
+                  .describe(
+                    "Số tiền VND nguyên, không âm, dạng chuỗi thập phân."
+                  )
+                  .nullable(),
+                minOrderValue: zod
+                  .string()
+                  .regex(
+                    checkoutPreviewResponseGroupsItemVoucherOneMinOrderValueRegExp
+                  )
+                  .describe(
+                    "Số tiền VND nguyên, không âm, dạng chuỗi thập phân."
+                  ),
+              })
+              .describe(
+                "Voucher shop đang áp cho đơn shop. Mỗi đơn shop tối đa một voucher (R-16)."
+              )
+              .nullable(),
+            discount: zod
+              .string()
+              .regex(checkoutPreviewResponseGroupsItemDiscountOneRegExp)
+              .describe("Số tiền VND nguyên, không âm, dạng chuỗi thập phân.")
+              .describe(
+                "Giảm giá của voucher shop, tính trên subtotal, không vượt subtotal và maxDiscount."
+              ),
+            total: zod
+              .string()
+              .regex(checkoutPreviewResponseGroupsItemTotalOneRegExp)
+              .describe("Số tiền VND nguyên, không âm, dạng chuỗi thập phân.")
+              .describe("subtotal + shippingFee − discount."),
+          })
+          .describe("Nhóm theo gian hàng; khi đặt sẽ thành một đơn shop.")
+      )
+      .min(1),
+    subtotal: zod
+      .string()
+      .regex(checkoutPreviewResponseSubtotalOneRegExp)
+      .describe("Số tiền VND nguyên, không âm, dạng chuỗi thập phân.")
+      .describe("Tổng tiền hàng của mọi nhóm."),
+    shippingFee: zod
+      .string()
+      .regex(checkoutPreviewResponseShippingFeeOneRegExp)
+      .describe("Số tiền VND nguyên, không âm, dạng chuỗi thập phân.")
+      .describe(
+        "Tổng phí giao của mọi nhóm; công thức phí giao còn mở (R-21)."
+      ),
+    discount: zod
+      .string()
+      .regex(checkoutPreviewResponseDiscountOneRegExp)
+      .describe("Số tiền VND nguyên, không âm, dạng chuỗi thập phân.")
+      .describe("Tổng giảm giá voucher của mọi nhóm."),
+    total: zod
+      .string()
+      .regex(checkoutPreviewResponseTotalOneRegExp)
+      .describe("Số tiền VND nguyên, không âm, dạng chuỗi thập phân.")
+      .describe("Tổng thanh toán toàn checkout."),
+    methods: zod
+      .array(
+        zod
+          .enum(["COD", "QR", "Vi"])
+          .describe(
+            "Phương thức thanh toán của đơn chính: Ví Anhà, VNPay (QR) hoặc COD."
+          )
+      )
+      .describe(
+        "Phương thức khả dụng theo thứ tự hiển thị. Vi chỉ có khi Ví Anhà đang hoạt động và số dư khả dụng ≥ total (R-09)."
+      ),
+    walletBalance: zod
+      .string()
+      .regex(checkoutPreviewResponseWalletBalanceOneRegExp)
+      .describe("Số tiền VND nguyên, không âm, dạng chuỗi thập phân.")
+      .describe("Số dư khả dụng Ví Anhà của người mua; 0 khi chưa có ví."),
+  })
+  .describe(
+    "Báo giá checkout. Không giữ tồn kho (R-16); hiệu lực 15 phút kể từ lần tính gần nhất (R-21)."
+  )
+
+/**
+ * C-035: storefront gửi lại tham số Return URL để đọc kết quả thanh toán của đơn thuộc người mua.
+ */
+export const CheckoutVerifyVnpayReturnQueryParams = zod.object({
+  vnp_TmnCode: zod.string().optional(),
+  vnp_Amount: zod.string().optional(),
+  vnp_BankCode: zod.string().optional(),
+  vnp_BankTranNo: zod.string().optional(),
+  vnp_CardType: zod.string().optional(),
+  vnp_PayDate: zod.string().optional(),
+  vnp_OrderInfo: zod.string().optional(),
+  vnp_TransactionNo: zod.string().optional(),
+  vnp_ResponseCode: zod.string().optional(),
+  vnp_TransactionStatus: zod.string().optional(),
+  vnp_TxnRef: zod.string().optional(),
+  vnp_SecureHashType: zod.string().optional(),
+  vnp_SecureHash: zod.string().optional(),
+})
+
+export const checkoutVerifyVnpayReturnResponseOrderIdRegExp = new RegExp(
+  "^[1-9][0-9]{0,18}$"
+)
+export const checkoutVerifyVnpayReturnResponseTotalRegExp = new RegExp(
+  "^(0|[1-9][0-9]{0,14})$"
+)
+
+export const CheckoutVerifyVnpayReturnResponse = zod
+  .object({
+    orderId: zod.string().regex(checkoutVerifyVnpayReturnResponseOrderIdRegExp),
+    orderCode: zod.string(),
+    paymentStatus: zod
+      .enum(["Cho", "ThanhCong", "ThatBai", "Huy"])
+      .describe(
+        "Trạng thái thanh toán của đơn chính (DonHang.trangThai): Cho = chờ thanh toán\/chưa thu COD, ThanhCong, ThatBai, Huy. Trong thống kê và tiền tạm giữ, đơn shop COD được tính là đã thanh toán từ khi DaGiao (R-22)."
+      ),
+    total: zod
+      .string()
+      .regex(checkoutVerifyVnpayReturnResponseTotalRegExp)
+      .describe("Số tiền VND nguyên, không âm, dạng chuỗi thập phân."),
+    responseCode: zod
+      .string()
+      .describe("vnp_ResponseCode nhận được, chỉ dùng để hiển thị thông báo."),
+  })
+  .describe(
+    "Kết quả hiển thị sau khi VNPay chuyển người mua về storefront. Trạng thái lấy từ dữ liệu backend đã ghi nhận. Khi paymentStatus là ThatBai\/Huy, đơn đã bị hủy, tồn đã trả và sản phẩm đã về giỏ (R-20)."
+  )
+
+/**
+ * C-031/C-032: đổi địa chỉ giao và tính lại phí giao, tổng tiền.
+ */
+export const checkoutSelectAddressPathCheckoutIdRegExp = new RegExp(
+  "^[A-Za-z0-9_-]{1,256}$"
+)
+
+export const CheckoutSelectAddressParams = zod.object({
+  checkoutId: zod.string().regex(checkoutSelectAddressPathCheckoutIdRegExp),
+})
+
+export const checkoutSelectAddressBodyAddressIdOneRegExp = new RegExp(
+  "^[1-9][0-9]{0,18}$"
+)
+
+export const CheckoutSelectAddressBody = zod.object({
+  addressId: zod
+    .string()
+    .regex(checkoutSelectAddressBodyAddressIdOneRegExp)
+    .describe(
+      "Địa chỉ đã lưu thuộc người mua hiện tại, gồm địa chỉ vừa tạo bằng POST \/api\/v1\/me\/addresses (C-032)."
+    ),
+})
+
+export const checkoutSelectAddressResponseCheckoutIdRegExp = new RegExp(
+  "^[A-Za-z0-9_-]{1,256}$"
+)
+export const checkoutSelectAddressResponseAddressAddressIdRegExp = new RegExp(
+  "^[1-9][0-9]{0,18}$"
+)
+export const checkoutSelectAddressResponseAddressProvinceCodeRegExp =
+  new RegExp("^[0-9]{2}$")
+export const checkoutSelectAddressResponseAddressWardCodeRegExp = new RegExp(
+  "^[0-9]{5}$"
+)
+export const checkoutSelectAddressResponseGroupsItemStoreIdRegExp = new RegExp(
+  "^[1-9][0-9]{0,18}$"
+)
+export const checkoutSelectAddressResponseGroupsItemItemsItemCartItemIdOneRegExp =
+  new RegExp("^[1-9][0-9]{0,18}$")
+export const checkoutSelectAddressResponseGroupsItemItemsItemProductIdRegExp =
+  new RegExp("^[1-9][0-9]{0,18}$")
+export const checkoutSelectAddressResponseGroupsItemItemsItemVariantIdRegExp =
+  new RegExp("^[1-9][0-9]{0,18}$")
+
+export const checkoutSelectAddressResponseGroupsItemItemsItemRetailPriceOneRegExp =
+  new RegExp("^(0|[1-9][0-9]{0,14})$")
+export const checkoutSelectAddressResponseGroupsItemItemsItemUnitPriceOneRegExp =
+  new RegExp("^(0|[1-9][0-9]{0,14})$")
+export const checkoutSelectAddressResponseGroupsItemItemsItemLineTotalOneRegExp =
+  new RegExp("^(0|[1-9][0-9]{0,14})$")
+export const checkoutSelectAddressResponseGroupsItemSubtotalOneRegExp =
+  new RegExp("^(0|[1-9][0-9]{0,14})$")
+export const checkoutSelectAddressResponseGroupsItemShippingFeeOneRegExp =
+  new RegExp("^(0|[1-9][0-9]{0,14})$")
+export const checkoutSelectAddressResponseGroupsItemVoucherOneVoucherIdRegExp =
+  new RegExp("^[1-9][0-9]{0,18}$")
+export const checkoutSelectAddressResponseGroupsItemVoucherOneMaxDiscountOneRegExp =
+  new RegExp("^(0|[1-9][0-9]{0,14})$")
+export const checkoutSelectAddressResponseGroupsItemVoucherOneMinOrderValueRegExp =
+  new RegExp("^(0|[1-9][0-9]{0,14})$")
+export const checkoutSelectAddressResponseGroupsItemDiscountOneRegExp =
+  new RegExp("^(0|[1-9][0-9]{0,14})$")
+export const checkoutSelectAddressResponseGroupsItemTotalOneRegExp = new RegExp(
+  "^(0|[1-9][0-9]{0,14})$"
+)
+
+export const checkoutSelectAddressResponseSubtotalOneRegExp = new RegExp(
+  "^(0|[1-9][0-9]{0,14})$"
+)
+export const checkoutSelectAddressResponseShippingFeeOneRegExp = new RegExp(
+  "^(0|[1-9][0-9]{0,14})$"
+)
+export const checkoutSelectAddressResponseDiscountOneRegExp = new RegExp(
+  "^(0|[1-9][0-9]{0,14})$"
+)
+export const checkoutSelectAddressResponseTotalOneRegExp = new RegExp(
+  "^(0|[1-9][0-9]{0,14})$"
+)
+export const checkoutSelectAddressResponseWalletBalanceOneRegExp = new RegExp(
+  "^(0|[1-9][0-9]{0,14})$"
+)
+
+export const CheckoutSelectAddressResponse = zod
+  .object({
+    checkoutId: zod
+      .string()
+      .regex(checkoutSelectAddressResponseCheckoutIdRegExp)
+      .describe(
+        "Định danh báo giá dạng chuỗi mờ do backend cấp. Mỗi response báo giá có thể trả checkoutId mới; client luôn dùng giá trị của báo giá gần nhất."
+      ),
+    expiresAt: zod.iso
+      .datetime({ offset: true })
+      .describe(
+        "Thời điểm ISO 8601 có offset; hiển thị theo Asia\/Ho_Chi_Minh."
+      )
+      .describe(
+        "Thời điểm báo giá hết hiệu lực = thời điểm tính báo giá + 15 phút (R-21). Sau mốc này PATCH\/POST trên checkoutId trả 409 CHECKOUT_EXPIRED; đặt đơn trả 409 kèm báo giá mới."
+      ),
+    address: zod
+      .object({
+        addressId: zod
+          .string()
+          .regex(checkoutSelectAddressResponseAddressAddressIdRegExp),
+        recipientName: zod.string(),
+        phone: zod.string(),
+        address: zod.string().describe("Địa chỉ đầy đủ để hiển thị."),
+        provinceCode: zod
+          .string()
+          .regex(checkoutSelectAddressResponseAddressProvinceCodeRegExp),
+        wardCode: zod
+          .string()
+          .regex(checkoutSelectAddressResponseAddressWardCodeRegExp),
+      })
+      .describe(
+        "Snapshot địa chỉ giao dùng cho báo giá; đơn lưu lại snapshot khi đặt."
+      ),
+    groups: zod
+      .array(
+        zod
+          .object({
+            storeId: zod
+              .string()
+              .regex(checkoutSelectAddressResponseGroupsItemStoreIdRegExp),
+            storeName: zod.string(),
+            items: zod.array(
+              zod.object({
+                cartItemId: zod
+                  .string()
+                  .regex(
+                    checkoutSelectAddressResponseGroupsItemItemsItemCartItemIdOneRegExp
+                  )
+                  .nullable()
+                  .describe("Dòng giỏ nguồn; null với báo giá mua ngay."),
+                productId: zod
+                  .string()
+                  .regex(
+                    checkoutSelectAddressResponseGroupsItemItemsItemProductIdRegExp
+                  ),
+                variantId: zod
+                  .string()
+                  .regex(
+                    checkoutSelectAddressResponseGroupsItemItemsItemVariantIdRegExp
+                  ),
+                productName: zod.string(),
+                variantName: zod.string(),
+                imageUrl: zod.string().nullable(),
+                quantity: zod.number().min(1),
+                retailPrice: zod
+                  .string()
+                  .regex(
+                    checkoutSelectAddressResponseGroupsItemItemsItemRetailPriceOneRegExp
+                  )
+                  .describe(
+                    "Số tiền VND nguyên, không âm, dạng chuỗi thập phân."
+                  )
+                  .describe("Giá lẻ hiện tại của biến thể."),
+                unitPrice: zod
+                  .string()
+                  .regex(
+                    checkoutSelectAddressResponseGroupsItemItemsItemUnitPriceOneRegExp
+                  )
+                  .describe(
+                    "Số tiền VND nguyên, không âm, dạng chuỗi thập phân."
+                  )
+                  .describe(
+                    "Đơn giá áp dụng sau giá sỉ theo số lượng của cùng biến thể (S-018); bằng retailPrice khi không khớp bậc sỉ."
+                  ),
+                wholesaleApplied: zod.boolean(),
+                lineTotal: zod
+                  .string()
+                  .regex(
+                    checkoutSelectAddressResponseGroupsItemItemsItemLineTotalOneRegExp
+                  )
+                  .describe(
+                    "Số tiền VND nguyên, không âm, dạng chuỗi thập phân."
+                  )
+                  .describe("unitPrice × quantity."),
+              })
+            ),
+            subtotal: zod
+              .string()
+              .regex(checkoutSelectAddressResponseGroupsItemSubtotalOneRegExp)
+              .describe("Số tiền VND nguyên, không âm, dạng chuỗi thập phân.")
+              .describe("Tổng tiền hàng sau giá sỉ."),
+            shippingFee: zod
+              .string()
+              .regex(
+                checkoutSelectAddressResponseGroupsItemShippingFeeOneRegExp
+              )
+              .describe("Số tiền VND nguyên, không âm, dạng chuỗi thập phân.")
+              .describe(
+                "Phí giao của đơn shop. Không bị voucher trừ. Công thức tính phí giao còn mở (R-21); hợp đồng giữ trường, backend trả giá trị đã tính."
+              ),
+            voucher: zod
+              .object({
+                voucherId: zod
+                  .string()
+                  .regex(
+                    checkoutSelectAddressResponseGroupsItemVoucherOneVoucherIdRegExp
+                  ),
+                code: zod.string(),
+                name: zod.string(),
+                discountType: zod.enum(["SoTien", "PhanTram"]),
+                discountValue: zod
+                  .string()
+                  .describe("SoTien: số đồng; PhanTram: số nguyên 1–100."),
+                maxDiscount: zod
+                  .string()
+                  .regex(
+                    checkoutSelectAddressResponseGroupsItemVoucherOneMaxDiscountOneRegExp
+                  )
+                  .describe(
+                    "Số tiền VND nguyên, không âm, dạng chuỗi thập phân."
+                  )
+                  .nullable(),
+                minOrderValue: zod
+                  .string()
+                  .regex(
+                    checkoutSelectAddressResponseGroupsItemVoucherOneMinOrderValueRegExp
+                  )
+                  .describe(
+                    "Số tiền VND nguyên, không âm, dạng chuỗi thập phân."
+                  ),
+              })
+              .describe(
+                "Voucher shop đang áp cho đơn shop. Mỗi đơn shop tối đa một voucher (R-16)."
+              )
+              .nullable(),
+            discount: zod
+              .string()
+              .regex(checkoutSelectAddressResponseGroupsItemDiscountOneRegExp)
+              .describe("Số tiền VND nguyên, không âm, dạng chuỗi thập phân.")
+              .describe(
+                "Giảm giá của voucher shop, tính trên subtotal, không vượt subtotal và maxDiscount."
+              ),
+            total: zod
+              .string()
+              .regex(checkoutSelectAddressResponseGroupsItemTotalOneRegExp)
+              .describe("Số tiền VND nguyên, không âm, dạng chuỗi thập phân.")
+              .describe("subtotal + shippingFee − discount."),
+          })
+          .describe("Nhóm theo gian hàng; khi đặt sẽ thành một đơn shop.")
+      )
+      .min(1),
+    subtotal: zod
+      .string()
+      .regex(checkoutSelectAddressResponseSubtotalOneRegExp)
+      .describe("Số tiền VND nguyên, không âm, dạng chuỗi thập phân.")
+      .describe("Tổng tiền hàng của mọi nhóm."),
+    shippingFee: zod
+      .string()
+      .regex(checkoutSelectAddressResponseShippingFeeOneRegExp)
+      .describe("Số tiền VND nguyên, không âm, dạng chuỗi thập phân.")
+      .describe(
+        "Tổng phí giao của mọi nhóm; công thức phí giao còn mở (R-21)."
+      ),
+    discount: zod
+      .string()
+      .regex(checkoutSelectAddressResponseDiscountOneRegExp)
+      .describe("Số tiền VND nguyên, không âm, dạng chuỗi thập phân.")
+      .describe("Tổng giảm giá voucher của mọi nhóm."),
+    total: zod
+      .string()
+      .regex(checkoutSelectAddressResponseTotalOneRegExp)
+      .describe("Số tiền VND nguyên, không âm, dạng chuỗi thập phân.")
+      .describe("Tổng thanh toán toàn checkout."),
+    methods: zod
+      .array(
+        zod
+          .enum(["COD", "QR", "Vi"])
+          .describe(
+            "Phương thức thanh toán của đơn chính: Ví Anhà, VNPay (QR) hoặc COD."
+          )
+      )
+      .describe(
+        "Phương thức khả dụng theo thứ tự hiển thị. Vi chỉ có khi Ví Anhà đang hoạt động và số dư khả dụng ≥ total (R-09)."
+      ),
+    walletBalance: zod
+      .string()
+      .regex(checkoutSelectAddressResponseWalletBalanceOneRegExp)
+      .describe("Số tiền VND nguyên, không âm, dạng chuỗi thập phân.")
+      .describe("Số dư khả dụng Ví Anhà của người mua; 0 khi chưa có ví."),
+  })
+  .describe(
+    "Báo giá checkout. Không giữ tồn kho (R-16); hiệu lực 15 phút kể từ lần tính gần nhất (R-21)."
+  )
+
+/**
+ * C-033: liệt kê voucher của một gian hàng trong báo giá kèm điều kiện áp dụng.
+ */
+export const checkoutListStoreVouchersPathCheckoutIdRegExp = new RegExp(
+  "^[A-Za-z0-9_-]{1,256}$"
+)
+export const checkoutListStoreVouchersPathStoreIdRegExp = new RegExp(
+  "^[1-9][0-9]{0,18}$"
+)
+
+export const CheckoutListStoreVouchersParams = zod.object({
+  checkoutId: zod.string().regex(checkoutListStoreVouchersPathCheckoutIdRegExp),
+  storeId: zod.string().regex(checkoutListStoreVouchersPathStoreIdRegExp),
+})
+
+export const checkoutListStoreVouchersResponseItemsItemVoucherIdRegExp =
+  new RegExp("^[1-9][0-9]{0,18}$")
+export const checkoutListStoreVouchersResponseItemsItemMaxDiscountOneRegExp =
+  new RegExp("^(0|[1-9][0-9]{0,14})$")
+export const checkoutListStoreVouchersResponseItemsItemMinOrderValueRegExp =
+  new RegExp("^(0|[1-9][0-9]{0,14})$")
+export const checkoutListStoreVouchersResponseItemsItemEstimatedDiscountOneRegExp =
+  new RegExp("^(0|[1-9][0-9]{0,14})$")
+
+export const CheckoutListStoreVouchersResponse = zod.object({
+  items: zod.array(
+    zod
+      .object({
+        voucherId: zod
+          .string()
+          .regex(checkoutListStoreVouchersResponseItemsItemVoucherIdRegExp),
+        code: zod.string(),
+        name: zod.string(),
+        discountType: zod.enum(["SoTien", "PhanTram"]),
+        discountValue: zod.string(),
+        maxDiscount: zod
+          .string()
+          .regex(checkoutListStoreVouchersResponseItemsItemMaxDiscountOneRegExp)
+          .describe("Số tiền VND nguyên, không âm, dạng chuỗi thập phân.")
+          .nullable(),
+        minOrderValue: zod
+          .string()
+          .regex(checkoutListStoreVouchersResponseItemsItemMinOrderValueRegExp)
+          .describe("Số tiền VND nguyên, không âm, dạng chuỗi thập phân."),
+        endsAt: zod.iso
+          .datetime({ offset: true })
+          .describe(
+            "Thời điểm ISO 8601 có offset; hiển thị theo Asia\/Ho_Chi_Minh."
+          ),
+        eligible: zod.boolean(),
+        ineligibleReason: zod
+          .enum(["ChuaDatDonToiThieu", "DaSuDung"])
+          .nullable()
+          .describe("Lý do chưa áp được; null khi eligible = true."),
+        estimatedDiscount: zod
+          .string()
+          .regex(
+            checkoutListStoreVouchersResponseItemsItemEstimatedDiscountOneRegExp
+          )
+          .describe("Số tiền VND nguyên, không âm, dạng chuỗi thập phân.")
+          .describe(
+            "Mức giảm dự kiến trên subtotal hiện tại của đơn shop; 0 khi chưa đủ điều kiện."
+          ),
+        applied: zod.boolean().describe("Voucher đang áp cho đơn shop này."),
+      })
+      .describe(
+        "Voucher shop hiển thị trên màn chọn voucher. Chỉ gồm voucher đang trong thời gian hiệu lực, chưa kết thúc và còn lượt."
+      )
+  ),
+})
+
+/**
+ * C-033: áp hoặc thay voucher cho đơn shop của gian hàng và tính lại báo giá.
+ */
+export const checkoutApplyVoucherPathCheckoutIdRegExp = new RegExp(
+  "^[A-Za-z0-9_-]{1,256}$"
+)
+
+export const CheckoutApplyVoucherParams = zod.object({
+  checkoutId: zod.string().regex(checkoutApplyVoucherPathCheckoutIdRegExp),
+})
+
+export const checkoutApplyVoucherBodyStoreIdOneRegExp = new RegExp(
+  "^[1-9][0-9]{0,18}$"
+)
+export const checkoutApplyVoucherBodyCodeMin = 3
+export const checkoutApplyVoucherBodyCodeMax = 30
+
+export const checkoutApplyVoucherBodyCodeRegExp = new RegExp("^[A-Za-z0-9]+$")
+
+export const CheckoutApplyVoucherBody = zod.object({
+  storeId: zod
+    .string()
+    .regex(checkoutApplyVoucherBodyStoreIdOneRegExp)
+    .describe("Gian hàng có đơn shop trong báo giá."),
+  code: zod
+    .string()
+    .min(checkoutApplyVoucherBodyCodeMin)
+    .max(checkoutApplyVoucherBodyCodeMax)
+    .regex(checkoutApplyVoucherBodyCodeRegExp)
+    .describe(
+      "Mã voucher của gian hàng, không phân biệt hoa thường; backend chuẩn hóa thành chữ hoa."
+    ),
+})
+
+export const checkoutApplyVoucherResponseCheckoutIdRegExp = new RegExp(
+  "^[A-Za-z0-9_-]{1,256}$"
+)
+export const checkoutApplyVoucherResponseAddressAddressIdRegExp = new RegExp(
+  "^[1-9][0-9]{0,18}$"
+)
+export const checkoutApplyVoucherResponseAddressProvinceCodeRegExp = new RegExp(
+  "^[0-9]{2}$"
+)
+export const checkoutApplyVoucherResponseAddressWardCodeRegExp = new RegExp(
+  "^[0-9]{5}$"
+)
+export const checkoutApplyVoucherResponseGroupsItemStoreIdRegExp = new RegExp(
+  "^[1-9][0-9]{0,18}$"
+)
+export const checkoutApplyVoucherResponseGroupsItemItemsItemCartItemIdOneRegExp =
+  new RegExp("^[1-9][0-9]{0,18}$")
+export const checkoutApplyVoucherResponseGroupsItemItemsItemProductIdRegExp =
+  new RegExp("^[1-9][0-9]{0,18}$")
+export const checkoutApplyVoucherResponseGroupsItemItemsItemVariantIdRegExp =
+  new RegExp("^[1-9][0-9]{0,18}$")
+
+export const checkoutApplyVoucherResponseGroupsItemItemsItemRetailPriceOneRegExp =
+  new RegExp("^(0|[1-9][0-9]{0,14})$")
+export const checkoutApplyVoucherResponseGroupsItemItemsItemUnitPriceOneRegExp =
+  new RegExp("^(0|[1-9][0-9]{0,14})$")
+export const checkoutApplyVoucherResponseGroupsItemItemsItemLineTotalOneRegExp =
+  new RegExp("^(0|[1-9][0-9]{0,14})$")
+export const checkoutApplyVoucherResponseGroupsItemSubtotalOneRegExp =
+  new RegExp("^(0|[1-9][0-9]{0,14})$")
+export const checkoutApplyVoucherResponseGroupsItemShippingFeeOneRegExp =
+  new RegExp("^(0|[1-9][0-9]{0,14})$")
+export const checkoutApplyVoucherResponseGroupsItemVoucherOneVoucherIdRegExp =
+  new RegExp("^[1-9][0-9]{0,18}$")
+export const checkoutApplyVoucherResponseGroupsItemVoucherOneMaxDiscountOneRegExp =
+  new RegExp("^(0|[1-9][0-9]{0,14})$")
+export const checkoutApplyVoucherResponseGroupsItemVoucherOneMinOrderValueRegExp =
+  new RegExp("^(0|[1-9][0-9]{0,14})$")
+export const checkoutApplyVoucherResponseGroupsItemDiscountOneRegExp =
+  new RegExp("^(0|[1-9][0-9]{0,14})$")
+export const checkoutApplyVoucherResponseGroupsItemTotalOneRegExp = new RegExp(
+  "^(0|[1-9][0-9]{0,14})$"
+)
+
+export const checkoutApplyVoucherResponseSubtotalOneRegExp = new RegExp(
+  "^(0|[1-9][0-9]{0,14})$"
+)
+export const checkoutApplyVoucherResponseShippingFeeOneRegExp = new RegExp(
+  "^(0|[1-9][0-9]{0,14})$"
+)
+export const checkoutApplyVoucherResponseDiscountOneRegExp = new RegExp(
+  "^(0|[1-9][0-9]{0,14})$"
+)
+export const checkoutApplyVoucherResponseTotalOneRegExp = new RegExp(
+  "^(0|[1-9][0-9]{0,14})$"
+)
+export const checkoutApplyVoucherResponseWalletBalanceOneRegExp = new RegExp(
+  "^(0|[1-9][0-9]{0,14})$"
+)
+
+export const CheckoutApplyVoucherResponse = zod
+  .object({
+    checkoutId: zod
+      .string()
+      .regex(checkoutApplyVoucherResponseCheckoutIdRegExp)
+      .describe(
+        "Định danh báo giá dạng chuỗi mờ do backend cấp. Mỗi response báo giá có thể trả checkoutId mới; client luôn dùng giá trị của báo giá gần nhất."
+      ),
+    expiresAt: zod.iso
+      .datetime({ offset: true })
+      .describe(
+        "Thời điểm ISO 8601 có offset; hiển thị theo Asia\/Ho_Chi_Minh."
+      )
+      .describe(
+        "Thời điểm báo giá hết hiệu lực = thời điểm tính báo giá + 15 phút (R-21). Sau mốc này PATCH\/POST trên checkoutId trả 409 CHECKOUT_EXPIRED; đặt đơn trả 409 kèm báo giá mới."
+      ),
+    address: zod
+      .object({
+        addressId: zod
+          .string()
+          .regex(checkoutApplyVoucherResponseAddressAddressIdRegExp),
+        recipientName: zod.string(),
+        phone: zod.string(),
+        address: zod.string().describe("Địa chỉ đầy đủ để hiển thị."),
+        provinceCode: zod
+          .string()
+          .regex(checkoutApplyVoucherResponseAddressProvinceCodeRegExp),
+        wardCode: zod
+          .string()
+          .regex(checkoutApplyVoucherResponseAddressWardCodeRegExp),
+      })
+      .describe(
+        "Snapshot địa chỉ giao dùng cho báo giá; đơn lưu lại snapshot khi đặt."
+      ),
+    groups: zod
+      .array(
+        zod
+          .object({
+            storeId: zod
+              .string()
+              .regex(checkoutApplyVoucherResponseGroupsItemStoreIdRegExp),
+            storeName: zod.string(),
+            items: zod.array(
+              zod.object({
+                cartItemId: zod
+                  .string()
+                  .regex(
+                    checkoutApplyVoucherResponseGroupsItemItemsItemCartItemIdOneRegExp
+                  )
+                  .nullable()
+                  .describe("Dòng giỏ nguồn; null với báo giá mua ngay."),
+                productId: zod
+                  .string()
+                  .regex(
+                    checkoutApplyVoucherResponseGroupsItemItemsItemProductIdRegExp
+                  ),
+                variantId: zod
+                  .string()
+                  .regex(
+                    checkoutApplyVoucherResponseGroupsItemItemsItemVariantIdRegExp
+                  ),
+                productName: zod.string(),
+                variantName: zod.string(),
+                imageUrl: zod.string().nullable(),
+                quantity: zod.number().min(1),
+                retailPrice: zod
+                  .string()
+                  .regex(
+                    checkoutApplyVoucherResponseGroupsItemItemsItemRetailPriceOneRegExp
+                  )
+                  .describe(
+                    "Số tiền VND nguyên, không âm, dạng chuỗi thập phân."
+                  )
+                  .describe("Giá lẻ hiện tại của biến thể."),
+                unitPrice: zod
+                  .string()
+                  .regex(
+                    checkoutApplyVoucherResponseGroupsItemItemsItemUnitPriceOneRegExp
+                  )
+                  .describe(
+                    "Số tiền VND nguyên, không âm, dạng chuỗi thập phân."
+                  )
+                  .describe(
+                    "Đơn giá áp dụng sau giá sỉ theo số lượng của cùng biến thể (S-018); bằng retailPrice khi không khớp bậc sỉ."
+                  ),
+                wholesaleApplied: zod.boolean(),
+                lineTotal: zod
+                  .string()
+                  .regex(
+                    checkoutApplyVoucherResponseGroupsItemItemsItemLineTotalOneRegExp
+                  )
+                  .describe(
+                    "Số tiền VND nguyên, không âm, dạng chuỗi thập phân."
+                  )
+                  .describe("unitPrice × quantity."),
+              })
+            ),
+            subtotal: zod
+              .string()
+              .regex(checkoutApplyVoucherResponseGroupsItemSubtotalOneRegExp)
+              .describe("Số tiền VND nguyên, không âm, dạng chuỗi thập phân.")
+              .describe("Tổng tiền hàng sau giá sỉ."),
+            shippingFee: zod
+              .string()
+              .regex(checkoutApplyVoucherResponseGroupsItemShippingFeeOneRegExp)
+              .describe("Số tiền VND nguyên, không âm, dạng chuỗi thập phân.")
+              .describe(
+                "Phí giao của đơn shop. Không bị voucher trừ. Công thức tính phí giao còn mở (R-21); hợp đồng giữ trường, backend trả giá trị đã tính."
+              ),
+            voucher: zod
+              .object({
+                voucherId: zod
+                  .string()
+                  .regex(
+                    checkoutApplyVoucherResponseGroupsItemVoucherOneVoucherIdRegExp
+                  ),
+                code: zod.string(),
+                name: zod.string(),
+                discountType: zod.enum(["SoTien", "PhanTram"]),
+                discountValue: zod
+                  .string()
+                  .describe("SoTien: số đồng; PhanTram: số nguyên 1–100."),
+                maxDiscount: zod
+                  .string()
+                  .regex(
+                    checkoutApplyVoucherResponseGroupsItemVoucherOneMaxDiscountOneRegExp
+                  )
+                  .describe(
+                    "Số tiền VND nguyên, không âm, dạng chuỗi thập phân."
+                  )
+                  .nullable(),
+                minOrderValue: zod
+                  .string()
+                  .regex(
+                    checkoutApplyVoucherResponseGroupsItemVoucherOneMinOrderValueRegExp
+                  )
+                  .describe(
+                    "Số tiền VND nguyên, không âm, dạng chuỗi thập phân."
+                  ),
+              })
+              .describe(
+                "Voucher shop đang áp cho đơn shop. Mỗi đơn shop tối đa một voucher (R-16)."
+              )
+              .nullable(),
+            discount: zod
+              .string()
+              .regex(checkoutApplyVoucherResponseGroupsItemDiscountOneRegExp)
+              .describe("Số tiền VND nguyên, không âm, dạng chuỗi thập phân.")
+              .describe(
+                "Giảm giá của voucher shop, tính trên subtotal, không vượt subtotal và maxDiscount."
+              ),
+            total: zod
+              .string()
+              .regex(checkoutApplyVoucherResponseGroupsItemTotalOneRegExp)
+              .describe("Số tiền VND nguyên, không âm, dạng chuỗi thập phân.")
+              .describe("subtotal + shippingFee − discount."),
+          })
+          .describe("Nhóm theo gian hàng; khi đặt sẽ thành một đơn shop.")
+      )
+      .min(1),
+    subtotal: zod
+      .string()
+      .regex(checkoutApplyVoucherResponseSubtotalOneRegExp)
+      .describe("Số tiền VND nguyên, không âm, dạng chuỗi thập phân.")
+      .describe("Tổng tiền hàng của mọi nhóm."),
+    shippingFee: zod
+      .string()
+      .regex(checkoutApplyVoucherResponseShippingFeeOneRegExp)
+      .describe("Số tiền VND nguyên, không âm, dạng chuỗi thập phân.")
+      .describe(
+        "Tổng phí giao của mọi nhóm; công thức phí giao còn mở (R-21)."
+      ),
+    discount: zod
+      .string()
+      .regex(checkoutApplyVoucherResponseDiscountOneRegExp)
+      .describe("Số tiền VND nguyên, không âm, dạng chuỗi thập phân.")
+      .describe("Tổng giảm giá voucher của mọi nhóm."),
+    total: zod
+      .string()
+      .regex(checkoutApplyVoucherResponseTotalOneRegExp)
+      .describe("Số tiền VND nguyên, không âm, dạng chuỗi thập phân.")
+      .describe("Tổng thanh toán toàn checkout."),
+    methods: zod
+      .array(
+        zod
+          .enum(["COD", "QR", "Vi"])
+          .describe(
+            "Phương thức thanh toán của đơn chính: Ví Anhà, VNPay (QR) hoặc COD."
+          )
+      )
+      .describe(
+        "Phương thức khả dụng theo thứ tự hiển thị. Vi chỉ có khi Ví Anhà đang hoạt động và số dư khả dụng ≥ total (R-09)."
+      ),
+    walletBalance: zod
+      .string()
+      .regex(checkoutApplyVoucherResponseWalletBalanceOneRegExp)
+      .describe("Số tiền VND nguyên, không âm, dạng chuỗi thập phân.")
+      .describe("Số dư khả dụng Ví Anhà của người mua; 0 khi chưa có ví."),
+  })
+  .describe(
+    "Báo giá checkout. Không giữ tồn kho (R-16); hiệu lực 15 phút kể từ lần tính gần nhất (R-21)."
+  )
+
+/**
+ * C-033: gỡ voucher khỏi đơn shop của gian hàng.
+ */
+export const checkoutRemoveVoucherPathCheckoutIdRegExp = new RegExp(
+  "^[A-Za-z0-9_-]{1,256}$"
+)
+export const checkoutRemoveVoucherPathStoreIdRegExp = new RegExp(
+  "^[1-9][0-9]{0,18}$"
+)
+
+export const CheckoutRemoveVoucherParams = zod.object({
+  checkoutId: zod.string().regex(checkoutRemoveVoucherPathCheckoutIdRegExp),
+  storeId: zod.string().regex(checkoutRemoveVoucherPathStoreIdRegExp),
+})
+
+export const checkoutRemoveVoucherResponseCheckoutIdRegExp = new RegExp(
+  "^[A-Za-z0-9_-]{1,256}$"
+)
+export const checkoutRemoveVoucherResponseAddressAddressIdRegExp = new RegExp(
+  "^[1-9][0-9]{0,18}$"
+)
+export const checkoutRemoveVoucherResponseAddressProvinceCodeRegExp =
+  new RegExp("^[0-9]{2}$")
+export const checkoutRemoveVoucherResponseAddressWardCodeRegExp = new RegExp(
+  "^[0-9]{5}$"
+)
+export const checkoutRemoveVoucherResponseGroupsItemStoreIdRegExp = new RegExp(
+  "^[1-9][0-9]{0,18}$"
+)
+export const checkoutRemoveVoucherResponseGroupsItemItemsItemCartItemIdOneRegExp =
+  new RegExp("^[1-9][0-9]{0,18}$")
+export const checkoutRemoveVoucherResponseGroupsItemItemsItemProductIdRegExp =
+  new RegExp("^[1-9][0-9]{0,18}$")
+export const checkoutRemoveVoucherResponseGroupsItemItemsItemVariantIdRegExp =
+  new RegExp("^[1-9][0-9]{0,18}$")
+
+export const checkoutRemoveVoucherResponseGroupsItemItemsItemRetailPriceOneRegExp =
+  new RegExp("^(0|[1-9][0-9]{0,14})$")
+export const checkoutRemoveVoucherResponseGroupsItemItemsItemUnitPriceOneRegExp =
+  new RegExp("^(0|[1-9][0-9]{0,14})$")
+export const checkoutRemoveVoucherResponseGroupsItemItemsItemLineTotalOneRegExp =
+  new RegExp("^(0|[1-9][0-9]{0,14})$")
+export const checkoutRemoveVoucherResponseGroupsItemSubtotalOneRegExp =
+  new RegExp("^(0|[1-9][0-9]{0,14})$")
+export const checkoutRemoveVoucherResponseGroupsItemShippingFeeOneRegExp =
+  new RegExp("^(0|[1-9][0-9]{0,14})$")
+export const checkoutRemoveVoucherResponseGroupsItemVoucherOneVoucherIdRegExp =
+  new RegExp("^[1-9][0-9]{0,18}$")
+export const checkoutRemoveVoucherResponseGroupsItemVoucherOneMaxDiscountOneRegExp =
+  new RegExp("^(0|[1-9][0-9]{0,14})$")
+export const checkoutRemoveVoucherResponseGroupsItemVoucherOneMinOrderValueRegExp =
+  new RegExp("^(0|[1-9][0-9]{0,14})$")
+export const checkoutRemoveVoucherResponseGroupsItemDiscountOneRegExp =
+  new RegExp("^(0|[1-9][0-9]{0,14})$")
+export const checkoutRemoveVoucherResponseGroupsItemTotalOneRegExp = new RegExp(
+  "^(0|[1-9][0-9]{0,14})$"
+)
+
+export const checkoutRemoveVoucherResponseSubtotalOneRegExp = new RegExp(
+  "^(0|[1-9][0-9]{0,14})$"
+)
+export const checkoutRemoveVoucherResponseShippingFeeOneRegExp = new RegExp(
+  "^(0|[1-9][0-9]{0,14})$"
+)
+export const checkoutRemoveVoucherResponseDiscountOneRegExp = new RegExp(
+  "^(0|[1-9][0-9]{0,14})$"
+)
+export const checkoutRemoveVoucherResponseTotalOneRegExp = new RegExp(
+  "^(0|[1-9][0-9]{0,14})$"
+)
+export const checkoutRemoveVoucherResponseWalletBalanceOneRegExp = new RegExp(
+  "^(0|[1-9][0-9]{0,14})$"
+)
+
+export const CheckoutRemoveVoucherResponse = zod
+  .object({
+    checkoutId: zod
+      .string()
+      .regex(checkoutRemoveVoucherResponseCheckoutIdRegExp)
+      .describe(
+        "Định danh báo giá dạng chuỗi mờ do backend cấp. Mỗi response báo giá có thể trả checkoutId mới; client luôn dùng giá trị của báo giá gần nhất."
+      ),
+    expiresAt: zod.iso
+      .datetime({ offset: true })
+      .describe(
+        "Thời điểm ISO 8601 có offset; hiển thị theo Asia\/Ho_Chi_Minh."
+      )
+      .describe(
+        "Thời điểm báo giá hết hiệu lực = thời điểm tính báo giá + 15 phút (R-21). Sau mốc này PATCH\/POST trên checkoutId trả 409 CHECKOUT_EXPIRED; đặt đơn trả 409 kèm báo giá mới."
+      ),
+    address: zod
+      .object({
+        addressId: zod
+          .string()
+          .regex(checkoutRemoveVoucherResponseAddressAddressIdRegExp),
+        recipientName: zod.string(),
+        phone: zod.string(),
+        address: zod.string().describe("Địa chỉ đầy đủ để hiển thị."),
+        provinceCode: zod
+          .string()
+          .regex(checkoutRemoveVoucherResponseAddressProvinceCodeRegExp),
+        wardCode: zod
+          .string()
+          .regex(checkoutRemoveVoucherResponseAddressWardCodeRegExp),
+      })
+      .describe(
+        "Snapshot địa chỉ giao dùng cho báo giá; đơn lưu lại snapshot khi đặt."
+      ),
+    groups: zod
+      .array(
+        zod
+          .object({
+            storeId: zod
+              .string()
+              .regex(checkoutRemoveVoucherResponseGroupsItemStoreIdRegExp),
+            storeName: zod.string(),
+            items: zod.array(
+              zod.object({
+                cartItemId: zod
+                  .string()
+                  .regex(
+                    checkoutRemoveVoucherResponseGroupsItemItemsItemCartItemIdOneRegExp
+                  )
+                  .nullable()
+                  .describe("Dòng giỏ nguồn; null với báo giá mua ngay."),
+                productId: zod
+                  .string()
+                  .regex(
+                    checkoutRemoveVoucherResponseGroupsItemItemsItemProductIdRegExp
+                  ),
+                variantId: zod
+                  .string()
+                  .regex(
+                    checkoutRemoveVoucherResponseGroupsItemItemsItemVariantIdRegExp
+                  ),
+                productName: zod.string(),
+                variantName: zod.string(),
+                imageUrl: zod.string().nullable(),
+                quantity: zod.number().min(1),
+                retailPrice: zod
+                  .string()
+                  .regex(
+                    checkoutRemoveVoucherResponseGroupsItemItemsItemRetailPriceOneRegExp
+                  )
+                  .describe(
+                    "Số tiền VND nguyên, không âm, dạng chuỗi thập phân."
+                  )
+                  .describe("Giá lẻ hiện tại của biến thể."),
+                unitPrice: zod
+                  .string()
+                  .regex(
+                    checkoutRemoveVoucherResponseGroupsItemItemsItemUnitPriceOneRegExp
+                  )
+                  .describe(
+                    "Số tiền VND nguyên, không âm, dạng chuỗi thập phân."
+                  )
+                  .describe(
+                    "Đơn giá áp dụng sau giá sỉ theo số lượng của cùng biến thể (S-018); bằng retailPrice khi không khớp bậc sỉ."
+                  ),
+                wholesaleApplied: zod.boolean(),
+                lineTotal: zod
+                  .string()
+                  .regex(
+                    checkoutRemoveVoucherResponseGroupsItemItemsItemLineTotalOneRegExp
+                  )
+                  .describe(
+                    "Số tiền VND nguyên, không âm, dạng chuỗi thập phân."
+                  )
+                  .describe("unitPrice × quantity."),
+              })
+            ),
+            subtotal: zod
+              .string()
+              .regex(checkoutRemoveVoucherResponseGroupsItemSubtotalOneRegExp)
+              .describe("Số tiền VND nguyên, không âm, dạng chuỗi thập phân.")
+              .describe("Tổng tiền hàng sau giá sỉ."),
+            shippingFee: zod
+              .string()
+              .regex(
+                checkoutRemoveVoucherResponseGroupsItemShippingFeeOneRegExp
+              )
+              .describe("Số tiền VND nguyên, không âm, dạng chuỗi thập phân.")
+              .describe(
+                "Phí giao của đơn shop. Không bị voucher trừ. Công thức tính phí giao còn mở (R-21); hợp đồng giữ trường, backend trả giá trị đã tính."
+              ),
+            voucher: zod
+              .object({
+                voucherId: zod
+                  .string()
+                  .regex(
+                    checkoutRemoveVoucherResponseGroupsItemVoucherOneVoucherIdRegExp
+                  ),
+                code: zod.string(),
+                name: zod.string(),
+                discountType: zod.enum(["SoTien", "PhanTram"]),
+                discountValue: zod
+                  .string()
+                  .describe("SoTien: số đồng; PhanTram: số nguyên 1–100."),
+                maxDiscount: zod
+                  .string()
+                  .regex(
+                    checkoutRemoveVoucherResponseGroupsItemVoucherOneMaxDiscountOneRegExp
+                  )
+                  .describe(
+                    "Số tiền VND nguyên, không âm, dạng chuỗi thập phân."
+                  )
+                  .nullable(),
+                minOrderValue: zod
+                  .string()
+                  .regex(
+                    checkoutRemoveVoucherResponseGroupsItemVoucherOneMinOrderValueRegExp
+                  )
+                  .describe(
+                    "Số tiền VND nguyên, không âm, dạng chuỗi thập phân."
+                  ),
+              })
+              .describe(
+                "Voucher shop đang áp cho đơn shop. Mỗi đơn shop tối đa một voucher (R-16)."
+              )
+              .nullable(),
+            discount: zod
+              .string()
+              .regex(checkoutRemoveVoucherResponseGroupsItemDiscountOneRegExp)
+              .describe("Số tiền VND nguyên, không âm, dạng chuỗi thập phân.")
+              .describe(
+                "Giảm giá của voucher shop, tính trên subtotal, không vượt subtotal và maxDiscount."
+              ),
+            total: zod
+              .string()
+              .regex(checkoutRemoveVoucherResponseGroupsItemTotalOneRegExp)
+              .describe("Số tiền VND nguyên, không âm, dạng chuỗi thập phân.")
+              .describe("subtotal + shippingFee − discount."),
+          })
+          .describe("Nhóm theo gian hàng; khi đặt sẽ thành một đơn shop.")
+      )
+      .min(1),
+    subtotal: zod
+      .string()
+      .regex(checkoutRemoveVoucherResponseSubtotalOneRegExp)
+      .describe("Số tiền VND nguyên, không âm, dạng chuỗi thập phân.")
+      .describe("Tổng tiền hàng của mọi nhóm."),
+    shippingFee: zod
+      .string()
+      .regex(checkoutRemoveVoucherResponseShippingFeeOneRegExp)
+      .describe("Số tiền VND nguyên, không âm, dạng chuỗi thập phân.")
+      .describe(
+        "Tổng phí giao của mọi nhóm; công thức phí giao còn mở (R-21)."
+      ),
+    discount: zod
+      .string()
+      .regex(checkoutRemoveVoucherResponseDiscountOneRegExp)
+      .describe("Số tiền VND nguyên, không âm, dạng chuỗi thập phân.")
+      .describe("Tổng giảm giá voucher của mọi nhóm."),
+    total: zod
+      .string()
+      .regex(checkoutRemoveVoucherResponseTotalOneRegExp)
+      .describe("Số tiền VND nguyên, không âm, dạng chuỗi thập phân.")
+      .describe("Tổng thanh toán toàn checkout."),
+    methods: zod
+      .array(
+        zod
+          .enum(["COD", "QR", "Vi"])
+          .describe(
+            "Phương thức thanh toán của đơn chính: Ví Anhà, VNPay (QR) hoặc COD."
+          )
+      )
+      .describe(
+        "Phương thức khả dụng theo thứ tự hiển thị. Vi chỉ có khi Ví Anhà đang hoạt động và số dư khả dụng ≥ total (R-09)."
+      ),
+    walletBalance: zod
+      .string()
+      .regex(checkoutRemoveVoucherResponseWalletBalanceOneRegExp)
+      .describe("Số tiền VND nguyên, không âm, dạng chuỗi thập phân.")
+      .describe("Số dư khả dụng Ví Anhà của người mua; 0 khi chưa có ví."),
+  })
+  .describe(
+    "Báo giá checkout. Không giữ tồn kho (R-16); hiệu lực 15 phút kể từ lần tính gần nhất (R-21)."
+  )
+
 export const GetCommonConventionsResponse = zod.object({
   tokens: zod.object({
     accessToken: zod.string(),
@@ -128,12 +2004,399 @@ export const GetCommonConventionsResponse = zod.object({
   }),
 })
 
+/**
+ * C-056 người mua gửi khiếu nại về đơn hàng của chính mình tới sàn; không thay thế yêu cầu hoàn hàng C-042. Đơn hoặc đơn shop không thuộc người mua trả 404.
+ */
+export const shopSupportSubmissionsCreateComplaintBodyOrderIdOneRegExp =
+  new RegExp("^[1-9][0-9]{0,18}$")
+export const shopSupportSubmissionsCreateComplaintBodyStoreIdOneRegExp =
+  new RegExp("^[1-9][0-9]{0,18}$")
+export const shopSupportSubmissionsCreateComplaintBodyContentMax = 2000
+
+export const shopSupportSubmissionsCreateComplaintBodyContentRegExp =
+  new RegExp("\\S")
+export const shopSupportSubmissionsCreateComplaintBodyEvidenceUrlsItemMax = 500
+
+export const shopSupportSubmissionsCreateComplaintBodyEvidenceUrlsItemRegExp =
+  new RegExp("^(?!.\*\\x5c)(https:\/\/[^\/\\s]+\/|\/(?!\/))[^\\s]\*$")
+export const shopSupportSubmissionsCreateComplaintBodyEvidenceUrlsMax = 6
+
+export const ShopSupportSubmissionsCreateComplaintBody = zod.object({
+  orderId: zod
+    .string()
+    .regex(shopSupportSubmissionsCreateComplaintBodyOrderIdOneRegExp)
+    .describe("Đơn chính thuộc người mua."),
+  storeId: zod
+    .string()
+    .regex(shopSupportSubmissionsCreateComplaintBodyStoreIdOneRegExp)
+    .optional()
+    .describe(
+      "Đơn shop cụ thể trong đơn chính nếu khiếu nại chỉ liên quan một gian hàng."
+    ),
+  content: zod
+    .string()
+    .min(1)
+    .max(shopSupportSubmissionsCreateComplaintBodyContentMax)
+    .regex(shopSupportSubmissionsCreateComplaintBodyContentRegExp),
+  evidenceUrls: zod
+    .array(
+      zod
+        .string()
+        .max(shopSupportSubmissionsCreateComplaintBodyEvidenceUrlsItemMax)
+        .regex(shopSupportSubmissionsCreateComplaintBodyEvidenceUrlsItemRegExp)
+        .describe(
+          "URL ảnh\/video bằng chứng (R-14, R-19): https tuyệt đối hoặc đường dẫn nội bộ bắt đầu bằng '\/'. Mỗi hồ sơ (phiếu hoàn hàng\/tranh chấp, khiếu nại, báo cáo) tối đa 6 URL cho cả hồ sơ, tính gộp mọi lần gửi của mọi bên. Client tải file qua POST \/api\/v1\/uploads\/signature (Cloudinary, purpose evidence) rồi gửi URL; backend không tải hay diễn giải URL."
+        )
+    )
+    .max(shopSupportSubmissionsCreateComplaintBodyEvidenceUrlsMax)
+    .optional()
+    .describe(
+      "URL ảnh\/video làm bằng chứng; tối đa 6 URL cho cả hồ sơ (R-19). Tải file qua POST \/api\/v1\/uploads\/signature (purpose evidence)."
+    ),
+})
+
+/**
+ * C-046 liệt kê hội thoại của người mua đang đăng nhập; tin cuối mới nhất trước, cùng thời điểm theo ConversationId giảm dần.
+ */
+export const shopConversationsListConversationsQueryCursorRegExp = new RegExp(
+  "^[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}:[0-9]{2}\\.[0-9]{3}Z\\|[1-9][0-9]{0,18}:[1-9][0-9]{0,18}$"
+)
+export const shopConversationsListConversationsQueryLimitDefault = 20
+export const shopConversationsListConversationsQueryLimitMax = 50
+
+export const ShopConversationsListConversationsQueryParams = zod.object({
+  cursor: zod
+    .string()
+    .regex(shopConversationsListConversationsQueryCursorRegExp)
+    .optional(),
+  limit: zod
+    .number()
+    .min(1)
+    .max(shopConversationsListConversationsQueryLimitMax)
+    .default(shopConversationsListConversationsQueryLimitDefault),
+  unread: zod
+    .boolean()
+    .optional()
+    .describe("true chỉ lấy hội thoại còn tin chưa đọc của người gọi."),
+})
+
+export const shopConversationsListConversationsResponseItemsItemConversationIdRegExp =
+  new RegExp("^[1-9][0-9]{0,18}:[1-9][0-9]{0,18}$")
+export const shopConversationsListConversationsResponseItemsItemStoreStoreIdRegExp =
+  new RegExp("^[1-9][0-9]{0,18}$")
+export const shopConversationsListConversationsResponseNextCursorOneRegExp =
+  new RegExp(
+    "^[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}:[0-9]{2}\\.[0-9]{3}Z\\|[1-9][0-9]{0,18}:[1-9][0-9]{0,18}$"
+  )
+
+export const ShopConversationsListConversationsResponse = zod.object({
+  items: zod.array(
+    zod.object({
+      conversationId: zod
+        .string()
+        .regex(
+          shopConversationsListConversationsResponseItemsItemConversationIdRegExp
+        )
+        .describe(
+          "ID hội thoại dạng buyerId:storeId; mỗi cặp người mua và gian hàng chỉ có một hội thoại. Mỗi thành phần là bigint dương."
+        ),
+      store: zod.object({
+        storeId: zod
+          .string()
+          .regex(
+            shopConversationsListConversationsResponseItemsItemStoreStoreIdRegExp
+          ),
+        code: zod
+          .string()
+          .describe("Mã gian hàng công khai (CH…) dùng trên URL trình duyệt."),
+        name: zod.string(),
+        imageUrl: zod.string().nullable(),
+      }),
+      lastMessage: zod
+        .object({
+          content: zod.string(),
+          sender: zod.enum(["NguoiMua", "CuaHang"]),
+          sentAt: zod.iso.datetime({ offset: true }),
+        })
+        .nullable()
+        .describe("null khi hội thoại vừa mở và chưa có tin."),
+      unreadCount: zod
+        .number()
+        .describe("Số tin từ gian hàng mà người mua chưa đọc."),
+    })
+  ),
+  nextCursor: zod
+    .string()
+    .regex(shopConversationsListConversationsResponseNextCursorOneRegExp)
+    .describe(
+      "Cursor gồm thời điểm tin cuối UTC và ConversationId, ngăn bằng |; trang kế tiếp lấy hội thoại cũ hơn."
+    )
+    .nullable(),
+  unreadConversationCount: zod
+    .number()
+    .describe(
+      "Số hội thoại có tin chưa đọc của người gọi, không phụ thuộc bộ lọc."
+    ),
+})
+
+/**
+ * C-049/C-050 mở hoặc dùng lại hội thoại với gian hàng; gian hàng suy ra từ productId khi mở từ trang sản phẩm. Hội thoại đã có trả 200, tạo mới trả 201; gọi lặp không tạo trùng. Gian hàng hoặc sản phẩm không công khai trả 404.
+ */
+export const shopConversationsOpenConversationBodyStoreIdRegExp = new RegExp(
+  "^[1-9][0-9]{0,18}$"
+)
+export const shopConversationsOpenConversationBodyProductIdRegExp = new RegExp(
+  "^[1-9][0-9]{0,18}$"
+)
+
+export const ShopConversationsOpenConversationBody = zod
+  .object({
+    storeId: zod
+      .string()
+      .regex(shopConversationsOpenConversationBodyStoreIdRegExp)
+      .optional(),
+    productId: zod
+      .string()
+      .regex(shopConversationsOpenConversationBodyProductIdRegExp)
+      .optional(),
+  })
+  .describe(
+    "Mở hội thoại từ trang cửa hàng (storeId) hoặc trang sản phẩm (productId). Truyền đúng một trong hai trường; truyền cả hai hoặc không trường nào trả 400."
+  )
+
+export const shopConversationsOpenConversationResponseConversationConversationIdRegExp =
+  new RegExp("^[1-9][0-9]{0,18}:[1-9][0-9]{0,18}$")
+export const shopConversationsOpenConversationResponseConversationStoreStoreIdRegExp =
+  new RegExp("^[1-9][0-9]{0,18}$")
+export const shopConversationsOpenConversationResponseProductOneProductIdRegExp =
+  new RegExp("^[1-9][0-9]{0,18}$")
+
+export const ShopConversationsOpenConversationResponse = zod.object({
+  conversation: zod.object({
+    conversationId: zod
+      .string()
+      .regex(
+        shopConversationsOpenConversationResponseConversationConversationIdRegExp
+      )
+      .describe(
+        "ID hội thoại dạng buyerId:storeId; mỗi cặp người mua và gian hàng chỉ có một hội thoại. Mỗi thành phần là bigint dương."
+      ),
+    store: zod.object({
+      storeId: zod
+        .string()
+        .regex(
+          shopConversationsOpenConversationResponseConversationStoreStoreIdRegExp
+        ),
+      code: zod
+        .string()
+        .describe("Mã gian hàng công khai (CH…) dùng trên URL trình duyệt."),
+      name: zod.string(),
+      imageUrl: zod.string().nullable(),
+    }),
+    lastMessage: zod
+      .object({
+        content: zod.string(),
+        sender: zod.enum(["NguoiMua", "CuaHang"]),
+        sentAt: zod.iso.datetime({ offset: true }),
+      })
+      .nullable()
+      .describe("null khi hội thoại vừa mở và chưa có tin."),
+    unreadCount: zod
+      .number()
+      .describe("Số tin từ gian hàng mà người mua chưa đọc."),
+  }),
+  product: zod
+    .object({
+      productId: zod
+        .string()
+        .regex(
+          shopConversationsOpenConversationResponseProductOneProductIdRegExp
+        ),
+      name: zod.string(),
+      imageUrl: zod.string().nullable(),
+      price: zod
+        .string()
+        .describe(
+          "Số tiền nguyên theo đơn vị đồng Việt Nam, không dùng số thực trong JSON."
+        )
+        .describe(
+          "Giá thấp nhất trong các biến thể đang bán, VND số nguyên dạng chuỗi."
+        ),
+    })
+    .nullable()
+    .describe(
+      "Ngữ cảnh sản phẩm khi mở từ trang sản phẩm (C-050), để client hiển thị trong khung soạn tin; không tự gửi tin và không lưu vào hội thoại. null khi mở từ trang cửa hàng."
+    ),
+})
+
+/**
+ * C-047 đọc tin nhắn của hội thoại thuộc người mua; GET không đổi trạng thái đọc. Hội thoại của người khác trả 404.
+ */
+export const shopConversationsListMessagesPathConversationIdRegExp = new RegExp(
+  "^[1-9][0-9]{0,18}:[1-9][0-9]{0,18}$"
+)
+
+export const ShopConversationsListMessagesParams = zod.object({
+  conversationId: zod
+    .string()
+    .regex(shopConversationsListMessagesPathConversationIdRegExp),
+})
+
+export const shopConversationsListMessagesQueryCursorRegExp = new RegExp(
+  "^[1-9][0-9]{0,18}$"
+)
+export const shopConversationsListMessagesQueryLimitDefault = 30
+export const shopConversationsListMessagesQueryLimitMax = 100
+
+export const ShopConversationsListMessagesQueryParams = zod.object({
+  cursor: zod
+    .string()
+    .regex(shopConversationsListMessagesQueryCursorRegExp)
+    .optional()
+    .describe(
+      "messageId của tin cũ nhất trang trước; trang kế tiếp lấy tin có ID nhỏ hơn."
+    ),
+  limit: zod
+    .number()
+    .min(1)
+    .max(shopConversationsListMessagesQueryLimitMax)
+    .default(shopConversationsListMessagesQueryLimitDefault),
+})
+
+export const shopConversationsListMessagesResponseItemsItemMessageIdRegExp =
+  new RegExp("^[1-9][0-9]{0,18}$")
+export const shopConversationsListMessagesResponseNextCursorOneRegExp =
+  new RegExp("^[1-9][0-9]{0,18}$")
+
+export const ShopConversationsListMessagesResponse = zod.object({
+  items: zod
+    .array(
+      zod.object({
+        messageId: zod
+          .string()
+          .regex(shopConversationsListMessagesResponseItemsItemMessageIdRegExp),
+        sender: zod.enum(["NguoiMua", "CuaHang"]),
+        content: zod.string(),
+        automatic: zod
+          .boolean()
+          .describe(
+            "true với tin trả lời tự động của gian hàng (S-037); không tính vào tỷ lệ phản hồi R-02."
+          ),
+        read: zod.boolean().describe("Bên nhận đã đọc tin này hay chưa."),
+        sentAt: zod.iso.datetime({ offset: true }),
+      })
+    )
+    .describe("Mới nhất trước, theo messageId giảm dần."),
+  nextCursor: zod
+    .string()
+    .regex(shopConversationsListMessagesResponseNextCursorOneRegExp)
+    .nullable(),
+})
+
+/**
+ * C-048 gửi tin văn bản tới gian hàng. Gian hàng bị khóa hoặc không còn hoạt động trả 409. Nếu gian hàng bật trả lời tự động (S-037), hệ thống gửi một tin automatic = true sau tin của người mua, tối đa một lần mỗi 24 giờ cho mỗi hội thoại (R-23).
+ */
+export const shopConversationsSendMessagePathConversationIdRegExp = new RegExp(
+  "^[1-9][0-9]{0,18}:[1-9][0-9]{0,18}$"
+)
+
+export const ShopConversationsSendMessageParams = zod.object({
+  conversationId: zod
+    .string()
+    .regex(shopConversationsSendMessagePathConversationIdRegExp),
+})
+
+export const shopConversationsSendMessageBodyContentMax = 2000
+
+export const shopConversationsSendMessageBodyContentRegExp = new RegExp("\\S")
+
+export const ShopConversationsSendMessageBody = zod.object({
+  content: zod
+    .string()
+    .min(1)
+    .max(shopConversationsSendMessageBodyContentMax)
+    .regex(shopConversationsSendMessageBodyContentRegExp)
+    .describe("Nội dung tin nhắn văn bản; chưa hỗ trợ tệp đính kèm."),
+})
+
+/**
+ * C-047 đánh dấu mọi tin của gian hàng trong hội thoại là đã đọc.
+ */
+export const shopConversationsMarkConversationReadPathConversationIdRegExp =
+  new RegExp("^[1-9][0-9]{0,18}:[1-9][0-9]{0,18}$")
+
+export const ShopConversationsMarkConversationReadParams = zod.object({
+  conversationId: zod
+    .string()
+    .regex(shopConversationsMarkConversationReadPathConversationIdRegExp),
+})
+
+export const ShopConversationsMarkConversationReadResponse = zod.object({
+  updatedCount: zod
+    .number()
+    .describe(
+      "Số tin của bên kia vừa đổi từ chưa đọc sang đã đọc; gọi lặp trả 0."
+    ),
+})
+
 export const getHealthResponseUptimeMin = 0
 
 export const GetHealthResponse = zod.object({
   status: zod.enum(["ok", "degraded", "down"]),
   uptime: zod.number().min(getHealthResponseUptimeMin),
   timestamp: zod.iso.datetime({ offset: true }),
+})
+
+/**
+ * C-012: cấu hình trang chủ đã xuất bản. Danh sách sản phẩm của trang chủ lấy từ listProducts với limit=8, tải thêm 8 mỗi lần (R-23).
+ */
+export const shopHomepageGetPublicHomepageResponseItemsItemItemIdRegExp =
+  new RegExp("^[1-9][0-9]{0,18}$")
+export const shopHomepageGetPublicHomepageResponseItemsItemCategoriesItemCategoryIdRegExp =
+  new RegExp("^[1-9][0-9]{0,18}$")
+
+export const ShopHomepageGetPublicHomepageResponse = zod.object({
+  publishedVersion: zod
+    .number()
+    .nullable()
+    .describe("Phiên bản cấu hình đã xuất bản; null khi chưa từng xuất bản."),
+  publishedAt: zod.iso.datetime({ offset: true }).nullable(),
+  items: zod
+    .array(
+      zod
+        .object({
+          itemId: zod
+            .string()
+            .regex(shopHomepageGetPublicHomepageResponseItemsItemItemIdRegExp),
+          kind: zod.enum(["banner", "ad", "category-section"]),
+          title: zod.string(),
+          imageUrl: zod.string().nullable(),
+          targetUrl: zod
+            .string()
+            .nullable()
+            .describe("Đường dẫn nội bộ khi bấm vào banner\/quảng cáo."),
+          categories: zod
+            .array(
+              zod
+                .object({
+                  categoryId: zod
+                    .string()
+                    .regex(
+                      shopHomepageGetPublicHomepageResponseItemsItemCategoriesItemCategoryIdRegExp
+                    ),
+                  name: zod.string(),
+                })
+                .describe("Danh mục sàn tham chiếu trong mục trang chủ.")
+            )
+            .describe(
+              "Chỉ có giá trị với category-section; rỗng với banner\/ad."
+            ),
+        })
+        .describe(
+          "Phần tử trang chủ đã xuất bản, chỉ gồm phần tử đang bật và nằm trong khung thời gian hiệu lực."
+        )
+    )
+    .describe("Theo thứ tự quản trị đã sắp xếp."),
 })
 
 export const BuyerLocationsListProvincesResponse = zod.object({
@@ -164,39 +2427,63 @@ export const BuyerLocationsListWardsResponse = zod.object({
   ),
 })
 
-export const BuyerProfileGetProfileResponse = zod.object({
-  id: zod
-    .string()
-    .describe(
-      "ID truyền qua HTTP là chuỗi thập phân và được backend kiểm tra, chuyển sang bigint."
-    ),
-  name: zod.string(),
-  email: zod.string(),
-  phone: zod.string(),
-})
+export const BuyerProfileGetProfileResponse = zod
+  .object({
+    id: zod
+      .string()
+      .describe(
+        "ID truyền qua HTTP là chuỗi thập phân và được backend kiểm tra, chuyển sang bigint."
+      ),
+    name: zod.string(),
+    email: zod.string(),
+    phone: zod.string(),
+    avatarUrl: zod.string().nullable(),
+  })
+  .describe("Hồ sơ người mua: thêm ảnh đại diện (null khi chưa có).")
 
 export const buyerProfileUpdateProfileBodyNameMax = 100
 
 export const buyerProfileUpdateProfileBodyNameRegExp = new RegExp("\\S")
+export const buyerProfileUpdateProfileBodyAvatarUrlOneMax = 255
 
-export const BuyerProfileUpdateProfileBody = zod.object({
-  name: zod
-    .string()
-    .min(1)
-    .max(buyerProfileUpdateProfileBodyNameMax)
-    .regex(buyerProfileUpdateProfileBodyNameRegExp),
-})
+export const buyerProfileUpdateProfileBodyAvatarUrlOneRegExp = new RegExp(
+  "^(?!.\*\\x5c)(https:\/\/[^\/\\s]+\/|\/(?!\/))[^\\s]\*$"
+)
 
-export const BuyerProfileUpdateProfileResponse = zod.object({
-  id: zod
-    .string()
-    .describe(
-      "ID truyền qua HTTP là chuỗi thập phân và được backend kiểm tra, chuyển sang bigint."
-    ),
-  name: zod.string(),
-  email: zod.string(),
-  phone: zod.string(),
-})
+export const BuyerProfileUpdateProfileBody = zod
+  .object({
+    name: zod
+      .string()
+      .min(1)
+      .max(buyerProfileUpdateProfileBodyNameMax)
+      .regex(buyerProfileUpdateProfileBodyNameRegExp)
+      .optional(),
+    avatarUrl: zod
+      .string()
+      .max(buyerProfileUpdateProfileBodyAvatarUrlOneMax)
+      .regex(buyerProfileUpdateProfileBodyAvatarUrlOneRegExp)
+      .describe(
+        "URL ảnh đại diện: https tuyệt đối hoặc đường dẫn nội bộ, tối đa 255 ký tự (cùng quy tắc ảnh cửa hàng)."
+      )
+      .nullish(),
+  })
+  .describe(
+    "Sửa hồ sơ người mua; trường không gửi giữ nguyên. avatarUrl là secure_url sau khi tải với purpose avatar; URL tạm anha\/tam\/<id người dùng>\/… được chuyển vào thư mục ảnh đại diện anha\/nguoi-mua\/<chuỗi ổn định theo tài khoản>\/ khi lưu. null xóa ảnh đại diện."
+  )
+
+export const BuyerProfileUpdateProfileResponse = zod
+  .object({
+    id: zod
+      .string()
+      .describe(
+        "ID truyền qua HTTP là chuỗi thập phân và được backend kiểm tra, chuyển sang bigint."
+      ),
+    name: zod.string(),
+    email: zod.string(),
+    phone: zod.string(),
+    avatarUrl: zod.string().nullable(),
+  })
+  .describe("Hồ sơ người mua: thêm ảnh đại diện (null khi chưa có).")
 
 export const buyerProfileCreateAddressBodyRecipientNameMax = 100
 
@@ -409,6 +2696,4223 @@ export const BuyerProfileChangePasswordBody = zod.object({
     .max(buyerProfileChangePasswordBodyConfirmPasswordMax),
 })
 
+/**
+ * C-051 liệt kê thông báo của người mua đang đăng nhập; mới nhất trước, cùng thời điểm theo ID giảm dần.
+ */
+export const shopNotificationsListNotificationsQueryCursorRegExp = new RegExp(
+  "^[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}:[0-9]{2}\\.[0-9]{3}Z\\|[1-9][0-9]{0,18}$"
+)
+export const shopNotificationsListNotificationsQueryLimitDefault = 20
+export const shopNotificationsListNotificationsQueryLimitMax = 100
+
+export const ShopNotificationsListNotificationsQueryParams = zod.object({
+  cursor: zod
+    .string()
+    .regex(shopNotificationsListNotificationsQueryCursorRegExp)
+    .optional(),
+  limit: zod
+    .number()
+    .min(1)
+    .max(shopNotificationsListNotificationsQueryLimitMax)
+    .default(shopNotificationsListNotificationsQueryLimitDefault),
+  read: zod
+    .boolean()
+    .optional()
+    .describe("Không truyền thì lấy tất cả; false chỉ lấy chưa đọc."),
+})
+
+export const shopNotificationsListNotificationsResponseItemsItemIdRegExp =
+  new RegExp("^[1-9][0-9]{0,18}$")
+export const shopNotificationsListNotificationsResponseNextCursorOneRegExp =
+  new RegExp(
+    "^[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}:[0-9]{2}\\.[0-9]{3}Z\\|[1-9][0-9]{0,18}$"
+  )
+
+export const ShopNotificationsListNotificationsResponse = zod.object({
+  items: zod.array(
+    zod.object({
+      id: zod
+        .string()
+        .regex(shopNotificationsListNotificationsResponseItemsItemIdRegExp)
+        .describe("ID thông báo bigint dương PostgreSQL, trả dưới dạng chuỗi."),
+      type: zod.enum([
+        "DonHang",
+        "ThanhToan",
+        "HoanTien",
+        "TranhChap",
+        "TinNhan",
+        "HeThong",
+      ]),
+      title: zod.string(),
+      content: zod.string(),
+      read: zod.boolean(),
+      sentAt: zod.iso.datetime({ offset: true }),
+    })
+  ),
+  nextCursor: zod
+    .string()
+    .regex(shopNotificationsListNotificationsResponseNextCursorOneRegExp)
+    .describe(
+      "Cursor gồm thời gian gửi UTC và ID, ngăn bằng |; trang kế tiếp lấy bản ghi cũ hơn. Cùng định dạng Admin A-042."
+    )
+    .nullable(),
+  unreadCount: zod
+    .number()
+    .describe(
+      "Tổng số thông báo chưa đọc của tài khoản, không phụ thuộc bộ lọc."
+    ),
+})
+
+/**
+ * C-053 đánh dấu mọi thông báo chưa đọc của người mua có sentAt không muộn hơn thời điểm bắt đầu xử lý; thông báo đến đồng thời sau mốc này giữ chưa đọc.
+ */
+export const ShopNotificationsMarkAllNotificationsReadResponse = zod.object({
+  updatedCount: zod
+    .number()
+    .describe(
+      "Số thông báo của chính tài khoản vừa đổi từ chưa đọc sang đã đọc; gọi lặp trả 0."
+    ),
+})
+
+/**
+ * C-052 đọc chi tiết thông báo của chính người mua; GET không đổi trạng thái đọc (R-06). Thông báo của tài khoản khác trả 404.
+ */
+export const shopNotificationsGetNotificationPathNotificationIdRegExp =
+  new RegExp("^[1-9][0-9]{0,18}$")
+
+export const ShopNotificationsGetNotificationParams = zod.object({
+  notificationId: zod
+    .string()
+    .regex(shopNotificationsGetNotificationPathNotificationIdRegExp),
+})
+
+export const shopNotificationsGetNotificationResponseOneIdRegExp = new RegExp(
+  "^[1-9][0-9]{0,18}$"
+)
+export const shopNotificationsGetNotificationResponseTwoTargetOneIdMax = 80
+
+export const ShopNotificationsGetNotificationResponse = zod
+  .object({
+    id: zod
+      .string()
+      .regex(shopNotificationsGetNotificationResponseOneIdRegExp)
+      .describe("ID thông báo bigint dương PostgreSQL, trả dưới dạng chuỗi."),
+    type: zod.enum([
+      "DonHang",
+      "ThanhToan",
+      "HoanTien",
+      "TranhChap",
+      "TinNhan",
+      "HeThong",
+    ]),
+    title: zod.string(),
+    content: zod.string(),
+    read: zod.boolean(),
+    sentAt: zod.iso.datetime({ offset: true }),
+  })
+  .and(
+    zod.object({
+      target: zod
+        .object({
+          kind: zod.enum([
+            "order",
+            "return",
+            "review",
+            "conversation",
+            "case",
+            "wallet",
+            "product",
+            "store",
+          ]),
+          id: zod
+            .string()
+            .max(shopNotificationsGetNotificationResponseTwoTargetOneIdMax),
+          code: zod
+            .string()
+            .nullable()
+            .describe(
+              "Mã công khai để dựng URL trình duyệt: product → mã sản phẩm, store và conversation → mã gian hàng, order\/return\/review → mã đơn shop, case → mã hồ sơ (CaseCode); null với wallet, khi không xác định được, và luôn null ở thông báo người bán."
+            ),
+          name: zod
+            .string()
+            .nullable()
+            .describe(
+              "Tên dùng làm slug URL: tên sản phẩm (product) hoặc tên gian hàng (store, conversation); null với loại khác và ở thông báo người bán."
+            ),
+        })
+        .describe(
+          "Đích điều hướng chỉ được trả khi backend đã xác minh người gọi còn quyền xem đối tượng; ngược lại trả null. id có định dạng theo kind: order dùng orderId:storeId, conversation dùng ConversationId, case dùng ID hồ sơ dạng complaint:id, report:id hoặc dispute:orderId:storeId, còn lại là bigint dạng chuỗi."
+        )
+        .nullable(),
+    })
+  )
+
+/**
+ * C-052 đánh dấu một thông báo của chính người mua là đã đọc; gọi lặp trả cùng kết quả.
+ */
+export const shopNotificationsMarkNotificationReadPathNotificationIdRegExp =
+  new RegExp("^[1-9][0-9]{0,18}$")
+
+export const ShopNotificationsMarkNotificationReadParams = zod.object({
+  notificationId: zod
+    .string()
+    .regex(shopNotificationsMarkNotificationReadPathNotificationIdRegExp),
+})
+
+export const shopNotificationsMarkNotificationReadResponseOneIdRegExp =
+  new RegExp("^[1-9][0-9]{0,18}$")
+export const shopNotificationsMarkNotificationReadResponseTwoTargetOneIdMax = 80
+
+export const ShopNotificationsMarkNotificationReadResponse = zod
+  .object({
+    id: zod
+      .string()
+      .regex(shopNotificationsMarkNotificationReadResponseOneIdRegExp)
+      .describe("ID thông báo bigint dương PostgreSQL, trả dưới dạng chuỗi."),
+    type: zod.enum([
+      "DonHang",
+      "ThanhToan",
+      "HoanTien",
+      "TranhChap",
+      "TinNhan",
+      "HeThong",
+    ]),
+    title: zod.string(),
+    content: zod.string(),
+    read: zod.boolean(),
+    sentAt: zod.iso.datetime({ offset: true }),
+  })
+  .and(
+    zod.object({
+      target: zod
+        .object({
+          kind: zod.enum([
+            "order",
+            "return",
+            "review",
+            "conversation",
+            "case",
+            "wallet",
+            "product",
+            "store",
+          ]),
+          id: zod
+            .string()
+            .max(
+              shopNotificationsMarkNotificationReadResponseTwoTargetOneIdMax
+            ),
+          code: zod
+            .string()
+            .nullable()
+            .describe(
+              "Mã công khai để dựng URL trình duyệt: product → mã sản phẩm, store và conversation → mã gian hàng, order\/return\/review → mã đơn shop, case → mã hồ sơ (CaseCode); null với wallet, khi không xác định được, và luôn null ở thông báo người bán."
+            ),
+          name: zod
+            .string()
+            .nullable()
+            .describe(
+              "Tên dùng làm slug URL: tên sản phẩm (product) hoặc tên gian hàng (store, conversation); null với loại khác và ở thông báo người bán."
+            ),
+        })
+        .describe(
+          "Đích điều hướng chỉ được trả khi backend đã xác minh người gọi còn quyền xem đối tượng; ngược lại trả null. id có định dạng theo kind: order dùng orderId:storeId, conversation dùng ConversationId, case dùng ID hồ sơ dạng complaint:id, report:id hoặc dispute:orderId:storeId, còn lại là bigint dạng chuỗi."
+        )
+        .nullable(),
+    })
+  )
+
+/**
+ * C-037 (gồm C-034–C-036): đặt đơn từ báo giá. Bắt buộc Idempotency-Key, lưu 24 giờ (R-21); trong thời gian đó gửi lại cùng khóa và payload trả lại kết quả cũ. Đặt từ giỏ thì xóa các dòng giỏ đã đặt; VNPay thất bại/hết hạn đưa chúng về giỏ (R-20).
+ */
+export const checkoutOrdersPlaceHeaderIdempotencyKeyMin = 16
+export const checkoutOrdersPlaceHeaderIdempotencyKeyMax = 128
+
+export const checkoutOrdersPlaceHeaderIdempotencyKeyRegExp = new RegExp(
+  "^[A-Za-z0-9_-]+$"
+)
+
+export const CheckoutOrdersPlaceHeader = zod.object({
+  "Idempotency-Key": zod
+    .string()
+    .min(checkoutOrdersPlaceHeaderIdempotencyKeyMin)
+    .max(checkoutOrdersPlaceHeaderIdempotencyKeyMax)
+    .regex(checkoutOrdersPlaceHeaderIdempotencyKeyRegExp)
+    .describe(
+      "Khóa chống ghi trùng do client sinh cho mỗi lần xác nhận báo giá, ví dụ UUID; server lưu 24 giờ (R-21)."
+    ),
+})
+
+export const checkoutOrdersPlaceBodyCheckoutIdRegExp = new RegExp(
+  "^[A-Za-z0-9_-]{1,256}$"
+)
+export const checkoutOrdersPlaceBodyStoreNotesItemStoreIdRegExp = new RegExp(
+  "^[1-9][0-9]{0,18}$"
+)
+export const checkoutOrdersPlaceBodyStoreNotesItemNoteMax = 500
+
+export const checkoutOrdersPlaceBodyStoreNotesMax = 100
+
+export const CheckoutOrdersPlaceBody = zod.object({
+  checkoutId: zod
+    .string()
+    .regex(checkoutOrdersPlaceBodyCheckoutIdRegExp)
+    .describe(
+      "Định danh báo giá dạng chuỗi mờ do backend cấp. Mỗi response báo giá có thể trả checkoutId mới; client luôn dùng giá trị của báo giá gần nhất."
+    ),
+  paymentMethod: zod
+    .enum(["COD", "QR", "Vi"])
+    .describe(
+      "Phương thức thanh toán của đơn chính: Ví Anhà, VNPay (QR) hoặc COD."
+    ),
+  storeNotes: zod
+    .array(
+      zod.object({
+        storeId: zod
+          .string()
+          .regex(checkoutOrdersPlaceBodyStoreNotesItemStoreIdRegExp),
+        note: zod.string().max(checkoutOrdersPlaceBodyStoreNotesItemNoteMax),
+      })
+    )
+    .max(checkoutOrdersPlaceBodyStoreNotesMax)
+    .optional()
+    .describe("Ghi chú riêng cho từng đơn shop (R-03)."),
+})
+
+/**
+ * C-038: đơn shop của người mua hiện tại, mới nhất trước (placedAt giảm dần, rồi orderId, storeId).
+ */
+export const buyerOrdersListBuyerOrdersQueryCursorMax = 200
+
+export const buyerOrdersListBuyerOrdersQueryCursorRegExp = new RegExp(
+  "^[A-Za-z0-9_-]+$"
+)
+export const buyerOrdersListBuyerOrdersQueryLimitDefault = 10
+export const buyerOrdersListBuyerOrdersQueryLimitMax = 50
+
+export const BuyerOrdersListBuyerOrdersQueryParams = zod.object({
+  cursor: zod
+    .string()
+    .min(1)
+    .max(buyerOrdersListBuyerOrdersQueryCursorMax)
+    .regex(buyerOrdersListBuyerOrdersQueryCursorRegExp)
+    .optional(),
+  limit: zod
+    .number()
+    .min(1)
+    .max(buyerOrdersListBuyerOrdersQueryLimitMax)
+    .default(buyerOrdersListBuyerOrdersQueryLimitDefault)
+    .describe("Mặc định 10 theo kịch bản C-038."),
+  status: zod
+    .enum([
+      "ChoXacNhan",
+      "DangChuanBi",
+      "DangGiao",
+      "DaGiao",
+      "DaNhan",
+      "DaHuy",
+      "DangHoanHang",
+      "DaHoanTien",
+    ])
+    .optional(),
+  from: zod
+    .string()
+    .optional()
+    .describe("Ngày đặt từ (YYYY-MM-DD, Asia\/Ho_Chi_Minh, bao gồm)."),
+  to: zod
+    .string()
+    .optional()
+    .describe("Ngày đặt đến (YYYY-MM-DD, Asia\/Ho_Chi_Minh, bao gồm)."),
+})
+
+export const buyerOrdersListBuyerOrdersResponseItemsItemOrderIdRegExp =
+  new RegExp("^[1-9][0-9]{0,18}$")
+export const buyerOrdersListBuyerOrdersResponseItemsItemStoreIdRegExp =
+  new RegExp("^[1-9][0-9]{0,18}$")
+export const buyerOrdersListBuyerOrdersResponseItemsItemTotalOneRegExp =
+  new RegExp("^(0|[1-9][0-9]{0,14})$")
+export const buyerOrdersListBuyerOrdersResponseItemsItemItemsItemVariantIdOneRegExp =
+  new RegExp("^[1-9][0-9]{0,18}$")
+export const buyerOrdersListBuyerOrdersResponseItemsItemItemsItemProductIdRegExp =
+  new RegExp("^[1-9][0-9]{0,18}$")
+
+export const buyerOrdersListBuyerOrdersResponseItemsItemItemsItemUnitPriceOneRegExp =
+  new RegExp("^(0|[1-9][0-9]{0,14})$")
+export const buyerOrdersListBuyerOrdersResponseItemsItemItemsItemDiscountOneRegExp =
+  new RegExp("^(0|[1-9][0-9]{0,14})$")
+export const buyerOrdersListBuyerOrdersResponseItemsItemItemsItemTotalOneRegExp =
+  new RegExp("^(0|[1-9][0-9]{0,14})$")
+export const buyerOrdersListBuyerOrdersResponseItemsItemLatestEventOneEventIdRegExp =
+  new RegExp("^[1-9][0-9]{0,18}$")
+
+export const BuyerOrdersListBuyerOrdersResponse = zod.object({
+  nextCursor: zod.string().nullable(),
+  total: zod.number(),
+  items: zod.array(
+    zod
+      .object({
+        orderId: zod
+          .string()
+          .regex(buyerOrdersListBuyerOrdersResponseItemsItemOrderIdRegExp)
+          .describe(
+            "ID bigint dương PostgreSQL truyền qua HTTP dạng chuỗi thập phân."
+          ),
+        storeId: zod
+          .string()
+          .regex(buyerOrdersListBuyerOrdersResponseItemsItemStoreIdRegExp)
+          .describe(
+            "ID bigint dương PostgreSQL truyền qua HTTP dạng chuỗi thập phân."
+          ),
+        storeName: zod.string(),
+        orderCode: zod.string().describe("Mã đơn chính hiển thị."),
+        storeOrderCode: zod.string().describe("Mã đơn shop hiển thị."),
+        placedAt: zod.iso.datetime({ offset: true }),
+        status: zod
+          .enum([
+            "ChoXacNhan",
+            "DangChuanBi",
+            "DangGiao",
+            "DaGiao",
+            "DaNhan",
+            "DaHuy",
+            "DangHoanHang",
+            "DaHoanTien",
+          ])
+          .describe(
+            "Trạng thái đơn shop (DonHangRieng.trangThaiDon). Chuyển trạng thái (R-12, R-13, R-19, R-20):\n- ChoXacNhan: vừa đặt (đơn VNPay chỉ hiện với shop sau khi thanh toán thành công); người mua được hủy, shop được xác nhận\/từ chối → DangChuanBi hoặc DaHuy.\n- DangChuanBi: shop đã xác nhận, đang chuẩn bị → DangGiao.\n- DangGiao: shop đã bàn giao vận chuyển → DaGiao do hệ thống giả lập. Vẫn tiếp tục khi gian hàng chuyển TamDong\/BiKhoa.\n- DaGiao: đã giao; người mua được yêu cầu hoàn hàng tới returnDeadlineAt = deliveredAt + 7 ngày. Người mua xác nhận đã nhận, hoặc quá 7 ngày không có yêu cầu hoàn → DaNhan; có yêu cầu hoàn → DangHoanHang.\n- DaNhan: hoàn thành và giải ngân cho shop; không còn quyền hoàn hàng, không thu hồi sau giải ngân.\n- DaHuy: người mua hủy, shop từ chối, VNPay thất bại\/hết hạn, hoặc gian hàng chuyển TamDong\/BiKhoa khi đơn còn ChoXacNhan\/DangChuanBi (R-20); khoản đã thu hoàn vào Ví Anhà (R-15).\n- DangHoanHang: có phiếu hoàn hàng đang xử lý hoặc tranh chấp. Phiếu DaHuy hoặc TuChoi → DaNhan; phiếu HoanTat → DaHoanTien.\n- DaHoanTien: đã hoàn toàn bộ khoản đã thu vào Ví Anhà (R-15)."
+          ),
+        paymentMethod: zod
+          .enum(["COD", "QR", "Vi"])
+          .describe(
+            "Phương thức thanh toán của đơn chính: Ví Anhà, VNPay (QR) hoặc COD."
+          ),
+        paymentStatus: zod
+          .enum(["Cho", "ThanhCong", "ThatBai", "Huy"])
+          .describe(
+            "Trạng thái thanh toán của đơn chính (DonHang.trangThai): Cho = chờ thanh toán\/chưa thu COD, ThanhCong, ThatBai, Huy. Trong thống kê và tiền tạm giữ, đơn shop COD được tính là đã thanh toán từ khi DaGiao (R-22)."
+          ),
+        total: zod
+          .string()
+          .regex(buyerOrdersListBuyerOrdersResponseItemsItemTotalOneRegExp)
+          .describe("Số tiền VND nguyên, không âm, dạng chuỗi thập phân.")
+          .describe(
+            "Tổng phải trả của đơn shop = tiền hàng − giảm giá + phí giao."
+          ),
+        items: zod.array(
+          zod
+            .object({
+              variantId: zod
+                .string()
+                .regex(
+                  buyerOrdersListBuyerOrdersResponseItemsItemItemsItemVariantIdOneRegExp
+                )
+                .describe(
+                  "ID bigint dương PostgreSQL truyền qua HTTP dạng chuỗi thập phân."
+                )
+                .describe("Dòng đơn khóa theo (orderId, storeId, variantId)."),
+              productId: zod
+                .string()
+                .regex(
+                  buyerOrdersListBuyerOrdersResponseItemsItemItemsItemProductIdRegExp
+                )
+                .describe(
+                  "ID bigint dương PostgreSQL truyền qua HTTP dạng chuỗi thập phân."
+                ),
+              productCode: zod
+                .string()
+                .describe(
+                  "Mã sản phẩm công khai (SP…) để dẫn tới trang sản phẩm trên storefront; vẫn có khi sản phẩm đã ẩn\/xóa (trang sản phẩm khi đó trả 404)."
+                ),
+              name: zod.string(),
+              variantName: zod.string(),
+              quantity: zod.number().min(1),
+              unitPrice: zod
+                .string()
+                .regex(
+                  buyerOrdersListBuyerOrdersResponseItemsItemItemsItemUnitPriceOneRegExp
+                )
+                .describe("Số tiền VND nguyên, không âm, dạng chuỗi thập phân.")
+                .describe("Đơn giá sau giá sỉ tại thời điểm đặt."),
+              discount: zod
+                .string()
+                .regex(
+                  buyerOrdersListBuyerOrdersResponseItemsItemItemsItemDiscountOneRegExp
+                )
+                .describe("Số tiền VND nguyên, không âm, dạng chuỗi thập phân.")
+                .describe("Phần giảm giá voucher phân bổ cho dòng."),
+              total: zod
+                .string()
+                .regex(
+                  buyerOrdersListBuyerOrdersResponseItemsItemItemsItemTotalOneRegExp
+                )
+                .describe("Số tiền VND nguyên, không âm, dạng chuỗi thập phân.")
+                .describe("quantity × unitPrice − discount."),
+              imageUrl: zod.string().nullable(),
+            })
+            .describe(
+              "Dòng hàng snapshot tại thời điểm đặt; giữ nguyên khi sản phẩm\/biến thể bị ẩn hoặc xóa."
+            )
+        ),
+        latestEvent: zod
+          .object({
+            eventId: zod
+              .string()
+              .regex(
+                buyerOrdersListBuyerOrdersResponseItemsItemLatestEventOneEventIdRegExp
+              )
+              .describe(
+                "ID bigint dương PostgreSQL truyền qua HTTP dạng chuỗi thập phân."
+              ),
+            type: zod
+              .enum([
+                "DatHang",
+                "ThanhToan",
+                "XacNhan",
+                "TuChoi",
+                "Huy",
+                "GiaoVanChuyen",
+                "DaGiao",
+                "DaNhan",
+                "YeuCauHoan",
+                "ChapNhanHoan",
+                "GuiHangTra",
+                "NhanHangTra",
+                "HuyHoan",
+                "TuChoiHoan",
+                "PhanQuyet",
+                "HoanTien",
+              ])
+              .describe(
+                "Loại sự kiện trên dòng thời gian đơn shop và hoàn hàng. GuiHangTra: người mua gửi hàng trả; NhanHangTra: shop xác nhận đã nhận hàng trả; HuyHoan: phiếu hoàn bị hủy do quá hạn gửi hàng; TuChoiHoan: shop từ chối yêu cầu hoàn và mở tranh chấp (R-24)."
+              ),
+            actor: zod
+              .enum(["NguoiMua", "NguoiBan", "HeThong", "NhanVienSan"])
+              .describe("Bên thực hiện một thao tác trên đơn."),
+            title: zod
+              .string()
+              .describe("Tiêu đề hiển thị tiếng Việt do server sinh."),
+            description: zod.string().nullable(),
+            occurredAt: zod.iso.datetime({ offset: true }),
+          })
+          .describe(
+            "Một mốc trên dòng thời gian, sắp tăng dần theo occurredAt."
+          )
+          .nullable(),
+        returnStatus: zod
+          .enum([
+            "ChoNguoiBan",
+            "ChoGuiTra",
+            "DangGuiTra",
+            "DangTranhChap",
+            "HoanTat",
+            "TuChoi",
+            "DaHuy",
+          ])
+          .describe(
+            "Trạng thái phiếu hoàn hàng (HoanHang.trangThai, R-19):\n- ChoNguoiBan: chờ shop chấp nhận hoặc từ chối trước sellerResponseDeadlineAt (3 ngày); chấp nhận hoặc quá hạn (tự chấp nhận) → ChoGuiTra; từ chối → DangTranhChap (R-24).\n- ChoGuiTra: đã chấp nhận, chờ người mua gửi hàng trả trước buyerShipDeadlineAt (7 ngày); quá hạn → DaHuy.\n- DangGuiTra: người mua đã gửi hàng trả; shop xác nhận đã nhận → HoanTat. Không có tranh chấp sau khi nhận hàng trả (R-24).\n- DangTranhChap: shop đã từ chối, chờ sàn phân xử (A-033); phân xử trước, gửi hàng sau: NguoiMuaThang → ChoGuiTra, NguoiBanThang → TuChoi (R-24).\n- HoanTat: đã hoàn toàn bộ khoản đã thu vào Ví Anhà (R-15); đơn shop DaHoanTien.\n- TuChoi: sàn phân xử shop thắng (NguoiBanThang), không hoàn tiền; đơn shop DaNhan và giải ngân.\n- DaHuy: người mua không gửi hàng trong hạn; đơn shop DaNhan và giải ngân."
+          )
+          .nullable(),
+      })
+      .describe(
+        "Một đơn shop (cặp orderId\/storeId) trong lịch sử của người mua."
+      )
+  ),
+})
+
+/**
+ * C-039: chi tiết đơn shop theo mã đơn shop (storeOrderCode, DS…) cho URL trình duyệt; mã không phân biệt hoa thường. Trả 404 khi mã không tồn tại hoặc đơn không thuộc người mua.
+ */
+export const buyerOrdersGetBuyerOrderByCodePathStoreOrderCodeRegExp =
+  new RegExp("^[A-Za-z0-9]{1,20}$")
+
+export const BuyerOrdersGetBuyerOrderByCodeParams = zod.object({
+  storeOrderCode: zod
+    .string()
+    .regex(buyerOrdersGetBuyerOrderByCodePathStoreOrderCodeRegExp),
+})
+
+export const buyerOrdersGetBuyerOrderByCodeResponseOneOrderIdRegExp =
+  new RegExp("^[1-9][0-9]{0,18}$")
+export const buyerOrdersGetBuyerOrderByCodeResponseOneStoreIdRegExp =
+  new RegExp("^[1-9][0-9]{0,18}$")
+export const buyerOrdersGetBuyerOrderByCodeResponseOneTotalOneRegExp =
+  new RegExp("^(0|[1-9][0-9]{0,14})$")
+export const buyerOrdersGetBuyerOrderByCodeResponseOneItemsItemVariantIdOneRegExp =
+  new RegExp("^[1-9][0-9]{0,18}$")
+export const buyerOrdersGetBuyerOrderByCodeResponseOneItemsItemProductIdRegExp =
+  new RegExp("^[1-9][0-9]{0,18}$")
+
+export const buyerOrdersGetBuyerOrderByCodeResponseOneItemsItemUnitPriceOneRegExp =
+  new RegExp("^(0|[1-9][0-9]{0,14})$")
+export const buyerOrdersGetBuyerOrderByCodeResponseOneItemsItemDiscountOneRegExp =
+  new RegExp("^(0|[1-9][0-9]{0,14})$")
+export const buyerOrdersGetBuyerOrderByCodeResponseOneItemsItemTotalOneRegExp =
+  new RegExp("^(0|[1-9][0-9]{0,14})$")
+export const buyerOrdersGetBuyerOrderByCodeResponseOneLatestEventOneEventIdRegExp =
+  new RegExp("^[1-9][0-9]{0,18}$")
+export const buyerOrdersGetBuyerOrderByCodeResponseTwoSubtotalOneRegExp =
+  new RegExp("^(0|[1-9][0-9]{0,14})$")
+export const buyerOrdersGetBuyerOrderByCodeResponseTwoShippingFeeRegExp =
+  new RegExp("^(0|[1-9][0-9]{0,14})$")
+export const buyerOrdersGetBuyerOrderByCodeResponseTwoDiscountRegExp =
+  new RegExp("^(0|[1-9][0-9]{0,14})$")
+export const buyerOrdersGetBuyerOrderByCodeResponseTwoRefundOneAmountRegExp =
+  new RegExp("^(0|[1-9][0-9]{0,14})$")
+export const buyerOrdersGetBuyerOrderByCodeResponseTwoTimelineItemEventIdRegExp =
+  new RegExp("^[1-9][0-9]{0,18}$")
+
+export const BuyerOrdersGetBuyerOrderByCodeResponse = zod
+  .object({
+    orderId: zod
+      .string()
+      .regex(buyerOrdersGetBuyerOrderByCodeResponseOneOrderIdRegExp)
+      .describe(
+        "ID bigint dương PostgreSQL truyền qua HTTP dạng chuỗi thập phân."
+      ),
+    storeId: zod
+      .string()
+      .regex(buyerOrdersGetBuyerOrderByCodeResponseOneStoreIdRegExp)
+      .describe(
+        "ID bigint dương PostgreSQL truyền qua HTTP dạng chuỗi thập phân."
+      ),
+    storeName: zod.string(),
+    orderCode: zod.string().describe("Mã đơn chính hiển thị."),
+    storeOrderCode: zod.string().describe("Mã đơn shop hiển thị."),
+    placedAt: zod.iso.datetime({ offset: true }),
+    status: zod
+      .enum([
+        "ChoXacNhan",
+        "DangChuanBi",
+        "DangGiao",
+        "DaGiao",
+        "DaNhan",
+        "DaHuy",
+        "DangHoanHang",
+        "DaHoanTien",
+      ])
+      .describe(
+        "Trạng thái đơn shop (DonHangRieng.trangThaiDon). Chuyển trạng thái (R-12, R-13, R-19, R-20):\n- ChoXacNhan: vừa đặt (đơn VNPay chỉ hiện với shop sau khi thanh toán thành công); người mua được hủy, shop được xác nhận\/từ chối → DangChuanBi hoặc DaHuy.\n- DangChuanBi: shop đã xác nhận, đang chuẩn bị → DangGiao.\n- DangGiao: shop đã bàn giao vận chuyển → DaGiao do hệ thống giả lập. Vẫn tiếp tục khi gian hàng chuyển TamDong\/BiKhoa.\n- DaGiao: đã giao; người mua được yêu cầu hoàn hàng tới returnDeadlineAt = deliveredAt + 7 ngày. Người mua xác nhận đã nhận, hoặc quá 7 ngày không có yêu cầu hoàn → DaNhan; có yêu cầu hoàn → DangHoanHang.\n- DaNhan: hoàn thành và giải ngân cho shop; không còn quyền hoàn hàng, không thu hồi sau giải ngân.\n- DaHuy: người mua hủy, shop từ chối, VNPay thất bại\/hết hạn, hoặc gian hàng chuyển TamDong\/BiKhoa khi đơn còn ChoXacNhan\/DangChuanBi (R-20); khoản đã thu hoàn vào Ví Anhà (R-15).\n- DangHoanHang: có phiếu hoàn hàng đang xử lý hoặc tranh chấp. Phiếu DaHuy hoặc TuChoi → DaNhan; phiếu HoanTat → DaHoanTien.\n- DaHoanTien: đã hoàn toàn bộ khoản đã thu vào Ví Anhà (R-15)."
+      ),
+    paymentMethod: zod
+      .enum(["COD", "QR", "Vi"])
+      .describe(
+        "Phương thức thanh toán của đơn chính: Ví Anhà, VNPay (QR) hoặc COD."
+      ),
+    paymentStatus: zod
+      .enum(["Cho", "ThanhCong", "ThatBai", "Huy"])
+      .describe(
+        "Trạng thái thanh toán của đơn chính (DonHang.trangThai): Cho = chờ thanh toán\/chưa thu COD, ThanhCong, ThatBai, Huy. Trong thống kê và tiền tạm giữ, đơn shop COD được tính là đã thanh toán từ khi DaGiao (R-22)."
+      ),
+    total: zod
+      .string()
+      .regex(buyerOrdersGetBuyerOrderByCodeResponseOneTotalOneRegExp)
+      .describe("Số tiền VND nguyên, không âm, dạng chuỗi thập phân.")
+      .describe(
+        "Tổng phải trả của đơn shop = tiền hàng − giảm giá + phí giao."
+      ),
+    items: zod.array(
+      zod
+        .object({
+          variantId: zod
+            .string()
+            .regex(
+              buyerOrdersGetBuyerOrderByCodeResponseOneItemsItemVariantIdOneRegExp
+            )
+            .describe(
+              "ID bigint dương PostgreSQL truyền qua HTTP dạng chuỗi thập phân."
+            )
+            .describe("Dòng đơn khóa theo (orderId, storeId, variantId)."),
+          productId: zod
+            .string()
+            .regex(
+              buyerOrdersGetBuyerOrderByCodeResponseOneItemsItemProductIdRegExp
+            )
+            .describe(
+              "ID bigint dương PostgreSQL truyền qua HTTP dạng chuỗi thập phân."
+            ),
+          productCode: zod
+            .string()
+            .describe(
+              "Mã sản phẩm công khai (SP…) để dẫn tới trang sản phẩm trên storefront; vẫn có khi sản phẩm đã ẩn\/xóa (trang sản phẩm khi đó trả 404)."
+            ),
+          name: zod.string(),
+          variantName: zod.string(),
+          quantity: zod.number().min(1),
+          unitPrice: zod
+            .string()
+            .regex(
+              buyerOrdersGetBuyerOrderByCodeResponseOneItemsItemUnitPriceOneRegExp
+            )
+            .describe("Số tiền VND nguyên, không âm, dạng chuỗi thập phân.")
+            .describe("Đơn giá sau giá sỉ tại thời điểm đặt."),
+          discount: zod
+            .string()
+            .regex(
+              buyerOrdersGetBuyerOrderByCodeResponseOneItemsItemDiscountOneRegExp
+            )
+            .describe("Số tiền VND nguyên, không âm, dạng chuỗi thập phân.")
+            .describe("Phần giảm giá voucher phân bổ cho dòng."),
+          total: zod
+            .string()
+            .regex(
+              buyerOrdersGetBuyerOrderByCodeResponseOneItemsItemTotalOneRegExp
+            )
+            .describe("Số tiền VND nguyên, không âm, dạng chuỗi thập phân.")
+            .describe("quantity × unitPrice − discount."),
+          imageUrl: zod.string().nullable(),
+        })
+        .describe(
+          "Dòng hàng snapshot tại thời điểm đặt; giữ nguyên khi sản phẩm\/biến thể bị ẩn hoặc xóa."
+        )
+    ),
+    latestEvent: zod
+      .object({
+        eventId: zod
+          .string()
+          .regex(
+            buyerOrdersGetBuyerOrderByCodeResponseOneLatestEventOneEventIdRegExp
+          )
+          .describe(
+            "ID bigint dương PostgreSQL truyền qua HTTP dạng chuỗi thập phân."
+          ),
+        type: zod
+          .enum([
+            "DatHang",
+            "ThanhToan",
+            "XacNhan",
+            "TuChoi",
+            "Huy",
+            "GiaoVanChuyen",
+            "DaGiao",
+            "DaNhan",
+            "YeuCauHoan",
+            "ChapNhanHoan",
+            "GuiHangTra",
+            "NhanHangTra",
+            "HuyHoan",
+            "TuChoiHoan",
+            "PhanQuyet",
+            "HoanTien",
+          ])
+          .describe(
+            "Loại sự kiện trên dòng thời gian đơn shop và hoàn hàng. GuiHangTra: người mua gửi hàng trả; NhanHangTra: shop xác nhận đã nhận hàng trả; HuyHoan: phiếu hoàn bị hủy do quá hạn gửi hàng; TuChoiHoan: shop từ chối yêu cầu hoàn và mở tranh chấp (R-24)."
+          ),
+        actor: zod
+          .enum(["NguoiMua", "NguoiBan", "HeThong", "NhanVienSan"])
+          .describe("Bên thực hiện một thao tác trên đơn."),
+        title: zod
+          .string()
+          .describe("Tiêu đề hiển thị tiếng Việt do server sinh."),
+        description: zod.string().nullable(),
+        occurredAt: zod.iso.datetime({ offset: true }),
+      })
+      .describe("Một mốc trên dòng thời gian, sắp tăng dần theo occurredAt.")
+      .nullable(),
+    returnStatus: zod
+      .enum([
+        "ChoNguoiBan",
+        "ChoGuiTra",
+        "DangGuiTra",
+        "DangTranhChap",
+        "HoanTat",
+        "TuChoi",
+        "DaHuy",
+      ])
+      .describe(
+        "Trạng thái phiếu hoàn hàng (HoanHang.trangThai, R-19):\n- ChoNguoiBan: chờ shop chấp nhận hoặc từ chối trước sellerResponseDeadlineAt (3 ngày); chấp nhận hoặc quá hạn (tự chấp nhận) → ChoGuiTra; từ chối → DangTranhChap (R-24).\n- ChoGuiTra: đã chấp nhận, chờ người mua gửi hàng trả trước buyerShipDeadlineAt (7 ngày); quá hạn → DaHuy.\n- DangGuiTra: người mua đã gửi hàng trả; shop xác nhận đã nhận → HoanTat. Không có tranh chấp sau khi nhận hàng trả (R-24).\n- DangTranhChap: shop đã từ chối, chờ sàn phân xử (A-033); phân xử trước, gửi hàng sau: NguoiMuaThang → ChoGuiTra, NguoiBanThang → TuChoi (R-24).\n- HoanTat: đã hoàn toàn bộ khoản đã thu vào Ví Anhà (R-15); đơn shop DaHoanTien.\n- TuChoi: sàn phân xử shop thắng (NguoiBanThang), không hoàn tiền; đơn shop DaNhan và giải ngân.\n- DaHuy: người mua không gửi hàng trong hạn; đơn shop DaNhan và giải ngân."
+      )
+      .nullable(),
+  })
+  .describe("Một đơn shop (cặp orderId\/storeId) trong lịch sử của người mua.")
+  .and(
+    zod.object({
+      shippingAddress: zod
+        .object({
+          recipientName: zod.string(),
+          phone: zod.string(),
+          province: zod.string(),
+          ward: zod.string(),
+          detail: zod.string(),
+          address: zod.string().describe("Địa chỉ đầy đủ đã ghép để hiển thị."),
+        })
+        .describe("Địa chỉ giao snapshot ở đơn chính."),
+      note: zod
+        .string()
+        .nullable()
+        .describe("Ghi chú người mua cho shop lúc đặt."),
+      voucherCode: zod.string().nullable(),
+      subtotal: zod
+        .string()
+        .regex(buyerOrdersGetBuyerOrderByCodeResponseTwoSubtotalOneRegExp)
+        .describe("Số tiền VND nguyên, không âm, dạng chuỗi thập phân.")
+        .describe("Tổng tiền hàng trước giảm giá."),
+      shippingFee: zod
+        .string()
+        .regex(buyerOrdersGetBuyerOrderByCodeResponseTwoShippingFeeRegExp)
+        .describe("Số tiền VND nguyên, không âm, dạng chuỗi thập phân."),
+      discount: zod
+        .string()
+        .regex(buyerOrdersGetBuyerOrderByCodeResponseTwoDiscountRegExp)
+        .describe("Số tiền VND nguyên, không âm, dạng chuỗi thập phân."),
+      trackingCode: zod.string().nullable(),
+      timestamps: zod
+        .object({
+          placedAt: zod.iso.datetime({ offset: true }),
+          confirmedAt: zod.iso.datetime({ offset: true }).nullable(),
+          shippedAt: zod.iso.datetime({ offset: true }).nullable(),
+          expectedDeliveryDate: zod
+            .string()
+            .describe("Ngày thuần theo múi giờ nghiệp vụ Việt Nam.")
+            .nullable()
+            .describe(
+              "Ngày giao dự kiến (ngày thuần Asia\/Ho_Chi_Minh, YYYY-MM-DD)."
+            ),
+          deliveredAt: zod.iso.datetime({ offset: true }).nullable(),
+          autoCompleteAt: zod.iso
+            .datetime({ offset: true })
+            .nullable()
+            .describe(
+              "Thời điểm hệ thống tự chuyển DaNhan nếu đơn còn DaGiao và chưa có yêu cầu hoàn: deliveredAt + 7 ngày, bằng returnDeadlineAt (R-19); null khi chưa DaGiao."
+            ),
+          receivedAt: zod.iso
+            .datetime({ offset: true })
+            .nullable()
+            .describe(
+              "Thời điểm chuyển DaNhan (người mua xác nhận, hệ thống tự xác nhận, phiếu hoàn DaHuy hoặc TuChoi); cũng là thời điểm giải ngân cho shop."
+            ),
+          receiptConfirmedBy: zod
+            .enum(["NguoiMua", "HeThong"])
+            .nullable()
+            .describe(
+              "NguoiMua khi người mua bấm Đã nhận; HeThong với mọi trường hợp tự chuyển DaNhan."
+            ),
+          returnDeadlineAt: zod.iso
+            .datetime({ offset: true })
+            .nullable()
+            .describe(
+              "Hạn gửi yêu cầu hoàn hàng: deliveredAt + 7 ngày, chỉ áp dụng khi đơn còn DaGiao (R-19); null khi chưa DaGiao."
+            ),
+          cancelledAt: zod.iso.datetime({ offset: true }).nullable(),
+        })
+        .describe(
+          "Mốc thời gian đơn shop (R-13, R-19). Cơ chế đếm thời gian còn mở; các mốc hạn là giá trị server đã tính."
+        ),
+      cancellation: zod
+        .object({
+          cancelledBy: zod
+            .enum(["NguoiMua", "NguoiBan", "HeThong", "NhanVienSan"])
+            .describe("Bên thực hiện một thao tác trên đơn."),
+          reason: zod.string(),
+          cancelledAt: zod.iso.datetime({ offset: true }),
+        })
+        .describe(
+          "Lý do hủy\/từ chối đơn shop. Hủy do gian hàng TamDong\/BiKhoa (R-20) hoặc VNPay thất bại\/hết hạn có cancelledBy = HeThong."
+        )
+        .nullable(),
+      refund: zod
+        .object({
+          status: zod
+            .enum(["Khong", "ChoKichHoatVi", "DaHoan", "QuaHan"])
+            .describe(
+              "Trạng thái hoàn tiền của đơn shop (DonHangRieng.trangThaiHoanTien): Khong, ChoKichHoatVi (ví người mua chưa kích hoạt), DaHoan, QuaHan (hết hạn nhận)."
+            ),
+          amount: zod
+            .string()
+            .regex(
+              buyerOrdersGetBuyerOrderByCodeResponseTwoRefundOneAmountRegExp
+            )
+            .describe("Số tiền VND nguyên, không âm, dạng chuỗi thập phân."),
+          destination: zod.enum(["ViAnha"]),
+          refundedAt: zod.iso.datetime({ offset: true }).nullable(),
+          claimDeadlineAt: zod.iso
+            .datetime({ offset: true })
+            .nullable()
+            .describe(
+              "Hạn kích hoạt ví để nhận tiền khi status = ChoKichHoatVi."
+            ),
+        })
+        .describe(
+          "Hoàn tiền của đơn shop; luôn vào Ví Anhà của người mua (R-15). null khi không phát sinh hoàn tiền."
+        )
+        .nullable(),
+      returnRequest: zod
+        .object({
+          returnCode: zod.string(),
+          status: zod
+            .enum([
+              "ChoNguoiBan",
+              "ChoGuiTra",
+              "DangGuiTra",
+              "DangTranhChap",
+              "HoanTat",
+              "TuChoi",
+              "DaHuy",
+            ])
+            .describe(
+              "Trạng thái phiếu hoàn hàng (HoanHang.trangThai, R-19):\n- ChoNguoiBan: chờ shop chấp nhận hoặc từ chối trước sellerResponseDeadlineAt (3 ngày); chấp nhận hoặc quá hạn (tự chấp nhận) → ChoGuiTra; từ chối → DangTranhChap (R-24).\n- ChoGuiTra: đã chấp nhận, chờ người mua gửi hàng trả trước buyerShipDeadlineAt (7 ngày); quá hạn → DaHuy.\n- DangGuiTra: người mua đã gửi hàng trả; shop xác nhận đã nhận → HoanTat. Không có tranh chấp sau khi nhận hàng trả (R-24).\n- DangTranhChap: shop đã từ chối, chờ sàn phân xử (A-033); phân xử trước, gửi hàng sau: NguoiMuaThang → ChoGuiTra, NguoiBanThang → TuChoi (R-24).\n- HoanTat: đã hoàn toàn bộ khoản đã thu vào Ví Anhà (R-15); đơn shop DaHoanTien.\n- TuChoi: sàn phân xử shop thắng (NguoiBanThang), không hoàn tiền; đơn shop DaNhan và giải ngân.\n- DaHuy: người mua không gửi hàng trong hạn; đơn shop DaNhan và giải ngân."
+            ),
+          requestedAt: zod.iso.datetime({ offset: true }),
+          sellerResponseDeadlineAt: zod.iso.datetime({ offset: true }),
+          buyerShipDeadlineAt: zod.iso
+            .datetime({ offset: true })
+            .nullable()
+            .describe(
+              "Hạn người mua gửi hàng trả; null khi phiếu chưa được chấp nhận."
+            ),
+        })
+        .describe("Tóm tắt hoàn hàng nhúng trong chi tiết đơn.")
+        .nullable(),
+      timeline: zod
+        .array(
+          zod
+            .object({
+              eventId: zod
+                .string()
+                .regex(
+                  buyerOrdersGetBuyerOrderByCodeResponseTwoTimelineItemEventIdRegExp
+                )
+                .describe(
+                  "ID bigint dương PostgreSQL truyền qua HTTP dạng chuỗi thập phân."
+                ),
+              type: zod
+                .enum([
+                  "DatHang",
+                  "ThanhToan",
+                  "XacNhan",
+                  "TuChoi",
+                  "Huy",
+                  "GiaoVanChuyen",
+                  "DaGiao",
+                  "DaNhan",
+                  "YeuCauHoan",
+                  "ChapNhanHoan",
+                  "GuiHangTra",
+                  "NhanHangTra",
+                  "HuyHoan",
+                  "TuChoiHoan",
+                  "PhanQuyet",
+                  "HoanTien",
+                ])
+                .describe(
+                  "Loại sự kiện trên dòng thời gian đơn shop và hoàn hàng. GuiHangTra: người mua gửi hàng trả; NhanHangTra: shop xác nhận đã nhận hàng trả; HuyHoan: phiếu hoàn bị hủy do quá hạn gửi hàng; TuChoiHoan: shop từ chối yêu cầu hoàn và mở tranh chấp (R-24)."
+                ),
+              actor: zod
+                .enum(["NguoiMua", "NguoiBan", "HeThong", "NhanVienSan"])
+                .describe("Bên thực hiện một thao tác trên đơn."),
+              title: zod
+                .string()
+                .describe("Tiêu đề hiển thị tiếng Việt do server sinh."),
+              description: zod.string().nullable(),
+              occurredAt: zod.iso.datetime({ offset: true }),
+            })
+            .describe(
+              "Một mốc trên dòng thời gian, sắp tăng dần theo occurredAt."
+            )
+        )
+        .describe(
+          "Dòng thời gian tăng dần, chỉ gồm sự kiện người mua được xem."
+        ),
+      availableActions: zod.array(
+        zod
+          .enum([
+            "cancel",
+            "confirmReceipt",
+            "requestReturn",
+            "markReturnShipped",
+          ])
+          .describe(
+            "Thao tác người mua được phép ở trạng thái hiện tại, server tính; backend vẫn kiểm tra lại khi ghi. confirmReceipt và requestReturn chỉ có khi đơn DaGiao và chưa quá returnDeadlineAt; markReturnShipped khi phiếu ChoGuiTra và chưa quá buyerShipDeadlineAt (R-19)."
+          )
+      ),
+    })
+  )
+
+/**
+ * C-039: chi tiết một đơn shop; 404 nếu đơn chính không thuộc người mua.
+ */
+export const buyerOrdersGetBuyerOrderPathOrderIdRegExp = new RegExp(
+  "^[1-9][0-9]{0,18}$"
+)
+export const buyerOrdersGetBuyerOrderPathStoreIdRegExp = new RegExp(
+  "^[1-9][0-9]{0,18}$"
+)
+
+export const BuyerOrdersGetBuyerOrderParams = zod.object({
+  orderId: zod.string().regex(buyerOrdersGetBuyerOrderPathOrderIdRegExp),
+  storeId: zod.string().regex(buyerOrdersGetBuyerOrderPathStoreIdRegExp),
+})
+
+export const buyerOrdersGetBuyerOrderResponseOneOrderIdRegExp = new RegExp(
+  "^[1-9][0-9]{0,18}$"
+)
+export const buyerOrdersGetBuyerOrderResponseOneStoreIdRegExp = new RegExp(
+  "^[1-9][0-9]{0,18}$"
+)
+export const buyerOrdersGetBuyerOrderResponseOneTotalOneRegExp = new RegExp(
+  "^(0|[1-9][0-9]{0,14})$"
+)
+export const buyerOrdersGetBuyerOrderResponseOneItemsItemVariantIdOneRegExp =
+  new RegExp("^[1-9][0-9]{0,18}$")
+export const buyerOrdersGetBuyerOrderResponseOneItemsItemProductIdRegExp =
+  new RegExp("^[1-9][0-9]{0,18}$")
+
+export const buyerOrdersGetBuyerOrderResponseOneItemsItemUnitPriceOneRegExp =
+  new RegExp("^(0|[1-9][0-9]{0,14})$")
+export const buyerOrdersGetBuyerOrderResponseOneItemsItemDiscountOneRegExp =
+  new RegExp("^(0|[1-9][0-9]{0,14})$")
+export const buyerOrdersGetBuyerOrderResponseOneItemsItemTotalOneRegExp =
+  new RegExp("^(0|[1-9][0-9]{0,14})$")
+export const buyerOrdersGetBuyerOrderResponseOneLatestEventOneEventIdRegExp =
+  new RegExp("^[1-9][0-9]{0,18}$")
+export const buyerOrdersGetBuyerOrderResponseTwoSubtotalOneRegExp = new RegExp(
+  "^(0|[1-9][0-9]{0,14})$"
+)
+export const buyerOrdersGetBuyerOrderResponseTwoShippingFeeRegExp = new RegExp(
+  "^(0|[1-9][0-9]{0,14})$"
+)
+export const buyerOrdersGetBuyerOrderResponseTwoDiscountRegExp = new RegExp(
+  "^(0|[1-9][0-9]{0,14})$"
+)
+export const buyerOrdersGetBuyerOrderResponseTwoRefundOneAmountRegExp =
+  new RegExp("^(0|[1-9][0-9]{0,14})$")
+export const buyerOrdersGetBuyerOrderResponseTwoTimelineItemEventIdRegExp =
+  new RegExp("^[1-9][0-9]{0,18}$")
+
+export const BuyerOrdersGetBuyerOrderResponse = zod
+  .object({
+    orderId: zod
+      .string()
+      .regex(buyerOrdersGetBuyerOrderResponseOneOrderIdRegExp)
+      .describe(
+        "ID bigint dương PostgreSQL truyền qua HTTP dạng chuỗi thập phân."
+      ),
+    storeId: zod
+      .string()
+      .regex(buyerOrdersGetBuyerOrderResponseOneStoreIdRegExp)
+      .describe(
+        "ID bigint dương PostgreSQL truyền qua HTTP dạng chuỗi thập phân."
+      ),
+    storeName: zod.string(),
+    orderCode: zod.string().describe("Mã đơn chính hiển thị."),
+    storeOrderCode: zod.string().describe("Mã đơn shop hiển thị."),
+    placedAt: zod.iso.datetime({ offset: true }),
+    status: zod
+      .enum([
+        "ChoXacNhan",
+        "DangChuanBi",
+        "DangGiao",
+        "DaGiao",
+        "DaNhan",
+        "DaHuy",
+        "DangHoanHang",
+        "DaHoanTien",
+      ])
+      .describe(
+        "Trạng thái đơn shop (DonHangRieng.trangThaiDon). Chuyển trạng thái (R-12, R-13, R-19, R-20):\n- ChoXacNhan: vừa đặt (đơn VNPay chỉ hiện với shop sau khi thanh toán thành công); người mua được hủy, shop được xác nhận\/từ chối → DangChuanBi hoặc DaHuy.\n- DangChuanBi: shop đã xác nhận, đang chuẩn bị → DangGiao.\n- DangGiao: shop đã bàn giao vận chuyển → DaGiao do hệ thống giả lập. Vẫn tiếp tục khi gian hàng chuyển TamDong\/BiKhoa.\n- DaGiao: đã giao; người mua được yêu cầu hoàn hàng tới returnDeadlineAt = deliveredAt + 7 ngày. Người mua xác nhận đã nhận, hoặc quá 7 ngày không có yêu cầu hoàn → DaNhan; có yêu cầu hoàn → DangHoanHang.\n- DaNhan: hoàn thành và giải ngân cho shop; không còn quyền hoàn hàng, không thu hồi sau giải ngân.\n- DaHuy: người mua hủy, shop từ chối, VNPay thất bại\/hết hạn, hoặc gian hàng chuyển TamDong\/BiKhoa khi đơn còn ChoXacNhan\/DangChuanBi (R-20); khoản đã thu hoàn vào Ví Anhà (R-15).\n- DangHoanHang: có phiếu hoàn hàng đang xử lý hoặc tranh chấp. Phiếu DaHuy hoặc TuChoi → DaNhan; phiếu HoanTat → DaHoanTien.\n- DaHoanTien: đã hoàn toàn bộ khoản đã thu vào Ví Anhà (R-15)."
+      ),
+    paymentMethod: zod
+      .enum(["COD", "QR", "Vi"])
+      .describe(
+        "Phương thức thanh toán của đơn chính: Ví Anhà, VNPay (QR) hoặc COD."
+      ),
+    paymentStatus: zod
+      .enum(["Cho", "ThanhCong", "ThatBai", "Huy"])
+      .describe(
+        "Trạng thái thanh toán của đơn chính (DonHang.trangThai): Cho = chờ thanh toán\/chưa thu COD, ThanhCong, ThatBai, Huy. Trong thống kê và tiền tạm giữ, đơn shop COD được tính là đã thanh toán từ khi DaGiao (R-22)."
+      ),
+    total: zod
+      .string()
+      .regex(buyerOrdersGetBuyerOrderResponseOneTotalOneRegExp)
+      .describe("Số tiền VND nguyên, không âm, dạng chuỗi thập phân.")
+      .describe(
+        "Tổng phải trả của đơn shop = tiền hàng − giảm giá + phí giao."
+      ),
+    items: zod.array(
+      zod
+        .object({
+          variantId: zod
+            .string()
+            .regex(
+              buyerOrdersGetBuyerOrderResponseOneItemsItemVariantIdOneRegExp
+            )
+            .describe(
+              "ID bigint dương PostgreSQL truyền qua HTTP dạng chuỗi thập phân."
+            )
+            .describe("Dòng đơn khóa theo (orderId, storeId, variantId)."),
+          productId: zod
+            .string()
+            .regex(buyerOrdersGetBuyerOrderResponseOneItemsItemProductIdRegExp)
+            .describe(
+              "ID bigint dương PostgreSQL truyền qua HTTP dạng chuỗi thập phân."
+            ),
+          productCode: zod
+            .string()
+            .describe(
+              "Mã sản phẩm công khai (SP…) để dẫn tới trang sản phẩm trên storefront; vẫn có khi sản phẩm đã ẩn\/xóa (trang sản phẩm khi đó trả 404)."
+            ),
+          name: zod.string(),
+          variantName: zod.string(),
+          quantity: zod.number().min(1),
+          unitPrice: zod
+            .string()
+            .regex(
+              buyerOrdersGetBuyerOrderResponseOneItemsItemUnitPriceOneRegExp
+            )
+            .describe("Số tiền VND nguyên, không âm, dạng chuỗi thập phân.")
+            .describe("Đơn giá sau giá sỉ tại thời điểm đặt."),
+          discount: zod
+            .string()
+            .regex(
+              buyerOrdersGetBuyerOrderResponseOneItemsItemDiscountOneRegExp
+            )
+            .describe("Số tiền VND nguyên, không âm, dạng chuỗi thập phân.")
+            .describe("Phần giảm giá voucher phân bổ cho dòng."),
+          total: zod
+            .string()
+            .regex(buyerOrdersGetBuyerOrderResponseOneItemsItemTotalOneRegExp)
+            .describe("Số tiền VND nguyên, không âm, dạng chuỗi thập phân.")
+            .describe("quantity × unitPrice − discount."),
+          imageUrl: zod.string().nullable(),
+        })
+        .describe(
+          "Dòng hàng snapshot tại thời điểm đặt; giữ nguyên khi sản phẩm\/biến thể bị ẩn hoặc xóa."
+        )
+    ),
+    latestEvent: zod
+      .object({
+        eventId: zod
+          .string()
+          .regex(buyerOrdersGetBuyerOrderResponseOneLatestEventOneEventIdRegExp)
+          .describe(
+            "ID bigint dương PostgreSQL truyền qua HTTP dạng chuỗi thập phân."
+          ),
+        type: zod
+          .enum([
+            "DatHang",
+            "ThanhToan",
+            "XacNhan",
+            "TuChoi",
+            "Huy",
+            "GiaoVanChuyen",
+            "DaGiao",
+            "DaNhan",
+            "YeuCauHoan",
+            "ChapNhanHoan",
+            "GuiHangTra",
+            "NhanHangTra",
+            "HuyHoan",
+            "TuChoiHoan",
+            "PhanQuyet",
+            "HoanTien",
+          ])
+          .describe(
+            "Loại sự kiện trên dòng thời gian đơn shop và hoàn hàng. GuiHangTra: người mua gửi hàng trả; NhanHangTra: shop xác nhận đã nhận hàng trả; HuyHoan: phiếu hoàn bị hủy do quá hạn gửi hàng; TuChoiHoan: shop từ chối yêu cầu hoàn và mở tranh chấp (R-24)."
+          ),
+        actor: zod
+          .enum(["NguoiMua", "NguoiBan", "HeThong", "NhanVienSan"])
+          .describe("Bên thực hiện một thao tác trên đơn."),
+        title: zod
+          .string()
+          .describe("Tiêu đề hiển thị tiếng Việt do server sinh."),
+        description: zod.string().nullable(),
+        occurredAt: zod.iso.datetime({ offset: true }),
+      })
+      .describe("Một mốc trên dòng thời gian, sắp tăng dần theo occurredAt.")
+      .nullable(),
+    returnStatus: zod
+      .enum([
+        "ChoNguoiBan",
+        "ChoGuiTra",
+        "DangGuiTra",
+        "DangTranhChap",
+        "HoanTat",
+        "TuChoi",
+        "DaHuy",
+      ])
+      .describe(
+        "Trạng thái phiếu hoàn hàng (HoanHang.trangThai, R-19):\n- ChoNguoiBan: chờ shop chấp nhận hoặc từ chối trước sellerResponseDeadlineAt (3 ngày); chấp nhận hoặc quá hạn (tự chấp nhận) → ChoGuiTra; từ chối → DangTranhChap (R-24).\n- ChoGuiTra: đã chấp nhận, chờ người mua gửi hàng trả trước buyerShipDeadlineAt (7 ngày); quá hạn → DaHuy.\n- DangGuiTra: người mua đã gửi hàng trả; shop xác nhận đã nhận → HoanTat. Không có tranh chấp sau khi nhận hàng trả (R-24).\n- DangTranhChap: shop đã từ chối, chờ sàn phân xử (A-033); phân xử trước, gửi hàng sau: NguoiMuaThang → ChoGuiTra, NguoiBanThang → TuChoi (R-24).\n- HoanTat: đã hoàn toàn bộ khoản đã thu vào Ví Anhà (R-15); đơn shop DaHoanTien.\n- TuChoi: sàn phân xử shop thắng (NguoiBanThang), không hoàn tiền; đơn shop DaNhan và giải ngân.\n- DaHuy: người mua không gửi hàng trong hạn; đơn shop DaNhan và giải ngân."
+      )
+      .nullable(),
+  })
+  .describe("Một đơn shop (cặp orderId\/storeId) trong lịch sử của người mua.")
+  .and(
+    zod.object({
+      shippingAddress: zod
+        .object({
+          recipientName: zod.string(),
+          phone: zod.string(),
+          province: zod.string(),
+          ward: zod.string(),
+          detail: zod.string(),
+          address: zod.string().describe("Địa chỉ đầy đủ đã ghép để hiển thị."),
+        })
+        .describe("Địa chỉ giao snapshot ở đơn chính."),
+      note: zod
+        .string()
+        .nullable()
+        .describe("Ghi chú người mua cho shop lúc đặt."),
+      voucherCode: zod.string().nullable(),
+      subtotal: zod
+        .string()
+        .regex(buyerOrdersGetBuyerOrderResponseTwoSubtotalOneRegExp)
+        .describe("Số tiền VND nguyên, không âm, dạng chuỗi thập phân.")
+        .describe("Tổng tiền hàng trước giảm giá."),
+      shippingFee: zod
+        .string()
+        .regex(buyerOrdersGetBuyerOrderResponseTwoShippingFeeRegExp)
+        .describe("Số tiền VND nguyên, không âm, dạng chuỗi thập phân."),
+      discount: zod
+        .string()
+        .regex(buyerOrdersGetBuyerOrderResponseTwoDiscountRegExp)
+        .describe("Số tiền VND nguyên, không âm, dạng chuỗi thập phân."),
+      trackingCode: zod.string().nullable(),
+      timestamps: zod
+        .object({
+          placedAt: zod.iso.datetime({ offset: true }),
+          confirmedAt: zod.iso.datetime({ offset: true }).nullable(),
+          shippedAt: zod.iso.datetime({ offset: true }).nullable(),
+          expectedDeliveryDate: zod
+            .string()
+            .describe("Ngày thuần theo múi giờ nghiệp vụ Việt Nam.")
+            .nullable()
+            .describe(
+              "Ngày giao dự kiến (ngày thuần Asia\/Ho_Chi_Minh, YYYY-MM-DD)."
+            ),
+          deliveredAt: zod.iso.datetime({ offset: true }).nullable(),
+          autoCompleteAt: zod.iso
+            .datetime({ offset: true })
+            .nullable()
+            .describe(
+              "Thời điểm hệ thống tự chuyển DaNhan nếu đơn còn DaGiao và chưa có yêu cầu hoàn: deliveredAt + 7 ngày, bằng returnDeadlineAt (R-19); null khi chưa DaGiao."
+            ),
+          receivedAt: zod.iso
+            .datetime({ offset: true })
+            .nullable()
+            .describe(
+              "Thời điểm chuyển DaNhan (người mua xác nhận, hệ thống tự xác nhận, phiếu hoàn DaHuy hoặc TuChoi); cũng là thời điểm giải ngân cho shop."
+            ),
+          receiptConfirmedBy: zod
+            .enum(["NguoiMua", "HeThong"])
+            .nullable()
+            .describe(
+              "NguoiMua khi người mua bấm Đã nhận; HeThong với mọi trường hợp tự chuyển DaNhan."
+            ),
+          returnDeadlineAt: zod.iso
+            .datetime({ offset: true })
+            .nullable()
+            .describe(
+              "Hạn gửi yêu cầu hoàn hàng: deliveredAt + 7 ngày, chỉ áp dụng khi đơn còn DaGiao (R-19); null khi chưa DaGiao."
+            ),
+          cancelledAt: zod.iso.datetime({ offset: true }).nullable(),
+        })
+        .describe(
+          "Mốc thời gian đơn shop (R-13, R-19). Cơ chế đếm thời gian còn mở; các mốc hạn là giá trị server đã tính."
+        ),
+      cancellation: zod
+        .object({
+          cancelledBy: zod
+            .enum(["NguoiMua", "NguoiBan", "HeThong", "NhanVienSan"])
+            .describe("Bên thực hiện một thao tác trên đơn."),
+          reason: zod.string(),
+          cancelledAt: zod.iso.datetime({ offset: true }),
+        })
+        .describe(
+          "Lý do hủy\/từ chối đơn shop. Hủy do gian hàng TamDong\/BiKhoa (R-20) hoặc VNPay thất bại\/hết hạn có cancelledBy = HeThong."
+        )
+        .nullable(),
+      refund: zod
+        .object({
+          status: zod
+            .enum(["Khong", "ChoKichHoatVi", "DaHoan", "QuaHan"])
+            .describe(
+              "Trạng thái hoàn tiền của đơn shop (DonHangRieng.trangThaiHoanTien): Khong, ChoKichHoatVi (ví người mua chưa kích hoạt), DaHoan, QuaHan (hết hạn nhận)."
+            ),
+          amount: zod
+            .string()
+            .regex(buyerOrdersGetBuyerOrderResponseTwoRefundOneAmountRegExp)
+            .describe("Số tiền VND nguyên, không âm, dạng chuỗi thập phân."),
+          destination: zod.enum(["ViAnha"]),
+          refundedAt: zod.iso.datetime({ offset: true }).nullable(),
+          claimDeadlineAt: zod.iso
+            .datetime({ offset: true })
+            .nullable()
+            .describe(
+              "Hạn kích hoạt ví để nhận tiền khi status = ChoKichHoatVi."
+            ),
+        })
+        .describe(
+          "Hoàn tiền của đơn shop; luôn vào Ví Anhà của người mua (R-15). null khi không phát sinh hoàn tiền."
+        )
+        .nullable(),
+      returnRequest: zod
+        .object({
+          returnCode: zod.string(),
+          status: zod
+            .enum([
+              "ChoNguoiBan",
+              "ChoGuiTra",
+              "DangGuiTra",
+              "DangTranhChap",
+              "HoanTat",
+              "TuChoi",
+              "DaHuy",
+            ])
+            .describe(
+              "Trạng thái phiếu hoàn hàng (HoanHang.trangThai, R-19):\n- ChoNguoiBan: chờ shop chấp nhận hoặc từ chối trước sellerResponseDeadlineAt (3 ngày); chấp nhận hoặc quá hạn (tự chấp nhận) → ChoGuiTra; từ chối → DangTranhChap (R-24).\n- ChoGuiTra: đã chấp nhận, chờ người mua gửi hàng trả trước buyerShipDeadlineAt (7 ngày); quá hạn → DaHuy.\n- DangGuiTra: người mua đã gửi hàng trả; shop xác nhận đã nhận → HoanTat. Không có tranh chấp sau khi nhận hàng trả (R-24).\n- DangTranhChap: shop đã từ chối, chờ sàn phân xử (A-033); phân xử trước, gửi hàng sau: NguoiMuaThang → ChoGuiTra, NguoiBanThang → TuChoi (R-24).\n- HoanTat: đã hoàn toàn bộ khoản đã thu vào Ví Anhà (R-15); đơn shop DaHoanTien.\n- TuChoi: sàn phân xử shop thắng (NguoiBanThang), không hoàn tiền; đơn shop DaNhan và giải ngân.\n- DaHuy: người mua không gửi hàng trong hạn; đơn shop DaNhan và giải ngân."
+            ),
+          requestedAt: zod.iso.datetime({ offset: true }),
+          sellerResponseDeadlineAt: zod.iso.datetime({ offset: true }),
+          buyerShipDeadlineAt: zod.iso
+            .datetime({ offset: true })
+            .nullable()
+            .describe(
+              "Hạn người mua gửi hàng trả; null khi phiếu chưa được chấp nhận."
+            ),
+        })
+        .describe("Tóm tắt hoàn hàng nhúng trong chi tiết đơn.")
+        .nullable(),
+      timeline: zod
+        .array(
+          zod
+            .object({
+              eventId: zod
+                .string()
+                .regex(
+                  buyerOrdersGetBuyerOrderResponseTwoTimelineItemEventIdRegExp
+                )
+                .describe(
+                  "ID bigint dương PostgreSQL truyền qua HTTP dạng chuỗi thập phân."
+                ),
+              type: zod
+                .enum([
+                  "DatHang",
+                  "ThanhToan",
+                  "XacNhan",
+                  "TuChoi",
+                  "Huy",
+                  "GiaoVanChuyen",
+                  "DaGiao",
+                  "DaNhan",
+                  "YeuCauHoan",
+                  "ChapNhanHoan",
+                  "GuiHangTra",
+                  "NhanHangTra",
+                  "HuyHoan",
+                  "TuChoiHoan",
+                  "PhanQuyet",
+                  "HoanTien",
+                ])
+                .describe(
+                  "Loại sự kiện trên dòng thời gian đơn shop và hoàn hàng. GuiHangTra: người mua gửi hàng trả; NhanHangTra: shop xác nhận đã nhận hàng trả; HuyHoan: phiếu hoàn bị hủy do quá hạn gửi hàng; TuChoiHoan: shop từ chối yêu cầu hoàn và mở tranh chấp (R-24)."
+                ),
+              actor: zod
+                .enum(["NguoiMua", "NguoiBan", "HeThong", "NhanVienSan"])
+                .describe("Bên thực hiện một thao tác trên đơn."),
+              title: zod
+                .string()
+                .describe("Tiêu đề hiển thị tiếng Việt do server sinh."),
+              description: zod.string().nullable(),
+              occurredAt: zod.iso.datetime({ offset: true }),
+            })
+            .describe(
+              "Một mốc trên dòng thời gian, sắp tăng dần theo occurredAt."
+            )
+        )
+        .describe(
+          "Dòng thời gian tăng dần, chỉ gồm sự kiện người mua được xem."
+        ),
+      availableActions: zod.array(
+        zod
+          .enum([
+            "cancel",
+            "confirmReceipt",
+            "requestReturn",
+            "markReturnShipped",
+          ])
+          .describe(
+            "Thao tác người mua được phép ở trạng thái hiện tại, server tính; backend vẫn kiểm tra lại khi ghi. confirmReceipt và requestReturn chỉ có khi đơn DaGiao và chưa quá returnDeadlineAt; markReturnShipped khi phiếu ChoGuiTra và chưa quá buyerShipDeadlineAt (R-19)."
+          )
+      ),
+    })
+  )
+
+/**
+ * C-040: hủy đơn shop khi còn ChoXacNhan (R-12); hoàn tồn và hoàn khoản đã thu vào Ví Anhà (R-15). Gọi lặp khi đã DaHuy do chính người mua trả 200.
+ */
+export const buyerOrdersCancelBuyerOrderPathOrderIdRegExp = new RegExp(
+  "^[1-9][0-9]{0,18}$"
+)
+export const buyerOrdersCancelBuyerOrderPathStoreIdRegExp = new RegExp(
+  "^[1-9][0-9]{0,18}$"
+)
+
+export const BuyerOrdersCancelBuyerOrderParams = zod.object({
+  orderId: zod.string().regex(buyerOrdersCancelBuyerOrderPathOrderIdRegExp),
+  storeId: zod.string().regex(buyerOrdersCancelBuyerOrderPathStoreIdRegExp),
+})
+
+export const buyerOrdersCancelBuyerOrderBodyReasonMax = 500
+
+export const buyerOrdersCancelBuyerOrderBodyReasonRegExp = new RegExp("\\S")
+
+export const BuyerOrdersCancelBuyerOrderBody = zod.object({
+  reason: zod
+    .string()
+    .min(1)
+    .max(buyerOrdersCancelBuyerOrderBodyReasonMax)
+    .regex(buyerOrdersCancelBuyerOrderBodyReasonRegExp),
+})
+
+export const buyerOrdersCancelBuyerOrderResponseOneOrderIdRegExp = new RegExp(
+  "^[1-9][0-9]{0,18}$"
+)
+export const buyerOrdersCancelBuyerOrderResponseOneStoreIdRegExp = new RegExp(
+  "^[1-9][0-9]{0,18}$"
+)
+export const buyerOrdersCancelBuyerOrderResponseOneTotalOneRegExp = new RegExp(
+  "^(0|[1-9][0-9]{0,14})$"
+)
+export const buyerOrdersCancelBuyerOrderResponseOneItemsItemVariantIdOneRegExp =
+  new RegExp("^[1-9][0-9]{0,18}$")
+export const buyerOrdersCancelBuyerOrderResponseOneItemsItemProductIdRegExp =
+  new RegExp("^[1-9][0-9]{0,18}$")
+
+export const buyerOrdersCancelBuyerOrderResponseOneItemsItemUnitPriceOneRegExp =
+  new RegExp("^(0|[1-9][0-9]{0,14})$")
+export const buyerOrdersCancelBuyerOrderResponseOneItemsItemDiscountOneRegExp =
+  new RegExp("^(0|[1-9][0-9]{0,14})$")
+export const buyerOrdersCancelBuyerOrderResponseOneItemsItemTotalOneRegExp =
+  new RegExp("^(0|[1-9][0-9]{0,14})$")
+export const buyerOrdersCancelBuyerOrderResponseOneLatestEventOneEventIdRegExp =
+  new RegExp("^[1-9][0-9]{0,18}$")
+export const buyerOrdersCancelBuyerOrderResponseTwoSubtotalOneRegExp =
+  new RegExp("^(0|[1-9][0-9]{0,14})$")
+export const buyerOrdersCancelBuyerOrderResponseTwoShippingFeeRegExp =
+  new RegExp("^(0|[1-9][0-9]{0,14})$")
+export const buyerOrdersCancelBuyerOrderResponseTwoDiscountRegExp = new RegExp(
+  "^(0|[1-9][0-9]{0,14})$"
+)
+export const buyerOrdersCancelBuyerOrderResponseTwoRefundOneAmountRegExp =
+  new RegExp("^(0|[1-9][0-9]{0,14})$")
+export const buyerOrdersCancelBuyerOrderResponseTwoTimelineItemEventIdRegExp =
+  new RegExp("^[1-9][0-9]{0,18}$")
+
+export const BuyerOrdersCancelBuyerOrderResponse = zod
+  .object({
+    orderId: zod
+      .string()
+      .regex(buyerOrdersCancelBuyerOrderResponseOneOrderIdRegExp)
+      .describe(
+        "ID bigint dương PostgreSQL truyền qua HTTP dạng chuỗi thập phân."
+      ),
+    storeId: zod
+      .string()
+      .regex(buyerOrdersCancelBuyerOrderResponseOneStoreIdRegExp)
+      .describe(
+        "ID bigint dương PostgreSQL truyền qua HTTP dạng chuỗi thập phân."
+      ),
+    storeName: zod.string(),
+    orderCode: zod.string().describe("Mã đơn chính hiển thị."),
+    storeOrderCode: zod.string().describe("Mã đơn shop hiển thị."),
+    placedAt: zod.iso.datetime({ offset: true }),
+    status: zod
+      .enum([
+        "ChoXacNhan",
+        "DangChuanBi",
+        "DangGiao",
+        "DaGiao",
+        "DaNhan",
+        "DaHuy",
+        "DangHoanHang",
+        "DaHoanTien",
+      ])
+      .describe(
+        "Trạng thái đơn shop (DonHangRieng.trangThaiDon). Chuyển trạng thái (R-12, R-13, R-19, R-20):\n- ChoXacNhan: vừa đặt (đơn VNPay chỉ hiện với shop sau khi thanh toán thành công); người mua được hủy, shop được xác nhận\/từ chối → DangChuanBi hoặc DaHuy.\n- DangChuanBi: shop đã xác nhận, đang chuẩn bị → DangGiao.\n- DangGiao: shop đã bàn giao vận chuyển → DaGiao do hệ thống giả lập. Vẫn tiếp tục khi gian hàng chuyển TamDong\/BiKhoa.\n- DaGiao: đã giao; người mua được yêu cầu hoàn hàng tới returnDeadlineAt = deliveredAt + 7 ngày. Người mua xác nhận đã nhận, hoặc quá 7 ngày không có yêu cầu hoàn → DaNhan; có yêu cầu hoàn → DangHoanHang.\n- DaNhan: hoàn thành và giải ngân cho shop; không còn quyền hoàn hàng, không thu hồi sau giải ngân.\n- DaHuy: người mua hủy, shop từ chối, VNPay thất bại\/hết hạn, hoặc gian hàng chuyển TamDong\/BiKhoa khi đơn còn ChoXacNhan\/DangChuanBi (R-20); khoản đã thu hoàn vào Ví Anhà (R-15).\n- DangHoanHang: có phiếu hoàn hàng đang xử lý hoặc tranh chấp. Phiếu DaHuy hoặc TuChoi → DaNhan; phiếu HoanTat → DaHoanTien.\n- DaHoanTien: đã hoàn toàn bộ khoản đã thu vào Ví Anhà (R-15)."
+      ),
+    paymentMethod: zod
+      .enum(["COD", "QR", "Vi"])
+      .describe(
+        "Phương thức thanh toán của đơn chính: Ví Anhà, VNPay (QR) hoặc COD."
+      ),
+    paymentStatus: zod
+      .enum(["Cho", "ThanhCong", "ThatBai", "Huy"])
+      .describe(
+        "Trạng thái thanh toán của đơn chính (DonHang.trangThai): Cho = chờ thanh toán\/chưa thu COD, ThanhCong, ThatBai, Huy. Trong thống kê và tiền tạm giữ, đơn shop COD được tính là đã thanh toán từ khi DaGiao (R-22)."
+      ),
+    total: zod
+      .string()
+      .regex(buyerOrdersCancelBuyerOrderResponseOneTotalOneRegExp)
+      .describe("Số tiền VND nguyên, không âm, dạng chuỗi thập phân.")
+      .describe(
+        "Tổng phải trả của đơn shop = tiền hàng − giảm giá + phí giao."
+      ),
+    items: zod.array(
+      zod
+        .object({
+          variantId: zod
+            .string()
+            .regex(
+              buyerOrdersCancelBuyerOrderResponseOneItemsItemVariantIdOneRegExp
+            )
+            .describe(
+              "ID bigint dương PostgreSQL truyền qua HTTP dạng chuỗi thập phân."
+            )
+            .describe("Dòng đơn khóa theo (orderId, storeId, variantId)."),
+          productId: zod
+            .string()
+            .regex(
+              buyerOrdersCancelBuyerOrderResponseOneItemsItemProductIdRegExp
+            )
+            .describe(
+              "ID bigint dương PostgreSQL truyền qua HTTP dạng chuỗi thập phân."
+            ),
+          productCode: zod
+            .string()
+            .describe(
+              "Mã sản phẩm công khai (SP…) để dẫn tới trang sản phẩm trên storefront; vẫn có khi sản phẩm đã ẩn\/xóa (trang sản phẩm khi đó trả 404)."
+            ),
+          name: zod.string(),
+          variantName: zod.string(),
+          quantity: zod.number().min(1),
+          unitPrice: zod
+            .string()
+            .regex(
+              buyerOrdersCancelBuyerOrderResponseOneItemsItemUnitPriceOneRegExp
+            )
+            .describe("Số tiền VND nguyên, không âm, dạng chuỗi thập phân.")
+            .describe("Đơn giá sau giá sỉ tại thời điểm đặt."),
+          discount: zod
+            .string()
+            .regex(
+              buyerOrdersCancelBuyerOrderResponseOneItemsItemDiscountOneRegExp
+            )
+            .describe("Số tiền VND nguyên, không âm, dạng chuỗi thập phân.")
+            .describe("Phần giảm giá voucher phân bổ cho dòng."),
+          total: zod
+            .string()
+            .regex(
+              buyerOrdersCancelBuyerOrderResponseOneItemsItemTotalOneRegExp
+            )
+            .describe("Số tiền VND nguyên, không âm, dạng chuỗi thập phân.")
+            .describe("quantity × unitPrice − discount."),
+          imageUrl: zod.string().nullable(),
+        })
+        .describe(
+          "Dòng hàng snapshot tại thời điểm đặt; giữ nguyên khi sản phẩm\/biến thể bị ẩn hoặc xóa."
+        )
+    ),
+    latestEvent: zod
+      .object({
+        eventId: zod
+          .string()
+          .regex(
+            buyerOrdersCancelBuyerOrderResponseOneLatestEventOneEventIdRegExp
+          )
+          .describe(
+            "ID bigint dương PostgreSQL truyền qua HTTP dạng chuỗi thập phân."
+          ),
+        type: zod
+          .enum([
+            "DatHang",
+            "ThanhToan",
+            "XacNhan",
+            "TuChoi",
+            "Huy",
+            "GiaoVanChuyen",
+            "DaGiao",
+            "DaNhan",
+            "YeuCauHoan",
+            "ChapNhanHoan",
+            "GuiHangTra",
+            "NhanHangTra",
+            "HuyHoan",
+            "TuChoiHoan",
+            "PhanQuyet",
+            "HoanTien",
+          ])
+          .describe(
+            "Loại sự kiện trên dòng thời gian đơn shop và hoàn hàng. GuiHangTra: người mua gửi hàng trả; NhanHangTra: shop xác nhận đã nhận hàng trả; HuyHoan: phiếu hoàn bị hủy do quá hạn gửi hàng; TuChoiHoan: shop từ chối yêu cầu hoàn và mở tranh chấp (R-24)."
+          ),
+        actor: zod
+          .enum(["NguoiMua", "NguoiBan", "HeThong", "NhanVienSan"])
+          .describe("Bên thực hiện một thao tác trên đơn."),
+        title: zod
+          .string()
+          .describe("Tiêu đề hiển thị tiếng Việt do server sinh."),
+        description: zod.string().nullable(),
+        occurredAt: zod.iso.datetime({ offset: true }),
+      })
+      .describe("Một mốc trên dòng thời gian, sắp tăng dần theo occurredAt.")
+      .nullable(),
+    returnStatus: zod
+      .enum([
+        "ChoNguoiBan",
+        "ChoGuiTra",
+        "DangGuiTra",
+        "DangTranhChap",
+        "HoanTat",
+        "TuChoi",
+        "DaHuy",
+      ])
+      .describe(
+        "Trạng thái phiếu hoàn hàng (HoanHang.trangThai, R-19):\n- ChoNguoiBan: chờ shop chấp nhận hoặc từ chối trước sellerResponseDeadlineAt (3 ngày); chấp nhận hoặc quá hạn (tự chấp nhận) → ChoGuiTra; từ chối → DangTranhChap (R-24).\n- ChoGuiTra: đã chấp nhận, chờ người mua gửi hàng trả trước buyerShipDeadlineAt (7 ngày); quá hạn → DaHuy.\n- DangGuiTra: người mua đã gửi hàng trả; shop xác nhận đã nhận → HoanTat. Không có tranh chấp sau khi nhận hàng trả (R-24).\n- DangTranhChap: shop đã từ chối, chờ sàn phân xử (A-033); phân xử trước, gửi hàng sau: NguoiMuaThang → ChoGuiTra, NguoiBanThang → TuChoi (R-24).\n- HoanTat: đã hoàn toàn bộ khoản đã thu vào Ví Anhà (R-15); đơn shop DaHoanTien.\n- TuChoi: sàn phân xử shop thắng (NguoiBanThang), không hoàn tiền; đơn shop DaNhan và giải ngân.\n- DaHuy: người mua không gửi hàng trong hạn; đơn shop DaNhan và giải ngân."
+      )
+      .nullable(),
+  })
+  .describe("Một đơn shop (cặp orderId\/storeId) trong lịch sử của người mua.")
+  .and(
+    zod.object({
+      shippingAddress: zod
+        .object({
+          recipientName: zod.string(),
+          phone: zod.string(),
+          province: zod.string(),
+          ward: zod.string(),
+          detail: zod.string(),
+          address: zod.string().describe("Địa chỉ đầy đủ đã ghép để hiển thị."),
+        })
+        .describe("Địa chỉ giao snapshot ở đơn chính."),
+      note: zod
+        .string()
+        .nullable()
+        .describe("Ghi chú người mua cho shop lúc đặt."),
+      voucherCode: zod.string().nullable(),
+      subtotal: zod
+        .string()
+        .regex(buyerOrdersCancelBuyerOrderResponseTwoSubtotalOneRegExp)
+        .describe("Số tiền VND nguyên, không âm, dạng chuỗi thập phân.")
+        .describe("Tổng tiền hàng trước giảm giá."),
+      shippingFee: zod
+        .string()
+        .regex(buyerOrdersCancelBuyerOrderResponseTwoShippingFeeRegExp)
+        .describe("Số tiền VND nguyên, không âm, dạng chuỗi thập phân."),
+      discount: zod
+        .string()
+        .regex(buyerOrdersCancelBuyerOrderResponseTwoDiscountRegExp)
+        .describe("Số tiền VND nguyên, không âm, dạng chuỗi thập phân."),
+      trackingCode: zod.string().nullable(),
+      timestamps: zod
+        .object({
+          placedAt: zod.iso.datetime({ offset: true }),
+          confirmedAt: zod.iso.datetime({ offset: true }).nullable(),
+          shippedAt: zod.iso.datetime({ offset: true }).nullable(),
+          expectedDeliveryDate: zod
+            .string()
+            .describe("Ngày thuần theo múi giờ nghiệp vụ Việt Nam.")
+            .nullable()
+            .describe(
+              "Ngày giao dự kiến (ngày thuần Asia\/Ho_Chi_Minh, YYYY-MM-DD)."
+            ),
+          deliveredAt: zod.iso.datetime({ offset: true }).nullable(),
+          autoCompleteAt: zod.iso
+            .datetime({ offset: true })
+            .nullable()
+            .describe(
+              "Thời điểm hệ thống tự chuyển DaNhan nếu đơn còn DaGiao và chưa có yêu cầu hoàn: deliveredAt + 7 ngày, bằng returnDeadlineAt (R-19); null khi chưa DaGiao."
+            ),
+          receivedAt: zod.iso
+            .datetime({ offset: true })
+            .nullable()
+            .describe(
+              "Thời điểm chuyển DaNhan (người mua xác nhận, hệ thống tự xác nhận, phiếu hoàn DaHuy hoặc TuChoi); cũng là thời điểm giải ngân cho shop."
+            ),
+          receiptConfirmedBy: zod
+            .enum(["NguoiMua", "HeThong"])
+            .nullable()
+            .describe(
+              "NguoiMua khi người mua bấm Đã nhận; HeThong với mọi trường hợp tự chuyển DaNhan."
+            ),
+          returnDeadlineAt: zod.iso
+            .datetime({ offset: true })
+            .nullable()
+            .describe(
+              "Hạn gửi yêu cầu hoàn hàng: deliveredAt + 7 ngày, chỉ áp dụng khi đơn còn DaGiao (R-19); null khi chưa DaGiao."
+            ),
+          cancelledAt: zod.iso.datetime({ offset: true }).nullable(),
+        })
+        .describe(
+          "Mốc thời gian đơn shop (R-13, R-19). Cơ chế đếm thời gian còn mở; các mốc hạn là giá trị server đã tính."
+        ),
+      cancellation: zod
+        .object({
+          cancelledBy: zod
+            .enum(["NguoiMua", "NguoiBan", "HeThong", "NhanVienSan"])
+            .describe("Bên thực hiện một thao tác trên đơn."),
+          reason: zod.string(),
+          cancelledAt: zod.iso.datetime({ offset: true }),
+        })
+        .describe(
+          "Lý do hủy\/từ chối đơn shop. Hủy do gian hàng TamDong\/BiKhoa (R-20) hoặc VNPay thất bại\/hết hạn có cancelledBy = HeThong."
+        )
+        .nullable(),
+      refund: zod
+        .object({
+          status: zod
+            .enum(["Khong", "ChoKichHoatVi", "DaHoan", "QuaHan"])
+            .describe(
+              "Trạng thái hoàn tiền của đơn shop (DonHangRieng.trangThaiHoanTien): Khong, ChoKichHoatVi (ví người mua chưa kích hoạt), DaHoan, QuaHan (hết hạn nhận)."
+            ),
+          amount: zod
+            .string()
+            .regex(buyerOrdersCancelBuyerOrderResponseTwoRefundOneAmountRegExp)
+            .describe("Số tiền VND nguyên, không âm, dạng chuỗi thập phân."),
+          destination: zod.enum(["ViAnha"]),
+          refundedAt: zod.iso.datetime({ offset: true }).nullable(),
+          claimDeadlineAt: zod.iso
+            .datetime({ offset: true })
+            .nullable()
+            .describe(
+              "Hạn kích hoạt ví để nhận tiền khi status = ChoKichHoatVi."
+            ),
+        })
+        .describe(
+          "Hoàn tiền của đơn shop; luôn vào Ví Anhà của người mua (R-15). null khi không phát sinh hoàn tiền."
+        )
+        .nullable(),
+      returnRequest: zod
+        .object({
+          returnCode: zod.string(),
+          status: zod
+            .enum([
+              "ChoNguoiBan",
+              "ChoGuiTra",
+              "DangGuiTra",
+              "DangTranhChap",
+              "HoanTat",
+              "TuChoi",
+              "DaHuy",
+            ])
+            .describe(
+              "Trạng thái phiếu hoàn hàng (HoanHang.trangThai, R-19):\n- ChoNguoiBan: chờ shop chấp nhận hoặc từ chối trước sellerResponseDeadlineAt (3 ngày); chấp nhận hoặc quá hạn (tự chấp nhận) → ChoGuiTra; từ chối → DangTranhChap (R-24).\n- ChoGuiTra: đã chấp nhận, chờ người mua gửi hàng trả trước buyerShipDeadlineAt (7 ngày); quá hạn → DaHuy.\n- DangGuiTra: người mua đã gửi hàng trả; shop xác nhận đã nhận → HoanTat. Không có tranh chấp sau khi nhận hàng trả (R-24).\n- DangTranhChap: shop đã từ chối, chờ sàn phân xử (A-033); phân xử trước, gửi hàng sau: NguoiMuaThang → ChoGuiTra, NguoiBanThang → TuChoi (R-24).\n- HoanTat: đã hoàn toàn bộ khoản đã thu vào Ví Anhà (R-15); đơn shop DaHoanTien.\n- TuChoi: sàn phân xử shop thắng (NguoiBanThang), không hoàn tiền; đơn shop DaNhan và giải ngân.\n- DaHuy: người mua không gửi hàng trong hạn; đơn shop DaNhan và giải ngân."
+            ),
+          requestedAt: zod.iso.datetime({ offset: true }),
+          sellerResponseDeadlineAt: zod.iso.datetime({ offset: true }),
+          buyerShipDeadlineAt: zod.iso
+            .datetime({ offset: true })
+            .nullable()
+            .describe(
+              "Hạn người mua gửi hàng trả; null khi phiếu chưa được chấp nhận."
+            ),
+        })
+        .describe("Tóm tắt hoàn hàng nhúng trong chi tiết đơn.")
+        .nullable(),
+      timeline: zod
+        .array(
+          zod
+            .object({
+              eventId: zod
+                .string()
+                .regex(
+                  buyerOrdersCancelBuyerOrderResponseTwoTimelineItemEventIdRegExp
+                )
+                .describe(
+                  "ID bigint dương PostgreSQL truyền qua HTTP dạng chuỗi thập phân."
+                ),
+              type: zod
+                .enum([
+                  "DatHang",
+                  "ThanhToan",
+                  "XacNhan",
+                  "TuChoi",
+                  "Huy",
+                  "GiaoVanChuyen",
+                  "DaGiao",
+                  "DaNhan",
+                  "YeuCauHoan",
+                  "ChapNhanHoan",
+                  "GuiHangTra",
+                  "NhanHangTra",
+                  "HuyHoan",
+                  "TuChoiHoan",
+                  "PhanQuyet",
+                  "HoanTien",
+                ])
+                .describe(
+                  "Loại sự kiện trên dòng thời gian đơn shop và hoàn hàng. GuiHangTra: người mua gửi hàng trả; NhanHangTra: shop xác nhận đã nhận hàng trả; HuyHoan: phiếu hoàn bị hủy do quá hạn gửi hàng; TuChoiHoan: shop từ chối yêu cầu hoàn và mở tranh chấp (R-24)."
+                ),
+              actor: zod
+                .enum(["NguoiMua", "NguoiBan", "HeThong", "NhanVienSan"])
+                .describe("Bên thực hiện một thao tác trên đơn."),
+              title: zod
+                .string()
+                .describe("Tiêu đề hiển thị tiếng Việt do server sinh."),
+              description: zod.string().nullable(),
+              occurredAt: zod.iso.datetime({ offset: true }),
+            })
+            .describe(
+              "Một mốc trên dòng thời gian, sắp tăng dần theo occurredAt."
+            )
+        )
+        .describe(
+          "Dòng thời gian tăng dần, chỉ gồm sự kiện người mua được xem."
+        ),
+      availableActions: zod.array(
+        zod
+          .enum([
+            "cancel",
+            "confirmReceipt",
+            "requestReturn",
+            "markReturnShipped",
+          ])
+          .describe(
+            "Thao tác người mua được phép ở trạng thái hiện tại, server tính; backend vẫn kiểm tra lại khi ghi. confirmReceipt và requestReturn chỉ có khi đơn DaGiao và chưa quá returnDeadlineAt; markReturnShipped khi phiếu ChoGuiTra và chưa quá buyerShipDeadlineAt (R-19)."
+          )
+      ),
+    })
+  )
+
+/**
+ * C-041: xác nhận đã nhận khi DaGiao → DaNhan và giải ngân cho shop; người mua mất quyền hoàn hàng (R-19). Gọi lặp khi đã DaNhan trả 200.
+ */
+export const buyerOrdersConfirmBuyerOrderReceiptPathOrderIdRegExp = new RegExp(
+  "^[1-9][0-9]{0,18}$"
+)
+export const buyerOrdersConfirmBuyerOrderReceiptPathStoreIdRegExp = new RegExp(
+  "^[1-9][0-9]{0,18}$"
+)
+
+export const BuyerOrdersConfirmBuyerOrderReceiptParams = zod.object({
+  orderId: zod
+    .string()
+    .regex(buyerOrdersConfirmBuyerOrderReceiptPathOrderIdRegExp),
+  storeId: zod
+    .string()
+    .regex(buyerOrdersConfirmBuyerOrderReceiptPathStoreIdRegExp),
+})
+
+export const buyerOrdersConfirmBuyerOrderReceiptResponseOneOrderIdRegExp =
+  new RegExp("^[1-9][0-9]{0,18}$")
+export const buyerOrdersConfirmBuyerOrderReceiptResponseOneStoreIdRegExp =
+  new RegExp("^[1-9][0-9]{0,18}$")
+export const buyerOrdersConfirmBuyerOrderReceiptResponseOneTotalOneRegExp =
+  new RegExp("^(0|[1-9][0-9]{0,14})$")
+export const buyerOrdersConfirmBuyerOrderReceiptResponseOneItemsItemVariantIdOneRegExp =
+  new RegExp("^[1-9][0-9]{0,18}$")
+export const buyerOrdersConfirmBuyerOrderReceiptResponseOneItemsItemProductIdRegExp =
+  new RegExp("^[1-9][0-9]{0,18}$")
+
+export const buyerOrdersConfirmBuyerOrderReceiptResponseOneItemsItemUnitPriceOneRegExp =
+  new RegExp("^(0|[1-9][0-9]{0,14})$")
+export const buyerOrdersConfirmBuyerOrderReceiptResponseOneItemsItemDiscountOneRegExp =
+  new RegExp("^(0|[1-9][0-9]{0,14})$")
+export const buyerOrdersConfirmBuyerOrderReceiptResponseOneItemsItemTotalOneRegExp =
+  new RegExp("^(0|[1-9][0-9]{0,14})$")
+export const buyerOrdersConfirmBuyerOrderReceiptResponseOneLatestEventOneEventIdRegExp =
+  new RegExp("^[1-9][0-9]{0,18}$")
+export const buyerOrdersConfirmBuyerOrderReceiptResponseTwoSubtotalOneRegExp =
+  new RegExp("^(0|[1-9][0-9]{0,14})$")
+export const buyerOrdersConfirmBuyerOrderReceiptResponseTwoShippingFeeRegExp =
+  new RegExp("^(0|[1-9][0-9]{0,14})$")
+export const buyerOrdersConfirmBuyerOrderReceiptResponseTwoDiscountRegExp =
+  new RegExp("^(0|[1-9][0-9]{0,14})$")
+export const buyerOrdersConfirmBuyerOrderReceiptResponseTwoRefundOneAmountRegExp =
+  new RegExp("^(0|[1-9][0-9]{0,14})$")
+export const buyerOrdersConfirmBuyerOrderReceiptResponseTwoTimelineItemEventIdRegExp =
+  new RegExp("^[1-9][0-9]{0,18}$")
+
+export const BuyerOrdersConfirmBuyerOrderReceiptResponse = zod
+  .object({
+    orderId: zod
+      .string()
+      .regex(buyerOrdersConfirmBuyerOrderReceiptResponseOneOrderIdRegExp)
+      .describe(
+        "ID bigint dương PostgreSQL truyền qua HTTP dạng chuỗi thập phân."
+      ),
+    storeId: zod
+      .string()
+      .regex(buyerOrdersConfirmBuyerOrderReceiptResponseOneStoreIdRegExp)
+      .describe(
+        "ID bigint dương PostgreSQL truyền qua HTTP dạng chuỗi thập phân."
+      ),
+    storeName: zod.string(),
+    orderCode: zod.string().describe("Mã đơn chính hiển thị."),
+    storeOrderCode: zod.string().describe("Mã đơn shop hiển thị."),
+    placedAt: zod.iso.datetime({ offset: true }),
+    status: zod
+      .enum([
+        "ChoXacNhan",
+        "DangChuanBi",
+        "DangGiao",
+        "DaGiao",
+        "DaNhan",
+        "DaHuy",
+        "DangHoanHang",
+        "DaHoanTien",
+      ])
+      .describe(
+        "Trạng thái đơn shop (DonHangRieng.trangThaiDon). Chuyển trạng thái (R-12, R-13, R-19, R-20):\n- ChoXacNhan: vừa đặt (đơn VNPay chỉ hiện với shop sau khi thanh toán thành công); người mua được hủy, shop được xác nhận\/từ chối → DangChuanBi hoặc DaHuy.\n- DangChuanBi: shop đã xác nhận, đang chuẩn bị → DangGiao.\n- DangGiao: shop đã bàn giao vận chuyển → DaGiao do hệ thống giả lập. Vẫn tiếp tục khi gian hàng chuyển TamDong\/BiKhoa.\n- DaGiao: đã giao; người mua được yêu cầu hoàn hàng tới returnDeadlineAt = deliveredAt + 7 ngày. Người mua xác nhận đã nhận, hoặc quá 7 ngày không có yêu cầu hoàn → DaNhan; có yêu cầu hoàn → DangHoanHang.\n- DaNhan: hoàn thành và giải ngân cho shop; không còn quyền hoàn hàng, không thu hồi sau giải ngân.\n- DaHuy: người mua hủy, shop từ chối, VNPay thất bại\/hết hạn, hoặc gian hàng chuyển TamDong\/BiKhoa khi đơn còn ChoXacNhan\/DangChuanBi (R-20); khoản đã thu hoàn vào Ví Anhà (R-15).\n- DangHoanHang: có phiếu hoàn hàng đang xử lý hoặc tranh chấp. Phiếu DaHuy hoặc TuChoi → DaNhan; phiếu HoanTat → DaHoanTien.\n- DaHoanTien: đã hoàn toàn bộ khoản đã thu vào Ví Anhà (R-15)."
+      ),
+    paymentMethod: zod
+      .enum(["COD", "QR", "Vi"])
+      .describe(
+        "Phương thức thanh toán của đơn chính: Ví Anhà, VNPay (QR) hoặc COD."
+      ),
+    paymentStatus: zod
+      .enum(["Cho", "ThanhCong", "ThatBai", "Huy"])
+      .describe(
+        "Trạng thái thanh toán của đơn chính (DonHang.trangThai): Cho = chờ thanh toán\/chưa thu COD, ThanhCong, ThatBai, Huy. Trong thống kê và tiền tạm giữ, đơn shop COD được tính là đã thanh toán từ khi DaGiao (R-22)."
+      ),
+    total: zod
+      .string()
+      .regex(buyerOrdersConfirmBuyerOrderReceiptResponseOneTotalOneRegExp)
+      .describe("Số tiền VND nguyên, không âm, dạng chuỗi thập phân.")
+      .describe(
+        "Tổng phải trả của đơn shop = tiền hàng − giảm giá + phí giao."
+      ),
+    items: zod.array(
+      zod
+        .object({
+          variantId: zod
+            .string()
+            .regex(
+              buyerOrdersConfirmBuyerOrderReceiptResponseOneItemsItemVariantIdOneRegExp
+            )
+            .describe(
+              "ID bigint dương PostgreSQL truyền qua HTTP dạng chuỗi thập phân."
+            )
+            .describe("Dòng đơn khóa theo (orderId, storeId, variantId)."),
+          productId: zod
+            .string()
+            .regex(
+              buyerOrdersConfirmBuyerOrderReceiptResponseOneItemsItemProductIdRegExp
+            )
+            .describe(
+              "ID bigint dương PostgreSQL truyền qua HTTP dạng chuỗi thập phân."
+            ),
+          productCode: zod
+            .string()
+            .describe(
+              "Mã sản phẩm công khai (SP…) để dẫn tới trang sản phẩm trên storefront; vẫn có khi sản phẩm đã ẩn\/xóa (trang sản phẩm khi đó trả 404)."
+            ),
+          name: zod.string(),
+          variantName: zod.string(),
+          quantity: zod.number().min(1),
+          unitPrice: zod
+            .string()
+            .regex(
+              buyerOrdersConfirmBuyerOrderReceiptResponseOneItemsItemUnitPriceOneRegExp
+            )
+            .describe("Số tiền VND nguyên, không âm, dạng chuỗi thập phân.")
+            .describe("Đơn giá sau giá sỉ tại thời điểm đặt."),
+          discount: zod
+            .string()
+            .regex(
+              buyerOrdersConfirmBuyerOrderReceiptResponseOneItemsItemDiscountOneRegExp
+            )
+            .describe("Số tiền VND nguyên, không âm, dạng chuỗi thập phân.")
+            .describe("Phần giảm giá voucher phân bổ cho dòng."),
+          total: zod
+            .string()
+            .regex(
+              buyerOrdersConfirmBuyerOrderReceiptResponseOneItemsItemTotalOneRegExp
+            )
+            .describe("Số tiền VND nguyên, không âm, dạng chuỗi thập phân.")
+            .describe("quantity × unitPrice − discount."),
+          imageUrl: zod.string().nullable(),
+        })
+        .describe(
+          "Dòng hàng snapshot tại thời điểm đặt; giữ nguyên khi sản phẩm\/biến thể bị ẩn hoặc xóa."
+        )
+    ),
+    latestEvent: zod
+      .object({
+        eventId: zod
+          .string()
+          .regex(
+            buyerOrdersConfirmBuyerOrderReceiptResponseOneLatestEventOneEventIdRegExp
+          )
+          .describe(
+            "ID bigint dương PostgreSQL truyền qua HTTP dạng chuỗi thập phân."
+          ),
+        type: zod
+          .enum([
+            "DatHang",
+            "ThanhToan",
+            "XacNhan",
+            "TuChoi",
+            "Huy",
+            "GiaoVanChuyen",
+            "DaGiao",
+            "DaNhan",
+            "YeuCauHoan",
+            "ChapNhanHoan",
+            "GuiHangTra",
+            "NhanHangTra",
+            "HuyHoan",
+            "TuChoiHoan",
+            "PhanQuyet",
+            "HoanTien",
+          ])
+          .describe(
+            "Loại sự kiện trên dòng thời gian đơn shop và hoàn hàng. GuiHangTra: người mua gửi hàng trả; NhanHangTra: shop xác nhận đã nhận hàng trả; HuyHoan: phiếu hoàn bị hủy do quá hạn gửi hàng; TuChoiHoan: shop từ chối yêu cầu hoàn và mở tranh chấp (R-24)."
+          ),
+        actor: zod
+          .enum(["NguoiMua", "NguoiBan", "HeThong", "NhanVienSan"])
+          .describe("Bên thực hiện một thao tác trên đơn."),
+        title: zod
+          .string()
+          .describe("Tiêu đề hiển thị tiếng Việt do server sinh."),
+        description: zod.string().nullable(),
+        occurredAt: zod.iso.datetime({ offset: true }),
+      })
+      .describe("Một mốc trên dòng thời gian, sắp tăng dần theo occurredAt.")
+      .nullable(),
+    returnStatus: zod
+      .enum([
+        "ChoNguoiBan",
+        "ChoGuiTra",
+        "DangGuiTra",
+        "DangTranhChap",
+        "HoanTat",
+        "TuChoi",
+        "DaHuy",
+      ])
+      .describe(
+        "Trạng thái phiếu hoàn hàng (HoanHang.trangThai, R-19):\n- ChoNguoiBan: chờ shop chấp nhận hoặc từ chối trước sellerResponseDeadlineAt (3 ngày); chấp nhận hoặc quá hạn (tự chấp nhận) → ChoGuiTra; từ chối → DangTranhChap (R-24).\n- ChoGuiTra: đã chấp nhận, chờ người mua gửi hàng trả trước buyerShipDeadlineAt (7 ngày); quá hạn → DaHuy.\n- DangGuiTra: người mua đã gửi hàng trả; shop xác nhận đã nhận → HoanTat. Không có tranh chấp sau khi nhận hàng trả (R-24).\n- DangTranhChap: shop đã từ chối, chờ sàn phân xử (A-033); phân xử trước, gửi hàng sau: NguoiMuaThang → ChoGuiTra, NguoiBanThang → TuChoi (R-24).\n- HoanTat: đã hoàn toàn bộ khoản đã thu vào Ví Anhà (R-15); đơn shop DaHoanTien.\n- TuChoi: sàn phân xử shop thắng (NguoiBanThang), không hoàn tiền; đơn shop DaNhan và giải ngân.\n- DaHuy: người mua không gửi hàng trong hạn; đơn shop DaNhan và giải ngân."
+      )
+      .nullable(),
+  })
+  .describe("Một đơn shop (cặp orderId\/storeId) trong lịch sử của người mua.")
+  .and(
+    zod.object({
+      shippingAddress: zod
+        .object({
+          recipientName: zod.string(),
+          phone: zod.string(),
+          province: zod.string(),
+          ward: zod.string(),
+          detail: zod.string(),
+          address: zod.string().describe("Địa chỉ đầy đủ đã ghép để hiển thị."),
+        })
+        .describe("Địa chỉ giao snapshot ở đơn chính."),
+      note: zod
+        .string()
+        .nullable()
+        .describe("Ghi chú người mua cho shop lúc đặt."),
+      voucherCode: zod.string().nullable(),
+      subtotal: zod
+        .string()
+        .regex(buyerOrdersConfirmBuyerOrderReceiptResponseTwoSubtotalOneRegExp)
+        .describe("Số tiền VND nguyên, không âm, dạng chuỗi thập phân.")
+        .describe("Tổng tiền hàng trước giảm giá."),
+      shippingFee: zod
+        .string()
+        .regex(buyerOrdersConfirmBuyerOrderReceiptResponseTwoShippingFeeRegExp)
+        .describe("Số tiền VND nguyên, không âm, dạng chuỗi thập phân."),
+      discount: zod
+        .string()
+        .regex(buyerOrdersConfirmBuyerOrderReceiptResponseTwoDiscountRegExp)
+        .describe("Số tiền VND nguyên, không âm, dạng chuỗi thập phân."),
+      trackingCode: zod.string().nullable(),
+      timestamps: zod
+        .object({
+          placedAt: zod.iso.datetime({ offset: true }),
+          confirmedAt: zod.iso.datetime({ offset: true }).nullable(),
+          shippedAt: zod.iso.datetime({ offset: true }).nullable(),
+          expectedDeliveryDate: zod
+            .string()
+            .describe("Ngày thuần theo múi giờ nghiệp vụ Việt Nam.")
+            .nullable()
+            .describe(
+              "Ngày giao dự kiến (ngày thuần Asia\/Ho_Chi_Minh, YYYY-MM-DD)."
+            ),
+          deliveredAt: zod.iso.datetime({ offset: true }).nullable(),
+          autoCompleteAt: zod.iso
+            .datetime({ offset: true })
+            .nullable()
+            .describe(
+              "Thời điểm hệ thống tự chuyển DaNhan nếu đơn còn DaGiao và chưa có yêu cầu hoàn: deliveredAt + 7 ngày, bằng returnDeadlineAt (R-19); null khi chưa DaGiao."
+            ),
+          receivedAt: zod.iso
+            .datetime({ offset: true })
+            .nullable()
+            .describe(
+              "Thời điểm chuyển DaNhan (người mua xác nhận, hệ thống tự xác nhận, phiếu hoàn DaHuy hoặc TuChoi); cũng là thời điểm giải ngân cho shop."
+            ),
+          receiptConfirmedBy: zod
+            .enum(["NguoiMua", "HeThong"])
+            .nullable()
+            .describe(
+              "NguoiMua khi người mua bấm Đã nhận; HeThong với mọi trường hợp tự chuyển DaNhan."
+            ),
+          returnDeadlineAt: zod.iso
+            .datetime({ offset: true })
+            .nullable()
+            .describe(
+              "Hạn gửi yêu cầu hoàn hàng: deliveredAt + 7 ngày, chỉ áp dụng khi đơn còn DaGiao (R-19); null khi chưa DaGiao."
+            ),
+          cancelledAt: zod.iso.datetime({ offset: true }).nullable(),
+        })
+        .describe(
+          "Mốc thời gian đơn shop (R-13, R-19). Cơ chế đếm thời gian còn mở; các mốc hạn là giá trị server đã tính."
+        ),
+      cancellation: zod
+        .object({
+          cancelledBy: zod
+            .enum(["NguoiMua", "NguoiBan", "HeThong", "NhanVienSan"])
+            .describe("Bên thực hiện một thao tác trên đơn."),
+          reason: zod.string(),
+          cancelledAt: zod.iso.datetime({ offset: true }),
+        })
+        .describe(
+          "Lý do hủy\/từ chối đơn shop. Hủy do gian hàng TamDong\/BiKhoa (R-20) hoặc VNPay thất bại\/hết hạn có cancelledBy = HeThong."
+        )
+        .nullable(),
+      refund: zod
+        .object({
+          status: zod
+            .enum(["Khong", "ChoKichHoatVi", "DaHoan", "QuaHan"])
+            .describe(
+              "Trạng thái hoàn tiền của đơn shop (DonHangRieng.trangThaiHoanTien): Khong, ChoKichHoatVi (ví người mua chưa kích hoạt), DaHoan, QuaHan (hết hạn nhận)."
+            ),
+          amount: zod
+            .string()
+            .regex(
+              buyerOrdersConfirmBuyerOrderReceiptResponseTwoRefundOneAmountRegExp
+            )
+            .describe("Số tiền VND nguyên, không âm, dạng chuỗi thập phân."),
+          destination: zod.enum(["ViAnha"]),
+          refundedAt: zod.iso.datetime({ offset: true }).nullable(),
+          claimDeadlineAt: zod.iso
+            .datetime({ offset: true })
+            .nullable()
+            .describe(
+              "Hạn kích hoạt ví để nhận tiền khi status = ChoKichHoatVi."
+            ),
+        })
+        .describe(
+          "Hoàn tiền của đơn shop; luôn vào Ví Anhà của người mua (R-15). null khi không phát sinh hoàn tiền."
+        )
+        .nullable(),
+      returnRequest: zod
+        .object({
+          returnCode: zod.string(),
+          status: zod
+            .enum([
+              "ChoNguoiBan",
+              "ChoGuiTra",
+              "DangGuiTra",
+              "DangTranhChap",
+              "HoanTat",
+              "TuChoi",
+              "DaHuy",
+            ])
+            .describe(
+              "Trạng thái phiếu hoàn hàng (HoanHang.trangThai, R-19):\n- ChoNguoiBan: chờ shop chấp nhận hoặc từ chối trước sellerResponseDeadlineAt (3 ngày); chấp nhận hoặc quá hạn (tự chấp nhận) → ChoGuiTra; từ chối → DangTranhChap (R-24).\n- ChoGuiTra: đã chấp nhận, chờ người mua gửi hàng trả trước buyerShipDeadlineAt (7 ngày); quá hạn → DaHuy.\n- DangGuiTra: người mua đã gửi hàng trả; shop xác nhận đã nhận → HoanTat. Không có tranh chấp sau khi nhận hàng trả (R-24).\n- DangTranhChap: shop đã từ chối, chờ sàn phân xử (A-033); phân xử trước, gửi hàng sau: NguoiMuaThang → ChoGuiTra, NguoiBanThang → TuChoi (R-24).\n- HoanTat: đã hoàn toàn bộ khoản đã thu vào Ví Anhà (R-15); đơn shop DaHoanTien.\n- TuChoi: sàn phân xử shop thắng (NguoiBanThang), không hoàn tiền; đơn shop DaNhan và giải ngân.\n- DaHuy: người mua không gửi hàng trong hạn; đơn shop DaNhan và giải ngân."
+            ),
+          requestedAt: zod.iso.datetime({ offset: true }),
+          sellerResponseDeadlineAt: zod.iso.datetime({ offset: true }),
+          buyerShipDeadlineAt: zod.iso
+            .datetime({ offset: true })
+            .nullable()
+            .describe(
+              "Hạn người mua gửi hàng trả; null khi phiếu chưa được chấp nhận."
+            ),
+        })
+        .describe("Tóm tắt hoàn hàng nhúng trong chi tiết đơn.")
+        .nullable(),
+      timeline: zod
+        .array(
+          zod
+            .object({
+              eventId: zod
+                .string()
+                .regex(
+                  buyerOrdersConfirmBuyerOrderReceiptResponseTwoTimelineItemEventIdRegExp
+                )
+                .describe(
+                  "ID bigint dương PostgreSQL truyền qua HTTP dạng chuỗi thập phân."
+                ),
+              type: zod
+                .enum([
+                  "DatHang",
+                  "ThanhToan",
+                  "XacNhan",
+                  "TuChoi",
+                  "Huy",
+                  "GiaoVanChuyen",
+                  "DaGiao",
+                  "DaNhan",
+                  "YeuCauHoan",
+                  "ChapNhanHoan",
+                  "GuiHangTra",
+                  "NhanHangTra",
+                  "HuyHoan",
+                  "TuChoiHoan",
+                  "PhanQuyet",
+                  "HoanTien",
+                ])
+                .describe(
+                  "Loại sự kiện trên dòng thời gian đơn shop và hoàn hàng. GuiHangTra: người mua gửi hàng trả; NhanHangTra: shop xác nhận đã nhận hàng trả; HuyHoan: phiếu hoàn bị hủy do quá hạn gửi hàng; TuChoiHoan: shop từ chối yêu cầu hoàn và mở tranh chấp (R-24)."
+                ),
+              actor: zod
+                .enum(["NguoiMua", "NguoiBan", "HeThong", "NhanVienSan"])
+                .describe("Bên thực hiện một thao tác trên đơn."),
+              title: zod
+                .string()
+                .describe("Tiêu đề hiển thị tiếng Việt do server sinh."),
+              description: zod.string().nullable(),
+              occurredAt: zod.iso.datetime({ offset: true }),
+            })
+            .describe(
+              "Một mốc trên dòng thời gian, sắp tăng dần theo occurredAt."
+            )
+        )
+        .describe(
+          "Dòng thời gian tăng dần, chỉ gồm sự kiện người mua được xem."
+        ),
+      availableActions: zod.array(
+        zod
+          .enum([
+            "cancel",
+            "confirmReceipt",
+            "requestReturn",
+            "markReturnShipped",
+          ])
+          .describe(
+            "Thao tác người mua được phép ở trạng thái hiện tại, server tính; backend vẫn kiểm tra lại khi ghi. confirmReceipt và requestReturn chỉ có khi đơn DaGiao và chưa quá returnDeadlineAt; markReturnShipped khi phiếu ChoGuiTra và chưa quá buyerShipDeadlineAt (R-19)."
+          )
+      ),
+    })
+  )
+
+/**
+ * C-042: gửi yêu cầu hoàn hàng khi đơn shop còn DaGiao và chưa quá returnDeadlineAt = deliveredAt + 7 ngày (R-19); đơn → DangHoanHang, phiếu ChoNguoiBan. Mỗi đơn shop tối đa một phiếu.
+ */
+export const buyerOrdersRequestBuyerReturnPathOrderIdRegExp = new RegExp(
+  "^[1-9][0-9]{0,18}$"
+)
+export const buyerOrdersRequestBuyerReturnPathStoreIdRegExp = new RegExp(
+  "^[1-9][0-9]{0,18}$"
+)
+
+export const BuyerOrdersRequestBuyerReturnParams = zod.object({
+  orderId: zod.string().regex(buyerOrdersRequestBuyerReturnPathOrderIdRegExp),
+  storeId: zod.string().regex(buyerOrdersRequestBuyerReturnPathStoreIdRegExp),
+})
+
+export const buyerOrdersRequestBuyerReturnBodyReasonMax = 200
+
+export const buyerOrdersRequestBuyerReturnBodyReasonRegExp = new RegExp("\\S")
+export const buyerOrdersRequestBuyerReturnBodyDescriptionMax = 2000
+
+export const buyerOrdersRequestBuyerReturnBodyDescriptionRegExp = new RegExp(
+  "\\S"
+)
+export const buyerOrdersRequestBuyerReturnBodyEvidenceUrlsItemMax = 500
+
+export const buyerOrdersRequestBuyerReturnBodyEvidenceUrlsItemRegExp =
+  new RegExp("^(?!.\*\\x5c)(https:\/\/[^\/\\s]+\/|\/(?!\/))[^\\s]\*$")
+export const buyerOrdersRequestBuyerReturnBodyEvidenceUrlsMax = 6
+
+export const BuyerOrdersRequestBuyerReturnBody = zod.object({
+  reason: zod
+    .string()
+    .min(1)
+    .max(buyerOrdersRequestBuyerReturnBodyReasonMax)
+    .regex(buyerOrdersRequestBuyerReturnBodyReasonRegExp),
+  description: zod
+    .string()
+    .min(1)
+    .max(buyerOrdersRequestBuyerReturnBodyDescriptionMax)
+    .regex(buyerOrdersRequestBuyerReturnBodyDescriptionRegExp),
+  returnShippingFeeBearer: zod
+    .enum(["NguoiBan", "NguoiMua"])
+    .describe(
+      "Bên chịu phí gửi trả hàng (R-19, R-24): người mua khai khi gửi yêu cầu; NguoiBan khi lỗi của shop (hàng lỗi, sai mô tả), NguoiMua khi người mua đổi ý. Chỉ ghi nhận, không tính số tiền ở bản dev."
+    )
+    .describe(
+      "Người mua khai bên chịu phí gửi trả theo lý do: NguoiBan nếu lỗi shop, NguoiMua nếu đổi ý (R-19)."
+    ),
+  evidenceUrls: zod
+    .array(
+      zod
+        .string()
+        .max(buyerOrdersRequestBuyerReturnBodyEvidenceUrlsItemMax)
+        .regex(buyerOrdersRequestBuyerReturnBodyEvidenceUrlsItemRegExp)
+        .describe(
+          "URL ảnh\/video bằng chứng (R-14, R-19): https tuyệt đối hoặc đường dẫn nội bộ bắt đầu bằng '\/'. Mỗi hồ sơ (phiếu hoàn hàng\/tranh chấp, khiếu nại, báo cáo) tối đa 6 URL cho cả hồ sơ, tính gộp mọi lần gửi của mọi bên. Client tải file qua POST \/api\/v1\/uploads\/signature (Cloudinary, purpose evidence) rồi gửi URL; backend không tải hay diễn giải URL."
+        )
+    )
+    .min(1)
+    .max(buyerOrdersRequestBuyerReturnBodyEvidenceUrlsMax)
+    .describe(
+      "1–6 URL ảnh\/video bằng chứng; tính vào giới hạn 6 URL của cả hồ sơ (R-19)."
+    ),
+})
+
+/**
+ * C-043: theo dõi phiếu hoàn hàng, phản hồi/từ chối của shop, hạn gửi hàng trả, phán quyết và hoàn tiền; 404 nếu chưa có phiếu.
+ */
+export const buyerOrdersGetBuyerReturnPathOrderIdRegExp = new RegExp(
+  "^[1-9][0-9]{0,18}$"
+)
+export const buyerOrdersGetBuyerReturnPathStoreIdRegExp = new RegExp(
+  "^[1-9][0-9]{0,18}$"
+)
+
+export const BuyerOrdersGetBuyerReturnParams = zod.object({
+  orderId: zod.string().regex(buyerOrdersGetBuyerReturnPathOrderIdRegExp),
+  storeId: zod.string().regex(buyerOrdersGetBuyerReturnPathStoreIdRegExp),
+})
+
+export const buyerOrdersGetBuyerReturnResponseOrderIdRegExp = new RegExp(
+  "^[1-9][0-9]{0,18}$"
+)
+export const buyerOrdersGetBuyerReturnResponseStoreIdRegExp = new RegExp(
+  "^[1-9][0-9]{0,18}$"
+)
+export const buyerOrdersGetBuyerReturnResponseEvidenceUrlsItemMax = 500
+
+export const buyerOrdersGetBuyerReturnResponseEvidenceUrlsItemRegExp =
+  new RegExp("^(?!.\*\\x5c)(https:\/\/[^\/\\s]+\/|\/(?!\/))[^\\s]\*$")
+export const buyerOrdersGetBuyerReturnResponseRequestedAmountOneRegExp =
+  new RegExp("^(0|[1-9][0-9]{0,14})$")
+export const buyerOrdersGetBuyerReturnResponseRefusalOneEvidenceUrlsItemMax = 500
+
+export const buyerOrdersGetBuyerReturnResponseRefusalOneEvidenceUrlsItemRegExp =
+  new RegExp("^(?!.\*\\x5c)(https:\/\/[^\/\\s]+\/|\/(?!\/))[^\\s]\*$")
+export const buyerOrdersGetBuyerReturnResponseDisputeOneDisputeIdRegExp =
+  new RegExp("^dispute:[1-9][0-9]{0,18}:[1-9][0-9]{0,18}$")
+export const buyerOrdersGetBuyerReturnResponseRefundOneAmountRegExp =
+  new RegExp("^(0|[1-9][0-9]{0,14})$")
+export const buyerOrdersGetBuyerReturnResponseTimelineItemEventIdRegExp =
+  new RegExp("^[1-9][0-9]{0,18}$")
+
+export const BuyerOrdersGetBuyerReturnResponse = zod
+  .object({
+    orderId: zod
+      .string()
+      .regex(buyerOrdersGetBuyerReturnResponseOrderIdRegExp)
+      .describe(
+        "ID bigint dương PostgreSQL truyền qua HTTP dạng chuỗi thập phân."
+      ),
+    storeId: zod
+      .string()
+      .regex(buyerOrdersGetBuyerReturnResponseStoreIdRegExp)
+      .describe(
+        "ID bigint dương PostgreSQL truyền qua HTTP dạng chuỗi thập phân."
+      ),
+    orderCode: zod.string(),
+    storeOrderCode: zod.string(),
+    returnCode: zod.string(),
+    status: zod
+      .enum([
+        "ChoNguoiBan",
+        "ChoGuiTra",
+        "DangGuiTra",
+        "DangTranhChap",
+        "HoanTat",
+        "TuChoi",
+        "DaHuy",
+      ])
+      .describe(
+        "Trạng thái phiếu hoàn hàng (HoanHang.trangThai, R-19):\n- ChoNguoiBan: chờ shop chấp nhận hoặc từ chối trước sellerResponseDeadlineAt (3 ngày); chấp nhận hoặc quá hạn (tự chấp nhận) → ChoGuiTra; từ chối → DangTranhChap (R-24).\n- ChoGuiTra: đã chấp nhận, chờ người mua gửi hàng trả trước buyerShipDeadlineAt (7 ngày); quá hạn → DaHuy.\n- DangGuiTra: người mua đã gửi hàng trả; shop xác nhận đã nhận → HoanTat. Không có tranh chấp sau khi nhận hàng trả (R-24).\n- DangTranhChap: shop đã từ chối, chờ sàn phân xử (A-033); phân xử trước, gửi hàng sau: NguoiMuaThang → ChoGuiTra, NguoiBanThang → TuChoi (R-24).\n- HoanTat: đã hoàn toàn bộ khoản đã thu vào Ví Anhà (R-15); đơn shop DaHoanTien.\n- TuChoi: sàn phân xử shop thắng (NguoiBanThang), không hoàn tiền; đơn shop DaNhan và giải ngân.\n- DaHuy: người mua không gửi hàng trong hạn; đơn shop DaNhan và giải ngân."
+      ),
+    reason: zod.string(),
+    description: zod.string(),
+    evidenceUrls: zod
+      .array(
+        zod
+          .string()
+          .max(buyerOrdersGetBuyerReturnResponseEvidenceUrlsItemMax)
+          .regex(buyerOrdersGetBuyerReturnResponseEvidenceUrlsItemRegExp)
+          .describe(
+            "URL ảnh\/video bằng chứng (R-14, R-19): https tuyệt đối hoặc đường dẫn nội bộ bắt đầu bằng '\/'. Mỗi hồ sơ (phiếu hoàn hàng\/tranh chấp, khiếu nại, báo cáo) tối đa 6 URL cho cả hồ sơ, tính gộp mọi lần gửi của mọi bên. Client tải file qua POST \/api\/v1\/uploads\/signature (Cloudinary, purpose evidence) rồi gửi URL; backend không tải hay diễn giải URL."
+          )
+      )
+      .describe("Bằng chứng người mua gửi kèm yêu cầu."),
+    requestedAmount: zod
+      .string()
+      .regex(buyerOrdersGetBuyerReturnResponseRequestedAmountOneRegExp)
+      .describe("Số tiền VND nguyên, không âm, dạng chuỗi thập phân.")
+      .describe(
+        "Giá trị đề nghị hoàn: toàn bộ khoản đã thu của đơn shop (R-04, R-19)."
+      ),
+    returnShippingFeeBearer: zod
+      .enum(["NguoiBan", "NguoiMua"])
+      .describe(
+        "Bên chịu phí gửi trả hàng (R-19, R-24): người mua khai khi gửi yêu cầu; NguoiBan khi lỗi của shop (hàng lỗi, sai mô tả), NguoiMua khi người mua đổi ý. Chỉ ghi nhận, không tính số tiền ở bản dev."
+      )
+      .describe("Bên chịu phí gửi trả; không có số tiền (R-19)."),
+    requestedAt: zod.iso.datetime({ offset: true }),
+    sellerResponseDeadlineAt: zod.iso
+      .datetime({ offset: true })
+      .describe(
+        "requestedAt + 3 ngày; quá hạn chưa phản hồi thì tự chấp nhận (R-19)."
+      ),
+    respondedAt: zod.iso
+      .datetime({ offset: true })
+      .nullable()
+      .describe(
+        "Thời điểm shop chấp nhận\/từ chối yêu cầu hoặc hệ thống tự chấp nhận."
+      ),
+    acceptedAt: zod.iso
+      .datetime({ offset: true })
+      .nullable()
+      .describe(
+        "Thời điểm phiếu chuyển ChoGuiTra (shop chấp nhận, tự chấp nhận hoặc người mua thắng tranh chấp trước gửi hàng)."
+      ),
+    buyerShipDeadlineAt: zod.iso
+      .datetime({ offset: true })
+      .nullable()
+      .describe(
+        "acceptedAt + 7 ngày; quá hạn chưa gửi hàng thì phiếu DaHuy, đơn DaNhan (R-19). null khi chưa chấp nhận."
+      ),
+    shippedBackAt: zod.iso
+      .datetime({ offset: true })
+      .nullable()
+      .describe("Thời điểm người mua báo đã gửi hàng trả."),
+    returnTrackingCode: zod
+      .string()
+      .nullable()
+      .describe("Mã vận đơn gửi trả người mua nhập, nếu có."),
+    receivedBackAt: zod.iso
+      .datetime({ offset: true })
+      .nullable()
+      .describe("Thời điểm shop xác nhận đã nhận hàng trả."),
+    resolution: zod
+      .enum(["TuDong", "NguoiBan", "NhanVien"])
+      .describe(
+        "Cách phiếu được chấp nhận hoặc kết luận: TuDong (quá hạn 3 ngày tự chấp nhận), NguoiBan (shop chấp nhận, không phân xử thêm), NhanVien (sàn phân xử sau khi shop từ chối, R-24)."
+      )
+      .nullable(),
+    refusal: zod
+      .object({
+        reason: zod.string().describe("Lý do từ chối."),
+        evidenceUrls: zod
+          .array(
+            zod
+              .string()
+              .max(
+                buyerOrdersGetBuyerReturnResponseRefusalOneEvidenceUrlsItemMax
+              )
+              .regex(
+                buyerOrdersGetBuyerReturnResponseRefusalOneEvidenceUrlsItemRegExp
+              )
+              .describe(
+                "URL ảnh\/video bằng chứng (R-14, R-19): https tuyệt đối hoặc đường dẫn nội bộ bắt đầu bằng '\/'. Mỗi hồ sơ (phiếu hoàn hàng\/tranh chấp, khiếu nại, báo cáo) tối đa 6 URL cho cả hồ sơ, tính gộp mọi lần gửi của mọi bên. Client tải file qua POST \/api\/v1\/uploads\/signature (Cloudinary, purpose evidence) rồi gửi URL; backend không tải hay diễn giải URL."
+              )
+          )
+          .describe("Bằng chứng của shop; có thể rỗng."),
+        refusedAt: zod.iso.datetime({ offset: true }),
+      })
+      .describe(
+        "Lời từ chối hoàn của shop, mở tranh chấp cho sàn phân xử; hai bên tham gia đều xem được (R-05, R-24)."
+      )
+      .nullable()
+      .describe("Lời từ chối của shop; null khi shop chưa từ chối."),
+    dispute: zod
+      .object({
+        disputeId: zod
+          .string()
+          .regex(buyerOrdersGetBuyerReturnResponseDisputeOneDisputeIdRegExp)
+          .describe(
+            "ID tranh chấp hoàn hàng, cùng định dạng Admin A-029\/A-033: dispute:orderId:storeId. Chỉ mở khi shop từ chối yêu cầu hoàn; mỗi yêu cầu hoàn tối đa một tranh chấp (R-24)."
+          ),
+        status: zod.enum(["ChoXuLy", "DaPhanQuyet"]),
+        outcome: zod
+          .enum(["NguoiMuaThang", "NguoiBanThang"])
+          .describe(
+            "Kết quả phân xử, cùng miền giá trị với Admin A-033 (R-04)."
+          )
+          .nullable(),
+        reason: zod.string().nullable().describe("Lý do phân quyết công khai."),
+        openedAt: zod.iso.datetime({ offset: true }),
+        decidedAt: zod.iso.datetime({ offset: true }).nullable(),
+      })
+      .describe(
+        "Phần tranh chấp công khai với hai bên; chỉ nhân viên xem qua Admin mới có người xử lý."
+      )
+      .nullable(),
+    refund: zod
+      .object({
+        status: zod
+          .enum(["Khong", "ChoKichHoatVi", "DaHoan", "QuaHan"])
+          .describe(
+            "Trạng thái hoàn tiền của đơn shop (DonHangRieng.trangThaiHoanTien): Khong, ChoKichHoatVi (ví người mua chưa kích hoạt), DaHoan, QuaHan (hết hạn nhận)."
+          ),
+        amount: zod
+          .string()
+          .regex(buyerOrdersGetBuyerReturnResponseRefundOneAmountRegExp)
+          .describe("Số tiền VND nguyên, không âm, dạng chuỗi thập phân."),
+        destination: zod.enum(["ViAnha"]),
+        refundedAt: zod.iso.datetime({ offset: true }).nullable(),
+        claimDeadlineAt: zod.iso
+          .datetime({ offset: true })
+          .nullable()
+          .describe(
+            "Hạn kích hoạt ví để nhận tiền khi status = ChoKichHoatVi."
+          ),
+      })
+      .describe(
+        "Hoàn tiền của đơn shop; luôn vào Ví Anhà của người mua (R-15). null khi không phát sinh hoàn tiền."
+      )
+      .nullable(),
+    completedAt: zod.iso
+      .datetime({ offset: true })
+      .nullable()
+      .describe("Thời điểm phiếu kết thúc (HoanTat, TuChoi hoặc DaHuy)."),
+    timeline: zod.array(
+      zod
+        .object({
+          eventId: zod
+            .string()
+            .regex(buyerOrdersGetBuyerReturnResponseTimelineItemEventIdRegExp)
+            .describe(
+              "ID bigint dương PostgreSQL truyền qua HTTP dạng chuỗi thập phân."
+            ),
+          type: zod
+            .enum([
+              "DatHang",
+              "ThanhToan",
+              "XacNhan",
+              "TuChoi",
+              "Huy",
+              "GiaoVanChuyen",
+              "DaGiao",
+              "DaNhan",
+              "YeuCauHoan",
+              "ChapNhanHoan",
+              "GuiHangTra",
+              "NhanHangTra",
+              "HuyHoan",
+              "TuChoiHoan",
+              "PhanQuyet",
+              "HoanTien",
+            ])
+            .describe(
+              "Loại sự kiện trên dòng thời gian đơn shop và hoàn hàng. GuiHangTra: người mua gửi hàng trả; NhanHangTra: shop xác nhận đã nhận hàng trả; HuyHoan: phiếu hoàn bị hủy do quá hạn gửi hàng; TuChoiHoan: shop từ chối yêu cầu hoàn và mở tranh chấp (R-24)."
+            ),
+          actor: zod
+            .enum(["NguoiMua", "NguoiBan", "HeThong", "NhanVienSan"])
+            .describe("Bên thực hiện một thao tác trên đơn."),
+          title: zod
+            .string()
+            .describe("Tiêu đề hiển thị tiếng Việt do server sinh."),
+          description: zod.string().nullable(),
+          occurredAt: zod.iso.datetime({ offset: true }),
+        })
+        .describe("Một mốc trên dòng thời gian, sắp tăng dần theo occurredAt.")
+    ),
+  })
+  .describe(
+    "Chi tiết phiếu hoàn hàng của một đơn shop, cùng tập trường cho người mua và người bán tham gia; hai bên xem được bằng chứng của nhau (R-19)."
+  )
+
+/**
+ * C-043: người mua báo đã gửi hàng trả khi phiếu ChoGuiTra và chưa quá buyerShipDeadlineAt (R-19) → DangGuiTra; mã vận đơn tùy chọn. Gọi lặp khi đã DangGuiTra trả 200 và chỉ cập nhật returnTrackingCode nếu trước đó trống.
+ */
+export const buyerOrdersMarkBuyerReturnShippedPathOrderIdRegExp = new RegExp(
+  "^[1-9][0-9]{0,18}$"
+)
+export const buyerOrdersMarkBuyerReturnShippedPathStoreIdRegExp = new RegExp(
+  "^[1-9][0-9]{0,18}$"
+)
+
+export const BuyerOrdersMarkBuyerReturnShippedParams = zod.object({
+  orderId: zod
+    .string()
+    .regex(buyerOrdersMarkBuyerReturnShippedPathOrderIdRegExp),
+  storeId: zod
+    .string()
+    .regex(buyerOrdersMarkBuyerReturnShippedPathStoreIdRegExp),
+})
+
+export const buyerOrdersMarkBuyerReturnShippedBodyTrackingCodeMax = 50
+
+export const buyerOrdersMarkBuyerReturnShippedBodyTrackingCodeRegExp =
+  new RegExp("^[A-Za-z0-9._-]+$")
+
+export const BuyerOrdersMarkBuyerReturnShippedBody = zod.object({
+  trackingCode: zod
+    .string()
+    .min(1)
+    .max(buyerOrdersMarkBuyerReturnShippedBodyTrackingCodeMax)
+    .regex(buyerOrdersMarkBuyerReturnShippedBodyTrackingCodeRegExp)
+    .optional()
+    .describe("Mã vận đơn gửi trả, tùy chọn."),
+})
+
+export const buyerOrdersMarkBuyerReturnShippedResponseOrderIdRegExp =
+  new RegExp("^[1-9][0-9]{0,18}$")
+export const buyerOrdersMarkBuyerReturnShippedResponseStoreIdRegExp =
+  new RegExp("^[1-9][0-9]{0,18}$")
+export const buyerOrdersMarkBuyerReturnShippedResponseEvidenceUrlsItemMax = 500
+
+export const buyerOrdersMarkBuyerReturnShippedResponseEvidenceUrlsItemRegExp =
+  new RegExp("^(?!.\*\\x5c)(https:\/\/[^\/\\s]+\/|\/(?!\/))[^\\s]\*$")
+export const buyerOrdersMarkBuyerReturnShippedResponseRequestedAmountOneRegExp =
+  new RegExp("^(0|[1-9][0-9]{0,14})$")
+export const buyerOrdersMarkBuyerReturnShippedResponseRefusalOneEvidenceUrlsItemMax = 500
+
+export const buyerOrdersMarkBuyerReturnShippedResponseRefusalOneEvidenceUrlsItemRegExp =
+  new RegExp("^(?!.\*\\x5c)(https:\/\/[^\/\\s]+\/|\/(?!\/))[^\\s]\*$")
+export const buyerOrdersMarkBuyerReturnShippedResponseDisputeOneDisputeIdRegExp =
+  new RegExp("^dispute:[1-9][0-9]{0,18}:[1-9][0-9]{0,18}$")
+export const buyerOrdersMarkBuyerReturnShippedResponseRefundOneAmountRegExp =
+  new RegExp("^(0|[1-9][0-9]{0,14})$")
+export const buyerOrdersMarkBuyerReturnShippedResponseTimelineItemEventIdRegExp =
+  new RegExp("^[1-9][0-9]{0,18}$")
+
+export const BuyerOrdersMarkBuyerReturnShippedResponse = zod
+  .object({
+    orderId: zod
+      .string()
+      .regex(buyerOrdersMarkBuyerReturnShippedResponseOrderIdRegExp)
+      .describe(
+        "ID bigint dương PostgreSQL truyền qua HTTP dạng chuỗi thập phân."
+      ),
+    storeId: zod
+      .string()
+      .regex(buyerOrdersMarkBuyerReturnShippedResponseStoreIdRegExp)
+      .describe(
+        "ID bigint dương PostgreSQL truyền qua HTTP dạng chuỗi thập phân."
+      ),
+    orderCode: zod.string(),
+    storeOrderCode: zod.string(),
+    returnCode: zod.string(),
+    status: zod
+      .enum([
+        "ChoNguoiBan",
+        "ChoGuiTra",
+        "DangGuiTra",
+        "DangTranhChap",
+        "HoanTat",
+        "TuChoi",
+        "DaHuy",
+      ])
+      .describe(
+        "Trạng thái phiếu hoàn hàng (HoanHang.trangThai, R-19):\n- ChoNguoiBan: chờ shop chấp nhận hoặc từ chối trước sellerResponseDeadlineAt (3 ngày); chấp nhận hoặc quá hạn (tự chấp nhận) → ChoGuiTra; từ chối → DangTranhChap (R-24).\n- ChoGuiTra: đã chấp nhận, chờ người mua gửi hàng trả trước buyerShipDeadlineAt (7 ngày); quá hạn → DaHuy.\n- DangGuiTra: người mua đã gửi hàng trả; shop xác nhận đã nhận → HoanTat. Không có tranh chấp sau khi nhận hàng trả (R-24).\n- DangTranhChap: shop đã từ chối, chờ sàn phân xử (A-033); phân xử trước, gửi hàng sau: NguoiMuaThang → ChoGuiTra, NguoiBanThang → TuChoi (R-24).\n- HoanTat: đã hoàn toàn bộ khoản đã thu vào Ví Anhà (R-15); đơn shop DaHoanTien.\n- TuChoi: sàn phân xử shop thắng (NguoiBanThang), không hoàn tiền; đơn shop DaNhan và giải ngân.\n- DaHuy: người mua không gửi hàng trong hạn; đơn shop DaNhan và giải ngân."
+      ),
+    reason: zod.string(),
+    description: zod.string(),
+    evidenceUrls: zod
+      .array(
+        zod
+          .string()
+          .max(buyerOrdersMarkBuyerReturnShippedResponseEvidenceUrlsItemMax)
+          .regex(
+            buyerOrdersMarkBuyerReturnShippedResponseEvidenceUrlsItemRegExp
+          )
+          .describe(
+            "URL ảnh\/video bằng chứng (R-14, R-19): https tuyệt đối hoặc đường dẫn nội bộ bắt đầu bằng '\/'. Mỗi hồ sơ (phiếu hoàn hàng\/tranh chấp, khiếu nại, báo cáo) tối đa 6 URL cho cả hồ sơ, tính gộp mọi lần gửi của mọi bên. Client tải file qua POST \/api\/v1\/uploads\/signature (Cloudinary, purpose evidence) rồi gửi URL; backend không tải hay diễn giải URL."
+          )
+      )
+      .describe("Bằng chứng người mua gửi kèm yêu cầu."),
+    requestedAmount: zod
+      .string()
+      .regex(buyerOrdersMarkBuyerReturnShippedResponseRequestedAmountOneRegExp)
+      .describe("Số tiền VND nguyên, không âm, dạng chuỗi thập phân.")
+      .describe(
+        "Giá trị đề nghị hoàn: toàn bộ khoản đã thu của đơn shop (R-04, R-19)."
+      ),
+    returnShippingFeeBearer: zod
+      .enum(["NguoiBan", "NguoiMua"])
+      .describe(
+        "Bên chịu phí gửi trả hàng (R-19, R-24): người mua khai khi gửi yêu cầu; NguoiBan khi lỗi của shop (hàng lỗi, sai mô tả), NguoiMua khi người mua đổi ý. Chỉ ghi nhận, không tính số tiền ở bản dev."
+      )
+      .describe("Bên chịu phí gửi trả; không có số tiền (R-19)."),
+    requestedAt: zod.iso.datetime({ offset: true }),
+    sellerResponseDeadlineAt: zod.iso
+      .datetime({ offset: true })
+      .describe(
+        "requestedAt + 3 ngày; quá hạn chưa phản hồi thì tự chấp nhận (R-19)."
+      ),
+    respondedAt: zod.iso
+      .datetime({ offset: true })
+      .nullable()
+      .describe(
+        "Thời điểm shop chấp nhận\/từ chối yêu cầu hoặc hệ thống tự chấp nhận."
+      ),
+    acceptedAt: zod.iso
+      .datetime({ offset: true })
+      .nullable()
+      .describe(
+        "Thời điểm phiếu chuyển ChoGuiTra (shop chấp nhận, tự chấp nhận hoặc người mua thắng tranh chấp trước gửi hàng)."
+      ),
+    buyerShipDeadlineAt: zod.iso
+      .datetime({ offset: true })
+      .nullable()
+      .describe(
+        "acceptedAt + 7 ngày; quá hạn chưa gửi hàng thì phiếu DaHuy, đơn DaNhan (R-19). null khi chưa chấp nhận."
+      ),
+    shippedBackAt: zod.iso
+      .datetime({ offset: true })
+      .nullable()
+      .describe("Thời điểm người mua báo đã gửi hàng trả."),
+    returnTrackingCode: zod
+      .string()
+      .nullable()
+      .describe("Mã vận đơn gửi trả người mua nhập, nếu có."),
+    receivedBackAt: zod.iso
+      .datetime({ offset: true })
+      .nullable()
+      .describe("Thời điểm shop xác nhận đã nhận hàng trả."),
+    resolution: zod
+      .enum(["TuDong", "NguoiBan", "NhanVien"])
+      .describe(
+        "Cách phiếu được chấp nhận hoặc kết luận: TuDong (quá hạn 3 ngày tự chấp nhận), NguoiBan (shop chấp nhận, không phân xử thêm), NhanVien (sàn phân xử sau khi shop từ chối, R-24)."
+      )
+      .nullable(),
+    refusal: zod
+      .object({
+        reason: zod.string().describe("Lý do từ chối."),
+        evidenceUrls: zod
+          .array(
+            zod
+              .string()
+              .max(
+                buyerOrdersMarkBuyerReturnShippedResponseRefusalOneEvidenceUrlsItemMax
+              )
+              .regex(
+                buyerOrdersMarkBuyerReturnShippedResponseRefusalOneEvidenceUrlsItemRegExp
+              )
+              .describe(
+                "URL ảnh\/video bằng chứng (R-14, R-19): https tuyệt đối hoặc đường dẫn nội bộ bắt đầu bằng '\/'. Mỗi hồ sơ (phiếu hoàn hàng\/tranh chấp, khiếu nại, báo cáo) tối đa 6 URL cho cả hồ sơ, tính gộp mọi lần gửi của mọi bên. Client tải file qua POST \/api\/v1\/uploads\/signature (Cloudinary, purpose evidence) rồi gửi URL; backend không tải hay diễn giải URL."
+              )
+          )
+          .describe("Bằng chứng của shop; có thể rỗng."),
+        refusedAt: zod.iso.datetime({ offset: true }),
+      })
+      .describe(
+        "Lời từ chối hoàn của shop, mở tranh chấp cho sàn phân xử; hai bên tham gia đều xem được (R-05, R-24)."
+      )
+      .nullable()
+      .describe("Lời từ chối của shop; null khi shop chưa từ chối."),
+    dispute: zod
+      .object({
+        disputeId: zod
+          .string()
+          .regex(
+            buyerOrdersMarkBuyerReturnShippedResponseDisputeOneDisputeIdRegExp
+          )
+          .describe(
+            "ID tranh chấp hoàn hàng, cùng định dạng Admin A-029\/A-033: dispute:orderId:storeId. Chỉ mở khi shop từ chối yêu cầu hoàn; mỗi yêu cầu hoàn tối đa một tranh chấp (R-24)."
+          ),
+        status: zod.enum(["ChoXuLy", "DaPhanQuyet"]),
+        outcome: zod
+          .enum(["NguoiMuaThang", "NguoiBanThang"])
+          .describe(
+            "Kết quả phân xử, cùng miền giá trị với Admin A-033 (R-04)."
+          )
+          .nullable(),
+        reason: zod.string().nullable().describe("Lý do phân quyết công khai."),
+        openedAt: zod.iso.datetime({ offset: true }),
+        decidedAt: zod.iso.datetime({ offset: true }).nullable(),
+      })
+      .describe(
+        "Phần tranh chấp công khai với hai bên; chỉ nhân viên xem qua Admin mới có người xử lý."
+      )
+      .nullable(),
+    refund: zod
+      .object({
+        status: zod
+          .enum(["Khong", "ChoKichHoatVi", "DaHoan", "QuaHan"])
+          .describe(
+            "Trạng thái hoàn tiền của đơn shop (DonHangRieng.trangThaiHoanTien): Khong, ChoKichHoatVi (ví người mua chưa kích hoạt), DaHoan, QuaHan (hết hạn nhận)."
+          ),
+        amount: zod
+          .string()
+          .regex(buyerOrdersMarkBuyerReturnShippedResponseRefundOneAmountRegExp)
+          .describe("Số tiền VND nguyên, không âm, dạng chuỗi thập phân."),
+        destination: zod.enum(["ViAnha"]),
+        refundedAt: zod.iso.datetime({ offset: true }).nullable(),
+        claimDeadlineAt: zod.iso
+          .datetime({ offset: true })
+          .nullable()
+          .describe(
+            "Hạn kích hoạt ví để nhận tiền khi status = ChoKichHoatVi."
+          ),
+      })
+      .describe(
+        "Hoàn tiền của đơn shop; luôn vào Ví Anhà của người mua (R-15). null khi không phát sinh hoàn tiền."
+      )
+      .nullable(),
+    completedAt: zod.iso
+      .datetime({ offset: true })
+      .nullable()
+      .describe("Thời điểm phiếu kết thúc (HoanTat, TuChoi hoặc DaHuy)."),
+    timeline: zod.array(
+      zod
+        .object({
+          eventId: zod
+            .string()
+            .regex(
+              buyerOrdersMarkBuyerReturnShippedResponseTimelineItemEventIdRegExp
+            )
+            .describe(
+              "ID bigint dương PostgreSQL truyền qua HTTP dạng chuỗi thập phân."
+            ),
+          type: zod
+            .enum([
+              "DatHang",
+              "ThanhToan",
+              "XacNhan",
+              "TuChoi",
+              "Huy",
+              "GiaoVanChuyen",
+              "DaGiao",
+              "DaNhan",
+              "YeuCauHoan",
+              "ChapNhanHoan",
+              "GuiHangTra",
+              "NhanHangTra",
+              "HuyHoan",
+              "TuChoiHoan",
+              "PhanQuyet",
+              "HoanTien",
+            ])
+            .describe(
+              "Loại sự kiện trên dòng thời gian đơn shop và hoàn hàng. GuiHangTra: người mua gửi hàng trả; NhanHangTra: shop xác nhận đã nhận hàng trả; HuyHoan: phiếu hoàn bị hủy do quá hạn gửi hàng; TuChoiHoan: shop từ chối yêu cầu hoàn và mở tranh chấp (R-24)."
+            ),
+          actor: zod
+            .enum(["NguoiMua", "NguoiBan", "HeThong", "NhanVienSan"])
+            .describe("Bên thực hiện một thao tác trên đơn."),
+          title: zod
+            .string()
+            .describe("Tiêu đề hiển thị tiếng Việt do server sinh."),
+          description: zod.string().nullable(),
+          occurredAt: zod.iso.datetime({ offset: true }),
+        })
+        .describe("Một mốc trên dòng thời gian, sắp tăng dần theo occurredAt.")
+    ),
+  })
+  .describe(
+    "Chi tiết phiếu hoàn hàng của một đơn shop, cùng tập trường cho người mua và người bán tham gia; hai bên xem được bằng chứng của nhau (R-19)."
+  )
+
+/**
+ * C-044/C-045 đọc các dòng biến thể có thể đánh giá, đánh giá đã gửi và hạn đánh giá của đơn shop thuộc người mua. Đơn của người khác trả 404.
+ */
+export const shopOrderReviewsGetOrderReviewStatusPathOrderIdRegExp = new RegExp(
+  "^[1-9][0-9]{0,18}$"
+)
+export const shopOrderReviewsGetOrderReviewStatusPathStoreIdRegExp = new RegExp(
+  "^[1-9][0-9]{0,18}$"
+)
+
+export const ShopOrderReviewsGetOrderReviewStatusParams = zod.object({
+  orderId: zod
+    .string()
+    .regex(shopOrderReviewsGetOrderReviewStatusPathOrderIdRegExp),
+  storeId: zod
+    .string()
+    .regex(shopOrderReviewsGetOrderReviewStatusPathStoreIdRegExp),
+})
+
+export const shopOrderReviewsGetOrderReviewStatusResponseOrderIdRegExp =
+  new RegExp("^[1-9][0-9]{0,18}$")
+export const shopOrderReviewsGetOrderReviewStatusResponseStoreIdRegExp =
+  new RegExp("^[1-9][0-9]{0,18}$")
+export const shopOrderReviewsGetOrderReviewStatusResponseLinesItemProductIdRegExp =
+  new RegExp("^[1-9][0-9]{0,18}$")
+export const shopOrderReviewsGetOrderReviewStatusResponseLinesItemVariantIdRegExp =
+  new RegExp("^[1-9][0-9]{0,18}$")
+export const shopOrderReviewsGetOrderReviewStatusResponseLinesItemReviewOneReviewIdRegExp =
+  new RegExp(
+    "^(product:[1-9][0-9]{0,18}:[1-9][0-9]{0,18}:[1-9][0-9]{0,18}|store:[1-9][0-9]{0,18}:[1-9][0-9]{0,18})$"
+  )
+export const shopOrderReviewsGetOrderReviewStatusResponseStoreReviewOneReviewIdRegExp =
+  new RegExp(
+    "^(product:[1-9][0-9]{0,18}:[1-9][0-9]{0,18}:[1-9][0-9]{0,18}|store:[1-9][0-9]{0,18}:[1-9][0-9]{0,18})$"
+  )
+
+export const ShopOrderReviewsGetOrderReviewStatusResponse = zod
+  .object({
+    orderId: zod
+      .string()
+      .regex(shopOrderReviewsGetOrderReviewStatusResponseOrderIdRegExp),
+    storeId: zod
+      .string()
+      .regex(shopOrderReviewsGetOrderReviewStatusResponseStoreIdRegExp),
+    storeName: zod.string(),
+    canReview: zod
+      .boolean()
+      .describe(
+        "true khi đơn shop Hoàn thành (trạng thái DaNhan của OrderCommon.ShopOrderStatus, không có hoàn hàng đang xử lý) và còn trong hạn 30 ngày."
+      ),
+    reviewDeadline: zod.iso
+      .datetime({ offset: true })
+      .nullable()
+      .describe(
+        "Hạn cuối gửi đánh giá = thời điểm Hoàn thành + 30 ngày; null khi đơn chưa Hoàn thành."
+      ),
+    lines: zod
+      .array(
+        zod
+          .object({
+            productId: zod
+              .string()
+              .regex(
+                shopOrderReviewsGetOrderReviewStatusResponseLinesItemProductIdRegExp
+              ),
+            variantId: zod
+              .string()
+              .regex(
+                shopOrderReviewsGetOrderReviewStatusResponseLinesItemVariantIdRegExp
+              ),
+            productName: zod
+              .string()
+              .describe("Tên sản phẩm theo snapshot dòng hàng."),
+            variantName: zod
+              .string()
+              .describe("Tên biến thể (phân loại) theo snapshot dòng hàng."),
+            imageUrl: zod
+              .string()
+              .nullable()
+              .describe("Ảnh biến thể, nếu không có thì ảnh sản phẩm."),
+            review: zod
+              .object({
+                reviewId: zod
+                  .string()
+                  .regex(
+                    shopOrderReviewsGetOrderReviewStatusResponseLinesItemReviewOneReviewIdRegExp
+                  )
+                  .describe(
+                    "ID đánh giá có tiền tố: product:orderId:storeId:variantId cho đánh giá sản phẩm (lưu theo dòng biến thể của đơn shop, R-25), store:orderId:storeId cho đánh giá cửa hàng; mỗi thành phần là bigint dương."
+                  ),
+                rating: zod.number(),
+                content: zod.string(),
+                imageUrls: zod.array(zod.string()),
+                createdAt: zod.iso.datetime({ offset: true }),
+                reply: zod
+                  .object({
+                    content: zod.string(),
+                    repliedAt: zod.iso.datetime({ offset: true }),
+                  })
+                  .nullable(),
+              })
+              .nullable()
+              .describe(
+                "Đánh giá đã gửi cho dòng này; null khi chưa đánh giá."
+              ),
+          })
+          .describe(
+            "Một dòng biến thể của đơn shop; mỗi dòng được đánh giá riêng một lần (R-25)."
+          )
+      )
+      .describe("Các dòng biến thể của đơn shop, theo variantId tăng dần."),
+    storeReview: zod
+      .object({
+        reviewId: zod
+          .string()
+          .regex(
+            shopOrderReviewsGetOrderReviewStatusResponseStoreReviewOneReviewIdRegExp
+          )
+          .describe(
+            "ID đánh giá có tiền tố: product:orderId:storeId:variantId cho đánh giá sản phẩm (lưu theo dòng biến thể của đơn shop, R-25), store:orderId:storeId cho đánh giá cửa hàng; mỗi thành phần là bigint dương."
+          ),
+        rating: zod.number(),
+        content: zod.string(),
+        imageUrls: zod.array(zod.string()),
+        createdAt: zod.iso.datetime({ offset: true }),
+        reply: zod
+          .object({
+            content: zod.string(),
+            repliedAt: zod.iso.datetime({ offset: true }),
+          })
+          .nullable(),
+      })
+      .nullable(),
+  })
+  .describe("Tình trạng đánh giá của một đơn shop thuộc người mua.")
+
+/**
+ * C-044 đánh giá một dòng biến thể của đơn shop Hoàn thành trong 30 ngày. Mỗi dòng biến thể một đánh giá (R-25), không sửa, công bố ngay; biến thể không thuộc đơn trả 400; đã đánh giá, quá hạn, đơn chưa Hoàn thành hoặc đang hoàn hàng trả 409.
+ */
+export const shopOrderReviewsCreateProductReviewPathOrderIdRegExp = new RegExp(
+  "^[1-9][0-9]{0,18}$"
+)
+export const shopOrderReviewsCreateProductReviewPathStoreIdRegExp = new RegExp(
+  "^[1-9][0-9]{0,18}$"
+)
+
+export const ShopOrderReviewsCreateProductReviewParams = zod.object({
+  orderId: zod
+    .string()
+    .regex(shopOrderReviewsCreateProductReviewPathOrderIdRegExp),
+  storeId: zod
+    .string()
+    .regex(shopOrderReviewsCreateProductReviewPathStoreIdRegExp),
+})
+
+export const shopOrderReviewsCreateProductReviewBodyVariantIdOneRegExp =
+  new RegExp("^[1-9][0-9]{0,18}$")
+export const shopOrderReviewsCreateProductReviewBodyRatingMax = 5
+
+export const shopOrderReviewsCreateProductReviewBodyContentMax = 2000
+
+export const shopOrderReviewsCreateProductReviewBodyContentRegExp = new RegExp(
+  "\\S"
+)
+export const shopOrderReviewsCreateProductReviewBodyImageUrlsItemMax = 255
+
+export const shopOrderReviewsCreateProductReviewBodyImageUrlsItemRegExp =
+  new RegExp("^(?!.\*\\x5c)(https:\/\/[^\/\\s]+\/|\/(?!\/))[^\\s]\*$")
+export const shopOrderReviewsCreateProductReviewBodyImageUrlsMax = 6
+
+export const ShopOrderReviewsCreateProductReviewBody = zod
+  .object({
+    variantId: zod
+      .string()
+      .regex(shopOrderReviewsCreateProductReviewBodyVariantIdOneRegExp)
+      .describe("Biến thể của một dòng hàng thuộc chính đơn shop này."),
+    rating: zod
+      .number()
+      .min(1)
+      .max(shopOrderReviewsCreateProductReviewBodyRatingMax)
+      .describe("Số sao nguyên từ 1 đến 5."),
+    content: zod
+      .string()
+      .min(1)
+      .max(shopOrderReviewsCreateProductReviewBodyContentMax)
+      .regex(shopOrderReviewsCreateProductReviewBodyContentRegExp)
+      .describe("Nội dung đánh giá; đã cắt khoảng trắng hai đầu phía backend."),
+    imageUrls: zod
+      .array(
+        zod
+          .string()
+          .max(shopOrderReviewsCreateProductReviewBodyImageUrlsItemMax)
+          .regex(shopOrderReviewsCreateProductReviewBodyImageUrlsItemRegExp)
+      )
+      .max(shopOrderReviewsCreateProductReviewBodyImageUrlsMax)
+      .optional()
+      .describe(
+        "Tối đa 6 URL ảnh; client tải ảnh qua POST \/api\/v1\/uploads\/signature (purpose review-image) rồi gửi URL."
+      ),
+  })
+  .describe(
+    "Đánh giá lưu theo biến thể (R-25): mỗi dòng biến thể của đơn shop một đánh giá, khóa DanhGia (idDonHang, idCuaHang, idBienThe)."
+  )
+
+/**
+ * C-045 đánh giá cửa hàng một lần cho mỗi đơn shop Hoàn thành trong 30 ngày; không sửa, công bố ngay. Đã đánh giá hoặc quá hạn trả 409.
+ */
+export const shopOrderReviewsCreateStoreReviewPathOrderIdRegExp = new RegExp(
+  "^[1-9][0-9]{0,18}$"
+)
+export const shopOrderReviewsCreateStoreReviewPathStoreIdRegExp = new RegExp(
+  "^[1-9][0-9]{0,18}$"
+)
+
+export const ShopOrderReviewsCreateStoreReviewParams = zod.object({
+  orderId: zod
+    .string()
+    .regex(shopOrderReviewsCreateStoreReviewPathOrderIdRegExp),
+  storeId: zod
+    .string()
+    .regex(shopOrderReviewsCreateStoreReviewPathStoreIdRegExp),
+})
+
+export const shopOrderReviewsCreateStoreReviewBodyRatingMax = 5
+
+export const shopOrderReviewsCreateStoreReviewBodyContentMax = 2000
+
+export const shopOrderReviewsCreateStoreReviewBodyContentRegExp = new RegExp(
+  "\\S"
+)
+export const shopOrderReviewsCreateStoreReviewBodyImageUrlsItemMax = 255
+
+export const shopOrderReviewsCreateStoreReviewBodyImageUrlsItemRegExp =
+  new RegExp("^(?!.\*\\x5c)(https:\/\/[^\/\\s]+\/|\/(?!\/))[^\\s]\*$")
+export const shopOrderReviewsCreateStoreReviewBodyImageUrlsMax = 6
+
+export const ShopOrderReviewsCreateStoreReviewBody = zod.object({
+  rating: zod
+    .number()
+    .min(1)
+    .max(shopOrderReviewsCreateStoreReviewBodyRatingMax)
+    .describe("Số sao nguyên từ 1 đến 5."),
+  content: zod
+    .string()
+    .min(1)
+    .max(shopOrderReviewsCreateStoreReviewBodyContentMax)
+    .regex(shopOrderReviewsCreateStoreReviewBodyContentRegExp)
+    .describe("Nội dung đánh giá; đã cắt khoảng trắng hai đầu phía backend."),
+  imageUrls: zod
+    .array(
+      zod
+        .string()
+        .max(shopOrderReviewsCreateStoreReviewBodyImageUrlsItemMax)
+        .regex(shopOrderReviewsCreateStoreReviewBodyImageUrlsItemRegExp)
+    )
+    .max(shopOrderReviewsCreateStoreReviewBodyImageUrlsMax)
+    .optional()
+    .describe(
+      "Tối đa 6 URL ảnh; client tải ảnh qua POST \/api\/v1\/uploads\/signature (purpose review-image) rồi gửi URL."
+    ),
+})
+
+/**
+ * IPN máy chủ VNPay gọi. Không dùng phiên người dùng; xác thực bằng chữ ký vnp_SecureHash. Xử lý idempotent. Thanh toán thất bại thì hủy đơn, trả tồn và đưa sản phẩm về giỏ (R-20).
+ */
+export const VnpayIpnReceiveQueryParams = zod.object({
+  vnp_TmnCode: zod.string().optional(),
+  vnp_Amount: zod.string().optional(),
+  vnp_BankCode: zod.string().optional(),
+  vnp_BankTranNo: zod.string().optional(),
+  vnp_CardType: zod.string().optional(),
+  vnp_PayDate: zod.string().optional(),
+  vnp_OrderInfo: zod.string().optional(),
+  vnp_TransactionNo: zod.string().optional(),
+  vnp_ResponseCode: zod.string().optional(),
+  vnp_TransactionStatus: zod.string().optional(),
+  vnp_TxnRef: zod.string().optional(),
+  vnp_SecureHashType: zod.string().optional(),
+  vnp_SecureHash: zod.string().optional(),
+})
+
+export const VnpayIpnReceiveResponse = zod
+  .object({
+    RspCode: zod
+      .enum(["00", "01", "02", "04", "97", "99"])
+      .describe(
+        "00 xác nhận thành công; 01 không tìm thấy đơn; 02 đơn đã được xác nhận trước đó; 04 sai số tiền; 97 sai chữ ký; 99 lỗi khác."
+      ),
+    Message: zod.string(),
+  })
+  .describe("Phản hồi IPN theo định dạng VNPay, luôn HTTP 200.")
+
+/**
+ * C-012, C-016, C-017: duyệt sản phẩm công khai. Mặc định sort=newest, limit 30 (tối đa 60); trang chủ gửi limit=8. Không gồm sản phẩm của gian hàng TamDong/BiKhoa (R-17, R-23).
+ */
+export const publicProductsListProductsQueryCursorMax = 512
+
+export const publicProductsListProductsQueryLimitOneMax = 60
+
+export const publicProductsListProductsQueryLimitDefault = 30
+export const publicProductsListProductsQueryCategoryIdRegExp = new RegExp(
+  "^[1-9][0-9]{0,18}$"
+)
+export const publicProductsListProductsQueryMinPriceRegExp = new RegExp(
+  "^(0|[1-9][0-9]{0,14})$"
+)
+export const publicProductsListProductsQueryMaxPriceRegExp = new RegExp(
+  "^(0|[1-9][0-9]{0,14})$"
+)
+export const publicProductsListProductsQueryProvinceCodeRegExp = new RegExp(
+  "^[0-9]{2}$"
+)
+export const publicProductsListProductsQueryStockStatusDefault = `ConHang`
+
+export const PublicProductsListProductsQueryParams = zod.object({
+  cursor: zod
+    .string()
+    .min(1)
+    .max(publicProductsListProductsQueryCursorMax)
+    .optional(),
+  limit: zod
+    .number()
+    .min(1)
+    .max(publicProductsListProductsQueryLimitOneMax)
+    .describe(
+      "Số bản ghi mỗi trang, tối đa 60. Mặc định 30 cho tìm kiếm và danh sách (R-23); mục sản phẩm trang chủ gửi limit=8 và tải thêm 8 mỗi lần bằng cursor."
+    )
+    .default(publicProductsListProductsQueryLimitDefault),
+  categoryId: zod
+    .string()
+    .regex(publicProductsListProductsQueryCategoryIdRegExp)
+    .optional()
+    .describe("Danh mục sàn; bao gồm cả danh mục con."),
+  minPrice: zod
+    .string()
+    .regex(publicProductsListProductsQueryMinPriceRegExp)
+    .optional()
+    .describe("Giá thấp nhất (VND), so với giá thấp nhất của sản phẩm."),
+  maxPrice: zod
+    .string()
+    .regex(publicProductsListProductsQueryMaxPriceRegExp)
+    .optional()
+    .describe("Giá cao nhất (VND); phải lớn hơn hoặc bằng minPrice."),
+  provinceCode: zod
+    .string()
+    .regex(publicProductsListProductsQueryProvinceCodeRegExp)
+    .optional()
+    .describe(
+      "Mã tỉnh\/thành của gian hàng, thuộc danh mục 34 đơn vị cấp tỉnh."
+    ),
+  stockStatus: zod
+    .enum(["ConHang", "HetHang", "TatCa"])
+    .describe(
+      "Trạng thái tồn kho dùng để lọc. Mặc định ConHang: ẩn sản phẩm hết hàng (R-17); HetHang chỉ trả sản phẩm hết hàng; TatCa trả cả hai."
+    )
+    .default(publicProductsListProductsQueryStockStatusDefault),
+  sort: zod.enum(["relevance", "priceAsc", "priceDesc", "newest"]).optional(),
+})
+
+export const publicProductsListProductsResponseNextCursorOneMax = 512
+
+export const publicProductsListProductsResponseItemsItemProductIdRegExp =
+  new RegExp("^[1-9][0-9]{0,18}$")
+export const publicProductsListProductsResponseItemsItemPriceOneRegExp =
+  new RegExp("^(0|[1-9][0-9]{0,14})$")
+export const publicProductsListProductsResponseItemsItemMaxPriceOneRegExp =
+  new RegExp("^(0|[1-9][0-9]{0,14})$")
+export const publicProductsListProductsResponseItemsItemStoreIdRegExp =
+  new RegExp("^[1-9][0-9]{0,18}$")
+export const publicProductsListProductsResponseItemsItemRatingAverageOneMin = 0
+export const publicProductsListProductsResponseItemsItemRatingAverageOneMax = 5
+
+export const PublicProductsListProductsResponse = zod.object({
+  nextCursor: zod
+    .string()
+    .min(1)
+    .max(publicProductsListProductsResponseNextCursorOneMax)
+    .describe(
+      "Cursor mờ do backend cấp, gắn với bộ lọc và thứ tự sắp xếp của lần gọi trước."
+    )
+    .nullable(),
+  total: zod.number().describe("Tổng số sản phẩm sau khi áp bộ lọc."),
+  items: zod.array(
+    zod
+      .object({
+        productId: zod
+          .string()
+          .regex(publicProductsListProductsResponseItemsItemProductIdRegExp),
+        code: zod
+          .string()
+          .describe("Mã sản phẩm công khai (SP…) dùng trên URL trình duyệt."),
+        name: zod.string(),
+        image: zod
+          .string()
+          .nullable()
+          .describe("Ảnh đại diện; null khi sản phẩm chưa có ảnh hợp lệ."),
+        price: zod
+          .string()
+          .regex(publicProductsListProductsResponseItemsItemPriceOneRegExp)
+          .describe("Số tiền VND nguyên, biểu diễn bằng chuỗi thập phân.")
+          .describe(
+            "Giá thấp nhất trong các biến thể đang bán (VND), chưa áp giá sỉ."
+          ),
+        maxPrice: zod
+          .string()
+          .regex(publicProductsListProductsResponseItemsItemMaxPriceOneRegExp)
+          .describe("Số tiền VND nguyên, biểu diễn bằng chuỗi thập phân.")
+          .describe("Giá cao nhất trong các biến thể đang bán (VND)."),
+        inStock: zod.boolean(),
+        storeId: zod
+          .string()
+          .regex(publicProductsListProductsResponseItemsItemStoreIdRegExp),
+        storeCode: zod
+          .string()
+          .describe("Mã gian hàng công khai (CH…) dùng trên URL trình duyệt."),
+        storeName: zod.string(),
+        provinceName: zod.string().describe("Tên tỉnh\/thành của gian hàng."),
+        ratingAverage: zod
+          .number()
+          .min(publicProductsListProductsResponseItemsItemRatingAverageOneMin)
+          .max(publicProductsListProductsResponseItemsItemRatingAverageOneMax)
+          .describe(
+            "Điểm đánh giá trung bình từ 1 đến 5, làm tròn một chữ số thập phân; null khi chưa có đánh giá."
+          )
+          .nullable(),
+        reviewCount: zod.number(),
+        soldCount: zod
+          .number()
+          .describe("Tổng số lượng đã bán từ các đơn shop Hoàn thành."),
+      })
+      .describe(
+        "Thẻ sản phẩm công khai dùng ở trang chủ, tìm kiếm, gian hàng và gợi ý."
+      )
+  ),
+})
+
+/**
+ * Chi tiết sản phẩm công khai theo mã sản phẩm cho URL trình duyệt (slug-tên-MÃ); cùng quy tắc hiển thị với getProductDetail, mã không phân biệt hoa thường. Sản phẩm không công khai hoặc của gian hàng TamDong/BiKhoa trả 404 (R-23).
+ */
+export const publicProductsByCodeGetProductDetailByCodePathCodeRegExp =
+  new RegExp("^[A-Za-z0-9]{1,20}$")
+
+export const PublicProductsByCodeGetProductDetailByCodeParams = zod.object({
+  code: zod
+    .string()
+    .regex(publicProductsByCodeGetProductDetailByCodePathCodeRegExp),
+})
+
+export const publicProductsByCodeGetProductDetailByCodeResponseProductIdRegExp =
+  new RegExp("^[1-9][0-9]{0,18}$")
+export const publicProductsByCodeGetProductDetailByCodeResponseStoreStoreIdRegExp =
+  new RegExp("^[1-9][0-9]{0,18}$")
+export const publicProductsByCodeGetProductDetailByCodeResponseStoreRatingAverageOneMin = 0
+export const publicProductsByCodeGetProductDetailByCodeResponseStoreRatingAverageOneMax = 5
+
+export const publicProductsByCodeGetProductDetailByCodeResponseStoreResponseRateOneMin = 0
+export const publicProductsByCodeGetProductDetailByCodeResponseStoreResponseRateOneMax = 100
+
+export const publicProductsByCodeGetProductDetailByCodeResponsePriceRegExp =
+  new RegExp("^(0|[1-9][0-9]{0,14})$")
+export const publicProductsByCodeGetProductDetailByCodeResponseMaxPriceRegExp =
+  new RegExp("^(0|[1-9][0-9]{0,14})$")
+export const publicProductsByCodeGetProductDetailByCodeResponseRatingAverageOneMin = 0
+export const publicProductsByCodeGetProductDetailByCodeResponseRatingAverageOneMax = 5
+
+export const publicProductsByCodeGetProductDetailByCodeResponseBreadcrumbItemCategoryIdRegExp =
+  new RegExp("^[1-9][0-9]{0,18}$")
+export const publicProductsByCodeGetProductDetailByCodeResponseVariantsItemVariantIdRegExp =
+  new RegExp("^[1-9][0-9]{0,18}$")
+export const publicProductsByCodeGetProductDetailByCodeResponseVariantsItemPriceOneRegExp =
+  new RegExp("^(0|[1-9][0-9]{0,14})$")
+export const publicProductsByCodeGetProductDetailByCodeResponseVariantsItemWholesaleTiersItemUnitPriceRegExp =
+  new RegExp("^(0|[1-9][0-9]{0,14})$")
+
+export const PublicProductsByCodeGetProductDetailByCodeResponse = zod.object({
+  productId: zod
+    .string()
+    .regex(publicProductsByCodeGetProductDetailByCodeResponseProductIdRegExp),
+  code: zod
+    .string()
+    .describe("Mã sản phẩm công khai (SP…) dùng trên URL trình duyệt."),
+  name: zod.string(),
+  description: zod.string().nullable(),
+  images: zod
+    .array(zod.string())
+    .describe("Bộ ảnh sản phẩm theo thứ tự hiển thị."),
+  store: zod
+    .object({
+      storeId: zod
+        .string()
+        .regex(
+          publicProductsByCodeGetProductDetailByCodeResponseStoreStoreIdRegExp
+        ),
+      code: zod
+        .string()
+        .describe("Mã gian hàng công khai (CH…) dùng trên URL trình duyệt."),
+      name: zod.string(),
+      imageUrl: zod.string().nullable(),
+      provinceName: zod.string(),
+      ratingAverage: zod
+        .number()
+        .min(
+          publicProductsByCodeGetProductDetailByCodeResponseStoreRatingAverageOneMin
+        )
+        .max(
+          publicProductsByCodeGetProductDetailByCodeResponseStoreRatingAverageOneMax
+        )
+        .describe(
+          "Điểm đánh giá trung bình từ 1 đến 5, làm tròn một chữ số thập phân; null khi chưa có đánh giá."
+        )
+        .nullable(),
+      responseRate: zod
+        .number()
+        .min(
+          publicProductsByCodeGetProductDetailByCodeResponseStoreResponseRateOneMin
+        )
+        .max(
+          publicProductsByCodeGetProductDetailByCodeResponseStoreResponseRateOneMax
+        )
+        .describe(
+          "Tỷ lệ phản hồi theo phần trăm (0–100) theo công thức R-02; null khi mẫu số bằng 0."
+        )
+        .nullable(),
+    })
+    .describe("Thông tin gian hàng hiển thị trên trang chi tiết sản phẩm."),
+  price: zod
+    .string()
+    .regex(publicProductsByCodeGetProductDetailByCodeResponsePriceRegExp)
+    .describe("Số tiền VND nguyên, biểu diễn bằng chuỗi thập phân."),
+  maxPrice: zod
+    .string()
+    .regex(publicProductsByCodeGetProductDetailByCodeResponseMaxPriceRegExp)
+    .describe("Số tiền VND nguyên, biểu diễn bằng chuỗi thập phân."),
+  inStock: zod.boolean(),
+  ratingAverage: zod
+    .number()
+    .min(publicProductsByCodeGetProductDetailByCodeResponseRatingAverageOneMin)
+    .max(publicProductsByCodeGetProductDetailByCodeResponseRatingAverageOneMax)
+    .describe(
+      "Điểm đánh giá trung bình từ 1 đến 5, làm tròn một chữ số thập phân; null khi chưa có đánh giá."
+    )
+    .nullable(),
+  reviewCount: zod.number(),
+  soldCount: zod.number(),
+  tags: zod.array(zod.string()),
+  specifications: zod.array(
+    zod.object({
+      name: zod.string(),
+      value: zod.string(),
+    })
+  ),
+  breadcrumb: zod.array(
+    zod
+      .object({
+        categoryId: zod
+          .string()
+          .regex(
+            publicProductsByCodeGetProductDetailByCodeResponseBreadcrumbItemCategoryIdRegExp
+          ),
+        name: zod.string(),
+      })
+      .describe(
+        "Một nút breadcrumb: chỉ gồm các cấp danh mục sàn từ gốc tới danh mục của sản phẩm; không có danh mục shop (R-23)."
+      )
+  ),
+  variants: zod
+    .array(
+      zod.object({
+        variantId: zod
+          .string()
+          .regex(
+            publicProductsByCodeGetProductDetailByCodeResponseVariantsItemVariantIdRegExp
+          ),
+        name: zod.string(),
+        attributes: zod.string(),
+        imageUrl: zod.string().nullable(),
+        price: zod
+          .string()
+          .regex(
+            publicProductsByCodeGetProductDetailByCodeResponseVariantsItemPriceOneRegExp
+          )
+          .describe("Số tiền VND nguyên, biểu diễn bằng chuỗi thập phân.")
+          .describe("Giá lẻ (VND)."),
+        stock: zod.number().describe("Tồn kho khả dụng hiện tại."),
+        wholesaleTiers: zod.array(
+          zod
+            .object({
+              minQuantity: zod.number(),
+              maxQuantity: zod
+                .number()
+                .optional()
+                .describe("Vắng mặt nghĩa là không giới hạn trên."),
+              unitPrice: zod
+                .string()
+                .regex(
+                  publicProductsByCodeGetProductDetailByCodeResponseVariantsItemWholesaleTiersItemUnitPriceRegExp
+                )
+                .describe(
+                  "Số tiền VND nguyên, biểu diễn bằng chuỗi thập phân."
+                ),
+            })
+            .describe("Bậc giá sỉ theo số lượng của một biến thể.")
+        ),
+      })
+    )
+    .describe(
+      "Chỉ gồm biến thể chưa xóa, kể cả biến thể hết hàng để hiển thị trạng thái."
+    ),
+})
+
+/**
+ * C-013: sản phẩm gợi ý, mặc định 12 (R-23). Quy tắc xếp hạng còn mở theo R-17; khách chưa đăng nhập nhận gợi ý không cá nhân hóa.
+ */
+export const publicProductsListRecommendationsQueryProductIdRegExp = new RegExp(
+  "^[1-9][0-9]{0,18}$"
+)
+export const publicProductsListRecommendationsQueryLimitDefault = 12
+export const publicProductsListRecommendationsQueryLimitMax = 30
+
+export const PublicProductsListRecommendationsQueryParams = zod.object({
+  productId: zod
+    .string()
+    .regex(publicProductsListRecommendationsQueryProductIdRegExp)
+    .optional()
+    .describe(
+      "Sản phẩm đang xem làm ngữ cảnh; sản phẩm này bị loại khỏi kết quả."
+    ),
+  limit: zod
+    .number()
+    .min(1)
+    .max(publicProductsListRecommendationsQueryLimitMax)
+    .default(publicProductsListRecommendationsQueryLimitDefault),
+})
+
+export const publicProductsListRecommendationsResponseItemsItemProductIdRegExp =
+  new RegExp("^[1-9][0-9]{0,18}$")
+export const publicProductsListRecommendationsResponseItemsItemPriceOneRegExp =
+  new RegExp("^(0|[1-9][0-9]{0,14})$")
+export const publicProductsListRecommendationsResponseItemsItemMaxPriceOneRegExp =
+  new RegExp("^(0|[1-9][0-9]{0,14})$")
+export const publicProductsListRecommendationsResponseItemsItemStoreIdRegExp =
+  new RegExp("^[1-9][0-9]{0,18}$")
+export const publicProductsListRecommendationsResponseItemsItemRatingAverageOneMin = 0
+export const publicProductsListRecommendationsResponseItemsItemRatingAverageOneMax = 5
+
+export const PublicProductsListRecommendationsResponse = zod.object({
+  items: zod
+    .array(
+      zod
+        .object({
+          productId: zod
+            .string()
+            .regex(
+              publicProductsListRecommendationsResponseItemsItemProductIdRegExp
+            ),
+          code: zod
+            .string()
+            .describe("Mã sản phẩm công khai (SP…) dùng trên URL trình duyệt."),
+          name: zod.string(),
+          image: zod
+            .string()
+            .nullable()
+            .describe("Ảnh đại diện; null khi sản phẩm chưa có ảnh hợp lệ."),
+          price: zod
+            .string()
+            .regex(
+              publicProductsListRecommendationsResponseItemsItemPriceOneRegExp
+            )
+            .describe("Số tiền VND nguyên, biểu diễn bằng chuỗi thập phân.")
+            .describe(
+              "Giá thấp nhất trong các biến thể đang bán (VND), chưa áp giá sỉ."
+            ),
+          maxPrice: zod
+            .string()
+            .regex(
+              publicProductsListRecommendationsResponseItemsItemMaxPriceOneRegExp
+            )
+            .describe("Số tiền VND nguyên, biểu diễn bằng chuỗi thập phân.")
+            .describe("Giá cao nhất trong các biến thể đang bán (VND)."),
+          inStock: zod.boolean(),
+          storeId: zod
+            .string()
+            .regex(
+              publicProductsListRecommendationsResponseItemsItemStoreIdRegExp
+            ),
+          storeCode: zod
+            .string()
+            .describe(
+              "Mã gian hàng công khai (CH…) dùng trên URL trình duyệt."
+            ),
+          storeName: zod.string(),
+          provinceName: zod.string().describe("Tên tỉnh\/thành của gian hàng."),
+          ratingAverage: zod
+            .number()
+            .min(
+              publicProductsListRecommendationsResponseItemsItemRatingAverageOneMin
+            )
+            .max(
+              publicProductsListRecommendationsResponseItemsItemRatingAverageOneMax
+            )
+            .describe(
+              "Điểm đánh giá trung bình từ 1 đến 5, làm tròn một chữ số thập phân; null khi chưa có đánh giá."
+            )
+            .nullable(),
+          reviewCount: zod.number(),
+          soldCount: zod
+            .number()
+            .describe("Tổng số lượng đã bán từ các đơn shop Hoàn thành."),
+        })
+        .describe(
+          "Thẻ sản phẩm công khai dùng ở trang chủ, tìm kiếm, gian hàng và gợi ý."
+        )
+    )
+    .describe("Danh sách theo thứ tự xếp hạng; có thể rỗng."),
+})
+
+/**
+ * C-020: chi tiết sản phẩm công khai. Sản phẩm của gian hàng TamDong/BiKhoa trả 404 (R-23).
+ */
+export const publicProductsGetProductDetailPathProductIdRegExp = new RegExp(
+  "^[1-9][0-9]{0,18}$"
+)
+
+export const PublicProductsGetProductDetailParams = zod.object({
+  productId: zod
+    .string()
+    .regex(publicProductsGetProductDetailPathProductIdRegExp),
+})
+
+export const publicProductsGetProductDetailResponseProductIdRegExp = new RegExp(
+  "^[1-9][0-9]{0,18}$"
+)
+export const publicProductsGetProductDetailResponseStoreStoreIdRegExp =
+  new RegExp("^[1-9][0-9]{0,18}$")
+export const publicProductsGetProductDetailResponseStoreRatingAverageOneMin = 0
+export const publicProductsGetProductDetailResponseStoreRatingAverageOneMax = 5
+
+export const publicProductsGetProductDetailResponseStoreResponseRateOneMin = 0
+export const publicProductsGetProductDetailResponseStoreResponseRateOneMax = 100
+
+export const publicProductsGetProductDetailResponsePriceRegExp = new RegExp(
+  "^(0|[1-9][0-9]{0,14})$"
+)
+export const publicProductsGetProductDetailResponseMaxPriceRegExp = new RegExp(
+  "^(0|[1-9][0-9]{0,14})$"
+)
+export const publicProductsGetProductDetailResponseRatingAverageOneMin = 0
+export const publicProductsGetProductDetailResponseRatingAverageOneMax = 5
+
+export const publicProductsGetProductDetailResponseBreadcrumbItemCategoryIdRegExp =
+  new RegExp("^[1-9][0-9]{0,18}$")
+export const publicProductsGetProductDetailResponseVariantsItemVariantIdRegExp =
+  new RegExp("^[1-9][0-9]{0,18}$")
+export const publicProductsGetProductDetailResponseVariantsItemPriceOneRegExp =
+  new RegExp("^(0|[1-9][0-9]{0,14})$")
+export const publicProductsGetProductDetailResponseVariantsItemWholesaleTiersItemUnitPriceRegExp =
+  new RegExp("^(0|[1-9][0-9]{0,14})$")
+
+export const PublicProductsGetProductDetailResponse = zod.object({
+  productId: zod
+    .string()
+    .regex(publicProductsGetProductDetailResponseProductIdRegExp),
+  code: zod
+    .string()
+    .describe("Mã sản phẩm công khai (SP…) dùng trên URL trình duyệt."),
+  name: zod.string(),
+  description: zod.string().nullable(),
+  images: zod
+    .array(zod.string())
+    .describe("Bộ ảnh sản phẩm theo thứ tự hiển thị."),
+  store: zod
+    .object({
+      storeId: zod
+        .string()
+        .regex(publicProductsGetProductDetailResponseStoreStoreIdRegExp),
+      code: zod
+        .string()
+        .describe("Mã gian hàng công khai (CH…) dùng trên URL trình duyệt."),
+      name: zod.string(),
+      imageUrl: zod.string().nullable(),
+      provinceName: zod.string(),
+      ratingAverage: zod
+        .number()
+        .min(publicProductsGetProductDetailResponseStoreRatingAverageOneMin)
+        .max(publicProductsGetProductDetailResponseStoreRatingAverageOneMax)
+        .describe(
+          "Điểm đánh giá trung bình từ 1 đến 5, làm tròn một chữ số thập phân; null khi chưa có đánh giá."
+        )
+        .nullable(),
+      responseRate: zod
+        .number()
+        .min(publicProductsGetProductDetailResponseStoreResponseRateOneMin)
+        .max(publicProductsGetProductDetailResponseStoreResponseRateOneMax)
+        .describe(
+          "Tỷ lệ phản hồi theo phần trăm (0–100) theo công thức R-02; null khi mẫu số bằng 0."
+        )
+        .nullable(),
+    })
+    .describe("Thông tin gian hàng hiển thị trên trang chi tiết sản phẩm."),
+  price: zod
+    .string()
+    .regex(publicProductsGetProductDetailResponsePriceRegExp)
+    .describe("Số tiền VND nguyên, biểu diễn bằng chuỗi thập phân."),
+  maxPrice: zod
+    .string()
+    .regex(publicProductsGetProductDetailResponseMaxPriceRegExp)
+    .describe("Số tiền VND nguyên, biểu diễn bằng chuỗi thập phân."),
+  inStock: zod.boolean(),
+  ratingAverage: zod
+    .number()
+    .min(publicProductsGetProductDetailResponseRatingAverageOneMin)
+    .max(publicProductsGetProductDetailResponseRatingAverageOneMax)
+    .describe(
+      "Điểm đánh giá trung bình từ 1 đến 5, làm tròn một chữ số thập phân; null khi chưa có đánh giá."
+    )
+    .nullable(),
+  reviewCount: zod.number(),
+  soldCount: zod.number(),
+  tags: zod.array(zod.string()),
+  specifications: zod.array(
+    zod.object({
+      name: zod.string(),
+      value: zod.string(),
+    })
+  ),
+  breadcrumb: zod.array(
+    zod
+      .object({
+        categoryId: zod
+          .string()
+          .regex(
+            publicProductsGetProductDetailResponseBreadcrumbItemCategoryIdRegExp
+          ),
+        name: zod.string(),
+      })
+      .describe(
+        "Một nút breadcrumb: chỉ gồm các cấp danh mục sàn từ gốc tới danh mục của sản phẩm; không có danh mục shop (R-23)."
+      )
+  ),
+  variants: zod
+    .array(
+      zod.object({
+        variantId: zod
+          .string()
+          .regex(
+            publicProductsGetProductDetailResponseVariantsItemVariantIdRegExp
+          ),
+        name: zod.string(),
+        attributes: zod.string(),
+        imageUrl: zod.string().nullable(),
+        price: zod
+          .string()
+          .regex(
+            publicProductsGetProductDetailResponseVariantsItemPriceOneRegExp
+          )
+          .describe("Số tiền VND nguyên, biểu diễn bằng chuỗi thập phân.")
+          .describe("Giá lẻ (VND)."),
+        stock: zod.number().describe("Tồn kho khả dụng hiện tại."),
+        wholesaleTiers: zod.array(
+          zod
+            .object({
+              minQuantity: zod.number(),
+              maxQuantity: zod
+                .number()
+                .optional()
+                .describe("Vắng mặt nghĩa là không giới hạn trên."),
+              unitPrice: zod
+                .string()
+                .regex(
+                  publicProductsGetProductDetailResponseVariantsItemWholesaleTiersItemUnitPriceRegExp
+                )
+                .describe(
+                  "Số tiền VND nguyên, biểu diễn bằng chuỗi thập phân."
+                ),
+            })
+            .describe("Bậc giá sỉ theo số lượng của một biến thể.")
+        ),
+      })
+    )
+    .describe(
+      "Chỉ gồm biến thể chưa xóa, kể cả biến thể hết hàng để hiển thị trạng thái."
+    ),
+})
+
+/**
+ * C-021 đọc công khai đánh giá của sản phẩm đang được công bố, gộp đánh giá của mọi biến thể (R-25); mới nhất trước, cùng thời điểm theo orderId rồi variantId giảm dần. Sản phẩm không công khai trả 404.
+ */
+export const shopProductReviewsListProductReviewsPathProductIdRegExp =
+  new RegExp("^[1-9][0-9]{0,18}$")
+
+export const ShopProductReviewsListProductReviewsParams = zod.object({
+  productId: zod
+    .string()
+    .regex(shopProductReviewsListProductReviewsPathProductIdRegExp),
+})
+
+export const shopProductReviewsListProductReviewsQueryCursorRegExp = new RegExp(
+  "^[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}:[0-9]{2}\\.[0-9]{3}Z\\|(product|store):[0-9:]{3,80}$"
+)
+export const shopProductReviewsListProductReviewsQueryLimitDefault = 10
+export const shopProductReviewsListProductReviewsQueryLimitMax = 50
+
+export const shopProductReviewsListProductReviewsQueryRatingMax = 5
+
+export const ShopProductReviewsListProductReviewsQueryParams = zod.object({
+  cursor: zod
+    .string()
+    .regex(shopProductReviewsListProductReviewsQueryCursorRegExp)
+    .optional(),
+  limit: zod
+    .number()
+    .min(1)
+    .max(shopProductReviewsListProductReviewsQueryLimitMax)
+    .default(shopProductReviewsListProductReviewsQueryLimitDefault),
+  rating: zod
+    .number()
+    .min(1)
+    .max(shopProductReviewsListProductReviewsQueryRatingMax)
+    .optional()
+    .describe("Lọc đúng số sao; không truyền thì lấy tất cả."),
+  withImages: zod
+    .boolean()
+    .optional()
+    .describe("true chỉ lấy đánh giá có ảnh."),
+})
+
+export const shopProductReviewsListProductReviewsResponseItemsItemReviewIdRegExp =
+  new RegExp(
+    "^(product:[1-9][0-9]{0,18}:[1-9][0-9]{0,18}:[1-9][0-9]{0,18}|store:[1-9][0-9]{0,18}:[1-9][0-9]{0,18})$"
+  )
+export const shopProductReviewsListProductReviewsResponseNextCursorOneRegExp =
+  new RegExp(
+    "^[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}:[0-9]{2}\\.[0-9]{3}Z\\|(product|store):[0-9:]{3,80}$"
+  )
+
+export const ShopProductReviewsListProductReviewsResponse = zod.object({
+  items: zod.array(
+    zod
+      .object({
+        reviewId: zod
+          .string()
+          .regex(
+            shopProductReviewsListProductReviewsResponseItemsItemReviewIdRegExp
+          )
+          .describe(
+            "ID đánh giá có tiền tố: product:orderId:storeId:variantId cho đánh giá sản phẩm (lưu theo dòng biến thể của đơn shop, R-25), store:orderId:storeId cho đánh giá cửa hàng; mỗi thành phần là bigint dương."
+          ),
+        rating: zod.number(),
+        content: zod.string(),
+        imageUrls: zod.array(zod.string()),
+        reviewerName: zod
+          .string()
+          .describe('Tên người mua đã che một phần, ví dụ \"N\*\*\*n\".'),
+        variantName: zod
+          .string()
+          .nullable()
+          .describe(
+            "Tên biến thể (phân loại) đã mua theo snapshot dòng hàng; null với đánh giá cửa hàng."
+          ),
+        createdAt: zod.iso.datetime({ offset: true }),
+        reply: zod
+          .object({
+            content: zod.string(),
+            repliedAt: zod.iso.datetime({ offset: true }),
+          })
+          .nullable(),
+      })
+      .describe(
+        "Đánh giá công khai: chỉ lộ tên hiển thị đã che của người mua, không lộ ID tài khoản hay mã đơn."
+      )
+  ),
+  nextCursor: zod
+    .string()
+    .regex(shopProductReviewsListProductReviewsResponseNextCursorOneRegExp)
+    .describe(
+      "Cursor gồm thời điểm đánh giá UTC và ReviewId, ngăn bằng |; trang kế tiếp lấy bản ghi cũ hơn."
+    )
+    .nullable(),
+  total: zod.number().describe("Tổng số đánh giá sau khi áp bộ lọc."),
+  summary: zod
+    .object({
+      average: zod
+        .number()
+        .nullable()
+        .describe(
+          "Điểm trung bình làm tròn một chữ số thập phân; null khi chưa có đánh giá."
+        ),
+      total: zod.number(),
+      breakdown: zod
+        .object({
+          one: zod.number(),
+          two: zod.number(),
+          three: zod.number(),
+          four: zod.number(),
+          five: zod.number(),
+        })
+        .describe(
+          "Số đánh giá theo từng mức sao, one là 1 sao đến five là 5 sao."
+        ),
+    })
+    .describe(
+      "Thống kê của toàn bộ đánh giá, không phụ thuộc bộ lọc, dùng cho thanh lọc theo sao."
+    ),
+})
+
+/**
+ * C-022: báo giá và kiểm tra tồn của một biến thể theo số lượng.
+ */
+export const publicProductsGetVariantQuotePathProductIdRegExp = new RegExp(
+  "^[1-9][0-9]{0,18}$"
+)
+export const publicProductsGetVariantQuotePathVariantIdRegExp = new RegExp(
+  "^[1-9][0-9]{0,18}$"
+)
+
+export const PublicProductsGetVariantQuoteParams = zod.object({
+  productId: zod
+    .string()
+    .regex(publicProductsGetVariantQuotePathProductIdRegExp),
+  variantId: zod
+    .string()
+    .regex(publicProductsGetVariantQuotePathVariantIdRegExp),
+})
+
+export const publicProductsGetVariantQuoteQueryQuantityDefault = 1
+export const publicProductsGetVariantQuoteQueryQuantityMax = 2147483647
+
+export const PublicProductsGetVariantQuoteQueryParams = zod.object({
+  quantity: zod
+    .number()
+    .min(1)
+    .max(publicProductsGetVariantQuoteQueryQuantityMax)
+    .default(publicProductsGetVariantQuoteQueryQuantityDefault),
+})
+
+export const publicProductsGetVariantQuoteResponseProductIdRegExp = new RegExp(
+  "^[1-9][0-9]{0,18}$"
+)
+export const publicProductsGetVariantQuoteResponseVariantIdRegExp = new RegExp(
+  "^[1-9][0-9]{0,18}$"
+)
+export const publicProductsGetVariantQuoteResponsePriceOneRegExp = new RegExp(
+  "^(0|[1-9][0-9]{0,14})$"
+)
+export const publicProductsGetVariantQuoteResponseUnitPriceOneRegExp =
+  new RegExp("^(0|[1-9][0-9]{0,14})$")
+export const publicProductsGetVariantQuoteResponseLineTotalOneRegExp =
+  new RegExp("^(0|[1-9][0-9]{0,14})$")
+export const publicProductsGetVariantQuoteResponseWholesaleTiersItemUnitPriceRegExp =
+  new RegExp("^(0|[1-9][0-9]{0,14})$")
+
+export const PublicProductsGetVariantQuoteResponse = zod
+  .object({
+    productId: zod
+      .string()
+      .regex(publicProductsGetVariantQuoteResponseProductIdRegExp),
+    variantId: zod
+      .string()
+      .regex(publicProductsGetVariantQuoteResponseVariantIdRegExp),
+    name: zod.string(),
+    attributes: zod.string(),
+    imageUrl: zod.string().nullable(),
+    quantity: zod.number(),
+    price: zod
+      .string()
+      .regex(publicProductsGetVariantQuoteResponsePriceOneRegExp)
+      .describe("Số tiền VND nguyên, biểu diễn bằng chuỗi thập phân.")
+      .describe("Giá lẻ (VND)."),
+    unitPrice: zod
+      .string()
+      .regex(publicProductsGetVariantQuoteResponseUnitPriceOneRegExp)
+      .describe("Số tiền VND nguyên, biểu diễn bằng chuỗi thập phân.")
+      .describe("Đơn giá áp dụng sau bậc giá sỉ khớp số lượng (VND)."),
+    lineTotal: zod
+      .string()
+      .regex(publicProductsGetVariantQuoteResponseLineTotalOneRegExp)
+      .describe("Số tiền VND nguyên, biểu diễn bằng chuỗi thập phân.")
+      .describe("unitPrice × quantity (VND)."),
+    stock: zod.number(),
+    available: zod
+      .boolean()
+      .describe("true khi quantity không vượt quá tồn kho."),
+    wholesaleTiers: zod.array(
+      zod
+        .object({
+          minQuantity: zod.number(),
+          maxQuantity: zod
+            .number()
+            .optional()
+            .describe("Vắng mặt nghĩa là không giới hạn trên."),
+          unitPrice: zod
+            .string()
+            .regex(
+              publicProductsGetVariantQuoteResponseWholesaleTiersItemUnitPriceRegExp
+            )
+            .describe("Số tiền VND nguyên, biểu diễn bằng chuỗi thập phân."),
+        })
+        .describe("Bậc giá sỉ theo số lượng của một biến thể.")
+    ),
+  })
+  .describe(
+    "Kết quả chọn biến thể và số lượng (C-022): đơn giá đã áp giá sỉ theo số lượng."
+  )
+
+/**
+ * C-055 người mua báo cáo sản phẩm vi phạm; không có báo cáo gian hàng (R-23), người bán không báo cáo. Đã có báo cáo ChoXuLy của cùng người mua cho cùng sản phẩm trả 409. Sản phẩm không công khai trả 404.
+ */
+export const shopSupportSubmissionsCreateReportBodyProductIdOneRegExp =
+  new RegExp("^[1-9][0-9]{0,18}$")
+export const shopSupportSubmissionsCreateReportBodyDescriptionMax = 2000
+
+export const shopSupportSubmissionsCreateReportBodyDescriptionRegExp =
+  new RegExp("\\S")
+export const shopSupportSubmissionsCreateReportBodyEvidenceUrlsItemMax = 500
+
+export const shopSupportSubmissionsCreateReportBodyEvidenceUrlsItemRegExp =
+  new RegExp("^(?!.\*\\x5c)(https:\/\/[^\/\\s]+\/|\/(?!\/))[^\\s]\*$")
+export const shopSupportSubmissionsCreateReportBodyEvidenceUrlsMax = 6
+
+export const ShopSupportSubmissionsCreateReportBody = zod
+  .object({
+    productId: zod
+      .string()
+      .regex(shopSupportSubmissionsCreateReportBodyProductIdOneRegExp)
+      .describe("Sản phẩm bị báo cáo; phải đang công khai."),
+    reason: zod.enum(["HangGia", "HangCam", "MoTaSai", "Khac"]),
+    description: zod
+      .string()
+      .min(1)
+      .max(shopSupportSubmissionsCreateReportBodyDescriptionMax)
+      .regex(shopSupportSubmissionsCreateReportBodyDescriptionRegExp),
+    evidenceUrls: zod
+      .array(
+        zod
+          .string()
+          .max(shopSupportSubmissionsCreateReportBodyEvidenceUrlsItemMax)
+          .regex(shopSupportSubmissionsCreateReportBodyEvidenceUrlsItemRegExp)
+          .describe(
+            "URL ảnh\/video bằng chứng (R-14, R-19): https tuyệt đối hoặc đường dẫn nội bộ bắt đầu bằng '\/'. Mỗi hồ sơ (phiếu hoàn hàng\/tranh chấp, khiếu nại, báo cáo) tối đa 6 URL cho cả hồ sơ, tính gộp mọi lần gửi của mọi bên. Client tải file qua POST \/api\/v1\/uploads\/signature (Cloudinary, purpose evidence) rồi gửi URL; backend không tải hay diễn giải URL."
+          )
+      )
+      .max(shopSupportSubmissionsCreateReportBodyEvidenceUrlsMax)
+      .optional()
+      .describe(
+        "URL ảnh\/video làm bằng chứng; tối đa 6 URL cho cả hồ sơ (R-19). Tải file qua POST \/api\/v1\/uploads\/signature (purpose evidence)."
+      ),
+  })
+  .describe(
+    "Báo cáo vi phạm chỉ nhắm vào sản phẩm; không có báo cáo gian hàng (R-23)."
+  )
+
+/**
+ * C-015–C-017: tìm sản phẩm theo từ khóa. Mặc định sort=relevance, limit 30, tối đa 60 (R-23).
+ */
+export const catalogSearchSearchProductsQueryQMax = 200
+
+export const catalogSearchSearchProductsQueryQRegExp = new RegExp("\\S")
+export const catalogSearchSearchProductsQueryCursorMax = 512
+
+export const catalogSearchSearchProductsQueryLimitOneMax = 60
+
+export const catalogSearchSearchProductsQueryLimitDefault = 30
+export const catalogSearchSearchProductsQueryCategoryIdRegExp = new RegExp(
+  "^[1-9][0-9]{0,18}$"
+)
+export const catalogSearchSearchProductsQueryMinPriceRegExp = new RegExp(
+  "^(0|[1-9][0-9]{0,14})$"
+)
+export const catalogSearchSearchProductsQueryMaxPriceRegExp = new RegExp(
+  "^(0|[1-9][0-9]{0,14})$"
+)
+export const catalogSearchSearchProductsQueryProvinceCodeRegExp = new RegExp(
+  "^[0-9]{2}$"
+)
+export const catalogSearchSearchProductsQueryStockStatusDefault = `ConHang`
+
+export const CatalogSearchSearchProductsQueryParams = zod.object({
+  q: zod
+    .string()
+    .min(1)
+    .max(catalogSearchSearchProductsQueryQMax)
+    .regex(catalogSearchSearchProductsQueryQRegExp),
+  cursor: zod
+    .string()
+    .min(1)
+    .max(catalogSearchSearchProductsQueryCursorMax)
+    .optional(),
+  limit: zod
+    .number()
+    .min(1)
+    .max(catalogSearchSearchProductsQueryLimitOneMax)
+    .describe(
+      "Số bản ghi mỗi trang, tối đa 60. Mặc định 30 cho tìm kiếm và danh sách (R-23); mục sản phẩm trang chủ gửi limit=8 và tải thêm 8 mỗi lần bằng cursor."
+    )
+    .default(catalogSearchSearchProductsQueryLimitDefault),
+  categoryId: zod
+    .string()
+    .regex(catalogSearchSearchProductsQueryCategoryIdRegExp)
+    .optional()
+    .describe("Danh mục sàn; bao gồm cả danh mục con."),
+  minPrice: zod
+    .string()
+    .regex(catalogSearchSearchProductsQueryMinPriceRegExp)
+    .optional()
+    .describe("Giá thấp nhất (VND), so với giá thấp nhất của sản phẩm."),
+  maxPrice: zod
+    .string()
+    .regex(catalogSearchSearchProductsQueryMaxPriceRegExp)
+    .optional()
+    .describe("Giá cao nhất (VND); phải lớn hơn hoặc bằng minPrice."),
+  provinceCode: zod
+    .string()
+    .regex(catalogSearchSearchProductsQueryProvinceCodeRegExp)
+    .optional()
+    .describe(
+      "Mã tỉnh\/thành của gian hàng, thuộc danh mục 34 đơn vị cấp tỉnh."
+    ),
+  stockStatus: zod
+    .enum(["ConHang", "HetHang", "TatCa"])
+    .describe(
+      "Trạng thái tồn kho dùng để lọc. Mặc định ConHang: ẩn sản phẩm hết hàng (R-17); HetHang chỉ trả sản phẩm hết hàng; TatCa trả cả hai."
+    )
+    .default(catalogSearchSearchProductsQueryStockStatusDefault),
+  sort: zod.enum(["relevance", "priceAsc", "priceDesc", "newest"]).optional(),
+})
+
+export const catalogSearchSearchProductsResponseNextCursorOneMax = 512
+
+export const catalogSearchSearchProductsResponseItemsItemProductIdRegExp =
+  new RegExp("^[1-9][0-9]{0,18}$")
+export const catalogSearchSearchProductsResponseItemsItemPriceOneRegExp =
+  new RegExp("^(0|[1-9][0-9]{0,14})$")
+export const catalogSearchSearchProductsResponseItemsItemMaxPriceOneRegExp =
+  new RegExp("^(0|[1-9][0-9]{0,14})$")
+export const catalogSearchSearchProductsResponseItemsItemStoreIdRegExp =
+  new RegExp("^[1-9][0-9]{0,18}$")
+export const catalogSearchSearchProductsResponseItemsItemRatingAverageOneMin = 0
+export const catalogSearchSearchProductsResponseItemsItemRatingAverageOneMax = 5
+
+export const CatalogSearchSearchProductsResponse = zod.object({
+  nextCursor: zod
+    .string()
+    .min(1)
+    .max(catalogSearchSearchProductsResponseNextCursorOneMax)
+    .describe(
+      "Cursor mờ do backend cấp, gắn với bộ lọc và thứ tự sắp xếp của lần gọi trước."
+    )
+    .nullable(),
+  total: zod.number().describe("Tổng số sản phẩm sau khi áp bộ lọc."),
+  items: zod.array(
+    zod
+      .object({
+        productId: zod
+          .string()
+          .regex(catalogSearchSearchProductsResponseItemsItemProductIdRegExp),
+        code: zod
+          .string()
+          .describe("Mã sản phẩm công khai (SP…) dùng trên URL trình duyệt."),
+        name: zod.string(),
+        image: zod
+          .string()
+          .nullable()
+          .describe("Ảnh đại diện; null khi sản phẩm chưa có ảnh hợp lệ."),
+        price: zod
+          .string()
+          .regex(catalogSearchSearchProductsResponseItemsItemPriceOneRegExp)
+          .describe("Số tiền VND nguyên, biểu diễn bằng chuỗi thập phân.")
+          .describe(
+            "Giá thấp nhất trong các biến thể đang bán (VND), chưa áp giá sỉ."
+          ),
+        maxPrice: zod
+          .string()
+          .regex(catalogSearchSearchProductsResponseItemsItemMaxPriceOneRegExp)
+          .describe("Số tiền VND nguyên, biểu diễn bằng chuỗi thập phân.")
+          .describe("Giá cao nhất trong các biến thể đang bán (VND)."),
+        inStock: zod.boolean(),
+        storeId: zod
+          .string()
+          .regex(catalogSearchSearchProductsResponseItemsItemStoreIdRegExp),
+        storeCode: zod
+          .string()
+          .describe("Mã gian hàng công khai (CH…) dùng trên URL trình duyệt."),
+        storeName: zod.string(),
+        provinceName: zod.string().describe("Tên tỉnh\/thành của gian hàng."),
+        ratingAverage: zod
+          .number()
+          .min(catalogSearchSearchProductsResponseItemsItemRatingAverageOneMin)
+          .max(catalogSearchSearchProductsResponseItemsItemRatingAverageOneMax)
+          .describe(
+            "Điểm đánh giá trung bình từ 1 đến 5, làm tròn một chữ số thập phân; null khi chưa có đánh giá."
+          )
+          .nullable(),
+        reviewCount: zod.number(),
+        soldCount: zod
+          .number()
+          .describe("Tổng số lượng đã bán từ các đơn shop Hoàn thành."),
+      })
+      .describe(
+        "Thẻ sản phẩm công khai dùng ở trang chủ, tìm kiếm, gian hàng và gợi ý."
+      )
+  ),
+})
+
+/**
+ * C-015, C-016: tìm cửa hàng theo từ khóa, lọc theo tỉnh/thành.
+ */
+export const catalogSearchSearchStoresQueryQMax = 200
+
+export const catalogSearchSearchStoresQueryQRegExp = new RegExp("\\S")
+export const catalogSearchSearchStoresQueryProvinceCodeRegExp = new RegExp(
+  "^[0-9]{2}$"
+)
+export const catalogSearchSearchStoresQueryCursorMax = 512
+
+export const catalogSearchSearchStoresQueryLimitOneMax = 60
+
+export const catalogSearchSearchStoresQueryLimitDefault = 30
+
+export const CatalogSearchSearchStoresQueryParams = zod.object({
+  q: zod
+    .string()
+    .min(1)
+    .max(catalogSearchSearchStoresQueryQMax)
+    .regex(catalogSearchSearchStoresQueryQRegExp),
+  provinceCode: zod
+    .string()
+    .regex(catalogSearchSearchStoresQueryProvinceCodeRegExp)
+    .optional(),
+  cursor: zod
+    .string()
+    .min(1)
+    .max(catalogSearchSearchStoresQueryCursorMax)
+    .optional(),
+  limit: zod
+    .number()
+    .min(1)
+    .max(catalogSearchSearchStoresQueryLimitOneMax)
+    .describe(
+      "Số bản ghi mỗi trang, tối đa 60. Mặc định 30 cho tìm kiếm và danh sách (R-23); mục sản phẩm trang chủ gửi limit=8 và tải thêm 8 mỗi lần bằng cursor."
+    )
+    .default(catalogSearchSearchStoresQueryLimitDefault),
+})
+
+export const catalogSearchSearchStoresResponseNextCursorOneMax = 512
+
+export const catalogSearchSearchStoresResponseItemsItemStoreIdRegExp =
+  new RegExp("^[1-9][0-9]{0,18}$")
+export const catalogSearchSearchStoresResponseItemsItemRatingAverageOneMin = 0
+export const catalogSearchSearchStoresResponseItemsItemRatingAverageOneMax = 5
+
+export const catalogSearchSearchStoresResponseItemsItemResponseRateOneMin = 0
+export const catalogSearchSearchStoresResponseItemsItemResponseRateOneMax = 100
+
+export const CatalogSearchSearchStoresResponse = zod.object({
+  nextCursor: zod
+    .string()
+    .min(1)
+    .max(catalogSearchSearchStoresResponseNextCursorOneMax)
+    .describe(
+      "Cursor mờ do backend cấp, gắn với bộ lọc và thứ tự sắp xếp của lần gọi trước."
+    )
+    .nullable(),
+  total: zod.number(),
+  items: zod.array(
+    zod
+      .object({
+        storeId: zod
+          .string()
+          .regex(catalogSearchSearchStoresResponseItemsItemStoreIdRegExp),
+        code: zod
+          .string()
+          .describe("Mã gian hàng công khai (CH…) dùng trên URL trình duyệt."),
+        name: zod.string(),
+        imageUrl: zod.string().nullable(),
+        provinceName: zod.string(),
+        ratingAverage: zod
+          .number()
+          .min(catalogSearchSearchStoresResponseItemsItemRatingAverageOneMin)
+          .max(catalogSearchSearchStoresResponseItemsItemRatingAverageOneMax)
+          .describe(
+            "Điểm đánh giá trung bình từ 1 đến 5, làm tròn một chữ số thập phân; null khi chưa có đánh giá."
+          )
+          .nullable(),
+        reviewCount: zod.number(),
+        responseRate: zod
+          .number()
+          .min(catalogSearchSearchStoresResponseItemsItemResponseRateOneMin)
+          .max(catalogSearchSearchStoresResponseItemsItemResponseRateOneMax)
+          .describe(
+            "Tỷ lệ phản hồi theo phần trăm (0–100) theo công thức R-02; null khi mẫu số bằng 0."
+          )
+          .nullable(),
+        productCount: zod
+          .number()
+          .describe("Số sản phẩm đang hiển thị công khai."),
+      })
+      .describe(
+        "Thẻ cửa hàng trong kết quả tìm kiếm (C-015). Chỉ gồm gian hàng đã duyệt và HoatDong; gian hàng TamDong\/BiKhoa bị ẩn (R-23)."
+      )
+  ),
+})
+
+/**
+ * C-014: gợi ý từ khóa khi đang nhập, mặc định 8 (R-23).
+ */
+export const catalogSearchSuggestKeywordsQueryQMax = 100
+
+export const catalogSearchSuggestKeywordsQueryQRegExp = new RegExp("\\S")
+export const catalogSearchSuggestKeywordsQueryLimitDefault = 8
+export const catalogSearchSuggestKeywordsQueryLimitMax = 10
+
+export const CatalogSearchSuggestKeywordsQueryParams = zod.object({
+  q: zod
+    .string()
+    .min(1)
+    .max(catalogSearchSuggestKeywordsQueryQMax)
+    .regex(catalogSearchSuggestKeywordsQueryQRegExp),
+  limit: zod
+    .number()
+    .min(1)
+    .max(catalogSearchSuggestKeywordsQueryLimitMax)
+    .default(catalogSearchSuggestKeywordsQueryLimitDefault),
+})
+
+export const CatalogSearchSuggestKeywordsResponse = zod.object({
+  items: zod.array(
+    zod.object({
+      keyword: zod.string(),
+    })
+  ),
+})
+
 export const sellerAuthRecoverBodyEmailMax = 255
 
 export const SellerAuthRecoverBody = zod.object({
@@ -509,6 +7013,419 @@ export const SellerProfileChangePasswordBody = zod.object({
     .max(sellerProfileChangePasswordBodyConfirmPasswordMax),
 })
 
+/**
+ * S-038 liệt kê thông báo của tài khoản người bán đang đăng nhập, gồm mọi gian hàng sở hữu; mới nhất trước, cùng thời điểm theo ID giảm dần.
+ */
+export const sellerNotificationsListSellerNotificationsQueryCursorRegExp =
+  new RegExp(
+    "^[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}:[0-9]{2}\\.[0-9]{3}Z\\|[1-9][0-9]{0,18}$"
+  )
+export const sellerNotificationsListSellerNotificationsQueryLimitDefault = 20
+export const sellerNotificationsListSellerNotificationsQueryLimitMax = 100
+
+export const sellerNotificationsListSellerNotificationsQueryStoreIdRegExp =
+  new RegExp("^[1-9][0-9]{0,18}$")
+
+export const SellerNotificationsListSellerNotificationsQueryParams = zod.object(
+  {
+    cursor: zod
+      .string()
+      .regex(sellerNotificationsListSellerNotificationsQueryCursorRegExp)
+      .optional(),
+    limit: zod
+      .number()
+      .min(1)
+      .max(sellerNotificationsListSellerNotificationsQueryLimitMax)
+      .default(sellerNotificationsListSellerNotificationsQueryLimitDefault),
+    read: zod
+      .boolean()
+      .optional()
+      .describe("Không truyền thì lấy tất cả; false chỉ lấy chưa đọc."),
+    storeId: zod
+      .string()
+      .regex(sellerNotificationsListSellerNotificationsQueryStoreIdRegExp)
+      .optional()
+      .describe(
+        "Chỉ lấy thông báo gắn với gian hàng này; gian hàng không thuộc người bán trả 404."
+      ),
+  }
+)
+
+export const sellerNotificationsListSellerNotificationsResponseItemsItemOneIdRegExp =
+  new RegExp("^[1-9][0-9]{0,18}$")
+export const sellerNotificationsListSellerNotificationsResponseItemsItemTwoStoreIdOneRegExp =
+  new RegExp("^[1-9][0-9]{0,18}$")
+export const sellerNotificationsListSellerNotificationsResponseNextCursorOneRegExp =
+  new RegExp(
+    "^[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}:[0-9]{2}\\.[0-9]{3}Z\\|[1-9][0-9]{0,18}$"
+  )
+
+export const SellerNotificationsListSellerNotificationsResponse = zod.object({
+  items: zod.array(
+    zod
+      .object({
+        id: zod
+          .string()
+          .regex(
+            sellerNotificationsListSellerNotificationsResponseItemsItemOneIdRegExp
+          )
+          .describe(
+            "ID thông báo bigint dương PostgreSQL, trả dưới dạng chuỗi."
+          ),
+        type: zod.enum([
+          "DonHang",
+          "ThanhToan",
+          "HoanTien",
+          "TranhChap",
+          "TinNhan",
+          "HeThong",
+        ]),
+        title: zod.string(),
+        content: zod.string(),
+        read: zod.boolean(),
+        sentAt: zod.iso.datetime({ offset: true }),
+      })
+      .and(
+        zod.object({
+          storeId: zod
+            .string()
+            .regex(
+              sellerNotificationsListSellerNotificationsResponseItemsItemTwoStoreIdOneRegExp
+            )
+            .nullable()
+            .describe("Gian hàng liên quan; null với thông báo cấp tài khoản."),
+        })
+      )
+  ),
+  nextCursor: zod
+    .string()
+    .regex(
+      sellerNotificationsListSellerNotificationsResponseNextCursorOneRegExp
+    )
+    .describe(
+      "Cursor gồm thời gian gửi UTC và ID, ngăn bằng |; trang kế tiếp lấy bản ghi cũ hơn. Cùng định dạng Admin A-042."
+    )
+    .nullable(),
+  unreadCount: zod
+    .number()
+    .describe(
+      "Tổng số thông báo chưa đọc của tài khoản người bán, không phụ thuộc bộ lọc."
+    ),
+})
+
+/**
+ * S-040 đánh dấu mọi thông báo chưa đọc của tài khoản người bán có sentAt không muộn hơn thời điểm bắt đầu xử lý.
+ */
+export const SellerNotificationsMarkAllSellerNotificationsReadResponse =
+  zod.object({
+    updatedCount: zod
+      .number()
+      .describe(
+        "Số thông báo của chính tài khoản vừa đổi từ chưa đọc sang đã đọc; gọi lặp trả 0."
+      ),
+  })
+
+/**
+ * S-039 đọc chi tiết thông báo của chính người bán; GET không đổi trạng thái đọc (R-06). Thông báo của tài khoản khác trả 404.
+ */
+export const sellerNotificationsGetSellerNotificationPathNotificationIdRegExp =
+  new RegExp("^[1-9][0-9]{0,18}$")
+
+export const SellerNotificationsGetSellerNotificationParams = zod.object({
+  notificationId: zod
+    .string()
+    .regex(sellerNotificationsGetSellerNotificationPathNotificationIdRegExp),
+})
+
+export const sellerNotificationsGetSellerNotificationResponseOneOneIdRegExp =
+  new RegExp("^[1-9][0-9]{0,18}$")
+export const sellerNotificationsGetSellerNotificationResponseOneTwoStoreIdOneRegExp =
+  new RegExp("^[1-9][0-9]{0,18}$")
+export const sellerNotificationsGetSellerNotificationResponseTwoTargetOneIdMax = 80
+
+export const SellerNotificationsGetSellerNotificationResponse = zod
+  .object({
+    id: zod
+      .string()
+      .regex(sellerNotificationsGetSellerNotificationResponseOneOneIdRegExp)
+      .describe("ID thông báo bigint dương PostgreSQL, trả dưới dạng chuỗi."),
+    type: zod.enum([
+      "DonHang",
+      "ThanhToan",
+      "HoanTien",
+      "TranhChap",
+      "TinNhan",
+      "HeThong",
+    ]),
+    title: zod.string(),
+    content: zod.string(),
+    read: zod.boolean(),
+    sentAt: zod.iso.datetime({ offset: true }),
+  })
+  .and(
+    zod.object({
+      storeId: zod
+        .string()
+        .regex(
+          sellerNotificationsGetSellerNotificationResponseOneTwoStoreIdOneRegExp
+        )
+        .nullable()
+        .describe("Gian hàng liên quan; null với thông báo cấp tài khoản."),
+    })
+  )
+  .and(
+    zod.object({
+      target: zod
+        .object({
+          kind: zod.enum([
+            "order",
+            "return",
+            "review",
+            "conversation",
+            "case",
+            "wallet",
+            "product",
+            "store",
+          ]),
+          id: zod
+            .string()
+            .max(
+              sellerNotificationsGetSellerNotificationResponseTwoTargetOneIdMax
+            ),
+          code: zod
+            .string()
+            .nullable()
+            .describe(
+              "Mã công khai để dựng URL trình duyệt: product → mã sản phẩm, store và conversation → mã gian hàng, order\/return\/review → mã đơn shop, case → mã hồ sơ (CaseCode); null với wallet, khi không xác định được, và luôn null ở thông báo người bán."
+            ),
+          name: zod
+            .string()
+            .nullable()
+            .describe(
+              "Tên dùng làm slug URL: tên sản phẩm (product) hoặc tên gian hàng (store, conversation); null với loại khác và ở thông báo người bán."
+            ),
+        })
+        .describe(
+          "Đích điều hướng chỉ được trả khi backend đã xác minh người gọi còn quyền xem đối tượng; ngược lại trả null. id có định dạng theo kind: order dùng orderId:storeId, conversation dùng ConversationId, case dùng ID hồ sơ dạng complaint:id, report:id hoặc dispute:orderId:storeId, còn lại là bigint dạng chuỗi."
+        )
+        .nullable(),
+    })
+  )
+
+/**
+ * S-039 đánh dấu một thông báo của chính người bán là đã đọc; gọi lặp trả cùng kết quả.
+ */
+export const sellerNotificationsMarkSellerNotificationReadPathNotificationIdRegExp =
+  new RegExp("^[1-9][0-9]{0,18}$")
+
+export const SellerNotificationsMarkSellerNotificationReadParams = zod.object({
+  notificationId: zod
+    .string()
+    .regex(
+      sellerNotificationsMarkSellerNotificationReadPathNotificationIdRegExp
+    ),
+})
+
+export const sellerNotificationsMarkSellerNotificationReadResponseOneOneIdRegExp =
+  new RegExp("^[1-9][0-9]{0,18}$")
+export const sellerNotificationsMarkSellerNotificationReadResponseOneTwoStoreIdOneRegExp =
+  new RegExp("^[1-9][0-9]{0,18}$")
+export const sellerNotificationsMarkSellerNotificationReadResponseTwoTargetOneIdMax = 80
+
+export const SellerNotificationsMarkSellerNotificationReadResponse = zod
+  .object({
+    id: zod
+      .string()
+      .regex(
+        sellerNotificationsMarkSellerNotificationReadResponseOneOneIdRegExp
+      )
+      .describe("ID thông báo bigint dương PostgreSQL, trả dưới dạng chuỗi."),
+    type: zod.enum([
+      "DonHang",
+      "ThanhToan",
+      "HoanTien",
+      "TranhChap",
+      "TinNhan",
+      "HeThong",
+    ]),
+    title: zod.string(),
+    content: zod.string(),
+    read: zod.boolean(),
+    sentAt: zod.iso.datetime({ offset: true }),
+  })
+  .and(
+    zod.object({
+      storeId: zod
+        .string()
+        .regex(
+          sellerNotificationsMarkSellerNotificationReadResponseOneTwoStoreIdOneRegExp
+        )
+        .nullable()
+        .describe("Gian hàng liên quan; null với thông báo cấp tài khoản."),
+    })
+  )
+  .and(
+    zod.object({
+      target: zod
+        .object({
+          kind: zod.enum([
+            "order",
+            "return",
+            "review",
+            "conversation",
+            "case",
+            "wallet",
+            "product",
+            "store",
+          ]),
+          id: zod
+            .string()
+            .max(
+              sellerNotificationsMarkSellerNotificationReadResponseTwoTargetOneIdMax
+            ),
+          code: zod
+            .string()
+            .nullable()
+            .describe(
+              "Mã công khai để dựng URL trình duyệt: product → mã sản phẩm, store và conversation → mã gian hàng, order\/return\/review → mã đơn shop, case → mã hồ sơ (CaseCode); null với wallet, khi không xác định được, và luôn null ở thông báo người bán."
+            ),
+          name: zod
+            .string()
+            .nullable()
+            .describe(
+              "Tên dùng làm slug URL: tên sản phẩm (product) hoặc tên gian hàng (store, conversation); null với loại khác và ở thông báo người bán."
+            ),
+        })
+        .describe(
+          "Đích điều hướng chỉ được trả khi backend đã xác minh người gọi còn quyền xem đối tượng; ngược lại trả null. id có định dạng theo kind: order dùng orderId:storeId, conversation dùng ConversationId, case dùng ID hồ sơ dạng complaint:id, report:id hoặc dispute:orderId:storeId, còn lại là bigint dạng chuỗi."
+        )
+        .nullable(),
+    })
+  )
+
+export const SellerOwnerProfileGetOwnerProfileResponse = zod
+  .object({
+    completed: zod
+      .boolean()
+      .describe(
+        "Đã có đủ loại thuế, số CCCD và ảnh hai mặt; cửa hàng mới có thể dùng hồ sơ đã lưu."
+      ),
+    locked: zod
+      .boolean()
+      .describe(
+        "Hồ sơ đã đủ và người bán có cửa hàng DaXacMinh: không được sửa (409 OWNER_PROFILE_LOCKED)."
+      ),
+    taxType: zod.enum(["CaNhan", "HoKinhDoanh", "DoanhNghiep"]).nullable(),
+    companyName: zod.string().nullable(),
+    taxCode: zod.string().nullable(),
+    idNumberMasked: zod
+      .string()
+      .nullable()
+      .describe(
+        "Số CCCD che, chỉ hiện 4 số cuối, ví dụ \*\*\*\*\*\*\*\*7890; null khi chưa lưu."
+      ),
+    idFrontUrl: zod
+      .string()
+      .nullable()
+      .describe(
+        "Ảnh mặt trước CCCD. Ảnh Cloudinary riêng tư (authenticated) được trả kèm chữ ký URL để chính người bán xem; gửi lại URL có chữ ký vẫn hợp lệ, API lưu URL gốc không chữ ký."
+      ),
+    idBackUrl: zod
+      .string()
+      .nullable()
+      .describe("Ảnh mặt sau CCCD; cùng quy tắc với idFrontUrl."),
+  })
+  .describe(
+    "Hồ sơ chủ cửa hàng của chính người bán. Số CCCD chỉ trả dạng che, không bao giờ trả số đầy đủ."
+  )
+
+/**
+ * Ghi đè hồ sơ chủ, dùng khi cập nhật sau khi bị từ chối. 409 OWNER_PROFILE_LOCKED khi hồ sơ đã khóa; 409 OWNER_ID_TAKEN/TAX_CODE_TAKEN khi số CCCD/mã số thuế thuộc người bán khác.
+ */
+export const sellerOwnerProfileUpdateOwnerProfileBodyCompanyNameMax = 255
+
+export const sellerOwnerProfileUpdateOwnerProfileBodyCompanyNameRegExp =
+  new RegExp("\\S")
+export const sellerOwnerProfileUpdateOwnerProfileBodyTaxCodeOneRegExp =
+  new RegExp("^[0-9]{10}([0-9]{3})?$")
+export const sellerOwnerProfileUpdateOwnerProfileBodyIdNumberRegExp =
+  new RegExp("^[0-9]{12}$")
+export const sellerOwnerProfileUpdateOwnerProfileBodyIdFrontUrlMax = 255
+
+export const sellerOwnerProfileUpdateOwnerProfileBodyIdFrontUrlRegExp =
+  new RegExp("^(?!.\*\\x5c)(https:\/\/[^\/\\s]+\/|\/(?!\/))[^\\s]\*$")
+export const sellerOwnerProfileUpdateOwnerProfileBodyIdBackUrlMax = 255
+
+export const sellerOwnerProfileUpdateOwnerProfileBodyIdBackUrlRegExp =
+  new RegExp("^(?!.\*\\x5c)(https:\/\/[^\/\\s]+\/|\/(?!\/))[^\\s]\*$")
+
+export const SellerOwnerProfileUpdateOwnerProfileBody = zod
+  .object({
+    taxType: zod.enum(["CaNhan", "HoKinhDoanh", "DoanhNghiep"]),
+    companyName: zod
+      .string()
+      .min(1)
+      .max(sellerOwnerProfileUpdateOwnerProfileBodyCompanyNameMax)
+      .regex(sellerOwnerProfileUpdateOwnerProfileBodyCompanyNameRegExp)
+      .nullish(),
+    taxCode: zod
+      .string()
+      .regex(sellerOwnerProfileUpdateOwnerProfileBodyTaxCodeOneRegExp)
+      .describe("Mã số thuế 10 hoặc 13 chữ số, không có dấu gạch.")
+      .nullish(),
+    idNumber: zod
+      .string()
+      .regex(sellerOwnerProfileUpdateOwnerProfileBodyIdNumberRegExp)
+      .describe("Số căn cước công dân 12 chữ số."),
+    idFrontUrl: zod
+      .string()
+      .max(sellerOwnerProfileUpdateOwnerProfileBodyIdFrontUrlMax)
+      .regex(sellerOwnerProfileUpdateOwnerProfileBodyIdFrontUrlRegExp),
+    idBackUrl: zod
+      .string()
+      .max(sellerOwnerProfileUpdateOwnerProfileBodyIdBackUrlMax)
+      .regex(sellerOwnerProfileUpdateOwnerProfileBodyIdBackUrlRegExp),
+  })
+  .describe(
+    "Hồ sơ chủ cửa hàng (thuế, CCCD hai mặt) lưu ở cấp người bán, dùng chung mọi cửa hàng. companyName bắt buộc khi taxType là DoanhNghiep; taxCode bắt buộc trừ CaNhan. Sai ràng buộc liên trường trả 400 VALIDATION_ERROR. Ảnh CCCD tải qua POST \/api\/v1\/uploads\/signature với purpose identity (Cloudinary authenticated); phần chữ ký s--…-- trong URL Cloudinary được bỏ trước khi lưu."
+  )
+
+export const SellerOwnerProfileUpdateOwnerProfileResponse = zod
+  .object({
+    completed: zod
+      .boolean()
+      .describe(
+        "Đã có đủ loại thuế, số CCCD và ảnh hai mặt; cửa hàng mới có thể dùng hồ sơ đã lưu."
+      ),
+    locked: zod
+      .boolean()
+      .describe(
+        "Hồ sơ đã đủ và người bán có cửa hàng DaXacMinh: không được sửa (409 OWNER_PROFILE_LOCKED)."
+      ),
+    taxType: zod.enum(["CaNhan", "HoKinhDoanh", "DoanhNghiep"]).nullable(),
+    companyName: zod.string().nullable(),
+    taxCode: zod.string().nullable(),
+    idNumberMasked: zod
+      .string()
+      .nullable()
+      .describe(
+        "Số CCCD che, chỉ hiện 4 số cuối, ví dụ \*\*\*\*\*\*\*\*7890; null khi chưa lưu."
+      ),
+    idFrontUrl: zod
+      .string()
+      .nullable()
+      .describe(
+        "Ảnh mặt trước CCCD. Ảnh Cloudinary riêng tư (authenticated) được trả kèm chữ ký URL để chính người bán xem; gửi lại URL có chữ ký vẫn hợp lệ, API lưu URL gốc không chữ ký."
+      ),
+    idBackUrl: zod
+      .string()
+      .nullable()
+      .describe("Ảnh mặt sau CCCD; cùng quy tắc với idFrontUrl."),
+  })
+  .describe(
+    "Hồ sơ chủ cửa hàng của chính người bán. Số CCCD chỉ trả dạng che, không bao giờ trả số đầy đủ."
+  )
+
 export const SellerStoresListResponse = zod.object({
   items: zod.array(
     zod.object({
@@ -531,6 +7448,125 @@ export const SellerStoresListResponse = zod.object({
   ),
   total: zod.number(),
 })
+
+/**
+ * S-003, đặc tả 1.75: người bán tạo cửa hàng và gửi duyệt ngay (verificationStatus ChoDuyet, trangThai HoatDong). Tối đa 3 cửa hàng mỗi người bán, tính mọi trạng thái (409 STORE_LIMIT_REACHED). Hồ sơ chủ: 400 OWNER_PROFILE_REQUIRED, 409 OWNER_PROFILE_LOCKED/OWNER_ID_TAKEN/TAX_CODE_TAKEN. Nhân viên có quyền duyệt nhận thông báo trong cùng giao dịch. Cửa hàng chưa công khai và chưa bán được tới khi DaXacMinh.
+ */
+export const sellerStoresCreateBodyStoreNameMax = 100
+
+export const sellerStoresCreateBodyStoreNameRegExp = new RegExp("\\S")
+export const sellerStoresCreateBodyStoreDescriptionMax = 2000
+
+export const sellerStoresCreateBodyStoreImageUrlOneMax = 255
+
+export const sellerStoresCreateBodyStoreImageUrlOneRegExp = new RegExp(
+  "^(?!.\*\\x5c)(https:\/\/[^\/\\s]+\/|\/(?!\/))[^\\s]\*$"
+)
+export const sellerStoresCreateBodyStorePhoneRegExp = new RegExp("^0[0-9]{9}$")
+export const sellerStoresCreateBodyStoreAddressProvinceCodeRegExp = new RegExp(
+  "^[0-9]{2}$"
+)
+export const sellerStoresCreateBodyStoreAddressWardCodeOneRegExp = new RegExp(
+  "^[0-9]{5}$"
+)
+export const sellerStoresCreateBodyStoreAddressDetailMax = 255
+
+export const sellerStoresCreateBodyStoreAddressDetailRegExp = new RegExp("\\S")
+export const sellerStoresCreateBodyOwnerCompanyNameMax = 255
+
+export const sellerStoresCreateBodyOwnerCompanyNameRegExp = new RegExp("\\S")
+export const sellerStoresCreateBodyOwnerTaxCodeOneRegExp = new RegExp(
+  "^[0-9]{10}([0-9]{3})?$"
+)
+export const sellerStoresCreateBodyOwnerIdNumberRegExp = new RegExp(
+  "^[0-9]{12}$"
+)
+export const sellerStoresCreateBodyOwnerIdFrontUrlMax = 255
+
+export const sellerStoresCreateBodyOwnerIdFrontUrlRegExp = new RegExp(
+  "^(?!.\*\\x5c)(https:\/\/[^\/\\s]+\/|\/(?!\/))[^\\s]\*$"
+)
+export const sellerStoresCreateBodyOwnerIdBackUrlMax = 255
+
+export const sellerStoresCreateBodyOwnerIdBackUrlRegExp = new RegExp(
+  "^(?!.\*\\x5c)(https:\/\/[^\/\\s]+\/|\/(?!\/))[^\\s]\*$"
+)
+
+export const SellerStoresCreateBody = zod
+  .object({
+    store: zod.object({
+      name: zod
+        .string()
+        .min(1)
+        .max(sellerStoresCreateBodyStoreNameMax)
+        .regex(sellerStoresCreateBodyStoreNameRegExp),
+      description: zod
+        .string()
+        .max(sellerStoresCreateBodyStoreDescriptionMax)
+        .nullish(),
+      imageUrl: zod
+        .string()
+        .max(sellerStoresCreateBodyStoreImageUrlOneMax)
+        .regex(sellerStoresCreateBodyStoreImageUrlOneRegExp)
+        .nullish(),
+      phone: zod
+        .string()
+        .regex(sellerStoresCreateBodyStorePhoneRegExp)
+        .describe(
+          "Số điện thoại Việt Nam 10 số bắt đầu bằng 0, cùng định dạng đăng ký tài khoản."
+        ),
+      address: zod.object({
+        provinceCode: zod
+          .string()
+          .regex(sellerStoresCreateBodyStoreAddressProvinceCodeRegExp),
+        wardCode: zod
+          .string()
+          .regex(sellerStoresCreateBodyStoreAddressWardCodeOneRegExp)
+          .describe(
+            "Xã\/phường\/đặc khu phải thuộc tỉnh đã chọn; sai trả 400 INVALID_ADDRESS_LOCATION."
+          ),
+        detail: zod
+          .string()
+          .min(1)
+          .max(sellerStoresCreateBodyStoreAddressDetailMax)
+          .regex(sellerStoresCreateBodyStoreAddressDetailRegExp),
+      }),
+    }),
+    owner: zod
+      .object({
+        taxType: zod.enum(["CaNhan", "HoKinhDoanh", "DoanhNghiep"]),
+        companyName: zod
+          .string()
+          .min(1)
+          .max(sellerStoresCreateBodyOwnerCompanyNameMax)
+          .regex(sellerStoresCreateBodyOwnerCompanyNameRegExp)
+          .nullish(),
+        taxCode: zod
+          .string()
+          .regex(sellerStoresCreateBodyOwnerTaxCodeOneRegExp)
+          .describe("Mã số thuế 10 hoặc 13 chữ số, không có dấu gạch.")
+          .nullish(),
+        idNumber: zod
+          .string()
+          .regex(sellerStoresCreateBodyOwnerIdNumberRegExp)
+          .describe("Số căn cước công dân 12 chữ số."),
+        idFrontUrl: zod
+          .string()
+          .max(sellerStoresCreateBodyOwnerIdFrontUrlMax)
+          .regex(sellerStoresCreateBodyOwnerIdFrontUrlRegExp),
+        idBackUrl: zod
+          .string()
+          .max(sellerStoresCreateBodyOwnerIdBackUrlMax)
+          .regex(sellerStoresCreateBodyOwnerIdBackUrlRegExp),
+      })
+      .optional()
+      .describe(
+        "Hồ sơ chủ cửa hàng (thuế, CCCD hai mặt) lưu ở cấp người bán, dùng chung mọi cửa hàng. companyName bắt buộc khi taxType là DoanhNghiep; taxCode bắt buộc trừ CaNhan. Sai ràng buộc liên trường trả 400 VALIDATION_ERROR. Ảnh CCCD tải qua POST \/api\/v1\/uploads\/signature với purpose identity (Cloudinary authenticated); phần chữ ký s--…-- trong URL Cloudinary được bỏ trước khi lưu."
+      ),
+  })
+  .describe(
+    "S-003, đặc tả 1.75: đăng ký cửa hàng mới. owner bắt buộc khi người bán chưa lưu hồ sơ chủ (400 OWNER_PROFILE_REQUIRED); gửi kèm owner thì ghi đè hồ sơ chủ đã lưu."
+  )
 
 export const sellerStoresGetStorePathStoreIdRegExp = new RegExp(
   "^[1-9][0-9]{0,18}$"
@@ -634,6 +7670,590 @@ export const SellerStoresUpdateStoreResponse = zod
       rejectionReason: zod.string().nullable(),
     })
   )
+
+/**
+ * S-051 xuất các sheet Tổng quan, Tài chính, Vận hành, Tăng trưởng, Top sản phẩm theo cùng bộ lọc; dùng GET tải trực tiếp (R-22).
+ */
+export const sellerAnalyticsExportWorkbookPathStoreIdRegExp = new RegExp(
+  "^[1-9][0-9]{0,18}$"
+)
+
+export const SellerAnalyticsExportWorkbookParams = zod.object({
+  storeId: zod.string().regex(sellerAnalyticsExportWorkbookPathStoreIdRegExp),
+})
+
+export const SellerAnalyticsExportWorkbookQueryParams = zod.object({
+  period: zod
+    .enum(["today", "last7Days", "last30Days"])
+    .optional()
+    .describe(
+      "today: từ 00:00 Asia\/Ho_Chi_Minh hôm nay tới thời điểm request; last7Days\/last30Days: 7 × 24 hoặc 30 × 24 giờ trước thời điểm request (như A-037)."
+    ),
+  from: zod.iso
+    .datetime({ offset: true })
+    .optional()
+    .describe(
+      "Bắt đầu khoảng tùy chọn, ISO 8601 có offset, bao gồm; phải đi cùng to."
+    ),
+  to: zod.iso
+    .datetime({ offset: true })
+    .optional()
+    .describe(
+      "Kết thúc khoảng tùy chọn, không bao gồm; phải đi cùng from, lớn hơn from và không vượt thời điểm request."
+    ),
+})
+
+/**
+ * S-046 doanh thu gộp, thực nhận (đã trừ phí sàn) theo kỳ và tiền tạm giữ hiện tại.
+ */
+export const sellerAnalyticsGetFinancePathStoreIdRegExp = new RegExp(
+  "^[1-9][0-9]{0,18}$"
+)
+
+export const SellerAnalyticsGetFinanceParams = zod.object({
+  storeId: zod.string().regex(sellerAnalyticsGetFinancePathStoreIdRegExp),
+})
+
+export const SellerAnalyticsGetFinanceQueryParams = zod.object({
+  period: zod
+    .enum(["today", "last7Days", "last30Days"])
+    .optional()
+    .describe(
+      "today: từ 00:00 Asia\/Ho_Chi_Minh hôm nay tới thời điểm request; last7Days\/last30Days: 7 × 24 hoặc 30 × 24 giờ trước thời điểm request (như A-037)."
+    ),
+  from: zod.iso
+    .datetime({ offset: true })
+    .optional()
+    .describe(
+      "Bắt đầu khoảng tùy chọn, ISO 8601 có offset, bao gồm; phải đi cùng to."
+    ),
+  to: zod.iso
+    .datetime({ offset: true })
+    .optional()
+    .describe(
+      "Kết thúc khoảng tùy chọn, không bao gồm; phải đi cùng from, lớn hơn from và không vượt thời điểm request."
+    ),
+})
+
+export const sellerAnalyticsGetFinanceResponseCurrentGrossRevenueOneRegExp =
+  new RegExp("^-?(0|[1-9][0-9]{0,17})$")
+export const sellerAnalyticsGetFinanceResponseCurrentNetReceivedOneRegExp =
+  new RegExp("^(0|[1-9][0-9]{0,17})$")
+export const sellerAnalyticsGetFinanceResponsePreviousOneGrossRevenueOneRegExp =
+  new RegExp("^-?(0|[1-9][0-9]{0,17})$")
+export const sellerAnalyticsGetFinanceResponsePreviousOneNetReceivedOneRegExp =
+  new RegExp("^(0|[1-9][0-9]{0,17})$")
+export const sellerAnalyticsGetFinanceResponseHeldAmountOneRegExp = new RegExp(
+  "^(0|[1-9][0-9]{0,17})$"
+)
+
+export const SellerAnalyticsGetFinanceResponse = zod.object({
+  from: zod.iso.datetime({ offset: true }).describe("Đầu kỳ UTC, bao gồm."),
+  to: zod.iso
+    .datetime({ offset: true })
+    .describe("Cuối kỳ UTC, không bao gồm."),
+  previousFrom: zod.iso
+    .datetime({ offset: true })
+    .describe("Đầu kỳ trước = from − (to − from)."),
+  previousTo: zod.iso
+    .datetime({ offset: true })
+    .describe("Cuối kỳ trước = from, không bao gồm."),
+  current: zod.object({
+    grossRevenue: zod
+      .string()
+      .regex(sellerAnalyticsGetFinanceResponseCurrentGrossRevenueOneRegExp)
+      .describe(
+        "Số tiền VND nguyên dạng chuỗi thập phân; có thể âm khi hoàn tiền vượt doanh thu trong kỳ."
+      )
+      .describe(
+        "Doanh thu gộp: Σ(donGia × soLuong − giamGiaPhanBo) của DonHangRieng không DaHuy được tính là đã thanh toán trong kỳ, trừ GiaoDichVi HoanTien\/ThanhCong của cửa hàng hoàn tất trong kỳ; không gồm phí giao (R-22). Đơn VNPay\/Ví tính theo thời điểm GiaoDichVi ThanhToan\/ThanhCong hoàn tất; đơn COD tính đã thanh toán từ thời điểm DaGiao (deliveredAt). Công thức A-041 lọc theo storeId."
+      ),
+    netReceived: zod
+      .string()
+      .regex(sellerAnalyticsGetFinanceResponseCurrentNetReceivedOneRegExp)
+      .describe("Số tiền VND nguyên không âm dạng chuỗi thập phân.")
+      .describe(
+        "Doanh thu thực nhận: Σ GiaoDichVi NhanTien\/ThanhCong của cửa hàng có thoiGianHoanTat trong kỳ. Mỗi giao dịch NhanTien đã trừ phí sàn; không có giao dịch phí sàn riêng nên không trả chỉ số phí sàn (R-22)."
+      ),
+    settledOrders: zod
+      .number()
+      .describe(
+        "Số đơn shop có GiaoDichVi NhanTien\/ThanhCong hoàn tất trong kỳ (đơn đã giải ngân)."
+      ),
+  }),
+  previous: zod
+    .object({
+      grossRevenue: zod
+        .string()
+        .regex(
+          sellerAnalyticsGetFinanceResponsePreviousOneGrossRevenueOneRegExp
+        )
+        .describe(
+          "Số tiền VND nguyên dạng chuỗi thập phân; có thể âm khi hoàn tiền vượt doanh thu trong kỳ."
+        )
+        .describe(
+          "Doanh thu gộp: Σ(donGia × soLuong − giamGiaPhanBo) của DonHangRieng không DaHuy được tính là đã thanh toán trong kỳ, trừ GiaoDichVi HoanTien\/ThanhCong của cửa hàng hoàn tất trong kỳ; không gồm phí giao (R-22). Đơn VNPay\/Ví tính theo thời điểm GiaoDichVi ThanhToan\/ThanhCong hoàn tất; đơn COD tính đã thanh toán từ thời điểm DaGiao (deliveredAt). Công thức A-041 lọc theo storeId."
+        ),
+      netReceived: zod
+        .string()
+        .regex(sellerAnalyticsGetFinanceResponsePreviousOneNetReceivedOneRegExp)
+        .describe("Số tiền VND nguyên không âm dạng chuỗi thập phân.")
+        .describe(
+          "Doanh thu thực nhận: Σ GiaoDichVi NhanTien\/ThanhCong của cửa hàng có thoiGianHoanTat trong kỳ. Mỗi giao dịch NhanTien đã trừ phí sàn; không có giao dịch phí sàn riêng nên không trả chỉ số phí sàn (R-22)."
+        ),
+      settledOrders: zod
+        .number()
+        .describe(
+          "Số đơn shop có GiaoDichVi NhanTien\/ThanhCong hoàn tất trong kỳ (đơn đã giải ngân)."
+        ),
+    })
+    .describe("Cùng công thức trên kỳ trước."),
+  held: zod.object({
+    amount: zod
+      .string()
+      .regex(sellerAnalyticsGetFinanceResponseHeldAmountOneRegExp)
+      .describe("Số tiền VND nguyên không âm dạng chuỗi thập phân.")
+      .describe(
+        "Tiền tạm giữ: Σ tiền hàng ròng (donGia × soLuong − giamGiaPhanBo, không gồm phí giao) của đơn shop đã thanh toán (VNPay\/Ví thành công, COD từ khi DaGiao), không DaHuy\/DaHoanTien và chưa có NhanTien\/ThanhCong (R-22). Snapshot hiện tại, không lọc theo kỳ."
+      ),
+    orderCount: zod.number().describe("Số đơn shop đang tạm giữ tiền."),
+    asOf: zod.iso.datetime({ offset: true }).describe("Mốc UTC lấy snapshot."),
+  }),
+})
+
+/**
+ * S-048 doanh thu gộp và số đơn theo ngày.
+ */
+export const sellerAnalyticsGetGrowthPathStoreIdRegExp = new RegExp(
+  "^[1-9][0-9]{0,18}$"
+)
+
+export const SellerAnalyticsGetGrowthParams = zod.object({
+  storeId: zod.string().regex(sellerAnalyticsGetGrowthPathStoreIdRegExp),
+})
+
+export const SellerAnalyticsGetGrowthQueryParams = zod.object({
+  period: zod
+    .enum(["today", "last7Days", "last30Days"])
+    .optional()
+    .describe(
+      "today: từ 00:00 Asia\/Ho_Chi_Minh hôm nay tới thời điểm request; last7Days\/last30Days: 7 × 24 hoặc 30 × 24 giờ trước thời điểm request (như A-037)."
+    ),
+  from: zod.iso
+    .datetime({ offset: true })
+    .optional()
+    .describe(
+      "Bắt đầu khoảng tùy chọn, ISO 8601 có offset, bao gồm; phải đi cùng to."
+    ),
+  to: zod.iso
+    .datetime({ offset: true })
+    .optional()
+    .describe(
+      "Kết thúc khoảng tùy chọn, không bao gồm; phải đi cùng from, lớn hơn from và không vượt thời điểm request."
+    ),
+})
+
+export const sellerAnalyticsGetGrowthResponsePointsItemRevenueOneRegExp =
+  new RegExp("^-?(0|[1-9][0-9]{0,17})$")
+export const sellerAnalyticsGetGrowthResponseTotalRevenueOneRegExp = new RegExp(
+  "^-?(0|[1-9][0-9]{0,17})$"
+)
+export const sellerAnalyticsGetGrowthResponsePreviousTotalRevenueOneRegExp =
+  new RegExp("^-?(0|[1-9][0-9]{0,17})$")
+
+export const SellerAnalyticsGetGrowthResponse = zod.object({
+  from: zod.iso.datetime({ offset: true }).describe("Đầu kỳ UTC, bao gồm."),
+  to: zod.iso
+    .datetime({ offset: true })
+    .describe("Cuối kỳ UTC, không bao gồm."),
+  previousFrom: zod.iso
+    .datetime({ offset: true })
+    .describe("Đầu kỳ trước = from − (to − from)."),
+  previousTo: zod.iso
+    .datetime({ offset: true })
+    .describe("Cuối kỳ trước = from, không bao gồm."),
+  points: zod
+    .array(
+      zod.object({
+        date: zod
+          .string()
+          .describe("Ngày thuần theo múi giờ nghiệp vụ Việt Nam.")
+          .describe(
+            "Ngày lịch Asia\/Ho_Chi_Minh, YYYY-MM-DD; ngày đầu\/cuối có thể chỉ là phần giao với kỳ."
+          ),
+        revenue: zod
+          .string()
+          .regex(sellerAnalyticsGetGrowthResponsePointsItemRevenueOneRegExp)
+          .describe(
+            "Số tiền VND nguyên dạng chuỗi thập phân; có thể âm khi hoàn tiền vượt doanh thu trong kỳ."
+          )
+          .describe(
+            "Doanh thu gộp của ngày theo công thức grossRevenue, phân ngày theo thời điểm được tính là đã thanh toán (COD: deliveredAt) hoặc thoiGianHoanTat giao dịch hoàn tiền."
+          ),
+        orders: zod
+          .number()
+          .describe(
+            "Số DonHangRieng của cửa hàng đặt trong ngày (DonHang.thoiGianDat)."
+          ),
+      })
+    )
+    .describe(
+      "Mỗi ngày lịch giao với kỳ một điểm, tăng dần theo ngày; ngày không có dữ liệu trả 0."
+    ),
+  totalRevenue: zod
+    .string()
+    .regex(sellerAnalyticsGetGrowthResponseTotalRevenueOneRegExp)
+    .describe(
+      "Số tiền VND nguyên dạng chuỗi thập phân; có thể âm khi hoàn tiền vượt doanh thu trong kỳ."
+    )
+    .describe("Tổng revenue của points."),
+  totalOrders: zod.number().describe("Tổng orders của points."),
+  previousTotalRevenue: zod
+    .string()
+    .regex(sellerAnalyticsGetGrowthResponsePreviousTotalRevenueOneRegExp)
+    .describe(
+      "Số tiền VND nguyên dạng chuỗi thập phân; có thể âm khi hoàn tiền vượt doanh thu trong kỳ."
+    )
+    .describe("Tổng doanh thu gộp của kỳ trước cùng độ dài."),
+  previousTotalOrders: zod
+    .number()
+    .describe("Tổng số đơn của kỳ trước cùng độ dài."),
+})
+
+/**
+ * S-047 tổng đơn, đơn giao/hủy, tỷ lệ hoàn theo kỳ và kỳ trước.
+ */
+export const sellerAnalyticsGetOperationsPathStoreIdRegExp = new RegExp(
+  "^[1-9][0-9]{0,18}$"
+)
+
+export const SellerAnalyticsGetOperationsParams = zod.object({
+  storeId: zod.string().regex(sellerAnalyticsGetOperationsPathStoreIdRegExp),
+})
+
+export const SellerAnalyticsGetOperationsQueryParams = zod.object({
+  period: zod
+    .enum(["today", "last7Days", "last30Days"])
+    .optional()
+    .describe(
+      "today: từ 00:00 Asia\/Ho_Chi_Minh hôm nay tới thời điểm request; last7Days\/last30Days: 7 × 24 hoặc 30 × 24 giờ trước thời điểm request (như A-037)."
+    ),
+  from: zod.iso
+    .datetime({ offset: true })
+    .optional()
+    .describe(
+      "Bắt đầu khoảng tùy chọn, ISO 8601 có offset, bao gồm; phải đi cùng to."
+    ),
+  to: zod.iso
+    .datetime({ offset: true })
+    .optional()
+    .describe(
+      "Kết thúc khoảng tùy chọn, không bao gồm; phải đi cùng from, lớn hơn from và không vượt thời điểm request."
+    ),
+})
+
+export const sellerAnalyticsGetOperationsResponseCurrentDeliveredRateOneMin = 0
+export const sellerAnalyticsGetOperationsResponseCurrentDeliveredRateOneMax = 1
+
+export const sellerAnalyticsGetOperationsResponseCurrentCancelRateOneMin = 0
+export const sellerAnalyticsGetOperationsResponseCurrentCancelRateOneMax = 1
+
+export const sellerAnalyticsGetOperationsResponseCurrentReturnRateOneMin = 0
+export const sellerAnalyticsGetOperationsResponseCurrentReturnRateOneMax = 1
+
+export const sellerAnalyticsGetOperationsResponsePreviousOneDeliveredRateOneMin = 0
+export const sellerAnalyticsGetOperationsResponsePreviousOneDeliveredRateOneMax = 1
+
+export const sellerAnalyticsGetOperationsResponsePreviousOneCancelRateOneMin = 0
+export const sellerAnalyticsGetOperationsResponsePreviousOneCancelRateOneMax = 1
+
+export const sellerAnalyticsGetOperationsResponsePreviousOneReturnRateOneMin = 0
+export const sellerAnalyticsGetOperationsResponsePreviousOneReturnRateOneMax = 1
+
+export const SellerAnalyticsGetOperationsResponse = zod.object({
+  from: zod.iso.datetime({ offset: true }).describe("Đầu kỳ UTC, bao gồm."),
+  to: zod.iso
+    .datetime({ offset: true })
+    .describe("Cuối kỳ UTC, không bao gồm."),
+  previousFrom: zod.iso
+    .datetime({ offset: true })
+    .describe("Đầu kỳ trước = from − (to − from)."),
+  previousTo: zod.iso
+    .datetime({ offset: true })
+    .describe("Cuối kỳ trước = from, không bao gồm."),
+  current: zod.object({
+    totalOrders: zod
+      .number()
+      .describe(
+        "Số DonHangRieng của cửa hàng có DonHang.thoiGianDat trong kỳ."
+      ),
+    deliveredOrders: zod
+      .number()
+      .describe(
+        "Trong totalOrders: đơn shop đã tới Đã giao, tức trangThaiDon ∈ {DaGiao, DaNhan, DangHoanHang, DaHoanTien}."
+      ),
+    cancelledOrders: zod
+      .number()
+      .describe(
+        "Trong totalOrders: đơn shop DaHuy (người mua hủy, shop từ chối hoặc thanh toán thất bại)."
+      ),
+    returnRequestedOrders: zod
+      .number()
+      .describe(
+        "Trong deliveredOrders: đơn shop có bản ghi HoanHang (mọi trạng thái\/kết quả)."
+      ),
+    deliveredRate: zod
+      .number()
+      .min(sellerAnalyticsGetOperationsResponseCurrentDeliveredRateOneMin)
+      .max(sellerAnalyticsGetOperationsResponseCurrentDeliveredRateOneMax)
+      .describe(
+        "Tỷ lệ trong [0, 1], không phải phần trăm; null khi mẫu số bằng 0."
+      )
+      .nullable()
+      .describe("deliveredOrders \/ totalOrders."),
+    cancelRate: zod
+      .number()
+      .min(sellerAnalyticsGetOperationsResponseCurrentCancelRateOneMin)
+      .max(sellerAnalyticsGetOperationsResponseCurrentCancelRateOneMax)
+      .describe(
+        "Tỷ lệ trong [0, 1], không phải phần trăm; null khi mẫu số bằng 0."
+      )
+      .nullable()
+      .describe("cancelledOrders \/ totalOrders (cancelRate của A-039)."),
+    returnRate: zod
+      .number()
+      .min(sellerAnalyticsGetOperationsResponseCurrentReturnRateOneMin)
+      .max(sellerAnalyticsGetOperationsResponseCurrentReturnRateOneMax)
+      .describe(
+        "Tỷ lệ trong [0, 1], không phải phần trăm; null khi mẫu số bằng 0."
+      )
+      .nullable()
+      .describe(
+        "Tỷ lệ hoàn = returnRequestedOrders \/ deliveredOrders (R-18, không có ở Admin)."
+      ),
+  }),
+  previous: zod
+    .object({
+      totalOrders: zod
+        .number()
+        .describe(
+          "Số DonHangRieng của cửa hàng có DonHang.thoiGianDat trong kỳ."
+        ),
+      deliveredOrders: zod
+        .number()
+        .describe(
+          "Trong totalOrders: đơn shop đã tới Đã giao, tức trangThaiDon ∈ {DaGiao, DaNhan, DangHoanHang, DaHoanTien}."
+        ),
+      cancelledOrders: zod
+        .number()
+        .describe(
+          "Trong totalOrders: đơn shop DaHuy (người mua hủy, shop từ chối hoặc thanh toán thất bại)."
+        ),
+      returnRequestedOrders: zod
+        .number()
+        .describe(
+          "Trong deliveredOrders: đơn shop có bản ghi HoanHang (mọi trạng thái\/kết quả)."
+        ),
+      deliveredRate: zod
+        .number()
+        .min(sellerAnalyticsGetOperationsResponsePreviousOneDeliveredRateOneMin)
+        .max(sellerAnalyticsGetOperationsResponsePreviousOneDeliveredRateOneMax)
+        .describe(
+          "Tỷ lệ trong [0, 1], không phải phần trăm; null khi mẫu số bằng 0."
+        )
+        .nullable()
+        .describe("deliveredOrders \/ totalOrders."),
+      cancelRate: zod
+        .number()
+        .min(sellerAnalyticsGetOperationsResponsePreviousOneCancelRateOneMin)
+        .max(sellerAnalyticsGetOperationsResponsePreviousOneCancelRateOneMax)
+        .describe(
+          "Tỷ lệ trong [0, 1], không phải phần trăm; null khi mẫu số bằng 0."
+        )
+        .nullable()
+        .describe("cancelledOrders \/ totalOrders (cancelRate của A-039)."),
+      returnRate: zod
+        .number()
+        .min(sellerAnalyticsGetOperationsResponsePreviousOneReturnRateOneMin)
+        .max(sellerAnalyticsGetOperationsResponsePreviousOneReturnRateOneMax)
+        .describe(
+          "Tỷ lệ trong [0, 1], không phải phần trăm; null khi mẫu số bằng 0."
+        )
+        .nullable()
+        .describe(
+          "Tỷ lệ hoàn = returnRequestedOrders \/ deliveredOrders (R-18, không có ở Admin)."
+        ),
+    })
+    .describe("Cùng công thức trên kỳ trước."),
+})
+
+/**
+ * S-045 tổng quan đơn shop trong kỳ và việc cần làm theo thời gian thực.
+ */
+export const sellerAnalyticsGetOverviewPathStoreIdRegExp = new RegExp(
+  "^[1-9][0-9]{0,18}$"
+)
+
+export const SellerAnalyticsGetOverviewParams = zod.object({
+  storeId: zod.string().regex(sellerAnalyticsGetOverviewPathStoreIdRegExp),
+})
+
+export const SellerAnalyticsGetOverviewQueryParams = zod.object({
+  period: zod
+    .enum(["today", "last7Days", "last30Days"])
+    .optional()
+    .describe(
+      "today: từ 00:00 Asia\/Ho_Chi_Minh hôm nay tới thời điểm request; last7Days\/last30Days: 7 × 24 hoặc 30 × 24 giờ trước thời điểm request (như A-037)."
+    ),
+  from: zod.iso
+    .datetime({ offset: true })
+    .optional()
+    .describe(
+      "Bắt đầu khoảng tùy chọn, ISO 8601 có offset, bao gồm; phải đi cùng to."
+    ),
+  to: zod.iso
+    .datetime({ offset: true })
+    .optional()
+    .describe(
+      "Kết thúc khoảng tùy chọn, không bao gồm; phải đi cùng from, lớn hơn from và không vượt thời điểm request."
+    ),
+})
+
+export const SellerAnalyticsGetOverviewResponse = zod.object({
+  from: zod.iso.datetime({ offset: true }).describe("Đầu kỳ UTC, bao gồm."),
+  to: zod.iso
+    .datetime({ offset: true })
+    .describe("Cuối kỳ UTC, không bao gồm."),
+  previousFrom: zod.iso
+    .datetime({ offset: true })
+    .describe("Đầu kỳ trước = from − (to − from)."),
+  previousTo: zod.iso
+    .datetime({ offset: true })
+    .describe("Cuối kỳ trước = from, không bao gồm."),
+  totalOrders: zod
+    .number()
+    .describe("Số DonHangRieng của cửa hàng có DonHang.thoiGianDat trong kỳ."),
+  previousTotalOrders: zod
+    .number()
+    .describe("Giá trị totalOrders của kỳ trước cùng độ dài."),
+  byStatus: zod
+    .object({
+      ChoXacNhan: zod.number(),
+      DangChuanBi: zod.number(),
+      DangGiao: zod.number(),
+      DaGiao: zod.number(),
+      DaNhan: zod.number(),
+      DaHuy: zod.number(),
+      DangHoanHang: zod.number(),
+      DaHoanTien: zod.number(),
+    })
+    .describe(
+      "Số đơn shop (DonHangRieng) theo trạng thái hiện tại; trạng thái không có đơn trả 0."
+    )
+    .describe("Phân rã totalOrders theo trạng thái hiện tại của đơn shop."),
+  todo: zod
+    .object({
+      pendingConfirmation: zod.number().describe("Đơn shop đang ChoXacNhan."),
+      preparing: zod.number().describe("Đơn shop đang DangChuanBi."),
+      pendingReturns: zod
+        .number()
+        .describe(
+          "Phiếu hoàn hàng chờ shop xử lý: ChoNguoiBan (chấp nhận\/từ chối) hoặc DangGuiTra (xác nhận đã nhận hàng trả) theo R-19."
+        ),
+      unansweredReviews: zod
+        .number()
+        .describe("Đánh giá sản phẩm\/shop của cửa hàng chưa có phản hồi."),
+      unreadConversations: zod
+        .number()
+        .describe("Hội thoại của cửa hàng còn tin chưa đọc phía shop."),
+      asOf: zod.iso
+        .datetime({ offset: true })
+        .describe("Mốc UTC lấy snapshot."),
+    })
+    .describe("Việc cần làm theo thời gian thực, không lọc theo kỳ."),
+})
+
+/**
+ * S-050 top 5 sản phẩm theo doanh thu.
+ */
+export const sellerAnalyticsGetTopProductsPathStoreIdRegExp = new RegExp(
+  "^[1-9][0-9]{0,18}$"
+)
+
+export const SellerAnalyticsGetTopProductsParams = zod.object({
+  storeId: zod.string().regex(sellerAnalyticsGetTopProductsPathStoreIdRegExp),
+})
+
+export const SellerAnalyticsGetTopProductsQueryParams = zod.object({
+  period: zod
+    .enum(["today", "last7Days", "last30Days"])
+    .optional()
+    .describe(
+      "today: từ 00:00 Asia\/Ho_Chi_Minh hôm nay tới thời điểm request; last7Days\/last30Days: 7 × 24 hoặc 30 × 24 giờ trước thời điểm request (như A-037)."
+    ),
+  from: zod.iso
+    .datetime({ offset: true })
+    .optional()
+    .describe(
+      "Bắt đầu khoảng tùy chọn, ISO 8601 có offset, bao gồm; phải đi cùng to."
+    ),
+  to: zod.iso
+    .datetime({ offset: true })
+    .optional()
+    .describe(
+      "Kết thúc khoảng tùy chọn, không bao gồm; phải đi cùng from, lớn hơn from và không vượt thời điểm request."
+    ),
+})
+
+export const sellerAnalyticsGetTopProductsResponseItemsItemProductIdRegExp =
+  new RegExp("^[1-9][0-9]{0,18}$")
+export const sellerAnalyticsGetTopProductsResponseItemsItemRevenueOneRegExp =
+  new RegExp("^(0|[1-9][0-9]{0,17})$")
+
+export const SellerAnalyticsGetTopProductsResponse = zod.object({
+  from: zod.iso.datetime({ offset: true }).describe("Đầu kỳ UTC, bao gồm."),
+  to: zod.iso
+    .datetime({ offset: true })
+    .describe("Cuối kỳ UTC, không bao gồm."),
+  previousFrom: zod.iso
+    .datetime({ offset: true })
+    .describe("Đầu kỳ trước = from − (to − from)."),
+  previousTo: zod.iso
+    .datetime({ offset: true })
+    .describe("Cuối kỳ trước = from, không bao gồm."),
+  items: zod
+    .array(
+      zod.object({
+        productId: zod
+          .string()
+          .regex(sellerAnalyticsGetTopProductsResponseItemsItemProductIdRegExp),
+        name: zod
+          .string()
+          .describe(
+            "Tên hiện tại của sản phẩm; nếu sản phẩm đã xóa mềm thì dùng tenSanPham snapshot gần nhất."
+          ),
+        imageUrl: zod
+          .string()
+          .nullable()
+          .describe("Ảnh đầu tiên hiện tại; null nếu không còn."),
+        unitsSold: zod
+          .number()
+          .describe(
+            "Σ soLuong của ChiTietDonHang tính vào doanh thu; không trừ số lượng hoàn."
+          ),
+        revenue: zod
+          .string()
+          .regex(sellerAnalyticsGetTopProductsResponseItemsItemRevenueOneRegExp)
+          .describe("Số tiền VND nguyên không âm dạng chuỗi thập phân.")
+          .describe(
+            "Σ(donGia × soLuong − giamGiaPhanBo); không phân bổ hoàn tiền theo dòng."
+          ),
+      })
+    )
+    .describe(
+      "Tối đa 5 sản phẩm, xếp revenue giảm dần, unitsSold giảm dần rồi productId tăng dần. Tập đơn như grossRevenue (đơn được tính là đã thanh toán trong kỳ, COD từ DaGiao, bỏ DaHuy)."
+    ),
+})
 
 export const sellerStoresGetAppearancePathStoreIdRegExp = new RegExp(
   "^[1-9][0-9]{0,18}$"
@@ -1015,6 +8635,382 @@ export const SellerStoresUpdateCategoriesResponse = zod.object({
     .max(sellerStoresUpdateCategoriesResponseCategoryIdsMax),
 })
 
+/**
+ * S-037 đọc cấu hình trả lời tự động của gian hàng; chưa cấu hình trả enabled = false, message = null.
+ */
+export const sellerAutoReplyGetAutoReplyPathStoreIdRegExp = new RegExp(
+  "^[1-9][0-9]{0,18}$"
+)
+
+export const SellerAutoReplyGetAutoReplyParams = zod.object({
+  storeId: zod.string().regex(sellerAutoReplyGetAutoReplyPathStoreIdRegExp),
+})
+
+export const sellerAutoReplyGetAutoReplyResponseStoreIdRegExp = new RegExp(
+  "^[1-9][0-9]{0,18}$"
+)
+
+export const SellerAutoReplyGetAutoReplyResponse = zod.object({
+  storeId: zod.string().regex(sellerAutoReplyGetAutoReplyResponseStoreIdRegExp),
+  enabled: zod.boolean(),
+  message: zod.string().nullable().describe("null khi chưa từng cấu hình."),
+  updatedAt: zod.iso
+    .datetime({ offset: true })
+    .nullable()
+    .describe("null khi chưa từng cấu hình."),
+})
+
+/**
+ * S-037 thay toàn bộ cấu hình trả lời tự động của gian hàng; gọi lặp cùng dữ liệu cho cùng kết quả. enabled = true mà thiếu message trả 400. Tin tự động gửi khi người mua nhắn, tối đa một lần mỗi 24 giờ cho mỗi hội thoại (R-23).
+ */
+export const sellerAutoReplySetAutoReplyPathStoreIdRegExp = new RegExp(
+  "^[1-9][0-9]{0,18}$"
+)
+
+export const SellerAutoReplySetAutoReplyParams = zod.object({
+  storeId: zod.string().regex(sellerAutoReplySetAutoReplyPathStoreIdRegExp),
+})
+
+export const sellerAutoReplySetAutoReplyBodyMessageMax = 1000
+
+export const sellerAutoReplySetAutoReplyBodyMessageRegExp = new RegExp("\\S")
+
+export const SellerAutoReplySetAutoReplyBody = zod
+  .object({
+    enabled: zod.boolean(),
+    message: zod
+      .string()
+      .min(1)
+      .max(sellerAutoReplySetAutoReplyBodyMessageMax)
+      .regex(sellerAutoReplySetAutoReplyBodyMessageRegExp)
+      .optional()
+      .describe(
+        "Bắt buộc khi enabled = true; được giữ lại khi tắt để bật lại không phải nhập lại."
+      ),
+  })
+  .describe(
+    "Trả lời tự động (R-23): chỉ kích hoạt khi người mua gửi tin; gửi tối đa một lần mỗi 24 giờ cho mỗi hội thoại, tính từ tin tự động gần nhất. Không có tùy chọn điều kiện kích hoạt khác."
+  )
+
+export const sellerAutoReplySetAutoReplyResponseStoreIdRegExp = new RegExp(
+  "^[1-9][0-9]{0,18}$"
+)
+
+export const SellerAutoReplySetAutoReplyResponse = zod.object({
+  storeId: zod.string().regex(sellerAutoReplySetAutoReplyResponseStoreIdRegExp),
+  enabled: zod.boolean(),
+  message: zod.string().nullable().describe("null khi chưa từng cấu hình."),
+  updatedAt: zod.iso
+    .datetime({ offset: true })
+    .nullable()
+    .describe("null khi chưa từng cấu hình."),
+})
+
+/**
+ * S-044 liệt kê tranh chấp hoàn hàng của gian hàng thuộc người bán đang đăng nhập; mở mới nhất trước, cùng thời điểm theo caseId giảm dần. Gian hàng không thuộc người bán trả 404.
+ */
+export const sellerSupportCasesListSellerCasesPathStoreIdRegExp = new RegExp(
+  "^[1-9][0-9]{0,18}$"
+)
+
+export const SellerSupportCasesListSellerCasesParams = zod.object({
+  storeId: zod
+    .string()
+    .regex(sellerSupportCasesListSellerCasesPathStoreIdRegExp),
+})
+
+export const sellerSupportCasesListSellerCasesQueryCursorRegExp = new RegExp(
+  "^[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}:[0-9]{2}\\.[0-9]{3}Z\\|(complaint|report|dispute):[0-9:]{1,40}$"
+)
+export const sellerSupportCasesListSellerCasesQueryLimitDefault = 20
+export const sellerSupportCasesListSellerCasesQueryLimitMax = 50
+
+export const SellerSupportCasesListSellerCasesQueryParams = zod.object({
+  cursor: zod
+    .string()
+    .regex(sellerSupportCasesListSellerCasesQueryCursorRegExp)
+    .optional(),
+  limit: zod
+    .number()
+    .min(1)
+    .max(sellerSupportCasesListSellerCasesQueryLimitMax)
+    .default(sellerSupportCasesListSellerCasesQueryLimitDefault),
+  status: zod.enum(["ChoXuLy", "DaXuLy"]).optional(),
+})
+
+export const sellerSupportCasesListSellerCasesResponseItemsItemCaseIdRegExp =
+  new RegExp("^dispute:[1-9][0-9]{0,18}:[1-9][0-9]{0,18}$")
+export const sellerSupportCasesListSellerCasesResponseItemsItemSubjectOneOrderIdOneRegExp =
+  new RegExp("^[1-9][0-9]{0,18}$")
+export const sellerSupportCasesListSellerCasesResponseItemsItemSubjectOneStoreIdOneRegExp =
+  new RegExp("^[1-9][0-9]{0,18}$")
+export const sellerSupportCasesListSellerCasesResponseItemsItemSubjectOneProductIdOneRegExp =
+  new RegExp("^[1-9][0-9]{0,18}$")
+export const sellerSupportCasesListSellerCasesResponseNextCursorOneRegExp =
+  new RegExp(
+    "^[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}:[0-9]{2}\\.[0-9]{3}Z\\|(complaint|report|dispute):[0-9:]{1,40}$"
+  )
+
+export const SellerSupportCasesListSellerCasesResponse = zod.object({
+  items: zod.array(
+    zod.object({
+      caseId: zod
+        .string()
+        .regex(sellerSupportCasesListSellerCasesResponseItemsItemCaseIdRegExp)
+        .describe(
+          "ID tranh chấp hoàn hàng, cùng định dạng Admin A-029\/A-033: dispute:orderId:storeId. Chỉ mở khi shop từ chối yêu cầu hoàn; mỗi yêu cầu hoàn tối đa một tranh chấp (R-24)."
+        ),
+      status: zod.enum(["ChoXuLy", "DaXuLy"]),
+      subject: zod
+        .object({
+          orderId: zod
+            .string()
+            .regex(
+              sellerSupportCasesListSellerCasesResponseItemsItemSubjectOneOrderIdOneRegExp
+            )
+            .nullable(),
+          orderCode: zod
+            .string()
+            .nullable()
+            .describe("Mã hiển thị đơn shop hoặc đơn chính."),
+          storeId: zod
+            .string()
+            .regex(
+              sellerSupportCasesListSellerCasesResponseItemsItemSubjectOneStoreIdOneRegExp
+            )
+            .nullable(),
+          storeCode: zod
+            .string()
+            .nullable()
+            .describe(
+              "Mã gian hàng công khai (CH…); null khi hồ sơ không gắn gian hàng."
+            ),
+          storeName: zod.string().nullable(),
+          productId: zod
+            .string()
+            .regex(
+              sellerSupportCasesListSellerCasesResponseItemsItemSubjectOneProductIdOneRegExp
+            )
+            .nullable(),
+          productCode: zod
+            .string()
+            .nullable()
+            .describe(
+              "Mã sản phẩm công khai (SP…); null khi hồ sơ không gắn sản phẩm."
+            ),
+          productName: zod.string().nullable(),
+        })
+        .describe(
+          "Đơn shop, sản phẩm và tên người mua trong phạm vi gian hàng; không trả liên hệ của người mua."
+        ),
+      buyerName: zod.string(),
+      createdAt: zod.iso
+        .datetime({ offset: true })
+        .describe(
+          "Thời điểm mở tranh chấp khi shop từ chối hoàn S-031 (R-24)."
+        ),
+      closedAt: zod.iso.datetime({ offset: true }).nullable(),
+    })
+  ),
+  nextCursor: zod
+    .string()
+    .regex(sellerSupportCasesListSellerCasesResponseNextCursorOneRegExp)
+    .describe(
+      "Cursor gồm thời điểm tạo hồ sơ UTC và CaseId, ngăn bằng |; trang kế tiếp lấy hồ sơ cũ hơn."
+    )
+    .nullable(),
+  total: zod.number().describe("Tổng số hồ sơ sau khi áp bộ lọc."),
+})
+
+/**
+ * S-044 xem chi tiết, bằng chứng hai bên, lịch sử công khai và phán quyết A-033 của tranh chấp thuộc gian hàng. caseId của gian hàng khác trả 404.
+ */
+export const sellerSupportCasesGetSellerCasePathStoreIdRegExp = new RegExp(
+  "^[1-9][0-9]{0,18}$"
+)
+export const sellerSupportCasesGetSellerCasePathCaseIdRegExp = new RegExp(
+  "^dispute:[1-9][0-9]{0,18}:[1-9][0-9]{0,18}$"
+)
+
+export const SellerSupportCasesGetSellerCaseParams = zod.object({
+  storeId: zod.string().regex(sellerSupportCasesGetSellerCasePathStoreIdRegExp),
+  caseId: zod.string().regex(sellerSupportCasesGetSellerCasePathCaseIdRegExp),
+})
+
+export const sellerSupportCasesGetSellerCaseResponseOneCaseIdRegExp =
+  new RegExp("^dispute:[1-9][0-9]{0,18}:[1-9][0-9]{0,18}$")
+export const sellerSupportCasesGetSellerCaseResponseOneSubjectOneOrderIdOneRegExp =
+  new RegExp("^[1-9][0-9]{0,18}$")
+export const sellerSupportCasesGetSellerCaseResponseOneSubjectOneStoreIdOneRegExp =
+  new RegExp("^[1-9][0-9]{0,18}$")
+export const sellerSupportCasesGetSellerCaseResponseOneSubjectOneProductIdOneRegExp =
+  new RegExp("^[1-9][0-9]{0,18}$")
+
+export const SellerSupportCasesGetSellerCaseResponse = zod
+  .object({
+    caseId: zod
+      .string()
+      .regex(sellerSupportCasesGetSellerCaseResponseOneCaseIdRegExp)
+      .describe(
+        "ID tranh chấp hoàn hàng, cùng định dạng Admin A-029\/A-033: dispute:orderId:storeId. Chỉ mở khi shop từ chối yêu cầu hoàn; mỗi yêu cầu hoàn tối đa một tranh chấp (R-24)."
+      ),
+    status: zod.enum(["ChoXuLy", "DaXuLy"]),
+    subject: zod
+      .object({
+        orderId: zod
+          .string()
+          .regex(
+            sellerSupportCasesGetSellerCaseResponseOneSubjectOneOrderIdOneRegExp
+          )
+          .nullable(),
+        orderCode: zod
+          .string()
+          .nullable()
+          .describe("Mã hiển thị đơn shop hoặc đơn chính."),
+        storeId: zod
+          .string()
+          .regex(
+            sellerSupportCasesGetSellerCaseResponseOneSubjectOneStoreIdOneRegExp
+          )
+          .nullable(),
+        storeCode: zod
+          .string()
+          .nullable()
+          .describe(
+            "Mã gian hàng công khai (CH…); null khi hồ sơ không gắn gian hàng."
+          ),
+        storeName: zod.string().nullable(),
+        productId: zod
+          .string()
+          .regex(
+            sellerSupportCasesGetSellerCaseResponseOneSubjectOneProductIdOneRegExp
+          )
+          .nullable(),
+        productCode: zod
+          .string()
+          .nullable()
+          .describe(
+            "Mã sản phẩm công khai (SP…); null khi hồ sơ không gắn sản phẩm."
+          ),
+        productName: zod.string().nullable(),
+      })
+      .describe(
+        "Đơn shop, sản phẩm và tên người mua trong phạm vi gian hàng; không trả liên hệ của người mua."
+      ),
+    buyerName: zod.string(),
+    createdAt: zod.iso
+      .datetime({ offset: true })
+      .describe("Thời điểm mở tranh chấp khi shop từ chối hoàn S-031 (R-24)."),
+    closedAt: zod.iso.datetime({ offset: true }).nullable(),
+  })
+  .and(
+    zod.object({
+      returnReason: zod.string().describe("Lý do hoàn hàng người mua đã gửi."),
+      canAddEvidence: zod
+        .boolean()
+        .describe("true khi tranh chấp còn ChoXuLy."),
+      evidence: zod
+        .array(
+          zod.object({
+            submittedBy: zod
+              .enum(["NguoiMua", "CuaHang", "NhanVien"])
+              .describe(
+                "Bên gửi; NhanVien chỉ xuất hiện với ghi chú yêu cầu bổ sung công khai."
+              ),
+            note: zod.string().nullable(),
+            urls: zod.array(zod.string()),
+            submittedAt: zod.iso.datetime({ offset: true }),
+          })
+        )
+        .describe(
+          "Bằng chứng của cả người mua và gian hàng trong hồ sơ, gồm bằng chứng từ chối ban đầu của shop."
+        ),
+      outcome: zod.enum(["NguoiMuaThang", "NguoiBanThang"]).nullable(),
+      resolutionReason: zod.string().nullable(),
+      history: zod.array(
+        zod
+          .object({
+            action: zod.enum([
+              "Tao",
+              "BoSung",
+              "YeuCauBoSung",
+              "PhanCong",
+              "KetLuan",
+              "Dong",
+            ]),
+            note: zod
+              .string()
+              .nullable()
+              .describe(
+                "Ghi chú công khai cho bên tham gia; null khi không có."
+              ),
+            createdAt: zod.iso.datetime({ offset: true }),
+          })
+          .describe(
+            "Mục lịch sử được phép hiển thị cho bên tham gia; không gồm ID nhân viên, ghi chú nội bộ hoặc dữ liệu của bên khác ngoài phạm vi R-05."
+          )
+      ),
+    })
+  )
+
+/**
+ * S-043 gian hàng bổ sung ghi chú hoặc URL bằng chứng khi tranh chấp còn ChoXuLy (gồm khi sàn yêu cầu bổ sung). Tranh chấp đã phán quyết, kể cả đóng đồng thời, trả 409; tổng URL của hồ sơ (gồm bằng chứng yêu cầu hoàn và từ chối của shop) vượt 6 trả 409 EVIDENCE_LIMIT_EXCEEDED (R-19).
+ */
+export const sellerSupportCasesAddSellerCaseEvidencePathStoreIdRegExp =
+  new RegExp("^[1-9][0-9]{0,18}$")
+export const sellerSupportCasesAddSellerCaseEvidencePathCaseIdRegExp =
+  new RegExp("^dispute:[1-9][0-9]{0,18}:[1-9][0-9]{0,18}$")
+
+export const SellerSupportCasesAddSellerCaseEvidenceParams = zod.object({
+  storeId: zod
+    .string()
+    .regex(sellerSupportCasesAddSellerCaseEvidencePathStoreIdRegExp),
+  caseId: zod
+    .string()
+    .regex(sellerSupportCasesAddSellerCaseEvidencePathCaseIdRegExp),
+})
+
+export const sellerSupportCasesAddSellerCaseEvidenceBodyNoteMax = 2000
+
+export const sellerSupportCasesAddSellerCaseEvidenceBodyNoteRegExp = new RegExp(
+  "\\S"
+)
+export const sellerSupportCasesAddSellerCaseEvidenceBodyEvidenceUrlsItemMax = 500
+
+export const sellerSupportCasesAddSellerCaseEvidenceBodyEvidenceUrlsItemRegExp =
+  new RegExp("^(?!.\*\\x5c)(https:\/\/[^\/\\s]+\/|\/(?!\/))[^\\s]\*$")
+export const sellerSupportCasesAddSellerCaseEvidenceBodyEvidenceUrlsMax = 6
+
+export const SellerSupportCasesAddSellerCaseEvidenceBody = zod
+  .object({
+    note: zod
+      .string()
+      .min(1)
+      .max(sellerSupportCasesAddSellerCaseEvidenceBodyNoteMax)
+      .regex(sellerSupportCasesAddSellerCaseEvidenceBodyNoteRegExp)
+      .optional(),
+    evidenceUrls: zod
+      .array(
+        zod
+          .string()
+          .max(sellerSupportCasesAddSellerCaseEvidenceBodyEvidenceUrlsItemMax)
+          .regex(
+            sellerSupportCasesAddSellerCaseEvidenceBodyEvidenceUrlsItemRegExp
+          )
+          .describe(
+            "URL ảnh\/video bằng chứng (R-14, R-19): https tuyệt đối hoặc đường dẫn nội bộ bắt đầu bằng '\/'. Mỗi hồ sơ (phiếu hoàn hàng\/tranh chấp, khiếu nại, báo cáo) tối đa 6 URL cho cả hồ sơ, tính gộp mọi lần gửi của mọi bên. Client tải file qua POST \/api\/v1\/uploads\/signature (Cloudinary, purpose evidence) rồi gửi URL; backend không tải hay diễn giải URL."
+          )
+      )
+      .max(sellerSupportCasesAddSellerCaseEvidenceBodyEvidenceUrlsMax)
+      .optional()
+      .describe(
+        "URL ảnh\/video bổ sung. Tổng URL của cả hồ sơ (mọi lần gửi của mọi bên, gồm bằng chứng yêu cầu hoàn\/từ chối của shop với tranh chấp) không vượt 6 (R-19); vượt trả 409 EVIDENCE_LIMIT_EXCEEDED. Tải file qua POST \/api\/v1\/uploads\/signature (purpose evidence)."
+      ),
+  })
+  .describe(
+    "Cần ít nhất một trong note hoặc evidenceUrls không rỗng; thiếu cả hai trả 400."
+  )
+
 export const catalogCategoriesListPathStoreIdRegExp = new RegExp(
   "^[1-9][0-9]{0,18}$"
 )
@@ -1026,6 +9022,8 @@ export const CatalogCategoriesListParams = zod.object({
 export const catalogCategoriesListResponseItemsItemCategoryIdRegExp =
   new RegExp("^[1-9][0-9]{0,18}$")
 export const catalogCategoriesListResponseItemsItemParentIdOneRegExp =
+  new RegExp("^[1-9][0-9]{0,18}$")
+export const catalogCategoriesListResponseItemsItemProductIdsItemRegExp =
   new RegExp("^[1-9][0-9]{0,18}$")
 
 export const CatalogCategoriesListResponse = zod.object({
@@ -1039,7 +9037,18 @@ export const CatalogCategoriesListResponse = zod.object({
         .regex(catalogCategoriesListResponseItemsItemParentIdOneRegExp)
         .nullable(),
       name: zod.string(),
-      productCount: zod.number(),
+      productCount: zod
+        .number()
+        .describe("Số sản phẩm chưa xóa gắn trực tiếp vào danh mục."),
+      productIds: zod
+        .array(
+          zod
+            .string()
+            .regex(catalogCategoriesListResponseItemsItemProductIdsItemRegExp)
+        )
+        .describe(
+          "ID sản phẩm chưa xóa gắn trực tiếp vào danh mục, sắp tăng dần theo ID."
+        ),
     })
   ),
 })
@@ -1076,7 +9085,10 @@ export const CatalogCategoriesCreateBody = zod.object({
   productIds: zod
     .array(zod.string().regex(catalogCategoriesCreateBodyProductIdsItemRegExp))
     .max(catalogCategoriesCreateBodyProductIdsMax)
-    .optional(),
+    .optional()
+    .describe(
+      "Danh sách đầy đủ sản phẩm gắn trực tiếp vào danh mục (thay thế khi sửa). Với danh mục con, sản phẩm cũng được gắn vào danh mục cha; bỏ khỏi danh mục cha cũng bỏ khỏi các danh mục con."
+    ),
 })
 
 export const catalogCategoriesUpdatePathStoreIdRegExp = new RegExp(
@@ -1116,13 +9128,19 @@ export const CatalogCategoriesUpdateBody = zod.object({
   productIds: zod
     .array(zod.string().regex(catalogCategoriesUpdateBodyProductIdsItemRegExp))
     .max(catalogCategoriesUpdateBodyProductIdsMax)
-    .optional(),
+    .optional()
+    .describe(
+      "Danh sách đầy đủ sản phẩm gắn trực tiếp vào danh mục (thay thế khi sửa). Với danh mục con, sản phẩm cũng được gắn vào danh mục cha; bỏ khỏi danh mục cha cũng bỏ khỏi các danh mục con."
+    ),
 })
 
 export const catalogCategoriesUpdateResponseCategoryIdRegExp = new RegExp(
   "^[1-9][0-9]{0,18}$"
 )
 export const catalogCategoriesUpdateResponseParentIdOneRegExp = new RegExp(
+  "^[1-9][0-9]{0,18}$"
+)
+export const catalogCategoriesUpdateResponseProductIdsItemRegExp = new RegExp(
   "^[1-9][0-9]{0,18}$"
 )
 
@@ -1135,7 +9153,16 @@ export const CatalogCategoriesUpdateResponse = zod.object({
     .regex(catalogCategoriesUpdateResponseParentIdOneRegExp)
     .nullable(),
   name: zod.string(),
-  productCount: zod.number(),
+  productCount: zod
+    .number()
+    .describe("Số sản phẩm chưa xóa gắn trực tiếp vào danh mục."),
+  productIds: zod
+    .array(
+      zod.string().regex(catalogCategoriesUpdateResponseProductIdsItemRegExp)
+    )
+    .describe(
+      "ID sản phẩm chưa xóa gắn trực tiếp vào danh mục, sắp tăng dần theo ID."
+    ),
 })
 
 export const catalogCategoriesRemovePathStoreIdRegExp = new RegExp(
@@ -1149,6 +9176,3224 @@ export const CatalogCategoriesRemoveParams = zod.object({
   storeId: zod.string().regex(catalogCategoriesRemovePathStoreIdRegExp),
   categoryId: zod.string().regex(catalogCategoriesRemovePathCategoryIdRegExp),
 })
+
+/**
+ * S-034 liệt kê hội thoại của gian hàng thuộc người bán đang đăng nhập; tin cuối mới nhất trước, cùng thời điểm theo ConversationId giảm dần. Gian hàng không thuộc người bán trả 404. Người bán không chủ động mở hội thoại mới.
+ */
+export const sellerConversationsListSellerConversationsPathStoreIdRegExp =
+  new RegExp("^[1-9][0-9]{0,18}$")
+
+export const SellerConversationsListSellerConversationsParams = zod.object({
+  storeId: zod
+    .string()
+    .regex(sellerConversationsListSellerConversationsPathStoreIdRegExp),
+})
+
+export const sellerConversationsListSellerConversationsQueryCursorRegExp =
+  new RegExp(
+    "^[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}:[0-9]{2}\\.[0-9]{3}Z\\|[1-9][0-9]{0,18}:[1-9][0-9]{0,18}$"
+  )
+export const sellerConversationsListSellerConversationsQueryLimitDefault = 20
+export const sellerConversationsListSellerConversationsQueryLimitMax = 50
+
+export const SellerConversationsListSellerConversationsQueryParams = zod.object(
+  {
+    cursor: zod
+      .string()
+      .regex(sellerConversationsListSellerConversationsQueryCursorRegExp)
+      .optional(),
+    limit: zod
+      .number()
+      .min(1)
+      .max(sellerConversationsListSellerConversationsQueryLimitMax)
+      .default(sellerConversationsListSellerConversationsQueryLimitDefault),
+    unread: zod
+      .boolean()
+      .optional()
+      .describe("true chỉ lấy hội thoại còn tin chưa đọc của người gọi."),
+  }
+)
+
+export const sellerConversationsListSellerConversationsResponseItemsItemConversationIdRegExp =
+  new RegExp("^[1-9][0-9]{0,18}:[1-9][0-9]{0,18}$")
+export const sellerConversationsListSellerConversationsResponseNextCursorOneRegExp =
+  new RegExp(
+    "^[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}:[0-9]{2}\\.[0-9]{3}Z\\|[1-9][0-9]{0,18}:[1-9][0-9]{0,18}$"
+  )
+
+export const SellerConversationsListSellerConversationsResponse = zod.object({
+  items: zod.array(
+    zod.object({
+      conversationId: zod
+        .string()
+        .regex(
+          sellerConversationsListSellerConversationsResponseItemsItemConversationIdRegExp
+        )
+        .describe(
+          "ID hội thoại dạng buyerId:storeId; mỗi cặp người mua và gian hàng chỉ có một hội thoại. Mỗi thành phần là bigint dương."
+        ),
+      buyer: zod.object({
+        name: zod
+          .string()
+          .describe(
+            "Tên hiển thị của người mua; không trả email hoặc số điện thoại."
+          ),
+        avatarUrl: zod
+          .string()
+          .nullable()
+          .describe("Ảnh đại diện của người mua; null khi chưa có."),
+      }),
+      lastMessage: zod
+        .object({
+          content: zod.string(),
+          sender: zod.enum(["NguoiMua", "CuaHang"]),
+          sentAt: zod.iso.datetime({ offset: true }),
+        })
+        .nullable(),
+      unreadCount: zod
+        .number()
+        .describe("Số tin của người mua mà gian hàng chưa đọc."),
+    })
+  ),
+  nextCursor: zod
+    .string()
+    .regex(
+      sellerConversationsListSellerConversationsResponseNextCursorOneRegExp
+    )
+    .describe(
+      "Cursor gồm thời điểm tin cuối UTC và ConversationId, ngăn bằng |; trang kế tiếp lấy hội thoại cũ hơn."
+    )
+    .nullable(),
+  unreadConversationCount: zod
+    .number()
+    .describe(
+      "Số hội thoại có tin chưa đọc của gian hàng, không phụ thuộc bộ lọc."
+    ),
+  responseRate: zod
+    .number()
+    .nullable()
+    .describe(
+      "Tỷ lệ phản hồi R-02 của gian hàng, phần trăm nguyên 0–100 làm tròn đến 1%: số hội thoại có ít nhất một tin thật từ mỗi bên \/ số hội thoại có ít nhất một tin thật từ người mua × 100; bỏ tin tự động khỏi cả hai vế. null khi mẫu số bằng 0."
+    ),
+})
+
+/**
+ * S-035 đọc tin nhắn của hội thoại thuộc gian hàng; GET không đổi trạng thái đọc. Hội thoại không thuộc gian hàng trả 404.
+ */
+export const sellerConversationsListSellerMessagesPathStoreIdRegExp =
+  new RegExp("^[1-9][0-9]{0,18}$")
+export const sellerConversationsListSellerMessagesPathConversationIdRegExp =
+  new RegExp("^[1-9][0-9]{0,18}:[1-9][0-9]{0,18}$")
+
+export const SellerConversationsListSellerMessagesParams = zod.object({
+  storeId: zod
+    .string()
+    .regex(sellerConversationsListSellerMessagesPathStoreIdRegExp),
+  conversationId: zod
+    .string()
+    .regex(sellerConversationsListSellerMessagesPathConversationIdRegExp),
+})
+
+export const sellerConversationsListSellerMessagesQueryCursorRegExp =
+  new RegExp("^[1-9][0-9]{0,18}$")
+export const sellerConversationsListSellerMessagesQueryLimitDefault = 30
+export const sellerConversationsListSellerMessagesQueryLimitMax = 100
+
+export const SellerConversationsListSellerMessagesQueryParams = zod.object({
+  cursor: zod
+    .string()
+    .regex(sellerConversationsListSellerMessagesQueryCursorRegExp)
+    .optional()
+    .describe(
+      "messageId của tin cũ nhất trang trước; trang kế tiếp lấy tin có ID nhỏ hơn."
+    ),
+  limit: zod
+    .number()
+    .min(1)
+    .max(sellerConversationsListSellerMessagesQueryLimitMax)
+    .default(sellerConversationsListSellerMessagesQueryLimitDefault),
+})
+
+export const sellerConversationsListSellerMessagesResponseItemsItemMessageIdRegExp =
+  new RegExp("^[1-9][0-9]{0,18}$")
+export const sellerConversationsListSellerMessagesResponseNextCursorOneRegExp =
+  new RegExp("^[1-9][0-9]{0,18}$")
+
+export const SellerConversationsListSellerMessagesResponse = zod.object({
+  items: zod
+    .array(
+      zod.object({
+        messageId: zod
+          .string()
+          .regex(
+            sellerConversationsListSellerMessagesResponseItemsItemMessageIdRegExp
+          ),
+        sender: zod.enum(["NguoiMua", "CuaHang"]),
+        content: zod.string(),
+        automatic: zod
+          .boolean()
+          .describe(
+            "true với tin trả lời tự động của gian hàng (S-037); không tính vào tỷ lệ phản hồi R-02."
+          ),
+        read: zod.boolean().describe("Bên nhận đã đọc tin này hay chưa."),
+        sentAt: zod.iso.datetime({ offset: true }),
+      })
+    )
+    .describe("Mới nhất trước, theo messageId giảm dần."),
+  nextCursor: zod
+    .string()
+    .regex(sellerConversationsListSellerMessagesResponseNextCursorOneRegExp)
+    .nullable(),
+})
+
+/**
+ * S-036 gửi tin văn bản thật (automatic = false) tới người mua. Gian hàng bị Admin khóa trả 409.
+ */
+export const sellerConversationsSendSellerMessagePathStoreIdRegExp = new RegExp(
+  "^[1-9][0-9]{0,18}$"
+)
+export const sellerConversationsSendSellerMessagePathConversationIdRegExp =
+  new RegExp("^[1-9][0-9]{0,18}:[1-9][0-9]{0,18}$")
+
+export const SellerConversationsSendSellerMessageParams = zod.object({
+  storeId: zod
+    .string()
+    .regex(sellerConversationsSendSellerMessagePathStoreIdRegExp),
+  conversationId: zod
+    .string()
+    .regex(sellerConversationsSendSellerMessagePathConversationIdRegExp),
+})
+
+export const sellerConversationsSendSellerMessageBodyContentMax = 2000
+
+export const sellerConversationsSendSellerMessageBodyContentRegExp = new RegExp(
+  "\\S"
+)
+
+export const SellerConversationsSendSellerMessageBody = zod.object({
+  content: zod
+    .string()
+    .min(1)
+    .max(sellerConversationsSendSellerMessageBodyContentMax)
+    .regex(sellerConversationsSendSellerMessageBodyContentRegExp)
+    .describe("Nội dung tin nhắn văn bản; chưa hỗ trợ tệp đính kèm."),
+})
+
+/**
+ * S-035 đánh dấu mọi tin của người mua trong hội thoại là đã đọc.
+ */
+export const sellerConversationsMarkSellerConversationReadPathStoreIdRegExp =
+  new RegExp("^[1-9][0-9]{0,18}$")
+export const sellerConversationsMarkSellerConversationReadPathConversationIdRegExp =
+  new RegExp("^[1-9][0-9]{0,18}:[1-9][0-9]{0,18}$")
+
+export const SellerConversationsMarkSellerConversationReadParams = zod.object({
+  storeId: zod
+    .string()
+    .regex(sellerConversationsMarkSellerConversationReadPathStoreIdRegExp),
+  conversationId: zod
+    .string()
+    .regex(
+      sellerConversationsMarkSellerConversationReadPathConversationIdRegExp
+    ),
+})
+
+export const SellerConversationsMarkSellerConversationReadResponse = zod.object(
+  {
+    updatedCount: zod
+      .number()
+      .describe(
+        "Số tin của bên kia vừa đổi từ chưa đọc sang đã đọc; gọi lặp trả 0."
+      ),
+  }
+)
+
+/**
+ * S-062 hiệu quả voucher theo kỳ và số video ngắn hiện có; không có chỉ số lượt xem (R-23), livestream hoãn theo R-18.
+ */
+export const sellerMarketingAnalyticsGetMarketingPathStoreIdRegExp = new RegExp(
+  "^[1-9][0-9]{0,18}$"
+)
+
+export const SellerMarketingAnalyticsGetMarketingParams = zod.object({
+  storeId: zod
+    .string()
+    .regex(sellerMarketingAnalyticsGetMarketingPathStoreIdRegExp),
+})
+
+export const SellerMarketingAnalyticsGetMarketingQueryParams = zod.object({
+  period: zod
+    .enum(["today", "last7Days", "last30Days"])
+    .optional()
+    .describe(
+      "today: từ 00:00 Asia\/Ho_Chi_Minh hôm nay tới thời điểm request; last7Days\/last30Days: 7 × 24 hoặc 30 × 24 giờ trước thời điểm request (như A-037)."
+    ),
+  from: zod.iso
+    .datetime({ offset: true })
+    .optional()
+    .describe(
+      "Bắt đầu khoảng tùy chọn, ISO 8601 có offset, bao gồm; phải đi cùng to."
+    ),
+  to: zod.iso
+    .datetime({ offset: true })
+    .optional()
+    .describe(
+      "Kết thúc khoảng tùy chọn, không bao gồm; phải đi cùng from, lớn hơn from và không vượt thời điểm request."
+    ),
+})
+
+export const sellerMarketingAnalyticsGetMarketingResponseVouchersDiscountTotalOneRegExp =
+  new RegExp("^(0|[1-9][0-9]{0,17})$")
+export const sellerMarketingAnalyticsGetMarketingResponseVouchersRevenueOneRegExp =
+  new RegExp("^(0|[1-9][0-9]{0,17})$")
+export const sellerMarketingAnalyticsGetMarketingResponseVouchersItemsItemVoucherIdRegExp =
+  new RegExp("^[1-9][0-9]{0,18}$")
+export const sellerMarketingAnalyticsGetMarketingResponseVouchersItemsItemDiscountTotalOneRegExp =
+  new RegExp("^(0|[1-9][0-9]{0,17})$")
+export const sellerMarketingAnalyticsGetMarketingResponseVouchersItemsItemRevenueOneRegExp =
+  new RegExp("^(0|[1-9][0-9]{0,17})$")
+export const sellerMarketingAnalyticsGetMarketingResponsePreviousVouchersOneDiscountTotalOneRegExp =
+  new RegExp("^(0|[1-9][0-9]{0,17})$")
+export const sellerMarketingAnalyticsGetMarketingResponsePreviousVouchersOneRevenueOneRegExp =
+  new RegExp("^(0|[1-9][0-9]{0,17})$")
+
+export const SellerMarketingAnalyticsGetMarketingResponse = zod.object({
+  from: zod.iso.datetime({ offset: true }).describe("Đầu kỳ UTC, bao gồm."),
+  to: zod.iso
+    .datetime({ offset: true })
+    .describe("Cuối kỳ UTC, không bao gồm."),
+  previousFrom: zod.iso
+    .datetime({ offset: true })
+    .describe("Đầu kỳ trước = from − (to − from)."),
+  previousTo: zod.iso
+    .datetime({ offset: true })
+    .describe("Cuối kỳ trước = from, không bao gồm."),
+  vouchers: zod.object({
+    usedOrders: zod
+      .number()
+      .describe("Số DonHangRieng không DaHuy có idVoucher, đặt trong kỳ."),
+    discountTotal: zod
+      .string()
+      .regex(
+        sellerMarketingAnalyticsGetMarketingResponseVouchersDiscountTotalOneRegExp
+      )
+      .describe("Số tiền VND nguyên không âm dạng chuỗi thập phân.")
+      .describe("Σ giamGiaPhanBo của các đơn đó."),
+    revenue: zod
+      .string()
+      .regex(
+        sellerMarketingAnalyticsGetMarketingResponseVouchersRevenueOneRegExp
+      )
+      .describe("Số tiền VND nguyên không âm dạng chuỗi thập phân.")
+      .describe("Σ(donGia × soLuong − giamGiaPhanBo) của các đơn đó."),
+    items: zod
+      .array(
+        zod.object({
+          voucherId: zod
+            .string()
+            .regex(
+              sellerMarketingAnalyticsGetMarketingResponseVouchersItemsItemVoucherIdRegExp
+            ),
+          code: zod.string().nullable(),
+          name: zod.string(),
+          usedOrders: zod
+            .number()
+            .describe(
+              "Số DonHangRieng không DaHuy dùng voucher, đặt trong kỳ."
+            ),
+          discountTotal: zod
+            .string()
+            .regex(
+              sellerMarketingAnalyticsGetMarketingResponseVouchersItemsItemDiscountTotalOneRegExp
+            )
+            .describe("Số tiền VND nguyên không âm dạng chuỗi thập phân.")
+            .describe("Σ giamGiaPhanBo của các đơn đó."),
+          revenue: zod
+            .string()
+            .regex(
+              sellerMarketingAnalyticsGetMarketingResponseVouchersItemsItemRevenueOneRegExp
+            )
+            .describe("Số tiền VND nguyên không âm dạng chuỗi thập phân.")
+            .describe(
+              "Σ(donGia × soLuong − giamGiaPhanBo) của các đơn đó; doanh thu quy về voucher, không trừ hoàn tiền."
+            ),
+        })
+      )
+      .describe(
+        "Tối đa 50 voucher có lượt dùng trong kỳ, xếp usedOrders giảm dần rồi voucherId tăng dần."
+      ),
+  }),
+  previousVouchers: zod
+    .object({
+      usedOrders: zod
+        .number()
+        .describe("Số DonHangRieng không DaHuy có idVoucher, đặt trong kỳ."),
+      discountTotal: zod
+        .string()
+        .regex(
+          sellerMarketingAnalyticsGetMarketingResponsePreviousVouchersOneDiscountTotalOneRegExp
+        )
+        .describe("Số tiền VND nguyên không âm dạng chuỗi thập phân.")
+        .describe("Σ giamGiaPhanBo của các đơn đó."),
+      revenue: zod
+        .string()
+        .regex(
+          sellerMarketingAnalyticsGetMarketingResponsePreviousVouchersOneRevenueOneRegExp
+        )
+        .describe("Số tiền VND nguyên không âm dạng chuỗi thập phân.")
+        .describe("Σ(donGia × soLuong − giamGiaPhanBo) của các đơn đó."),
+    })
+    .describe("Cùng chỉ số voucher trên kỳ trước, không kèm items."),
+  shortVideos: zod
+    .object({
+      totalVideos: zod
+        .number()
+        .describe(
+          "Số video ngắn của cửa hàng tại thời điểm request (video đã gỡ bị xóa cứng nên không tính)."
+        ),
+    })
+    .describe("Không đếm lượt xem video ngắn (R-23); chỉ có số video hiện có."),
+})
+
+/**
+ * S-024: đơn shop của gian hàng sở hữu, placedAt giảm dần rồi orderId. Không bao giờ gồm đơn QR chưa thanh toán thành công hoặc bị hủy do VNPay thất bại/hết hạn (R-20).
+ */
+export const sellerOrdersListSellerOrdersPathStoreIdRegExp = new RegExp(
+  "^[1-9][0-9]{0,18}$"
+)
+
+export const SellerOrdersListSellerOrdersParams = zod.object({
+  storeId: zod.string().regex(sellerOrdersListSellerOrdersPathStoreIdRegExp),
+})
+
+export const sellerOrdersListSellerOrdersQueryCursorMax = 200
+
+export const sellerOrdersListSellerOrdersQueryCursorRegExp = new RegExp(
+  "^[A-Za-z0-9_-]+$"
+)
+export const sellerOrdersListSellerOrdersQueryLimitDefault = 20
+export const sellerOrdersListSellerOrdersQueryLimitMax = 100
+
+export const sellerOrdersListSellerOrdersQuerySearchMax = 100
+
+export const SellerOrdersListSellerOrdersQueryParams = zod.object({
+  cursor: zod
+    .string()
+    .min(1)
+    .max(sellerOrdersListSellerOrdersQueryCursorMax)
+    .regex(sellerOrdersListSellerOrdersQueryCursorRegExp)
+    .optional(),
+  limit: zod
+    .number()
+    .min(1)
+    .max(sellerOrdersListSellerOrdersQueryLimitMax)
+    .default(sellerOrdersListSellerOrdersQueryLimitDefault),
+  status: zod
+    .enum([
+      "ChoXacNhan",
+      "DangChuanBi",
+      "DangGiao",
+      "DaGiao",
+      "DaNhan",
+      "DaHuy",
+      "DangHoanHang",
+      "DaHoanTien",
+    ])
+    .optional(),
+  search: zod
+    .string()
+    .min(1)
+    .max(sellerOrdersListSellerOrdersQuerySearchMax)
+    .optional()
+    .describe(
+      "Tìm theo mã đơn chính, mã đơn shop hoặc tên người mua (không phân biệt hoa thường)."
+    ),
+  from: zod
+    .string()
+    .optional()
+    .describe("Ngày đặt từ (YYYY-MM-DD, Asia\/Ho_Chi_Minh, bao gồm)."),
+  to: zod
+    .string()
+    .optional()
+    .describe("Ngày đặt đến (YYYY-MM-DD, Asia\/Ho_Chi_Minh, bao gồm)."),
+  paymentMethod: zod.enum(["COD", "QR", "Vi"]).optional(),
+})
+
+export const sellerOrdersListSellerOrdersResponseItemsItemOrderIdRegExp =
+  new RegExp("^[1-9][0-9]{0,18}$")
+export const sellerOrdersListSellerOrdersResponseItemsItemStoreIdRegExp =
+  new RegExp("^[1-9][0-9]{0,18}$")
+export const sellerOrdersListSellerOrdersResponseItemsItemTotalOneRegExp =
+  new RegExp("^(0|[1-9][0-9]{0,14})$")
+export const sellerOrdersListSellerOrdersResponseItemsItemItemsItemVariantIdOneRegExp =
+  new RegExp("^[1-9][0-9]{0,18}$")
+export const sellerOrdersListSellerOrdersResponseItemsItemItemsItemProductIdRegExp =
+  new RegExp("^[1-9][0-9]{0,18}$")
+
+export const sellerOrdersListSellerOrdersResponseItemsItemItemsItemUnitPriceOneRegExp =
+  new RegExp("^(0|[1-9][0-9]{0,14})$")
+export const sellerOrdersListSellerOrdersResponseItemsItemItemsItemDiscountOneRegExp =
+  new RegExp("^(0|[1-9][0-9]{0,14})$")
+export const sellerOrdersListSellerOrdersResponseItemsItemItemsItemTotalOneRegExp =
+  new RegExp("^(0|[1-9][0-9]{0,14})$")
+
+export const SellerOrdersListSellerOrdersResponse = zod.object({
+  nextCursor: zod.string().nullable(),
+  total: zod.number(),
+  items: zod.array(
+    zod
+      .object({
+        orderId: zod
+          .string()
+          .regex(sellerOrdersListSellerOrdersResponseItemsItemOrderIdRegExp)
+          .describe(
+            "ID bigint dương PostgreSQL truyền qua HTTP dạng chuỗi thập phân."
+          ),
+        storeId: zod
+          .string()
+          .regex(sellerOrdersListSellerOrdersResponseItemsItemStoreIdRegExp)
+          .describe(
+            "ID bigint dương PostgreSQL truyền qua HTTP dạng chuỗi thập phân."
+          ),
+        orderCode: zod.string().describe("Mã đơn chính hiển thị."),
+        storeOrderCode: zod.string().describe("Mã đơn shop hiển thị."),
+        buyerName: zod.string(),
+        placedAt: zod.iso.datetime({ offset: true }),
+        status: zod
+          .enum([
+            "ChoXacNhan",
+            "DangChuanBi",
+            "DangGiao",
+            "DaGiao",
+            "DaNhan",
+            "DaHuy",
+            "DangHoanHang",
+            "DaHoanTien",
+          ])
+          .describe(
+            "Trạng thái đơn shop (DonHangRieng.trangThaiDon). Chuyển trạng thái (R-12, R-13, R-19, R-20):\n- ChoXacNhan: vừa đặt (đơn VNPay chỉ hiện với shop sau khi thanh toán thành công); người mua được hủy, shop được xác nhận\/từ chối → DangChuanBi hoặc DaHuy.\n- DangChuanBi: shop đã xác nhận, đang chuẩn bị → DangGiao.\n- DangGiao: shop đã bàn giao vận chuyển → DaGiao do hệ thống giả lập. Vẫn tiếp tục khi gian hàng chuyển TamDong\/BiKhoa.\n- DaGiao: đã giao; người mua được yêu cầu hoàn hàng tới returnDeadlineAt = deliveredAt + 7 ngày. Người mua xác nhận đã nhận, hoặc quá 7 ngày không có yêu cầu hoàn → DaNhan; có yêu cầu hoàn → DangHoanHang.\n- DaNhan: hoàn thành và giải ngân cho shop; không còn quyền hoàn hàng, không thu hồi sau giải ngân.\n- DaHuy: người mua hủy, shop từ chối, VNPay thất bại\/hết hạn, hoặc gian hàng chuyển TamDong\/BiKhoa khi đơn còn ChoXacNhan\/DangChuanBi (R-20); khoản đã thu hoàn vào Ví Anhà (R-15).\n- DangHoanHang: có phiếu hoàn hàng đang xử lý hoặc tranh chấp. Phiếu DaHuy hoặc TuChoi → DaNhan; phiếu HoanTat → DaHoanTien.\n- DaHoanTien: đã hoàn toàn bộ khoản đã thu vào Ví Anhà (R-15)."
+          ),
+        paymentMethod: zod
+          .enum(["COD", "QR", "Vi"])
+          .describe(
+            "Phương thức thanh toán của đơn chính: Ví Anhà, VNPay (QR) hoặc COD."
+          ),
+        paymentStatus: zod
+          .enum(["Cho", "ThanhCong", "ThatBai", "Huy"])
+          .describe(
+            "Trạng thái thanh toán của đơn chính (DonHang.trangThai): Cho = chờ thanh toán\/chưa thu COD, ThanhCong, ThatBai, Huy. Trong thống kê và tiền tạm giữ, đơn shop COD được tính là đã thanh toán từ khi DaGiao (R-22)."
+          ),
+        total: zod
+          .string()
+          .regex(sellerOrdersListSellerOrdersResponseItemsItemTotalOneRegExp)
+          .describe("Số tiền VND nguyên, không âm, dạng chuỗi thập phân.")
+          .describe(
+            "Tổng phải trả của đơn shop = tiền hàng − giảm giá + phí giao."
+          ),
+        items: zod.array(
+          zod
+            .object({
+              variantId: zod
+                .string()
+                .regex(
+                  sellerOrdersListSellerOrdersResponseItemsItemItemsItemVariantIdOneRegExp
+                )
+                .describe(
+                  "ID bigint dương PostgreSQL truyền qua HTTP dạng chuỗi thập phân."
+                )
+                .describe("Dòng đơn khóa theo (orderId, storeId, variantId)."),
+              productId: zod
+                .string()
+                .regex(
+                  sellerOrdersListSellerOrdersResponseItemsItemItemsItemProductIdRegExp
+                )
+                .describe(
+                  "ID bigint dương PostgreSQL truyền qua HTTP dạng chuỗi thập phân."
+                ),
+              productCode: zod
+                .string()
+                .describe(
+                  "Mã sản phẩm công khai (SP…) để dẫn tới trang sản phẩm trên storefront; vẫn có khi sản phẩm đã ẩn\/xóa (trang sản phẩm khi đó trả 404)."
+                ),
+              name: zod.string(),
+              variantName: zod.string(),
+              quantity: zod.number().min(1),
+              unitPrice: zod
+                .string()
+                .regex(
+                  sellerOrdersListSellerOrdersResponseItemsItemItemsItemUnitPriceOneRegExp
+                )
+                .describe("Số tiền VND nguyên, không âm, dạng chuỗi thập phân.")
+                .describe("Đơn giá sau giá sỉ tại thời điểm đặt."),
+              discount: zod
+                .string()
+                .regex(
+                  sellerOrdersListSellerOrdersResponseItemsItemItemsItemDiscountOneRegExp
+                )
+                .describe("Số tiền VND nguyên, không âm, dạng chuỗi thập phân.")
+                .describe("Phần giảm giá voucher phân bổ cho dòng."),
+              total: zod
+                .string()
+                .regex(
+                  sellerOrdersListSellerOrdersResponseItemsItemItemsItemTotalOneRegExp
+                )
+                .describe("Số tiền VND nguyên, không âm, dạng chuỗi thập phân.")
+                .describe("quantity × unitPrice − discount."),
+              imageUrl: zod.string().nullable(),
+            })
+            .describe(
+              "Dòng hàng snapshot tại thời điểm đặt; giữ nguyên khi sản phẩm\/biến thể bị ẩn hoặc xóa."
+            )
+        ),
+        returnStatus: zod
+          .enum([
+            "ChoNguoiBan",
+            "ChoGuiTra",
+            "DangGuiTra",
+            "DangTranhChap",
+            "HoanTat",
+            "TuChoi",
+            "DaHuy",
+          ])
+          .describe(
+            "Trạng thái phiếu hoàn hàng (HoanHang.trangThai, R-19):\n- ChoNguoiBan: chờ shop chấp nhận hoặc từ chối trước sellerResponseDeadlineAt (3 ngày); chấp nhận hoặc quá hạn (tự chấp nhận) → ChoGuiTra; từ chối → DangTranhChap (R-24).\n- ChoGuiTra: đã chấp nhận, chờ người mua gửi hàng trả trước buyerShipDeadlineAt (7 ngày); quá hạn → DaHuy.\n- DangGuiTra: người mua đã gửi hàng trả; shop xác nhận đã nhận → HoanTat. Không có tranh chấp sau khi nhận hàng trả (R-24).\n- DangTranhChap: shop đã từ chối, chờ sàn phân xử (A-033); phân xử trước, gửi hàng sau: NguoiMuaThang → ChoGuiTra, NguoiBanThang → TuChoi (R-24).\n- HoanTat: đã hoàn toàn bộ khoản đã thu vào Ví Anhà (R-15); đơn shop DaHoanTien.\n- TuChoi: sàn phân xử shop thắng (NguoiBanThang), không hoàn tiền; đơn shop DaNhan và giải ngân.\n- DaHuy: người mua không gửi hàng trong hạn; đơn shop DaNhan và giải ngân."
+          )
+          .nullable(),
+      })
+      .describe("Một đơn shop thuộc gian hàng.")
+  ),
+})
+
+/**
+ * S-025: chi tiết đơn shop của gian hàng.
+ */
+export const sellerOrdersGetSellerOrderPathStoreIdRegExp = new RegExp(
+  "^[1-9][0-9]{0,18}$"
+)
+export const sellerOrdersGetSellerOrderPathOrderIdRegExp = new RegExp(
+  "^[1-9][0-9]{0,18}$"
+)
+
+export const SellerOrdersGetSellerOrderParams = zod.object({
+  storeId: zod.string().regex(sellerOrdersGetSellerOrderPathStoreIdRegExp),
+  orderId: zod.string().regex(sellerOrdersGetSellerOrderPathOrderIdRegExp),
+})
+
+export const sellerOrdersGetSellerOrderResponseOneOrderIdRegExp = new RegExp(
+  "^[1-9][0-9]{0,18}$"
+)
+export const sellerOrdersGetSellerOrderResponseOneStoreIdRegExp = new RegExp(
+  "^[1-9][0-9]{0,18}$"
+)
+export const sellerOrdersGetSellerOrderResponseOneTotalOneRegExp = new RegExp(
+  "^(0|[1-9][0-9]{0,14})$"
+)
+export const sellerOrdersGetSellerOrderResponseOneItemsItemVariantIdOneRegExp =
+  new RegExp("^[1-9][0-9]{0,18}$")
+export const sellerOrdersGetSellerOrderResponseOneItemsItemProductIdRegExp =
+  new RegExp("^[1-9][0-9]{0,18}$")
+
+export const sellerOrdersGetSellerOrderResponseOneItemsItemUnitPriceOneRegExp =
+  new RegExp("^(0|[1-9][0-9]{0,14})$")
+export const sellerOrdersGetSellerOrderResponseOneItemsItemDiscountOneRegExp =
+  new RegExp("^(0|[1-9][0-9]{0,14})$")
+export const sellerOrdersGetSellerOrderResponseOneItemsItemTotalOneRegExp =
+  new RegExp("^(0|[1-9][0-9]{0,14})$")
+export const sellerOrdersGetSellerOrderResponseTwoSubtotalRegExp = new RegExp(
+  "^(0|[1-9][0-9]{0,14})$"
+)
+export const sellerOrdersGetSellerOrderResponseTwoShippingFeeRegExp =
+  new RegExp("^(0|[1-9][0-9]{0,14})$")
+export const sellerOrdersGetSellerOrderResponseTwoDiscountRegExp = new RegExp(
+  "^(0|[1-9][0-9]{0,14})$"
+)
+export const sellerOrdersGetSellerOrderResponseTwoRefundOneAmountRegExp =
+  new RegExp("^(0|[1-9][0-9]{0,14})$")
+export const sellerOrdersGetSellerOrderResponseTwoTimelineItemEventIdRegExp =
+  new RegExp("^[1-9][0-9]{0,18}$")
+
+export const SellerOrdersGetSellerOrderResponse = zod
+  .object({
+    orderId: zod
+      .string()
+      .regex(sellerOrdersGetSellerOrderResponseOneOrderIdRegExp)
+      .describe(
+        "ID bigint dương PostgreSQL truyền qua HTTP dạng chuỗi thập phân."
+      ),
+    storeId: zod
+      .string()
+      .regex(sellerOrdersGetSellerOrderResponseOneStoreIdRegExp)
+      .describe(
+        "ID bigint dương PostgreSQL truyền qua HTTP dạng chuỗi thập phân."
+      ),
+    orderCode: zod.string().describe("Mã đơn chính hiển thị."),
+    storeOrderCode: zod.string().describe("Mã đơn shop hiển thị."),
+    buyerName: zod.string(),
+    placedAt: zod.iso.datetime({ offset: true }),
+    status: zod
+      .enum([
+        "ChoXacNhan",
+        "DangChuanBi",
+        "DangGiao",
+        "DaGiao",
+        "DaNhan",
+        "DaHuy",
+        "DangHoanHang",
+        "DaHoanTien",
+      ])
+      .describe(
+        "Trạng thái đơn shop (DonHangRieng.trangThaiDon). Chuyển trạng thái (R-12, R-13, R-19, R-20):\n- ChoXacNhan: vừa đặt (đơn VNPay chỉ hiện với shop sau khi thanh toán thành công); người mua được hủy, shop được xác nhận\/từ chối → DangChuanBi hoặc DaHuy.\n- DangChuanBi: shop đã xác nhận, đang chuẩn bị → DangGiao.\n- DangGiao: shop đã bàn giao vận chuyển → DaGiao do hệ thống giả lập. Vẫn tiếp tục khi gian hàng chuyển TamDong\/BiKhoa.\n- DaGiao: đã giao; người mua được yêu cầu hoàn hàng tới returnDeadlineAt = deliveredAt + 7 ngày. Người mua xác nhận đã nhận, hoặc quá 7 ngày không có yêu cầu hoàn → DaNhan; có yêu cầu hoàn → DangHoanHang.\n- DaNhan: hoàn thành và giải ngân cho shop; không còn quyền hoàn hàng, không thu hồi sau giải ngân.\n- DaHuy: người mua hủy, shop từ chối, VNPay thất bại\/hết hạn, hoặc gian hàng chuyển TamDong\/BiKhoa khi đơn còn ChoXacNhan\/DangChuanBi (R-20); khoản đã thu hoàn vào Ví Anhà (R-15).\n- DangHoanHang: có phiếu hoàn hàng đang xử lý hoặc tranh chấp. Phiếu DaHuy hoặc TuChoi → DaNhan; phiếu HoanTat → DaHoanTien.\n- DaHoanTien: đã hoàn toàn bộ khoản đã thu vào Ví Anhà (R-15)."
+      ),
+    paymentMethod: zod
+      .enum(["COD", "QR", "Vi"])
+      .describe(
+        "Phương thức thanh toán của đơn chính: Ví Anhà, VNPay (QR) hoặc COD."
+      ),
+    paymentStatus: zod
+      .enum(["Cho", "ThanhCong", "ThatBai", "Huy"])
+      .describe(
+        "Trạng thái thanh toán của đơn chính (DonHang.trangThai): Cho = chờ thanh toán\/chưa thu COD, ThanhCong, ThatBai, Huy. Trong thống kê và tiền tạm giữ, đơn shop COD được tính là đã thanh toán từ khi DaGiao (R-22)."
+      ),
+    total: zod
+      .string()
+      .regex(sellerOrdersGetSellerOrderResponseOneTotalOneRegExp)
+      .describe("Số tiền VND nguyên, không âm, dạng chuỗi thập phân.")
+      .describe(
+        "Tổng phải trả của đơn shop = tiền hàng − giảm giá + phí giao."
+      ),
+    items: zod.array(
+      zod
+        .object({
+          variantId: zod
+            .string()
+            .regex(
+              sellerOrdersGetSellerOrderResponseOneItemsItemVariantIdOneRegExp
+            )
+            .describe(
+              "ID bigint dương PostgreSQL truyền qua HTTP dạng chuỗi thập phân."
+            )
+            .describe("Dòng đơn khóa theo (orderId, storeId, variantId)."),
+          productId: zod
+            .string()
+            .regex(
+              sellerOrdersGetSellerOrderResponseOneItemsItemProductIdRegExp
+            )
+            .describe(
+              "ID bigint dương PostgreSQL truyền qua HTTP dạng chuỗi thập phân."
+            ),
+          productCode: zod
+            .string()
+            .describe(
+              "Mã sản phẩm công khai (SP…) để dẫn tới trang sản phẩm trên storefront; vẫn có khi sản phẩm đã ẩn\/xóa (trang sản phẩm khi đó trả 404)."
+            ),
+          name: zod.string(),
+          variantName: zod.string(),
+          quantity: zod.number().min(1),
+          unitPrice: zod
+            .string()
+            .regex(
+              sellerOrdersGetSellerOrderResponseOneItemsItemUnitPriceOneRegExp
+            )
+            .describe("Số tiền VND nguyên, không âm, dạng chuỗi thập phân.")
+            .describe("Đơn giá sau giá sỉ tại thời điểm đặt."),
+          discount: zod
+            .string()
+            .regex(
+              sellerOrdersGetSellerOrderResponseOneItemsItemDiscountOneRegExp
+            )
+            .describe("Số tiền VND nguyên, không âm, dạng chuỗi thập phân.")
+            .describe("Phần giảm giá voucher phân bổ cho dòng."),
+          total: zod
+            .string()
+            .regex(sellerOrdersGetSellerOrderResponseOneItemsItemTotalOneRegExp)
+            .describe("Số tiền VND nguyên, không âm, dạng chuỗi thập phân.")
+            .describe("quantity × unitPrice − discount."),
+          imageUrl: zod.string().nullable(),
+        })
+        .describe(
+          "Dòng hàng snapshot tại thời điểm đặt; giữ nguyên khi sản phẩm\/biến thể bị ẩn hoặc xóa."
+        )
+    ),
+    returnStatus: zod
+      .enum([
+        "ChoNguoiBan",
+        "ChoGuiTra",
+        "DangGuiTra",
+        "DangTranhChap",
+        "HoanTat",
+        "TuChoi",
+        "DaHuy",
+      ])
+      .describe(
+        "Trạng thái phiếu hoàn hàng (HoanHang.trangThai, R-19):\n- ChoNguoiBan: chờ shop chấp nhận hoặc từ chối trước sellerResponseDeadlineAt (3 ngày); chấp nhận hoặc quá hạn (tự chấp nhận) → ChoGuiTra; từ chối → DangTranhChap (R-24).\n- ChoGuiTra: đã chấp nhận, chờ người mua gửi hàng trả trước buyerShipDeadlineAt (7 ngày); quá hạn → DaHuy.\n- DangGuiTra: người mua đã gửi hàng trả; shop xác nhận đã nhận → HoanTat. Không có tranh chấp sau khi nhận hàng trả (R-24).\n- DangTranhChap: shop đã từ chối, chờ sàn phân xử (A-033); phân xử trước, gửi hàng sau: NguoiMuaThang → ChoGuiTra, NguoiBanThang → TuChoi (R-24).\n- HoanTat: đã hoàn toàn bộ khoản đã thu vào Ví Anhà (R-15); đơn shop DaHoanTien.\n- TuChoi: sàn phân xử shop thắng (NguoiBanThang), không hoàn tiền; đơn shop DaNhan và giải ngân.\n- DaHuy: người mua không gửi hàng trong hạn; đơn shop DaNhan và giải ngân."
+      )
+      .nullable(),
+  })
+  .describe("Một đơn shop thuộc gian hàng.")
+  .and(
+    zod.object({
+      shippingAddress: zod
+        .object({
+          recipientName: zod.string(),
+          phone: zod.string(),
+          province: zod.string(),
+          ward: zod.string(),
+          detail: zod.string(),
+          address: zod.string().describe("Địa chỉ đầy đủ đã ghép để hiển thị."),
+        })
+        .describe("Địa chỉ giao snapshot ở đơn chính.")
+        .describe("Địa chỉ giao snapshot, cần cho giao hàng."),
+      note: zod.string().nullable(),
+      voucherCode: zod.string().nullable(),
+      subtotal: zod
+        .string()
+        .regex(sellerOrdersGetSellerOrderResponseTwoSubtotalRegExp)
+        .describe("Số tiền VND nguyên, không âm, dạng chuỗi thập phân."),
+      shippingFee: zod
+        .string()
+        .regex(sellerOrdersGetSellerOrderResponseTwoShippingFeeRegExp)
+        .describe("Số tiền VND nguyên, không âm, dạng chuỗi thập phân."),
+      discount: zod
+        .string()
+        .regex(sellerOrdersGetSellerOrderResponseTwoDiscountRegExp)
+        .describe("Số tiền VND nguyên, không âm, dạng chuỗi thập phân."),
+      trackingCode: zod.string().nullable(),
+      timestamps: zod
+        .object({
+          placedAt: zod.iso.datetime({ offset: true }),
+          confirmedAt: zod.iso.datetime({ offset: true }).nullable(),
+          shippedAt: zod.iso.datetime({ offset: true }).nullable(),
+          expectedDeliveryDate: zod
+            .string()
+            .describe("Ngày thuần theo múi giờ nghiệp vụ Việt Nam.")
+            .nullable()
+            .describe(
+              "Ngày giao dự kiến (ngày thuần Asia\/Ho_Chi_Minh, YYYY-MM-DD)."
+            ),
+          deliveredAt: zod.iso.datetime({ offset: true }).nullable(),
+          autoCompleteAt: zod.iso
+            .datetime({ offset: true })
+            .nullable()
+            .describe(
+              "Thời điểm hệ thống tự chuyển DaNhan nếu đơn còn DaGiao và chưa có yêu cầu hoàn: deliveredAt + 7 ngày, bằng returnDeadlineAt (R-19); null khi chưa DaGiao."
+            ),
+          receivedAt: zod.iso
+            .datetime({ offset: true })
+            .nullable()
+            .describe(
+              "Thời điểm chuyển DaNhan (người mua xác nhận, hệ thống tự xác nhận, phiếu hoàn DaHuy hoặc TuChoi); cũng là thời điểm giải ngân cho shop."
+            ),
+          receiptConfirmedBy: zod
+            .enum(["NguoiMua", "HeThong"])
+            .nullable()
+            .describe(
+              "NguoiMua khi người mua bấm Đã nhận; HeThong với mọi trường hợp tự chuyển DaNhan."
+            ),
+          returnDeadlineAt: zod.iso
+            .datetime({ offset: true })
+            .nullable()
+            .describe(
+              "Hạn gửi yêu cầu hoàn hàng: deliveredAt + 7 ngày, chỉ áp dụng khi đơn còn DaGiao (R-19); null khi chưa DaGiao."
+            ),
+          cancelledAt: zod.iso.datetime({ offset: true }).nullable(),
+        })
+        .describe(
+          "Mốc thời gian đơn shop (R-13, R-19). Cơ chế đếm thời gian còn mở; các mốc hạn là giá trị server đã tính."
+        ),
+      cancellation: zod
+        .object({
+          cancelledBy: zod
+            .enum(["NguoiMua", "NguoiBan", "HeThong", "NhanVienSan"])
+            .describe("Bên thực hiện một thao tác trên đơn."),
+          reason: zod.string(),
+          cancelledAt: zod.iso.datetime({ offset: true }),
+        })
+        .describe(
+          "Lý do hủy\/từ chối đơn shop. Hủy do gian hàng TamDong\/BiKhoa (R-20) hoặc VNPay thất bại\/hết hạn có cancelledBy = HeThong."
+        )
+        .nullable(),
+      refund: zod
+        .object({
+          status: zod
+            .enum(["Khong", "ChoKichHoatVi", "DaHoan", "QuaHan"])
+            .describe(
+              "Trạng thái hoàn tiền của đơn shop (DonHangRieng.trangThaiHoanTien): Khong, ChoKichHoatVi (ví người mua chưa kích hoạt), DaHoan, QuaHan (hết hạn nhận)."
+            ),
+          amount: zod
+            .string()
+            .regex(sellerOrdersGetSellerOrderResponseTwoRefundOneAmountRegExp)
+            .describe("Số tiền VND nguyên, không âm, dạng chuỗi thập phân."),
+          destination: zod.enum(["ViAnha"]),
+          refundedAt: zod.iso.datetime({ offset: true }).nullable(),
+          claimDeadlineAt: zod.iso
+            .datetime({ offset: true })
+            .nullable()
+            .describe(
+              "Hạn kích hoạt ví để nhận tiền khi status = ChoKichHoatVi."
+            ),
+        })
+        .describe(
+          "Hoàn tiền của đơn shop; luôn vào Ví Anhà của người mua (R-15). null khi không phát sinh hoàn tiền."
+        )
+        .nullable(),
+      returnRequest: zod
+        .object({
+          returnCode: zod.string(),
+          status: zod
+            .enum([
+              "ChoNguoiBan",
+              "ChoGuiTra",
+              "DangGuiTra",
+              "DangTranhChap",
+              "HoanTat",
+              "TuChoi",
+              "DaHuy",
+            ])
+            .describe(
+              "Trạng thái phiếu hoàn hàng (HoanHang.trangThai, R-19):\n- ChoNguoiBan: chờ shop chấp nhận hoặc từ chối trước sellerResponseDeadlineAt (3 ngày); chấp nhận hoặc quá hạn (tự chấp nhận) → ChoGuiTra; từ chối → DangTranhChap (R-24).\n- ChoGuiTra: đã chấp nhận, chờ người mua gửi hàng trả trước buyerShipDeadlineAt (7 ngày); quá hạn → DaHuy.\n- DangGuiTra: người mua đã gửi hàng trả; shop xác nhận đã nhận → HoanTat. Không có tranh chấp sau khi nhận hàng trả (R-24).\n- DangTranhChap: shop đã từ chối, chờ sàn phân xử (A-033); phân xử trước, gửi hàng sau: NguoiMuaThang → ChoGuiTra, NguoiBanThang → TuChoi (R-24).\n- HoanTat: đã hoàn toàn bộ khoản đã thu vào Ví Anhà (R-15); đơn shop DaHoanTien.\n- TuChoi: sàn phân xử shop thắng (NguoiBanThang), không hoàn tiền; đơn shop DaNhan và giải ngân.\n- DaHuy: người mua không gửi hàng trong hạn; đơn shop DaNhan và giải ngân."
+            ),
+          requestedAt: zod.iso.datetime({ offset: true }),
+          sellerResponseDeadlineAt: zod.iso.datetime({ offset: true }),
+          buyerShipDeadlineAt: zod.iso
+            .datetime({ offset: true })
+            .nullable()
+            .describe(
+              "Hạn người mua gửi hàng trả; null khi phiếu chưa được chấp nhận."
+            ),
+        })
+        .describe("Tóm tắt hoàn hàng nhúng trong chi tiết đơn.")
+        .nullable(),
+      timeline: zod
+        .array(
+          zod
+            .object({
+              eventId: zod
+                .string()
+                .regex(
+                  sellerOrdersGetSellerOrderResponseTwoTimelineItemEventIdRegExp
+                )
+                .describe(
+                  "ID bigint dương PostgreSQL truyền qua HTTP dạng chuỗi thập phân."
+                ),
+              type: zod
+                .enum([
+                  "DatHang",
+                  "ThanhToan",
+                  "XacNhan",
+                  "TuChoi",
+                  "Huy",
+                  "GiaoVanChuyen",
+                  "DaGiao",
+                  "DaNhan",
+                  "YeuCauHoan",
+                  "ChapNhanHoan",
+                  "GuiHangTra",
+                  "NhanHangTra",
+                  "HuyHoan",
+                  "TuChoiHoan",
+                  "PhanQuyet",
+                  "HoanTien",
+                ])
+                .describe(
+                  "Loại sự kiện trên dòng thời gian đơn shop và hoàn hàng. GuiHangTra: người mua gửi hàng trả; NhanHangTra: shop xác nhận đã nhận hàng trả; HuyHoan: phiếu hoàn bị hủy do quá hạn gửi hàng; TuChoiHoan: shop từ chối yêu cầu hoàn và mở tranh chấp (R-24)."
+                ),
+              actor: zod
+                .enum(["NguoiMua", "NguoiBan", "HeThong", "NhanVienSan"])
+                .describe("Bên thực hiện một thao tác trên đơn."),
+              title: zod
+                .string()
+                .describe("Tiêu đề hiển thị tiếng Việt do server sinh."),
+              description: zod.string().nullable(),
+              occurredAt: zod.iso.datetime({ offset: true }),
+            })
+            .describe(
+              "Một mốc trên dòng thời gian, sắp tăng dần theo occurredAt."
+            )
+        )
+        .describe(
+          "Dòng thời gian tăng dần, chỉ gồm sự kiện người bán được xem."
+        ),
+      availableActions: zod.array(
+        zod
+          .enum([
+            "confirm",
+            "reject",
+            "markShipped",
+            "acceptReturn",
+            "refuseReturn",
+            "confirmReturnReceipt",
+          ])
+          .describe(
+            "Thao tác người bán được phép ở trạng thái hiện tại, server tính; backend vẫn kiểm tra lại khi ghi. acceptReturn khi phiếu ChoNguoiBan; refuseReturn khi phiếu ChoNguoiBan và chưa quá sellerResponseDeadlineAt; confirmReturnReceipt khi phiếu DangGuiTra (R-19, R-24)."
+          )
+      ),
+    })
+  )
+
+/**
+ * S-026: ChoXacNhan → DangChuanBi; báo người mua. Gọi lặp khi đã DangChuanBi trả 200.
+ */
+export const sellerOrdersConfirmSellerOrderPathStoreIdRegExp = new RegExp(
+  "^[1-9][0-9]{0,18}$"
+)
+export const sellerOrdersConfirmSellerOrderPathOrderIdRegExp = new RegExp(
+  "^[1-9][0-9]{0,18}$"
+)
+
+export const SellerOrdersConfirmSellerOrderParams = zod.object({
+  storeId: zod.string().regex(sellerOrdersConfirmSellerOrderPathStoreIdRegExp),
+  orderId: zod.string().regex(sellerOrdersConfirmSellerOrderPathOrderIdRegExp),
+})
+
+export const sellerOrdersConfirmSellerOrderResponseOneOrderIdRegExp =
+  new RegExp("^[1-9][0-9]{0,18}$")
+export const sellerOrdersConfirmSellerOrderResponseOneStoreIdRegExp =
+  new RegExp("^[1-9][0-9]{0,18}$")
+export const sellerOrdersConfirmSellerOrderResponseOneTotalOneRegExp =
+  new RegExp("^(0|[1-9][0-9]{0,14})$")
+export const sellerOrdersConfirmSellerOrderResponseOneItemsItemVariantIdOneRegExp =
+  new RegExp("^[1-9][0-9]{0,18}$")
+export const sellerOrdersConfirmSellerOrderResponseOneItemsItemProductIdRegExp =
+  new RegExp("^[1-9][0-9]{0,18}$")
+
+export const sellerOrdersConfirmSellerOrderResponseOneItemsItemUnitPriceOneRegExp =
+  new RegExp("^(0|[1-9][0-9]{0,14})$")
+export const sellerOrdersConfirmSellerOrderResponseOneItemsItemDiscountOneRegExp =
+  new RegExp("^(0|[1-9][0-9]{0,14})$")
+export const sellerOrdersConfirmSellerOrderResponseOneItemsItemTotalOneRegExp =
+  new RegExp("^(0|[1-9][0-9]{0,14})$")
+export const sellerOrdersConfirmSellerOrderResponseTwoSubtotalRegExp =
+  new RegExp("^(0|[1-9][0-9]{0,14})$")
+export const sellerOrdersConfirmSellerOrderResponseTwoShippingFeeRegExp =
+  new RegExp("^(0|[1-9][0-9]{0,14})$")
+export const sellerOrdersConfirmSellerOrderResponseTwoDiscountRegExp =
+  new RegExp("^(0|[1-9][0-9]{0,14})$")
+export const sellerOrdersConfirmSellerOrderResponseTwoRefundOneAmountRegExp =
+  new RegExp("^(0|[1-9][0-9]{0,14})$")
+export const sellerOrdersConfirmSellerOrderResponseTwoTimelineItemEventIdRegExp =
+  new RegExp("^[1-9][0-9]{0,18}$")
+
+export const SellerOrdersConfirmSellerOrderResponse = zod
+  .object({
+    orderId: zod
+      .string()
+      .regex(sellerOrdersConfirmSellerOrderResponseOneOrderIdRegExp)
+      .describe(
+        "ID bigint dương PostgreSQL truyền qua HTTP dạng chuỗi thập phân."
+      ),
+    storeId: zod
+      .string()
+      .regex(sellerOrdersConfirmSellerOrderResponseOneStoreIdRegExp)
+      .describe(
+        "ID bigint dương PostgreSQL truyền qua HTTP dạng chuỗi thập phân."
+      ),
+    orderCode: zod.string().describe("Mã đơn chính hiển thị."),
+    storeOrderCode: zod.string().describe("Mã đơn shop hiển thị."),
+    buyerName: zod.string(),
+    placedAt: zod.iso.datetime({ offset: true }),
+    status: zod
+      .enum([
+        "ChoXacNhan",
+        "DangChuanBi",
+        "DangGiao",
+        "DaGiao",
+        "DaNhan",
+        "DaHuy",
+        "DangHoanHang",
+        "DaHoanTien",
+      ])
+      .describe(
+        "Trạng thái đơn shop (DonHangRieng.trangThaiDon). Chuyển trạng thái (R-12, R-13, R-19, R-20):\n- ChoXacNhan: vừa đặt (đơn VNPay chỉ hiện với shop sau khi thanh toán thành công); người mua được hủy, shop được xác nhận\/từ chối → DangChuanBi hoặc DaHuy.\n- DangChuanBi: shop đã xác nhận, đang chuẩn bị → DangGiao.\n- DangGiao: shop đã bàn giao vận chuyển → DaGiao do hệ thống giả lập. Vẫn tiếp tục khi gian hàng chuyển TamDong\/BiKhoa.\n- DaGiao: đã giao; người mua được yêu cầu hoàn hàng tới returnDeadlineAt = deliveredAt + 7 ngày. Người mua xác nhận đã nhận, hoặc quá 7 ngày không có yêu cầu hoàn → DaNhan; có yêu cầu hoàn → DangHoanHang.\n- DaNhan: hoàn thành và giải ngân cho shop; không còn quyền hoàn hàng, không thu hồi sau giải ngân.\n- DaHuy: người mua hủy, shop từ chối, VNPay thất bại\/hết hạn, hoặc gian hàng chuyển TamDong\/BiKhoa khi đơn còn ChoXacNhan\/DangChuanBi (R-20); khoản đã thu hoàn vào Ví Anhà (R-15).\n- DangHoanHang: có phiếu hoàn hàng đang xử lý hoặc tranh chấp. Phiếu DaHuy hoặc TuChoi → DaNhan; phiếu HoanTat → DaHoanTien.\n- DaHoanTien: đã hoàn toàn bộ khoản đã thu vào Ví Anhà (R-15)."
+      ),
+    paymentMethod: zod
+      .enum(["COD", "QR", "Vi"])
+      .describe(
+        "Phương thức thanh toán của đơn chính: Ví Anhà, VNPay (QR) hoặc COD."
+      ),
+    paymentStatus: zod
+      .enum(["Cho", "ThanhCong", "ThatBai", "Huy"])
+      .describe(
+        "Trạng thái thanh toán của đơn chính (DonHang.trangThai): Cho = chờ thanh toán\/chưa thu COD, ThanhCong, ThatBai, Huy. Trong thống kê và tiền tạm giữ, đơn shop COD được tính là đã thanh toán từ khi DaGiao (R-22)."
+      ),
+    total: zod
+      .string()
+      .regex(sellerOrdersConfirmSellerOrderResponseOneTotalOneRegExp)
+      .describe("Số tiền VND nguyên, không âm, dạng chuỗi thập phân.")
+      .describe(
+        "Tổng phải trả của đơn shop = tiền hàng − giảm giá + phí giao."
+      ),
+    items: zod.array(
+      zod
+        .object({
+          variantId: zod
+            .string()
+            .regex(
+              sellerOrdersConfirmSellerOrderResponseOneItemsItemVariantIdOneRegExp
+            )
+            .describe(
+              "ID bigint dương PostgreSQL truyền qua HTTP dạng chuỗi thập phân."
+            )
+            .describe("Dòng đơn khóa theo (orderId, storeId, variantId)."),
+          productId: zod
+            .string()
+            .regex(
+              sellerOrdersConfirmSellerOrderResponseOneItemsItemProductIdRegExp
+            )
+            .describe(
+              "ID bigint dương PostgreSQL truyền qua HTTP dạng chuỗi thập phân."
+            ),
+          productCode: zod
+            .string()
+            .describe(
+              "Mã sản phẩm công khai (SP…) để dẫn tới trang sản phẩm trên storefront; vẫn có khi sản phẩm đã ẩn\/xóa (trang sản phẩm khi đó trả 404)."
+            ),
+          name: zod.string(),
+          variantName: zod.string(),
+          quantity: zod.number().min(1),
+          unitPrice: zod
+            .string()
+            .regex(
+              sellerOrdersConfirmSellerOrderResponseOneItemsItemUnitPriceOneRegExp
+            )
+            .describe("Số tiền VND nguyên, không âm, dạng chuỗi thập phân.")
+            .describe("Đơn giá sau giá sỉ tại thời điểm đặt."),
+          discount: zod
+            .string()
+            .regex(
+              sellerOrdersConfirmSellerOrderResponseOneItemsItemDiscountOneRegExp
+            )
+            .describe("Số tiền VND nguyên, không âm, dạng chuỗi thập phân.")
+            .describe("Phần giảm giá voucher phân bổ cho dòng."),
+          total: zod
+            .string()
+            .regex(
+              sellerOrdersConfirmSellerOrderResponseOneItemsItemTotalOneRegExp
+            )
+            .describe("Số tiền VND nguyên, không âm, dạng chuỗi thập phân.")
+            .describe("quantity × unitPrice − discount."),
+          imageUrl: zod.string().nullable(),
+        })
+        .describe(
+          "Dòng hàng snapshot tại thời điểm đặt; giữ nguyên khi sản phẩm\/biến thể bị ẩn hoặc xóa."
+        )
+    ),
+    returnStatus: zod
+      .enum([
+        "ChoNguoiBan",
+        "ChoGuiTra",
+        "DangGuiTra",
+        "DangTranhChap",
+        "HoanTat",
+        "TuChoi",
+        "DaHuy",
+      ])
+      .describe(
+        "Trạng thái phiếu hoàn hàng (HoanHang.trangThai, R-19):\n- ChoNguoiBan: chờ shop chấp nhận hoặc từ chối trước sellerResponseDeadlineAt (3 ngày); chấp nhận hoặc quá hạn (tự chấp nhận) → ChoGuiTra; từ chối → DangTranhChap (R-24).\n- ChoGuiTra: đã chấp nhận, chờ người mua gửi hàng trả trước buyerShipDeadlineAt (7 ngày); quá hạn → DaHuy.\n- DangGuiTra: người mua đã gửi hàng trả; shop xác nhận đã nhận → HoanTat. Không có tranh chấp sau khi nhận hàng trả (R-24).\n- DangTranhChap: shop đã từ chối, chờ sàn phân xử (A-033); phân xử trước, gửi hàng sau: NguoiMuaThang → ChoGuiTra, NguoiBanThang → TuChoi (R-24).\n- HoanTat: đã hoàn toàn bộ khoản đã thu vào Ví Anhà (R-15); đơn shop DaHoanTien.\n- TuChoi: sàn phân xử shop thắng (NguoiBanThang), không hoàn tiền; đơn shop DaNhan và giải ngân.\n- DaHuy: người mua không gửi hàng trong hạn; đơn shop DaNhan và giải ngân."
+      )
+      .nullable(),
+  })
+  .describe("Một đơn shop thuộc gian hàng.")
+  .and(
+    zod.object({
+      shippingAddress: zod
+        .object({
+          recipientName: zod.string(),
+          phone: zod.string(),
+          province: zod.string(),
+          ward: zod.string(),
+          detail: zod.string(),
+          address: zod.string().describe("Địa chỉ đầy đủ đã ghép để hiển thị."),
+        })
+        .describe("Địa chỉ giao snapshot ở đơn chính.")
+        .describe("Địa chỉ giao snapshot, cần cho giao hàng."),
+      note: zod.string().nullable(),
+      voucherCode: zod.string().nullable(),
+      subtotal: zod
+        .string()
+        .regex(sellerOrdersConfirmSellerOrderResponseTwoSubtotalRegExp)
+        .describe("Số tiền VND nguyên, không âm, dạng chuỗi thập phân."),
+      shippingFee: zod
+        .string()
+        .regex(sellerOrdersConfirmSellerOrderResponseTwoShippingFeeRegExp)
+        .describe("Số tiền VND nguyên, không âm, dạng chuỗi thập phân."),
+      discount: zod
+        .string()
+        .regex(sellerOrdersConfirmSellerOrderResponseTwoDiscountRegExp)
+        .describe("Số tiền VND nguyên, không âm, dạng chuỗi thập phân."),
+      trackingCode: zod.string().nullable(),
+      timestamps: zod
+        .object({
+          placedAt: zod.iso.datetime({ offset: true }),
+          confirmedAt: zod.iso.datetime({ offset: true }).nullable(),
+          shippedAt: zod.iso.datetime({ offset: true }).nullable(),
+          expectedDeliveryDate: zod
+            .string()
+            .describe("Ngày thuần theo múi giờ nghiệp vụ Việt Nam.")
+            .nullable()
+            .describe(
+              "Ngày giao dự kiến (ngày thuần Asia\/Ho_Chi_Minh, YYYY-MM-DD)."
+            ),
+          deliveredAt: zod.iso.datetime({ offset: true }).nullable(),
+          autoCompleteAt: zod.iso
+            .datetime({ offset: true })
+            .nullable()
+            .describe(
+              "Thời điểm hệ thống tự chuyển DaNhan nếu đơn còn DaGiao và chưa có yêu cầu hoàn: deliveredAt + 7 ngày, bằng returnDeadlineAt (R-19); null khi chưa DaGiao."
+            ),
+          receivedAt: zod.iso
+            .datetime({ offset: true })
+            .nullable()
+            .describe(
+              "Thời điểm chuyển DaNhan (người mua xác nhận, hệ thống tự xác nhận, phiếu hoàn DaHuy hoặc TuChoi); cũng là thời điểm giải ngân cho shop."
+            ),
+          receiptConfirmedBy: zod
+            .enum(["NguoiMua", "HeThong"])
+            .nullable()
+            .describe(
+              "NguoiMua khi người mua bấm Đã nhận; HeThong với mọi trường hợp tự chuyển DaNhan."
+            ),
+          returnDeadlineAt: zod.iso
+            .datetime({ offset: true })
+            .nullable()
+            .describe(
+              "Hạn gửi yêu cầu hoàn hàng: deliveredAt + 7 ngày, chỉ áp dụng khi đơn còn DaGiao (R-19); null khi chưa DaGiao."
+            ),
+          cancelledAt: zod.iso.datetime({ offset: true }).nullable(),
+        })
+        .describe(
+          "Mốc thời gian đơn shop (R-13, R-19). Cơ chế đếm thời gian còn mở; các mốc hạn là giá trị server đã tính."
+        ),
+      cancellation: zod
+        .object({
+          cancelledBy: zod
+            .enum(["NguoiMua", "NguoiBan", "HeThong", "NhanVienSan"])
+            .describe("Bên thực hiện một thao tác trên đơn."),
+          reason: zod.string(),
+          cancelledAt: zod.iso.datetime({ offset: true }),
+        })
+        .describe(
+          "Lý do hủy\/từ chối đơn shop. Hủy do gian hàng TamDong\/BiKhoa (R-20) hoặc VNPay thất bại\/hết hạn có cancelledBy = HeThong."
+        )
+        .nullable(),
+      refund: zod
+        .object({
+          status: zod
+            .enum(["Khong", "ChoKichHoatVi", "DaHoan", "QuaHan"])
+            .describe(
+              "Trạng thái hoàn tiền của đơn shop (DonHangRieng.trangThaiHoanTien): Khong, ChoKichHoatVi (ví người mua chưa kích hoạt), DaHoan, QuaHan (hết hạn nhận)."
+            ),
+          amount: zod
+            .string()
+            .regex(
+              sellerOrdersConfirmSellerOrderResponseTwoRefundOneAmountRegExp
+            )
+            .describe("Số tiền VND nguyên, không âm, dạng chuỗi thập phân."),
+          destination: zod.enum(["ViAnha"]),
+          refundedAt: zod.iso.datetime({ offset: true }).nullable(),
+          claimDeadlineAt: zod.iso
+            .datetime({ offset: true })
+            .nullable()
+            .describe(
+              "Hạn kích hoạt ví để nhận tiền khi status = ChoKichHoatVi."
+            ),
+        })
+        .describe(
+          "Hoàn tiền của đơn shop; luôn vào Ví Anhà của người mua (R-15). null khi không phát sinh hoàn tiền."
+        )
+        .nullable(),
+      returnRequest: zod
+        .object({
+          returnCode: zod.string(),
+          status: zod
+            .enum([
+              "ChoNguoiBan",
+              "ChoGuiTra",
+              "DangGuiTra",
+              "DangTranhChap",
+              "HoanTat",
+              "TuChoi",
+              "DaHuy",
+            ])
+            .describe(
+              "Trạng thái phiếu hoàn hàng (HoanHang.trangThai, R-19):\n- ChoNguoiBan: chờ shop chấp nhận hoặc từ chối trước sellerResponseDeadlineAt (3 ngày); chấp nhận hoặc quá hạn (tự chấp nhận) → ChoGuiTra; từ chối → DangTranhChap (R-24).\n- ChoGuiTra: đã chấp nhận, chờ người mua gửi hàng trả trước buyerShipDeadlineAt (7 ngày); quá hạn → DaHuy.\n- DangGuiTra: người mua đã gửi hàng trả; shop xác nhận đã nhận → HoanTat. Không có tranh chấp sau khi nhận hàng trả (R-24).\n- DangTranhChap: shop đã từ chối, chờ sàn phân xử (A-033); phân xử trước, gửi hàng sau: NguoiMuaThang → ChoGuiTra, NguoiBanThang → TuChoi (R-24).\n- HoanTat: đã hoàn toàn bộ khoản đã thu vào Ví Anhà (R-15); đơn shop DaHoanTien.\n- TuChoi: sàn phân xử shop thắng (NguoiBanThang), không hoàn tiền; đơn shop DaNhan và giải ngân.\n- DaHuy: người mua không gửi hàng trong hạn; đơn shop DaNhan và giải ngân."
+            ),
+          requestedAt: zod.iso.datetime({ offset: true }),
+          sellerResponseDeadlineAt: zod.iso.datetime({ offset: true }),
+          buyerShipDeadlineAt: zod.iso
+            .datetime({ offset: true })
+            .nullable()
+            .describe(
+              "Hạn người mua gửi hàng trả; null khi phiếu chưa được chấp nhận."
+            ),
+        })
+        .describe("Tóm tắt hoàn hàng nhúng trong chi tiết đơn.")
+        .nullable(),
+      timeline: zod
+        .array(
+          zod
+            .object({
+              eventId: zod
+                .string()
+                .regex(
+                  sellerOrdersConfirmSellerOrderResponseTwoTimelineItemEventIdRegExp
+                )
+                .describe(
+                  "ID bigint dương PostgreSQL truyền qua HTTP dạng chuỗi thập phân."
+                ),
+              type: zod
+                .enum([
+                  "DatHang",
+                  "ThanhToan",
+                  "XacNhan",
+                  "TuChoi",
+                  "Huy",
+                  "GiaoVanChuyen",
+                  "DaGiao",
+                  "DaNhan",
+                  "YeuCauHoan",
+                  "ChapNhanHoan",
+                  "GuiHangTra",
+                  "NhanHangTra",
+                  "HuyHoan",
+                  "TuChoiHoan",
+                  "PhanQuyet",
+                  "HoanTien",
+                ])
+                .describe(
+                  "Loại sự kiện trên dòng thời gian đơn shop và hoàn hàng. GuiHangTra: người mua gửi hàng trả; NhanHangTra: shop xác nhận đã nhận hàng trả; HuyHoan: phiếu hoàn bị hủy do quá hạn gửi hàng; TuChoiHoan: shop từ chối yêu cầu hoàn và mở tranh chấp (R-24)."
+                ),
+              actor: zod
+                .enum(["NguoiMua", "NguoiBan", "HeThong", "NhanVienSan"])
+                .describe("Bên thực hiện một thao tác trên đơn."),
+              title: zod
+                .string()
+                .describe("Tiêu đề hiển thị tiếng Việt do server sinh."),
+              description: zod.string().nullable(),
+              occurredAt: zod.iso.datetime({ offset: true }),
+            })
+            .describe(
+              "Một mốc trên dòng thời gian, sắp tăng dần theo occurredAt."
+            )
+        )
+        .describe(
+          "Dòng thời gian tăng dần, chỉ gồm sự kiện người bán được xem."
+        ),
+      availableActions: zod.array(
+        zod
+          .enum([
+            "confirm",
+            "reject",
+            "markShipped",
+            "acceptReturn",
+            "refuseReturn",
+            "confirmReturnReceipt",
+          ])
+          .describe(
+            "Thao tác người bán được phép ở trạng thái hiện tại, server tính; backend vẫn kiểm tra lại khi ghi. acceptReturn khi phiếu ChoNguoiBan; refuseReturn khi phiếu ChoNguoiBan và chưa quá sellerResponseDeadlineAt; confirmReturnReceipt khi phiếu DangGuiTra (R-19, R-24)."
+          )
+      ),
+    })
+  )
+
+/**
+ * S-027: chỉ ở ChoXacNhan, bắt buộc lý do (R-12) → DaHuy; hoàn tồn và hoàn khoản đã thu vào Ví Anhà (R-15).
+ */
+export const sellerOrdersRejectSellerOrderPathStoreIdRegExp = new RegExp(
+  "^[1-9][0-9]{0,18}$"
+)
+export const sellerOrdersRejectSellerOrderPathOrderIdRegExp = new RegExp(
+  "^[1-9][0-9]{0,18}$"
+)
+
+export const SellerOrdersRejectSellerOrderParams = zod.object({
+  storeId: zod.string().regex(sellerOrdersRejectSellerOrderPathStoreIdRegExp),
+  orderId: zod.string().regex(sellerOrdersRejectSellerOrderPathOrderIdRegExp),
+})
+
+export const sellerOrdersRejectSellerOrderBodyReasonMax = 500
+
+export const sellerOrdersRejectSellerOrderBodyReasonRegExp = new RegExp("\\S")
+
+export const SellerOrdersRejectSellerOrderBody = zod.object({
+  reason: zod
+    .string()
+    .min(1)
+    .max(sellerOrdersRejectSellerOrderBodyReasonMax)
+    .regex(sellerOrdersRejectSellerOrderBodyReasonRegExp),
+})
+
+export const sellerOrdersRejectSellerOrderResponseOneOrderIdRegExp = new RegExp(
+  "^[1-9][0-9]{0,18}$"
+)
+export const sellerOrdersRejectSellerOrderResponseOneStoreIdRegExp = new RegExp(
+  "^[1-9][0-9]{0,18}$"
+)
+export const sellerOrdersRejectSellerOrderResponseOneTotalOneRegExp =
+  new RegExp("^(0|[1-9][0-9]{0,14})$")
+export const sellerOrdersRejectSellerOrderResponseOneItemsItemVariantIdOneRegExp =
+  new RegExp("^[1-9][0-9]{0,18}$")
+export const sellerOrdersRejectSellerOrderResponseOneItemsItemProductIdRegExp =
+  new RegExp("^[1-9][0-9]{0,18}$")
+
+export const sellerOrdersRejectSellerOrderResponseOneItemsItemUnitPriceOneRegExp =
+  new RegExp("^(0|[1-9][0-9]{0,14})$")
+export const sellerOrdersRejectSellerOrderResponseOneItemsItemDiscountOneRegExp =
+  new RegExp("^(0|[1-9][0-9]{0,14})$")
+export const sellerOrdersRejectSellerOrderResponseOneItemsItemTotalOneRegExp =
+  new RegExp("^(0|[1-9][0-9]{0,14})$")
+export const sellerOrdersRejectSellerOrderResponseTwoSubtotalRegExp =
+  new RegExp("^(0|[1-9][0-9]{0,14})$")
+export const sellerOrdersRejectSellerOrderResponseTwoShippingFeeRegExp =
+  new RegExp("^(0|[1-9][0-9]{0,14})$")
+export const sellerOrdersRejectSellerOrderResponseTwoDiscountRegExp =
+  new RegExp("^(0|[1-9][0-9]{0,14})$")
+export const sellerOrdersRejectSellerOrderResponseTwoRefundOneAmountRegExp =
+  new RegExp("^(0|[1-9][0-9]{0,14})$")
+export const sellerOrdersRejectSellerOrderResponseTwoTimelineItemEventIdRegExp =
+  new RegExp("^[1-9][0-9]{0,18}$")
+
+export const SellerOrdersRejectSellerOrderResponse = zod
+  .object({
+    orderId: zod
+      .string()
+      .regex(sellerOrdersRejectSellerOrderResponseOneOrderIdRegExp)
+      .describe(
+        "ID bigint dương PostgreSQL truyền qua HTTP dạng chuỗi thập phân."
+      ),
+    storeId: zod
+      .string()
+      .regex(sellerOrdersRejectSellerOrderResponseOneStoreIdRegExp)
+      .describe(
+        "ID bigint dương PostgreSQL truyền qua HTTP dạng chuỗi thập phân."
+      ),
+    orderCode: zod.string().describe("Mã đơn chính hiển thị."),
+    storeOrderCode: zod.string().describe("Mã đơn shop hiển thị."),
+    buyerName: zod.string(),
+    placedAt: zod.iso.datetime({ offset: true }),
+    status: zod
+      .enum([
+        "ChoXacNhan",
+        "DangChuanBi",
+        "DangGiao",
+        "DaGiao",
+        "DaNhan",
+        "DaHuy",
+        "DangHoanHang",
+        "DaHoanTien",
+      ])
+      .describe(
+        "Trạng thái đơn shop (DonHangRieng.trangThaiDon). Chuyển trạng thái (R-12, R-13, R-19, R-20):\n- ChoXacNhan: vừa đặt (đơn VNPay chỉ hiện với shop sau khi thanh toán thành công); người mua được hủy, shop được xác nhận\/từ chối → DangChuanBi hoặc DaHuy.\n- DangChuanBi: shop đã xác nhận, đang chuẩn bị → DangGiao.\n- DangGiao: shop đã bàn giao vận chuyển → DaGiao do hệ thống giả lập. Vẫn tiếp tục khi gian hàng chuyển TamDong\/BiKhoa.\n- DaGiao: đã giao; người mua được yêu cầu hoàn hàng tới returnDeadlineAt = deliveredAt + 7 ngày. Người mua xác nhận đã nhận, hoặc quá 7 ngày không có yêu cầu hoàn → DaNhan; có yêu cầu hoàn → DangHoanHang.\n- DaNhan: hoàn thành và giải ngân cho shop; không còn quyền hoàn hàng, không thu hồi sau giải ngân.\n- DaHuy: người mua hủy, shop từ chối, VNPay thất bại\/hết hạn, hoặc gian hàng chuyển TamDong\/BiKhoa khi đơn còn ChoXacNhan\/DangChuanBi (R-20); khoản đã thu hoàn vào Ví Anhà (R-15).\n- DangHoanHang: có phiếu hoàn hàng đang xử lý hoặc tranh chấp. Phiếu DaHuy hoặc TuChoi → DaNhan; phiếu HoanTat → DaHoanTien.\n- DaHoanTien: đã hoàn toàn bộ khoản đã thu vào Ví Anhà (R-15)."
+      ),
+    paymentMethod: zod
+      .enum(["COD", "QR", "Vi"])
+      .describe(
+        "Phương thức thanh toán của đơn chính: Ví Anhà, VNPay (QR) hoặc COD."
+      ),
+    paymentStatus: zod
+      .enum(["Cho", "ThanhCong", "ThatBai", "Huy"])
+      .describe(
+        "Trạng thái thanh toán của đơn chính (DonHang.trangThai): Cho = chờ thanh toán\/chưa thu COD, ThanhCong, ThatBai, Huy. Trong thống kê và tiền tạm giữ, đơn shop COD được tính là đã thanh toán từ khi DaGiao (R-22)."
+      ),
+    total: zod
+      .string()
+      .regex(sellerOrdersRejectSellerOrderResponseOneTotalOneRegExp)
+      .describe("Số tiền VND nguyên, không âm, dạng chuỗi thập phân.")
+      .describe(
+        "Tổng phải trả của đơn shop = tiền hàng − giảm giá + phí giao."
+      ),
+    items: zod.array(
+      zod
+        .object({
+          variantId: zod
+            .string()
+            .regex(
+              sellerOrdersRejectSellerOrderResponseOneItemsItemVariantIdOneRegExp
+            )
+            .describe(
+              "ID bigint dương PostgreSQL truyền qua HTTP dạng chuỗi thập phân."
+            )
+            .describe("Dòng đơn khóa theo (orderId, storeId, variantId)."),
+          productId: zod
+            .string()
+            .regex(
+              sellerOrdersRejectSellerOrderResponseOneItemsItemProductIdRegExp
+            )
+            .describe(
+              "ID bigint dương PostgreSQL truyền qua HTTP dạng chuỗi thập phân."
+            ),
+          productCode: zod
+            .string()
+            .describe(
+              "Mã sản phẩm công khai (SP…) để dẫn tới trang sản phẩm trên storefront; vẫn có khi sản phẩm đã ẩn\/xóa (trang sản phẩm khi đó trả 404)."
+            ),
+          name: zod.string(),
+          variantName: zod.string(),
+          quantity: zod.number().min(1),
+          unitPrice: zod
+            .string()
+            .regex(
+              sellerOrdersRejectSellerOrderResponseOneItemsItemUnitPriceOneRegExp
+            )
+            .describe("Số tiền VND nguyên, không âm, dạng chuỗi thập phân.")
+            .describe("Đơn giá sau giá sỉ tại thời điểm đặt."),
+          discount: zod
+            .string()
+            .regex(
+              sellerOrdersRejectSellerOrderResponseOneItemsItemDiscountOneRegExp
+            )
+            .describe("Số tiền VND nguyên, không âm, dạng chuỗi thập phân.")
+            .describe("Phần giảm giá voucher phân bổ cho dòng."),
+          total: zod
+            .string()
+            .regex(
+              sellerOrdersRejectSellerOrderResponseOneItemsItemTotalOneRegExp
+            )
+            .describe("Số tiền VND nguyên, không âm, dạng chuỗi thập phân.")
+            .describe("quantity × unitPrice − discount."),
+          imageUrl: zod.string().nullable(),
+        })
+        .describe(
+          "Dòng hàng snapshot tại thời điểm đặt; giữ nguyên khi sản phẩm\/biến thể bị ẩn hoặc xóa."
+        )
+    ),
+    returnStatus: zod
+      .enum([
+        "ChoNguoiBan",
+        "ChoGuiTra",
+        "DangGuiTra",
+        "DangTranhChap",
+        "HoanTat",
+        "TuChoi",
+        "DaHuy",
+      ])
+      .describe(
+        "Trạng thái phiếu hoàn hàng (HoanHang.trangThai, R-19):\n- ChoNguoiBan: chờ shop chấp nhận hoặc từ chối trước sellerResponseDeadlineAt (3 ngày); chấp nhận hoặc quá hạn (tự chấp nhận) → ChoGuiTra; từ chối → DangTranhChap (R-24).\n- ChoGuiTra: đã chấp nhận, chờ người mua gửi hàng trả trước buyerShipDeadlineAt (7 ngày); quá hạn → DaHuy.\n- DangGuiTra: người mua đã gửi hàng trả; shop xác nhận đã nhận → HoanTat. Không có tranh chấp sau khi nhận hàng trả (R-24).\n- DangTranhChap: shop đã từ chối, chờ sàn phân xử (A-033); phân xử trước, gửi hàng sau: NguoiMuaThang → ChoGuiTra, NguoiBanThang → TuChoi (R-24).\n- HoanTat: đã hoàn toàn bộ khoản đã thu vào Ví Anhà (R-15); đơn shop DaHoanTien.\n- TuChoi: sàn phân xử shop thắng (NguoiBanThang), không hoàn tiền; đơn shop DaNhan và giải ngân.\n- DaHuy: người mua không gửi hàng trong hạn; đơn shop DaNhan và giải ngân."
+      )
+      .nullable(),
+  })
+  .describe("Một đơn shop thuộc gian hàng.")
+  .and(
+    zod.object({
+      shippingAddress: zod
+        .object({
+          recipientName: zod.string(),
+          phone: zod.string(),
+          province: zod.string(),
+          ward: zod.string(),
+          detail: zod.string(),
+          address: zod.string().describe("Địa chỉ đầy đủ đã ghép để hiển thị."),
+        })
+        .describe("Địa chỉ giao snapshot ở đơn chính.")
+        .describe("Địa chỉ giao snapshot, cần cho giao hàng."),
+      note: zod.string().nullable(),
+      voucherCode: zod.string().nullable(),
+      subtotal: zod
+        .string()
+        .regex(sellerOrdersRejectSellerOrderResponseTwoSubtotalRegExp)
+        .describe("Số tiền VND nguyên, không âm, dạng chuỗi thập phân."),
+      shippingFee: zod
+        .string()
+        .regex(sellerOrdersRejectSellerOrderResponseTwoShippingFeeRegExp)
+        .describe("Số tiền VND nguyên, không âm, dạng chuỗi thập phân."),
+      discount: zod
+        .string()
+        .regex(sellerOrdersRejectSellerOrderResponseTwoDiscountRegExp)
+        .describe("Số tiền VND nguyên, không âm, dạng chuỗi thập phân."),
+      trackingCode: zod.string().nullable(),
+      timestamps: zod
+        .object({
+          placedAt: zod.iso.datetime({ offset: true }),
+          confirmedAt: zod.iso.datetime({ offset: true }).nullable(),
+          shippedAt: zod.iso.datetime({ offset: true }).nullable(),
+          expectedDeliveryDate: zod
+            .string()
+            .describe("Ngày thuần theo múi giờ nghiệp vụ Việt Nam.")
+            .nullable()
+            .describe(
+              "Ngày giao dự kiến (ngày thuần Asia\/Ho_Chi_Minh, YYYY-MM-DD)."
+            ),
+          deliveredAt: zod.iso.datetime({ offset: true }).nullable(),
+          autoCompleteAt: zod.iso
+            .datetime({ offset: true })
+            .nullable()
+            .describe(
+              "Thời điểm hệ thống tự chuyển DaNhan nếu đơn còn DaGiao và chưa có yêu cầu hoàn: deliveredAt + 7 ngày, bằng returnDeadlineAt (R-19); null khi chưa DaGiao."
+            ),
+          receivedAt: zod.iso
+            .datetime({ offset: true })
+            .nullable()
+            .describe(
+              "Thời điểm chuyển DaNhan (người mua xác nhận, hệ thống tự xác nhận, phiếu hoàn DaHuy hoặc TuChoi); cũng là thời điểm giải ngân cho shop."
+            ),
+          receiptConfirmedBy: zod
+            .enum(["NguoiMua", "HeThong"])
+            .nullable()
+            .describe(
+              "NguoiMua khi người mua bấm Đã nhận; HeThong với mọi trường hợp tự chuyển DaNhan."
+            ),
+          returnDeadlineAt: zod.iso
+            .datetime({ offset: true })
+            .nullable()
+            .describe(
+              "Hạn gửi yêu cầu hoàn hàng: deliveredAt + 7 ngày, chỉ áp dụng khi đơn còn DaGiao (R-19); null khi chưa DaGiao."
+            ),
+          cancelledAt: zod.iso.datetime({ offset: true }).nullable(),
+        })
+        .describe(
+          "Mốc thời gian đơn shop (R-13, R-19). Cơ chế đếm thời gian còn mở; các mốc hạn là giá trị server đã tính."
+        ),
+      cancellation: zod
+        .object({
+          cancelledBy: zod
+            .enum(["NguoiMua", "NguoiBan", "HeThong", "NhanVienSan"])
+            .describe("Bên thực hiện một thao tác trên đơn."),
+          reason: zod.string(),
+          cancelledAt: zod.iso.datetime({ offset: true }),
+        })
+        .describe(
+          "Lý do hủy\/từ chối đơn shop. Hủy do gian hàng TamDong\/BiKhoa (R-20) hoặc VNPay thất bại\/hết hạn có cancelledBy = HeThong."
+        )
+        .nullable(),
+      refund: zod
+        .object({
+          status: zod
+            .enum(["Khong", "ChoKichHoatVi", "DaHoan", "QuaHan"])
+            .describe(
+              "Trạng thái hoàn tiền của đơn shop (DonHangRieng.trangThaiHoanTien): Khong, ChoKichHoatVi (ví người mua chưa kích hoạt), DaHoan, QuaHan (hết hạn nhận)."
+            ),
+          amount: zod
+            .string()
+            .regex(
+              sellerOrdersRejectSellerOrderResponseTwoRefundOneAmountRegExp
+            )
+            .describe("Số tiền VND nguyên, không âm, dạng chuỗi thập phân."),
+          destination: zod.enum(["ViAnha"]),
+          refundedAt: zod.iso.datetime({ offset: true }).nullable(),
+          claimDeadlineAt: zod.iso
+            .datetime({ offset: true })
+            .nullable()
+            .describe(
+              "Hạn kích hoạt ví để nhận tiền khi status = ChoKichHoatVi."
+            ),
+        })
+        .describe(
+          "Hoàn tiền của đơn shop; luôn vào Ví Anhà của người mua (R-15). null khi không phát sinh hoàn tiền."
+        )
+        .nullable(),
+      returnRequest: zod
+        .object({
+          returnCode: zod.string(),
+          status: zod
+            .enum([
+              "ChoNguoiBan",
+              "ChoGuiTra",
+              "DangGuiTra",
+              "DangTranhChap",
+              "HoanTat",
+              "TuChoi",
+              "DaHuy",
+            ])
+            .describe(
+              "Trạng thái phiếu hoàn hàng (HoanHang.trangThai, R-19):\n- ChoNguoiBan: chờ shop chấp nhận hoặc từ chối trước sellerResponseDeadlineAt (3 ngày); chấp nhận hoặc quá hạn (tự chấp nhận) → ChoGuiTra; từ chối → DangTranhChap (R-24).\n- ChoGuiTra: đã chấp nhận, chờ người mua gửi hàng trả trước buyerShipDeadlineAt (7 ngày); quá hạn → DaHuy.\n- DangGuiTra: người mua đã gửi hàng trả; shop xác nhận đã nhận → HoanTat. Không có tranh chấp sau khi nhận hàng trả (R-24).\n- DangTranhChap: shop đã từ chối, chờ sàn phân xử (A-033); phân xử trước, gửi hàng sau: NguoiMuaThang → ChoGuiTra, NguoiBanThang → TuChoi (R-24).\n- HoanTat: đã hoàn toàn bộ khoản đã thu vào Ví Anhà (R-15); đơn shop DaHoanTien.\n- TuChoi: sàn phân xử shop thắng (NguoiBanThang), không hoàn tiền; đơn shop DaNhan và giải ngân.\n- DaHuy: người mua không gửi hàng trong hạn; đơn shop DaNhan và giải ngân."
+            ),
+          requestedAt: zod.iso.datetime({ offset: true }),
+          sellerResponseDeadlineAt: zod.iso.datetime({ offset: true }),
+          buyerShipDeadlineAt: zod.iso
+            .datetime({ offset: true })
+            .nullable()
+            .describe(
+              "Hạn người mua gửi hàng trả; null khi phiếu chưa được chấp nhận."
+            ),
+        })
+        .describe("Tóm tắt hoàn hàng nhúng trong chi tiết đơn.")
+        .nullable(),
+      timeline: zod
+        .array(
+          zod
+            .object({
+              eventId: zod
+                .string()
+                .regex(
+                  sellerOrdersRejectSellerOrderResponseTwoTimelineItemEventIdRegExp
+                )
+                .describe(
+                  "ID bigint dương PostgreSQL truyền qua HTTP dạng chuỗi thập phân."
+                ),
+              type: zod
+                .enum([
+                  "DatHang",
+                  "ThanhToan",
+                  "XacNhan",
+                  "TuChoi",
+                  "Huy",
+                  "GiaoVanChuyen",
+                  "DaGiao",
+                  "DaNhan",
+                  "YeuCauHoan",
+                  "ChapNhanHoan",
+                  "GuiHangTra",
+                  "NhanHangTra",
+                  "HuyHoan",
+                  "TuChoiHoan",
+                  "PhanQuyet",
+                  "HoanTien",
+                ])
+                .describe(
+                  "Loại sự kiện trên dòng thời gian đơn shop và hoàn hàng. GuiHangTra: người mua gửi hàng trả; NhanHangTra: shop xác nhận đã nhận hàng trả; HuyHoan: phiếu hoàn bị hủy do quá hạn gửi hàng; TuChoiHoan: shop từ chối yêu cầu hoàn và mở tranh chấp (R-24)."
+                ),
+              actor: zod
+                .enum(["NguoiMua", "NguoiBan", "HeThong", "NhanVienSan"])
+                .describe("Bên thực hiện một thao tác trên đơn."),
+              title: zod
+                .string()
+                .describe("Tiêu đề hiển thị tiếng Việt do server sinh."),
+              description: zod.string().nullable(),
+              occurredAt: zod.iso.datetime({ offset: true }),
+            })
+            .describe(
+              "Một mốc trên dòng thời gian, sắp tăng dần theo occurredAt."
+            )
+        )
+        .describe(
+          "Dòng thời gian tăng dần, chỉ gồm sự kiện người bán được xem."
+        ),
+      availableActions: zod.array(
+        zod
+          .enum([
+            "confirm",
+            "reject",
+            "markShipped",
+            "acceptReturn",
+            "refuseReturn",
+            "confirmReturnReceipt",
+          ])
+          .describe(
+            "Thao tác người bán được phép ở trạng thái hiện tại, server tính; backend vẫn kiểm tra lại khi ghi. acceptReturn khi phiếu ChoNguoiBan; refuseReturn khi phiếu ChoNguoiBan và chưa quá sellerResponseDeadlineAt; confirmReturnReceipt khi phiếu DangGuiTra (R-19, R-24)."
+          )
+      ),
+    })
+  )
+
+/**
+ * S-029: chi tiết phiếu hoàn hàng của đơn shop; 404 nếu chưa có phiếu.
+ */
+export const sellerOrdersGetSellerReturnPathStoreIdRegExp = new RegExp(
+  "^[1-9][0-9]{0,18}$"
+)
+export const sellerOrdersGetSellerReturnPathOrderIdRegExp = new RegExp(
+  "^[1-9][0-9]{0,18}$"
+)
+
+export const SellerOrdersGetSellerReturnParams = zod.object({
+  storeId: zod.string().regex(sellerOrdersGetSellerReturnPathStoreIdRegExp),
+  orderId: zod.string().regex(sellerOrdersGetSellerReturnPathOrderIdRegExp),
+})
+
+export const sellerOrdersGetSellerReturnResponseOrderIdRegExp = new RegExp(
+  "^[1-9][0-9]{0,18}$"
+)
+export const sellerOrdersGetSellerReturnResponseStoreIdRegExp = new RegExp(
+  "^[1-9][0-9]{0,18}$"
+)
+export const sellerOrdersGetSellerReturnResponseEvidenceUrlsItemMax = 500
+
+export const sellerOrdersGetSellerReturnResponseEvidenceUrlsItemRegExp =
+  new RegExp("^(?!.\*\\x5c)(https:\/\/[^\/\\s]+\/|\/(?!\/))[^\\s]\*$")
+export const sellerOrdersGetSellerReturnResponseRequestedAmountOneRegExp =
+  new RegExp("^(0|[1-9][0-9]{0,14})$")
+export const sellerOrdersGetSellerReturnResponseRefusalOneEvidenceUrlsItemMax = 500
+
+export const sellerOrdersGetSellerReturnResponseRefusalOneEvidenceUrlsItemRegExp =
+  new RegExp("^(?!.\*\\x5c)(https:\/\/[^\/\\s]+\/|\/(?!\/))[^\\s]\*$")
+export const sellerOrdersGetSellerReturnResponseDisputeOneDisputeIdRegExp =
+  new RegExp("^dispute:[1-9][0-9]{0,18}:[1-9][0-9]{0,18}$")
+export const sellerOrdersGetSellerReturnResponseRefundOneAmountRegExp =
+  new RegExp("^(0|[1-9][0-9]{0,14})$")
+export const sellerOrdersGetSellerReturnResponseTimelineItemEventIdRegExp =
+  new RegExp("^[1-9][0-9]{0,18}$")
+
+export const SellerOrdersGetSellerReturnResponse = zod
+  .object({
+    orderId: zod
+      .string()
+      .regex(sellerOrdersGetSellerReturnResponseOrderIdRegExp)
+      .describe(
+        "ID bigint dương PostgreSQL truyền qua HTTP dạng chuỗi thập phân."
+      ),
+    storeId: zod
+      .string()
+      .regex(sellerOrdersGetSellerReturnResponseStoreIdRegExp)
+      .describe(
+        "ID bigint dương PostgreSQL truyền qua HTTP dạng chuỗi thập phân."
+      ),
+    orderCode: zod.string(),
+    storeOrderCode: zod.string(),
+    returnCode: zod.string(),
+    status: zod
+      .enum([
+        "ChoNguoiBan",
+        "ChoGuiTra",
+        "DangGuiTra",
+        "DangTranhChap",
+        "HoanTat",
+        "TuChoi",
+        "DaHuy",
+      ])
+      .describe(
+        "Trạng thái phiếu hoàn hàng (HoanHang.trangThai, R-19):\n- ChoNguoiBan: chờ shop chấp nhận hoặc từ chối trước sellerResponseDeadlineAt (3 ngày); chấp nhận hoặc quá hạn (tự chấp nhận) → ChoGuiTra; từ chối → DangTranhChap (R-24).\n- ChoGuiTra: đã chấp nhận, chờ người mua gửi hàng trả trước buyerShipDeadlineAt (7 ngày); quá hạn → DaHuy.\n- DangGuiTra: người mua đã gửi hàng trả; shop xác nhận đã nhận → HoanTat. Không có tranh chấp sau khi nhận hàng trả (R-24).\n- DangTranhChap: shop đã từ chối, chờ sàn phân xử (A-033); phân xử trước, gửi hàng sau: NguoiMuaThang → ChoGuiTra, NguoiBanThang → TuChoi (R-24).\n- HoanTat: đã hoàn toàn bộ khoản đã thu vào Ví Anhà (R-15); đơn shop DaHoanTien.\n- TuChoi: sàn phân xử shop thắng (NguoiBanThang), không hoàn tiền; đơn shop DaNhan và giải ngân.\n- DaHuy: người mua không gửi hàng trong hạn; đơn shop DaNhan và giải ngân."
+      ),
+    reason: zod.string(),
+    description: zod.string(),
+    evidenceUrls: zod
+      .array(
+        zod
+          .string()
+          .max(sellerOrdersGetSellerReturnResponseEvidenceUrlsItemMax)
+          .regex(sellerOrdersGetSellerReturnResponseEvidenceUrlsItemRegExp)
+          .describe(
+            "URL ảnh\/video bằng chứng (R-14, R-19): https tuyệt đối hoặc đường dẫn nội bộ bắt đầu bằng '\/'. Mỗi hồ sơ (phiếu hoàn hàng\/tranh chấp, khiếu nại, báo cáo) tối đa 6 URL cho cả hồ sơ, tính gộp mọi lần gửi của mọi bên. Client tải file qua POST \/api\/v1\/uploads\/signature (Cloudinary, purpose evidence) rồi gửi URL; backend không tải hay diễn giải URL."
+          )
+      )
+      .describe("Bằng chứng người mua gửi kèm yêu cầu."),
+    requestedAmount: zod
+      .string()
+      .regex(sellerOrdersGetSellerReturnResponseRequestedAmountOneRegExp)
+      .describe("Số tiền VND nguyên, không âm, dạng chuỗi thập phân.")
+      .describe(
+        "Giá trị đề nghị hoàn: toàn bộ khoản đã thu của đơn shop (R-04, R-19)."
+      ),
+    returnShippingFeeBearer: zod
+      .enum(["NguoiBan", "NguoiMua"])
+      .describe(
+        "Bên chịu phí gửi trả hàng (R-19, R-24): người mua khai khi gửi yêu cầu; NguoiBan khi lỗi của shop (hàng lỗi, sai mô tả), NguoiMua khi người mua đổi ý. Chỉ ghi nhận, không tính số tiền ở bản dev."
+      )
+      .describe("Bên chịu phí gửi trả; không có số tiền (R-19)."),
+    requestedAt: zod.iso.datetime({ offset: true }),
+    sellerResponseDeadlineAt: zod.iso
+      .datetime({ offset: true })
+      .describe(
+        "requestedAt + 3 ngày; quá hạn chưa phản hồi thì tự chấp nhận (R-19)."
+      ),
+    respondedAt: zod.iso
+      .datetime({ offset: true })
+      .nullable()
+      .describe(
+        "Thời điểm shop chấp nhận\/từ chối yêu cầu hoặc hệ thống tự chấp nhận."
+      ),
+    acceptedAt: zod.iso
+      .datetime({ offset: true })
+      .nullable()
+      .describe(
+        "Thời điểm phiếu chuyển ChoGuiTra (shop chấp nhận, tự chấp nhận hoặc người mua thắng tranh chấp trước gửi hàng)."
+      ),
+    buyerShipDeadlineAt: zod.iso
+      .datetime({ offset: true })
+      .nullable()
+      .describe(
+        "acceptedAt + 7 ngày; quá hạn chưa gửi hàng thì phiếu DaHuy, đơn DaNhan (R-19). null khi chưa chấp nhận."
+      ),
+    shippedBackAt: zod.iso
+      .datetime({ offset: true })
+      .nullable()
+      .describe("Thời điểm người mua báo đã gửi hàng trả."),
+    returnTrackingCode: zod
+      .string()
+      .nullable()
+      .describe("Mã vận đơn gửi trả người mua nhập, nếu có."),
+    receivedBackAt: zod.iso
+      .datetime({ offset: true })
+      .nullable()
+      .describe("Thời điểm shop xác nhận đã nhận hàng trả."),
+    resolution: zod
+      .enum(["TuDong", "NguoiBan", "NhanVien"])
+      .describe(
+        "Cách phiếu được chấp nhận hoặc kết luận: TuDong (quá hạn 3 ngày tự chấp nhận), NguoiBan (shop chấp nhận, không phân xử thêm), NhanVien (sàn phân xử sau khi shop từ chối, R-24)."
+      )
+      .nullable(),
+    refusal: zod
+      .object({
+        reason: zod.string().describe("Lý do từ chối."),
+        evidenceUrls: zod
+          .array(
+            zod
+              .string()
+              .max(
+                sellerOrdersGetSellerReturnResponseRefusalOneEvidenceUrlsItemMax
+              )
+              .regex(
+                sellerOrdersGetSellerReturnResponseRefusalOneEvidenceUrlsItemRegExp
+              )
+              .describe(
+                "URL ảnh\/video bằng chứng (R-14, R-19): https tuyệt đối hoặc đường dẫn nội bộ bắt đầu bằng '\/'. Mỗi hồ sơ (phiếu hoàn hàng\/tranh chấp, khiếu nại, báo cáo) tối đa 6 URL cho cả hồ sơ, tính gộp mọi lần gửi của mọi bên. Client tải file qua POST \/api\/v1\/uploads\/signature (Cloudinary, purpose evidence) rồi gửi URL; backend không tải hay diễn giải URL."
+              )
+          )
+          .describe("Bằng chứng của shop; có thể rỗng."),
+        refusedAt: zod.iso.datetime({ offset: true }),
+      })
+      .describe(
+        "Lời từ chối hoàn của shop, mở tranh chấp cho sàn phân xử; hai bên tham gia đều xem được (R-05, R-24)."
+      )
+      .nullable()
+      .describe("Lời từ chối của shop; null khi shop chưa từ chối."),
+    dispute: zod
+      .object({
+        disputeId: zod
+          .string()
+          .regex(sellerOrdersGetSellerReturnResponseDisputeOneDisputeIdRegExp)
+          .describe(
+            "ID tranh chấp hoàn hàng, cùng định dạng Admin A-029\/A-033: dispute:orderId:storeId. Chỉ mở khi shop từ chối yêu cầu hoàn; mỗi yêu cầu hoàn tối đa một tranh chấp (R-24)."
+          ),
+        status: zod.enum(["ChoXuLy", "DaPhanQuyet"]),
+        outcome: zod
+          .enum(["NguoiMuaThang", "NguoiBanThang"])
+          .describe(
+            "Kết quả phân xử, cùng miền giá trị với Admin A-033 (R-04)."
+          )
+          .nullable(),
+        reason: zod.string().nullable().describe("Lý do phân quyết công khai."),
+        openedAt: zod.iso.datetime({ offset: true }),
+        decidedAt: zod.iso.datetime({ offset: true }).nullable(),
+      })
+      .describe(
+        "Phần tranh chấp công khai với hai bên; chỉ nhân viên xem qua Admin mới có người xử lý."
+      )
+      .nullable(),
+    refund: zod
+      .object({
+        status: zod
+          .enum(["Khong", "ChoKichHoatVi", "DaHoan", "QuaHan"])
+          .describe(
+            "Trạng thái hoàn tiền của đơn shop (DonHangRieng.trangThaiHoanTien): Khong, ChoKichHoatVi (ví người mua chưa kích hoạt), DaHoan, QuaHan (hết hạn nhận)."
+          ),
+        amount: zod
+          .string()
+          .regex(sellerOrdersGetSellerReturnResponseRefundOneAmountRegExp)
+          .describe("Số tiền VND nguyên, không âm, dạng chuỗi thập phân."),
+        destination: zod.enum(["ViAnha"]),
+        refundedAt: zod.iso.datetime({ offset: true }).nullable(),
+        claimDeadlineAt: zod.iso
+          .datetime({ offset: true })
+          .nullable()
+          .describe(
+            "Hạn kích hoạt ví để nhận tiền khi status = ChoKichHoatVi."
+          ),
+      })
+      .describe(
+        "Hoàn tiền của đơn shop; luôn vào Ví Anhà của người mua (R-15). null khi không phát sinh hoàn tiền."
+      )
+      .nullable(),
+    completedAt: zod.iso
+      .datetime({ offset: true })
+      .nullable()
+      .describe("Thời điểm phiếu kết thúc (HoanTat, TuChoi hoặc DaHuy)."),
+    timeline: zod.array(
+      zod
+        .object({
+          eventId: zod
+            .string()
+            .regex(sellerOrdersGetSellerReturnResponseTimelineItemEventIdRegExp)
+            .describe(
+              "ID bigint dương PostgreSQL truyền qua HTTP dạng chuỗi thập phân."
+            ),
+          type: zod
+            .enum([
+              "DatHang",
+              "ThanhToan",
+              "XacNhan",
+              "TuChoi",
+              "Huy",
+              "GiaoVanChuyen",
+              "DaGiao",
+              "DaNhan",
+              "YeuCauHoan",
+              "ChapNhanHoan",
+              "GuiHangTra",
+              "NhanHangTra",
+              "HuyHoan",
+              "TuChoiHoan",
+              "PhanQuyet",
+              "HoanTien",
+            ])
+            .describe(
+              "Loại sự kiện trên dòng thời gian đơn shop và hoàn hàng. GuiHangTra: người mua gửi hàng trả; NhanHangTra: shop xác nhận đã nhận hàng trả; HuyHoan: phiếu hoàn bị hủy do quá hạn gửi hàng; TuChoiHoan: shop từ chối yêu cầu hoàn và mở tranh chấp (R-24)."
+            ),
+          actor: zod
+            .enum(["NguoiMua", "NguoiBan", "HeThong", "NhanVienSan"])
+            .describe("Bên thực hiện một thao tác trên đơn."),
+          title: zod
+            .string()
+            .describe("Tiêu đề hiển thị tiếng Việt do server sinh."),
+          description: zod.string().nullable(),
+          occurredAt: zod.iso.datetime({ offset: true }),
+        })
+        .describe("Một mốc trên dòng thời gian, sắp tăng dần theo occurredAt.")
+    ),
+  })
+  .describe(
+    "Chi tiết phiếu hoàn hàng của một đơn shop, cùng tập trường cho người mua và người bán tham gia; hai bên xem được bằng chứng của nhau (R-19)."
+  )
+
+/**
+ * S-030: chấp nhận khi phiếu ChoNguoiBan và chưa quá hạn 3 ngày → ChoGuiTra; người mua có 7 ngày gửi hàng trả (R-19). Không qua phân xử; chưa hoàn tiền, đơn giữ DangHoanHang (R-24). Gọi lặp khi phiếu đã ChoGuiTra trả 200.
+ */
+export const sellerOrdersAcceptSellerReturnPathStoreIdRegExp = new RegExp(
+  "^[1-9][0-9]{0,18}$"
+)
+export const sellerOrdersAcceptSellerReturnPathOrderIdRegExp = new RegExp(
+  "^[1-9][0-9]{0,18}$"
+)
+
+export const SellerOrdersAcceptSellerReturnParams = zod.object({
+  storeId: zod.string().regex(sellerOrdersAcceptSellerReturnPathStoreIdRegExp),
+  orderId: zod.string().regex(sellerOrdersAcceptSellerReturnPathOrderIdRegExp),
+})
+
+export const sellerOrdersAcceptSellerReturnResponseOrderIdRegExp = new RegExp(
+  "^[1-9][0-9]{0,18}$"
+)
+export const sellerOrdersAcceptSellerReturnResponseStoreIdRegExp = new RegExp(
+  "^[1-9][0-9]{0,18}$"
+)
+export const sellerOrdersAcceptSellerReturnResponseEvidenceUrlsItemMax = 500
+
+export const sellerOrdersAcceptSellerReturnResponseEvidenceUrlsItemRegExp =
+  new RegExp("^(?!.\*\\x5c)(https:\/\/[^\/\\s]+\/|\/(?!\/))[^\\s]\*$")
+export const sellerOrdersAcceptSellerReturnResponseRequestedAmountOneRegExp =
+  new RegExp("^(0|[1-9][0-9]{0,14})$")
+export const sellerOrdersAcceptSellerReturnResponseRefusalOneEvidenceUrlsItemMax = 500
+
+export const sellerOrdersAcceptSellerReturnResponseRefusalOneEvidenceUrlsItemRegExp =
+  new RegExp("^(?!.\*\\x5c)(https:\/\/[^\/\\s]+\/|\/(?!\/))[^\\s]\*$")
+export const sellerOrdersAcceptSellerReturnResponseDisputeOneDisputeIdRegExp =
+  new RegExp("^dispute:[1-9][0-9]{0,18}:[1-9][0-9]{0,18}$")
+export const sellerOrdersAcceptSellerReturnResponseRefundOneAmountRegExp =
+  new RegExp("^(0|[1-9][0-9]{0,14})$")
+export const sellerOrdersAcceptSellerReturnResponseTimelineItemEventIdRegExp =
+  new RegExp("^[1-9][0-9]{0,18}$")
+
+export const SellerOrdersAcceptSellerReturnResponse = zod
+  .object({
+    orderId: zod
+      .string()
+      .regex(sellerOrdersAcceptSellerReturnResponseOrderIdRegExp)
+      .describe(
+        "ID bigint dương PostgreSQL truyền qua HTTP dạng chuỗi thập phân."
+      ),
+    storeId: zod
+      .string()
+      .regex(sellerOrdersAcceptSellerReturnResponseStoreIdRegExp)
+      .describe(
+        "ID bigint dương PostgreSQL truyền qua HTTP dạng chuỗi thập phân."
+      ),
+    orderCode: zod.string(),
+    storeOrderCode: zod.string(),
+    returnCode: zod.string(),
+    status: zod
+      .enum([
+        "ChoNguoiBan",
+        "ChoGuiTra",
+        "DangGuiTra",
+        "DangTranhChap",
+        "HoanTat",
+        "TuChoi",
+        "DaHuy",
+      ])
+      .describe(
+        "Trạng thái phiếu hoàn hàng (HoanHang.trangThai, R-19):\n- ChoNguoiBan: chờ shop chấp nhận hoặc từ chối trước sellerResponseDeadlineAt (3 ngày); chấp nhận hoặc quá hạn (tự chấp nhận) → ChoGuiTra; từ chối → DangTranhChap (R-24).\n- ChoGuiTra: đã chấp nhận, chờ người mua gửi hàng trả trước buyerShipDeadlineAt (7 ngày); quá hạn → DaHuy.\n- DangGuiTra: người mua đã gửi hàng trả; shop xác nhận đã nhận → HoanTat. Không có tranh chấp sau khi nhận hàng trả (R-24).\n- DangTranhChap: shop đã từ chối, chờ sàn phân xử (A-033); phân xử trước, gửi hàng sau: NguoiMuaThang → ChoGuiTra, NguoiBanThang → TuChoi (R-24).\n- HoanTat: đã hoàn toàn bộ khoản đã thu vào Ví Anhà (R-15); đơn shop DaHoanTien.\n- TuChoi: sàn phân xử shop thắng (NguoiBanThang), không hoàn tiền; đơn shop DaNhan và giải ngân.\n- DaHuy: người mua không gửi hàng trong hạn; đơn shop DaNhan và giải ngân."
+      ),
+    reason: zod.string(),
+    description: zod.string(),
+    evidenceUrls: zod
+      .array(
+        zod
+          .string()
+          .max(sellerOrdersAcceptSellerReturnResponseEvidenceUrlsItemMax)
+          .regex(sellerOrdersAcceptSellerReturnResponseEvidenceUrlsItemRegExp)
+          .describe(
+            "URL ảnh\/video bằng chứng (R-14, R-19): https tuyệt đối hoặc đường dẫn nội bộ bắt đầu bằng '\/'. Mỗi hồ sơ (phiếu hoàn hàng\/tranh chấp, khiếu nại, báo cáo) tối đa 6 URL cho cả hồ sơ, tính gộp mọi lần gửi của mọi bên. Client tải file qua POST \/api\/v1\/uploads\/signature (Cloudinary, purpose evidence) rồi gửi URL; backend không tải hay diễn giải URL."
+          )
+      )
+      .describe("Bằng chứng người mua gửi kèm yêu cầu."),
+    requestedAmount: zod
+      .string()
+      .regex(sellerOrdersAcceptSellerReturnResponseRequestedAmountOneRegExp)
+      .describe("Số tiền VND nguyên, không âm, dạng chuỗi thập phân.")
+      .describe(
+        "Giá trị đề nghị hoàn: toàn bộ khoản đã thu của đơn shop (R-04, R-19)."
+      ),
+    returnShippingFeeBearer: zod
+      .enum(["NguoiBan", "NguoiMua"])
+      .describe(
+        "Bên chịu phí gửi trả hàng (R-19, R-24): người mua khai khi gửi yêu cầu; NguoiBan khi lỗi của shop (hàng lỗi, sai mô tả), NguoiMua khi người mua đổi ý. Chỉ ghi nhận, không tính số tiền ở bản dev."
+      )
+      .describe("Bên chịu phí gửi trả; không có số tiền (R-19)."),
+    requestedAt: zod.iso.datetime({ offset: true }),
+    sellerResponseDeadlineAt: zod.iso
+      .datetime({ offset: true })
+      .describe(
+        "requestedAt + 3 ngày; quá hạn chưa phản hồi thì tự chấp nhận (R-19)."
+      ),
+    respondedAt: zod.iso
+      .datetime({ offset: true })
+      .nullable()
+      .describe(
+        "Thời điểm shop chấp nhận\/từ chối yêu cầu hoặc hệ thống tự chấp nhận."
+      ),
+    acceptedAt: zod.iso
+      .datetime({ offset: true })
+      .nullable()
+      .describe(
+        "Thời điểm phiếu chuyển ChoGuiTra (shop chấp nhận, tự chấp nhận hoặc người mua thắng tranh chấp trước gửi hàng)."
+      ),
+    buyerShipDeadlineAt: zod.iso
+      .datetime({ offset: true })
+      .nullable()
+      .describe(
+        "acceptedAt + 7 ngày; quá hạn chưa gửi hàng thì phiếu DaHuy, đơn DaNhan (R-19). null khi chưa chấp nhận."
+      ),
+    shippedBackAt: zod.iso
+      .datetime({ offset: true })
+      .nullable()
+      .describe("Thời điểm người mua báo đã gửi hàng trả."),
+    returnTrackingCode: zod
+      .string()
+      .nullable()
+      .describe("Mã vận đơn gửi trả người mua nhập, nếu có."),
+    receivedBackAt: zod.iso
+      .datetime({ offset: true })
+      .nullable()
+      .describe("Thời điểm shop xác nhận đã nhận hàng trả."),
+    resolution: zod
+      .enum(["TuDong", "NguoiBan", "NhanVien"])
+      .describe(
+        "Cách phiếu được chấp nhận hoặc kết luận: TuDong (quá hạn 3 ngày tự chấp nhận), NguoiBan (shop chấp nhận, không phân xử thêm), NhanVien (sàn phân xử sau khi shop từ chối, R-24)."
+      )
+      .nullable(),
+    refusal: zod
+      .object({
+        reason: zod.string().describe("Lý do từ chối."),
+        evidenceUrls: zod
+          .array(
+            zod
+              .string()
+              .max(
+                sellerOrdersAcceptSellerReturnResponseRefusalOneEvidenceUrlsItemMax
+              )
+              .regex(
+                sellerOrdersAcceptSellerReturnResponseRefusalOneEvidenceUrlsItemRegExp
+              )
+              .describe(
+                "URL ảnh\/video bằng chứng (R-14, R-19): https tuyệt đối hoặc đường dẫn nội bộ bắt đầu bằng '\/'. Mỗi hồ sơ (phiếu hoàn hàng\/tranh chấp, khiếu nại, báo cáo) tối đa 6 URL cho cả hồ sơ, tính gộp mọi lần gửi của mọi bên. Client tải file qua POST \/api\/v1\/uploads\/signature (Cloudinary, purpose evidence) rồi gửi URL; backend không tải hay diễn giải URL."
+              )
+          )
+          .describe("Bằng chứng của shop; có thể rỗng."),
+        refusedAt: zod.iso.datetime({ offset: true }),
+      })
+      .describe(
+        "Lời từ chối hoàn của shop, mở tranh chấp cho sàn phân xử; hai bên tham gia đều xem được (R-05, R-24)."
+      )
+      .nullable()
+      .describe("Lời từ chối của shop; null khi shop chưa từ chối."),
+    dispute: zod
+      .object({
+        disputeId: zod
+          .string()
+          .regex(
+            sellerOrdersAcceptSellerReturnResponseDisputeOneDisputeIdRegExp
+          )
+          .describe(
+            "ID tranh chấp hoàn hàng, cùng định dạng Admin A-029\/A-033: dispute:orderId:storeId. Chỉ mở khi shop từ chối yêu cầu hoàn; mỗi yêu cầu hoàn tối đa một tranh chấp (R-24)."
+          ),
+        status: zod.enum(["ChoXuLy", "DaPhanQuyet"]),
+        outcome: zod
+          .enum(["NguoiMuaThang", "NguoiBanThang"])
+          .describe(
+            "Kết quả phân xử, cùng miền giá trị với Admin A-033 (R-04)."
+          )
+          .nullable(),
+        reason: zod.string().nullable().describe("Lý do phân quyết công khai."),
+        openedAt: zod.iso.datetime({ offset: true }),
+        decidedAt: zod.iso.datetime({ offset: true }).nullable(),
+      })
+      .describe(
+        "Phần tranh chấp công khai với hai bên; chỉ nhân viên xem qua Admin mới có người xử lý."
+      )
+      .nullable(),
+    refund: zod
+      .object({
+        status: zod
+          .enum(["Khong", "ChoKichHoatVi", "DaHoan", "QuaHan"])
+          .describe(
+            "Trạng thái hoàn tiền của đơn shop (DonHangRieng.trangThaiHoanTien): Khong, ChoKichHoatVi (ví người mua chưa kích hoạt), DaHoan, QuaHan (hết hạn nhận)."
+          ),
+        amount: zod
+          .string()
+          .regex(sellerOrdersAcceptSellerReturnResponseRefundOneAmountRegExp)
+          .describe("Số tiền VND nguyên, không âm, dạng chuỗi thập phân."),
+        destination: zod.enum(["ViAnha"]),
+        refundedAt: zod.iso.datetime({ offset: true }).nullable(),
+        claimDeadlineAt: zod.iso
+          .datetime({ offset: true })
+          .nullable()
+          .describe(
+            "Hạn kích hoạt ví để nhận tiền khi status = ChoKichHoatVi."
+          ),
+      })
+      .describe(
+        "Hoàn tiền của đơn shop; luôn vào Ví Anhà của người mua (R-15). null khi không phát sinh hoàn tiền."
+      )
+      .nullable(),
+    completedAt: zod.iso
+      .datetime({ offset: true })
+      .nullable()
+      .describe("Thời điểm phiếu kết thúc (HoanTat, TuChoi hoặc DaHuy)."),
+    timeline: zod.array(
+      zod
+        .object({
+          eventId: zod
+            .string()
+            .regex(
+              sellerOrdersAcceptSellerReturnResponseTimelineItemEventIdRegExp
+            )
+            .describe(
+              "ID bigint dương PostgreSQL truyền qua HTTP dạng chuỗi thập phân."
+            ),
+          type: zod
+            .enum([
+              "DatHang",
+              "ThanhToan",
+              "XacNhan",
+              "TuChoi",
+              "Huy",
+              "GiaoVanChuyen",
+              "DaGiao",
+              "DaNhan",
+              "YeuCauHoan",
+              "ChapNhanHoan",
+              "GuiHangTra",
+              "NhanHangTra",
+              "HuyHoan",
+              "TuChoiHoan",
+              "PhanQuyet",
+              "HoanTien",
+            ])
+            .describe(
+              "Loại sự kiện trên dòng thời gian đơn shop và hoàn hàng. GuiHangTra: người mua gửi hàng trả; NhanHangTra: shop xác nhận đã nhận hàng trả; HuyHoan: phiếu hoàn bị hủy do quá hạn gửi hàng; TuChoiHoan: shop từ chối yêu cầu hoàn và mở tranh chấp (R-24)."
+            ),
+          actor: zod
+            .enum(["NguoiMua", "NguoiBan", "HeThong", "NhanVienSan"])
+            .describe("Bên thực hiện một thao tác trên đơn."),
+          title: zod
+            .string()
+            .describe("Tiêu đề hiển thị tiếng Việt do server sinh."),
+          description: zod.string().nullable(),
+          occurredAt: zod.iso.datetime({ offset: true }),
+        })
+        .describe("Một mốc trên dòng thời gian, sắp tăng dần theo occurredAt.")
+    ),
+  })
+  .describe(
+    "Chi tiết phiếu hoàn hàng của một đơn shop, cùng tập trường cho người mua và người bán tham gia; hai bên xem được bằng chứng của nhau (R-19)."
+  )
+
+/**
+ * S-030: xác nhận đã nhận hàng trả khi phiếu DangGuiTra (R-19) → HoanTat; hoàn toàn bộ khoản đã thu của đơn shop vào Ví Anhà người mua (R-15), đơn → DaHoanTien. Gọi lặp khi phiếu đã HoanTat do xác nhận này trả 200.
+ */
+export const sellerOrdersConfirmSellerReturnReceiptPathStoreIdRegExp =
+  new RegExp("^[1-9][0-9]{0,18}$")
+export const sellerOrdersConfirmSellerReturnReceiptPathOrderIdRegExp =
+  new RegExp("^[1-9][0-9]{0,18}$")
+
+export const SellerOrdersConfirmSellerReturnReceiptParams = zod.object({
+  storeId: zod
+    .string()
+    .regex(sellerOrdersConfirmSellerReturnReceiptPathStoreIdRegExp),
+  orderId: zod
+    .string()
+    .regex(sellerOrdersConfirmSellerReturnReceiptPathOrderIdRegExp),
+})
+
+export const sellerOrdersConfirmSellerReturnReceiptResponseOrderIdRegExp =
+  new RegExp("^[1-9][0-9]{0,18}$")
+export const sellerOrdersConfirmSellerReturnReceiptResponseStoreIdRegExp =
+  new RegExp("^[1-9][0-9]{0,18}$")
+export const sellerOrdersConfirmSellerReturnReceiptResponseEvidenceUrlsItemMax = 500
+
+export const sellerOrdersConfirmSellerReturnReceiptResponseEvidenceUrlsItemRegExp =
+  new RegExp("^(?!.\*\\x5c)(https:\/\/[^\/\\s]+\/|\/(?!\/))[^\\s]\*$")
+export const sellerOrdersConfirmSellerReturnReceiptResponseRequestedAmountOneRegExp =
+  new RegExp("^(0|[1-9][0-9]{0,14})$")
+export const sellerOrdersConfirmSellerReturnReceiptResponseRefusalOneEvidenceUrlsItemMax = 500
+
+export const sellerOrdersConfirmSellerReturnReceiptResponseRefusalOneEvidenceUrlsItemRegExp =
+  new RegExp("^(?!.\*\\x5c)(https:\/\/[^\/\\s]+\/|\/(?!\/))[^\\s]\*$")
+export const sellerOrdersConfirmSellerReturnReceiptResponseDisputeOneDisputeIdRegExp =
+  new RegExp("^dispute:[1-9][0-9]{0,18}:[1-9][0-9]{0,18}$")
+export const sellerOrdersConfirmSellerReturnReceiptResponseRefundOneAmountRegExp =
+  new RegExp("^(0|[1-9][0-9]{0,14})$")
+export const sellerOrdersConfirmSellerReturnReceiptResponseTimelineItemEventIdRegExp =
+  new RegExp("^[1-9][0-9]{0,18}$")
+
+export const SellerOrdersConfirmSellerReturnReceiptResponse = zod
+  .object({
+    orderId: zod
+      .string()
+      .regex(sellerOrdersConfirmSellerReturnReceiptResponseOrderIdRegExp)
+      .describe(
+        "ID bigint dương PostgreSQL truyền qua HTTP dạng chuỗi thập phân."
+      ),
+    storeId: zod
+      .string()
+      .regex(sellerOrdersConfirmSellerReturnReceiptResponseStoreIdRegExp)
+      .describe(
+        "ID bigint dương PostgreSQL truyền qua HTTP dạng chuỗi thập phân."
+      ),
+    orderCode: zod.string(),
+    storeOrderCode: zod.string(),
+    returnCode: zod.string(),
+    status: zod
+      .enum([
+        "ChoNguoiBan",
+        "ChoGuiTra",
+        "DangGuiTra",
+        "DangTranhChap",
+        "HoanTat",
+        "TuChoi",
+        "DaHuy",
+      ])
+      .describe(
+        "Trạng thái phiếu hoàn hàng (HoanHang.trangThai, R-19):\n- ChoNguoiBan: chờ shop chấp nhận hoặc từ chối trước sellerResponseDeadlineAt (3 ngày); chấp nhận hoặc quá hạn (tự chấp nhận) → ChoGuiTra; từ chối → DangTranhChap (R-24).\n- ChoGuiTra: đã chấp nhận, chờ người mua gửi hàng trả trước buyerShipDeadlineAt (7 ngày); quá hạn → DaHuy.\n- DangGuiTra: người mua đã gửi hàng trả; shop xác nhận đã nhận → HoanTat. Không có tranh chấp sau khi nhận hàng trả (R-24).\n- DangTranhChap: shop đã từ chối, chờ sàn phân xử (A-033); phân xử trước, gửi hàng sau: NguoiMuaThang → ChoGuiTra, NguoiBanThang → TuChoi (R-24).\n- HoanTat: đã hoàn toàn bộ khoản đã thu vào Ví Anhà (R-15); đơn shop DaHoanTien.\n- TuChoi: sàn phân xử shop thắng (NguoiBanThang), không hoàn tiền; đơn shop DaNhan và giải ngân.\n- DaHuy: người mua không gửi hàng trong hạn; đơn shop DaNhan và giải ngân."
+      ),
+    reason: zod.string(),
+    description: zod.string(),
+    evidenceUrls: zod
+      .array(
+        zod
+          .string()
+          .max(
+            sellerOrdersConfirmSellerReturnReceiptResponseEvidenceUrlsItemMax
+          )
+          .regex(
+            sellerOrdersConfirmSellerReturnReceiptResponseEvidenceUrlsItemRegExp
+          )
+          .describe(
+            "URL ảnh\/video bằng chứng (R-14, R-19): https tuyệt đối hoặc đường dẫn nội bộ bắt đầu bằng '\/'. Mỗi hồ sơ (phiếu hoàn hàng\/tranh chấp, khiếu nại, báo cáo) tối đa 6 URL cho cả hồ sơ, tính gộp mọi lần gửi của mọi bên. Client tải file qua POST \/api\/v1\/uploads\/signature (Cloudinary, purpose evidence) rồi gửi URL; backend không tải hay diễn giải URL."
+          )
+      )
+      .describe("Bằng chứng người mua gửi kèm yêu cầu."),
+    requestedAmount: zod
+      .string()
+      .regex(
+        sellerOrdersConfirmSellerReturnReceiptResponseRequestedAmountOneRegExp
+      )
+      .describe("Số tiền VND nguyên, không âm, dạng chuỗi thập phân.")
+      .describe(
+        "Giá trị đề nghị hoàn: toàn bộ khoản đã thu của đơn shop (R-04, R-19)."
+      ),
+    returnShippingFeeBearer: zod
+      .enum(["NguoiBan", "NguoiMua"])
+      .describe(
+        "Bên chịu phí gửi trả hàng (R-19, R-24): người mua khai khi gửi yêu cầu; NguoiBan khi lỗi của shop (hàng lỗi, sai mô tả), NguoiMua khi người mua đổi ý. Chỉ ghi nhận, không tính số tiền ở bản dev."
+      )
+      .describe("Bên chịu phí gửi trả; không có số tiền (R-19)."),
+    requestedAt: zod.iso.datetime({ offset: true }),
+    sellerResponseDeadlineAt: zod.iso
+      .datetime({ offset: true })
+      .describe(
+        "requestedAt + 3 ngày; quá hạn chưa phản hồi thì tự chấp nhận (R-19)."
+      ),
+    respondedAt: zod.iso
+      .datetime({ offset: true })
+      .nullable()
+      .describe(
+        "Thời điểm shop chấp nhận\/từ chối yêu cầu hoặc hệ thống tự chấp nhận."
+      ),
+    acceptedAt: zod.iso
+      .datetime({ offset: true })
+      .nullable()
+      .describe(
+        "Thời điểm phiếu chuyển ChoGuiTra (shop chấp nhận, tự chấp nhận hoặc người mua thắng tranh chấp trước gửi hàng)."
+      ),
+    buyerShipDeadlineAt: zod.iso
+      .datetime({ offset: true })
+      .nullable()
+      .describe(
+        "acceptedAt + 7 ngày; quá hạn chưa gửi hàng thì phiếu DaHuy, đơn DaNhan (R-19). null khi chưa chấp nhận."
+      ),
+    shippedBackAt: zod.iso
+      .datetime({ offset: true })
+      .nullable()
+      .describe("Thời điểm người mua báo đã gửi hàng trả."),
+    returnTrackingCode: zod
+      .string()
+      .nullable()
+      .describe("Mã vận đơn gửi trả người mua nhập, nếu có."),
+    receivedBackAt: zod.iso
+      .datetime({ offset: true })
+      .nullable()
+      .describe("Thời điểm shop xác nhận đã nhận hàng trả."),
+    resolution: zod
+      .enum(["TuDong", "NguoiBan", "NhanVien"])
+      .describe(
+        "Cách phiếu được chấp nhận hoặc kết luận: TuDong (quá hạn 3 ngày tự chấp nhận), NguoiBan (shop chấp nhận, không phân xử thêm), NhanVien (sàn phân xử sau khi shop từ chối, R-24)."
+      )
+      .nullable(),
+    refusal: zod
+      .object({
+        reason: zod.string().describe("Lý do từ chối."),
+        evidenceUrls: zod
+          .array(
+            zod
+              .string()
+              .max(
+                sellerOrdersConfirmSellerReturnReceiptResponseRefusalOneEvidenceUrlsItemMax
+              )
+              .regex(
+                sellerOrdersConfirmSellerReturnReceiptResponseRefusalOneEvidenceUrlsItemRegExp
+              )
+              .describe(
+                "URL ảnh\/video bằng chứng (R-14, R-19): https tuyệt đối hoặc đường dẫn nội bộ bắt đầu bằng '\/'. Mỗi hồ sơ (phiếu hoàn hàng\/tranh chấp, khiếu nại, báo cáo) tối đa 6 URL cho cả hồ sơ, tính gộp mọi lần gửi của mọi bên. Client tải file qua POST \/api\/v1\/uploads\/signature (Cloudinary, purpose evidence) rồi gửi URL; backend không tải hay diễn giải URL."
+              )
+          )
+          .describe("Bằng chứng của shop; có thể rỗng."),
+        refusedAt: zod.iso.datetime({ offset: true }),
+      })
+      .describe(
+        "Lời từ chối hoàn của shop, mở tranh chấp cho sàn phân xử; hai bên tham gia đều xem được (R-05, R-24)."
+      )
+      .nullable()
+      .describe("Lời từ chối của shop; null khi shop chưa từ chối."),
+    dispute: zod
+      .object({
+        disputeId: zod
+          .string()
+          .regex(
+            sellerOrdersConfirmSellerReturnReceiptResponseDisputeOneDisputeIdRegExp
+          )
+          .describe(
+            "ID tranh chấp hoàn hàng, cùng định dạng Admin A-029\/A-033: dispute:orderId:storeId. Chỉ mở khi shop từ chối yêu cầu hoàn; mỗi yêu cầu hoàn tối đa một tranh chấp (R-24)."
+          ),
+        status: zod.enum(["ChoXuLy", "DaPhanQuyet"]),
+        outcome: zod
+          .enum(["NguoiMuaThang", "NguoiBanThang"])
+          .describe(
+            "Kết quả phân xử, cùng miền giá trị với Admin A-033 (R-04)."
+          )
+          .nullable(),
+        reason: zod.string().nullable().describe("Lý do phân quyết công khai."),
+        openedAt: zod.iso.datetime({ offset: true }),
+        decidedAt: zod.iso.datetime({ offset: true }).nullable(),
+      })
+      .describe(
+        "Phần tranh chấp công khai với hai bên; chỉ nhân viên xem qua Admin mới có người xử lý."
+      )
+      .nullable(),
+    refund: zod
+      .object({
+        status: zod
+          .enum(["Khong", "ChoKichHoatVi", "DaHoan", "QuaHan"])
+          .describe(
+            "Trạng thái hoàn tiền của đơn shop (DonHangRieng.trangThaiHoanTien): Khong, ChoKichHoatVi (ví người mua chưa kích hoạt), DaHoan, QuaHan (hết hạn nhận)."
+          ),
+        amount: zod
+          .string()
+          .regex(
+            sellerOrdersConfirmSellerReturnReceiptResponseRefundOneAmountRegExp
+          )
+          .describe("Số tiền VND nguyên, không âm, dạng chuỗi thập phân."),
+        destination: zod.enum(["ViAnha"]),
+        refundedAt: zod.iso.datetime({ offset: true }).nullable(),
+        claimDeadlineAt: zod.iso
+          .datetime({ offset: true })
+          .nullable()
+          .describe(
+            "Hạn kích hoạt ví để nhận tiền khi status = ChoKichHoatVi."
+          ),
+      })
+      .describe(
+        "Hoàn tiền của đơn shop; luôn vào Ví Anhà của người mua (R-15). null khi không phát sinh hoàn tiền."
+      )
+      .nullable(),
+    completedAt: zod.iso
+      .datetime({ offset: true })
+      .nullable()
+      .describe("Thời điểm phiếu kết thúc (HoanTat, TuChoi hoặc DaHuy)."),
+    timeline: zod.array(
+      zod
+        .object({
+          eventId: zod
+            .string()
+            .regex(
+              sellerOrdersConfirmSellerReturnReceiptResponseTimelineItemEventIdRegExp
+            )
+            .describe(
+              "ID bigint dương PostgreSQL truyền qua HTTP dạng chuỗi thập phân."
+            ),
+          type: zod
+            .enum([
+              "DatHang",
+              "ThanhToan",
+              "XacNhan",
+              "TuChoi",
+              "Huy",
+              "GiaoVanChuyen",
+              "DaGiao",
+              "DaNhan",
+              "YeuCauHoan",
+              "ChapNhanHoan",
+              "GuiHangTra",
+              "NhanHangTra",
+              "HuyHoan",
+              "TuChoiHoan",
+              "PhanQuyet",
+              "HoanTien",
+            ])
+            .describe(
+              "Loại sự kiện trên dòng thời gian đơn shop và hoàn hàng. GuiHangTra: người mua gửi hàng trả; NhanHangTra: shop xác nhận đã nhận hàng trả; HuyHoan: phiếu hoàn bị hủy do quá hạn gửi hàng; TuChoiHoan: shop từ chối yêu cầu hoàn và mở tranh chấp (R-24)."
+            ),
+          actor: zod
+            .enum(["NguoiMua", "NguoiBan", "HeThong", "NhanVienSan"])
+            .describe("Bên thực hiện một thao tác trên đơn."),
+          title: zod
+            .string()
+            .describe("Tiêu đề hiển thị tiếng Việt do server sinh."),
+          description: zod.string().nullable(),
+          occurredAt: zod.iso.datetime({ offset: true }),
+        })
+        .describe("Một mốc trên dòng thời gian, sắp tăng dần theo occurredAt.")
+    ),
+  })
+  .describe(
+    "Chi tiết phiếu hoàn hàng của một đơn shop, cùng tập trường cho người mua và người bán tham gia; hai bên xem được bằng chứng của nhau (R-19)."
+  )
+
+/**
+ * S-031: từ chối yêu cầu hoàn (R-24) khi phiếu ChoNguoiBan và chưa quá sellerResponseDeadlineAt → DangTranhChap; tự mở tranh chấp dispute:orderId:storeId cho Admin A-033 phân xử trước khi gửi hàng (NguoiMuaThang → ChoGuiTra, NguoiBanThang → TuChoi, đơn DaNhan). Mỗi yêu cầu hoàn tối đa một tranh chấp; shop không kháng cáo.
+ */
+export const sellerOrdersRefuseSellerReturnPathStoreIdRegExp = new RegExp(
+  "^[1-9][0-9]{0,18}$"
+)
+export const sellerOrdersRefuseSellerReturnPathOrderIdRegExp = new RegExp(
+  "^[1-9][0-9]{0,18}$"
+)
+
+export const SellerOrdersRefuseSellerReturnParams = zod.object({
+  storeId: zod.string().regex(sellerOrdersRefuseSellerReturnPathStoreIdRegExp),
+  orderId: zod.string().regex(sellerOrdersRefuseSellerReturnPathOrderIdRegExp),
+})
+
+export const sellerOrdersRefuseSellerReturnBodyReasonMax = 1000
+
+export const sellerOrdersRefuseSellerReturnBodyReasonRegExp = new RegExp("\\S")
+export const sellerOrdersRefuseSellerReturnBodyEvidenceUrlsItemMax = 500
+
+export const sellerOrdersRefuseSellerReturnBodyEvidenceUrlsItemRegExp =
+  new RegExp("^(?!.\*\\x5c)(https:\/\/[^\/\\s]+\/|\/(?!\/))[^\\s]\*$")
+export const sellerOrdersRefuseSellerReturnBodyEvidenceUrlsMax = 5
+
+export const SellerOrdersRefuseSellerReturnBody = zod
+  .object({
+    reason: zod
+      .string()
+      .min(1)
+      .max(sellerOrdersRefuseSellerReturnBodyReasonMax)
+      .regex(sellerOrdersRefuseSellerReturnBodyReasonRegExp),
+    evidenceUrls: zod
+      .array(
+        zod
+          .string()
+          .max(sellerOrdersRefuseSellerReturnBodyEvidenceUrlsItemMax)
+          .regex(sellerOrdersRefuseSellerReturnBodyEvidenceUrlsItemRegExp)
+          .describe(
+            "URL ảnh\/video bằng chứng (R-14, R-19): https tuyệt đối hoặc đường dẫn nội bộ bắt đầu bằng '\/'. Mỗi hồ sơ (phiếu hoàn hàng\/tranh chấp, khiếu nại, báo cáo) tối đa 6 URL cho cả hồ sơ, tính gộp mọi lần gửi của mọi bên. Client tải file qua POST \/api\/v1\/uploads\/signature (Cloudinary, purpose evidence) rồi gửi URL; backend không tải hay diễn giải URL."
+          )
+      )
+      .max(sellerOrdersRefuseSellerReturnBodyEvidenceUrlsMax)
+      .optional()
+      .describe(
+        "URL bằng chứng của shop, tùy chọn. Tổng URL của cả hồ sơ (gồm bằng chứng người mua) không vượt 6 (R-19); vượt trả 409 EVIDENCE_LIMIT_EXCEEDED."
+      ),
+  })
+  .describe(
+    "Shop từ chối yêu cầu hoàn (R-24); chỉ khi phiếu ChoNguoiBan và chưa quá sellerResponseDeadlineAt."
+  )
+
+export const sellerOrdersRefuseSellerReturnResponseOrderIdRegExp = new RegExp(
+  "^[1-9][0-9]{0,18}$"
+)
+export const sellerOrdersRefuseSellerReturnResponseStoreIdRegExp = new RegExp(
+  "^[1-9][0-9]{0,18}$"
+)
+export const sellerOrdersRefuseSellerReturnResponseEvidenceUrlsItemMax = 500
+
+export const sellerOrdersRefuseSellerReturnResponseEvidenceUrlsItemRegExp =
+  new RegExp("^(?!.\*\\x5c)(https:\/\/[^\/\\s]+\/|\/(?!\/))[^\\s]\*$")
+export const sellerOrdersRefuseSellerReturnResponseRequestedAmountOneRegExp =
+  new RegExp("^(0|[1-9][0-9]{0,14})$")
+export const sellerOrdersRefuseSellerReturnResponseRefusalOneEvidenceUrlsItemMax = 500
+
+export const sellerOrdersRefuseSellerReturnResponseRefusalOneEvidenceUrlsItemRegExp =
+  new RegExp("^(?!.\*\\x5c)(https:\/\/[^\/\\s]+\/|\/(?!\/))[^\\s]\*$")
+export const sellerOrdersRefuseSellerReturnResponseDisputeOneDisputeIdRegExp =
+  new RegExp("^dispute:[1-9][0-9]{0,18}:[1-9][0-9]{0,18}$")
+export const sellerOrdersRefuseSellerReturnResponseRefundOneAmountRegExp =
+  new RegExp("^(0|[1-9][0-9]{0,14})$")
+export const sellerOrdersRefuseSellerReturnResponseTimelineItemEventIdRegExp =
+  new RegExp("^[1-9][0-9]{0,18}$")
+
+export const SellerOrdersRefuseSellerReturnResponse = zod
+  .object({
+    orderId: zod
+      .string()
+      .regex(sellerOrdersRefuseSellerReturnResponseOrderIdRegExp)
+      .describe(
+        "ID bigint dương PostgreSQL truyền qua HTTP dạng chuỗi thập phân."
+      ),
+    storeId: zod
+      .string()
+      .regex(sellerOrdersRefuseSellerReturnResponseStoreIdRegExp)
+      .describe(
+        "ID bigint dương PostgreSQL truyền qua HTTP dạng chuỗi thập phân."
+      ),
+    orderCode: zod.string(),
+    storeOrderCode: zod.string(),
+    returnCode: zod.string(),
+    status: zod
+      .enum([
+        "ChoNguoiBan",
+        "ChoGuiTra",
+        "DangGuiTra",
+        "DangTranhChap",
+        "HoanTat",
+        "TuChoi",
+        "DaHuy",
+      ])
+      .describe(
+        "Trạng thái phiếu hoàn hàng (HoanHang.trangThai, R-19):\n- ChoNguoiBan: chờ shop chấp nhận hoặc từ chối trước sellerResponseDeadlineAt (3 ngày); chấp nhận hoặc quá hạn (tự chấp nhận) → ChoGuiTra; từ chối → DangTranhChap (R-24).\n- ChoGuiTra: đã chấp nhận, chờ người mua gửi hàng trả trước buyerShipDeadlineAt (7 ngày); quá hạn → DaHuy.\n- DangGuiTra: người mua đã gửi hàng trả; shop xác nhận đã nhận → HoanTat. Không có tranh chấp sau khi nhận hàng trả (R-24).\n- DangTranhChap: shop đã từ chối, chờ sàn phân xử (A-033); phân xử trước, gửi hàng sau: NguoiMuaThang → ChoGuiTra, NguoiBanThang → TuChoi (R-24).\n- HoanTat: đã hoàn toàn bộ khoản đã thu vào Ví Anhà (R-15); đơn shop DaHoanTien.\n- TuChoi: sàn phân xử shop thắng (NguoiBanThang), không hoàn tiền; đơn shop DaNhan và giải ngân.\n- DaHuy: người mua không gửi hàng trong hạn; đơn shop DaNhan và giải ngân."
+      ),
+    reason: zod.string(),
+    description: zod.string(),
+    evidenceUrls: zod
+      .array(
+        zod
+          .string()
+          .max(sellerOrdersRefuseSellerReturnResponseEvidenceUrlsItemMax)
+          .regex(sellerOrdersRefuseSellerReturnResponseEvidenceUrlsItemRegExp)
+          .describe(
+            "URL ảnh\/video bằng chứng (R-14, R-19): https tuyệt đối hoặc đường dẫn nội bộ bắt đầu bằng '\/'. Mỗi hồ sơ (phiếu hoàn hàng\/tranh chấp, khiếu nại, báo cáo) tối đa 6 URL cho cả hồ sơ, tính gộp mọi lần gửi của mọi bên. Client tải file qua POST \/api\/v1\/uploads\/signature (Cloudinary, purpose evidence) rồi gửi URL; backend không tải hay diễn giải URL."
+          )
+      )
+      .describe("Bằng chứng người mua gửi kèm yêu cầu."),
+    requestedAmount: zod
+      .string()
+      .regex(sellerOrdersRefuseSellerReturnResponseRequestedAmountOneRegExp)
+      .describe("Số tiền VND nguyên, không âm, dạng chuỗi thập phân.")
+      .describe(
+        "Giá trị đề nghị hoàn: toàn bộ khoản đã thu của đơn shop (R-04, R-19)."
+      ),
+    returnShippingFeeBearer: zod
+      .enum(["NguoiBan", "NguoiMua"])
+      .describe(
+        "Bên chịu phí gửi trả hàng (R-19, R-24): người mua khai khi gửi yêu cầu; NguoiBan khi lỗi của shop (hàng lỗi, sai mô tả), NguoiMua khi người mua đổi ý. Chỉ ghi nhận, không tính số tiền ở bản dev."
+      )
+      .describe("Bên chịu phí gửi trả; không có số tiền (R-19)."),
+    requestedAt: zod.iso.datetime({ offset: true }),
+    sellerResponseDeadlineAt: zod.iso
+      .datetime({ offset: true })
+      .describe(
+        "requestedAt + 3 ngày; quá hạn chưa phản hồi thì tự chấp nhận (R-19)."
+      ),
+    respondedAt: zod.iso
+      .datetime({ offset: true })
+      .nullable()
+      .describe(
+        "Thời điểm shop chấp nhận\/từ chối yêu cầu hoặc hệ thống tự chấp nhận."
+      ),
+    acceptedAt: zod.iso
+      .datetime({ offset: true })
+      .nullable()
+      .describe(
+        "Thời điểm phiếu chuyển ChoGuiTra (shop chấp nhận, tự chấp nhận hoặc người mua thắng tranh chấp trước gửi hàng)."
+      ),
+    buyerShipDeadlineAt: zod.iso
+      .datetime({ offset: true })
+      .nullable()
+      .describe(
+        "acceptedAt + 7 ngày; quá hạn chưa gửi hàng thì phiếu DaHuy, đơn DaNhan (R-19). null khi chưa chấp nhận."
+      ),
+    shippedBackAt: zod.iso
+      .datetime({ offset: true })
+      .nullable()
+      .describe("Thời điểm người mua báo đã gửi hàng trả."),
+    returnTrackingCode: zod
+      .string()
+      .nullable()
+      .describe("Mã vận đơn gửi trả người mua nhập, nếu có."),
+    receivedBackAt: zod.iso
+      .datetime({ offset: true })
+      .nullable()
+      .describe("Thời điểm shop xác nhận đã nhận hàng trả."),
+    resolution: zod
+      .enum(["TuDong", "NguoiBan", "NhanVien"])
+      .describe(
+        "Cách phiếu được chấp nhận hoặc kết luận: TuDong (quá hạn 3 ngày tự chấp nhận), NguoiBan (shop chấp nhận, không phân xử thêm), NhanVien (sàn phân xử sau khi shop từ chối, R-24)."
+      )
+      .nullable(),
+    refusal: zod
+      .object({
+        reason: zod.string().describe("Lý do từ chối."),
+        evidenceUrls: zod
+          .array(
+            zod
+              .string()
+              .max(
+                sellerOrdersRefuseSellerReturnResponseRefusalOneEvidenceUrlsItemMax
+              )
+              .regex(
+                sellerOrdersRefuseSellerReturnResponseRefusalOneEvidenceUrlsItemRegExp
+              )
+              .describe(
+                "URL ảnh\/video bằng chứng (R-14, R-19): https tuyệt đối hoặc đường dẫn nội bộ bắt đầu bằng '\/'. Mỗi hồ sơ (phiếu hoàn hàng\/tranh chấp, khiếu nại, báo cáo) tối đa 6 URL cho cả hồ sơ, tính gộp mọi lần gửi của mọi bên. Client tải file qua POST \/api\/v1\/uploads\/signature (Cloudinary, purpose evidence) rồi gửi URL; backend không tải hay diễn giải URL."
+              )
+          )
+          .describe("Bằng chứng của shop; có thể rỗng."),
+        refusedAt: zod.iso.datetime({ offset: true }),
+      })
+      .describe(
+        "Lời từ chối hoàn của shop, mở tranh chấp cho sàn phân xử; hai bên tham gia đều xem được (R-05, R-24)."
+      )
+      .nullable()
+      .describe("Lời từ chối của shop; null khi shop chưa từ chối."),
+    dispute: zod
+      .object({
+        disputeId: zod
+          .string()
+          .regex(
+            sellerOrdersRefuseSellerReturnResponseDisputeOneDisputeIdRegExp
+          )
+          .describe(
+            "ID tranh chấp hoàn hàng, cùng định dạng Admin A-029\/A-033: dispute:orderId:storeId. Chỉ mở khi shop từ chối yêu cầu hoàn; mỗi yêu cầu hoàn tối đa một tranh chấp (R-24)."
+          ),
+        status: zod.enum(["ChoXuLy", "DaPhanQuyet"]),
+        outcome: zod
+          .enum(["NguoiMuaThang", "NguoiBanThang"])
+          .describe(
+            "Kết quả phân xử, cùng miền giá trị với Admin A-033 (R-04)."
+          )
+          .nullable(),
+        reason: zod.string().nullable().describe("Lý do phân quyết công khai."),
+        openedAt: zod.iso.datetime({ offset: true }),
+        decidedAt: zod.iso.datetime({ offset: true }).nullable(),
+      })
+      .describe(
+        "Phần tranh chấp công khai với hai bên; chỉ nhân viên xem qua Admin mới có người xử lý."
+      )
+      .nullable(),
+    refund: zod
+      .object({
+        status: zod
+          .enum(["Khong", "ChoKichHoatVi", "DaHoan", "QuaHan"])
+          .describe(
+            "Trạng thái hoàn tiền của đơn shop (DonHangRieng.trangThaiHoanTien): Khong, ChoKichHoatVi (ví người mua chưa kích hoạt), DaHoan, QuaHan (hết hạn nhận)."
+          ),
+        amount: zod
+          .string()
+          .regex(sellerOrdersRefuseSellerReturnResponseRefundOneAmountRegExp)
+          .describe("Số tiền VND nguyên, không âm, dạng chuỗi thập phân."),
+        destination: zod.enum(["ViAnha"]),
+        refundedAt: zod.iso.datetime({ offset: true }).nullable(),
+        claimDeadlineAt: zod.iso
+          .datetime({ offset: true })
+          .nullable()
+          .describe(
+            "Hạn kích hoạt ví để nhận tiền khi status = ChoKichHoatVi."
+          ),
+      })
+      .describe(
+        "Hoàn tiền của đơn shop; luôn vào Ví Anhà của người mua (R-15). null khi không phát sinh hoàn tiền."
+      )
+      .nullable(),
+    completedAt: zod.iso
+      .datetime({ offset: true })
+      .nullable()
+      .describe("Thời điểm phiếu kết thúc (HoanTat, TuChoi hoặc DaHuy)."),
+    timeline: zod.array(
+      zod
+        .object({
+          eventId: zod
+            .string()
+            .regex(
+              sellerOrdersRefuseSellerReturnResponseTimelineItemEventIdRegExp
+            )
+            .describe(
+              "ID bigint dương PostgreSQL truyền qua HTTP dạng chuỗi thập phân."
+            ),
+          type: zod
+            .enum([
+              "DatHang",
+              "ThanhToan",
+              "XacNhan",
+              "TuChoi",
+              "Huy",
+              "GiaoVanChuyen",
+              "DaGiao",
+              "DaNhan",
+              "YeuCauHoan",
+              "ChapNhanHoan",
+              "GuiHangTra",
+              "NhanHangTra",
+              "HuyHoan",
+              "TuChoiHoan",
+              "PhanQuyet",
+              "HoanTien",
+            ])
+            .describe(
+              "Loại sự kiện trên dòng thời gian đơn shop và hoàn hàng. GuiHangTra: người mua gửi hàng trả; NhanHangTra: shop xác nhận đã nhận hàng trả; HuyHoan: phiếu hoàn bị hủy do quá hạn gửi hàng; TuChoiHoan: shop từ chối yêu cầu hoàn và mở tranh chấp (R-24)."
+            ),
+          actor: zod
+            .enum(["NguoiMua", "NguoiBan", "HeThong", "NhanVienSan"])
+            .describe("Bên thực hiện một thao tác trên đơn."),
+          title: zod
+            .string()
+            .describe("Tiêu đề hiển thị tiếng Việt do server sinh."),
+          description: zod.string().nullable(),
+          occurredAt: zod.iso.datetime({ offset: true }),
+        })
+        .describe("Một mốc trên dòng thời gian, sắp tăng dần theo occurredAt.")
+    ),
+  })
+  .describe(
+    "Chi tiết phiếu hoàn hàng của một đơn shop, cùng tập trường cho người mua và người bán tham gia; hai bên xem được bằng chứng của nhau (R-19)."
+  )
+
+/**
+ * S-028: DangChuanBi → DangGiao, mã vận đơn tùy chọn (R-13). Gọi lặp khi đã DangGiao trả 200 và chỉ cập nhật trackingCode nếu trước đó trống.
+ */
+export const sellerOrdersUpdateSellerShipmentStatusPathStoreIdRegExp =
+  new RegExp("^[1-9][0-9]{0,18}$")
+export const sellerOrdersUpdateSellerShipmentStatusPathOrderIdRegExp =
+  new RegExp("^[1-9][0-9]{0,18}$")
+
+export const SellerOrdersUpdateSellerShipmentStatusParams = zod.object({
+  storeId: zod
+    .string()
+    .regex(sellerOrdersUpdateSellerShipmentStatusPathStoreIdRegExp),
+  orderId: zod
+    .string()
+    .regex(sellerOrdersUpdateSellerShipmentStatusPathOrderIdRegExp),
+})
+
+export const sellerOrdersUpdateSellerShipmentStatusBodyTrackingCodeMax = 50
+
+export const sellerOrdersUpdateSellerShipmentStatusBodyTrackingCodeRegExp =
+  new RegExp("^[A-Za-z0-9._-]+$")
+
+export const SellerOrdersUpdateSellerShipmentStatusBody = zod.object({
+  status: zod
+    .enum(["DangGiao"])
+    .describe(
+      "Người bán chỉ được chuyển sang DangGiao; DaGiao do hệ thống giả lập (R-13)."
+    ),
+  trackingCode: zod
+    .string()
+    .min(1)
+    .max(sellerOrdersUpdateSellerShipmentStatusBodyTrackingCodeMax)
+    .regex(sellerOrdersUpdateSellerShipmentStatusBodyTrackingCodeRegExp)
+    .optional()
+    .describe("Mã vận đơn tùy chọn."),
+})
+
+export const sellerOrdersUpdateSellerShipmentStatusResponseOneOrderIdRegExp =
+  new RegExp("^[1-9][0-9]{0,18}$")
+export const sellerOrdersUpdateSellerShipmentStatusResponseOneStoreIdRegExp =
+  new RegExp("^[1-9][0-9]{0,18}$")
+export const sellerOrdersUpdateSellerShipmentStatusResponseOneTotalOneRegExp =
+  new RegExp("^(0|[1-9][0-9]{0,14})$")
+export const sellerOrdersUpdateSellerShipmentStatusResponseOneItemsItemVariantIdOneRegExp =
+  new RegExp("^[1-9][0-9]{0,18}$")
+export const sellerOrdersUpdateSellerShipmentStatusResponseOneItemsItemProductIdRegExp =
+  new RegExp("^[1-9][0-9]{0,18}$")
+
+export const sellerOrdersUpdateSellerShipmentStatusResponseOneItemsItemUnitPriceOneRegExp =
+  new RegExp("^(0|[1-9][0-9]{0,14})$")
+export const sellerOrdersUpdateSellerShipmentStatusResponseOneItemsItemDiscountOneRegExp =
+  new RegExp("^(0|[1-9][0-9]{0,14})$")
+export const sellerOrdersUpdateSellerShipmentStatusResponseOneItemsItemTotalOneRegExp =
+  new RegExp("^(0|[1-9][0-9]{0,14})$")
+export const sellerOrdersUpdateSellerShipmentStatusResponseTwoSubtotalRegExp =
+  new RegExp("^(0|[1-9][0-9]{0,14})$")
+export const sellerOrdersUpdateSellerShipmentStatusResponseTwoShippingFeeRegExp =
+  new RegExp("^(0|[1-9][0-9]{0,14})$")
+export const sellerOrdersUpdateSellerShipmentStatusResponseTwoDiscountRegExp =
+  new RegExp("^(0|[1-9][0-9]{0,14})$")
+export const sellerOrdersUpdateSellerShipmentStatusResponseTwoRefundOneAmountRegExp =
+  new RegExp("^(0|[1-9][0-9]{0,14})$")
+export const sellerOrdersUpdateSellerShipmentStatusResponseTwoTimelineItemEventIdRegExp =
+  new RegExp("^[1-9][0-9]{0,18}$")
+
+export const SellerOrdersUpdateSellerShipmentStatusResponse = zod
+  .object({
+    orderId: zod
+      .string()
+      .regex(sellerOrdersUpdateSellerShipmentStatusResponseOneOrderIdRegExp)
+      .describe(
+        "ID bigint dương PostgreSQL truyền qua HTTP dạng chuỗi thập phân."
+      ),
+    storeId: zod
+      .string()
+      .regex(sellerOrdersUpdateSellerShipmentStatusResponseOneStoreIdRegExp)
+      .describe(
+        "ID bigint dương PostgreSQL truyền qua HTTP dạng chuỗi thập phân."
+      ),
+    orderCode: zod.string().describe("Mã đơn chính hiển thị."),
+    storeOrderCode: zod.string().describe("Mã đơn shop hiển thị."),
+    buyerName: zod.string(),
+    placedAt: zod.iso.datetime({ offset: true }),
+    status: zod
+      .enum([
+        "ChoXacNhan",
+        "DangChuanBi",
+        "DangGiao",
+        "DaGiao",
+        "DaNhan",
+        "DaHuy",
+        "DangHoanHang",
+        "DaHoanTien",
+      ])
+      .describe(
+        "Trạng thái đơn shop (DonHangRieng.trangThaiDon). Chuyển trạng thái (R-12, R-13, R-19, R-20):\n- ChoXacNhan: vừa đặt (đơn VNPay chỉ hiện với shop sau khi thanh toán thành công); người mua được hủy, shop được xác nhận\/từ chối → DangChuanBi hoặc DaHuy.\n- DangChuanBi: shop đã xác nhận, đang chuẩn bị → DangGiao.\n- DangGiao: shop đã bàn giao vận chuyển → DaGiao do hệ thống giả lập. Vẫn tiếp tục khi gian hàng chuyển TamDong\/BiKhoa.\n- DaGiao: đã giao; người mua được yêu cầu hoàn hàng tới returnDeadlineAt = deliveredAt + 7 ngày. Người mua xác nhận đã nhận, hoặc quá 7 ngày không có yêu cầu hoàn → DaNhan; có yêu cầu hoàn → DangHoanHang.\n- DaNhan: hoàn thành và giải ngân cho shop; không còn quyền hoàn hàng, không thu hồi sau giải ngân.\n- DaHuy: người mua hủy, shop từ chối, VNPay thất bại\/hết hạn, hoặc gian hàng chuyển TamDong\/BiKhoa khi đơn còn ChoXacNhan\/DangChuanBi (R-20); khoản đã thu hoàn vào Ví Anhà (R-15).\n- DangHoanHang: có phiếu hoàn hàng đang xử lý hoặc tranh chấp. Phiếu DaHuy hoặc TuChoi → DaNhan; phiếu HoanTat → DaHoanTien.\n- DaHoanTien: đã hoàn toàn bộ khoản đã thu vào Ví Anhà (R-15)."
+      ),
+    paymentMethod: zod
+      .enum(["COD", "QR", "Vi"])
+      .describe(
+        "Phương thức thanh toán của đơn chính: Ví Anhà, VNPay (QR) hoặc COD."
+      ),
+    paymentStatus: zod
+      .enum(["Cho", "ThanhCong", "ThatBai", "Huy"])
+      .describe(
+        "Trạng thái thanh toán của đơn chính (DonHang.trangThai): Cho = chờ thanh toán\/chưa thu COD, ThanhCong, ThatBai, Huy. Trong thống kê và tiền tạm giữ, đơn shop COD được tính là đã thanh toán từ khi DaGiao (R-22)."
+      ),
+    total: zod
+      .string()
+      .regex(sellerOrdersUpdateSellerShipmentStatusResponseOneTotalOneRegExp)
+      .describe("Số tiền VND nguyên, không âm, dạng chuỗi thập phân.")
+      .describe(
+        "Tổng phải trả của đơn shop = tiền hàng − giảm giá + phí giao."
+      ),
+    items: zod.array(
+      zod
+        .object({
+          variantId: zod
+            .string()
+            .regex(
+              sellerOrdersUpdateSellerShipmentStatusResponseOneItemsItemVariantIdOneRegExp
+            )
+            .describe(
+              "ID bigint dương PostgreSQL truyền qua HTTP dạng chuỗi thập phân."
+            )
+            .describe("Dòng đơn khóa theo (orderId, storeId, variantId)."),
+          productId: zod
+            .string()
+            .regex(
+              sellerOrdersUpdateSellerShipmentStatusResponseOneItemsItemProductIdRegExp
+            )
+            .describe(
+              "ID bigint dương PostgreSQL truyền qua HTTP dạng chuỗi thập phân."
+            ),
+          productCode: zod
+            .string()
+            .describe(
+              "Mã sản phẩm công khai (SP…) để dẫn tới trang sản phẩm trên storefront; vẫn có khi sản phẩm đã ẩn\/xóa (trang sản phẩm khi đó trả 404)."
+            ),
+          name: zod.string(),
+          variantName: zod.string(),
+          quantity: zod.number().min(1),
+          unitPrice: zod
+            .string()
+            .regex(
+              sellerOrdersUpdateSellerShipmentStatusResponseOneItemsItemUnitPriceOneRegExp
+            )
+            .describe("Số tiền VND nguyên, không âm, dạng chuỗi thập phân.")
+            .describe("Đơn giá sau giá sỉ tại thời điểm đặt."),
+          discount: zod
+            .string()
+            .regex(
+              sellerOrdersUpdateSellerShipmentStatusResponseOneItemsItemDiscountOneRegExp
+            )
+            .describe("Số tiền VND nguyên, không âm, dạng chuỗi thập phân.")
+            .describe("Phần giảm giá voucher phân bổ cho dòng."),
+          total: zod
+            .string()
+            .regex(
+              sellerOrdersUpdateSellerShipmentStatusResponseOneItemsItemTotalOneRegExp
+            )
+            .describe("Số tiền VND nguyên, không âm, dạng chuỗi thập phân.")
+            .describe("quantity × unitPrice − discount."),
+          imageUrl: zod.string().nullable(),
+        })
+        .describe(
+          "Dòng hàng snapshot tại thời điểm đặt; giữ nguyên khi sản phẩm\/biến thể bị ẩn hoặc xóa."
+        )
+    ),
+    returnStatus: zod
+      .enum([
+        "ChoNguoiBan",
+        "ChoGuiTra",
+        "DangGuiTra",
+        "DangTranhChap",
+        "HoanTat",
+        "TuChoi",
+        "DaHuy",
+      ])
+      .describe(
+        "Trạng thái phiếu hoàn hàng (HoanHang.trangThai, R-19):\n- ChoNguoiBan: chờ shop chấp nhận hoặc từ chối trước sellerResponseDeadlineAt (3 ngày); chấp nhận hoặc quá hạn (tự chấp nhận) → ChoGuiTra; từ chối → DangTranhChap (R-24).\n- ChoGuiTra: đã chấp nhận, chờ người mua gửi hàng trả trước buyerShipDeadlineAt (7 ngày); quá hạn → DaHuy.\n- DangGuiTra: người mua đã gửi hàng trả; shop xác nhận đã nhận → HoanTat. Không có tranh chấp sau khi nhận hàng trả (R-24).\n- DangTranhChap: shop đã từ chối, chờ sàn phân xử (A-033); phân xử trước, gửi hàng sau: NguoiMuaThang → ChoGuiTra, NguoiBanThang → TuChoi (R-24).\n- HoanTat: đã hoàn toàn bộ khoản đã thu vào Ví Anhà (R-15); đơn shop DaHoanTien.\n- TuChoi: sàn phân xử shop thắng (NguoiBanThang), không hoàn tiền; đơn shop DaNhan và giải ngân.\n- DaHuy: người mua không gửi hàng trong hạn; đơn shop DaNhan và giải ngân."
+      )
+      .nullable(),
+  })
+  .describe("Một đơn shop thuộc gian hàng.")
+  .and(
+    zod.object({
+      shippingAddress: zod
+        .object({
+          recipientName: zod.string(),
+          phone: zod.string(),
+          province: zod.string(),
+          ward: zod.string(),
+          detail: zod.string(),
+          address: zod.string().describe("Địa chỉ đầy đủ đã ghép để hiển thị."),
+        })
+        .describe("Địa chỉ giao snapshot ở đơn chính.")
+        .describe("Địa chỉ giao snapshot, cần cho giao hàng."),
+      note: zod.string().nullable(),
+      voucherCode: zod.string().nullable(),
+      subtotal: zod
+        .string()
+        .regex(sellerOrdersUpdateSellerShipmentStatusResponseTwoSubtotalRegExp)
+        .describe("Số tiền VND nguyên, không âm, dạng chuỗi thập phân."),
+      shippingFee: zod
+        .string()
+        .regex(
+          sellerOrdersUpdateSellerShipmentStatusResponseTwoShippingFeeRegExp
+        )
+        .describe("Số tiền VND nguyên, không âm, dạng chuỗi thập phân."),
+      discount: zod
+        .string()
+        .regex(sellerOrdersUpdateSellerShipmentStatusResponseTwoDiscountRegExp)
+        .describe("Số tiền VND nguyên, không âm, dạng chuỗi thập phân."),
+      trackingCode: zod.string().nullable(),
+      timestamps: zod
+        .object({
+          placedAt: zod.iso.datetime({ offset: true }),
+          confirmedAt: zod.iso.datetime({ offset: true }).nullable(),
+          shippedAt: zod.iso.datetime({ offset: true }).nullable(),
+          expectedDeliveryDate: zod
+            .string()
+            .describe("Ngày thuần theo múi giờ nghiệp vụ Việt Nam.")
+            .nullable()
+            .describe(
+              "Ngày giao dự kiến (ngày thuần Asia\/Ho_Chi_Minh, YYYY-MM-DD)."
+            ),
+          deliveredAt: zod.iso.datetime({ offset: true }).nullable(),
+          autoCompleteAt: zod.iso
+            .datetime({ offset: true })
+            .nullable()
+            .describe(
+              "Thời điểm hệ thống tự chuyển DaNhan nếu đơn còn DaGiao và chưa có yêu cầu hoàn: deliveredAt + 7 ngày, bằng returnDeadlineAt (R-19); null khi chưa DaGiao."
+            ),
+          receivedAt: zod.iso
+            .datetime({ offset: true })
+            .nullable()
+            .describe(
+              "Thời điểm chuyển DaNhan (người mua xác nhận, hệ thống tự xác nhận, phiếu hoàn DaHuy hoặc TuChoi); cũng là thời điểm giải ngân cho shop."
+            ),
+          receiptConfirmedBy: zod
+            .enum(["NguoiMua", "HeThong"])
+            .nullable()
+            .describe(
+              "NguoiMua khi người mua bấm Đã nhận; HeThong với mọi trường hợp tự chuyển DaNhan."
+            ),
+          returnDeadlineAt: zod.iso
+            .datetime({ offset: true })
+            .nullable()
+            .describe(
+              "Hạn gửi yêu cầu hoàn hàng: deliveredAt + 7 ngày, chỉ áp dụng khi đơn còn DaGiao (R-19); null khi chưa DaGiao."
+            ),
+          cancelledAt: zod.iso.datetime({ offset: true }).nullable(),
+        })
+        .describe(
+          "Mốc thời gian đơn shop (R-13, R-19). Cơ chế đếm thời gian còn mở; các mốc hạn là giá trị server đã tính."
+        ),
+      cancellation: zod
+        .object({
+          cancelledBy: zod
+            .enum(["NguoiMua", "NguoiBan", "HeThong", "NhanVienSan"])
+            .describe("Bên thực hiện một thao tác trên đơn."),
+          reason: zod.string(),
+          cancelledAt: zod.iso.datetime({ offset: true }),
+        })
+        .describe(
+          "Lý do hủy\/từ chối đơn shop. Hủy do gian hàng TamDong\/BiKhoa (R-20) hoặc VNPay thất bại\/hết hạn có cancelledBy = HeThong."
+        )
+        .nullable(),
+      refund: zod
+        .object({
+          status: zod
+            .enum(["Khong", "ChoKichHoatVi", "DaHoan", "QuaHan"])
+            .describe(
+              "Trạng thái hoàn tiền của đơn shop (DonHangRieng.trangThaiHoanTien): Khong, ChoKichHoatVi (ví người mua chưa kích hoạt), DaHoan, QuaHan (hết hạn nhận)."
+            ),
+          amount: zod
+            .string()
+            .regex(
+              sellerOrdersUpdateSellerShipmentStatusResponseTwoRefundOneAmountRegExp
+            )
+            .describe("Số tiền VND nguyên, không âm, dạng chuỗi thập phân."),
+          destination: zod.enum(["ViAnha"]),
+          refundedAt: zod.iso.datetime({ offset: true }).nullable(),
+          claimDeadlineAt: zod.iso
+            .datetime({ offset: true })
+            .nullable()
+            .describe(
+              "Hạn kích hoạt ví để nhận tiền khi status = ChoKichHoatVi."
+            ),
+        })
+        .describe(
+          "Hoàn tiền của đơn shop; luôn vào Ví Anhà của người mua (R-15). null khi không phát sinh hoàn tiền."
+        )
+        .nullable(),
+      returnRequest: zod
+        .object({
+          returnCode: zod.string(),
+          status: zod
+            .enum([
+              "ChoNguoiBan",
+              "ChoGuiTra",
+              "DangGuiTra",
+              "DangTranhChap",
+              "HoanTat",
+              "TuChoi",
+              "DaHuy",
+            ])
+            .describe(
+              "Trạng thái phiếu hoàn hàng (HoanHang.trangThai, R-19):\n- ChoNguoiBan: chờ shop chấp nhận hoặc từ chối trước sellerResponseDeadlineAt (3 ngày); chấp nhận hoặc quá hạn (tự chấp nhận) → ChoGuiTra; từ chối → DangTranhChap (R-24).\n- ChoGuiTra: đã chấp nhận, chờ người mua gửi hàng trả trước buyerShipDeadlineAt (7 ngày); quá hạn → DaHuy.\n- DangGuiTra: người mua đã gửi hàng trả; shop xác nhận đã nhận → HoanTat. Không có tranh chấp sau khi nhận hàng trả (R-24).\n- DangTranhChap: shop đã từ chối, chờ sàn phân xử (A-033); phân xử trước, gửi hàng sau: NguoiMuaThang → ChoGuiTra, NguoiBanThang → TuChoi (R-24).\n- HoanTat: đã hoàn toàn bộ khoản đã thu vào Ví Anhà (R-15); đơn shop DaHoanTien.\n- TuChoi: sàn phân xử shop thắng (NguoiBanThang), không hoàn tiền; đơn shop DaNhan và giải ngân.\n- DaHuy: người mua không gửi hàng trong hạn; đơn shop DaNhan và giải ngân."
+            ),
+          requestedAt: zod.iso.datetime({ offset: true }),
+          sellerResponseDeadlineAt: zod.iso.datetime({ offset: true }),
+          buyerShipDeadlineAt: zod.iso
+            .datetime({ offset: true })
+            .nullable()
+            .describe(
+              "Hạn người mua gửi hàng trả; null khi phiếu chưa được chấp nhận."
+            ),
+        })
+        .describe("Tóm tắt hoàn hàng nhúng trong chi tiết đơn.")
+        .nullable(),
+      timeline: zod
+        .array(
+          zod
+            .object({
+              eventId: zod
+                .string()
+                .regex(
+                  sellerOrdersUpdateSellerShipmentStatusResponseTwoTimelineItemEventIdRegExp
+                )
+                .describe(
+                  "ID bigint dương PostgreSQL truyền qua HTTP dạng chuỗi thập phân."
+                ),
+              type: zod
+                .enum([
+                  "DatHang",
+                  "ThanhToan",
+                  "XacNhan",
+                  "TuChoi",
+                  "Huy",
+                  "GiaoVanChuyen",
+                  "DaGiao",
+                  "DaNhan",
+                  "YeuCauHoan",
+                  "ChapNhanHoan",
+                  "GuiHangTra",
+                  "NhanHangTra",
+                  "HuyHoan",
+                  "TuChoiHoan",
+                  "PhanQuyet",
+                  "HoanTien",
+                ])
+                .describe(
+                  "Loại sự kiện trên dòng thời gian đơn shop và hoàn hàng. GuiHangTra: người mua gửi hàng trả; NhanHangTra: shop xác nhận đã nhận hàng trả; HuyHoan: phiếu hoàn bị hủy do quá hạn gửi hàng; TuChoiHoan: shop từ chối yêu cầu hoàn và mở tranh chấp (R-24)."
+                ),
+              actor: zod
+                .enum(["NguoiMua", "NguoiBan", "HeThong", "NhanVienSan"])
+                .describe("Bên thực hiện một thao tác trên đơn."),
+              title: zod
+                .string()
+                .describe("Tiêu đề hiển thị tiếng Việt do server sinh."),
+              description: zod.string().nullable(),
+              occurredAt: zod.iso.datetime({ offset: true }),
+            })
+            .describe(
+              "Một mốc trên dòng thời gian, sắp tăng dần theo occurredAt."
+            )
+        )
+        .describe(
+          "Dòng thời gian tăng dần, chỉ gồm sự kiện người bán được xem."
+        ),
+      availableActions: zod.array(
+        zod
+          .enum([
+            "confirm",
+            "reject",
+            "markShipped",
+            "acceptReturn",
+            "refuseReturn",
+            "confirmReturnReceipt",
+          ])
+          .describe(
+            "Thao tác người bán được phép ở trạng thái hiện tại, server tính; backend vẫn kiểm tra lại khi ghi. acceptReturn khi phiếu ChoNguoiBan; refuseReturn khi phiếu ChoNguoiBan và chưa quá sellerResponseDeadlineAt; confirmReturnReceipt khi phiếu DangGuiTra (R-19, R-24)."
+          )
+      ),
+    })
+  )
+
+/**
+ * S-009: người bán tạm đóng gian hàng của mình (R-07): HoatDong → TamDong. Trong cùng giao dịch hủy các đơn shop ChoXacNhan và DangChuanBi của gian hàng, hoàn toàn bộ phần đã thu vào Ví Anhà của người mua (R-15, R-20); đơn DangGiao tiếp tục. Gian hàng TamDong bị ẩn khỏi khám phá (404, R-23). Gọi lặp khi đã TamDong trả 200, không có tác dụng phụ. Gian hàng BiKhoa trả 409.
+ */
+export const sellerStoresPauseStorePathStoreIdRegExp = new RegExp(
+  "^[1-9][0-9]{0,18}$"
+)
+
+export const SellerStoresPauseStoreParams = zod.object({
+  storeId: zod.string().regex(sellerStoresPauseStorePathStoreIdRegExp),
+})
+
+export const SellerStoresPauseStoreResponse = zod
+  .object({
+    storeId: zod
+      .string()
+      .describe(
+        "ID truyền qua HTTP là chuỗi thập phân và được backend kiểm tra, chuyển sang bigint."
+      ),
+    name: zod.string(),
+    code: zod.string().nullable(),
+    province: zod.string(),
+    status: zod.enum(["HoatDong", "TamDong", "BiKhoa"]),
+    verificationStatus: zod.enum([
+      "ChuaNop",
+      "ChoDuyet",
+      "DaXacMinh",
+      "TuChoi",
+    ]),
+  })
+  .and(
+    zod.object({
+      imageUrl: zod.string().nullable(),
+      description: zod.string().nullable(),
+      ward: zod.string(),
+      address: zod.string(),
+      phone: zod.string(),
+      rejectionReason: zod.string().nullable(),
+    })
+  )
 
 export const productsListPathStoreIdRegExp = new RegExp("^[1-9][0-9]{0,18}$")
 
@@ -1281,7 +12526,10 @@ export const ProductsCreateBody = zod.object({
   shopCategoryIds: zod
     .array(zod.string().regex(productsCreateBodyShopCategoryIdsItemRegExp))
     .max(productsCreateBodyShopCategoryIdsMax)
-    .optional(),
+    .optional()
+    .describe(
+      "Danh mục shop không trùng; chọn danh mục con thì danh mục cha được tự thêm."
+    ),
   imageUrls: zod
     .array(
       zod
@@ -1418,11 +12666,15 @@ export const ProductsGetProductResponse = zod
           .max(productsGetProductResponseTwoImageUrlsItemMax)
           .regex(productsGetProductResponseTwoImageUrlsItemRegExp)
       ),
-      shopCategoryIds: zod.array(
-        zod
-          .string()
-          .regex(productsGetProductResponseTwoShopCategoryIdsItemRegExp)
-      ),
+      shopCategoryIds: zod
+        .array(
+          zod
+            .string()
+            .regex(productsGetProductResponseTwoShopCategoryIdsItemRegExp)
+        )
+        .describe(
+          "Danh mục shop hiệu lực của sản phẩm; danh mục cha của mọi danh mục con được chọn luôn có mặt."
+        ),
       tags: zod.array(zod.string()),
       specifications: zod.array(
         zod.object({
@@ -1557,7 +12809,10 @@ export const ProductsUpdateBody = zod.object({
   shopCategoryIds: zod
     .array(zod.string().regex(productsUpdateBodyShopCategoryIdsItemRegExp))
     .max(productsUpdateBodyShopCategoryIdsMax)
-    .optional(),
+    .optional()
+    .describe(
+      "Thay toàn bộ danh mục shop; chọn danh mục con thì danh mục cha được tự thêm."
+    ),
   imageUrls: zod
     .array(
       zod
@@ -1664,9 +12919,13 @@ export const ProductsUpdateResponse = zod
           .max(productsUpdateResponseTwoImageUrlsItemMax)
           .regex(productsUpdateResponseTwoImageUrlsItemRegExp)
       ),
-      shopCategoryIds: zod.array(
-        zod.string().regex(productsUpdateResponseTwoShopCategoryIdsItemRegExp)
-      ),
+      shopCategoryIds: zod
+        .array(
+          zod.string().regex(productsUpdateResponseTwoShopCategoryIdsItemRegExp)
+        )
+        .describe(
+          "Danh mục shop hiệu lực của sản phẩm; danh mục cha của mọi danh mục con được chọn luôn có mặt."
+        ),
       tags: zod.array(zod.string()),
       specifications: zod.array(
         zod.object({
@@ -2001,6 +13260,705 @@ export const ProductsSetWholesalePricesResponse = zod.object({
   ),
 })
 
+/**
+ * S-009: người bán mở lại gian hàng do mình tạm đóng (R-07): TamDong → HoatDong. Gọi lặp khi đã HoatDong trả 200. Gian hàng BiKhoa do Admin khóa chỉ Admin gỡ (A-007) nên trả 409; sau khi Admin gỡ khóa, gian hàng về TamDong và người bán mở lại bằng thao tác này.
+ */
+export const sellerStoresResumeStorePathStoreIdRegExp = new RegExp(
+  "^[1-9][0-9]{0,18}$"
+)
+
+export const SellerStoresResumeStoreParams = zod.object({
+  storeId: zod.string().regex(sellerStoresResumeStorePathStoreIdRegExp),
+})
+
+export const SellerStoresResumeStoreResponse = zod
+  .object({
+    storeId: zod
+      .string()
+      .describe(
+        "ID truyền qua HTTP là chuỗi thập phân và được backend kiểm tra, chuyển sang bigint."
+      ),
+    name: zod.string(),
+    code: zod.string().nullable(),
+    province: zod.string(),
+    status: zod.enum(["HoatDong", "TamDong", "BiKhoa"]),
+    verificationStatus: zod.enum([
+      "ChuaNop",
+      "ChoDuyet",
+      "DaXacMinh",
+      "TuChoi",
+    ]),
+  })
+  .and(
+    zod.object({
+      imageUrl: zod.string().nullable(),
+      description: zod.string().nullable(),
+      ward: zod.string(),
+      address: zod.string(),
+      phone: zod.string(),
+      rejectionReason: zod.string().nullable(),
+    })
+  )
+
+/**
+ * S-029: phiếu hoàn hàng của gian hàng, requestedAt giảm dần rồi orderId.
+ */
+export const sellerReturnsListSellerReturnsPathStoreIdRegExp = new RegExp(
+  "^[1-9][0-9]{0,18}$"
+)
+
+export const SellerReturnsListSellerReturnsParams = zod.object({
+  storeId: zod.string().regex(sellerReturnsListSellerReturnsPathStoreIdRegExp),
+})
+
+export const sellerReturnsListSellerReturnsQueryCursorMax = 200
+
+export const sellerReturnsListSellerReturnsQueryCursorRegExp = new RegExp(
+  "^[A-Za-z0-9_-]+$"
+)
+export const sellerReturnsListSellerReturnsQueryLimitDefault = 20
+export const sellerReturnsListSellerReturnsQueryLimitMax = 100
+
+export const sellerReturnsListSellerReturnsQuerySearchMax = 100
+
+export const SellerReturnsListSellerReturnsQueryParams = zod.object({
+  cursor: zod
+    .string()
+    .min(1)
+    .max(sellerReturnsListSellerReturnsQueryCursorMax)
+    .regex(sellerReturnsListSellerReturnsQueryCursorRegExp)
+    .optional(),
+  limit: zod
+    .number()
+    .min(1)
+    .max(sellerReturnsListSellerReturnsQueryLimitMax)
+    .default(sellerReturnsListSellerReturnsQueryLimitDefault),
+  status: zod
+    .enum([
+      "ChoNguoiBan",
+      "ChoGuiTra",
+      "DangGuiTra",
+      "DangTranhChap",
+      "HoanTat",
+      "TuChoi",
+      "DaHuy",
+    ])
+    .optional(),
+  search: zod
+    .string()
+    .min(1)
+    .max(sellerReturnsListSellerReturnsQuerySearchMax)
+    .optional()
+    .describe("Tìm theo mã hoàn hàng, mã đơn hoặc tên người mua."),
+})
+
+export const sellerReturnsListSellerReturnsResponseItemsItemOrderIdRegExp =
+  new RegExp("^[1-9][0-9]{0,18}$")
+export const sellerReturnsListSellerReturnsResponseItemsItemStoreIdRegExp =
+  new RegExp("^[1-9][0-9]{0,18}$")
+export const sellerReturnsListSellerReturnsResponseItemsItemRequestedAmountRegExp =
+  new RegExp("^(0|[1-9][0-9]{0,14})$")
+export const sellerReturnsListSellerReturnsResponseItemsItemDisputeOneDisputeIdRegExp =
+  new RegExp("^dispute:[1-9][0-9]{0,18}:[1-9][0-9]{0,18}$")
+
+export const SellerReturnsListSellerReturnsResponse = zod.object({
+  nextCursor: zod.string().nullable(),
+  total: zod.number(),
+  items: zod.array(
+    zod
+      .object({
+        orderId: zod
+          .string()
+          .regex(sellerReturnsListSellerReturnsResponseItemsItemOrderIdRegExp)
+          .describe(
+            "ID bigint dương PostgreSQL truyền qua HTTP dạng chuỗi thập phân."
+          ),
+        storeId: zod
+          .string()
+          .regex(sellerReturnsListSellerReturnsResponseItemsItemStoreIdRegExp)
+          .describe(
+            "ID bigint dương PostgreSQL truyền qua HTTP dạng chuỗi thập phân."
+          ),
+        orderCode: zod.string(),
+        storeOrderCode: zod.string(),
+        returnCode: zod.string(),
+        buyerName: zod.string(),
+        status: zod
+          .enum([
+            "ChoNguoiBan",
+            "ChoGuiTra",
+            "DangGuiTra",
+            "DangTranhChap",
+            "HoanTat",
+            "TuChoi",
+            "DaHuy",
+          ])
+          .describe(
+            "Trạng thái phiếu hoàn hàng (HoanHang.trangThai, R-19):\n- ChoNguoiBan: chờ shop chấp nhận hoặc từ chối trước sellerResponseDeadlineAt (3 ngày); chấp nhận hoặc quá hạn (tự chấp nhận) → ChoGuiTra; từ chối → DangTranhChap (R-24).\n- ChoGuiTra: đã chấp nhận, chờ người mua gửi hàng trả trước buyerShipDeadlineAt (7 ngày); quá hạn → DaHuy.\n- DangGuiTra: người mua đã gửi hàng trả; shop xác nhận đã nhận → HoanTat. Không có tranh chấp sau khi nhận hàng trả (R-24).\n- DangTranhChap: shop đã từ chối, chờ sàn phân xử (A-033); phân xử trước, gửi hàng sau: NguoiMuaThang → ChoGuiTra, NguoiBanThang → TuChoi (R-24).\n- HoanTat: đã hoàn toàn bộ khoản đã thu vào Ví Anhà (R-15); đơn shop DaHoanTien.\n- TuChoi: sàn phân xử shop thắng (NguoiBanThang), không hoàn tiền; đơn shop DaNhan và giải ngân.\n- DaHuy: người mua không gửi hàng trong hạn; đơn shop DaNhan và giải ngân."
+          ),
+        reason: zod.string(),
+        requestedAmount: zod
+          .string()
+          .regex(
+            sellerReturnsListSellerReturnsResponseItemsItemRequestedAmountRegExp
+          )
+          .describe("Số tiền VND nguyên, không âm, dạng chuỗi thập phân."),
+        requestedAt: zod.iso.datetime({ offset: true }),
+        sellerResponseDeadlineAt: zod.iso.datetime({ offset: true }),
+        buyerShipDeadlineAt: zod.iso
+          .datetime({ offset: true })
+          .nullable()
+          .describe(
+            "Hạn người mua gửi hàng trả; null khi phiếu chưa được chấp nhận."
+          ),
+        shippedBackAt: zod.iso
+          .datetime({ offset: true })
+          .nullable()
+          .describe("Thời điểm người mua báo đã gửi hàng trả."),
+        dispute: zod
+          .object({
+            disputeId: zod
+              .string()
+              .regex(
+                sellerReturnsListSellerReturnsResponseItemsItemDisputeOneDisputeIdRegExp
+              )
+              .describe(
+                "ID tranh chấp hoàn hàng, cùng định dạng Admin A-029\/A-033: dispute:orderId:storeId. Chỉ mở khi shop từ chối yêu cầu hoàn; mỗi yêu cầu hoàn tối đa một tranh chấp (R-24)."
+              ),
+            status: zod.enum(["ChoXuLy", "DaPhanQuyet"]),
+            outcome: zod
+              .enum(["NguoiMuaThang", "NguoiBanThang"])
+              .describe(
+                "Kết quả phân xử, cùng miền giá trị với Admin A-033 (R-04)."
+              )
+              .nullable(),
+            reason: zod
+              .string()
+              .nullable()
+              .describe("Lý do phân quyết công khai."),
+            openedAt: zod.iso.datetime({ offset: true }),
+            decidedAt: zod.iso.datetime({ offset: true }).nullable(),
+          })
+          .describe(
+            "Phần tranh chấp công khai với hai bên; chỉ nhân viên xem qua Admin mới có người xử lý."
+          )
+          .nullable(),
+      })
+      .describe("Tóm tắt phiếu hoàn hàng trong danh sách của gian hàng.")
+  ),
+})
+
+/**
+ * S-032 liệt kê đánh giá sản phẩm và cửa hàng của gian hàng thuộc người bán đang đăng nhập; mới nhất trước, cùng thời điểm theo ReviewId giảm dần. Gian hàng không thuộc người bán trả 404.
+ */
+export const sellerStoreReviewsListSellerReviewsPathStoreIdRegExp = new RegExp(
+  "^[1-9][0-9]{0,18}$"
+)
+
+export const SellerStoreReviewsListSellerReviewsParams = zod.object({
+  storeId: zod
+    .string()
+    .regex(sellerStoreReviewsListSellerReviewsPathStoreIdRegExp),
+})
+
+export const sellerStoreReviewsListSellerReviewsQueryCursorRegExp = new RegExp(
+  "^[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}:[0-9]{2}\\.[0-9]{3}Z\\|(product|store):[0-9:]{3,80}$"
+)
+export const sellerStoreReviewsListSellerReviewsQueryLimitDefault = 20
+export const sellerStoreReviewsListSellerReviewsQueryLimitMax = 100
+
+export const sellerStoreReviewsListSellerReviewsQueryRatingMax = 5
+
+export const sellerStoreReviewsListSellerReviewsQueryProductIdRegExp =
+  new RegExp("^[1-9][0-9]{0,18}$")
+
+export const SellerStoreReviewsListSellerReviewsQueryParams = zod.object({
+  cursor: zod
+    .string()
+    .regex(sellerStoreReviewsListSellerReviewsQueryCursorRegExp)
+    .optional(),
+  limit: zod
+    .number()
+    .min(1)
+    .max(sellerStoreReviewsListSellerReviewsQueryLimitMax)
+    .default(sellerStoreReviewsListSellerReviewsQueryLimitDefault),
+  kind: zod
+    .enum(["product", "store"])
+    .optional()
+    .describe(
+      "product: đánh giá sản phẩm; store: đánh giá cửa hàng; không truyền thì lấy cả hai."
+    ),
+  rating: zod
+    .number()
+    .min(1)
+    .max(sellerStoreReviewsListSellerReviewsQueryRatingMax)
+    .optional(),
+  replied: zod
+    .boolean()
+    .optional()
+    .describe(
+      "false chỉ lấy đánh giá chưa phản hồi; true chỉ lấy đánh giá đã phản hồi."
+    ),
+  productId: zod
+    .string()
+    .regex(sellerStoreReviewsListSellerReviewsQueryProductIdRegExp)
+    .optional()
+    .describe(
+      "Chỉ áp dụng cho đánh giá sản phẩm; gồm đánh giá của mọi biến thể thuộc sản phẩm."
+    ),
+})
+
+export const sellerStoreReviewsListSellerReviewsResponseItemsItemReviewIdRegExp =
+  new RegExp(
+    "^(product:[1-9][0-9]{0,18}:[1-9][0-9]{0,18}:[1-9][0-9]{0,18}|store:[1-9][0-9]{0,18}:[1-9][0-9]{0,18})$"
+  )
+export const sellerStoreReviewsListSellerReviewsResponseItemsItemOrderIdRegExp =
+  new RegExp("^[1-9][0-9]{0,18}$")
+export const sellerStoreReviewsListSellerReviewsResponseItemsItemProductIdOneRegExp =
+  new RegExp("^[1-9][0-9]{0,18}$")
+export const sellerStoreReviewsListSellerReviewsResponseNextCursorOneRegExp =
+  new RegExp(
+    "^[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}:[0-9]{2}\\.[0-9]{3}Z\\|(product|store):[0-9:]{3,80}$"
+  )
+
+export const SellerStoreReviewsListSellerReviewsResponse = zod.object({
+  items: zod.array(
+    zod.object({
+      reviewId: zod
+        .string()
+        .regex(
+          sellerStoreReviewsListSellerReviewsResponseItemsItemReviewIdRegExp
+        )
+        .describe(
+          "ID đánh giá có tiền tố: product:orderId:storeId:variantId cho đánh giá sản phẩm (lưu theo dòng biến thể của đơn shop, R-25), store:orderId:storeId cho đánh giá cửa hàng; mỗi thành phần là bigint dương."
+        ),
+      kind: zod.enum(["product", "store"]),
+      orderId: zod
+        .string()
+        .regex(
+          sellerStoreReviewsListSellerReviewsResponseItemsItemOrderIdRegExp
+        ),
+      orderCode: zod.string().nullable().describe("Mã hiển thị của đơn shop."),
+      productId: zod
+        .string()
+        .regex(
+          sellerStoreReviewsListSellerReviewsResponseItemsItemProductIdOneRegExp
+        )
+        .nullable()
+        .describe("null với đánh giá cửa hàng."),
+      productName: zod
+        .string()
+        .nullable()
+        .describe(
+          "Tên sản phẩm theo snapshot dòng hàng; null với đánh giá cửa hàng."
+        ),
+      variantName: zod
+        .string()
+        .nullable()
+        .describe(
+          "Tên biến thể (phân loại) đã mua theo snapshot dòng hàng; null với đánh giá cửa hàng."
+        ),
+      rating: zod.number(),
+      content: zod.string(),
+      imageUrls: zod.array(zod.string()),
+      buyerName: zod
+        .string()
+        .describe(
+          "Tên hiển thị của người mua trong phạm vi đơn hàng của gian hàng."
+        ),
+      buyerAvatarUrl: zod
+        .string()
+        .nullable()
+        .describe("Ảnh đại diện của người mua; null khi chưa có."),
+      createdAt: zod.iso.datetime({ offset: true }),
+      reply: zod
+        .object({
+          content: zod.string(),
+          repliedAt: zod.iso.datetime({ offset: true }),
+        })
+        .nullable(),
+    })
+  ),
+  nextCursor: zod
+    .string()
+    .regex(sellerStoreReviewsListSellerReviewsResponseNextCursorOneRegExp)
+    .describe(
+      "Cursor gồm thời điểm đánh giá UTC và ReviewId, ngăn bằng |; trang kế tiếp lấy bản ghi cũ hơn."
+    )
+    .nullable(),
+  total: zod.number().describe("Tổng số đánh giá sau khi áp bộ lọc."),
+  unrepliedCount: zod
+    .number()
+    .describe(
+      "Số đánh giá chưa phản hồi của gian hàng, không phụ thuộc bộ lọc."
+    ),
+  summary: zod
+    .object({
+      average: zod
+        .number()
+        .nullable()
+        .describe(
+          "Điểm trung bình làm tròn một chữ số thập phân; null khi chưa có đánh giá."
+        ),
+      total: zod.number(),
+      breakdown: zod
+        .object({
+          one: zod.number(),
+          two: zod.number(),
+          three: zod.number(),
+          four: zod.number(),
+          five: zod.number(),
+        })
+        .describe(
+          "Số đánh giá theo từng mức sao, one là 1 sao đến five là 5 sao."
+        ),
+    })
+    .describe("Thống kê toàn bộ đánh giá sản phẩm và cửa hàng của gian hàng."),
+})
+
+/**
+ * S-033 phản hồi một lần cho đánh giá thuộc gian hàng; không sửa hoặc xóa. Đã phản hồi trả 409. Ghi phản hồi và thông báo người mua trong cùng giao dịch.
+ */
+export const sellerStoreReviewsReplyToReviewPathStoreIdRegExp = new RegExp(
+  "^[1-9][0-9]{0,18}$"
+)
+export const sellerStoreReviewsReplyToReviewPathReviewIdRegExp = new RegExp(
+  "^(product:[1-9][0-9]{0,18}:[1-9][0-9]{0,18}:[1-9][0-9]{0,18}|store:[1-9][0-9]{0,18}:[1-9][0-9]{0,18})$"
+)
+
+export const SellerStoreReviewsReplyToReviewParams = zod.object({
+  storeId: zod.string().regex(sellerStoreReviewsReplyToReviewPathStoreIdRegExp),
+  reviewId: zod
+    .string()
+    .regex(sellerStoreReviewsReplyToReviewPathReviewIdRegExp),
+})
+
+export const sellerStoreReviewsReplyToReviewBodyContentMax = 1000
+
+export const sellerStoreReviewsReplyToReviewBodyContentRegExp = new RegExp(
+  "\\S"
+)
+
+export const SellerStoreReviewsReplyToReviewBody = zod.object({
+  content: zod
+    .string()
+    .min(1)
+    .max(sellerStoreReviewsReplyToReviewBodyContentMax)
+    .regex(sellerStoreReviewsReplyToReviewBodyContentRegExp),
+})
+
+/**
+ * Danh sách quản lý/lịch sử đăng video của cửa hàng, mới nhất trước (createdAt giảm dần, videoId giảm dần).
+ */
+export const sellerShortVideosListPathStoreIdRegExp = new RegExp(
+  "^[1-9][0-9]{0,18}$"
+)
+
+export const SellerShortVideosListParams = zod.object({
+  storeId: zod.string().regex(sellerShortVideosListPathStoreIdRegExp),
+})
+
+export const sellerShortVideosListQueryLimitMax = 50
+
+export const sellerShortVideosListQuerySearchMax = 150
+
+export const SellerShortVideosListQueryParams = zod.object({
+  cursor: zod.string().optional(),
+  limit: zod
+    .number()
+    .min(1)
+    .max(sellerShortVideosListQueryLimitMax)
+    .optional()
+    .describe("Mặc định 20."),
+  search: zod
+    .string()
+    .max(sellerShortVideosListQuerySearchMax)
+    .optional()
+    .describe("Tìm theo tiêu đề, không phân biệt hoa thường."),
+})
+
+export const sellerShortVideosListResponseItemsItemVideoIdRegExp = new RegExp(
+  "^[1-9][0-9]{0,18}$"
+)
+export const sellerShortVideosListResponseItemsItemProductsItemProductIdRegExp =
+  new RegExp("^[1-9][0-9]{0,18}$")
+
+export const SellerShortVideosListResponse = zod.object({
+  nextCursor: zod
+    .string()
+    .nullable()
+    .describe("Cursor trang sau; null khi hết."),
+  total: zod.number().describe("Tổng video khớp bộ lọc."),
+  items: zod.array(
+    zod.object({
+      videoId: zod
+        .string()
+        .regex(sellerShortVideosListResponseItemsItemVideoIdRegExp),
+      title: zod.string(),
+      caption: zod.string().nullable(),
+      videoUrl: zod.string(),
+      coverImageUrl: zod.string(),
+      products: zod.array(
+        zod.object({
+          productId: zod
+            .string()
+            .regex(
+              sellerShortVideosListResponseItemsItemProductsItemProductIdRegExp
+            ),
+          name: zod.string(),
+          imageUrl: zod
+            .string()
+            .nullable()
+            .describe("Ảnh đầu tiên hiện tại; null nếu không có."),
+          status: zod
+            .enum(["Hien", "An", "Khoa"])
+            .describe(
+              "Trạng thái hiện tại; sản phẩm An\/Khoa vẫn giữ liên kết nhưng bề mặt công khai không hiển thị."
+            ),
+        })
+      ),
+      createdAt: zod.iso
+        .datetime({ offset: true })
+        .describe("Thời điểm đăng (tạo)."),
+      updatedAt: zod.iso.datetime({ offset: true }),
+    })
+  ),
+})
+
+/**
+ * S-059 đăng video ngắn; công bố ngay, không qua duyệt thủ công.
+ */
+export const sellerShortVideosCreatePathStoreIdRegExp = new RegExp(
+  "^[1-9][0-9]{0,18}$"
+)
+
+export const SellerShortVideosCreateParams = zod.object({
+  storeId: zod.string().regex(sellerShortVideosCreatePathStoreIdRegExp),
+})
+
+export const sellerShortVideosCreateBodyTitleOneMax = 150
+
+export const sellerShortVideosCreateBodyTitleOneRegExp = new RegExp("\\S")
+export const sellerShortVideosCreateBodyCaptionOneMax = 2000
+
+export const sellerShortVideosCreateBodyVideoUrlOneMax = 255
+
+export const sellerShortVideosCreateBodyVideoUrlOneRegExp = new RegExp(
+  "^(?!.\*\\x5c)(https:\/\/[^\/\\s]+\/|\/(?!\/))[^\\s]\*$"
+)
+export const sellerShortVideosCreateBodyCoverImageUrlOneMax = 255
+
+export const sellerShortVideosCreateBodyCoverImageUrlOneRegExp = new RegExp(
+  "^(?!.\*\\x5c)(https:\/\/[^\/\\s]+\/|\/(?!\/))[^\\s]\*$"
+)
+export const sellerShortVideosCreateBodyProductIdsItemRegExp = new RegExp(
+  "^[1-9][0-9]{0,18}$"
+)
+export const sellerShortVideosCreateBodyProductIdsMax = 6
+
+export const SellerShortVideosCreateBody = zod.object({
+  title: zod
+    .string()
+    .min(1)
+    .max(sellerShortVideosCreateBodyTitleOneMax)
+    .regex(sellerShortVideosCreateBodyTitleOneRegExp)
+    .describe("Tiêu đề hiển thị."),
+  caption: zod
+    .string()
+    .max(sellerShortVideosCreateBodyCaptionOneMax)
+    .nullish()
+    .describe("Mô tả ngắn; bỏ trống hoặc null nếu không có."),
+  videoUrl: zod
+    .string()
+    .max(sellerShortVideosCreateBodyVideoUrlOneMax)
+    .regex(sellerShortVideosCreateBodyVideoUrlOneRegExp)
+    .describe("URL tệp video (https hoặc đường dẫn tương đối)."),
+  coverImageUrl: zod
+    .string()
+    .max(sellerShortVideosCreateBodyCoverImageUrlOneMax)
+    .regex(sellerShortVideosCreateBodyCoverImageUrlOneRegExp)
+    .nullish()
+    .describe(
+      "URL ảnh bìa; bỏ trống hoặc null khi video là Cloudinary của hệ thống thì API lấy khung hình giây 1 (...\/video\/upload\/so_1\/<public_id>.jpg). Video ngoài hệ thống bắt buộc có ảnh bìa, thiếu trả 400 COVER_IMAGE_REQUIRED."
+    ),
+  productIds: zod
+    .array(zod.string().regex(sellerShortVideosCreateBodyProductIdsItemRegExp))
+    .max(sellerShortVideosCreateBodyProductIdsMax)
+    .optional()
+    .describe(
+      "Sản phẩm gắn kèm: không trùng, thuộc chính cửa hàng, chưa xóa và không bị khóa; thứ tự là thứ tự hiển thị."
+    ),
+})
+
+export const sellerShortVideosGetShortVideoPathStoreIdRegExp = new RegExp(
+  "^[1-9][0-9]{0,18}$"
+)
+export const sellerShortVideosGetShortVideoPathVideoIdRegExp = new RegExp(
+  "^[1-9][0-9]{0,18}$"
+)
+
+export const SellerShortVideosGetShortVideoParams = zod.object({
+  storeId: zod.string().regex(sellerShortVideosGetShortVideoPathStoreIdRegExp),
+  videoId: zod.string().regex(sellerShortVideosGetShortVideoPathVideoIdRegExp),
+})
+
+export const sellerShortVideosGetShortVideoResponseVideoIdRegExp = new RegExp(
+  "^[1-9][0-9]{0,18}$"
+)
+export const sellerShortVideosGetShortVideoResponseProductsItemProductIdRegExp =
+  new RegExp("^[1-9][0-9]{0,18}$")
+
+export const SellerShortVideosGetShortVideoResponse = zod.object({
+  videoId: zod
+    .string()
+    .regex(sellerShortVideosGetShortVideoResponseVideoIdRegExp),
+  title: zod.string(),
+  caption: zod.string().nullable(),
+  videoUrl: zod.string(),
+  coverImageUrl: zod.string(),
+  products: zod.array(
+    zod.object({
+      productId: zod
+        .string()
+        .regex(
+          sellerShortVideosGetShortVideoResponseProductsItemProductIdRegExp
+        ),
+      name: zod.string(),
+      imageUrl: zod
+        .string()
+        .nullable()
+        .describe("Ảnh đầu tiên hiện tại; null nếu không có."),
+      status: zod
+        .enum(["Hien", "An", "Khoa"])
+        .describe(
+          "Trạng thái hiện tại; sản phẩm An\/Khoa vẫn giữ liên kết nhưng bề mặt công khai không hiển thị."
+        ),
+    })
+  ),
+  createdAt: zod.iso
+    .datetime({ offset: true })
+    .describe("Thời điểm đăng (tạo)."),
+  updatedAt: zod.iso.datetime({ offset: true }),
+})
+
+/**
+ * S-060 cập nhật một phần.
+ */
+export const sellerShortVideosUpdatePathStoreIdRegExp = new RegExp(
+  "^[1-9][0-9]{0,18}$"
+)
+export const sellerShortVideosUpdatePathVideoIdRegExp = new RegExp(
+  "^[1-9][0-9]{0,18}$"
+)
+
+export const SellerShortVideosUpdateParams = zod.object({
+  storeId: zod.string().regex(sellerShortVideosUpdatePathStoreIdRegExp),
+  videoId: zod.string().regex(sellerShortVideosUpdatePathVideoIdRegExp),
+})
+
+export const sellerShortVideosUpdateBodyTitleMax = 150
+
+export const sellerShortVideosUpdateBodyTitleRegExp = new RegExp("\\S")
+export const sellerShortVideosUpdateBodyCaptionOneMax = 2000
+
+export const sellerShortVideosUpdateBodyVideoUrlMax = 255
+
+export const sellerShortVideosUpdateBodyVideoUrlRegExp = new RegExp(
+  "^(?!.\*\\x5c)(https:\/\/[^\/\\s]+\/|\/(?!\/))[^\\s]\*$"
+)
+export const sellerShortVideosUpdateBodyCoverImageUrlOneMax = 255
+
+export const sellerShortVideosUpdateBodyCoverImageUrlOneRegExp = new RegExp(
+  "^(?!.\*\\x5c)(https:\/\/[^\/\\s]+\/|\/(?!\/))[^\\s]\*$"
+)
+export const sellerShortVideosUpdateBodyProductIdsItemRegExp = new RegExp(
+  "^[1-9][0-9]{0,18}$"
+)
+export const sellerShortVideosUpdateBodyProductIdsMax = 6
+
+export const SellerShortVideosUpdateBody = zod.object({
+  title: zod
+    .string()
+    .min(1)
+    .max(sellerShortVideosUpdateBodyTitleMax)
+    .regex(sellerShortVideosUpdateBodyTitleRegExp)
+    .optional(),
+  caption: zod.string().max(sellerShortVideosUpdateBodyCaptionOneMax).nullish(),
+  videoUrl: zod
+    .string()
+    .max(sellerShortVideosUpdateBodyVideoUrlMax)
+    .regex(sellerShortVideosUpdateBodyVideoUrlRegExp)
+    .optional(),
+  coverImageUrl: zod
+    .string()
+    .max(sellerShortVideosUpdateBodyCoverImageUrlOneMax)
+    .regex(sellerShortVideosUpdateBodyCoverImageUrlOneRegExp)
+    .nullish()
+    .describe(
+      "Không gửi: giữ ảnh bìa hiện tại, trừ khi ảnh bìa đang là khung hình tự lấy của video cũ và videoUrl đổi thì lấy lại từ video mới. null: lấy khung hình từ video (mới hoặc hiện tại) nếu là Cloudinary của hệ thống, ngược lại 400 COVER_IMAGE_REQUIRED."
+    ),
+  productIds: zod
+    .array(zod.string().regex(sellerShortVideosUpdateBodyProductIdsItemRegExp))
+    .max(sellerShortVideosUpdateBodyProductIdsMax)
+    .optional()
+    .describe(
+      "Khi truyền thì thay toàn bộ danh sách gắn kèm; mảng rỗng là bỏ hết."
+    ),
+})
+
+export const sellerShortVideosUpdateResponseVideoIdRegExp = new RegExp(
+  "^[1-9][0-9]{0,18}$"
+)
+export const sellerShortVideosUpdateResponseProductsItemProductIdRegExp =
+  new RegExp("^[1-9][0-9]{0,18}$")
+
+export const SellerShortVideosUpdateResponse = zod.object({
+  videoId: zod.string().regex(sellerShortVideosUpdateResponseVideoIdRegExp),
+  title: zod.string(),
+  caption: zod.string().nullable(),
+  videoUrl: zod.string(),
+  coverImageUrl: zod.string(),
+  products: zod.array(
+    zod.object({
+      productId: zod
+        .string()
+        .regex(sellerShortVideosUpdateResponseProductsItemProductIdRegExp),
+      name: zod.string(),
+      imageUrl: zod
+        .string()
+        .nullable()
+        .describe("Ảnh đầu tiên hiện tại; null nếu không có."),
+      status: zod
+        .enum(["Hien", "An", "Khoa"])
+        .describe(
+          "Trạng thái hiện tại; sản phẩm An\/Khoa vẫn giữ liên kết nhưng bề mặt công khai không hiển thị."
+        ),
+    })
+  ),
+  createdAt: zod.iso
+    .datetime({ offset: true })
+    .describe("Thời điểm đăng (tạo)."),
+  updatedAt: zod.iso.datetime({ offset: true }),
+})
+
+/**
+ * S-061 gỡ video bằng xóa cứng (R-23): xóa bản ghi video và liên kết sản phẩm gắn kèm; sau khi gỡ không còn trong danh sách, chi tiết hay bề mặt công khai. Không đếm lượt xem.
+ */
+export const sellerShortVideosRemovePathStoreIdRegExp = new RegExp(
+  "^[1-9][0-9]{0,18}$"
+)
+export const sellerShortVideosRemovePathVideoIdRegExp = new RegExp(
+  "^[1-9][0-9]{0,18}$"
+)
+
+export const SellerShortVideosRemoveParams = zod.object({
+  storeId: zod.string().regex(sellerShortVideosRemovePathStoreIdRegExp),
+  videoId: zod.string().regex(sellerShortVideosRemovePathVideoIdRegExp),
+})
+
+/**
+ * Gửi lại hồ sơ cửa hàng ChuaNop/TuChoi để duyệt. Cần đã lưu hồ sơ chủ (400 OWNER_PROFILE_REQUIRED); nhân viên có quyền duyệt nhận thông báo trong cùng giao dịch.
+ */
 export const sellerStoreSubmissionSubmitPathStoreIdRegExp = new RegExp(
   "^[1-9][0-9]{0,18}$"
 )
@@ -2017,4 +13975,1811 @@ export const SellerStoreSubmissionSubmitResponse = zod.object({
     ),
   verificationStatus: zod.enum(["ChoDuyet"]),
   submittedAt: zod.iso.datetime({ offset: true }),
+})
+
+/**
+ * Danh sách voucher của gian hàng, mới tạo trước (createdAt giảm dần, rồi voucherId giảm dần).
+ */
+export const storeVouchersListPathStoreIdRegExp = new RegExp(
+  "^[1-9][0-9]{0,18}$"
+)
+
+export const StoreVouchersListParams = zod.object({
+  storeId: zod.string().regex(storeVouchersListPathStoreIdRegExp),
+})
+
+export const storeVouchersListQueryCursorMax = 512
+
+export const storeVouchersListQueryLimitMax = 100
+
+export const storeVouchersListQuerySearchMax = 100
+
+export const StoreVouchersListQueryParams = zod.object({
+  cursor: zod.string().max(storeVouchersListQueryCursorMax).optional(),
+  limit: zod
+    .number()
+    .min(1)
+    .max(storeVouchersListQueryLimitMax)
+    .optional()
+    .describe("Mặc định 20, tối đa 100."),
+  status: zod
+    .enum(["SapDienRa", "DangDienRa", "HetLuot", "DaKetThuc"])
+    .optional(),
+  search: zod
+    .string()
+    .max(storeVouchersListQuerySearchMax)
+    .optional()
+    .describe("Tìm theo tên hoặc mã, không phân biệt hoa thường."),
+})
+
+export const storeVouchersListResponseItemsItemVoucherIdRegExp = new RegExp(
+  "^[1-9][0-9]{0,18}$"
+)
+export const storeVouchersListResponseItemsItemStoreIdRegExp = new RegExp(
+  "^[1-9][0-9]{0,18}$"
+)
+export const storeVouchersListResponseItemsItemDiscountValueRegExp = new RegExp(
+  "^[1-9][0-9]{0,14}$"
+)
+export const storeVouchersListResponseItemsItemMaxDiscountOneRegExp =
+  new RegExp("^(0|[1-9][0-9]{0,14})$")
+export const storeVouchersListResponseItemsItemMinOrderValueRegExp = new RegExp(
+  "^(0|[1-9][0-9]{0,14})$"
+)
+
+export const StoreVouchersListResponse = zod.object({
+  nextCursor: zod.string().nullable(),
+  total: zod.number(),
+  items: zod.array(
+    zod.object({
+      voucherId: zod
+        .string()
+        .regex(storeVouchersListResponseItemsItemVoucherIdRegExp),
+      storeId: zod
+        .string()
+        .regex(storeVouchersListResponseItemsItemStoreIdRegExp),
+      name: zod.string(),
+      code: zod.string(),
+      discountType: zod.enum(["SoTien", "PhanTram"]),
+      discountValue: zod
+        .string()
+        .regex(storeVouchersListResponseItemsItemDiscountValueRegExp)
+        .describe(
+          "Giá trị giảm dạng chuỗi số nguyên dương. SoTien: số đồng; PhanTram: 1–100."
+        ),
+      maxDiscount: zod
+        .string()
+        .regex(storeVouchersListResponseItemsItemMaxDiscountOneRegExp)
+        .describe("Số tiền VND nguyên, không âm, dạng chuỗi thập phân.")
+        .nullable(),
+      minOrderValue: zod
+        .string()
+        .regex(storeVouchersListResponseItemsItemMinOrderValueRegExp)
+        .describe("Số tiền VND nguyên, không âm, dạng chuỗi thập phân."),
+      usageLimit: zod.number(),
+      usedCount: zod
+        .number()
+        .describe(
+          "Số đơn shop đã đặt có áp voucher và chưa bị hủy do thanh toán VNPay thất bại\/hết hạn."
+        ),
+      startsAt: zod.iso
+        .datetime({ offset: true })
+        .describe(
+          "Thời điểm ISO 8601 có offset; hiển thị theo Asia\/Ho_Chi_Minh."
+        ),
+      endsAt: zod.iso
+        .datetime({ offset: true })
+        .describe(
+          "Thời điểm ISO 8601 có offset; hiển thị theo Asia\/Ho_Chi_Minh."
+        ),
+      status: zod
+        .enum(["SapDienRa", "DangDienRa", "HetLuot", "DaKetThuc"])
+        .describe(
+          "Trạng thái tính tại thời điểm đọc: SapDienRa trước startsAt; DangDienRa trong thời gian hiệu lực và còn lượt; HetLuot khi usedCount = usageLimit; DaKetThuc sau endsAt hoặc đã kết thúc sớm (S-054)."
+        ),
+      createdAt: zod.iso
+        .datetime({ offset: true })
+        .describe(
+          "Thời điểm ISO 8601 có offset; hiển thị theo Asia\/Ho_Chi_Minh."
+        ),
+      updatedAt: zod.iso
+        .datetime({ offset: true })
+        .describe(
+          "Thời điểm ISO 8601 có offset; hiển thị theo Asia\/Ho_Chi_Minh."
+        ),
+    })
+  ),
+})
+
+/**
+ * S-052: tạo voucher. Mã trùng với voucher khác của cùng gian hàng trả 409; trùng mã với gian hàng khác được phép (R-21).
+ */
+export const storeVouchersCreatePathStoreIdRegExp = new RegExp(
+  "^[1-9][0-9]{0,18}$"
+)
+
+export const StoreVouchersCreateParams = zod.object({
+  storeId: zod.string().regex(storeVouchersCreatePathStoreIdRegExp),
+})
+
+export const storeVouchersCreateBodyNameMax = 100
+
+export const storeVouchersCreateBodyNameRegExp = new RegExp("\\S")
+export const storeVouchersCreateBodyCodeRegExp = new RegExp("^[A-Z0-9]{3,30}$")
+export const storeVouchersCreateBodyDiscountValueRegExp = new RegExp(
+  "^[1-9][0-9]{0,14}$"
+)
+export const storeVouchersCreateBodyMaxDiscountOneRegExp = new RegExp(
+  "^(0|[1-9][0-9]{0,14})$"
+)
+export const storeVouchersCreateBodyMinOrderValueOneRegExp = new RegExp(
+  "^(0|[1-9][0-9]{0,14})$"
+)
+export const storeVouchersCreateBodyUsageLimitMax = 1000000
+
+export const StoreVouchersCreateBody = zod.object({
+  name: zod
+    .string()
+    .min(1)
+    .max(storeVouchersCreateBodyNameMax)
+    .regex(storeVouchersCreateBodyNameRegExp),
+  code: zod
+    .string()
+    .regex(storeVouchersCreateBodyCodeRegExp)
+    .describe(
+      "Mã voucher chữ hoa và số, 3–30 ký tự, duy nhất trong từng gian hàng (R-21); hai gian hàng được dùng cùng mã. DB cần bỏ unique toàn sàn uq_voucher_code, giữ unique (idCuaHang, code)."
+    ),
+  discountType: zod.enum(["SoTien", "PhanTram"]),
+  discountValue: zod
+    .string()
+    .regex(storeVouchersCreateBodyDiscountValueRegExp)
+    .describe(
+      "Giá trị giảm dạng chuỗi số nguyên dương. SoTien: số đồng; PhanTram: 1–100."
+    ),
+  maxDiscount: zod
+    .string()
+    .regex(storeVouchersCreateBodyMaxDiscountOneRegExp)
+    .describe("Số tiền VND nguyên, không âm, dạng chuỗi thập phân.")
+    .nullish()
+    .describe(
+      "Mức giảm tối đa. Bắt buộc khi PhanTram; phải là null hoặc vắng mặt khi SoTien."
+    ),
+  minOrderValue: zod
+    .string()
+    .regex(storeVouchersCreateBodyMinOrderValueOneRegExp)
+    .describe("Số tiền VND nguyên, không âm, dạng chuỗi thập phân.")
+    .optional()
+    .describe(
+      "Giá trị tiền hàng tối thiểu của đơn shop sau giá sỉ, chưa gồm phí giao. Mặc định 0."
+    ),
+  usageLimit: zod
+    .number()
+    .min(1)
+    .max(storeVouchersCreateBodyUsageLimitMax)
+    .describe(
+      "Tổng lượt sử dụng toàn voucher. Mỗi người mua dùng tối đa một lượt."
+    ),
+  startsAt: zod.iso
+    .datetime({ offset: true })
+    .describe("Thời điểm ISO 8601 có offset; hiển thị theo Asia\/Ho_Chi_Minh."),
+  endsAt: zod.iso
+    .datetime({ offset: true })
+    .describe("Thời điểm ISO 8601 có offset; hiển thị theo Asia\/Ho_Chi_Minh.")
+    .describe("Phải sau startsAt."),
+})
+
+/**
+ * Chi tiết voucher (chỉ đọc; voucher không sửa sau khi tạo, R-21).
+ */
+export const storeVouchersGetVoucherPathStoreIdRegExp = new RegExp(
+  "^[1-9][0-9]{0,18}$"
+)
+export const storeVouchersGetVoucherPathVoucherIdRegExp = new RegExp(
+  "^[1-9][0-9]{0,18}$"
+)
+
+export const StoreVouchersGetVoucherParams = zod.object({
+  storeId: zod.string().regex(storeVouchersGetVoucherPathStoreIdRegExp),
+  voucherId: zod.string().regex(storeVouchersGetVoucherPathVoucherIdRegExp),
+})
+
+export const storeVouchersGetVoucherResponseVoucherIdRegExp = new RegExp(
+  "^[1-9][0-9]{0,18}$"
+)
+export const storeVouchersGetVoucherResponseStoreIdRegExp = new RegExp(
+  "^[1-9][0-9]{0,18}$"
+)
+export const storeVouchersGetVoucherResponseDiscountValueRegExp = new RegExp(
+  "^[1-9][0-9]{0,14}$"
+)
+export const storeVouchersGetVoucherResponseMaxDiscountOneRegExp = new RegExp(
+  "^(0|[1-9][0-9]{0,14})$"
+)
+export const storeVouchersGetVoucherResponseMinOrderValueRegExp = new RegExp(
+  "^(0|[1-9][0-9]{0,14})$"
+)
+
+export const StoreVouchersGetVoucherResponse = zod.object({
+  voucherId: zod.string().regex(storeVouchersGetVoucherResponseVoucherIdRegExp),
+  storeId: zod.string().regex(storeVouchersGetVoucherResponseStoreIdRegExp),
+  name: zod.string(),
+  code: zod.string(),
+  discountType: zod.enum(["SoTien", "PhanTram"]),
+  discountValue: zod
+    .string()
+    .regex(storeVouchersGetVoucherResponseDiscountValueRegExp)
+    .describe(
+      "Giá trị giảm dạng chuỗi số nguyên dương. SoTien: số đồng; PhanTram: 1–100."
+    ),
+  maxDiscount: zod
+    .string()
+    .regex(storeVouchersGetVoucherResponseMaxDiscountOneRegExp)
+    .describe("Số tiền VND nguyên, không âm, dạng chuỗi thập phân.")
+    .nullable(),
+  minOrderValue: zod
+    .string()
+    .regex(storeVouchersGetVoucherResponseMinOrderValueRegExp)
+    .describe("Số tiền VND nguyên, không âm, dạng chuỗi thập phân."),
+  usageLimit: zod.number(),
+  usedCount: zod
+    .number()
+    .describe(
+      "Số đơn shop đã đặt có áp voucher và chưa bị hủy do thanh toán VNPay thất bại\/hết hạn."
+    ),
+  startsAt: zod.iso
+    .datetime({ offset: true })
+    .describe("Thời điểm ISO 8601 có offset; hiển thị theo Asia\/Ho_Chi_Minh."),
+  endsAt: zod.iso
+    .datetime({ offset: true })
+    .describe("Thời điểm ISO 8601 có offset; hiển thị theo Asia\/Ho_Chi_Minh."),
+  status: zod
+    .enum(["SapDienRa", "DangDienRa", "HetLuot", "DaKetThuc"])
+    .describe(
+      "Trạng thái tính tại thời điểm đọc: SapDienRa trước startsAt; DangDienRa trong thời gian hiệu lực và còn lượt; HetLuot khi usedCount = usageLimit; DaKetThuc sau endsAt hoặc đã kết thúc sớm (S-054)."
+    ),
+  createdAt: zod.iso
+    .datetime({ offset: true })
+    .describe("Thời điểm ISO 8601 có offset; hiển thị theo Asia\/Ho_Chi_Minh."),
+  updatedAt: zod.iso
+    .datetime({ offset: true })
+    .describe("Thời điểm ISO 8601 có offset; hiển thị theo Asia\/Ho_Chi_Minh."),
+})
+
+/**
+ * S-054: kết thúc sớm; voucher không áp cho checkout mới. Gọi lại trên voucher đã kết thúc trả trạng thái hiện tại. Muốn đổi điều kiện thì kết thúc rồi tạo voucher mới (R-21).
+ */
+export const storeVouchersEndPathStoreIdRegExp = new RegExp(
+  "^[1-9][0-9]{0,18}$"
+)
+export const storeVouchersEndPathVoucherIdRegExp = new RegExp(
+  "^[1-9][0-9]{0,18}$"
+)
+
+export const StoreVouchersEndParams = zod.object({
+  storeId: zod.string().regex(storeVouchersEndPathStoreIdRegExp),
+  voucherId: zod.string().regex(storeVouchersEndPathVoucherIdRegExp),
+})
+
+export const storeVouchersEndResponseVoucherIdRegExp = new RegExp(
+  "^[1-9][0-9]{0,18}$"
+)
+export const storeVouchersEndResponseStoreIdRegExp = new RegExp(
+  "^[1-9][0-9]{0,18}$"
+)
+export const storeVouchersEndResponseDiscountValueRegExp = new RegExp(
+  "^[1-9][0-9]{0,14}$"
+)
+export const storeVouchersEndResponseMaxDiscountOneRegExp = new RegExp(
+  "^(0|[1-9][0-9]{0,14})$"
+)
+export const storeVouchersEndResponseMinOrderValueRegExp = new RegExp(
+  "^(0|[1-9][0-9]{0,14})$"
+)
+
+export const StoreVouchersEndResponse = zod.object({
+  voucherId: zod.string().regex(storeVouchersEndResponseVoucherIdRegExp),
+  storeId: zod.string().regex(storeVouchersEndResponseStoreIdRegExp),
+  name: zod.string(),
+  code: zod.string(),
+  discountType: zod.enum(["SoTien", "PhanTram"]),
+  discountValue: zod
+    .string()
+    .regex(storeVouchersEndResponseDiscountValueRegExp)
+    .describe(
+      "Giá trị giảm dạng chuỗi số nguyên dương. SoTien: số đồng; PhanTram: 1–100."
+    ),
+  maxDiscount: zod
+    .string()
+    .regex(storeVouchersEndResponseMaxDiscountOneRegExp)
+    .describe("Số tiền VND nguyên, không âm, dạng chuỗi thập phân.")
+    .nullable(),
+  minOrderValue: zod
+    .string()
+    .regex(storeVouchersEndResponseMinOrderValueRegExp)
+    .describe("Số tiền VND nguyên, không âm, dạng chuỗi thập phân."),
+  usageLimit: zod.number(),
+  usedCount: zod
+    .number()
+    .describe(
+      "Số đơn shop đã đặt có áp voucher và chưa bị hủy do thanh toán VNPay thất bại\/hết hạn."
+    ),
+  startsAt: zod.iso
+    .datetime({ offset: true })
+    .describe("Thời điểm ISO 8601 có offset; hiển thị theo Asia\/Ho_Chi_Minh."),
+  endsAt: zod.iso
+    .datetime({ offset: true })
+    .describe("Thời điểm ISO 8601 có offset; hiển thị theo Asia\/Ho_Chi_Minh."),
+  status: zod
+    .enum(["SapDienRa", "DangDienRa", "HetLuot", "DaKetThuc"])
+    .describe(
+      "Trạng thái tính tại thời điểm đọc: SapDienRa trước startsAt; DangDienRa trong thời gian hiệu lực và còn lượt; HetLuot khi usedCount = usageLimit; DaKetThuc sau endsAt hoặc đã kết thúc sớm (S-054)."
+    ),
+  createdAt: zod.iso
+    .datetime({ offset: true })
+    .describe("Thời điểm ISO 8601 có offset; hiển thị theo Asia\/Ho_Chi_Minh."),
+  updatedAt: zod.iso
+    .datetime({ offset: true })
+    .describe("Thời điểm ISO 8601 có offset; hiển thị theo Asia\/Ho_Chi_Minh."),
+})
+
+/**
+ * S-064: số dư khả dụng, tiền tạm giữ và trạng thái ví của người bán trong phiên. Chưa có ví thì trả 200 với available = 0 (R-22).
+ */
+export const sellerWalletGetSummaryResponseAvailableOneRegExp = new RegExp(
+  "^(0|[1-9][0-9]{0,14})$"
+)
+export const sellerWalletGetSummaryResponseHeldOneRegExp = new RegExp(
+  "^(0|[1-9][0-9]{0,14})$"
+)
+
+export const SellerWalletGetSummaryResponse = zod.object({
+  available: zod
+    .string()
+    .regex(sellerWalletGetSummaryResponseAvailableOneRegExp)
+    .describe("Số tiền VND nguyên, không âm, dạng chuỗi thập phân.")
+    .describe(
+      "Số dư khả dụng của ví tài khoản người bán; 0 khi chưa có bản ghi ví (R-22)."
+    ),
+  held: zod
+    .string()
+    .regex(sellerWalletGetSummaryResponseHeldOneRegExp)
+    .describe("Số tiền VND nguyên, không âm, dạng chuỗi thập phân.")
+    .describe(
+      "Tiền tạm giữ: tổng tiền hàng ròng (sau giảm giá voucher, không gồm phí giao) của các đơn shop thuộc mọi gian hàng của người bán đã thanh toán (VNPay\/Ví thành công, COD từ khi DaGiao) nhưng chưa giải ngân và chưa DaHuy\/DaHoanTien (R-22). Không nằm trong available."
+    ),
+  status: zod.enum(["HoatDong", "BiKhoa"]),
+})
+
+/**
+ * S-064: lịch sử đối soát, mới nhất trước (createdAt giảm dần, rồi transactionId giảm dần).
+ */
+export const sellerWalletListTransactionsQueryCursorMax = 512
+
+export const sellerWalletListTransactionsQueryLimitMax = 100
+
+export const sellerWalletListTransactionsQueryStoreIdRegExp = new RegExp(
+  "^[1-9][0-9]{0,18}$"
+)
+
+export const SellerWalletListTransactionsQueryParams = zod.object({
+  cursor: zod
+    .string()
+    .max(sellerWalletListTransactionsQueryCursorMax)
+    .optional(),
+  limit: zod
+    .number()
+    .min(1)
+    .max(sellerWalletListTransactionsQueryLimitMax)
+    .optional()
+    .describe("Mặc định 20, tối đa 100."),
+  storeId: zod
+    .string()
+    .regex(sellerWalletListTransactionsQueryStoreIdRegExp)
+    .optional()
+    .describe(
+      "Chỉ giao dịch của gian hàng này; gian hàng phải thuộc người bán."
+    ),
+  type: zod.enum(["NhanTien"]).optional(),
+  from: zod
+    .string()
+    .optional()
+    .describe("Ngày bắt đầu, bao gồm, YYYY-MM-DD theo Asia\/Ho_Chi_Minh."),
+  to: zod
+    .string()
+    .optional()
+    .describe("Ngày kết thúc, bao gồm, YYYY-MM-DD theo Asia\/Ho_Chi_Minh."),
+})
+
+export const sellerWalletListTransactionsResponseItemsItemTransactionIdRegExp =
+  new RegExp("^[1-9][0-9]{0,18}$")
+export const sellerWalletListTransactionsResponseItemsItemAmountRegExp =
+  new RegExp("^-?(0|[1-9][0-9]{0,14})$")
+export const sellerWalletListTransactionsResponseItemsItemStoreIdRegExp =
+  new RegExp("^[1-9][0-9]{0,18}$")
+export const sellerWalletListTransactionsResponseItemsItemOrderIdRegExp =
+  new RegExp("^[1-9][0-9]{0,18}$")
+
+export const SellerWalletListTransactionsResponse = zod.object({
+  nextCursor: zod.string().nullable(),
+  total: zod.number(),
+  items: zod.array(
+    zod.object({
+      transactionId: zod
+        .string()
+        .regex(
+          sellerWalletListTransactionsResponseItemsItemTransactionIdRegExp
+        ),
+      code: zod.string().nullable(),
+      type: zod
+        .enum(["NhanTien"])
+        .describe(
+          "NhanTien: giải ngân đơn shop khi đơn chuyển DaNhan (ghi có), số tiền đã trừ phí sàn; không có giao dịch phí sàn riêng (R-22). Mỗi đơn shop có tối đa một giao dịch NhanTien."
+        ),
+      amount: zod
+        .string()
+        .regex(sellerWalletListTransactionsResponseItemsItemAmountRegExp)
+        .describe(
+          "Số tiền VND nguyên có dấu: dương là ghi có vào ví, âm là ghi nợ."
+        ),
+      status: zod.enum(["DangXuLy", "ThanhCong", "ThatBai"]),
+      createdAt: zod.iso
+        .datetime({ offset: true })
+        .describe(
+          "Thời điểm ISO 8601 có offset; hiển thị theo Asia\/Ho_Chi_Minh."
+        ),
+      completedAt: zod.iso
+        .datetime({ offset: true })
+        .describe(
+          "Thời điểm ISO 8601 có offset; hiển thị theo Asia\/Ho_Chi_Minh."
+        )
+        .nullable(),
+      storeId: zod
+        .string()
+        .regex(sellerWalletListTransactionsResponseItemsItemStoreIdRegExp),
+      storeName: zod.string(),
+      orderId: zod
+        .string()
+        .regex(sellerWalletListTransactionsResponseItemsItemOrderIdRegExp),
+      storeOrderCode: zod.string().nullable(),
+      note: zod.string().nullable(),
+    })
+  ),
+})
+
+/**
+ * Trang cửa hàng công khai theo mã gian hàng cho URL trình duyệt; cùng quy tắc với getPublicStore, mã không phân biệt hoa thường. Gian hàng không tồn tại, chưa duyệt, TamDong hoặc BiKhoa trả 404 (R-23).
+ */
+export const publicStoresByCodeGetPublicStoreByCodePathCodeRegExp = new RegExp(
+  "^[A-Za-z0-9]{1,20}$"
+)
+
+export const PublicStoresByCodeGetPublicStoreByCodeParams = zod.object({
+  code: zod
+    .string()
+    .regex(publicStoresByCodeGetPublicStoreByCodePathCodeRegExp),
+})
+
+export const publicStoresByCodeGetPublicStoreByCodeResponseStoreIdRegExp =
+  new RegExp("^[1-9][0-9]{0,18}$")
+export const publicStoresByCodeGetPublicStoreByCodeResponseRatingAverageOneMin = 0
+export const publicStoresByCodeGetPublicStoreByCodeResponseRatingAverageOneMax = 5
+
+export const publicStoresByCodeGetPublicStoreByCodeResponseResponseRateOneMin = 0
+export const publicStoresByCodeGetPublicStoreByCodeResponseResponseRateOneMax = 100
+
+export const publicStoresByCodeGetPublicStoreByCodeResponseFeaturedProductsItemProductIdRegExp =
+  new RegExp("^[1-9][0-9]{0,18}$")
+export const publicStoresByCodeGetPublicStoreByCodeResponseFeaturedProductsItemPriceOneRegExp =
+  new RegExp("^(0|[1-9][0-9]{0,14})$")
+export const publicStoresByCodeGetPublicStoreByCodeResponseFeaturedProductsItemMaxPriceOneRegExp =
+  new RegExp("^(0|[1-9][0-9]{0,14})$")
+export const publicStoresByCodeGetPublicStoreByCodeResponseFeaturedProductsItemStoreIdRegExp =
+  new RegExp("^[1-9][0-9]{0,18}$")
+export const publicStoresByCodeGetPublicStoreByCodeResponseFeaturedProductsItemRatingAverageOneMin = 0
+export const publicStoresByCodeGetPublicStoreByCodeResponseFeaturedProductsItemRatingAverageOneMax = 5
+
+export const publicStoresByCodeGetPublicStoreByCodeResponseCategoriesItemCategoryIdRegExp =
+  new RegExp("^[1-9][0-9]{0,18}$")
+export const publicStoresByCodeGetPublicStoreByCodeResponseCategoriesItemParentIdOneRegExp =
+  new RegExp("^[1-9][0-9]{0,18}$")
+export const publicStoresByCodeGetPublicStoreByCodeResponseFeaturedCategoryIdsItemRegExp =
+  new RegExp("^[1-9][0-9]{0,18}$")
+
+export const PublicStoresByCodeGetPublicStoreByCodeResponse = zod
+  .object({
+    storeId: zod
+      .string()
+      .regex(publicStoresByCodeGetPublicStoreByCodeResponseStoreIdRegExp),
+    code: zod
+      .string()
+      .describe("Mã gian hàng công khai (CH…) dùng trên URL trình duyệt."),
+    name: zod.string(),
+    imageUrl: zod.string().nullable(),
+    description: zod.string().nullable(),
+    provinceName: zod.string(),
+    openedOn: zod.iso.date().describe("Ngày mở cửa hàng (YYYY-MM-DD)."),
+    ratingAverage: zod
+      .number()
+      .min(publicStoresByCodeGetPublicStoreByCodeResponseRatingAverageOneMin)
+      .max(publicStoresByCodeGetPublicStoreByCodeResponseRatingAverageOneMax)
+      .describe(
+        "Điểm đánh giá trung bình từ 1 đến 5, làm tròn một chữ số thập phân; null khi chưa có đánh giá."
+      )
+      .nullable(),
+    reviewCount: zod.number(),
+    responseRate: zod
+      .number()
+      .min(publicStoresByCodeGetPublicStoreByCodeResponseResponseRateOneMin)
+      .max(publicStoresByCodeGetPublicStoreByCodeResponseResponseRateOneMax)
+      .describe(
+        "Tỷ lệ phản hồi theo phần trăm (0–100) theo công thức R-02; null khi mẫu số bằng 0."
+      )
+      .nullable(),
+    productCount: zod.number(),
+    desktop: zod.object({
+      coverTemplate: zod.string().nullable(),
+      coverImageUrl: zod.string().nullable(),
+      bannerUrls: zod.array(zod.string()),
+    }),
+    mobile: zod.object({
+      coverTemplate: zod.string().nullable(),
+      coverImageUrl: zod.string().nullable(),
+      bannerUrls: zod.array(zod.string()),
+    }),
+    featuredProducts: zod
+      .array(
+        zod
+          .object({
+            productId: zod
+              .string()
+              .regex(
+                publicStoresByCodeGetPublicStoreByCodeResponseFeaturedProductsItemProductIdRegExp
+              ),
+            code: zod
+              .string()
+              .describe(
+                "Mã sản phẩm công khai (SP…) dùng trên URL trình duyệt."
+              ),
+            name: zod.string(),
+            image: zod
+              .string()
+              .nullable()
+              .describe("Ảnh đại diện; null khi sản phẩm chưa có ảnh hợp lệ."),
+            price: zod
+              .string()
+              .regex(
+                publicStoresByCodeGetPublicStoreByCodeResponseFeaturedProductsItemPriceOneRegExp
+              )
+              .describe("Số tiền VND nguyên, biểu diễn bằng chuỗi thập phân.")
+              .describe(
+                "Giá thấp nhất trong các biến thể đang bán (VND), chưa áp giá sỉ."
+              ),
+            maxPrice: zod
+              .string()
+              .regex(
+                publicStoresByCodeGetPublicStoreByCodeResponseFeaturedProductsItemMaxPriceOneRegExp
+              )
+              .describe("Số tiền VND nguyên, biểu diễn bằng chuỗi thập phân.")
+              .describe("Giá cao nhất trong các biến thể đang bán (VND)."),
+            inStock: zod.boolean(),
+            storeId: zod
+              .string()
+              .regex(
+                publicStoresByCodeGetPublicStoreByCodeResponseFeaturedProductsItemStoreIdRegExp
+              ),
+            storeCode: zod
+              .string()
+              .describe(
+                "Mã gian hàng công khai (CH…) dùng trên URL trình duyệt."
+              ),
+            storeName: zod.string(),
+            provinceName: zod
+              .string()
+              .describe("Tên tỉnh\/thành của gian hàng."),
+            ratingAverage: zod
+              .number()
+              .min(
+                publicStoresByCodeGetPublicStoreByCodeResponseFeaturedProductsItemRatingAverageOneMin
+              )
+              .max(
+                publicStoresByCodeGetPublicStoreByCodeResponseFeaturedProductsItemRatingAverageOneMax
+              )
+              .describe(
+                "Điểm đánh giá trung bình từ 1 đến 5, làm tròn một chữ số thập phân; null khi chưa có đánh giá."
+              )
+              .nullable(),
+            reviewCount: zod.number(),
+            soldCount: zod
+              .number()
+              .describe("Tổng số lượng đã bán từ các đơn shop Hoàn thành."),
+          })
+          .describe(
+            "Thẻ sản phẩm công khai dùng ở trang chủ, tìm kiếm, gian hàng và gợi ý."
+          )
+      )
+      .describe(
+        "Tối đa bốn sản phẩm nổi bật còn công khai, theo cấu hình S-010."
+      ),
+    categories: zod.array(
+      zod
+        .object({
+          categoryId: zod
+            .string()
+            .regex(
+              publicStoresByCodeGetPublicStoreByCodeResponseCategoriesItemCategoryIdRegExp
+            ),
+          parentId: zod
+            .string()
+            .regex(
+              publicStoresByCodeGetPublicStoreByCodeResponseCategoriesItemParentIdOneRegExp
+            )
+            .nullable(),
+          name: zod.string(),
+          productCount: zod
+            .number()
+            .describe("Số sản phẩm công khai còn hàng thuộc danh mục."),
+        })
+        .describe("Danh mục shop công khai, tối đa hai cấp (R-02).")
+    ),
+    featuredCategoryIds: zod
+      .array(
+        zod
+          .string()
+          .regex(
+            publicStoresByCodeGetPublicStoreByCodeResponseFeaturedCategoryIdsItemRegExp
+          )
+      )
+      .describe("Danh mục shop được chọn hiển thị nổi bật (S-011)."),
+  })
+  .describe(
+    "Trang cửa hàng công khai; chỉ trả khi gian hàng đã duyệt và HoatDong. Gian hàng TamDong\/BiKhoa bị ẩn hoàn toàn và trả 404 (R-23)."
+  )
+
+/**
+ * C-018: trang cửa hàng công khai. Gian hàng không tồn tại, chưa duyệt, TamDong hoặc BiKhoa trả 404 (R-23).
+ */
+export const publicStoresGetPublicStorePathStoreIdRegExp = new RegExp(
+  "^[1-9][0-9]{0,18}$"
+)
+
+export const PublicStoresGetPublicStoreParams = zod.object({
+  storeId: zod.string().regex(publicStoresGetPublicStorePathStoreIdRegExp),
+})
+
+export const publicStoresGetPublicStoreResponseStoreIdRegExp = new RegExp(
+  "^[1-9][0-9]{0,18}$"
+)
+export const publicStoresGetPublicStoreResponseRatingAverageOneMin = 0
+export const publicStoresGetPublicStoreResponseRatingAverageOneMax = 5
+
+export const publicStoresGetPublicStoreResponseResponseRateOneMin = 0
+export const publicStoresGetPublicStoreResponseResponseRateOneMax = 100
+
+export const publicStoresGetPublicStoreResponseFeaturedProductsItemProductIdRegExp =
+  new RegExp("^[1-9][0-9]{0,18}$")
+export const publicStoresGetPublicStoreResponseFeaturedProductsItemPriceOneRegExp =
+  new RegExp("^(0|[1-9][0-9]{0,14})$")
+export const publicStoresGetPublicStoreResponseFeaturedProductsItemMaxPriceOneRegExp =
+  new RegExp("^(0|[1-9][0-9]{0,14})$")
+export const publicStoresGetPublicStoreResponseFeaturedProductsItemStoreIdRegExp =
+  new RegExp("^[1-9][0-9]{0,18}$")
+export const publicStoresGetPublicStoreResponseFeaturedProductsItemRatingAverageOneMin = 0
+export const publicStoresGetPublicStoreResponseFeaturedProductsItemRatingAverageOneMax = 5
+
+export const publicStoresGetPublicStoreResponseCategoriesItemCategoryIdRegExp =
+  new RegExp("^[1-9][0-9]{0,18}$")
+export const publicStoresGetPublicStoreResponseCategoriesItemParentIdOneRegExp =
+  new RegExp("^[1-9][0-9]{0,18}$")
+export const publicStoresGetPublicStoreResponseFeaturedCategoryIdsItemRegExp =
+  new RegExp("^[1-9][0-9]{0,18}$")
+
+export const PublicStoresGetPublicStoreResponse = zod
+  .object({
+    storeId: zod
+      .string()
+      .regex(publicStoresGetPublicStoreResponseStoreIdRegExp),
+    code: zod
+      .string()
+      .describe("Mã gian hàng công khai (CH…) dùng trên URL trình duyệt."),
+    name: zod.string(),
+    imageUrl: zod.string().nullable(),
+    description: zod.string().nullable(),
+    provinceName: zod.string(),
+    openedOn: zod.iso.date().describe("Ngày mở cửa hàng (YYYY-MM-DD)."),
+    ratingAverage: zod
+      .number()
+      .min(publicStoresGetPublicStoreResponseRatingAverageOneMin)
+      .max(publicStoresGetPublicStoreResponseRatingAverageOneMax)
+      .describe(
+        "Điểm đánh giá trung bình từ 1 đến 5, làm tròn một chữ số thập phân; null khi chưa có đánh giá."
+      )
+      .nullable(),
+    reviewCount: zod.number(),
+    responseRate: zod
+      .number()
+      .min(publicStoresGetPublicStoreResponseResponseRateOneMin)
+      .max(publicStoresGetPublicStoreResponseResponseRateOneMax)
+      .describe(
+        "Tỷ lệ phản hồi theo phần trăm (0–100) theo công thức R-02; null khi mẫu số bằng 0."
+      )
+      .nullable(),
+    productCount: zod.number(),
+    desktop: zod.object({
+      coverTemplate: zod.string().nullable(),
+      coverImageUrl: zod.string().nullable(),
+      bannerUrls: zod.array(zod.string()),
+    }),
+    mobile: zod.object({
+      coverTemplate: zod.string().nullable(),
+      coverImageUrl: zod.string().nullable(),
+      bannerUrls: zod.array(zod.string()),
+    }),
+    featuredProducts: zod
+      .array(
+        zod
+          .object({
+            productId: zod
+              .string()
+              .regex(
+                publicStoresGetPublicStoreResponseFeaturedProductsItemProductIdRegExp
+              ),
+            code: zod
+              .string()
+              .describe(
+                "Mã sản phẩm công khai (SP…) dùng trên URL trình duyệt."
+              ),
+            name: zod.string(),
+            image: zod
+              .string()
+              .nullable()
+              .describe("Ảnh đại diện; null khi sản phẩm chưa có ảnh hợp lệ."),
+            price: zod
+              .string()
+              .regex(
+                publicStoresGetPublicStoreResponseFeaturedProductsItemPriceOneRegExp
+              )
+              .describe("Số tiền VND nguyên, biểu diễn bằng chuỗi thập phân.")
+              .describe(
+                "Giá thấp nhất trong các biến thể đang bán (VND), chưa áp giá sỉ."
+              ),
+            maxPrice: zod
+              .string()
+              .regex(
+                publicStoresGetPublicStoreResponseFeaturedProductsItemMaxPriceOneRegExp
+              )
+              .describe("Số tiền VND nguyên, biểu diễn bằng chuỗi thập phân.")
+              .describe("Giá cao nhất trong các biến thể đang bán (VND)."),
+            inStock: zod.boolean(),
+            storeId: zod
+              .string()
+              .regex(
+                publicStoresGetPublicStoreResponseFeaturedProductsItemStoreIdRegExp
+              ),
+            storeCode: zod
+              .string()
+              .describe(
+                "Mã gian hàng công khai (CH…) dùng trên URL trình duyệt."
+              ),
+            storeName: zod.string(),
+            provinceName: zod
+              .string()
+              .describe("Tên tỉnh\/thành của gian hàng."),
+            ratingAverage: zod
+              .number()
+              .min(
+                publicStoresGetPublicStoreResponseFeaturedProductsItemRatingAverageOneMin
+              )
+              .max(
+                publicStoresGetPublicStoreResponseFeaturedProductsItemRatingAverageOneMax
+              )
+              .describe(
+                "Điểm đánh giá trung bình từ 1 đến 5, làm tròn một chữ số thập phân; null khi chưa có đánh giá."
+              )
+              .nullable(),
+            reviewCount: zod.number(),
+            soldCount: zod
+              .number()
+              .describe("Tổng số lượng đã bán từ các đơn shop Hoàn thành."),
+          })
+          .describe(
+            "Thẻ sản phẩm công khai dùng ở trang chủ, tìm kiếm, gian hàng và gợi ý."
+          )
+      )
+      .describe(
+        "Tối đa bốn sản phẩm nổi bật còn công khai, theo cấu hình S-010."
+      ),
+    categories: zod.array(
+      zod
+        .object({
+          categoryId: zod
+            .string()
+            .regex(
+              publicStoresGetPublicStoreResponseCategoriesItemCategoryIdRegExp
+            ),
+          parentId: zod
+            .string()
+            .regex(
+              publicStoresGetPublicStoreResponseCategoriesItemParentIdOneRegExp
+            )
+            .nullable(),
+          name: zod.string(),
+          productCount: zod
+            .number()
+            .describe("Số sản phẩm công khai còn hàng thuộc danh mục."),
+        })
+        .describe("Danh mục shop công khai, tối đa hai cấp (R-02).")
+    ),
+    featuredCategoryIds: zod
+      .array(
+        zod
+          .string()
+          .regex(
+            publicStoresGetPublicStoreResponseFeaturedCategoryIdsItemRegExp
+          )
+      )
+      .describe("Danh mục shop được chọn hiển thị nổi bật (S-011)."),
+  })
+  .describe(
+    "Trang cửa hàng công khai; chỉ trả khi gian hàng đã duyệt và HoatDong. Gian hàng TamDong\/BiKhoa bị ẩn hoàn toàn và trả 404 (R-23)."
+  )
+
+/**
+ * C-018, C-019: sản phẩm của cửa hàng, lọc theo danh mục shop. Mặc định sort=newest. Gian hàng không công khai (gồm TamDong/BiKhoa) trả 404 (R-23).
+ */
+export const publicStoresListStoreProductsPathStoreIdRegExp = new RegExp(
+  "^[1-9][0-9]{0,18}$"
+)
+
+export const PublicStoresListStoreProductsParams = zod.object({
+  storeId: zod.string().regex(publicStoresListStoreProductsPathStoreIdRegExp),
+})
+
+export const publicStoresListStoreProductsQueryShopCategoryIdRegExp =
+  new RegExp("^[1-9][0-9]{0,18}$")
+export const publicStoresListStoreProductsQueryCursorMax = 512
+
+export const publicStoresListStoreProductsQueryLimitOneMax = 60
+
+export const publicStoresListStoreProductsQueryLimitDefault = 30
+export const publicStoresListStoreProductsQueryMinPriceRegExp = new RegExp(
+  "^(0|[1-9][0-9]{0,14})$"
+)
+export const publicStoresListStoreProductsQueryMaxPriceRegExp = new RegExp(
+  "^(0|[1-9][0-9]{0,14})$"
+)
+export const publicStoresListStoreProductsQueryStockStatusDefault = `ConHang`
+
+export const PublicStoresListStoreProductsQueryParams = zod.object({
+  shopCategoryId: zod
+    .string()
+    .regex(publicStoresListStoreProductsQueryShopCategoryIdRegExp)
+    .optional()
+    .describe(
+      "Danh mục shop; danh mục cấp 1 bao gồm sản phẩm của danh mục con."
+    ),
+  cursor: zod
+    .string()
+    .min(1)
+    .max(publicStoresListStoreProductsQueryCursorMax)
+    .optional(),
+  limit: zod
+    .number()
+    .min(1)
+    .max(publicStoresListStoreProductsQueryLimitOneMax)
+    .describe(
+      "Số bản ghi mỗi trang, tối đa 60. Mặc định 30 cho tìm kiếm và danh sách (R-23); mục sản phẩm trang chủ gửi limit=8 và tải thêm 8 mỗi lần bằng cursor."
+    )
+    .default(publicStoresListStoreProductsQueryLimitDefault),
+  minPrice: zod
+    .string()
+    .regex(publicStoresListStoreProductsQueryMinPriceRegExp)
+    .optional(),
+  maxPrice: zod
+    .string()
+    .regex(publicStoresListStoreProductsQueryMaxPriceRegExp)
+    .optional(),
+  stockStatus: zod
+    .enum(["ConHang", "HetHang", "TatCa"])
+    .describe(
+      "Trạng thái tồn kho dùng để lọc. Mặc định ConHang: ẩn sản phẩm hết hàng (R-17); HetHang chỉ trả sản phẩm hết hàng; TatCa trả cả hai."
+    )
+    .default(publicStoresListStoreProductsQueryStockStatusDefault),
+  sort: zod.enum(["relevance", "priceAsc", "priceDesc", "newest"]).optional(),
+})
+
+export const publicStoresListStoreProductsResponseNextCursorOneMax = 512
+
+export const publicStoresListStoreProductsResponseItemsItemProductIdRegExp =
+  new RegExp("^[1-9][0-9]{0,18}$")
+export const publicStoresListStoreProductsResponseItemsItemPriceOneRegExp =
+  new RegExp("^(0|[1-9][0-9]{0,14})$")
+export const publicStoresListStoreProductsResponseItemsItemMaxPriceOneRegExp =
+  new RegExp("^(0|[1-9][0-9]{0,14})$")
+export const publicStoresListStoreProductsResponseItemsItemStoreIdRegExp =
+  new RegExp("^[1-9][0-9]{0,18}$")
+export const publicStoresListStoreProductsResponseItemsItemRatingAverageOneMin = 0
+export const publicStoresListStoreProductsResponseItemsItemRatingAverageOneMax = 5
+
+export const PublicStoresListStoreProductsResponse = zod.object({
+  nextCursor: zod
+    .string()
+    .min(1)
+    .max(publicStoresListStoreProductsResponseNextCursorOneMax)
+    .describe(
+      "Cursor mờ do backend cấp, gắn với bộ lọc và thứ tự sắp xếp của lần gọi trước."
+    )
+    .nullable(),
+  total: zod.number().describe("Tổng số sản phẩm sau khi áp bộ lọc."),
+  items: zod.array(
+    zod
+      .object({
+        productId: zod
+          .string()
+          .regex(publicStoresListStoreProductsResponseItemsItemProductIdRegExp),
+        code: zod
+          .string()
+          .describe("Mã sản phẩm công khai (SP…) dùng trên URL trình duyệt."),
+        name: zod.string(),
+        image: zod
+          .string()
+          .nullable()
+          .describe("Ảnh đại diện; null khi sản phẩm chưa có ảnh hợp lệ."),
+        price: zod
+          .string()
+          .regex(publicStoresListStoreProductsResponseItemsItemPriceOneRegExp)
+          .describe("Số tiền VND nguyên, biểu diễn bằng chuỗi thập phân.")
+          .describe(
+            "Giá thấp nhất trong các biến thể đang bán (VND), chưa áp giá sỉ."
+          ),
+        maxPrice: zod
+          .string()
+          .regex(
+            publicStoresListStoreProductsResponseItemsItemMaxPriceOneRegExp
+          )
+          .describe("Số tiền VND nguyên, biểu diễn bằng chuỗi thập phân.")
+          .describe("Giá cao nhất trong các biến thể đang bán (VND)."),
+        inStock: zod.boolean(),
+        storeId: zod
+          .string()
+          .regex(publicStoresListStoreProductsResponseItemsItemStoreIdRegExp),
+        storeCode: zod
+          .string()
+          .describe("Mã gian hàng công khai (CH…) dùng trên URL trình duyệt."),
+        storeName: zod.string(),
+        provinceName: zod.string().describe("Tên tỉnh\/thành của gian hàng."),
+        ratingAverage: zod
+          .number()
+          .min(
+            publicStoresListStoreProductsResponseItemsItemRatingAverageOneMin
+          )
+          .max(
+            publicStoresListStoreProductsResponseItemsItemRatingAverageOneMax
+          )
+          .describe(
+            "Điểm đánh giá trung bình từ 1 đến 5, làm tròn một chữ số thập phân; null khi chưa có đánh giá."
+          )
+          .nullable(),
+        reviewCount: zod.number(),
+        soldCount: zod
+          .number()
+          .describe("Tổng số lượng đã bán từ các đơn shop Hoàn thành."),
+      })
+      .describe(
+        "Thẻ sản phẩm công khai dùng ở trang chủ, tìm kiếm, gian hàng và gợi ý."
+      )
+  ),
+})
+
+/**
+ * C-045 đọc công khai đánh giá cửa hàng của gian hàng đã duyệt và đang hiển thị; cùng thứ tự và cursor với C-021.
+ */
+export const shopStoreReviewsListStoreReviewsPathStoreIdRegExp = new RegExp(
+  "^[1-9][0-9]{0,18}$"
+)
+
+export const ShopStoreReviewsListStoreReviewsParams = zod.object({
+  storeId: zod
+    .string()
+    .regex(shopStoreReviewsListStoreReviewsPathStoreIdRegExp),
+})
+
+export const shopStoreReviewsListStoreReviewsQueryCursorRegExp = new RegExp(
+  "^[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}:[0-9]{2}\\.[0-9]{3}Z\\|(product|store):[0-9:]{3,80}$"
+)
+export const shopStoreReviewsListStoreReviewsQueryLimitDefault = 10
+export const shopStoreReviewsListStoreReviewsQueryLimitMax = 50
+
+export const shopStoreReviewsListStoreReviewsQueryRatingMax = 5
+
+export const ShopStoreReviewsListStoreReviewsQueryParams = zod.object({
+  cursor: zod
+    .string()
+    .regex(shopStoreReviewsListStoreReviewsQueryCursorRegExp)
+    .optional(),
+  limit: zod
+    .number()
+    .min(1)
+    .max(shopStoreReviewsListStoreReviewsQueryLimitMax)
+    .default(shopStoreReviewsListStoreReviewsQueryLimitDefault),
+  rating: zod
+    .number()
+    .min(1)
+    .max(shopStoreReviewsListStoreReviewsQueryRatingMax)
+    .optional()
+    .describe("Lọc đúng số sao; không truyền thì lấy tất cả."),
+  withImages: zod
+    .boolean()
+    .optional()
+    .describe("true chỉ lấy đánh giá có ảnh."),
+})
+
+export const shopStoreReviewsListStoreReviewsResponseItemsItemReviewIdRegExp =
+  new RegExp(
+    "^(product:[1-9][0-9]{0,18}:[1-9][0-9]{0,18}:[1-9][0-9]{0,18}|store:[1-9][0-9]{0,18}:[1-9][0-9]{0,18})$"
+  )
+export const shopStoreReviewsListStoreReviewsResponseNextCursorOneRegExp =
+  new RegExp(
+    "^[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}:[0-9]{2}\\.[0-9]{3}Z\\|(product|store):[0-9:]{3,80}$"
+  )
+
+export const ShopStoreReviewsListStoreReviewsResponse = zod.object({
+  items: zod.array(
+    zod
+      .object({
+        reviewId: zod
+          .string()
+          .regex(
+            shopStoreReviewsListStoreReviewsResponseItemsItemReviewIdRegExp
+          )
+          .describe(
+            "ID đánh giá có tiền tố: product:orderId:storeId:variantId cho đánh giá sản phẩm (lưu theo dòng biến thể của đơn shop, R-25), store:orderId:storeId cho đánh giá cửa hàng; mỗi thành phần là bigint dương."
+          ),
+        rating: zod.number(),
+        content: zod.string(),
+        imageUrls: zod.array(zod.string()),
+        reviewerName: zod
+          .string()
+          .describe('Tên người mua đã che một phần, ví dụ \"N\*\*\*n\".'),
+        variantName: zod
+          .string()
+          .nullable()
+          .describe(
+            "Tên biến thể (phân loại) đã mua theo snapshot dòng hàng; null với đánh giá cửa hàng."
+          ),
+        createdAt: zod.iso.datetime({ offset: true }),
+        reply: zod
+          .object({
+            content: zod.string(),
+            repliedAt: zod.iso.datetime({ offset: true }),
+          })
+          .nullable(),
+      })
+      .describe(
+        "Đánh giá công khai: chỉ lộ tên hiển thị đã che của người mua, không lộ ID tài khoản hay mã đơn."
+      )
+  ),
+  nextCursor: zod
+    .string()
+    .regex(shopStoreReviewsListStoreReviewsResponseNextCursorOneRegExp)
+    .describe(
+      "Cursor gồm thời điểm đánh giá UTC và ReviewId, ngăn bằng |; trang kế tiếp lấy bản ghi cũ hơn."
+    )
+    .nullable(),
+  total: zod.number().describe("Tổng số đánh giá sau khi áp bộ lọc."),
+  summary: zod
+    .object({
+      average: zod
+        .number()
+        .nullable()
+        .describe(
+          "Điểm trung bình làm tròn một chữ số thập phân; null khi chưa có đánh giá."
+        ),
+      total: zod.number(),
+      breakdown: zod
+        .object({
+          one: zod.number(),
+          two: zod.number(),
+          three: zod.number(),
+          four: zod.number(),
+          five: zod.number(),
+        })
+        .describe(
+          "Số đánh giá theo từng mức sao, one là 1 sao đến five là 5 sao."
+        ),
+    })
+    .describe(
+      "Thống kê của toàn bộ đánh giá, không phụ thuộc bộ lọc, dùng cho thanh lọc theo sao."
+    ),
+})
+
+/**
+ * C-058 liệt kê báo cáo, khiếu nại và tranh chấp hoàn hàng mà người mua là bên gửi; tạo mới nhất trước, cùng thời điểm theo CaseId giảm dần.
+ */
+export const shopSupportCasesListSupportCasesQueryCursorRegExp = new RegExp(
+  "^[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}:[0-9]{2}\\.[0-9]{3}Z\\|(complaint|report|dispute):[0-9:]{1,40}$"
+)
+export const shopSupportCasesListSupportCasesQueryLimitDefault = 20
+export const shopSupportCasesListSupportCasesQueryLimitMax = 50
+
+export const ShopSupportCasesListSupportCasesQueryParams = zod.object({
+  cursor: zod
+    .string()
+    .regex(shopSupportCasesListSupportCasesQueryCursorRegExp)
+    .optional(),
+  limit: zod
+    .number()
+    .min(1)
+    .max(shopSupportCasesListSupportCasesQueryLimitMax)
+    .default(shopSupportCasesListSupportCasesQueryLimitDefault),
+  kind: zod.enum(["complaint", "report", "dispute"]).optional(),
+  status: zod.enum(["ChoXuLy", "DaXuLy"]).optional(),
+})
+
+export const shopSupportCasesListSupportCasesResponseItemsItemCaseIdRegExp =
+  new RegExp(
+    "^(complaint:[1-9][0-9]{0,18}|report:[1-9][0-9]{0,18}|dispute:[1-9][0-9]{0,18}:[1-9][0-9]{0,18})$"
+  )
+export const shopSupportCasesListSupportCasesResponseItemsItemSubjectOrderIdOneRegExp =
+  new RegExp("^[1-9][0-9]{0,18}$")
+export const shopSupportCasesListSupportCasesResponseItemsItemSubjectStoreIdOneRegExp =
+  new RegExp("^[1-9][0-9]{0,18}$")
+export const shopSupportCasesListSupportCasesResponseItemsItemSubjectProductIdOneRegExp =
+  new RegExp("^[1-9][0-9]{0,18}$")
+export const shopSupportCasesListSupportCasesResponseNextCursorOneRegExp =
+  new RegExp(
+    "^[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}:[0-9]{2}\\.[0-9]{3}Z\\|(complaint|report|dispute):[0-9:]{1,40}$"
+  )
+
+export const ShopSupportCasesListSupportCasesResponse = zod.object({
+  items: zod.array(
+    zod.object({
+      caseId: zod
+        .string()
+        .regex(shopSupportCasesListSupportCasesResponseItemsItemCaseIdRegExp)
+        .describe(
+          "ID hồ sơ dùng chung với Admin (R-05): complaint:id, report:id hoặc dispute:orderId:storeId; mỗi thành phần là bigint dương."
+        ),
+      caseCode: zod
+        .string()
+        .describe(
+          "Mã hồ sơ công khai dùng trên URL trình duyệt; xem CaseCode."
+        ),
+      kind: zod.enum(["complaint", "report", "dispute"]),
+      status: zod
+        .enum(["ChoXuLy", "DaXuLy"])
+        .describe(
+          "ChoXuLy: còn mở; DaXuLy: đã kết luận và khóa bổ sung. Cùng miền với Admin A-029."
+        ),
+      subject: zod.object({
+        orderId: zod
+          .string()
+          .regex(
+            shopSupportCasesListSupportCasesResponseItemsItemSubjectOrderIdOneRegExp
+          )
+          .nullable(),
+        orderCode: zod
+          .string()
+          .nullable()
+          .describe("Mã hiển thị đơn shop hoặc đơn chính."),
+        storeId: zod
+          .string()
+          .regex(
+            shopSupportCasesListSupportCasesResponseItemsItemSubjectStoreIdOneRegExp
+          )
+          .nullable(),
+        storeCode: zod
+          .string()
+          .nullable()
+          .describe(
+            "Mã gian hàng công khai (CH…); null khi hồ sơ không gắn gian hàng."
+          ),
+        storeName: zod.string().nullable(),
+        productId: zod
+          .string()
+          .regex(
+            shopSupportCasesListSupportCasesResponseItemsItemSubjectProductIdOneRegExp
+          )
+          .nullable(),
+        productCode: zod
+          .string()
+          .nullable()
+          .describe(
+            "Mã sản phẩm công khai (SP…); null khi hồ sơ không gắn sản phẩm."
+          ),
+        productName: zod.string().nullable(),
+      }),
+      createdAt: zod.iso.datetime({ offset: true }),
+      closedAt: zod.iso.datetime({ offset: true }).nullable(),
+    })
+  ),
+  nextCursor: zod
+    .string()
+    .regex(shopSupportCasesListSupportCasesResponseNextCursorOneRegExp)
+    .describe(
+      "Cursor gồm thời điểm tạo hồ sơ UTC và CaseId, ngăn bằng |; trang kế tiếp lấy hồ sơ cũ hơn."
+    )
+    .nullable(),
+  total: zod.number().describe("Tổng số hồ sơ sau khi áp bộ lọc."),
+})
+
+/**
+ * C-058 chi tiết hồ sơ theo mã hồ sơ công khai (CaseCode) cho URL trình duyệt. Mã không tồn tại hoặc hồ sơ không do người mua gửi trả 404.
+ */
+export const shopSupportCasesGetSupportCaseByCodePathCaseCodeRegExp =
+  new RegExp("^[A-Za-z0-9]{1,20}(-[1-9][0-9]{0,3})?$")
+
+export const ShopSupportCasesGetSupportCaseByCodeParams = zod.object({
+  caseCode: zod
+    .string()
+    .regex(shopSupportCasesGetSupportCaseByCodePathCaseCodeRegExp),
+})
+
+export const shopSupportCasesGetSupportCaseByCodeResponseOneCaseIdRegExp =
+  new RegExp(
+    "^(complaint:[1-9][0-9]{0,18}|report:[1-9][0-9]{0,18}|dispute:[1-9][0-9]{0,18}:[1-9][0-9]{0,18})$"
+  )
+export const shopSupportCasesGetSupportCaseByCodeResponseOneSubjectOrderIdOneRegExp =
+  new RegExp("^[1-9][0-9]{0,18}$")
+export const shopSupportCasesGetSupportCaseByCodeResponseOneSubjectStoreIdOneRegExp =
+  new RegExp("^[1-9][0-9]{0,18}$")
+export const shopSupportCasesGetSupportCaseByCodeResponseOneSubjectProductIdOneRegExp =
+  new RegExp("^[1-9][0-9]{0,18}$")
+
+export const ShopSupportCasesGetSupportCaseByCodeResponse = zod
+  .object({
+    caseId: zod
+      .string()
+      .regex(shopSupportCasesGetSupportCaseByCodeResponseOneCaseIdRegExp)
+      .describe(
+        "ID hồ sơ dùng chung với Admin (R-05): complaint:id, report:id hoặc dispute:orderId:storeId; mỗi thành phần là bigint dương."
+      ),
+    caseCode: zod
+      .string()
+      .describe("Mã hồ sơ công khai dùng trên URL trình duyệt; xem CaseCode."),
+    kind: zod.enum(["complaint", "report", "dispute"]),
+    status: zod
+      .enum(["ChoXuLy", "DaXuLy"])
+      .describe(
+        "ChoXuLy: còn mở; DaXuLy: đã kết luận và khóa bổ sung. Cùng miền với Admin A-029."
+      ),
+    subject: zod.object({
+      orderId: zod
+        .string()
+        .regex(
+          shopSupportCasesGetSupportCaseByCodeResponseOneSubjectOrderIdOneRegExp
+        )
+        .nullable(),
+      orderCode: zod
+        .string()
+        .nullable()
+        .describe("Mã hiển thị đơn shop hoặc đơn chính."),
+      storeId: zod
+        .string()
+        .regex(
+          shopSupportCasesGetSupportCaseByCodeResponseOneSubjectStoreIdOneRegExp
+        )
+        .nullable(),
+      storeCode: zod
+        .string()
+        .nullable()
+        .describe(
+          "Mã gian hàng công khai (CH…); null khi hồ sơ không gắn gian hàng."
+        ),
+      storeName: zod.string().nullable(),
+      productId: zod
+        .string()
+        .regex(
+          shopSupportCasesGetSupportCaseByCodeResponseOneSubjectProductIdOneRegExp
+        )
+        .nullable(),
+      productCode: zod
+        .string()
+        .nullable()
+        .describe(
+          "Mã sản phẩm công khai (SP…); null khi hồ sơ không gắn sản phẩm."
+        ),
+      productName: zod.string().nullable(),
+    }),
+    createdAt: zod.iso.datetime({ offset: true }),
+    closedAt: zod.iso.datetime({ offset: true }).nullable(),
+  })
+  .and(
+    zod.object({
+      reportReason: zod
+        .enum(["HangGia", "HangCam", "MoTaSai", "Khac"])
+        .nullable()
+        .describe("Lý do báo cáo; null với khiếu nại và tranh chấp."),
+      content: zod
+        .string()
+        .describe(
+          "Nội dung ban đầu: mô tả báo cáo, nội dung khiếu nại hoặc lý do hoàn hàng của tranh chấp."
+        ),
+      canAddEvidence: zod
+        .boolean()
+        .describe("true khi người gọi còn được bổ sung (hồ sơ ChoXuLy)."),
+      evidence: zod.array(
+        zod.object({
+          submittedBy: zod
+            .enum(["NguoiMua", "CuaHang", "NhanVien"])
+            .describe(
+              "Bên gửi; NhanVien chỉ xuất hiện với ghi chú yêu cầu bổ sung công khai."
+            ),
+          note: zod.string().nullable(),
+          urls: zod.array(zod.string()),
+          submittedAt: zod.iso.datetime({ offset: true }),
+        })
+      ),
+      outcome: zod
+        .enum([
+          "ChapNhan",
+          "TuChoi",
+          "ViPham",
+          "KhongViPham",
+          "NguoiMuaThang",
+          "NguoiBanThang",
+        ])
+        .nullable()
+        .describe(
+          "Kết quả công khai theo loại: complaint ChapNhan\/TuChoi, report ViPham\/KhongViPham, dispute NguoiMuaThang\/NguoiBanThang; null khi chưa kết luận."
+        ),
+      resolutionReason: zod
+        .string()
+        .nullable()
+        .describe("Lý do kết luận công khai; null khi chưa kết luận."),
+      history: zod.array(
+        zod
+          .object({
+            action: zod.enum([
+              "Tao",
+              "BoSung",
+              "YeuCauBoSung",
+              "PhanCong",
+              "KetLuan",
+              "Dong",
+            ]),
+            note: zod
+              .string()
+              .nullable()
+              .describe(
+                "Ghi chú công khai cho bên tham gia; null khi không có."
+              ),
+            createdAt: zod.iso.datetime({ offset: true }),
+          })
+          .describe(
+            "Mục lịch sử được phép hiển thị cho bên tham gia; không gồm ID nhân viên, ghi chú nội bộ hoặc dữ liệu của bên khác ngoài phạm vi R-05."
+          )
+      ),
+    })
+  )
+
+/**
+ * C-058 xem chi tiết, bằng chứng, lịch sử công khai và kết quả của hồ sơ thuộc người mua. Hồ sơ của người khác trả 404.
+ */
+export const shopSupportCasesGetSupportCasePathCaseIdRegExp = new RegExp(
+  "^(complaint:[1-9][0-9]{0,18}|report:[1-9][0-9]{0,18}|dispute:[1-9][0-9]{0,18}:[1-9][0-9]{0,18})$"
+)
+
+export const ShopSupportCasesGetSupportCaseParams = zod.object({
+  caseId: zod.string().regex(shopSupportCasesGetSupportCasePathCaseIdRegExp),
+})
+
+export const shopSupportCasesGetSupportCaseResponseOneCaseIdRegExp = new RegExp(
+  "^(complaint:[1-9][0-9]{0,18}|report:[1-9][0-9]{0,18}|dispute:[1-9][0-9]{0,18}:[1-9][0-9]{0,18})$"
+)
+export const shopSupportCasesGetSupportCaseResponseOneSubjectOrderIdOneRegExp =
+  new RegExp("^[1-9][0-9]{0,18}$")
+export const shopSupportCasesGetSupportCaseResponseOneSubjectStoreIdOneRegExp =
+  new RegExp("^[1-9][0-9]{0,18}$")
+export const shopSupportCasesGetSupportCaseResponseOneSubjectProductIdOneRegExp =
+  new RegExp("^[1-9][0-9]{0,18}$")
+
+export const ShopSupportCasesGetSupportCaseResponse = zod
+  .object({
+    caseId: zod
+      .string()
+      .regex(shopSupportCasesGetSupportCaseResponseOneCaseIdRegExp)
+      .describe(
+        "ID hồ sơ dùng chung với Admin (R-05): complaint:id, report:id hoặc dispute:orderId:storeId; mỗi thành phần là bigint dương."
+      ),
+    caseCode: zod
+      .string()
+      .describe("Mã hồ sơ công khai dùng trên URL trình duyệt; xem CaseCode."),
+    kind: zod.enum(["complaint", "report", "dispute"]),
+    status: zod
+      .enum(["ChoXuLy", "DaXuLy"])
+      .describe(
+        "ChoXuLy: còn mở; DaXuLy: đã kết luận và khóa bổ sung. Cùng miền với Admin A-029."
+      ),
+    subject: zod.object({
+      orderId: zod
+        .string()
+        .regex(shopSupportCasesGetSupportCaseResponseOneSubjectOrderIdOneRegExp)
+        .nullable(),
+      orderCode: zod
+        .string()
+        .nullable()
+        .describe("Mã hiển thị đơn shop hoặc đơn chính."),
+      storeId: zod
+        .string()
+        .regex(shopSupportCasesGetSupportCaseResponseOneSubjectStoreIdOneRegExp)
+        .nullable(),
+      storeCode: zod
+        .string()
+        .nullable()
+        .describe(
+          "Mã gian hàng công khai (CH…); null khi hồ sơ không gắn gian hàng."
+        ),
+      storeName: zod.string().nullable(),
+      productId: zod
+        .string()
+        .regex(
+          shopSupportCasesGetSupportCaseResponseOneSubjectProductIdOneRegExp
+        )
+        .nullable(),
+      productCode: zod
+        .string()
+        .nullable()
+        .describe(
+          "Mã sản phẩm công khai (SP…); null khi hồ sơ không gắn sản phẩm."
+        ),
+      productName: zod.string().nullable(),
+    }),
+    createdAt: zod.iso.datetime({ offset: true }),
+    closedAt: zod.iso.datetime({ offset: true }).nullable(),
+  })
+  .and(
+    zod.object({
+      reportReason: zod
+        .enum(["HangGia", "HangCam", "MoTaSai", "Khac"])
+        .nullable()
+        .describe("Lý do báo cáo; null với khiếu nại và tranh chấp."),
+      content: zod
+        .string()
+        .describe(
+          "Nội dung ban đầu: mô tả báo cáo, nội dung khiếu nại hoặc lý do hoàn hàng của tranh chấp."
+        ),
+      canAddEvidence: zod
+        .boolean()
+        .describe("true khi người gọi còn được bổ sung (hồ sơ ChoXuLy)."),
+      evidence: zod.array(
+        zod.object({
+          submittedBy: zod
+            .enum(["NguoiMua", "CuaHang", "NhanVien"])
+            .describe(
+              "Bên gửi; NhanVien chỉ xuất hiện với ghi chú yêu cầu bổ sung công khai."
+            ),
+          note: zod.string().nullable(),
+          urls: zod.array(zod.string()),
+          submittedAt: zod.iso.datetime({ offset: true }),
+        })
+      ),
+      outcome: zod
+        .enum([
+          "ChapNhan",
+          "TuChoi",
+          "ViPham",
+          "KhongViPham",
+          "NguoiMuaThang",
+          "NguoiBanThang",
+        ])
+        .nullable()
+        .describe(
+          "Kết quả công khai theo loại: complaint ChapNhan\/TuChoi, report ViPham\/KhongViPham, dispute NguoiMuaThang\/NguoiBanThang; null khi chưa kết luận."
+        ),
+      resolutionReason: zod
+        .string()
+        .nullable()
+        .describe("Lý do kết luận công khai; null khi chưa kết luận."),
+      history: zod.array(
+        zod
+          .object({
+            action: zod.enum([
+              "Tao",
+              "BoSung",
+              "YeuCauBoSung",
+              "PhanCong",
+              "KetLuan",
+              "Dong",
+            ]),
+            note: zod
+              .string()
+              .nullable()
+              .describe(
+                "Ghi chú công khai cho bên tham gia; null khi không có."
+              ),
+            createdAt: zod.iso.datetime({ offset: true }),
+          })
+          .describe(
+            "Mục lịch sử được phép hiển thị cho bên tham gia; không gồm ID nhân viên, ghi chú nội bộ hoặc dữ liệu của bên khác ngoài phạm vi R-05."
+          )
+      ),
+    })
+  )
+
+/**
+ * C-057 bổ sung ghi chú hoặc URL bằng chứng khi hồ sơ còn ChoXuLy (gồm khi sàn yêu cầu bổ sung). Hồ sơ đã kết luận, kể cả đóng đồng thời, trả 409; tổng URL của hồ sơ vượt 6 trả 409 EVIDENCE_LIMIT_EXCEEDED (R-19).
+ */
+export const shopSupportCasesAddCaseEvidencePathCaseIdRegExp = new RegExp(
+  "^(complaint:[1-9][0-9]{0,18}|report:[1-9][0-9]{0,18}|dispute:[1-9][0-9]{0,18}:[1-9][0-9]{0,18})$"
+)
+
+export const ShopSupportCasesAddCaseEvidenceParams = zod.object({
+  caseId: zod.string().regex(shopSupportCasesAddCaseEvidencePathCaseIdRegExp),
+})
+
+export const shopSupportCasesAddCaseEvidenceBodyNoteMax = 2000
+
+export const shopSupportCasesAddCaseEvidenceBodyNoteRegExp = new RegExp("\\S")
+export const shopSupportCasesAddCaseEvidenceBodyEvidenceUrlsItemMax = 500
+
+export const shopSupportCasesAddCaseEvidenceBodyEvidenceUrlsItemRegExp =
+  new RegExp("^(?!.\*\\x5c)(https:\/\/[^\/\\s]+\/|\/(?!\/))[^\\s]\*$")
+export const shopSupportCasesAddCaseEvidenceBodyEvidenceUrlsMax = 6
+
+export const ShopSupportCasesAddCaseEvidenceBody = zod
+  .object({
+    note: zod
+      .string()
+      .min(1)
+      .max(shopSupportCasesAddCaseEvidenceBodyNoteMax)
+      .regex(shopSupportCasesAddCaseEvidenceBodyNoteRegExp)
+      .optional(),
+    evidenceUrls: zod
+      .array(
+        zod
+          .string()
+          .max(shopSupportCasesAddCaseEvidenceBodyEvidenceUrlsItemMax)
+          .regex(shopSupportCasesAddCaseEvidenceBodyEvidenceUrlsItemRegExp)
+          .describe(
+            "URL ảnh\/video bằng chứng (R-14, R-19): https tuyệt đối hoặc đường dẫn nội bộ bắt đầu bằng '\/'. Mỗi hồ sơ (phiếu hoàn hàng\/tranh chấp, khiếu nại, báo cáo) tối đa 6 URL cho cả hồ sơ, tính gộp mọi lần gửi của mọi bên. Client tải file qua POST \/api\/v1\/uploads\/signature (Cloudinary, purpose evidence) rồi gửi URL; backend không tải hay diễn giải URL."
+          )
+      )
+      .max(shopSupportCasesAddCaseEvidenceBodyEvidenceUrlsMax)
+      .optional()
+      .describe(
+        "URL ảnh\/video bổ sung. Tổng URL của cả hồ sơ (mọi lần gửi của mọi bên, gồm bằng chứng yêu cầu hoàn\/từ chối của shop với tranh chấp) không vượt 6 (R-19); vượt trả 409 EVIDENCE_LIMIT_EXCEEDED. Tải file qua POST \/api\/v1\/uploads\/signature (purpose evidence)."
+      ),
+  })
+  .describe(
+    "Cần ít nhất một trong note hoặc evidenceUrls không rỗng; thiếu cả hai trả 400."
+  )
+
+/**
+ * Cấp chữ ký tải lên Cloudinary theo mục đích và vai trò. 400 khi purpose hoặc ngữ cảnh sai, 403 khi vai trò không được dùng purpose, 404 khi mã ngữ cảnh không thuộc người gọi, 503 UPLOAD_UNAVAILABLE khi máy chủ chưa cấu hình Cloudinary.
+ */
+export const shopUploadsCreateUploadSignatureBodyStoreCodeOneRegExp =
+  new RegExp("^[A-Za-z0-9]{1,20}$")
+export const shopUploadsCreateUploadSignatureBodyProductCodeOneRegExp =
+  new RegExp("^[A-Za-z0-9]{1,20}$")
+export const shopUploadsCreateUploadSignatureBodyCaseCodeOneRegExp = new RegExp(
+  "^[A-Za-z0-9]{1,20}(-[1-9][0-9]{0,3})?$"
+)
+export const shopUploadsCreateUploadSignatureBodyOrderCodeOneRegExp =
+  new RegExp("^[A-Za-z0-9]{1,20}$")
+export const shopUploadsCreateUploadSignatureBodyVideoIdOneRegExp = new RegExp(
+  "^[1-9][0-9]{0,18}$"
+)
+export const shopUploadsCreateUploadSignatureBodyNameMax = 60
+
+export const ShopUploadsCreateUploadSignatureBody = zod
+  .object({
+    purpose: zod.enum([
+      "store-image",
+      "store-banner",
+      "product-image",
+      "variant-image",
+      "video",
+      "video-cover",
+      "identity",
+      "evidence",
+      "review-image",
+      "avatar",
+    ]),
+    storeCode: zod
+      .string()
+      .regex(shopUploadsCreateUploadSignatureBodyStoreCodeOneRegExp)
+      .describe(
+        "Mã nghiệp vụ công khai dùng trên URL trình duyệt (sản phẩm SP…, gian hàng CH…, đơn shop DS…): chỉ gồm chữ và số, tối đa 20 ký tự. Backend lưu chữ in hoa và tra cứu không phân biệt hoa thường."
+      )
+      .optional()
+      .describe("Mã gian hàng (CH…) thuộc người bán."),
+    productCode: zod
+      .string()
+      .regex(shopUploadsCreateUploadSignatureBodyProductCodeOneRegExp)
+      .describe(
+        "Mã nghiệp vụ công khai dùng trên URL trình duyệt (sản phẩm SP…, gian hàng CH…, đơn shop DS…): chỉ gồm chữ và số, tối đa 20 ký tự. Backend lưu chữ in hoa và tra cứu không phân biệt hoa thường."
+      )
+      .optional()
+      .describe("Mã sản phẩm (SP…) thuộc gian hàng của người bán."),
+    caseCode: zod
+      .string()
+      .regex(shopUploadsCreateUploadSignatureBodyCaseCodeOneRegExp)
+      .describe(
+        "Mã hồ sơ công khai cho URL trình duyệt: báo cáo dùng mã báo cáo (BC…), tranh chấp dùng mã tranh chấp (TC…); khiếu nại dùng <mã đơn>-<n> với mã đơn shop (DS…) khi khiếu nại nhắm một đơn shop, ngược lại mã đơn chính (DH…), hoặc KN khi khiếu nại không gắn đơn, và n là thứ tự (từ 1) của khiếu nại trong các khiếu nại của cùng người mua cho cùng đơn đó theo thời điểm gửi rồi ID. Tra cứu không phân biệt hoa thường."
+      )
+      .optional()
+      .describe(
+        "Mã hồ sơ: hoàn hàng (HH…), tranh chấp (TC…), báo cáo (BC…) hoặc khiếu nại (<mã đơn>-<n>). Người mua cần là chủ hồ sơ; người bán chỉ dùng hoàn hàng\/tranh chấp của gian hàng mình."
+      ),
+    orderCode: zod
+      .string()
+      .regex(shopUploadsCreateUploadSignatureBodyOrderCodeOneRegExp)
+      .describe(
+        "Mã nghiệp vụ công khai dùng trên URL trình duyệt (sản phẩm SP…, gian hàng CH…, đơn shop DS…): chỉ gồm chữ và số, tối đa 20 ký tự. Backend lưu chữ in hoa và tra cứu không phân biệt hoa thường."
+      )
+      .optional()
+      .describe("Mã đơn shop (DS…) của người mua, cho ảnh đánh giá."),
+    videoId: zod
+      .string()
+      .regex(shopUploadsCreateUploadSignatureBodyVideoIdOneRegExp)
+      .describe(
+        "ID bigint dương PostgreSQL truyền qua HTTP dạng chuỗi thập phân."
+      )
+      .optional()
+      .describe("ID video ngắn thuộc gian hàng của người bán."),
+    name: zod
+      .string()
+      .min(1)
+      .max(shopUploadsCreateUploadSignatureBodyNameMax)
+      .optional()
+      .describe(
+        "Nhãn ngắn để đặt tên file (ví dụ tên biến thể, mat-truoc\/mat-sau cho CCCD); được chuyển thành chữ thường không dấu."
+      ),
+  })
+  .describe(
+    "Mục đích tải lên quyết định thư mục, loại tài nguyên và quyền: người bán dùng store-image, store-banner, product-image, variant-image, video (video ngắn), video-cover, identity (ảnh CCCD, riêng tư) và evidence; người mua dùng evidence, review-image và avatar (ảnh đại diện, luôn vào thư mục anha\/nguoi-mua\/<chuỗi ổn định theo tài khoản>\/, không nhận ngữ cảnh). Mục đích ngoài vai trò trả 403.\n\nNgữ cảnh tùy chọn đặt file thẳng vào thư mục cuối theo mã nghiệp vụ: store-image\/store-banner dùng storeCode; product-image\/variant-image dùng productCode (storeCode nếu gửi phải khớp); video\/video-cover dùng videoId (storeCode nếu gửi phải khớp); evidence dùng caseCode; review-image dùng orderCode; identity luôn vào thư mục riêng của người bán. Trường ngữ cảnh không thuộc purpose trả 400 UPLOAD_CONTEXT_MISMATCH; mã không tồn tại hoặc không thuộc người gọi trả 404. Thiếu ngữ cảnh thì file vào thư mục tạm anha\/tam\/<id người dùng>\/… và được chuyển vào thư mục cuối khi lưu bản ghi."
+  )
+
+export const ShopUploadsCreateUploadSignatureResponse = zod
+  .object({
+    uploadUrl: zod
+      .string()
+      .describe(
+        "Địa chỉ tải lên https:\/\/api.cloudinary.com\/v1_1\/<cloudName>\/<resourceType>\/upload."
+      ),
+    cloudName: zod.string(),
+    apiKey: zod
+      .string()
+      .describe(
+        "API key công khai của tài khoản Cloudinary, gửi trong trường api_key; không phải secret."
+      ),
+    timestamp: zod.number().describe("Giây Unix (UTC) lúc ký."),
+    signature: zod
+      .string()
+      .describe("SHA-1 hex theo thuật toán chữ ký tải lên của Cloudinary."),
+    publicId: zod
+      .string()
+      .describe(
+        "public_id đầy đủ (gồm thư mục, không có đuôi) client gửi trong trường public_id: thư mục cuối theo mã nghiệp vụ khi có ngữ cảnh, ngược lại anha\/tam\/<id người dùng>\/<purpose>\/<ngẫu nhiên>."
+      ),
+    resourceType: zod.enum(["image", "video"]),
+    deliveryType: zod
+      .enum(["upload", "authenticated"])
+      .describe(
+        "authenticated cho ảnh CCCD (không xem được qua URL công khai; API trả URL có chữ ký cho người được phép xem), upload cho các mục đích còn lại."
+      ),
+    allowedFormats: zod
+      .array(zod.string())
+      .describe(
+        "Định dạng được nhận: ảnh jpg, jpeg, png, webp; video mp4, webm. Cloudinary từ chối định dạng khác."
+      ),
+    maxBytes: zod
+      .number()
+      .describe(
+        "Dung lượng tối đa client cần kiểm tra trước khi tải: ảnh 5 MB, video 50 MB. Cloudinary không thực thi giới hạn này qua chữ ký."
+      ),
+  })
+  .describe(
+    "Chữ ký tải trực tiếp lên Cloudinary (signed direct upload): trình duyệt POST multipart tới uploadUrl với các trường file, api_key = apiKey, timestamp, signature, public_id = publicId, allowed_formats = allowedFormats nối bằng dấu phẩy và type = deliveryType, giữ nguyên giá trị đã ký. API chỉ ký, không nhận file; chữ ký hết hạn khoảng 1 giờ sau timestamp. Sau khi tải xong, client gửi secure_url Cloudinary trả về vào trường URL của API nghiệp vụ như trước."
+  )
+
+/**
+ * C-060: số dư và trạng thái Ví Anhà của người mua trong phiên. Chưa có ví thì trả 200 với available = 0, không trả 404 (R-22).
+ */
+export const buyerWalletGetSummaryResponseAvailableOneRegExp = new RegExp(
+  "^(0|[1-9][0-9]{0,14})$"
+)
+
+export const BuyerWalletGetSummaryResponse = zod.object({
+  available: zod
+    .string()
+    .regex(buyerWalletGetSummaryResponseAvailableOneRegExp)
+    .describe("Số tiền VND nguyên, không âm, dạng chuỗi thập phân.")
+    .describe("Số dư khả dụng; 0 khi người mua chưa có bản ghi ví (R-22)."),
+  status: zod
+    .enum(["HoatDong", "BiKhoa"])
+    .describe("HoatDong hoặc BiKhoa. Ví bị khóa không được dùng thanh toán."),
+})
+
+/**
+ * C-060: lịch sử giao dịch, mới nhất trước (createdAt giảm dần, rồi transactionId giảm dần).
+ */
+export const buyerWalletListTransactionsQueryCursorMax = 512
+
+export const buyerWalletListTransactionsQueryLimitMax = 100
+
+export const BuyerWalletListTransactionsQueryParams = zod.object({
+  cursor: zod
+    .string()
+    .max(buyerWalletListTransactionsQueryCursorMax)
+    .optional(),
+  limit: zod
+    .number()
+    .min(1)
+    .max(buyerWalletListTransactionsQueryLimitMax)
+    .optional()
+    .describe("Mặc định 20, tối đa 100."),
+  type: zod.enum(["ThanhToan", "HoanTien"]).optional(),
+  from: zod
+    .string()
+    .optional()
+    .describe("Ngày bắt đầu, bao gồm, YYYY-MM-DD theo Asia\/Ho_Chi_Minh."),
+  to: zod
+    .string()
+    .optional()
+    .describe("Ngày kết thúc, bao gồm, YYYY-MM-DD theo Asia\/Ho_Chi_Minh."),
+})
+
+export const buyerWalletListTransactionsResponseItemsItemTransactionIdRegExp =
+  new RegExp("^[1-9][0-9]{0,18}$")
+export const buyerWalletListTransactionsResponseItemsItemAmountRegExp =
+  new RegExp("^-?(0|[1-9][0-9]{0,14})$")
+export const buyerWalletListTransactionsResponseItemsItemOrderIdOneRegExp =
+  new RegExp("^[1-9][0-9]{0,18}$")
+export const buyerWalletListTransactionsResponseItemsItemStoreIdOneRegExp =
+  new RegExp("^[1-9][0-9]{0,18}$")
+
+export const BuyerWalletListTransactionsResponse = zod.object({
+  nextCursor: zod.string().nullable(),
+  total: zod.number(),
+  items: zod.array(
+    zod.object({
+      transactionId: zod
+        .string()
+        .regex(buyerWalletListTransactionsResponseItemsItemTransactionIdRegExp),
+      code: zod
+        .string()
+        .nullable()
+        .describe("Mã giao dịch hiển thị; null nếu chưa cấp."),
+      type: zod
+        .enum(["ThanhToan", "HoanTien"])
+        .describe(
+          "Loại giao dịch ví người mua trong bản dev: ThanhToan là ghi nợ khi trả toàn bộ checkout bằng ví; HoanTien là ghi có khi hoàn tiền đơn shop (mọi phương thức, R-15)."
+        ),
+      amount: zod
+        .string()
+        .regex(buyerWalletListTransactionsResponseItemsItemAmountRegExp)
+        .describe(
+          "Số tiền VND nguyên có dấu: dương là ghi có vào ví, âm là ghi nợ."
+        ),
+      status: zod.enum(["DangXuLy", "ThanhCong", "ThatBai"]),
+      createdAt: zod.iso
+        .datetime({ offset: true })
+        .describe(
+          "Thời điểm ISO 8601 có offset; hiển thị theo Asia\/Ho_Chi_Minh."
+        ),
+      completedAt: zod.iso
+        .datetime({ offset: true })
+        .describe(
+          "Thời điểm ISO 8601 có offset; hiển thị theo Asia\/Ho_Chi_Minh."
+        )
+        .nullable(),
+      orderId: zod
+        .string()
+        .regex(buyerWalletListTransactionsResponseItemsItemOrderIdOneRegExp)
+        .nullable()
+        .describe("Đơn chính liên quan."),
+      orderCode: zod.string().nullable(),
+      storeId: zod
+        .string()
+        .regex(buyerWalletListTransactionsResponseItemsItemStoreIdOneRegExp)
+        .nullable()
+        .describe(
+          "Gian hàng của đơn shop với giao dịch HoanTien; null với ThanhToan."
+        ),
+      storeName: zod.string().nullable(),
+      storeOrderCode: zod.string().nullable(),
+      note: zod.string().nullable(),
+    })
+  ),
 })

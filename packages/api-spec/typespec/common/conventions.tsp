@@ -42,6 +42,10 @@ scalar ApiId extends string;
 @doc("Số tiền nguyên theo đơn vị đồng Việt Nam, không dùng số thực trong JSON.")
 scalar VndAmount extends string;
 
+@doc("Mã nghiệp vụ công khai dùng trên URL trình duyệt (sản phẩm SP…, gian hàng CH…, đơn shop DS…): chỉ gồm chữ và số, tối đa 20 ký tự. Backend lưu chữ in hoa và tra cứu không phân biệt hoa thường.")
+@pattern("^[A-Za-z0-9]{1,20}$")
+scalar PublicCode extends string;
+
 @doc("Ngày thuần theo múi giờ nghiệp vụ Việt Nam.")
 scalar VietnamDate extends string;
 

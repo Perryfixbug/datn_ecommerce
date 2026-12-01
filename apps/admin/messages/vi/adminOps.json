@@ -1,0 +1,223 @@
+{
+  "adminOps": {
+    "common": {
+      "loading": "Đang tải dữ liệu…",
+      "retry": "Thử lại",
+      "search": "Tìm kiếm",
+      "pagination": "Phân trang",
+      "previous": "Trang trước",
+      "next": "Trang sau",
+      "cancel": "Hủy",
+      "submitting": "Đang xử lý…",
+      "reason": "Lý do",
+      "reasonPlaceholder": "Nêu rõ lý do để lưu vào lịch sử xử lý và thông báo cho người dùng",
+      "reasonRequired": "Vui lòng nhập lý do.",
+      "reasonTooLong": "Lý do tối đa {max} ký tự.",
+      "loadError": {
+        "notFound": "API nghiệp vụ chưa được mở hoặc không tìm thấy dữ liệu.",
+        "forbidden": "Bạn không có quyền xem nội dung này.",
+        "conflict": "Dữ liệu vừa thay đổi. Vui lòng tải lại.",
+        "invalid": "Bộ lọc không hợp lệ.",
+        "unknown": "Không tải được dữ liệu. Vui lòng thử lại."
+      },
+      "actionError": {
+        "notFound": "API nghiệp vụ chưa được mở hoặc bản ghi không còn tồn tại.",
+        "forbidden": "Bạn không có quyền thực hiện thao tác này.",
+        "conflict": "Trạng thái đã thay đổi. Vui lòng tải lại rồi thử lại.",
+        "invalid": "Dữ liệu gửi lên không hợp lệ.",
+        "unknown": "Thao tác chưa thực hiện được. Vui lòng thử lại."
+      }
+    },
+    "stores": {
+      "title": "Quản lý gian hàng",
+      "description": "Duyệt hồ sơ đăng ký, giám sát và khóa/mở khóa gian hàng trên sàn",
+      "statusFilter": "Lọc theo trạng thái",
+      "tabs": {
+        "all": "Tất cả",
+        "pending": "Chờ duyệt",
+        "active": "Đang hoạt động",
+        "paused": "Tạm đóng",
+        "locked": "Bị khóa"
+      },
+      "searchLabel": "Tìm gian hàng",
+      "searchPlaceholder": "Tìm theo tên gian hàng hoặc mã shop",
+      "loading": "Đang tải danh sách gian hàng…",
+      "columns": {
+        "store": "Gian hàng",
+        "owner": "Chủ sở hữu",
+        "region": "Khu vực",
+        "created": "Ngày tạo",
+        "status": "Trạng thái",
+        "action": "Thao tác"
+      },
+      "noCode": "Chờ cấp mã",
+      "badge": {
+        "pending": "Chờ duyệt",
+        "rejected": "Bị từ chối",
+        "notSubmitted": "Chưa nộp hồ sơ",
+        "active": "Hoạt động",
+        "paused": "Tạm đóng",
+        "locked": "Bị khóa"
+      },
+      "actions": {
+        "review": "Xét duyệt",
+        "detail": "Chi tiết",
+        "unlock": "Mở khóa"
+      },
+      "empty": "Chưa có gian hàng nào ở trạng thái này.",
+      "emptySearch": "Không có gian hàng phù hợp với từ khóa.",
+      "summary": "Hiển thị {from}–{to} trong {total} gian hàng",
+      "unlockDialog": {
+        "title": "Mở khóa gian hàng",
+        "description": "Gian hàng “{name}” sẽ chuyển về Tạm đóng. Người bán tự mở lại gian hàng để bán tiếp; các đơn đã hủy khi khóa không được khôi phục."
+      },
+      "toast": {
+        "unlock": "Đã mở khóa gian hàng."
+      }
+    },
+    "storeReview": {
+      "loading": "Đang tải hồ sơ gian hàng…",
+      "back": "Quay lại danh sách gian hàng",
+      "breadcrumb": "Đường dẫn",
+      "submittedAt": "Hồ sơ gửi lúc {time}",
+      "notSubmitted": "Người bán chưa gửi hồ sơ xác minh",
+      "actions": {
+        "approve": "Phê duyệt",
+        "reject": "Từ chối hồ sơ",
+        "lock": "Khóa gian hàng"
+      },
+      "storeInfo": {
+        "title": "Thông tin cửa hàng",
+        "name": "Tên cửa hàng",
+        "code": "Mã shop",
+        "phone": "Số điện thoại",
+        "address": "Địa chỉ lấy hàng",
+        "openedOn": "Ngày mở cửa hàng",
+        "createdAt": "Ngày tạo",
+        "description": "Mô tả"
+      },
+      "taxInfo": {
+        "title": "Thông tin thuế",
+        "type": "Loại hình",
+        "code": "Mã số thuế",
+        "company": "Tên hộ/doanh nghiệp"
+      },
+      "identity": {
+        "title": "Giấy tờ định danh",
+        "subtitle": "Đối chiếu CCCD của chủ cửa hàng trước khi duyệt",
+        "number": "Số CCCD",
+        "front": "Mặt trước",
+        "back": "Mặt sau",
+        "unavailable": "Không có ảnh",
+        "imagesHidden": "Ảnh CCCD chỉ hiển thị cho nhân viên có quyền duyệt cửa hàng, hoặc người bán chưa cung cấp.",
+        "enlarge": "Phóng to ảnh CCCD {side}",
+        "dialogDescription": "Ảnh CCCD do người bán tải lên, chỉ dùng để đối chiếu hồ sơ.",
+        "openNewTab": "Mở trong tab mới",
+        "close": "Đóng"
+      },
+      "owner": {
+        "title": "Chủ sở hữu",
+        "subtitle": "Thông tin nhạy cảm đã được che một phần",
+        "name": "Họ và tên",
+        "sellerId": "Mã người bán"
+      },
+      "reject": {
+        "title": "Lý do từ chối",
+        "subtitle": "Bắt buộc khi từ chối · gửi kèm thông báo cho người bán",
+        "choose": "Chọn lý do",
+        "note": "Ghi chú thêm",
+        "notePlaceholder": "Hướng dẫn người bán bổ sung hoặc chỉnh sửa hồ sơ"
+      },
+      "presets": {
+        "address": "Địa chỉ lấy hàng không xác minh được",
+        "taxInfo": "Thông tin thuế không khớp",
+        "identity": "Giấy tờ định danh không rõ hoặc không khớp",
+        "description": "Mô tả cửa hàng chưa phù hợp",
+        "duplicate": "Trùng với gian hàng đã bị khóa"
+      },
+      "rejectionReason": "Lý do từ chối trước đó",
+      "history": {
+        "title": "Lịch sử hồ sơ",
+        "submitted": "Người bán gửi hồ sơ",
+        "reviewed": "Hồ sơ đã được xét duyệt",
+        "updated": "Cập nhật gần nhất"
+      },
+      "approveDialog": {
+        "title": "Phê duyệt gian hàng",
+        "description": "Xác nhận phê duyệt hồ sơ của “{name}”. Gian hàng sẽ được xác minh trên sàn."
+      },
+      "rejectDialog": {
+        "title": "Từ chối hồ sơ",
+        "description": "Hồ sơ sẽ bị từ chối với lý do: {reason}"
+      },
+      "lockDialog": {
+        "title": "Khóa gian hàng",
+        "description": "Gian hàng “{name}” sẽ ngừng hiển thị và bán hàng. Lý do được lưu vào lịch sử.",
+        "notice": "Các đơn Chờ xác nhận và Đang chuẩn bị của gian hàng sẽ bị hủy và hoàn toàn bộ tiền vào Ví Anhà của người mua. Đơn Đang giao vẫn tiếp tục giao. Người bán không thể tự mở lại gian hàng bị khóa."
+      },
+      "toast": {
+        "approve": "Đã phê duyệt gian hàng.",
+        "reject": "Đã từ chối hồ sơ gian hàng.",
+        "lock": "Đã khóa gian hàng."
+      }
+    },
+    "accounts": {
+      "title": "Quản lý tài khoản",
+      "description": "Tra cứu và quản lý trạng thái tài khoản theo vai trò.",
+      "roleFilter": "Lọc theo vai trò",
+      "tabs": {
+        "buyer": "Người mua",
+        "seller": "Người bán",
+        "staff": "Nhân viên sàn"
+      },
+      "role": {
+        "NguoiMua": "Người mua",
+        "NguoiBan": "Người bán",
+        "NhanVien": "Nhân viên sàn"
+      },
+      "status": {
+        "HoatDong": "Hoạt động",
+        "BiKhoa": "Bị khóa"
+      },
+      "searchLabel": "Tìm tài khoản",
+      "searchPlaceholder": "Tìm theo họ tên, email hoặc số điện thoại",
+      "statusFilter": "Lọc trạng thái",
+      "allStatuses": "Mọi trạng thái",
+      "loading": "Đang tải danh sách tài khoản…",
+      "columns": {
+        "account": "Tài khoản",
+        "createdAt": "Ngày tạo",
+        "status": "Trạng thái"
+      },
+      "empty": "Chưa có tài khoản nào.",
+      "emptySearch": "Không có tài khoản phù hợp với bộ lọc.",
+      "summary": "Hiển thị {from}–{to} trong {total} tài khoản",
+      "detailLabel": "Chi tiết tài khoản",
+      "fields": {
+        "email": "Email",
+        "phone": "Số điện thoại",
+        "createdAt": "Ngày tạo",
+        "lastLoginAt": "Đăng nhập gần nhất",
+        "updatedAt": "Cập nhật gần nhất"
+      },
+      "lock": "Khóa tài khoản",
+      "unlock": "Mở khóa tài khoản",
+      "unlockShort": "Mở khóa",
+      "staffLocked": "Không thể khóa tài khoản nhân viên sàn tại đây.",
+      "addStaff": "Thêm nhân viên",
+      "addStaffSoon": "Sắp có",
+      "lockDialog": {
+        "title": "Khóa tài khoản",
+        "description": "Tài khoản “{name}” sẽ bị đăng xuất và không thể đăng nhập cho tới khi được mở khóa."
+      },
+      "unlockDialog": {
+        "title": "Mở khóa tài khoản",
+        "description": "Tài khoản “{name}” sẽ được phép đăng nhập trở lại."
+      },
+      "toast": {
+        "lock": "Đã khóa tài khoản.",
+        "unlock": "Đã mở khóa tài khoản."
+      }
+    }
+  }
+}

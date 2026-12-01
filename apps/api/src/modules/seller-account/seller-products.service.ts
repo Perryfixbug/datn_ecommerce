@@ -15,8 +15,15 @@ import type {
   ProductsUpdateVariantBody,
 } from "../../../../../packages/api-contract/src/generated/shop.js"
 import { Prisma } from "../../../generated/prisma/client.js"
+import { displayCode } from "../../common/public-code.js"
 import { storeId as parseId } from "../../common/store-id.js"
 import { PrismaService } from "../../infrastructure/database/prisma.service.js"
+import { labelled, mediaPaths } from "../../common/media-path.js"
+import {
+  type MediaMove,
+  type MediaResolver,
+  MediaService,
+} from "../media/media.service.js"
 
 type Input = z.infer<typeof ProductsCreateBody>
 type Update = z.infer<typeof ProductsUpdateBody>
@@ -113,9 +120,57 @@ function variantData(input: VariantInput) {
   }
 }
 
+function resolveVariant(input: VariantInput, resolve: MediaResolver) {
+  return input.imageUrl === undefined
+    ? input
+    : { ...input, imageUrl: resolve(input.imageUrl) }
+}
+
 @Injectable()
 export class SellerProductsService {
-  constructor(private readonly db: PrismaService) {}
+  constructor(
+    private readonly db: PrismaService,
+    private readonly media: MediaService
+  ) {}
+
+  /**
+   * Ảnh tải tạm của sản phẩm chuyển vào anha/cua-hang/<mã shop>/san-pham/<mã SP>/
+   * anh-<n> và bien-the-<tên biến thể> trước giao dịch (mã SP mới sinh trước).
+   */
+  private productMoves(
+    base: string | null,
+    imageUrls: string[] | undefined,
+    variants: { name: string; imageUrl?: string | null }[]
+  ): MediaMove[] {
+    if (!base) return []
+    return [
+      ...(imageUrls ?? []).map((url, index) => ({
+        url,
+        to: `${base}/anh-${index + 1}`,
+      })),
+      ...variants.map((item) => ({
+        url: item.imageUrl,
+        to: `${base}/${labelled("bien-the", item.name)}`,
+      })),
+    ]
+  }
+
+  /** Thư mục ảnh của sản phẩm đã có; null khi không thuộc người bán (giao dịch sẽ trả 404). */
+  private async productBase(store: bigint, seller: bigint, id: bigint) {
+    const [shop, product] = await Promise.all([
+      this.db.cuaHang.findFirst({
+        where: { idCuaHang: store, idNguoiBan: seller },
+        select: { maShop: true },
+      }),
+      this.db.sanPham.findFirst({
+        where: { idSanPham: id, idCuaHang: store, deletedAt: null },
+        select: { maSanPham: true },
+      }),
+    ])
+    return shop?.maShop && product?.maSanPham
+      ? mediaPaths.product(shop.maShop, product.maSanPham)
+      : null
+  }
 
   async list(store: bigint, seller: bigint, query: Query) {
     await this.ownedStore(this.db, store, seller)
@@ -158,7 +213,24 @@ export class SellerProductsService {
     return product(await this.ownedProduct(this.db, store, id))
   }
 
-  create(store: bigint, seller: bigint, input: Input) {
+  async create(store: bigint, seller: bigint, raw: Input) {
+    const code = displayCode("SP")
+    const shop = await this.db.cuaHang.findFirst({
+      where: { idCuaHang: store, idNguoiBan: seller },
+      select: { maShop: true },
+    })
+    const base = shop?.maShop ? mediaPaths.product(shop.maShop, code) : null
+    const moves = this.productMoves(base, raw.imageUrls, raw.variants)
+    return this.media.commit(seller, moves, (resolve) =>
+      this.insert(store, seller, code, {
+        ...raw,
+        imageUrls: raw.imageUrls.map((url) => resolve(url)),
+        variants: raw.variants.map((item) => resolveVariant(item, resolve)),
+      })
+    )
+  }
+
+  private insert(store: bigint, seller: bigint, code: string, input: Input) {
     return this.write(store, seller, async (tx, shop) => {
       this.requireSelling(shop)
       const category = parseId(input.categoryId)
@@ -176,6 +248,7 @@ export class SellerProductsService {
       const row = await tx.sanPham.create({
         data: {
           idSanPham: nextId(),
+          maSanPham: code,
           idCuaHang: store,
           idDanhMuc: category,
           tenSanPham: input.name.trim(),
@@ -205,7 +278,20 @@ export class SellerProductsService {
     })
   }
 
-  update(store: bigint, seller: bigint, id: bigint, input: Update) {
+  async update(store: bigint, seller: bigint, id: bigint, raw: Update) {
+    const base = await this.productBase(store, seller, id)
+    const moves = this.productMoves(base, raw.imageUrls, [])
+    return this.media.commit(seller, moves, (resolve) =>
+      this.save(store, seller, id, {
+        ...raw,
+        ...(raw.imageUrls
+          ? { imageUrls: raw.imageUrls.map((url) => resolve(url)) }
+          : {}),
+      })
+    )
+  }
+
+  private save(store: bigint, seller: bigint, id: bigint, input: Update) {
     return this.write(store, seller, async (tx, shop) => {
       const row = await this.ownedProduct(tx, store, id)
       if (input.visibility && row.trangThai === "Khoa")
@@ -282,7 +368,27 @@ export class SellerProductsService {
     })
   }
 
-  addVariant(store: bigint, seller: bigint, id: bigint, input: VariantInput) {
+  async addVariant(
+    store: bigint,
+    seller: bigint,
+    id: bigint,
+    raw: VariantInput
+  ) {
+    const base = await this.productBase(store, seller, id)
+    return this.media.commit(
+      seller,
+      this.productMoves(base, [], [raw]),
+      (resolve) =>
+        this.insertVariant(store, seller, id, resolveVariant(raw, resolve))
+    )
+  }
+
+  private insertVariant(
+    store: bigint,
+    seller: bigint,
+    id: bigint,
+    input: VariantInput
+  ) {
     return this.write(store, seller, async (tx) => {
       const row = await this.ownedProduct(tx, store, id)
       if (
@@ -458,15 +564,20 @@ export class SellerProductsService {
     )
       invalid("Danh mục sàn không tồn tại")
     const ids = shopIds?.map(parseId) ?? []
-    if (
-      new Set(ids).size !== ids.length ||
-      (ids.length &&
-        (await tx.danhMucShop.count({
-          where: { idCuaHang: store, idDanhMucShop: { in: ids } },
-        })) !== ids.length)
-    )
+    if (new Set(ids).size !== ids.length)
       invalid("Danh mục shop bị trùng hoặc ngoài phạm vi cửa hàng")
-    return ids
+    if (!ids.length) return ids
+    const rows = await tx.danhMucShop.findMany({
+      where: { idCuaHang: store, idDanhMucShop: { in: ids } },
+      select: { idDanhMucShop: true, idDanhMucShopCha: true },
+    })
+    if (rows.length !== ids.length)
+      invalid("Danh mục shop bị trùng hoặc ngoài phạm vi cửa hàng")
+    // Chọn danh mục con thì sản phẩm cũng thuộc danh mục cha (cùng cửa hàng nhờ khóa ngoại).
+    const effective = new Set(ids)
+    for (const row of rows)
+      if (row.idDanhMucShopCha !== null) effective.add(row.idDanhMucShopCha)
+    return [...effective]
   }
 
   private async checkOpenOrders(

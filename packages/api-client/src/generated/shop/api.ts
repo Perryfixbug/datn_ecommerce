@@ -26,6 +26,8 @@ import type {
   BuyerAccountAddressId,
   BuyerAccountAddressInput,
   BuyerAccountAdministrativeUnits,
+  BuyerAccountBuyerProfileUpdate,
+  BuyerAccountBuyerProfileView,
   BuyerAccountPasswordChange,
   BuyerAccountProfile,
   BuyerAccountProfileUpdate,
@@ -33,27 +35,77 @@ import type {
   BuyerAccountRecoveryInput,
   BuyerAccountRegisterInput,
   BuyerAccountResetInput,
+  BuyerOrdersListBuyerOrders200,
+  BuyerOrdersListBuyerOrdersParams,
+  BuyerWalletListTransactions200,
+  BuyerWalletListTransactionsParams,
+  CatalogSearchSearchProductsParams,
+  CatalogSearchSearchStoresParams,
+  CatalogSearchSuggestKeywordsParams,
+  CheckoutOrdersPlaceHeaders,
+  CheckoutVerifyVnpayReturnParams,
   CommonAuthUser,
   CommonErrorResponse,
   CommonHealthStatus,
   CommonLoginRequest,
   CommonLoginResponse,
   CommonLogoutRequest,
+  CommonPublicCode,
   CommonRefreshRequest,
+  CommonUploadSignature,
   GetCommonConventions200,
   Logout200,
+  OrderCommonDisputeId,
+  OrderCommonEntityId,
+  OrderCommonReturnDetail,
+  OrderCommonReturnRefusalInput,
+  OrderCommonReturnRequestInput,
+  OrderCommonReturnShipmentInput,
   ProductsListParams,
+  PublicProductsGetVariantQuoteParams,
+  PublicProductsListProductsParams,
+  PublicProductsListRecommendationsParams,
+  PublicStoresListStoreProductsParams,
+  SellerAccountOwnerProfile,
+  SellerAccountOwnerProfileInput,
   SellerAccountStoreAppearance,
   SellerAccountStoreAppearanceUpdate,
   SellerAccountStoreCategories,
   SellerAccountStoreDetails,
   SellerAccountStoreList,
+  SellerAccountStoreRegistration,
   SellerAccountStoreUpdate,
   SellerAccountSubmittedStore,
+  SellerAnalyticsExportWorkbookParams,
+  SellerAnalyticsFinance,
+  SellerAnalyticsGetFinanceParams,
+  SellerAnalyticsGetGrowthParams,
+  SellerAnalyticsGetOperationsParams,
+  SellerAnalyticsGetOverviewParams,
+  SellerAnalyticsGetTopProductsParams,
+  SellerAnalyticsGrowth,
+  SellerAnalyticsMarketingAnalytics,
+  SellerAnalyticsOperations,
+  SellerAnalyticsOverview,
+  SellerAnalyticsTopProducts,
   SellerCatalogCategory,
   SellerCatalogCategoryInput,
   SellerCatalogCategoryList,
   SellerCatalogCategoryUpdate,
+  SellerConversationsListSellerConversationsParams,
+  SellerConversationsListSellerMessagesParams,
+  SellerMarketingAnalyticsGetMarketingParams,
+  SellerMessagingAutoReply,
+  SellerMessagingAutoReplyInput,
+  SellerMessagingSellerConversationPage,
+  SellerNotificationsListSellerNotificationsParams,
+  SellerNotificationsSellerNotificationDetail,
+  SellerNotificationsSellerNotificationPage,
+  SellerOrdersListSellerOrders200,
+  SellerOrdersListSellerOrdersParams,
+  SellerOrdersRejectOrderInput,
+  SellerOrdersSellerOrderDetail,
+  SellerOrdersShipmentStatusInput,
   SellerProductsProduct,
   SellerProductsProductInput,
   SellerProductsProductList,
@@ -63,6 +115,87 @@ import type {
   SellerProductsVariantUpdate,
   SellerProductsWholesalePricing,
   SellerProductsWholesalePricingInput,
+  SellerReturnsListSellerReturns200,
+  SellerReturnsListSellerReturnsParams,
+  SellerReviewsReplyInput,
+  SellerReviewsSellerReview,
+  SellerReviewsSellerReviewPage,
+  SellerShortVideosListParams,
+  SellerShortVideosShortVideo,
+  SellerShortVideosShortVideoInput,
+  SellerShortVideosShortVideoList,
+  SellerShortVideosShortVideoUpdate,
+  SellerStoreReviewsListSellerReviewsParams,
+  SellerSupportCasesListSellerCasesParams,
+  SellerSupportSellerDisputeDetail,
+  SellerSupportSellerDisputePage,
+  SellerVouchersVoucher,
+  SellerVouchersVoucherInput,
+  SellerWalletListTransactions200,
+  SellerWalletListTransactionsParams,
+  SellerWalletsSellerWalletSummary,
+  ShopCartCart,
+  ShopCartCartItemInput,
+  ShopCartCartItemUpdate,
+  ShopCatalogKeywordSuggestionList,
+  ShopCatalogProductDetail,
+  ShopCatalogProductPage,
+  ShopCatalogPublicCategoryList,
+  ShopCatalogPublicHomepage,
+  ShopCatalogPublicStore,
+  ShopCatalogRecommendationList,
+  ShopCatalogStorePage,
+  ShopCatalogVariantQuote,
+  ShopCheckoutAddressSelection,
+  ShopCheckoutCheckoutId,
+  ShopCheckoutCheckoutQuote,
+  ShopCheckoutCheckoutVoucherOptions,
+  ShopCheckoutOrderPlacement,
+  ShopCheckoutPlaceOrderInput,
+  ShopCheckoutPreviewInput,
+  ShopCheckoutQuoteConflictBody,
+  ShopCheckoutVnpayIpnAck,
+  ShopCheckoutVnpayReturnResult,
+  ShopCheckoutVoucherApplication,
+  ShopConversationsListConversationsParams,
+  ShopConversationsListMessagesParams,
+  ShopMessagingBuyerConversationPage,
+  ShopMessagingContactInput,
+  ShopMessagingConversationId,
+  ShopMessagingMessage,
+  ShopMessagingMessagePage,
+  ShopMessagingOpenedConversation,
+  ShopMessagingReadResult,
+  ShopMessagingSendMessageInput,
+  ShopNotificationsListNotificationsParams,
+  ShopNotificationsMarkAllResult,
+  ShopNotificationsNotificationDetail,
+  ShopNotificationsNotificationId,
+  ShopNotificationsNotificationPage,
+  ShopOrdersBuyerOrderDetail,
+  ShopOrdersCancelOrderInput,
+  ShopProductReviewsListProductReviewsParams,
+  ShopReviewsOrderReviewStatus,
+  ShopReviewsOwnReview,
+  ShopReviewsProductReviewInput,
+  ShopReviewsPublicReviewPage,
+  ShopReviewsReviewId,
+  ShopReviewsStoreReviewInput,
+  ShopStoreReviewsListStoreReviewsParams,
+  ShopSupportCaseCode,
+  ShopSupportCaseId,
+  ShopSupportCasesListSupportCasesParams,
+  ShopSupportComplaintInput,
+  ShopSupportEvidenceEntry,
+  ShopSupportEvidenceInput,
+  ShopSupportReportInput,
+  ShopSupportSupportCaseDetail,
+  ShopSupportSupportCasePage,
+  ShopUploadsUploadSignatureInput,
+  ShopWalletBuyerWalletSummary,
+  StoreVouchersList200,
+  StoreVouchersListParams,
+  VnpayIpnReceiveParams,
 } from "./models"
 
 import { customAxiosInstance } from "../../lib/axios-instance"
@@ -683,6 +816,1281 @@ export const useBuyerAccountRegisterBuyer = <
   )
 }
 
+/**
+ * C-025: giỏ hàng của người mua trong phiên.
+ */
+export const shopCartGetCart = (
+  options?: SecondParameter<typeof customAxiosInstance>,
+  signal?: AbortSignal
+) => {
+  return customAxiosInstance<ShopCartCart>(
+    { url: `/api/v1/cart`, method: "GET", signal },
+    options
+  )
+}
+
+export const getShopCartGetCartQueryKey = () => {
+  return [`/api/v1/cart`] as const
+}
+
+export const getShopCartGetCartQueryOptions = <
+  TData = Awaited<ReturnType<typeof shopCartGetCart>>,
+  TError = CommonErrorResponse,
+>(options?: {
+  query?: Partial<
+    UseQueryOptions<Awaited<ReturnType<typeof shopCartGetCart>>, TError, TData>
+  >
+  request?: SecondParameter<typeof customAxiosInstance>
+}) => {
+  const { query: queryOptions, request: requestOptions } = options ?? {}
+
+  const queryKey = queryOptions?.queryKey ?? getShopCartGetCartQueryKey()
+
+  const queryFn: QueryFunction<Awaited<ReturnType<typeof shopCartGetCart>>> = ({
+    signal,
+  }) => shopCartGetCart(requestOptions, signal)
+
+  return { queryKey, queryFn, ...queryOptions } as UseQueryOptions<
+    Awaited<ReturnType<typeof shopCartGetCart>>,
+    TError,
+    TData
+  > & { queryKey: DataTag<QueryKey, TData, TError> }
+}
+
+export type ShopCartGetCartQueryResult = NonNullable<
+  Awaited<ReturnType<typeof shopCartGetCart>>
+>
+export type ShopCartGetCartQueryError = CommonErrorResponse
+
+export function useShopCartGetCart<
+  TData = Awaited<ReturnType<typeof shopCartGetCart>>,
+  TError = CommonErrorResponse,
+>(
+  options: {
+    query: Partial<
+      UseQueryOptions<
+        Awaited<ReturnType<typeof shopCartGetCart>>,
+        TError,
+        TData
+      >
+    > &
+      Pick<
+        DefinedInitialDataOptions<
+          Awaited<ReturnType<typeof shopCartGetCart>>,
+          TError,
+          Awaited<ReturnType<typeof shopCartGetCart>>
+        >,
+        "initialData"
+      >
+    request?: SecondParameter<typeof customAxiosInstance>
+  },
+  queryClient?: QueryClient
+): DefinedUseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, TData, TError>
+}
+export function useShopCartGetCart<
+  TData = Awaited<ReturnType<typeof shopCartGetCart>>,
+  TError = CommonErrorResponse,
+>(
+  options?: {
+    query?: Partial<
+      UseQueryOptions<
+        Awaited<ReturnType<typeof shopCartGetCart>>,
+        TError,
+        TData
+      >
+    > &
+      Pick<
+        UndefinedInitialDataOptions<
+          Awaited<ReturnType<typeof shopCartGetCart>>,
+          TError,
+          Awaited<ReturnType<typeof shopCartGetCart>>
+        >,
+        "initialData"
+      >
+    request?: SecondParameter<typeof customAxiosInstance>
+  },
+  queryClient?: QueryClient
+): UseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, TData, TError>
+}
+export function useShopCartGetCart<
+  TData = Awaited<ReturnType<typeof shopCartGetCart>>,
+  TError = CommonErrorResponse,
+>(
+  options?: {
+    query?: Partial<
+      UseQueryOptions<
+        Awaited<ReturnType<typeof shopCartGetCart>>,
+        TError,
+        TData
+      >
+    >
+    request?: SecondParameter<typeof customAxiosInstance>
+  },
+  queryClient?: QueryClient
+): UseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, TData, TError>
+}
+
+export function useShopCartGetCart<
+  TData = Awaited<ReturnType<typeof shopCartGetCart>>,
+  TError = CommonErrorResponse,
+>(
+  options?: {
+    query?: Partial<
+      UseQueryOptions<
+        Awaited<ReturnType<typeof shopCartGetCart>>,
+        TError,
+        TData
+      >
+    >
+    request?: SecondParameter<typeof customAxiosInstance>
+  },
+  queryClient?: QueryClient
+): UseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, TData, TError>
+} {
+  const queryOptions = getShopCartGetCartQueryOptions(options)
+
+  const query = useQuery(queryOptions, queryClient) as UseQueryResult<
+    TData,
+    TError
+  > & { queryKey: DataTag<QueryKey, TData, TError> }
+
+  return { ...query, queryKey: queryOptions.queryKey }
+}
+
+/**
+ * C-023: thêm biến thể vào giỏ. Nếu đã có dòng cùng biến thể thì cộng dồn số lượng (R-21), nên gọi lặp sẽ cộng tiếp; không có khóa chống ghi trùng, client phải khóa nút trong lúc request đang chờ. Trả giỏ sau cập nhật.
+ */
+export const shopCartAddCartItem = (
+  shopCartCartItemInput: ShopCartCartItemInput,
+  options?: SecondParameter<typeof customAxiosInstance>,
+  signal?: AbortSignal
+) => {
+  return customAxiosInstance<ShopCartCart>(
+    {
+      url: `/api/v1/cart/items`,
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      data: shopCartCartItemInput,
+      signal,
+    },
+    options
+  )
+}
+
+export const getShopCartAddCartItemMutationOptions = <
+  TError = CommonErrorResponse,
+  TContext = unknown,
+>(options?: {
+  mutation?: UseMutationOptions<
+    Awaited<ReturnType<typeof shopCartAddCartItem>>,
+    TError,
+    { data: ShopCartCartItemInput },
+    TContext
+  >
+  request?: SecondParameter<typeof customAxiosInstance>
+}): UseMutationOptions<
+  Awaited<ReturnType<typeof shopCartAddCartItem>>,
+  TError,
+  { data: ShopCartCartItemInput },
+  TContext
+> => {
+  const mutationKey = ["shopCartAddCartItem"]
+  const { mutation: mutationOptions, request: requestOptions } = options
+    ? options.mutation &&
+      "mutationKey" in options.mutation &&
+      options.mutation.mutationKey
+      ? options
+      : { ...options, mutation: { ...options.mutation, mutationKey } }
+    : { mutation: { mutationKey }, request: undefined }
+
+  const mutationFn: MutationFunction<
+    Awaited<ReturnType<typeof shopCartAddCartItem>>,
+    { data: ShopCartCartItemInput }
+  > = (props) => {
+    const { data } = props ?? {}
+
+    return shopCartAddCartItem(data, requestOptions)
+  }
+
+  return { mutationFn, ...mutationOptions }
+}
+
+export type ShopCartAddCartItemMutationResult = NonNullable<
+  Awaited<ReturnType<typeof shopCartAddCartItem>>
+>
+export type ShopCartAddCartItemMutationBody = ShopCartCartItemInput
+export type ShopCartAddCartItemMutationError = CommonErrorResponse
+
+export const useShopCartAddCartItem = <
+  TError = CommonErrorResponse,
+  TContext = unknown,
+>(
+  options?: {
+    mutation?: UseMutationOptions<
+      Awaited<ReturnType<typeof shopCartAddCartItem>>,
+      TError,
+      { data: ShopCartCartItemInput },
+      TContext
+    >
+    request?: SecondParameter<typeof customAxiosInstance>
+  },
+  queryClient?: QueryClient
+): UseMutationResult<
+  Awaited<ReturnType<typeof shopCartAddCartItem>>,
+  TError,
+  { data: ShopCartCartItemInput },
+  TContext
+> => {
+  return useMutation(
+    getShopCartAddCartItemMutationOptions(options),
+    queryClient
+  )
+}
+
+/**
+ * C-026, C-027: đổi số lượng hoặc biến thể của một dòng. Trả giỏ sau cập nhật.
+ */
+export const shopCartUpdateCartItem = (
+  itemId: BuyerAccountAddressId,
+  shopCartCartItemUpdate: ShopCartCartItemUpdate,
+  options?: SecondParameter<typeof customAxiosInstance>,
+  signal?: AbortSignal
+) => {
+  return customAxiosInstance<ShopCartCart>(
+    {
+      url: `/api/v1/cart/items/${itemId}`,
+      method: "PATCH",
+      headers: { "Content-Type": "application/json" },
+      data: shopCartCartItemUpdate,
+      signal,
+    },
+    options
+  )
+}
+
+export const getShopCartUpdateCartItemMutationOptions = <
+  TError = CommonErrorResponse,
+  TContext = unknown,
+>(options?: {
+  mutation?: UseMutationOptions<
+    Awaited<ReturnType<typeof shopCartUpdateCartItem>>,
+    TError,
+    { itemId: BuyerAccountAddressId; data: ShopCartCartItemUpdate },
+    TContext
+  >
+  request?: SecondParameter<typeof customAxiosInstance>
+}): UseMutationOptions<
+  Awaited<ReturnType<typeof shopCartUpdateCartItem>>,
+  TError,
+  { itemId: BuyerAccountAddressId; data: ShopCartCartItemUpdate },
+  TContext
+> => {
+  const mutationKey = ["shopCartUpdateCartItem"]
+  const { mutation: mutationOptions, request: requestOptions } = options
+    ? options.mutation &&
+      "mutationKey" in options.mutation &&
+      options.mutation.mutationKey
+      ? options
+      : { ...options, mutation: { ...options.mutation, mutationKey } }
+    : { mutation: { mutationKey }, request: undefined }
+
+  const mutationFn: MutationFunction<
+    Awaited<ReturnType<typeof shopCartUpdateCartItem>>,
+    { itemId: BuyerAccountAddressId; data: ShopCartCartItemUpdate }
+  > = (props) => {
+    const { itemId, data } = props ?? {}
+
+    return shopCartUpdateCartItem(itemId, data, requestOptions)
+  }
+
+  return { mutationFn, ...mutationOptions }
+}
+
+export type ShopCartUpdateCartItemMutationResult = NonNullable<
+  Awaited<ReturnType<typeof shopCartUpdateCartItem>>
+>
+export type ShopCartUpdateCartItemMutationBody = ShopCartCartItemUpdate
+export type ShopCartUpdateCartItemMutationError = CommonErrorResponse
+
+export const useShopCartUpdateCartItem = <
+  TError = CommonErrorResponse,
+  TContext = unknown,
+>(
+  options?: {
+    mutation?: UseMutationOptions<
+      Awaited<ReturnType<typeof shopCartUpdateCartItem>>,
+      TError,
+      { itemId: BuyerAccountAddressId; data: ShopCartCartItemUpdate },
+      TContext
+    >
+    request?: SecondParameter<typeof customAxiosInstance>
+  },
+  queryClient?: QueryClient
+): UseMutationResult<
+  Awaited<ReturnType<typeof shopCartUpdateCartItem>>,
+  TError,
+  { itemId: BuyerAccountAddressId; data: ShopCartCartItemUpdate },
+  TContext
+> => {
+  return useMutation(
+    getShopCartUpdateCartItemMutationOptions(options),
+    queryClient
+  )
+}
+
+/**
+ * C-028: xóa một dòng khỏi giỏ. Trả giỏ sau cập nhật.
+ */
+export const shopCartRemoveCartItem = (
+  itemId: BuyerAccountAddressId,
+  options?: SecondParameter<typeof customAxiosInstance>,
+  signal?: AbortSignal
+) => {
+  return customAxiosInstance<ShopCartCart>(
+    { url: `/api/v1/cart/items/${itemId}`, method: "DELETE", signal },
+    options
+  )
+}
+
+export const getShopCartRemoveCartItemMutationOptions = <
+  TError = CommonErrorResponse,
+  TContext = unknown,
+>(options?: {
+  mutation?: UseMutationOptions<
+    Awaited<ReturnType<typeof shopCartRemoveCartItem>>,
+    TError,
+    { itemId: BuyerAccountAddressId },
+    TContext
+  >
+  request?: SecondParameter<typeof customAxiosInstance>
+}): UseMutationOptions<
+  Awaited<ReturnType<typeof shopCartRemoveCartItem>>,
+  TError,
+  { itemId: BuyerAccountAddressId },
+  TContext
+> => {
+  const mutationKey = ["shopCartRemoveCartItem"]
+  const { mutation: mutationOptions, request: requestOptions } = options
+    ? options.mutation &&
+      "mutationKey" in options.mutation &&
+      options.mutation.mutationKey
+      ? options
+      : { ...options, mutation: { ...options.mutation, mutationKey } }
+    : { mutation: { mutationKey }, request: undefined }
+
+  const mutationFn: MutationFunction<
+    Awaited<ReturnType<typeof shopCartRemoveCartItem>>,
+    { itemId: BuyerAccountAddressId }
+  > = (props) => {
+    const { itemId } = props ?? {}
+
+    return shopCartRemoveCartItem(itemId, requestOptions)
+  }
+
+  return { mutationFn, ...mutationOptions }
+}
+
+export type ShopCartRemoveCartItemMutationResult = NonNullable<
+  Awaited<ReturnType<typeof shopCartRemoveCartItem>>
+>
+
+export type ShopCartRemoveCartItemMutationError = CommonErrorResponse
+
+export const useShopCartRemoveCartItem = <
+  TError = CommonErrorResponse,
+  TContext = unknown,
+>(
+  options?: {
+    mutation?: UseMutationOptions<
+      Awaited<ReturnType<typeof shopCartRemoveCartItem>>,
+      TError,
+      { itemId: BuyerAccountAddressId },
+      TContext
+    >
+    request?: SecondParameter<typeof customAxiosInstance>
+  },
+  queryClient?: QueryClient
+): UseMutationResult<
+  Awaited<ReturnType<typeof shopCartRemoveCartItem>>,
+  TError,
+  { itemId: BuyerAccountAddressId },
+  TContext
+> => {
+  return useMutation(
+    getShopCartRemoveCartItemMutationOptions(options),
+    queryClient
+  )
+}
+
+/**
+ * Danh mục sàn công khai cho điều hướng và bộ lọc.
+ */
+export const publicCategoriesListPublicCategories = (
+  options?: SecondParameter<typeof customAxiosInstance>,
+  signal?: AbortSignal
+) => {
+  return customAxiosInstance<ShopCatalogPublicCategoryList>(
+    { url: `/api/v1/categories`, method: "GET", signal },
+    options
+  )
+}
+
+export const getPublicCategoriesListPublicCategoriesQueryKey = () => {
+  return [`/api/v1/categories`] as const
+}
+
+export const getPublicCategoriesListPublicCategoriesQueryOptions = <
+  TData = Awaited<ReturnType<typeof publicCategoriesListPublicCategories>>,
+  TError = unknown,
+>(options?: {
+  query?: Partial<
+    UseQueryOptions<
+      Awaited<ReturnType<typeof publicCategoriesListPublicCategories>>,
+      TError,
+      TData
+    >
+  >
+  request?: SecondParameter<typeof customAxiosInstance>
+}) => {
+  const { query: queryOptions, request: requestOptions } = options ?? {}
+
+  const queryKey =
+    queryOptions?.queryKey ?? getPublicCategoriesListPublicCategoriesQueryKey()
+
+  const queryFn: QueryFunction<
+    Awaited<ReturnType<typeof publicCategoriesListPublicCategories>>
+  > = ({ signal }) =>
+    publicCategoriesListPublicCategories(requestOptions, signal)
+
+  return { queryKey, queryFn, ...queryOptions } as UseQueryOptions<
+    Awaited<ReturnType<typeof publicCategoriesListPublicCategories>>,
+    TError,
+    TData
+  > & { queryKey: DataTag<QueryKey, TData, TError> }
+}
+
+export type PublicCategoriesListPublicCategoriesQueryResult = NonNullable<
+  Awaited<ReturnType<typeof publicCategoriesListPublicCategories>>
+>
+export type PublicCategoriesListPublicCategoriesQueryError = unknown
+
+export function usePublicCategoriesListPublicCategories<
+  TData = Awaited<ReturnType<typeof publicCategoriesListPublicCategories>>,
+  TError = unknown,
+>(
+  options: {
+    query: Partial<
+      UseQueryOptions<
+        Awaited<ReturnType<typeof publicCategoriesListPublicCategories>>,
+        TError,
+        TData
+      >
+    > &
+      Pick<
+        DefinedInitialDataOptions<
+          Awaited<ReturnType<typeof publicCategoriesListPublicCategories>>,
+          TError,
+          Awaited<ReturnType<typeof publicCategoriesListPublicCategories>>
+        >,
+        "initialData"
+      >
+    request?: SecondParameter<typeof customAxiosInstance>
+  },
+  queryClient?: QueryClient
+): DefinedUseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, TData, TError>
+}
+export function usePublicCategoriesListPublicCategories<
+  TData = Awaited<ReturnType<typeof publicCategoriesListPublicCategories>>,
+  TError = unknown,
+>(
+  options?: {
+    query?: Partial<
+      UseQueryOptions<
+        Awaited<ReturnType<typeof publicCategoriesListPublicCategories>>,
+        TError,
+        TData
+      >
+    > &
+      Pick<
+        UndefinedInitialDataOptions<
+          Awaited<ReturnType<typeof publicCategoriesListPublicCategories>>,
+          TError,
+          Awaited<ReturnType<typeof publicCategoriesListPublicCategories>>
+        >,
+        "initialData"
+      >
+    request?: SecondParameter<typeof customAxiosInstance>
+  },
+  queryClient?: QueryClient
+): UseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, TData, TError>
+}
+export function usePublicCategoriesListPublicCategories<
+  TData = Awaited<ReturnType<typeof publicCategoriesListPublicCategories>>,
+  TError = unknown,
+>(
+  options?: {
+    query?: Partial<
+      UseQueryOptions<
+        Awaited<ReturnType<typeof publicCategoriesListPublicCategories>>,
+        TError,
+        TData
+      >
+    >
+    request?: SecondParameter<typeof customAxiosInstance>
+  },
+  queryClient?: QueryClient
+): UseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, TData, TError>
+}
+
+export function usePublicCategoriesListPublicCategories<
+  TData = Awaited<ReturnType<typeof publicCategoriesListPublicCategories>>,
+  TError = unknown,
+>(
+  options?: {
+    query?: Partial<
+      UseQueryOptions<
+        Awaited<ReturnType<typeof publicCategoriesListPublicCategories>>,
+        TError,
+        TData
+      >
+    >
+    request?: SecondParameter<typeof customAxiosInstance>
+  },
+  queryClient?: QueryClient
+): UseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, TData, TError>
+} {
+  const queryOptions =
+    getPublicCategoriesListPublicCategoriesQueryOptions(options)
+
+  const query = useQuery(queryOptions, queryClient) as UseQueryResult<
+    TData,
+    TError
+  > & { queryKey: DataTag<QueryKey, TData, TError> }
+
+  return { ...query, queryKey: queryOptions.queryKey }
+}
+
+/**
+ * C-030/C-024/C-029: tạo báo giá từ các dòng giỏ đã chọn hoặc từ một biến thể mua ngay, kèm địa chỉ. Không giữ tồn.
+ */
+export const checkoutPreview = (
+  shopCheckoutPreviewInput: ShopCheckoutPreviewInput,
+  options?: SecondParameter<typeof customAxiosInstance>,
+  signal?: AbortSignal
+) => {
+  return customAxiosInstance<ShopCheckoutCheckoutQuote>(
+    {
+      url: `/api/v1/checkout/preview`,
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      data: shopCheckoutPreviewInput,
+      signal,
+    },
+    options
+  )
+}
+
+export const getCheckoutPreviewMutationOptions = <
+  TError = CommonErrorResponse,
+  TContext = unknown,
+>(options?: {
+  mutation?: UseMutationOptions<
+    Awaited<ReturnType<typeof checkoutPreview>>,
+    TError,
+    { data: ShopCheckoutPreviewInput },
+    TContext
+  >
+  request?: SecondParameter<typeof customAxiosInstance>
+}): UseMutationOptions<
+  Awaited<ReturnType<typeof checkoutPreview>>,
+  TError,
+  { data: ShopCheckoutPreviewInput },
+  TContext
+> => {
+  const mutationKey = ["checkoutPreview"]
+  const { mutation: mutationOptions, request: requestOptions } = options
+    ? options.mutation &&
+      "mutationKey" in options.mutation &&
+      options.mutation.mutationKey
+      ? options
+      : { ...options, mutation: { ...options.mutation, mutationKey } }
+    : { mutation: { mutationKey }, request: undefined }
+
+  const mutationFn: MutationFunction<
+    Awaited<ReturnType<typeof checkoutPreview>>,
+    { data: ShopCheckoutPreviewInput }
+  > = (props) => {
+    const { data } = props ?? {}
+
+    return checkoutPreview(data, requestOptions)
+  }
+
+  return { mutationFn, ...mutationOptions }
+}
+
+export type CheckoutPreviewMutationResult = NonNullable<
+  Awaited<ReturnType<typeof checkoutPreview>>
+>
+export type CheckoutPreviewMutationBody = ShopCheckoutPreviewInput
+export type CheckoutPreviewMutationError = CommonErrorResponse
+
+export const useCheckoutPreview = <
+  TError = CommonErrorResponse,
+  TContext = unknown,
+>(
+  options?: {
+    mutation?: UseMutationOptions<
+      Awaited<ReturnType<typeof checkoutPreview>>,
+      TError,
+      { data: ShopCheckoutPreviewInput },
+      TContext
+    >
+    request?: SecondParameter<typeof customAxiosInstance>
+  },
+  queryClient?: QueryClient
+): UseMutationResult<
+  Awaited<ReturnType<typeof checkoutPreview>>,
+  TError,
+  { data: ShopCheckoutPreviewInput },
+  TContext
+> => {
+  return useMutation(getCheckoutPreviewMutationOptions(options), queryClient)
+}
+
+/**
+ * C-035: storefront gửi lại tham số Return URL để đọc kết quả thanh toán của đơn thuộc người mua.
+ */
+export const checkoutVerifyVnpayReturn = (
+  params?: CheckoutVerifyVnpayReturnParams,
+  options?: SecondParameter<typeof customAxiosInstance>,
+  signal?: AbortSignal
+) => {
+  return customAxiosInstance<ShopCheckoutVnpayReturnResult>(
+    { url: `/api/v1/checkout/vnpay/return`, method: "GET", params, signal },
+    options
+  )
+}
+
+export const getCheckoutVerifyVnpayReturnQueryKey = (
+  params?: CheckoutVerifyVnpayReturnParams
+) => {
+  return [`/api/v1/checkout/vnpay/return`, ...(params ? [params] : [])] as const
+}
+
+export const getCheckoutVerifyVnpayReturnQueryOptions = <
+  TData = Awaited<ReturnType<typeof checkoutVerifyVnpayReturn>>,
+  TError = CommonErrorResponse,
+>(
+  params?: CheckoutVerifyVnpayReturnParams,
+  options?: {
+    query?: Partial<
+      UseQueryOptions<
+        Awaited<ReturnType<typeof checkoutVerifyVnpayReturn>>,
+        TError,
+        TData
+      >
+    >
+    request?: SecondParameter<typeof customAxiosInstance>
+  }
+) => {
+  const { query: queryOptions, request: requestOptions } = options ?? {}
+
+  const queryKey =
+    queryOptions?.queryKey ?? getCheckoutVerifyVnpayReturnQueryKey(params)
+
+  const queryFn: QueryFunction<
+    Awaited<ReturnType<typeof checkoutVerifyVnpayReturn>>
+  > = ({ signal }) => checkoutVerifyVnpayReturn(params, requestOptions, signal)
+
+  return { queryKey, queryFn, ...queryOptions } as UseQueryOptions<
+    Awaited<ReturnType<typeof checkoutVerifyVnpayReturn>>,
+    TError,
+    TData
+  > & { queryKey: DataTag<QueryKey, TData, TError> }
+}
+
+export type CheckoutVerifyVnpayReturnQueryResult = NonNullable<
+  Awaited<ReturnType<typeof checkoutVerifyVnpayReturn>>
+>
+export type CheckoutVerifyVnpayReturnQueryError = CommonErrorResponse
+
+export function useCheckoutVerifyVnpayReturn<
+  TData = Awaited<ReturnType<typeof checkoutVerifyVnpayReturn>>,
+  TError = CommonErrorResponse,
+>(
+  params: undefined | CheckoutVerifyVnpayReturnParams,
+  options: {
+    query: Partial<
+      UseQueryOptions<
+        Awaited<ReturnType<typeof checkoutVerifyVnpayReturn>>,
+        TError,
+        TData
+      >
+    > &
+      Pick<
+        DefinedInitialDataOptions<
+          Awaited<ReturnType<typeof checkoutVerifyVnpayReturn>>,
+          TError,
+          Awaited<ReturnType<typeof checkoutVerifyVnpayReturn>>
+        >,
+        "initialData"
+      >
+    request?: SecondParameter<typeof customAxiosInstance>
+  },
+  queryClient?: QueryClient
+): DefinedUseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, TData, TError>
+}
+export function useCheckoutVerifyVnpayReturn<
+  TData = Awaited<ReturnType<typeof checkoutVerifyVnpayReturn>>,
+  TError = CommonErrorResponse,
+>(
+  params?: CheckoutVerifyVnpayReturnParams,
+  options?: {
+    query?: Partial<
+      UseQueryOptions<
+        Awaited<ReturnType<typeof checkoutVerifyVnpayReturn>>,
+        TError,
+        TData
+      >
+    > &
+      Pick<
+        UndefinedInitialDataOptions<
+          Awaited<ReturnType<typeof checkoutVerifyVnpayReturn>>,
+          TError,
+          Awaited<ReturnType<typeof checkoutVerifyVnpayReturn>>
+        >,
+        "initialData"
+      >
+    request?: SecondParameter<typeof customAxiosInstance>
+  },
+  queryClient?: QueryClient
+): UseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, TData, TError>
+}
+export function useCheckoutVerifyVnpayReturn<
+  TData = Awaited<ReturnType<typeof checkoutVerifyVnpayReturn>>,
+  TError = CommonErrorResponse,
+>(
+  params?: CheckoutVerifyVnpayReturnParams,
+  options?: {
+    query?: Partial<
+      UseQueryOptions<
+        Awaited<ReturnType<typeof checkoutVerifyVnpayReturn>>,
+        TError,
+        TData
+      >
+    >
+    request?: SecondParameter<typeof customAxiosInstance>
+  },
+  queryClient?: QueryClient
+): UseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, TData, TError>
+}
+
+export function useCheckoutVerifyVnpayReturn<
+  TData = Awaited<ReturnType<typeof checkoutVerifyVnpayReturn>>,
+  TError = CommonErrorResponse,
+>(
+  params?: CheckoutVerifyVnpayReturnParams,
+  options?: {
+    query?: Partial<
+      UseQueryOptions<
+        Awaited<ReturnType<typeof checkoutVerifyVnpayReturn>>,
+        TError,
+        TData
+      >
+    >
+    request?: SecondParameter<typeof customAxiosInstance>
+  },
+  queryClient?: QueryClient
+): UseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, TData, TError>
+} {
+  const queryOptions = getCheckoutVerifyVnpayReturnQueryOptions(params, options)
+
+  const query = useQuery(queryOptions, queryClient) as UseQueryResult<
+    TData,
+    TError
+  > & { queryKey: DataTag<QueryKey, TData, TError> }
+
+  return { ...query, queryKey: queryOptions.queryKey }
+}
+
+/**
+ * C-031/C-032: đổi địa chỉ giao và tính lại phí giao, tổng tiền.
+ */
+export const checkoutSelectAddress = (
+  checkoutId: ShopCheckoutCheckoutId,
+  shopCheckoutAddressSelection: ShopCheckoutAddressSelection,
+  options?: SecondParameter<typeof customAxiosInstance>,
+  signal?: AbortSignal
+) => {
+  return customAxiosInstance<ShopCheckoutCheckoutQuote>(
+    {
+      url: `/api/v1/checkout/${checkoutId}/address`,
+      method: "PATCH",
+      headers: { "Content-Type": "application/json" },
+      data: shopCheckoutAddressSelection,
+      signal,
+    },
+    options
+  )
+}
+
+export const getCheckoutSelectAddressMutationOptions = <
+  TError = CommonErrorResponse,
+  TContext = unknown,
+>(options?: {
+  mutation?: UseMutationOptions<
+    Awaited<ReturnType<typeof checkoutSelectAddress>>,
+    TError,
+    { checkoutId: ShopCheckoutCheckoutId; data: ShopCheckoutAddressSelection },
+    TContext
+  >
+  request?: SecondParameter<typeof customAxiosInstance>
+}): UseMutationOptions<
+  Awaited<ReturnType<typeof checkoutSelectAddress>>,
+  TError,
+  { checkoutId: ShopCheckoutCheckoutId; data: ShopCheckoutAddressSelection },
+  TContext
+> => {
+  const mutationKey = ["checkoutSelectAddress"]
+  const { mutation: mutationOptions, request: requestOptions } = options
+    ? options.mutation &&
+      "mutationKey" in options.mutation &&
+      options.mutation.mutationKey
+      ? options
+      : { ...options, mutation: { ...options.mutation, mutationKey } }
+    : { mutation: { mutationKey }, request: undefined }
+
+  const mutationFn: MutationFunction<
+    Awaited<ReturnType<typeof checkoutSelectAddress>>,
+    { checkoutId: ShopCheckoutCheckoutId; data: ShopCheckoutAddressSelection }
+  > = (props) => {
+    const { checkoutId, data } = props ?? {}
+
+    return checkoutSelectAddress(checkoutId, data, requestOptions)
+  }
+
+  return { mutationFn, ...mutationOptions }
+}
+
+export type CheckoutSelectAddressMutationResult = NonNullable<
+  Awaited<ReturnType<typeof checkoutSelectAddress>>
+>
+export type CheckoutSelectAddressMutationBody = ShopCheckoutAddressSelection
+export type CheckoutSelectAddressMutationError = CommonErrorResponse
+
+export const useCheckoutSelectAddress = <
+  TError = CommonErrorResponse,
+  TContext = unknown,
+>(
+  options?: {
+    mutation?: UseMutationOptions<
+      Awaited<ReturnType<typeof checkoutSelectAddress>>,
+      TError,
+      {
+        checkoutId: ShopCheckoutCheckoutId
+        data: ShopCheckoutAddressSelection
+      },
+      TContext
+    >
+    request?: SecondParameter<typeof customAxiosInstance>
+  },
+  queryClient?: QueryClient
+): UseMutationResult<
+  Awaited<ReturnType<typeof checkoutSelectAddress>>,
+  TError,
+  { checkoutId: ShopCheckoutCheckoutId; data: ShopCheckoutAddressSelection },
+  TContext
+> => {
+  return useMutation(
+    getCheckoutSelectAddressMutationOptions(options),
+    queryClient
+  )
+}
+
+/**
+ * C-033: liệt kê voucher của một gian hàng trong báo giá kèm điều kiện áp dụng.
+ */
+export const checkoutListStoreVouchers = (
+  checkoutId: ShopCheckoutCheckoutId,
+  storeId: BuyerAccountAddressId,
+  options?: SecondParameter<typeof customAxiosInstance>,
+  signal?: AbortSignal
+) => {
+  return customAxiosInstance<ShopCheckoutCheckoutVoucherOptions>(
+    {
+      url: `/api/v1/checkout/${checkoutId}/stores/${storeId}/vouchers`,
+      method: "GET",
+      signal,
+    },
+    options
+  )
+}
+
+export const getCheckoutListStoreVouchersQueryKey = (
+  checkoutId: ShopCheckoutCheckoutId,
+  storeId: BuyerAccountAddressId
+) => {
+  return [`/api/v1/checkout/${checkoutId}/stores/${storeId}/vouchers`] as const
+}
+
+export const getCheckoutListStoreVouchersQueryOptions = <
+  TData = Awaited<ReturnType<typeof checkoutListStoreVouchers>>,
+  TError = CommonErrorResponse,
+>(
+  checkoutId: ShopCheckoutCheckoutId,
+  storeId: BuyerAccountAddressId,
+  options?: {
+    query?: Partial<
+      UseQueryOptions<
+        Awaited<ReturnType<typeof checkoutListStoreVouchers>>,
+        TError,
+        TData
+      >
+    >
+    request?: SecondParameter<typeof customAxiosInstance>
+  }
+) => {
+  const { query: queryOptions, request: requestOptions } = options ?? {}
+
+  const queryKey =
+    queryOptions?.queryKey ??
+    getCheckoutListStoreVouchersQueryKey(checkoutId, storeId)
+
+  const queryFn: QueryFunction<
+    Awaited<ReturnType<typeof checkoutListStoreVouchers>>
+  > = ({ signal }) =>
+    checkoutListStoreVouchers(checkoutId, storeId, requestOptions, signal)
+
+  return {
+    queryKey,
+    queryFn,
+    enabled:
+      checkoutId !== null &&
+      checkoutId !== undefined &&
+      storeId !== null &&
+      storeId !== undefined,
+    ...queryOptions,
+  } as UseQueryOptions<
+    Awaited<ReturnType<typeof checkoutListStoreVouchers>>,
+    TError,
+    TData
+  > & { queryKey: DataTag<QueryKey, TData, TError> }
+}
+
+export type CheckoutListStoreVouchersQueryResult = NonNullable<
+  Awaited<ReturnType<typeof checkoutListStoreVouchers>>
+>
+export type CheckoutListStoreVouchersQueryError = CommonErrorResponse
+
+export function useCheckoutListStoreVouchers<
+  TData = Awaited<ReturnType<typeof checkoutListStoreVouchers>>,
+  TError = CommonErrorResponse,
+>(
+  checkoutId: ShopCheckoutCheckoutId,
+  storeId: BuyerAccountAddressId,
+  options: {
+    query: Partial<
+      UseQueryOptions<
+        Awaited<ReturnType<typeof checkoutListStoreVouchers>>,
+        TError,
+        TData
+      >
+    > &
+      Pick<
+        DefinedInitialDataOptions<
+          Awaited<ReturnType<typeof checkoutListStoreVouchers>>,
+          TError,
+          Awaited<ReturnType<typeof checkoutListStoreVouchers>>
+        >,
+        "initialData"
+      >
+    request?: SecondParameter<typeof customAxiosInstance>
+  },
+  queryClient?: QueryClient
+): DefinedUseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, TData, TError>
+}
+export function useCheckoutListStoreVouchers<
+  TData = Awaited<ReturnType<typeof checkoutListStoreVouchers>>,
+  TError = CommonErrorResponse,
+>(
+  checkoutId: ShopCheckoutCheckoutId,
+  storeId: BuyerAccountAddressId,
+  options?: {
+    query?: Partial<
+      UseQueryOptions<
+        Awaited<ReturnType<typeof checkoutListStoreVouchers>>,
+        TError,
+        TData
+      >
+    > &
+      Pick<
+        UndefinedInitialDataOptions<
+          Awaited<ReturnType<typeof checkoutListStoreVouchers>>,
+          TError,
+          Awaited<ReturnType<typeof checkoutListStoreVouchers>>
+        >,
+        "initialData"
+      >
+    request?: SecondParameter<typeof customAxiosInstance>
+  },
+  queryClient?: QueryClient
+): UseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, TData, TError>
+}
+export function useCheckoutListStoreVouchers<
+  TData = Awaited<ReturnType<typeof checkoutListStoreVouchers>>,
+  TError = CommonErrorResponse,
+>(
+  checkoutId: ShopCheckoutCheckoutId,
+  storeId: BuyerAccountAddressId,
+  options?: {
+    query?: Partial<
+      UseQueryOptions<
+        Awaited<ReturnType<typeof checkoutListStoreVouchers>>,
+        TError,
+        TData
+      >
+    >
+    request?: SecondParameter<typeof customAxiosInstance>
+  },
+  queryClient?: QueryClient
+): UseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, TData, TError>
+}
+
+export function useCheckoutListStoreVouchers<
+  TData = Awaited<ReturnType<typeof checkoutListStoreVouchers>>,
+  TError = CommonErrorResponse,
+>(
+  checkoutId: ShopCheckoutCheckoutId,
+  storeId: BuyerAccountAddressId,
+  options?: {
+    query?: Partial<
+      UseQueryOptions<
+        Awaited<ReturnType<typeof checkoutListStoreVouchers>>,
+        TError,
+        TData
+      >
+    >
+    request?: SecondParameter<typeof customAxiosInstance>
+  },
+  queryClient?: QueryClient
+): UseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, TData, TError>
+} {
+  const queryOptions = getCheckoutListStoreVouchersQueryOptions(
+    checkoutId,
+    storeId,
+    options
+  )
+
+  const query = useQuery(queryOptions, queryClient) as UseQueryResult<
+    TData,
+    TError
+  > & { queryKey: DataTag<QueryKey, TData, TError> }
+
+  return { ...query, queryKey: queryOptions.queryKey }
+}
+
+/**
+ * C-033: áp hoặc thay voucher cho đơn shop của gian hàng và tính lại báo giá.
+ */
+export const checkoutApplyVoucher = (
+  checkoutId: ShopCheckoutCheckoutId,
+  shopCheckoutVoucherApplication: ShopCheckoutVoucherApplication,
+  options?: SecondParameter<typeof customAxiosInstance>,
+  signal?: AbortSignal
+) => {
+  return customAxiosInstance<ShopCheckoutCheckoutQuote>(
+    {
+      url: `/api/v1/checkout/${checkoutId}/vouchers`,
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      data: shopCheckoutVoucherApplication,
+      signal,
+    },
+    options
+  )
+}
+
+export const getCheckoutApplyVoucherMutationOptions = <
+  TError = CommonErrorResponse,
+  TContext = unknown,
+>(options?: {
+  mutation?: UseMutationOptions<
+    Awaited<ReturnType<typeof checkoutApplyVoucher>>,
+    TError,
+    {
+      checkoutId: ShopCheckoutCheckoutId
+      data: ShopCheckoutVoucherApplication
+    },
+    TContext
+  >
+  request?: SecondParameter<typeof customAxiosInstance>
+}): UseMutationOptions<
+  Awaited<ReturnType<typeof checkoutApplyVoucher>>,
+  TError,
+  { checkoutId: ShopCheckoutCheckoutId; data: ShopCheckoutVoucherApplication },
+  TContext
+> => {
+  const mutationKey = ["checkoutApplyVoucher"]
+  const { mutation: mutationOptions, request: requestOptions } = options
+    ? options.mutation &&
+      "mutationKey" in options.mutation &&
+      options.mutation.mutationKey
+      ? options
+      : { ...options, mutation: { ...options.mutation, mutationKey } }
+    : { mutation: { mutationKey }, request: undefined }
+
+  const mutationFn: MutationFunction<
+    Awaited<ReturnType<typeof checkoutApplyVoucher>>,
+    { checkoutId: ShopCheckoutCheckoutId; data: ShopCheckoutVoucherApplication }
+  > = (props) => {
+    const { checkoutId, data } = props ?? {}
+
+    return checkoutApplyVoucher(checkoutId, data, requestOptions)
+  }
+
+  return { mutationFn, ...mutationOptions }
+}
+
+export type CheckoutApplyVoucherMutationResult = NonNullable<
+  Awaited<ReturnType<typeof checkoutApplyVoucher>>
+>
+export type CheckoutApplyVoucherMutationBody = ShopCheckoutVoucherApplication
+export type CheckoutApplyVoucherMutationError = CommonErrorResponse
+
+export const useCheckoutApplyVoucher = <
+  TError = CommonErrorResponse,
+  TContext = unknown,
+>(
+  options?: {
+    mutation?: UseMutationOptions<
+      Awaited<ReturnType<typeof checkoutApplyVoucher>>,
+      TError,
+      {
+        checkoutId: ShopCheckoutCheckoutId
+        data: ShopCheckoutVoucherApplication
+      },
+      TContext
+    >
+    request?: SecondParameter<typeof customAxiosInstance>
+  },
+  queryClient?: QueryClient
+): UseMutationResult<
+  Awaited<ReturnType<typeof checkoutApplyVoucher>>,
+  TError,
+  { checkoutId: ShopCheckoutCheckoutId; data: ShopCheckoutVoucherApplication },
+  TContext
+> => {
+  return useMutation(
+    getCheckoutApplyVoucherMutationOptions(options),
+    queryClient
+  )
+}
+
+/**
+ * C-033: gỡ voucher khỏi đơn shop của gian hàng.
+ */
+export const checkoutRemoveVoucher = (
+  checkoutId: ShopCheckoutCheckoutId,
+  storeId: BuyerAccountAddressId,
+  options?: SecondParameter<typeof customAxiosInstance>,
+  signal?: AbortSignal
+) => {
+  return customAxiosInstance<ShopCheckoutCheckoutQuote>(
+    {
+      url: `/api/v1/checkout/${checkoutId}/vouchers/${storeId}`,
+      method: "DELETE",
+      signal,
+    },
+    options
+  )
+}
+
+export const getCheckoutRemoveVoucherMutationOptions = <
+  TError = CommonErrorResponse,
+  TContext = unknown,
+>(options?: {
+  mutation?: UseMutationOptions<
+    Awaited<ReturnType<typeof checkoutRemoveVoucher>>,
+    TError,
+    { checkoutId: ShopCheckoutCheckoutId; storeId: BuyerAccountAddressId },
+    TContext
+  >
+  request?: SecondParameter<typeof customAxiosInstance>
+}): UseMutationOptions<
+  Awaited<ReturnType<typeof checkoutRemoveVoucher>>,
+  TError,
+  { checkoutId: ShopCheckoutCheckoutId; storeId: BuyerAccountAddressId },
+  TContext
+> => {
+  const mutationKey = ["checkoutRemoveVoucher"]
+  const { mutation: mutationOptions, request: requestOptions } = options
+    ? options.mutation &&
+      "mutationKey" in options.mutation &&
+      options.mutation.mutationKey
+      ? options
+      : { ...options, mutation: { ...options.mutation, mutationKey } }
+    : { mutation: { mutationKey }, request: undefined }
+
+  const mutationFn: MutationFunction<
+    Awaited<ReturnType<typeof checkoutRemoveVoucher>>,
+    { checkoutId: ShopCheckoutCheckoutId; storeId: BuyerAccountAddressId }
+  > = (props) => {
+    const { checkoutId, storeId } = props ?? {}
+
+    return checkoutRemoveVoucher(checkoutId, storeId, requestOptions)
+  }
+
+  return { mutationFn, ...mutationOptions }
+}
+
+export type CheckoutRemoveVoucherMutationResult = NonNullable<
+  Awaited<ReturnType<typeof checkoutRemoveVoucher>>
+>
+
+export type CheckoutRemoveVoucherMutationError = CommonErrorResponse
+
+export const useCheckoutRemoveVoucher = <
+  TError = CommonErrorResponse,
+  TContext = unknown,
+>(
+  options?: {
+    mutation?: UseMutationOptions<
+      Awaited<ReturnType<typeof checkoutRemoveVoucher>>,
+      TError,
+      { checkoutId: ShopCheckoutCheckoutId; storeId: BuyerAccountAddressId },
+      TContext
+    >
+    request?: SecondParameter<typeof customAxiosInstance>
+  },
+  queryClient?: QueryClient
+): UseMutationResult<
+  Awaited<ReturnType<typeof checkoutRemoveVoucher>>,
+  TError,
+  { checkoutId: ShopCheckoutCheckoutId; storeId: BuyerAccountAddressId },
+  TContext
+> => {
+  return useMutation(
+    getCheckoutRemoveVoucherMutationOptions(options),
+    queryClient
+  )
+}
+
 export const getCommonConventions = (
   options?: SecondParameter<typeof customAxiosInstance>,
   signal?: AbortSignal
@@ -829,6 +2237,741 @@ export function useGetCommonConventions<
   return { ...query, queryKey: queryOptions.queryKey }
 }
 
+/**
+ * C-056 người mua gửi khiếu nại về đơn hàng của chính mình tới sàn; không thay thế yêu cầu hoàn hàng C-042. Đơn hoặc đơn shop không thuộc người mua trả 404.
+ */
+export const shopSupportSubmissionsCreateComplaint = (
+  shopSupportComplaintInput: ShopSupportComplaintInput,
+  options?: SecondParameter<typeof customAxiosInstance>,
+  signal?: AbortSignal
+) => {
+  return customAxiosInstance<ShopSupportSupportCaseDetail>(
+    {
+      url: `/api/v1/complaints`,
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      data: shopSupportComplaintInput,
+      signal,
+    },
+    options
+  )
+}
+
+export const getShopSupportSubmissionsCreateComplaintMutationOptions = <
+  TError = CommonErrorResponse,
+  TContext = unknown,
+>(options?: {
+  mutation?: UseMutationOptions<
+    Awaited<ReturnType<typeof shopSupportSubmissionsCreateComplaint>>,
+    TError,
+    { data: ShopSupportComplaintInput },
+    TContext
+  >
+  request?: SecondParameter<typeof customAxiosInstance>
+}): UseMutationOptions<
+  Awaited<ReturnType<typeof shopSupportSubmissionsCreateComplaint>>,
+  TError,
+  { data: ShopSupportComplaintInput },
+  TContext
+> => {
+  const mutationKey = ["shopSupportSubmissionsCreateComplaint"]
+  const { mutation: mutationOptions, request: requestOptions } = options
+    ? options.mutation &&
+      "mutationKey" in options.mutation &&
+      options.mutation.mutationKey
+      ? options
+      : { ...options, mutation: { ...options.mutation, mutationKey } }
+    : { mutation: { mutationKey }, request: undefined }
+
+  const mutationFn: MutationFunction<
+    Awaited<ReturnType<typeof shopSupportSubmissionsCreateComplaint>>,
+    { data: ShopSupportComplaintInput }
+  > = (props) => {
+    const { data } = props ?? {}
+
+    return shopSupportSubmissionsCreateComplaint(data, requestOptions)
+  }
+
+  return { mutationFn, ...mutationOptions }
+}
+
+export type ShopSupportSubmissionsCreateComplaintMutationResult = NonNullable<
+  Awaited<ReturnType<typeof shopSupportSubmissionsCreateComplaint>>
+>
+export type ShopSupportSubmissionsCreateComplaintMutationBody =
+  ShopSupportComplaintInput
+export type ShopSupportSubmissionsCreateComplaintMutationError =
+  CommonErrorResponse
+
+export const useShopSupportSubmissionsCreateComplaint = <
+  TError = CommonErrorResponse,
+  TContext = unknown,
+>(
+  options?: {
+    mutation?: UseMutationOptions<
+      Awaited<ReturnType<typeof shopSupportSubmissionsCreateComplaint>>,
+      TError,
+      { data: ShopSupportComplaintInput },
+      TContext
+    >
+    request?: SecondParameter<typeof customAxiosInstance>
+  },
+  queryClient?: QueryClient
+): UseMutationResult<
+  Awaited<ReturnType<typeof shopSupportSubmissionsCreateComplaint>>,
+  TError,
+  { data: ShopSupportComplaintInput },
+  TContext
+> => {
+  return useMutation(
+    getShopSupportSubmissionsCreateComplaintMutationOptions(options),
+    queryClient
+  )
+}
+
+/**
+ * C-046 liệt kê hội thoại của người mua đang đăng nhập; tin cuối mới nhất trước, cùng thời điểm theo ConversationId giảm dần.
+ */
+export const shopConversationsListConversations = (
+  params?: ShopConversationsListConversationsParams,
+  options?: SecondParameter<typeof customAxiosInstance>,
+  signal?: AbortSignal
+) => {
+  return customAxiosInstance<ShopMessagingBuyerConversationPage>(
+    { url: `/api/v1/conversations`, method: "GET", params, signal },
+    options
+  )
+}
+
+export const getShopConversationsListConversationsQueryKey = (
+  params?: ShopConversationsListConversationsParams
+) => {
+  return [`/api/v1/conversations`, ...(params ? [params] : [])] as const
+}
+
+export const getShopConversationsListConversationsQueryOptions = <
+  TData = Awaited<ReturnType<typeof shopConversationsListConversations>>,
+  TError = CommonErrorResponse,
+>(
+  params?: ShopConversationsListConversationsParams,
+  options?: {
+    query?: Partial<
+      UseQueryOptions<
+        Awaited<ReturnType<typeof shopConversationsListConversations>>,
+        TError,
+        TData
+      >
+    >
+    request?: SecondParameter<typeof customAxiosInstance>
+  }
+) => {
+  const { query: queryOptions, request: requestOptions } = options ?? {}
+
+  const queryKey =
+    queryOptions?.queryKey ??
+    getShopConversationsListConversationsQueryKey(params)
+
+  const queryFn: QueryFunction<
+    Awaited<ReturnType<typeof shopConversationsListConversations>>
+  > = ({ signal }) =>
+    shopConversationsListConversations(params, requestOptions, signal)
+
+  return { queryKey, queryFn, ...queryOptions } as UseQueryOptions<
+    Awaited<ReturnType<typeof shopConversationsListConversations>>,
+    TError,
+    TData
+  > & { queryKey: DataTag<QueryKey, TData, TError> }
+}
+
+export type ShopConversationsListConversationsQueryResult = NonNullable<
+  Awaited<ReturnType<typeof shopConversationsListConversations>>
+>
+export type ShopConversationsListConversationsQueryError = CommonErrorResponse
+
+export function useShopConversationsListConversations<
+  TData = Awaited<ReturnType<typeof shopConversationsListConversations>>,
+  TError = CommonErrorResponse,
+>(
+  params: undefined | ShopConversationsListConversationsParams,
+  options: {
+    query: Partial<
+      UseQueryOptions<
+        Awaited<ReturnType<typeof shopConversationsListConversations>>,
+        TError,
+        TData
+      >
+    > &
+      Pick<
+        DefinedInitialDataOptions<
+          Awaited<ReturnType<typeof shopConversationsListConversations>>,
+          TError,
+          Awaited<ReturnType<typeof shopConversationsListConversations>>
+        >,
+        "initialData"
+      >
+    request?: SecondParameter<typeof customAxiosInstance>
+  },
+  queryClient?: QueryClient
+): DefinedUseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, TData, TError>
+}
+export function useShopConversationsListConversations<
+  TData = Awaited<ReturnType<typeof shopConversationsListConversations>>,
+  TError = CommonErrorResponse,
+>(
+  params?: ShopConversationsListConversationsParams,
+  options?: {
+    query?: Partial<
+      UseQueryOptions<
+        Awaited<ReturnType<typeof shopConversationsListConversations>>,
+        TError,
+        TData
+      >
+    > &
+      Pick<
+        UndefinedInitialDataOptions<
+          Awaited<ReturnType<typeof shopConversationsListConversations>>,
+          TError,
+          Awaited<ReturnType<typeof shopConversationsListConversations>>
+        >,
+        "initialData"
+      >
+    request?: SecondParameter<typeof customAxiosInstance>
+  },
+  queryClient?: QueryClient
+): UseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, TData, TError>
+}
+export function useShopConversationsListConversations<
+  TData = Awaited<ReturnType<typeof shopConversationsListConversations>>,
+  TError = CommonErrorResponse,
+>(
+  params?: ShopConversationsListConversationsParams,
+  options?: {
+    query?: Partial<
+      UseQueryOptions<
+        Awaited<ReturnType<typeof shopConversationsListConversations>>,
+        TError,
+        TData
+      >
+    >
+    request?: SecondParameter<typeof customAxiosInstance>
+  },
+  queryClient?: QueryClient
+): UseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, TData, TError>
+}
+
+export function useShopConversationsListConversations<
+  TData = Awaited<ReturnType<typeof shopConversationsListConversations>>,
+  TError = CommonErrorResponse,
+>(
+  params?: ShopConversationsListConversationsParams,
+  options?: {
+    query?: Partial<
+      UseQueryOptions<
+        Awaited<ReturnType<typeof shopConversationsListConversations>>,
+        TError,
+        TData
+      >
+    >
+    request?: SecondParameter<typeof customAxiosInstance>
+  },
+  queryClient?: QueryClient
+): UseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, TData, TError>
+} {
+  const queryOptions = getShopConversationsListConversationsQueryOptions(
+    params,
+    options
+  )
+
+  const query = useQuery(queryOptions, queryClient) as UseQueryResult<
+    TData,
+    TError
+  > & { queryKey: DataTag<QueryKey, TData, TError> }
+
+  return { ...query, queryKey: queryOptions.queryKey }
+}
+
+/**
+ * C-049/C-050 mở hoặc dùng lại hội thoại với gian hàng; gian hàng suy ra từ productId khi mở từ trang sản phẩm. Hội thoại đã có trả 200, tạo mới trả 201; gọi lặp không tạo trùng. Gian hàng hoặc sản phẩm không công khai trả 404.
+ */
+export const shopConversationsOpenConversation = (
+  shopMessagingContactInput: ShopMessagingContactInput,
+  options?: SecondParameter<typeof customAxiosInstance>,
+  signal?: AbortSignal
+) => {
+  return customAxiosInstance<ShopMessagingOpenedConversation>(
+    {
+      url: `/api/v1/conversations`,
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      data: shopMessagingContactInput,
+      signal,
+    },
+    options
+  )
+}
+
+export const getShopConversationsOpenConversationMutationOptions = <
+  TError = CommonErrorResponse,
+  TContext = unknown,
+>(options?: {
+  mutation?: UseMutationOptions<
+    Awaited<ReturnType<typeof shopConversationsOpenConversation>>,
+    TError,
+    { data: ShopMessagingContactInput },
+    TContext
+  >
+  request?: SecondParameter<typeof customAxiosInstance>
+}): UseMutationOptions<
+  Awaited<ReturnType<typeof shopConversationsOpenConversation>>,
+  TError,
+  { data: ShopMessagingContactInput },
+  TContext
+> => {
+  const mutationKey = ["shopConversationsOpenConversation"]
+  const { mutation: mutationOptions, request: requestOptions } = options
+    ? options.mutation &&
+      "mutationKey" in options.mutation &&
+      options.mutation.mutationKey
+      ? options
+      : { ...options, mutation: { ...options.mutation, mutationKey } }
+    : { mutation: { mutationKey }, request: undefined }
+
+  const mutationFn: MutationFunction<
+    Awaited<ReturnType<typeof shopConversationsOpenConversation>>,
+    { data: ShopMessagingContactInput }
+  > = (props) => {
+    const { data } = props ?? {}
+
+    return shopConversationsOpenConversation(data, requestOptions)
+  }
+
+  return { mutationFn, ...mutationOptions }
+}
+
+export type ShopConversationsOpenConversationMutationResult = NonNullable<
+  Awaited<ReturnType<typeof shopConversationsOpenConversation>>
+>
+export type ShopConversationsOpenConversationMutationBody =
+  ShopMessagingContactInput
+export type ShopConversationsOpenConversationMutationError = CommonErrorResponse
+
+export const useShopConversationsOpenConversation = <
+  TError = CommonErrorResponse,
+  TContext = unknown,
+>(
+  options?: {
+    mutation?: UseMutationOptions<
+      Awaited<ReturnType<typeof shopConversationsOpenConversation>>,
+      TError,
+      { data: ShopMessagingContactInput },
+      TContext
+    >
+    request?: SecondParameter<typeof customAxiosInstance>
+  },
+  queryClient?: QueryClient
+): UseMutationResult<
+  Awaited<ReturnType<typeof shopConversationsOpenConversation>>,
+  TError,
+  { data: ShopMessagingContactInput },
+  TContext
+> => {
+  return useMutation(
+    getShopConversationsOpenConversationMutationOptions(options),
+    queryClient
+  )
+}
+
+/**
+ * C-047 đọc tin nhắn của hội thoại thuộc người mua; GET không đổi trạng thái đọc. Hội thoại của người khác trả 404.
+ */
+export const shopConversationsListMessages = (
+  conversationId: ShopMessagingConversationId,
+  params?: ShopConversationsListMessagesParams,
+  options?: SecondParameter<typeof customAxiosInstance>,
+  signal?: AbortSignal
+) => {
+  return customAxiosInstance<ShopMessagingMessagePage>(
+    {
+      url: `/api/v1/conversations/${conversationId}/messages`,
+      method: "GET",
+      params,
+      signal,
+    },
+    options
+  )
+}
+
+export const getShopConversationsListMessagesQueryKey = (
+  conversationId: ShopMessagingConversationId,
+  params?: ShopConversationsListMessagesParams
+) => {
+  return [
+    `/api/v1/conversations/${conversationId}/messages`,
+    ...(params ? [params] : []),
+  ] as const
+}
+
+export const getShopConversationsListMessagesQueryOptions = <
+  TData = Awaited<ReturnType<typeof shopConversationsListMessages>>,
+  TError = CommonErrorResponse,
+>(
+  conversationId: ShopMessagingConversationId,
+  params?: ShopConversationsListMessagesParams,
+  options?: {
+    query?: Partial<
+      UseQueryOptions<
+        Awaited<ReturnType<typeof shopConversationsListMessages>>,
+        TError,
+        TData
+      >
+    >
+    request?: SecondParameter<typeof customAxiosInstance>
+  }
+) => {
+  const { query: queryOptions, request: requestOptions } = options ?? {}
+
+  const queryKey =
+    queryOptions?.queryKey ??
+    getShopConversationsListMessagesQueryKey(conversationId, params)
+
+  const queryFn: QueryFunction<
+    Awaited<ReturnType<typeof shopConversationsListMessages>>
+  > = ({ signal }) =>
+    shopConversationsListMessages(
+      conversationId,
+      params,
+      requestOptions,
+      signal
+    )
+
+  return {
+    queryKey,
+    queryFn,
+    enabled: conversationId !== null && conversationId !== undefined,
+    ...queryOptions,
+  } as UseQueryOptions<
+    Awaited<ReturnType<typeof shopConversationsListMessages>>,
+    TError,
+    TData
+  > & { queryKey: DataTag<QueryKey, TData, TError> }
+}
+
+export type ShopConversationsListMessagesQueryResult = NonNullable<
+  Awaited<ReturnType<typeof shopConversationsListMessages>>
+>
+export type ShopConversationsListMessagesQueryError = CommonErrorResponse
+
+export function useShopConversationsListMessages<
+  TData = Awaited<ReturnType<typeof shopConversationsListMessages>>,
+  TError = CommonErrorResponse,
+>(
+  conversationId: ShopMessagingConversationId,
+  params: undefined | ShopConversationsListMessagesParams,
+  options: {
+    query: Partial<
+      UseQueryOptions<
+        Awaited<ReturnType<typeof shopConversationsListMessages>>,
+        TError,
+        TData
+      >
+    > &
+      Pick<
+        DefinedInitialDataOptions<
+          Awaited<ReturnType<typeof shopConversationsListMessages>>,
+          TError,
+          Awaited<ReturnType<typeof shopConversationsListMessages>>
+        >,
+        "initialData"
+      >
+    request?: SecondParameter<typeof customAxiosInstance>
+  },
+  queryClient?: QueryClient
+): DefinedUseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, TData, TError>
+}
+export function useShopConversationsListMessages<
+  TData = Awaited<ReturnType<typeof shopConversationsListMessages>>,
+  TError = CommonErrorResponse,
+>(
+  conversationId: ShopMessagingConversationId,
+  params?: ShopConversationsListMessagesParams,
+  options?: {
+    query?: Partial<
+      UseQueryOptions<
+        Awaited<ReturnType<typeof shopConversationsListMessages>>,
+        TError,
+        TData
+      >
+    > &
+      Pick<
+        UndefinedInitialDataOptions<
+          Awaited<ReturnType<typeof shopConversationsListMessages>>,
+          TError,
+          Awaited<ReturnType<typeof shopConversationsListMessages>>
+        >,
+        "initialData"
+      >
+    request?: SecondParameter<typeof customAxiosInstance>
+  },
+  queryClient?: QueryClient
+): UseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, TData, TError>
+}
+export function useShopConversationsListMessages<
+  TData = Awaited<ReturnType<typeof shopConversationsListMessages>>,
+  TError = CommonErrorResponse,
+>(
+  conversationId: ShopMessagingConversationId,
+  params?: ShopConversationsListMessagesParams,
+  options?: {
+    query?: Partial<
+      UseQueryOptions<
+        Awaited<ReturnType<typeof shopConversationsListMessages>>,
+        TError,
+        TData
+      >
+    >
+    request?: SecondParameter<typeof customAxiosInstance>
+  },
+  queryClient?: QueryClient
+): UseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, TData, TError>
+}
+
+export function useShopConversationsListMessages<
+  TData = Awaited<ReturnType<typeof shopConversationsListMessages>>,
+  TError = CommonErrorResponse,
+>(
+  conversationId: ShopMessagingConversationId,
+  params?: ShopConversationsListMessagesParams,
+  options?: {
+    query?: Partial<
+      UseQueryOptions<
+        Awaited<ReturnType<typeof shopConversationsListMessages>>,
+        TError,
+        TData
+      >
+    >
+    request?: SecondParameter<typeof customAxiosInstance>
+  },
+  queryClient?: QueryClient
+): UseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, TData, TError>
+} {
+  const queryOptions = getShopConversationsListMessagesQueryOptions(
+    conversationId,
+    params,
+    options
+  )
+
+  const query = useQuery(queryOptions, queryClient) as UseQueryResult<
+    TData,
+    TError
+  > & { queryKey: DataTag<QueryKey, TData, TError> }
+
+  return { ...query, queryKey: queryOptions.queryKey }
+}
+
+/**
+ * C-048 gửi tin văn bản tới gian hàng. Gian hàng bị khóa hoặc không còn hoạt động trả 409. Nếu gian hàng bật trả lời tự động (S-037), hệ thống gửi một tin automatic = true sau tin của người mua, tối đa một lần mỗi 24 giờ cho mỗi hội thoại (R-23).
+ */
+export const shopConversationsSendMessage = (
+  conversationId: ShopMessagingConversationId,
+  shopMessagingSendMessageInput: ShopMessagingSendMessageInput,
+  options?: SecondParameter<typeof customAxiosInstance>,
+  signal?: AbortSignal
+) => {
+  return customAxiosInstance<ShopMessagingMessage>(
+    {
+      url: `/api/v1/conversations/${conversationId}/messages`,
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      data: shopMessagingSendMessageInput,
+      signal,
+    },
+    options
+  )
+}
+
+export const getShopConversationsSendMessageMutationOptions = <
+  TError = CommonErrorResponse,
+  TContext = unknown,
+>(options?: {
+  mutation?: UseMutationOptions<
+    Awaited<ReturnType<typeof shopConversationsSendMessage>>,
+    TError,
+    {
+      conversationId: ShopMessagingConversationId
+      data: ShopMessagingSendMessageInput
+    },
+    TContext
+  >
+  request?: SecondParameter<typeof customAxiosInstance>
+}): UseMutationOptions<
+  Awaited<ReturnType<typeof shopConversationsSendMessage>>,
+  TError,
+  {
+    conversationId: ShopMessagingConversationId
+    data: ShopMessagingSendMessageInput
+  },
+  TContext
+> => {
+  const mutationKey = ["shopConversationsSendMessage"]
+  const { mutation: mutationOptions, request: requestOptions } = options
+    ? options.mutation &&
+      "mutationKey" in options.mutation &&
+      options.mutation.mutationKey
+      ? options
+      : { ...options, mutation: { ...options.mutation, mutationKey } }
+    : { mutation: { mutationKey }, request: undefined }
+
+  const mutationFn: MutationFunction<
+    Awaited<ReturnType<typeof shopConversationsSendMessage>>,
+    {
+      conversationId: ShopMessagingConversationId
+      data: ShopMessagingSendMessageInput
+    }
+  > = (props) => {
+    const { conversationId, data } = props ?? {}
+
+    return shopConversationsSendMessage(conversationId, data, requestOptions)
+  }
+
+  return { mutationFn, ...mutationOptions }
+}
+
+export type ShopConversationsSendMessageMutationResult = NonNullable<
+  Awaited<ReturnType<typeof shopConversationsSendMessage>>
+>
+export type ShopConversationsSendMessageMutationBody =
+  ShopMessagingSendMessageInput
+export type ShopConversationsSendMessageMutationError = CommonErrorResponse
+
+export const useShopConversationsSendMessage = <
+  TError = CommonErrorResponse,
+  TContext = unknown,
+>(
+  options?: {
+    mutation?: UseMutationOptions<
+      Awaited<ReturnType<typeof shopConversationsSendMessage>>,
+      TError,
+      {
+        conversationId: ShopMessagingConversationId
+        data: ShopMessagingSendMessageInput
+      },
+      TContext
+    >
+    request?: SecondParameter<typeof customAxiosInstance>
+  },
+  queryClient?: QueryClient
+): UseMutationResult<
+  Awaited<ReturnType<typeof shopConversationsSendMessage>>,
+  TError,
+  {
+    conversationId: ShopMessagingConversationId
+    data: ShopMessagingSendMessageInput
+  },
+  TContext
+> => {
+  return useMutation(
+    getShopConversationsSendMessageMutationOptions(options),
+    queryClient
+  )
+}
+
+/**
+ * C-047 đánh dấu mọi tin của gian hàng trong hội thoại là đã đọc.
+ */
+export const shopConversationsMarkConversationRead = (
+  conversationId: ShopMessagingConversationId,
+  options?: SecondParameter<typeof customAxiosInstance>,
+  signal?: AbortSignal
+) => {
+  return customAxiosInstance<ShopMessagingReadResult>(
+    {
+      url: `/api/v1/conversations/${conversationId}/read`,
+      method: "POST",
+      signal,
+    },
+    options
+  )
+}
+
+export const getShopConversationsMarkConversationReadMutationOptions = <
+  TError = CommonErrorResponse,
+  TContext = unknown,
+>(options?: {
+  mutation?: UseMutationOptions<
+    Awaited<ReturnType<typeof shopConversationsMarkConversationRead>>,
+    TError,
+    { conversationId: ShopMessagingConversationId },
+    TContext
+  >
+  request?: SecondParameter<typeof customAxiosInstance>
+}): UseMutationOptions<
+  Awaited<ReturnType<typeof shopConversationsMarkConversationRead>>,
+  TError,
+  { conversationId: ShopMessagingConversationId },
+  TContext
+> => {
+  const mutationKey = ["shopConversationsMarkConversationRead"]
+  const { mutation: mutationOptions, request: requestOptions } = options
+    ? options.mutation &&
+      "mutationKey" in options.mutation &&
+      options.mutation.mutationKey
+      ? options
+      : { ...options, mutation: { ...options.mutation, mutationKey } }
+    : { mutation: { mutationKey }, request: undefined }
+
+  const mutationFn: MutationFunction<
+    Awaited<ReturnType<typeof shopConversationsMarkConversationRead>>,
+    { conversationId: ShopMessagingConversationId }
+  > = (props) => {
+    const { conversationId } = props ?? {}
+
+    return shopConversationsMarkConversationRead(conversationId, requestOptions)
+  }
+
+  return { mutationFn, ...mutationOptions }
+}
+
+export type ShopConversationsMarkConversationReadMutationResult = NonNullable<
+  Awaited<ReturnType<typeof shopConversationsMarkConversationRead>>
+>
+
+export type ShopConversationsMarkConversationReadMutationError =
+  CommonErrorResponse
+
+export const useShopConversationsMarkConversationRead = <
+  TError = CommonErrorResponse,
+  TContext = unknown,
+>(
+  options?: {
+    mutation?: UseMutationOptions<
+      Awaited<ReturnType<typeof shopConversationsMarkConversationRead>>,
+      TError,
+      { conversationId: ShopMessagingConversationId },
+      TContext
+    >
+    request?: SecondParameter<typeof customAxiosInstance>
+  },
+  queryClient?: QueryClient
+): UseMutationResult<
+  Awaited<ReturnType<typeof shopConversationsMarkConversationRead>>,
+  TError,
+  { conversationId: ShopMessagingConversationId },
+  TContext
+> => {
+  return useMutation(
+    getShopConversationsMarkConversationReadMutationOptions(options),
+    queryClient
+  )
+}
+
 export const getHealth = (
   options?: SecondParameter<typeof customAxiosInstance>,
   signal?: AbortSignal
@@ -946,6 +3089,156 @@ export function useGetHealth<
   queryKey: DataTag<QueryKey, TData, TError>
 } {
   const queryOptions = getGetHealthQueryOptions(options)
+
+  const query = useQuery(queryOptions, queryClient) as UseQueryResult<
+    TData,
+    TError
+  > & { queryKey: DataTag<QueryKey, TData, TError> }
+
+  return { ...query, queryKey: queryOptions.queryKey }
+}
+
+/**
+ * C-012: cấu hình trang chủ đã xuất bản. Danh sách sản phẩm của trang chủ lấy từ listProducts với limit=8, tải thêm 8 mỗi lần (R-23).
+ */
+export const shopHomepageGetPublicHomepage = (
+  options?: SecondParameter<typeof customAxiosInstance>,
+  signal?: AbortSignal
+) => {
+  return customAxiosInstance<ShopCatalogPublicHomepage>(
+    { url: `/api/v1/homepage`, method: "GET", signal },
+    options
+  )
+}
+
+export const getShopHomepageGetPublicHomepageQueryKey = () => {
+  return [`/api/v1/homepage`] as const
+}
+
+export const getShopHomepageGetPublicHomepageQueryOptions = <
+  TData = Awaited<ReturnType<typeof shopHomepageGetPublicHomepage>>,
+  TError = unknown,
+>(options?: {
+  query?: Partial<
+    UseQueryOptions<
+      Awaited<ReturnType<typeof shopHomepageGetPublicHomepage>>,
+      TError,
+      TData
+    >
+  >
+  request?: SecondParameter<typeof customAxiosInstance>
+}) => {
+  const { query: queryOptions, request: requestOptions } = options ?? {}
+
+  const queryKey =
+    queryOptions?.queryKey ?? getShopHomepageGetPublicHomepageQueryKey()
+
+  const queryFn: QueryFunction<
+    Awaited<ReturnType<typeof shopHomepageGetPublicHomepage>>
+  > = ({ signal }) => shopHomepageGetPublicHomepage(requestOptions, signal)
+
+  return { queryKey, queryFn, ...queryOptions } as UseQueryOptions<
+    Awaited<ReturnType<typeof shopHomepageGetPublicHomepage>>,
+    TError,
+    TData
+  > & { queryKey: DataTag<QueryKey, TData, TError> }
+}
+
+export type ShopHomepageGetPublicHomepageQueryResult = NonNullable<
+  Awaited<ReturnType<typeof shopHomepageGetPublicHomepage>>
+>
+export type ShopHomepageGetPublicHomepageQueryError = unknown
+
+export function useShopHomepageGetPublicHomepage<
+  TData = Awaited<ReturnType<typeof shopHomepageGetPublicHomepage>>,
+  TError = unknown,
+>(
+  options: {
+    query: Partial<
+      UseQueryOptions<
+        Awaited<ReturnType<typeof shopHomepageGetPublicHomepage>>,
+        TError,
+        TData
+      >
+    > &
+      Pick<
+        DefinedInitialDataOptions<
+          Awaited<ReturnType<typeof shopHomepageGetPublicHomepage>>,
+          TError,
+          Awaited<ReturnType<typeof shopHomepageGetPublicHomepage>>
+        >,
+        "initialData"
+      >
+    request?: SecondParameter<typeof customAxiosInstance>
+  },
+  queryClient?: QueryClient
+): DefinedUseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, TData, TError>
+}
+export function useShopHomepageGetPublicHomepage<
+  TData = Awaited<ReturnType<typeof shopHomepageGetPublicHomepage>>,
+  TError = unknown,
+>(
+  options?: {
+    query?: Partial<
+      UseQueryOptions<
+        Awaited<ReturnType<typeof shopHomepageGetPublicHomepage>>,
+        TError,
+        TData
+      >
+    > &
+      Pick<
+        UndefinedInitialDataOptions<
+          Awaited<ReturnType<typeof shopHomepageGetPublicHomepage>>,
+          TError,
+          Awaited<ReturnType<typeof shopHomepageGetPublicHomepage>>
+        >,
+        "initialData"
+      >
+    request?: SecondParameter<typeof customAxiosInstance>
+  },
+  queryClient?: QueryClient
+): UseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, TData, TError>
+}
+export function useShopHomepageGetPublicHomepage<
+  TData = Awaited<ReturnType<typeof shopHomepageGetPublicHomepage>>,
+  TError = unknown,
+>(
+  options?: {
+    query?: Partial<
+      UseQueryOptions<
+        Awaited<ReturnType<typeof shopHomepageGetPublicHomepage>>,
+        TError,
+        TData
+      >
+    >
+    request?: SecondParameter<typeof customAxiosInstance>
+  },
+  queryClient?: QueryClient
+): UseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, TData, TError>
+}
+
+export function useShopHomepageGetPublicHomepage<
+  TData = Awaited<ReturnType<typeof shopHomepageGetPublicHomepage>>,
+  TError = unknown,
+>(
+  options?: {
+    query?: Partial<
+      UseQueryOptions<
+        Awaited<ReturnType<typeof shopHomepageGetPublicHomepage>>,
+        TError,
+        TData
+      >
+    >
+    request?: SecondParameter<typeof customAxiosInstance>
+  },
+  queryClient?: QueryClient
+): UseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, TData, TError>
+} {
+  const queryOptions = getShopHomepageGetPublicHomepageQueryOptions(options)
 
   const query = useQuery(queryOptions, queryClient) as UseQueryResult<
     TData,
@@ -1276,7 +3569,7 @@ export const buyerProfileGetProfile = (
   options?: SecondParameter<typeof customAxiosInstance>,
   signal?: AbortSignal
 ) => {
-  return customAxiosInstance<BuyerAccountProfile>(
+  return customAxiosInstance<BuyerAccountBuyerProfileView>(
     { url: `/api/v1/me`, method: "GET", signal },
     options
   )
@@ -1419,16 +3712,16 @@ export function useBuyerProfileGetProfile<
 }
 
 export const buyerProfileUpdateProfile = (
-  buyerAccountProfileUpdate: BuyerAccountProfileUpdate,
+  buyerAccountBuyerProfileUpdate: BuyerAccountBuyerProfileUpdate,
   options?: SecondParameter<typeof customAxiosInstance>,
   signal?: AbortSignal
 ) => {
-  return customAxiosInstance<BuyerAccountProfile>(
+  return customAxiosInstance<BuyerAccountBuyerProfileView>(
     {
       url: `/api/v1/me`,
       method: "PATCH",
       headers: { "Content-Type": "application/json" },
-      data: buyerAccountProfileUpdate,
+      data: buyerAccountBuyerProfileUpdate,
       signal,
     },
     options
@@ -1442,14 +3735,14 @@ export const getBuyerProfileUpdateProfileMutationOptions = <
   mutation?: UseMutationOptions<
     Awaited<ReturnType<typeof buyerProfileUpdateProfile>>,
     TError,
-    { data: BuyerAccountProfileUpdate },
+    { data: BuyerAccountBuyerProfileUpdate },
     TContext
   >
   request?: SecondParameter<typeof customAxiosInstance>
 }): UseMutationOptions<
   Awaited<ReturnType<typeof buyerProfileUpdateProfile>>,
   TError,
-  { data: BuyerAccountProfileUpdate },
+  { data: BuyerAccountBuyerProfileUpdate },
   TContext
 > => {
   const mutationKey = ["buyerProfileUpdateProfile"]
@@ -1463,7 +3756,7 @@ export const getBuyerProfileUpdateProfileMutationOptions = <
 
   const mutationFn: MutationFunction<
     Awaited<ReturnType<typeof buyerProfileUpdateProfile>>,
-    { data: BuyerAccountProfileUpdate }
+    { data: BuyerAccountBuyerProfileUpdate }
   > = (props) => {
     const { data } = props ?? {}
 
@@ -1476,7 +3769,8 @@ export const getBuyerProfileUpdateProfileMutationOptions = <
 export type BuyerProfileUpdateProfileMutationResult = NonNullable<
   Awaited<ReturnType<typeof buyerProfileUpdateProfile>>
 >
-export type BuyerProfileUpdateProfileMutationBody = BuyerAccountProfileUpdate
+export type BuyerProfileUpdateProfileMutationBody =
+  BuyerAccountBuyerProfileUpdate
 export type BuyerProfileUpdateProfileMutationError = CommonErrorResponse
 
 export const useBuyerProfileUpdateProfile = <
@@ -1487,7 +3781,7 @@ export const useBuyerProfileUpdateProfile = <
     mutation?: UseMutationOptions<
       Awaited<ReturnType<typeof buyerProfileUpdateProfile>>,
       TError,
-      { data: BuyerAccountProfileUpdate },
+      { data: BuyerAccountBuyerProfileUpdate },
       TContext
     >
     request?: SecondParameter<typeof customAxiosInstance>
@@ -1496,7 +3790,7 @@ export const useBuyerProfileUpdateProfile = <
 ): UseMutationResult<
   Awaited<ReturnType<typeof buyerProfileUpdateProfile>>,
   TError,
-  { data: BuyerAccountProfileUpdate },
+  { data: BuyerAccountBuyerProfileUpdate },
   TContext
 > => {
   return useMutation(
@@ -2080,6 +4374,3991 @@ export const useBuyerProfileChangePassword = <
   )
 }
 
+/**
+ * C-051 liệt kê thông báo của người mua đang đăng nhập; mới nhất trước, cùng thời điểm theo ID giảm dần.
+ */
+export const shopNotificationsListNotifications = (
+  params?: ShopNotificationsListNotificationsParams,
+  options?: SecondParameter<typeof customAxiosInstance>,
+  signal?: AbortSignal
+) => {
+  return customAxiosInstance<ShopNotificationsNotificationPage>(
+    { url: `/api/v1/notifications`, method: "GET", params, signal },
+    options
+  )
+}
+
+export const getShopNotificationsListNotificationsQueryKey = (
+  params?: ShopNotificationsListNotificationsParams
+) => {
+  return [`/api/v1/notifications`, ...(params ? [params] : [])] as const
+}
+
+export const getShopNotificationsListNotificationsQueryOptions = <
+  TData = Awaited<ReturnType<typeof shopNotificationsListNotifications>>,
+  TError = CommonErrorResponse,
+>(
+  params?: ShopNotificationsListNotificationsParams,
+  options?: {
+    query?: Partial<
+      UseQueryOptions<
+        Awaited<ReturnType<typeof shopNotificationsListNotifications>>,
+        TError,
+        TData
+      >
+    >
+    request?: SecondParameter<typeof customAxiosInstance>
+  }
+) => {
+  const { query: queryOptions, request: requestOptions } = options ?? {}
+
+  const queryKey =
+    queryOptions?.queryKey ??
+    getShopNotificationsListNotificationsQueryKey(params)
+
+  const queryFn: QueryFunction<
+    Awaited<ReturnType<typeof shopNotificationsListNotifications>>
+  > = ({ signal }) =>
+    shopNotificationsListNotifications(params, requestOptions, signal)
+
+  return { queryKey, queryFn, ...queryOptions } as UseQueryOptions<
+    Awaited<ReturnType<typeof shopNotificationsListNotifications>>,
+    TError,
+    TData
+  > & { queryKey: DataTag<QueryKey, TData, TError> }
+}
+
+export type ShopNotificationsListNotificationsQueryResult = NonNullable<
+  Awaited<ReturnType<typeof shopNotificationsListNotifications>>
+>
+export type ShopNotificationsListNotificationsQueryError = CommonErrorResponse
+
+export function useShopNotificationsListNotifications<
+  TData = Awaited<ReturnType<typeof shopNotificationsListNotifications>>,
+  TError = CommonErrorResponse,
+>(
+  params: undefined | ShopNotificationsListNotificationsParams,
+  options: {
+    query: Partial<
+      UseQueryOptions<
+        Awaited<ReturnType<typeof shopNotificationsListNotifications>>,
+        TError,
+        TData
+      >
+    > &
+      Pick<
+        DefinedInitialDataOptions<
+          Awaited<ReturnType<typeof shopNotificationsListNotifications>>,
+          TError,
+          Awaited<ReturnType<typeof shopNotificationsListNotifications>>
+        >,
+        "initialData"
+      >
+    request?: SecondParameter<typeof customAxiosInstance>
+  },
+  queryClient?: QueryClient
+): DefinedUseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, TData, TError>
+}
+export function useShopNotificationsListNotifications<
+  TData = Awaited<ReturnType<typeof shopNotificationsListNotifications>>,
+  TError = CommonErrorResponse,
+>(
+  params?: ShopNotificationsListNotificationsParams,
+  options?: {
+    query?: Partial<
+      UseQueryOptions<
+        Awaited<ReturnType<typeof shopNotificationsListNotifications>>,
+        TError,
+        TData
+      >
+    > &
+      Pick<
+        UndefinedInitialDataOptions<
+          Awaited<ReturnType<typeof shopNotificationsListNotifications>>,
+          TError,
+          Awaited<ReturnType<typeof shopNotificationsListNotifications>>
+        >,
+        "initialData"
+      >
+    request?: SecondParameter<typeof customAxiosInstance>
+  },
+  queryClient?: QueryClient
+): UseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, TData, TError>
+}
+export function useShopNotificationsListNotifications<
+  TData = Awaited<ReturnType<typeof shopNotificationsListNotifications>>,
+  TError = CommonErrorResponse,
+>(
+  params?: ShopNotificationsListNotificationsParams,
+  options?: {
+    query?: Partial<
+      UseQueryOptions<
+        Awaited<ReturnType<typeof shopNotificationsListNotifications>>,
+        TError,
+        TData
+      >
+    >
+    request?: SecondParameter<typeof customAxiosInstance>
+  },
+  queryClient?: QueryClient
+): UseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, TData, TError>
+}
+
+export function useShopNotificationsListNotifications<
+  TData = Awaited<ReturnType<typeof shopNotificationsListNotifications>>,
+  TError = CommonErrorResponse,
+>(
+  params?: ShopNotificationsListNotificationsParams,
+  options?: {
+    query?: Partial<
+      UseQueryOptions<
+        Awaited<ReturnType<typeof shopNotificationsListNotifications>>,
+        TError,
+        TData
+      >
+    >
+    request?: SecondParameter<typeof customAxiosInstance>
+  },
+  queryClient?: QueryClient
+): UseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, TData, TError>
+} {
+  const queryOptions = getShopNotificationsListNotificationsQueryOptions(
+    params,
+    options
+  )
+
+  const query = useQuery(queryOptions, queryClient) as UseQueryResult<
+    TData,
+    TError
+  > & { queryKey: DataTag<QueryKey, TData, TError> }
+
+  return { ...query, queryKey: queryOptions.queryKey }
+}
+
+/**
+ * C-053 đánh dấu mọi thông báo chưa đọc của người mua có sentAt không muộn hơn thời điểm bắt đầu xử lý; thông báo đến đồng thời sau mốc này giữ chưa đọc.
+ */
+export const shopNotificationsMarkAllNotificationsRead = (
+  options?: SecondParameter<typeof customAxiosInstance>,
+  signal?: AbortSignal
+) => {
+  return customAxiosInstance<ShopNotificationsMarkAllResult>(
+    { url: `/api/v1/notifications/read-all`, method: "POST", signal },
+    options
+  )
+}
+
+export const getShopNotificationsMarkAllNotificationsReadMutationOptions = <
+  TError = CommonErrorResponse,
+  TContext = unknown,
+>(options?: {
+  mutation?: UseMutationOptions<
+    Awaited<ReturnType<typeof shopNotificationsMarkAllNotificationsRead>>,
+    TError,
+    void,
+    TContext
+  >
+  request?: SecondParameter<typeof customAxiosInstance>
+}): UseMutationOptions<
+  Awaited<ReturnType<typeof shopNotificationsMarkAllNotificationsRead>>,
+  TError,
+  void,
+  TContext
+> => {
+  const mutationKey = ["shopNotificationsMarkAllNotificationsRead"]
+  const { mutation: mutationOptions, request: requestOptions } = options
+    ? options.mutation &&
+      "mutationKey" in options.mutation &&
+      options.mutation.mutationKey
+      ? options
+      : { ...options, mutation: { ...options.mutation, mutationKey } }
+    : { mutation: { mutationKey }, request: undefined }
+
+  const mutationFn: MutationFunction<
+    Awaited<ReturnType<typeof shopNotificationsMarkAllNotificationsRead>>,
+    void
+  > = () => {
+    return shopNotificationsMarkAllNotificationsRead(requestOptions)
+  }
+
+  return { mutationFn, ...mutationOptions }
+}
+
+export type ShopNotificationsMarkAllNotificationsReadMutationResult =
+  NonNullable<
+    Awaited<ReturnType<typeof shopNotificationsMarkAllNotificationsRead>>
+  >
+
+export type ShopNotificationsMarkAllNotificationsReadMutationError =
+  CommonErrorResponse
+
+export const useShopNotificationsMarkAllNotificationsRead = <
+  TError = CommonErrorResponse,
+  TContext = unknown,
+>(
+  options?: {
+    mutation?: UseMutationOptions<
+      Awaited<ReturnType<typeof shopNotificationsMarkAllNotificationsRead>>,
+      TError,
+      void,
+      TContext
+    >
+    request?: SecondParameter<typeof customAxiosInstance>
+  },
+  queryClient?: QueryClient
+): UseMutationResult<
+  Awaited<ReturnType<typeof shopNotificationsMarkAllNotificationsRead>>,
+  TError,
+  void,
+  TContext
+> => {
+  return useMutation(
+    getShopNotificationsMarkAllNotificationsReadMutationOptions(options),
+    queryClient
+  )
+}
+
+/**
+ * C-052 đọc chi tiết thông báo của chính người mua; GET không đổi trạng thái đọc (R-06). Thông báo của tài khoản khác trả 404.
+ */
+export const shopNotificationsGetNotification = (
+  notificationId: ShopNotificationsNotificationId,
+  options?: SecondParameter<typeof customAxiosInstance>,
+  signal?: AbortSignal
+) => {
+  return customAxiosInstance<ShopNotificationsNotificationDetail>(
+    { url: `/api/v1/notifications/${notificationId}`, method: "GET", signal },
+    options
+  )
+}
+
+export const getShopNotificationsGetNotificationQueryKey = (
+  notificationId: ShopNotificationsNotificationId
+) => {
+  return [`/api/v1/notifications/${notificationId}`] as const
+}
+
+export const getShopNotificationsGetNotificationQueryOptions = <
+  TData = Awaited<ReturnType<typeof shopNotificationsGetNotification>>,
+  TError = CommonErrorResponse,
+>(
+  notificationId: ShopNotificationsNotificationId,
+  options?: {
+    query?: Partial<
+      UseQueryOptions<
+        Awaited<ReturnType<typeof shopNotificationsGetNotification>>,
+        TError,
+        TData
+      >
+    >
+    request?: SecondParameter<typeof customAxiosInstance>
+  }
+) => {
+  const { query: queryOptions, request: requestOptions } = options ?? {}
+
+  const queryKey =
+    queryOptions?.queryKey ??
+    getShopNotificationsGetNotificationQueryKey(notificationId)
+
+  const queryFn: QueryFunction<
+    Awaited<ReturnType<typeof shopNotificationsGetNotification>>
+  > = ({ signal }) =>
+    shopNotificationsGetNotification(notificationId, requestOptions, signal)
+
+  return {
+    queryKey,
+    queryFn,
+    enabled: notificationId !== null && notificationId !== undefined,
+    ...queryOptions,
+  } as UseQueryOptions<
+    Awaited<ReturnType<typeof shopNotificationsGetNotification>>,
+    TError,
+    TData
+  > & { queryKey: DataTag<QueryKey, TData, TError> }
+}
+
+export type ShopNotificationsGetNotificationQueryResult = NonNullable<
+  Awaited<ReturnType<typeof shopNotificationsGetNotification>>
+>
+export type ShopNotificationsGetNotificationQueryError = CommonErrorResponse
+
+export function useShopNotificationsGetNotification<
+  TData = Awaited<ReturnType<typeof shopNotificationsGetNotification>>,
+  TError = CommonErrorResponse,
+>(
+  notificationId: ShopNotificationsNotificationId,
+  options: {
+    query: Partial<
+      UseQueryOptions<
+        Awaited<ReturnType<typeof shopNotificationsGetNotification>>,
+        TError,
+        TData
+      >
+    > &
+      Pick<
+        DefinedInitialDataOptions<
+          Awaited<ReturnType<typeof shopNotificationsGetNotification>>,
+          TError,
+          Awaited<ReturnType<typeof shopNotificationsGetNotification>>
+        >,
+        "initialData"
+      >
+    request?: SecondParameter<typeof customAxiosInstance>
+  },
+  queryClient?: QueryClient
+): DefinedUseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, TData, TError>
+}
+export function useShopNotificationsGetNotification<
+  TData = Awaited<ReturnType<typeof shopNotificationsGetNotification>>,
+  TError = CommonErrorResponse,
+>(
+  notificationId: ShopNotificationsNotificationId,
+  options?: {
+    query?: Partial<
+      UseQueryOptions<
+        Awaited<ReturnType<typeof shopNotificationsGetNotification>>,
+        TError,
+        TData
+      >
+    > &
+      Pick<
+        UndefinedInitialDataOptions<
+          Awaited<ReturnType<typeof shopNotificationsGetNotification>>,
+          TError,
+          Awaited<ReturnType<typeof shopNotificationsGetNotification>>
+        >,
+        "initialData"
+      >
+    request?: SecondParameter<typeof customAxiosInstance>
+  },
+  queryClient?: QueryClient
+): UseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, TData, TError>
+}
+export function useShopNotificationsGetNotification<
+  TData = Awaited<ReturnType<typeof shopNotificationsGetNotification>>,
+  TError = CommonErrorResponse,
+>(
+  notificationId: ShopNotificationsNotificationId,
+  options?: {
+    query?: Partial<
+      UseQueryOptions<
+        Awaited<ReturnType<typeof shopNotificationsGetNotification>>,
+        TError,
+        TData
+      >
+    >
+    request?: SecondParameter<typeof customAxiosInstance>
+  },
+  queryClient?: QueryClient
+): UseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, TData, TError>
+}
+
+export function useShopNotificationsGetNotification<
+  TData = Awaited<ReturnType<typeof shopNotificationsGetNotification>>,
+  TError = CommonErrorResponse,
+>(
+  notificationId: ShopNotificationsNotificationId,
+  options?: {
+    query?: Partial<
+      UseQueryOptions<
+        Awaited<ReturnType<typeof shopNotificationsGetNotification>>,
+        TError,
+        TData
+      >
+    >
+    request?: SecondParameter<typeof customAxiosInstance>
+  },
+  queryClient?: QueryClient
+): UseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, TData, TError>
+} {
+  const queryOptions = getShopNotificationsGetNotificationQueryOptions(
+    notificationId,
+    options
+  )
+
+  const query = useQuery(queryOptions, queryClient) as UseQueryResult<
+    TData,
+    TError
+  > & { queryKey: DataTag<QueryKey, TData, TError> }
+
+  return { ...query, queryKey: queryOptions.queryKey }
+}
+
+/**
+ * C-052 đánh dấu một thông báo của chính người mua là đã đọc; gọi lặp trả cùng kết quả.
+ */
+export const shopNotificationsMarkNotificationRead = (
+  notificationId: ShopNotificationsNotificationId,
+  options?: SecondParameter<typeof customAxiosInstance>,
+  signal?: AbortSignal
+) => {
+  return customAxiosInstance<ShopNotificationsNotificationDetail>(
+    {
+      url: `/api/v1/notifications/${notificationId}/read`,
+      method: "POST",
+      signal,
+    },
+    options
+  )
+}
+
+export const getShopNotificationsMarkNotificationReadMutationOptions = <
+  TError = CommonErrorResponse,
+  TContext = unknown,
+>(options?: {
+  mutation?: UseMutationOptions<
+    Awaited<ReturnType<typeof shopNotificationsMarkNotificationRead>>,
+    TError,
+    { notificationId: ShopNotificationsNotificationId },
+    TContext
+  >
+  request?: SecondParameter<typeof customAxiosInstance>
+}): UseMutationOptions<
+  Awaited<ReturnType<typeof shopNotificationsMarkNotificationRead>>,
+  TError,
+  { notificationId: ShopNotificationsNotificationId },
+  TContext
+> => {
+  const mutationKey = ["shopNotificationsMarkNotificationRead"]
+  const { mutation: mutationOptions, request: requestOptions } = options
+    ? options.mutation &&
+      "mutationKey" in options.mutation &&
+      options.mutation.mutationKey
+      ? options
+      : { ...options, mutation: { ...options.mutation, mutationKey } }
+    : { mutation: { mutationKey }, request: undefined }
+
+  const mutationFn: MutationFunction<
+    Awaited<ReturnType<typeof shopNotificationsMarkNotificationRead>>,
+    { notificationId: ShopNotificationsNotificationId }
+  > = (props) => {
+    const { notificationId } = props ?? {}
+
+    return shopNotificationsMarkNotificationRead(notificationId, requestOptions)
+  }
+
+  return { mutationFn, ...mutationOptions }
+}
+
+export type ShopNotificationsMarkNotificationReadMutationResult = NonNullable<
+  Awaited<ReturnType<typeof shopNotificationsMarkNotificationRead>>
+>
+
+export type ShopNotificationsMarkNotificationReadMutationError =
+  CommonErrorResponse
+
+export const useShopNotificationsMarkNotificationRead = <
+  TError = CommonErrorResponse,
+  TContext = unknown,
+>(
+  options?: {
+    mutation?: UseMutationOptions<
+      Awaited<ReturnType<typeof shopNotificationsMarkNotificationRead>>,
+      TError,
+      { notificationId: ShopNotificationsNotificationId },
+      TContext
+    >
+    request?: SecondParameter<typeof customAxiosInstance>
+  },
+  queryClient?: QueryClient
+): UseMutationResult<
+  Awaited<ReturnType<typeof shopNotificationsMarkNotificationRead>>,
+  TError,
+  { notificationId: ShopNotificationsNotificationId },
+  TContext
+> => {
+  return useMutation(
+    getShopNotificationsMarkNotificationReadMutationOptions(options),
+    queryClient
+  )
+}
+
+/**
+ * C-037 (gồm C-034–C-036): đặt đơn từ báo giá. Bắt buộc Idempotency-Key, lưu 24 giờ (R-21); trong thời gian đó gửi lại cùng khóa và payload trả lại kết quả cũ. Đặt từ giỏ thì xóa các dòng giỏ đã đặt; VNPay thất bại/hết hạn đưa chúng về giỏ (R-20).
+ */
+export const checkoutOrdersPlace = (
+  shopCheckoutPlaceOrderInput: ShopCheckoutPlaceOrderInput,
+  headers: CheckoutOrdersPlaceHeaders,
+  options?: SecondParameter<typeof customAxiosInstance>,
+  signal?: AbortSignal
+) => {
+  return customAxiosInstance<ShopCheckoutOrderPlacement>(
+    {
+      url: `/api/v1/orders`,
+      method: "POST",
+      headers: { "Content-Type": "application/json", ...headers },
+      data: shopCheckoutPlaceOrderInput,
+      signal,
+    },
+    options
+  )
+}
+
+export const getCheckoutOrdersPlaceMutationOptions = <
+  TError = CommonErrorResponse | ShopCheckoutQuoteConflictBody,
+  TContext = unknown,
+>(options?: {
+  mutation?: UseMutationOptions<
+    Awaited<ReturnType<typeof checkoutOrdersPlace>>,
+    TError,
+    { data: ShopCheckoutPlaceOrderInput; headers: CheckoutOrdersPlaceHeaders },
+    TContext
+  >
+  request?: SecondParameter<typeof customAxiosInstance>
+}): UseMutationOptions<
+  Awaited<ReturnType<typeof checkoutOrdersPlace>>,
+  TError,
+  { data: ShopCheckoutPlaceOrderInput; headers: CheckoutOrdersPlaceHeaders },
+  TContext
+> => {
+  const mutationKey = ["checkoutOrdersPlace"]
+  const { mutation: mutationOptions, request: requestOptions } = options
+    ? options.mutation &&
+      "mutationKey" in options.mutation &&
+      options.mutation.mutationKey
+      ? options
+      : { ...options, mutation: { ...options.mutation, mutationKey } }
+    : { mutation: { mutationKey }, request: undefined }
+
+  const mutationFn: MutationFunction<
+    Awaited<ReturnType<typeof checkoutOrdersPlace>>,
+    { data: ShopCheckoutPlaceOrderInput; headers: CheckoutOrdersPlaceHeaders }
+  > = (props) => {
+    const { data, headers } = props ?? {}
+
+    return checkoutOrdersPlace(data, headers, requestOptions)
+  }
+
+  return { mutationFn, ...mutationOptions }
+}
+
+export type CheckoutOrdersPlaceMutationResult = NonNullable<
+  Awaited<ReturnType<typeof checkoutOrdersPlace>>
+>
+export type CheckoutOrdersPlaceMutationBody = ShopCheckoutPlaceOrderInput
+export type CheckoutOrdersPlaceMutationError =
+  | CommonErrorResponse
+  | ShopCheckoutQuoteConflictBody
+
+export const useCheckoutOrdersPlace = <
+  TError = CommonErrorResponse | ShopCheckoutQuoteConflictBody,
+  TContext = unknown,
+>(
+  options?: {
+    mutation?: UseMutationOptions<
+      Awaited<ReturnType<typeof checkoutOrdersPlace>>,
+      TError,
+      {
+        data: ShopCheckoutPlaceOrderInput
+        headers: CheckoutOrdersPlaceHeaders
+      },
+      TContext
+    >
+    request?: SecondParameter<typeof customAxiosInstance>
+  },
+  queryClient?: QueryClient
+): UseMutationResult<
+  Awaited<ReturnType<typeof checkoutOrdersPlace>>,
+  TError,
+  { data: ShopCheckoutPlaceOrderInput; headers: CheckoutOrdersPlaceHeaders },
+  TContext
+> => {
+  return useMutation(
+    getCheckoutOrdersPlaceMutationOptions(options),
+    queryClient
+  )
+}
+
+/**
+ * C-038: đơn shop của người mua hiện tại, mới nhất trước (placedAt giảm dần, rồi orderId, storeId).
+ */
+export const buyerOrdersListBuyerOrders = (
+  params?: BuyerOrdersListBuyerOrdersParams,
+  options?: SecondParameter<typeof customAxiosInstance>,
+  signal?: AbortSignal
+) => {
+  return customAxiosInstance<BuyerOrdersListBuyerOrders200>(
+    { url: `/api/v1/orders`, method: "GET", params, signal },
+    options
+  )
+}
+
+export const getBuyerOrdersListBuyerOrdersQueryKey = (
+  params?: BuyerOrdersListBuyerOrdersParams
+) => {
+  return [`/api/v1/orders`, ...(params ? [params] : [])] as const
+}
+
+export const getBuyerOrdersListBuyerOrdersQueryOptions = <
+  TData = Awaited<ReturnType<typeof buyerOrdersListBuyerOrders>>,
+  TError = CommonErrorResponse,
+>(
+  params?: BuyerOrdersListBuyerOrdersParams,
+  options?: {
+    query?: Partial<
+      UseQueryOptions<
+        Awaited<ReturnType<typeof buyerOrdersListBuyerOrders>>,
+        TError,
+        TData
+      >
+    >
+    request?: SecondParameter<typeof customAxiosInstance>
+  }
+) => {
+  const { query: queryOptions, request: requestOptions } = options ?? {}
+
+  const queryKey =
+    queryOptions?.queryKey ?? getBuyerOrdersListBuyerOrdersQueryKey(params)
+
+  const queryFn: QueryFunction<
+    Awaited<ReturnType<typeof buyerOrdersListBuyerOrders>>
+  > = ({ signal }) => buyerOrdersListBuyerOrders(params, requestOptions, signal)
+
+  return { queryKey, queryFn, ...queryOptions } as UseQueryOptions<
+    Awaited<ReturnType<typeof buyerOrdersListBuyerOrders>>,
+    TError,
+    TData
+  > & { queryKey: DataTag<QueryKey, TData, TError> }
+}
+
+export type BuyerOrdersListBuyerOrdersQueryResult = NonNullable<
+  Awaited<ReturnType<typeof buyerOrdersListBuyerOrders>>
+>
+export type BuyerOrdersListBuyerOrdersQueryError = CommonErrorResponse
+
+export function useBuyerOrdersListBuyerOrders<
+  TData = Awaited<ReturnType<typeof buyerOrdersListBuyerOrders>>,
+  TError = CommonErrorResponse,
+>(
+  params: undefined | BuyerOrdersListBuyerOrdersParams,
+  options: {
+    query: Partial<
+      UseQueryOptions<
+        Awaited<ReturnType<typeof buyerOrdersListBuyerOrders>>,
+        TError,
+        TData
+      >
+    > &
+      Pick<
+        DefinedInitialDataOptions<
+          Awaited<ReturnType<typeof buyerOrdersListBuyerOrders>>,
+          TError,
+          Awaited<ReturnType<typeof buyerOrdersListBuyerOrders>>
+        >,
+        "initialData"
+      >
+    request?: SecondParameter<typeof customAxiosInstance>
+  },
+  queryClient?: QueryClient
+): DefinedUseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, TData, TError>
+}
+export function useBuyerOrdersListBuyerOrders<
+  TData = Awaited<ReturnType<typeof buyerOrdersListBuyerOrders>>,
+  TError = CommonErrorResponse,
+>(
+  params?: BuyerOrdersListBuyerOrdersParams,
+  options?: {
+    query?: Partial<
+      UseQueryOptions<
+        Awaited<ReturnType<typeof buyerOrdersListBuyerOrders>>,
+        TError,
+        TData
+      >
+    > &
+      Pick<
+        UndefinedInitialDataOptions<
+          Awaited<ReturnType<typeof buyerOrdersListBuyerOrders>>,
+          TError,
+          Awaited<ReturnType<typeof buyerOrdersListBuyerOrders>>
+        >,
+        "initialData"
+      >
+    request?: SecondParameter<typeof customAxiosInstance>
+  },
+  queryClient?: QueryClient
+): UseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, TData, TError>
+}
+export function useBuyerOrdersListBuyerOrders<
+  TData = Awaited<ReturnType<typeof buyerOrdersListBuyerOrders>>,
+  TError = CommonErrorResponse,
+>(
+  params?: BuyerOrdersListBuyerOrdersParams,
+  options?: {
+    query?: Partial<
+      UseQueryOptions<
+        Awaited<ReturnType<typeof buyerOrdersListBuyerOrders>>,
+        TError,
+        TData
+      >
+    >
+    request?: SecondParameter<typeof customAxiosInstance>
+  },
+  queryClient?: QueryClient
+): UseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, TData, TError>
+}
+
+export function useBuyerOrdersListBuyerOrders<
+  TData = Awaited<ReturnType<typeof buyerOrdersListBuyerOrders>>,
+  TError = CommonErrorResponse,
+>(
+  params?: BuyerOrdersListBuyerOrdersParams,
+  options?: {
+    query?: Partial<
+      UseQueryOptions<
+        Awaited<ReturnType<typeof buyerOrdersListBuyerOrders>>,
+        TError,
+        TData
+      >
+    >
+    request?: SecondParameter<typeof customAxiosInstance>
+  },
+  queryClient?: QueryClient
+): UseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, TData, TError>
+} {
+  const queryOptions = getBuyerOrdersListBuyerOrdersQueryOptions(
+    params,
+    options
+  )
+
+  const query = useQuery(queryOptions, queryClient) as UseQueryResult<
+    TData,
+    TError
+  > & { queryKey: DataTag<QueryKey, TData, TError> }
+
+  return { ...query, queryKey: queryOptions.queryKey }
+}
+
+/**
+ * C-039: chi tiết đơn shop theo mã đơn shop (storeOrderCode, DS…) cho URL trình duyệt; mã không phân biệt hoa thường. Trả 404 khi mã không tồn tại hoặc đơn không thuộc người mua.
+ */
+export const buyerOrdersGetBuyerOrderByCode = (
+  storeOrderCode: CommonPublicCode,
+  options?: SecondParameter<typeof customAxiosInstance>,
+  signal?: AbortSignal
+) => {
+  return customAxiosInstance<ShopOrdersBuyerOrderDetail>(
+    { url: `/api/v1/orders/by-code/${storeOrderCode}`, method: "GET", signal },
+    options
+  )
+}
+
+export const getBuyerOrdersGetBuyerOrderByCodeQueryKey = (
+  storeOrderCode: CommonPublicCode
+) => {
+  return [`/api/v1/orders/by-code/${storeOrderCode}`] as const
+}
+
+export const getBuyerOrdersGetBuyerOrderByCodeQueryOptions = <
+  TData = Awaited<ReturnType<typeof buyerOrdersGetBuyerOrderByCode>>,
+  TError = CommonErrorResponse,
+>(
+  storeOrderCode: CommonPublicCode,
+  options?: {
+    query?: Partial<
+      UseQueryOptions<
+        Awaited<ReturnType<typeof buyerOrdersGetBuyerOrderByCode>>,
+        TError,
+        TData
+      >
+    >
+    request?: SecondParameter<typeof customAxiosInstance>
+  }
+) => {
+  const { query: queryOptions, request: requestOptions } = options ?? {}
+
+  const queryKey =
+    queryOptions?.queryKey ??
+    getBuyerOrdersGetBuyerOrderByCodeQueryKey(storeOrderCode)
+
+  const queryFn: QueryFunction<
+    Awaited<ReturnType<typeof buyerOrdersGetBuyerOrderByCode>>
+  > = ({ signal }) =>
+    buyerOrdersGetBuyerOrderByCode(storeOrderCode, requestOptions, signal)
+
+  return {
+    queryKey,
+    queryFn,
+    enabled: storeOrderCode !== null && storeOrderCode !== undefined,
+    ...queryOptions,
+  } as UseQueryOptions<
+    Awaited<ReturnType<typeof buyerOrdersGetBuyerOrderByCode>>,
+    TError,
+    TData
+  > & { queryKey: DataTag<QueryKey, TData, TError> }
+}
+
+export type BuyerOrdersGetBuyerOrderByCodeQueryResult = NonNullable<
+  Awaited<ReturnType<typeof buyerOrdersGetBuyerOrderByCode>>
+>
+export type BuyerOrdersGetBuyerOrderByCodeQueryError = CommonErrorResponse
+
+export function useBuyerOrdersGetBuyerOrderByCode<
+  TData = Awaited<ReturnType<typeof buyerOrdersGetBuyerOrderByCode>>,
+  TError = CommonErrorResponse,
+>(
+  storeOrderCode: CommonPublicCode,
+  options: {
+    query: Partial<
+      UseQueryOptions<
+        Awaited<ReturnType<typeof buyerOrdersGetBuyerOrderByCode>>,
+        TError,
+        TData
+      >
+    > &
+      Pick<
+        DefinedInitialDataOptions<
+          Awaited<ReturnType<typeof buyerOrdersGetBuyerOrderByCode>>,
+          TError,
+          Awaited<ReturnType<typeof buyerOrdersGetBuyerOrderByCode>>
+        >,
+        "initialData"
+      >
+    request?: SecondParameter<typeof customAxiosInstance>
+  },
+  queryClient?: QueryClient
+): DefinedUseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, TData, TError>
+}
+export function useBuyerOrdersGetBuyerOrderByCode<
+  TData = Awaited<ReturnType<typeof buyerOrdersGetBuyerOrderByCode>>,
+  TError = CommonErrorResponse,
+>(
+  storeOrderCode: CommonPublicCode,
+  options?: {
+    query?: Partial<
+      UseQueryOptions<
+        Awaited<ReturnType<typeof buyerOrdersGetBuyerOrderByCode>>,
+        TError,
+        TData
+      >
+    > &
+      Pick<
+        UndefinedInitialDataOptions<
+          Awaited<ReturnType<typeof buyerOrdersGetBuyerOrderByCode>>,
+          TError,
+          Awaited<ReturnType<typeof buyerOrdersGetBuyerOrderByCode>>
+        >,
+        "initialData"
+      >
+    request?: SecondParameter<typeof customAxiosInstance>
+  },
+  queryClient?: QueryClient
+): UseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, TData, TError>
+}
+export function useBuyerOrdersGetBuyerOrderByCode<
+  TData = Awaited<ReturnType<typeof buyerOrdersGetBuyerOrderByCode>>,
+  TError = CommonErrorResponse,
+>(
+  storeOrderCode: CommonPublicCode,
+  options?: {
+    query?: Partial<
+      UseQueryOptions<
+        Awaited<ReturnType<typeof buyerOrdersGetBuyerOrderByCode>>,
+        TError,
+        TData
+      >
+    >
+    request?: SecondParameter<typeof customAxiosInstance>
+  },
+  queryClient?: QueryClient
+): UseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, TData, TError>
+}
+
+export function useBuyerOrdersGetBuyerOrderByCode<
+  TData = Awaited<ReturnType<typeof buyerOrdersGetBuyerOrderByCode>>,
+  TError = CommonErrorResponse,
+>(
+  storeOrderCode: CommonPublicCode,
+  options?: {
+    query?: Partial<
+      UseQueryOptions<
+        Awaited<ReturnType<typeof buyerOrdersGetBuyerOrderByCode>>,
+        TError,
+        TData
+      >
+    >
+    request?: SecondParameter<typeof customAxiosInstance>
+  },
+  queryClient?: QueryClient
+): UseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, TData, TError>
+} {
+  const queryOptions = getBuyerOrdersGetBuyerOrderByCodeQueryOptions(
+    storeOrderCode,
+    options
+  )
+
+  const query = useQuery(queryOptions, queryClient) as UseQueryResult<
+    TData,
+    TError
+  > & { queryKey: DataTag<QueryKey, TData, TError> }
+
+  return { ...query, queryKey: queryOptions.queryKey }
+}
+
+/**
+ * C-039: chi tiết một đơn shop; 404 nếu đơn chính không thuộc người mua.
+ */
+export const buyerOrdersGetBuyerOrder = (
+  orderId: OrderCommonEntityId,
+  storeId: OrderCommonEntityId,
+  options?: SecondParameter<typeof customAxiosInstance>,
+  signal?: AbortSignal
+) => {
+  return customAxiosInstance<ShopOrdersBuyerOrderDetail>(
+    {
+      url: `/api/v1/orders/${orderId}/stores/${storeId}`,
+      method: "GET",
+      signal,
+    },
+    options
+  )
+}
+
+export const getBuyerOrdersGetBuyerOrderQueryKey = (
+  orderId: OrderCommonEntityId,
+  storeId: OrderCommonEntityId
+) => {
+  return [`/api/v1/orders/${orderId}/stores/${storeId}`] as const
+}
+
+export const getBuyerOrdersGetBuyerOrderQueryOptions = <
+  TData = Awaited<ReturnType<typeof buyerOrdersGetBuyerOrder>>,
+  TError = CommonErrorResponse,
+>(
+  orderId: OrderCommonEntityId,
+  storeId: OrderCommonEntityId,
+  options?: {
+    query?: Partial<
+      UseQueryOptions<
+        Awaited<ReturnType<typeof buyerOrdersGetBuyerOrder>>,
+        TError,
+        TData
+      >
+    >
+    request?: SecondParameter<typeof customAxiosInstance>
+  }
+) => {
+  const { query: queryOptions, request: requestOptions } = options ?? {}
+
+  const queryKey =
+    queryOptions?.queryKey ??
+    getBuyerOrdersGetBuyerOrderQueryKey(orderId, storeId)
+
+  const queryFn: QueryFunction<
+    Awaited<ReturnType<typeof buyerOrdersGetBuyerOrder>>
+  > = ({ signal }) =>
+    buyerOrdersGetBuyerOrder(orderId, storeId, requestOptions, signal)
+
+  return {
+    queryKey,
+    queryFn,
+    enabled:
+      orderId !== null &&
+      orderId !== undefined &&
+      storeId !== null &&
+      storeId !== undefined,
+    ...queryOptions,
+  } as UseQueryOptions<
+    Awaited<ReturnType<typeof buyerOrdersGetBuyerOrder>>,
+    TError,
+    TData
+  > & { queryKey: DataTag<QueryKey, TData, TError> }
+}
+
+export type BuyerOrdersGetBuyerOrderQueryResult = NonNullable<
+  Awaited<ReturnType<typeof buyerOrdersGetBuyerOrder>>
+>
+export type BuyerOrdersGetBuyerOrderQueryError = CommonErrorResponse
+
+export function useBuyerOrdersGetBuyerOrder<
+  TData = Awaited<ReturnType<typeof buyerOrdersGetBuyerOrder>>,
+  TError = CommonErrorResponse,
+>(
+  orderId: OrderCommonEntityId,
+  storeId: OrderCommonEntityId,
+  options: {
+    query: Partial<
+      UseQueryOptions<
+        Awaited<ReturnType<typeof buyerOrdersGetBuyerOrder>>,
+        TError,
+        TData
+      >
+    > &
+      Pick<
+        DefinedInitialDataOptions<
+          Awaited<ReturnType<typeof buyerOrdersGetBuyerOrder>>,
+          TError,
+          Awaited<ReturnType<typeof buyerOrdersGetBuyerOrder>>
+        >,
+        "initialData"
+      >
+    request?: SecondParameter<typeof customAxiosInstance>
+  },
+  queryClient?: QueryClient
+): DefinedUseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, TData, TError>
+}
+export function useBuyerOrdersGetBuyerOrder<
+  TData = Awaited<ReturnType<typeof buyerOrdersGetBuyerOrder>>,
+  TError = CommonErrorResponse,
+>(
+  orderId: OrderCommonEntityId,
+  storeId: OrderCommonEntityId,
+  options?: {
+    query?: Partial<
+      UseQueryOptions<
+        Awaited<ReturnType<typeof buyerOrdersGetBuyerOrder>>,
+        TError,
+        TData
+      >
+    > &
+      Pick<
+        UndefinedInitialDataOptions<
+          Awaited<ReturnType<typeof buyerOrdersGetBuyerOrder>>,
+          TError,
+          Awaited<ReturnType<typeof buyerOrdersGetBuyerOrder>>
+        >,
+        "initialData"
+      >
+    request?: SecondParameter<typeof customAxiosInstance>
+  },
+  queryClient?: QueryClient
+): UseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, TData, TError>
+}
+export function useBuyerOrdersGetBuyerOrder<
+  TData = Awaited<ReturnType<typeof buyerOrdersGetBuyerOrder>>,
+  TError = CommonErrorResponse,
+>(
+  orderId: OrderCommonEntityId,
+  storeId: OrderCommonEntityId,
+  options?: {
+    query?: Partial<
+      UseQueryOptions<
+        Awaited<ReturnType<typeof buyerOrdersGetBuyerOrder>>,
+        TError,
+        TData
+      >
+    >
+    request?: SecondParameter<typeof customAxiosInstance>
+  },
+  queryClient?: QueryClient
+): UseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, TData, TError>
+}
+
+export function useBuyerOrdersGetBuyerOrder<
+  TData = Awaited<ReturnType<typeof buyerOrdersGetBuyerOrder>>,
+  TError = CommonErrorResponse,
+>(
+  orderId: OrderCommonEntityId,
+  storeId: OrderCommonEntityId,
+  options?: {
+    query?: Partial<
+      UseQueryOptions<
+        Awaited<ReturnType<typeof buyerOrdersGetBuyerOrder>>,
+        TError,
+        TData
+      >
+    >
+    request?: SecondParameter<typeof customAxiosInstance>
+  },
+  queryClient?: QueryClient
+): UseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, TData, TError>
+} {
+  const queryOptions = getBuyerOrdersGetBuyerOrderQueryOptions(
+    orderId,
+    storeId,
+    options
+  )
+
+  const query = useQuery(queryOptions, queryClient) as UseQueryResult<
+    TData,
+    TError
+  > & { queryKey: DataTag<QueryKey, TData, TError> }
+
+  return { ...query, queryKey: queryOptions.queryKey }
+}
+
+/**
+ * C-040: hủy đơn shop khi còn ChoXacNhan (R-12); hoàn tồn và hoàn khoản đã thu vào Ví Anhà (R-15). Gọi lặp khi đã DaHuy do chính người mua trả 200.
+ */
+export const buyerOrdersCancelBuyerOrder = (
+  orderId: OrderCommonEntityId,
+  storeId: OrderCommonEntityId,
+  shopOrdersCancelOrderInput: ShopOrdersCancelOrderInput,
+  options?: SecondParameter<typeof customAxiosInstance>,
+  signal?: AbortSignal
+) => {
+  return customAxiosInstance<ShopOrdersBuyerOrderDetail>(
+    {
+      url: `/api/v1/orders/${orderId}/stores/${storeId}/cancellation`,
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      data: shopOrdersCancelOrderInput,
+      signal,
+    },
+    options
+  )
+}
+
+export const getBuyerOrdersCancelBuyerOrderMutationOptions = <
+  TError = CommonErrorResponse,
+  TContext = unknown,
+>(options?: {
+  mutation?: UseMutationOptions<
+    Awaited<ReturnType<typeof buyerOrdersCancelBuyerOrder>>,
+    TError,
+    {
+      orderId: OrderCommonEntityId
+      storeId: OrderCommonEntityId
+      data: ShopOrdersCancelOrderInput
+    },
+    TContext
+  >
+  request?: SecondParameter<typeof customAxiosInstance>
+}): UseMutationOptions<
+  Awaited<ReturnType<typeof buyerOrdersCancelBuyerOrder>>,
+  TError,
+  {
+    orderId: OrderCommonEntityId
+    storeId: OrderCommonEntityId
+    data: ShopOrdersCancelOrderInput
+  },
+  TContext
+> => {
+  const mutationKey = ["buyerOrdersCancelBuyerOrder"]
+  const { mutation: mutationOptions, request: requestOptions } = options
+    ? options.mutation &&
+      "mutationKey" in options.mutation &&
+      options.mutation.mutationKey
+      ? options
+      : { ...options, mutation: { ...options.mutation, mutationKey } }
+    : { mutation: { mutationKey }, request: undefined }
+
+  const mutationFn: MutationFunction<
+    Awaited<ReturnType<typeof buyerOrdersCancelBuyerOrder>>,
+    {
+      orderId: OrderCommonEntityId
+      storeId: OrderCommonEntityId
+      data: ShopOrdersCancelOrderInput
+    }
+  > = (props) => {
+    const { orderId, storeId, data } = props ?? {}
+
+    return buyerOrdersCancelBuyerOrder(orderId, storeId, data, requestOptions)
+  }
+
+  return { mutationFn, ...mutationOptions }
+}
+
+export type BuyerOrdersCancelBuyerOrderMutationResult = NonNullable<
+  Awaited<ReturnType<typeof buyerOrdersCancelBuyerOrder>>
+>
+export type BuyerOrdersCancelBuyerOrderMutationBody = ShopOrdersCancelOrderInput
+export type BuyerOrdersCancelBuyerOrderMutationError = CommonErrorResponse
+
+export const useBuyerOrdersCancelBuyerOrder = <
+  TError = CommonErrorResponse,
+  TContext = unknown,
+>(
+  options?: {
+    mutation?: UseMutationOptions<
+      Awaited<ReturnType<typeof buyerOrdersCancelBuyerOrder>>,
+      TError,
+      {
+        orderId: OrderCommonEntityId
+        storeId: OrderCommonEntityId
+        data: ShopOrdersCancelOrderInput
+      },
+      TContext
+    >
+    request?: SecondParameter<typeof customAxiosInstance>
+  },
+  queryClient?: QueryClient
+): UseMutationResult<
+  Awaited<ReturnType<typeof buyerOrdersCancelBuyerOrder>>,
+  TError,
+  {
+    orderId: OrderCommonEntityId
+    storeId: OrderCommonEntityId
+    data: ShopOrdersCancelOrderInput
+  },
+  TContext
+> => {
+  return useMutation(
+    getBuyerOrdersCancelBuyerOrderMutationOptions(options),
+    queryClient
+  )
+}
+
+/**
+ * C-041: xác nhận đã nhận khi DaGiao → DaNhan và giải ngân cho shop; người mua mất quyền hoàn hàng (R-19). Gọi lặp khi đã DaNhan trả 200.
+ */
+export const buyerOrdersConfirmBuyerOrderReceipt = (
+  orderId: OrderCommonEntityId,
+  storeId: OrderCommonEntityId,
+  options?: SecondParameter<typeof customAxiosInstance>,
+  signal?: AbortSignal
+) => {
+  return customAxiosInstance<ShopOrdersBuyerOrderDetail>(
+    {
+      url: `/api/v1/orders/${orderId}/stores/${storeId}/receipt`,
+      method: "POST",
+      signal,
+    },
+    options
+  )
+}
+
+export const getBuyerOrdersConfirmBuyerOrderReceiptMutationOptions = <
+  TError = CommonErrorResponse,
+  TContext = unknown,
+>(options?: {
+  mutation?: UseMutationOptions<
+    Awaited<ReturnType<typeof buyerOrdersConfirmBuyerOrderReceipt>>,
+    TError,
+    { orderId: OrderCommonEntityId; storeId: OrderCommonEntityId },
+    TContext
+  >
+  request?: SecondParameter<typeof customAxiosInstance>
+}): UseMutationOptions<
+  Awaited<ReturnType<typeof buyerOrdersConfirmBuyerOrderReceipt>>,
+  TError,
+  { orderId: OrderCommonEntityId; storeId: OrderCommonEntityId },
+  TContext
+> => {
+  const mutationKey = ["buyerOrdersConfirmBuyerOrderReceipt"]
+  const { mutation: mutationOptions, request: requestOptions } = options
+    ? options.mutation &&
+      "mutationKey" in options.mutation &&
+      options.mutation.mutationKey
+      ? options
+      : { ...options, mutation: { ...options.mutation, mutationKey } }
+    : { mutation: { mutationKey }, request: undefined }
+
+  const mutationFn: MutationFunction<
+    Awaited<ReturnType<typeof buyerOrdersConfirmBuyerOrderReceipt>>,
+    { orderId: OrderCommonEntityId; storeId: OrderCommonEntityId }
+  > = (props) => {
+    const { orderId, storeId } = props ?? {}
+
+    return buyerOrdersConfirmBuyerOrderReceipt(orderId, storeId, requestOptions)
+  }
+
+  return { mutationFn, ...mutationOptions }
+}
+
+export type BuyerOrdersConfirmBuyerOrderReceiptMutationResult = NonNullable<
+  Awaited<ReturnType<typeof buyerOrdersConfirmBuyerOrderReceipt>>
+>
+
+export type BuyerOrdersConfirmBuyerOrderReceiptMutationError =
+  CommonErrorResponse
+
+export const useBuyerOrdersConfirmBuyerOrderReceipt = <
+  TError = CommonErrorResponse,
+  TContext = unknown,
+>(
+  options?: {
+    mutation?: UseMutationOptions<
+      Awaited<ReturnType<typeof buyerOrdersConfirmBuyerOrderReceipt>>,
+      TError,
+      { orderId: OrderCommonEntityId; storeId: OrderCommonEntityId },
+      TContext
+    >
+    request?: SecondParameter<typeof customAxiosInstance>
+  },
+  queryClient?: QueryClient
+): UseMutationResult<
+  Awaited<ReturnType<typeof buyerOrdersConfirmBuyerOrderReceipt>>,
+  TError,
+  { orderId: OrderCommonEntityId; storeId: OrderCommonEntityId },
+  TContext
+> => {
+  return useMutation(
+    getBuyerOrdersConfirmBuyerOrderReceiptMutationOptions(options),
+    queryClient
+  )
+}
+
+/**
+ * C-042: gửi yêu cầu hoàn hàng khi đơn shop còn DaGiao và chưa quá returnDeadlineAt = deliveredAt + 7 ngày (R-19); đơn → DangHoanHang, phiếu ChoNguoiBan. Mỗi đơn shop tối đa một phiếu.
+ */
+export const buyerOrdersRequestBuyerReturn = (
+  orderId: OrderCommonEntityId,
+  storeId: OrderCommonEntityId,
+  orderCommonReturnRequestInput: OrderCommonReturnRequestInput,
+  options?: SecondParameter<typeof customAxiosInstance>,
+  signal?: AbortSignal
+) => {
+  return customAxiosInstance<OrderCommonReturnDetail>(
+    {
+      url: `/api/v1/orders/${orderId}/stores/${storeId}/return`,
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      data: orderCommonReturnRequestInput,
+      signal,
+    },
+    options
+  )
+}
+
+export const getBuyerOrdersRequestBuyerReturnMutationOptions = <
+  TError = CommonErrorResponse,
+  TContext = unknown,
+>(options?: {
+  mutation?: UseMutationOptions<
+    Awaited<ReturnType<typeof buyerOrdersRequestBuyerReturn>>,
+    TError,
+    {
+      orderId: OrderCommonEntityId
+      storeId: OrderCommonEntityId
+      data: OrderCommonReturnRequestInput
+    },
+    TContext
+  >
+  request?: SecondParameter<typeof customAxiosInstance>
+}): UseMutationOptions<
+  Awaited<ReturnType<typeof buyerOrdersRequestBuyerReturn>>,
+  TError,
+  {
+    orderId: OrderCommonEntityId
+    storeId: OrderCommonEntityId
+    data: OrderCommonReturnRequestInput
+  },
+  TContext
+> => {
+  const mutationKey = ["buyerOrdersRequestBuyerReturn"]
+  const { mutation: mutationOptions, request: requestOptions } = options
+    ? options.mutation &&
+      "mutationKey" in options.mutation &&
+      options.mutation.mutationKey
+      ? options
+      : { ...options, mutation: { ...options.mutation, mutationKey } }
+    : { mutation: { mutationKey }, request: undefined }
+
+  const mutationFn: MutationFunction<
+    Awaited<ReturnType<typeof buyerOrdersRequestBuyerReturn>>,
+    {
+      orderId: OrderCommonEntityId
+      storeId: OrderCommonEntityId
+      data: OrderCommonReturnRequestInput
+    }
+  > = (props) => {
+    const { orderId, storeId, data } = props ?? {}
+
+    return buyerOrdersRequestBuyerReturn(orderId, storeId, data, requestOptions)
+  }
+
+  return { mutationFn, ...mutationOptions }
+}
+
+export type BuyerOrdersRequestBuyerReturnMutationResult = NonNullable<
+  Awaited<ReturnType<typeof buyerOrdersRequestBuyerReturn>>
+>
+export type BuyerOrdersRequestBuyerReturnMutationBody =
+  OrderCommonReturnRequestInput
+export type BuyerOrdersRequestBuyerReturnMutationError = CommonErrorResponse
+
+export const useBuyerOrdersRequestBuyerReturn = <
+  TError = CommonErrorResponse,
+  TContext = unknown,
+>(
+  options?: {
+    mutation?: UseMutationOptions<
+      Awaited<ReturnType<typeof buyerOrdersRequestBuyerReturn>>,
+      TError,
+      {
+        orderId: OrderCommonEntityId
+        storeId: OrderCommonEntityId
+        data: OrderCommonReturnRequestInput
+      },
+      TContext
+    >
+    request?: SecondParameter<typeof customAxiosInstance>
+  },
+  queryClient?: QueryClient
+): UseMutationResult<
+  Awaited<ReturnType<typeof buyerOrdersRequestBuyerReturn>>,
+  TError,
+  {
+    orderId: OrderCommonEntityId
+    storeId: OrderCommonEntityId
+    data: OrderCommonReturnRequestInput
+  },
+  TContext
+> => {
+  return useMutation(
+    getBuyerOrdersRequestBuyerReturnMutationOptions(options),
+    queryClient
+  )
+}
+
+/**
+ * C-043: theo dõi phiếu hoàn hàng, phản hồi/từ chối của shop, hạn gửi hàng trả, phán quyết và hoàn tiền; 404 nếu chưa có phiếu.
+ */
+export const buyerOrdersGetBuyerReturn = (
+  orderId: OrderCommonEntityId,
+  storeId: OrderCommonEntityId,
+  options?: SecondParameter<typeof customAxiosInstance>,
+  signal?: AbortSignal
+) => {
+  return customAxiosInstance<OrderCommonReturnDetail>(
+    {
+      url: `/api/v1/orders/${orderId}/stores/${storeId}/return`,
+      method: "GET",
+      signal,
+    },
+    options
+  )
+}
+
+export const getBuyerOrdersGetBuyerReturnQueryKey = (
+  orderId: OrderCommonEntityId,
+  storeId: OrderCommonEntityId
+) => {
+  return [`/api/v1/orders/${orderId}/stores/${storeId}/return`] as const
+}
+
+export const getBuyerOrdersGetBuyerReturnQueryOptions = <
+  TData = Awaited<ReturnType<typeof buyerOrdersGetBuyerReturn>>,
+  TError = CommonErrorResponse,
+>(
+  orderId: OrderCommonEntityId,
+  storeId: OrderCommonEntityId,
+  options?: {
+    query?: Partial<
+      UseQueryOptions<
+        Awaited<ReturnType<typeof buyerOrdersGetBuyerReturn>>,
+        TError,
+        TData
+      >
+    >
+    request?: SecondParameter<typeof customAxiosInstance>
+  }
+) => {
+  const { query: queryOptions, request: requestOptions } = options ?? {}
+
+  const queryKey =
+    queryOptions?.queryKey ??
+    getBuyerOrdersGetBuyerReturnQueryKey(orderId, storeId)
+
+  const queryFn: QueryFunction<
+    Awaited<ReturnType<typeof buyerOrdersGetBuyerReturn>>
+  > = ({ signal }) =>
+    buyerOrdersGetBuyerReturn(orderId, storeId, requestOptions, signal)
+
+  return {
+    queryKey,
+    queryFn,
+    enabled:
+      orderId !== null &&
+      orderId !== undefined &&
+      storeId !== null &&
+      storeId !== undefined,
+    ...queryOptions,
+  } as UseQueryOptions<
+    Awaited<ReturnType<typeof buyerOrdersGetBuyerReturn>>,
+    TError,
+    TData
+  > & { queryKey: DataTag<QueryKey, TData, TError> }
+}
+
+export type BuyerOrdersGetBuyerReturnQueryResult = NonNullable<
+  Awaited<ReturnType<typeof buyerOrdersGetBuyerReturn>>
+>
+export type BuyerOrdersGetBuyerReturnQueryError = CommonErrorResponse
+
+export function useBuyerOrdersGetBuyerReturn<
+  TData = Awaited<ReturnType<typeof buyerOrdersGetBuyerReturn>>,
+  TError = CommonErrorResponse,
+>(
+  orderId: OrderCommonEntityId,
+  storeId: OrderCommonEntityId,
+  options: {
+    query: Partial<
+      UseQueryOptions<
+        Awaited<ReturnType<typeof buyerOrdersGetBuyerReturn>>,
+        TError,
+        TData
+      >
+    > &
+      Pick<
+        DefinedInitialDataOptions<
+          Awaited<ReturnType<typeof buyerOrdersGetBuyerReturn>>,
+          TError,
+          Awaited<ReturnType<typeof buyerOrdersGetBuyerReturn>>
+        >,
+        "initialData"
+      >
+    request?: SecondParameter<typeof customAxiosInstance>
+  },
+  queryClient?: QueryClient
+): DefinedUseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, TData, TError>
+}
+export function useBuyerOrdersGetBuyerReturn<
+  TData = Awaited<ReturnType<typeof buyerOrdersGetBuyerReturn>>,
+  TError = CommonErrorResponse,
+>(
+  orderId: OrderCommonEntityId,
+  storeId: OrderCommonEntityId,
+  options?: {
+    query?: Partial<
+      UseQueryOptions<
+        Awaited<ReturnType<typeof buyerOrdersGetBuyerReturn>>,
+        TError,
+        TData
+      >
+    > &
+      Pick<
+        UndefinedInitialDataOptions<
+          Awaited<ReturnType<typeof buyerOrdersGetBuyerReturn>>,
+          TError,
+          Awaited<ReturnType<typeof buyerOrdersGetBuyerReturn>>
+        >,
+        "initialData"
+      >
+    request?: SecondParameter<typeof customAxiosInstance>
+  },
+  queryClient?: QueryClient
+): UseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, TData, TError>
+}
+export function useBuyerOrdersGetBuyerReturn<
+  TData = Awaited<ReturnType<typeof buyerOrdersGetBuyerReturn>>,
+  TError = CommonErrorResponse,
+>(
+  orderId: OrderCommonEntityId,
+  storeId: OrderCommonEntityId,
+  options?: {
+    query?: Partial<
+      UseQueryOptions<
+        Awaited<ReturnType<typeof buyerOrdersGetBuyerReturn>>,
+        TError,
+        TData
+      >
+    >
+    request?: SecondParameter<typeof customAxiosInstance>
+  },
+  queryClient?: QueryClient
+): UseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, TData, TError>
+}
+
+export function useBuyerOrdersGetBuyerReturn<
+  TData = Awaited<ReturnType<typeof buyerOrdersGetBuyerReturn>>,
+  TError = CommonErrorResponse,
+>(
+  orderId: OrderCommonEntityId,
+  storeId: OrderCommonEntityId,
+  options?: {
+    query?: Partial<
+      UseQueryOptions<
+        Awaited<ReturnType<typeof buyerOrdersGetBuyerReturn>>,
+        TError,
+        TData
+      >
+    >
+    request?: SecondParameter<typeof customAxiosInstance>
+  },
+  queryClient?: QueryClient
+): UseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, TData, TError>
+} {
+  const queryOptions = getBuyerOrdersGetBuyerReturnQueryOptions(
+    orderId,
+    storeId,
+    options
+  )
+
+  const query = useQuery(queryOptions, queryClient) as UseQueryResult<
+    TData,
+    TError
+  > & { queryKey: DataTag<QueryKey, TData, TError> }
+
+  return { ...query, queryKey: queryOptions.queryKey }
+}
+
+/**
+ * C-043: người mua báo đã gửi hàng trả khi phiếu ChoGuiTra và chưa quá buyerShipDeadlineAt (R-19) → DangGuiTra; mã vận đơn tùy chọn. Gọi lặp khi đã DangGuiTra trả 200 và chỉ cập nhật returnTrackingCode nếu trước đó trống.
+ */
+export const buyerOrdersMarkBuyerReturnShipped = (
+  orderId: OrderCommonEntityId,
+  storeId: OrderCommonEntityId,
+  orderCommonReturnShipmentInput: OrderCommonReturnShipmentInput,
+  options?: SecondParameter<typeof customAxiosInstance>,
+  signal?: AbortSignal
+) => {
+  return customAxiosInstance<OrderCommonReturnDetail>(
+    {
+      url: `/api/v1/orders/${orderId}/stores/${storeId}/return/shipment`,
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      data: orderCommonReturnShipmentInput,
+      signal,
+    },
+    options
+  )
+}
+
+export const getBuyerOrdersMarkBuyerReturnShippedMutationOptions = <
+  TError = CommonErrorResponse,
+  TContext = unknown,
+>(options?: {
+  mutation?: UseMutationOptions<
+    Awaited<ReturnType<typeof buyerOrdersMarkBuyerReturnShipped>>,
+    TError,
+    {
+      orderId: OrderCommonEntityId
+      storeId: OrderCommonEntityId
+      data: OrderCommonReturnShipmentInput
+    },
+    TContext
+  >
+  request?: SecondParameter<typeof customAxiosInstance>
+}): UseMutationOptions<
+  Awaited<ReturnType<typeof buyerOrdersMarkBuyerReturnShipped>>,
+  TError,
+  {
+    orderId: OrderCommonEntityId
+    storeId: OrderCommonEntityId
+    data: OrderCommonReturnShipmentInput
+  },
+  TContext
+> => {
+  const mutationKey = ["buyerOrdersMarkBuyerReturnShipped"]
+  const { mutation: mutationOptions, request: requestOptions } = options
+    ? options.mutation &&
+      "mutationKey" in options.mutation &&
+      options.mutation.mutationKey
+      ? options
+      : { ...options, mutation: { ...options.mutation, mutationKey } }
+    : { mutation: { mutationKey }, request: undefined }
+
+  const mutationFn: MutationFunction<
+    Awaited<ReturnType<typeof buyerOrdersMarkBuyerReturnShipped>>,
+    {
+      orderId: OrderCommonEntityId
+      storeId: OrderCommonEntityId
+      data: OrderCommonReturnShipmentInput
+    }
+  > = (props) => {
+    const { orderId, storeId, data } = props ?? {}
+
+    return buyerOrdersMarkBuyerReturnShipped(
+      orderId,
+      storeId,
+      data,
+      requestOptions
+    )
+  }
+
+  return { mutationFn, ...mutationOptions }
+}
+
+export type BuyerOrdersMarkBuyerReturnShippedMutationResult = NonNullable<
+  Awaited<ReturnType<typeof buyerOrdersMarkBuyerReturnShipped>>
+>
+export type BuyerOrdersMarkBuyerReturnShippedMutationBody =
+  OrderCommonReturnShipmentInput
+export type BuyerOrdersMarkBuyerReturnShippedMutationError = CommonErrorResponse
+
+export const useBuyerOrdersMarkBuyerReturnShipped = <
+  TError = CommonErrorResponse,
+  TContext = unknown,
+>(
+  options?: {
+    mutation?: UseMutationOptions<
+      Awaited<ReturnType<typeof buyerOrdersMarkBuyerReturnShipped>>,
+      TError,
+      {
+        orderId: OrderCommonEntityId
+        storeId: OrderCommonEntityId
+        data: OrderCommonReturnShipmentInput
+      },
+      TContext
+    >
+    request?: SecondParameter<typeof customAxiosInstance>
+  },
+  queryClient?: QueryClient
+): UseMutationResult<
+  Awaited<ReturnType<typeof buyerOrdersMarkBuyerReturnShipped>>,
+  TError,
+  {
+    orderId: OrderCommonEntityId
+    storeId: OrderCommonEntityId
+    data: OrderCommonReturnShipmentInput
+  },
+  TContext
+> => {
+  return useMutation(
+    getBuyerOrdersMarkBuyerReturnShippedMutationOptions(options),
+    queryClient
+  )
+}
+
+/**
+ * C-044/C-045 đọc các dòng biến thể có thể đánh giá, đánh giá đã gửi và hạn đánh giá của đơn shop thuộc người mua. Đơn của người khác trả 404.
+ */
+export const shopOrderReviewsGetOrderReviewStatus = (
+  orderId: BuyerAccountAddressId,
+  storeId: BuyerAccountAddressId,
+  options?: SecondParameter<typeof customAxiosInstance>,
+  signal?: AbortSignal
+) => {
+  return customAxiosInstance<ShopReviewsOrderReviewStatus>(
+    {
+      url: `/api/v1/orders/${orderId}/stores/${storeId}/reviews`,
+      method: "GET",
+      signal,
+    },
+    options
+  )
+}
+
+export const getShopOrderReviewsGetOrderReviewStatusQueryKey = (
+  orderId: BuyerAccountAddressId,
+  storeId: BuyerAccountAddressId
+) => {
+  return [`/api/v1/orders/${orderId}/stores/${storeId}/reviews`] as const
+}
+
+export const getShopOrderReviewsGetOrderReviewStatusQueryOptions = <
+  TData = Awaited<ReturnType<typeof shopOrderReviewsGetOrderReviewStatus>>,
+  TError = CommonErrorResponse,
+>(
+  orderId: BuyerAccountAddressId,
+  storeId: BuyerAccountAddressId,
+  options?: {
+    query?: Partial<
+      UseQueryOptions<
+        Awaited<ReturnType<typeof shopOrderReviewsGetOrderReviewStatus>>,
+        TError,
+        TData
+      >
+    >
+    request?: SecondParameter<typeof customAxiosInstance>
+  }
+) => {
+  const { query: queryOptions, request: requestOptions } = options ?? {}
+
+  const queryKey =
+    queryOptions?.queryKey ??
+    getShopOrderReviewsGetOrderReviewStatusQueryKey(orderId, storeId)
+
+  const queryFn: QueryFunction<
+    Awaited<ReturnType<typeof shopOrderReviewsGetOrderReviewStatus>>
+  > = ({ signal }) =>
+    shopOrderReviewsGetOrderReviewStatus(
+      orderId,
+      storeId,
+      requestOptions,
+      signal
+    )
+
+  return {
+    queryKey,
+    queryFn,
+    enabled:
+      orderId !== null &&
+      orderId !== undefined &&
+      storeId !== null &&
+      storeId !== undefined,
+    ...queryOptions,
+  } as UseQueryOptions<
+    Awaited<ReturnType<typeof shopOrderReviewsGetOrderReviewStatus>>,
+    TError,
+    TData
+  > & { queryKey: DataTag<QueryKey, TData, TError> }
+}
+
+export type ShopOrderReviewsGetOrderReviewStatusQueryResult = NonNullable<
+  Awaited<ReturnType<typeof shopOrderReviewsGetOrderReviewStatus>>
+>
+export type ShopOrderReviewsGetOrderReviewStatusQueryError = CommonErrorResponse
+
+export function useShopOrderReviewsGetOrderReviewStatus<
+  TData = Awaited<ReturnType<typeof shopOrderReviewsGetOrderReviewStatus>>,
+  TError = CommonErrorResponse,
+>(
+  orderId: BuyerAccountAddressId,
+  storeId: BuyerAccountAddressId,
+  options: {
+    query: Partial<
+      UseQueryOptions<
+        Awaited<ReturnType<typeof shopOrderReviewsGetOrderReviewStatus>>,
+        TError,
+        TData
+      >
+    > &
+      Pick<
+        DefinedInitialDataOptions<
+          Awaited<ReturnType<typeof shopOrderReviewsGetOrderReviewStatus>>,
+          TError,
+          Awaited<ReturnType<typeof shopOrderReviewsGetOrderReviewStatus>>
+        >,
+        "initialData"
+      >
+    request?: SecondParameter<typeof customAxiosInstance>
+  },
+  queryClient?: QueryClient
+): DefinedUseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, TData, TError>
+}
+export function useShopOrderReviewsGetOrderReviewStatus<
+  TData = Awaited<ReturnType<typeof shopOrderReviewsGetOrderReviewStatus>>,
+  TError = CommonErrorResponse,
+>(
+  orderId: BuyerAccountAddressId,
+  storeId: BuyerAccountAddressId,
+  options?: {
+    query?: Partial<
+      UseQueryOptions<
+        Awaited<ReturnType<typeof shopOrderReviewsGetOrderReviewStatus>>,
+        TError,
+        TData
+      >
+    > &
+      Pick<
+        UndefinedInitialDataOptions<
+          Awaited<ReturnType<typeof shopOrderReviewsGetOrderReviewStatus>>,
+          TError,
+          Awaited<ReturnType<typeof shopOrderReviewsGetOrderReviewStatus>>
+        >,
+        "initialData"
+      >
+    request?: SecondParameter<typeof customAxiosInstance>
+  },
+  queryClient?: QueryClient
+): UseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, TData, TError>
+}
+export function useShopOrderReviewsGetOrderReviewStatus<
+  TData = Awaited<ReturnType<typeof shopOrderReviewsGetOrderReviewStatus>>,
+  TError = CommonErrorResponse,
+>(
+  orderId: BuyerAccountAddressId,
+  storeId: BuyerAccountAddressId,
+  options?: {
+    query?: Partial<
+      UseQueryOptions<
+        Awaited<ReturnType<typeof shopOrderReviewsGetOrderReviewStatus>>,
+        TError,
+        TData
+      >
+    >
+    request?: SecondParameter<typeof customAxiosInstance>
+  },
+  queryClient?: QueryClient
+): UseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, TData, TError>
+}
+
+export function useShopOrderReviewsGetOrderReviewStatus<
+  TData = Awaited<ReturnType<typeof shopOrderReviewsGetOrderReviewStatus>>,
+  TError = CommonErrorResponse,
+>(
+  orderId: BuyerAccountAddressId,
+  storeId: BuyerAccountAddressId,
+  options?: {
+    query?: Partial<
+      UseQueryOptions<
+        Awaited<ReturnType<typeof shopOrderReviewsGetOrderReviewStatus>>,
+        TError,
+        TData
+      >
+    >
+    request?: SecondParameter<typeof customAxiosInstance>
+  },
+  queryClient?: QueryClient
+): UseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, TData, TError>
+} {
+  const queryOptions = getShopOrderReviewsGetOrderReviewStatusQueryOptions(
+    orderId,
+    storeId,
+    options
+  )
+
+  const query = useQuery(queryOptions, queryClient) as UseQueryResult<
+    TData,
+    TError
+  > & { queryKey: DataTag<QueryKey, TData, TError> }
+
+  return { ...query, queryKey: queryOptions.queryKey }
+}
+
+/**
+ * C-044 đánh giá một dòng biến thể của đơn shop Hoàn thành trong 30 ngày. Mỗi dòng biến thể một đánh giá (R-25), không sửa, công bố ngay; biến thể không thuộc đơn trả 400; đã đánh giá, quá hạn, đơn chưa Hoàn thành hoặc đang hoàn hàng trả 409.
+ */
+export const shopOrderReviewsCreateProductReview = (
+  orderId: BuyerAccountAddressId,
+  storeId: BuyerAccountAddressId,
+  shopReviewsProductReviewInput: ShopReviewsProductReviewInput,
+  options?: SecondParameter<typeof customAxiosInstance>,
+  signal?: AbortSignal
+) => {
+  return customAxiosInstance<ShopReviewsOwnReview>(
+    {
+      url: `/api/v1/orders/${orderId}/stores/${storeId}/reviews`,
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      data: shopReviewsProductReviewInput,
+      signal,
+    },
+    options
+  )
+}
+
+export const getShopOrderReviewsCreateProductReviewMutationOptions = <
+  TError = CommonErrorResponse,
+  TContext = unknown,
+>(options?: {
+  mutation?: UseMutationOptions<
+    Awaited<ReturnType<typeof shopOrderReviewsCreateProductReview>>,
+    TError,
+    {
+      orderId: BuyerAccountAddressId
+      storeId: BuyerAccountAddressId
+      data: ShopReviewsProductReviewInput
+    },
+    TContext
+  >
+  request?: SecondParameter<typeof customAxiosInstance>
+}): UseMutationOptions<
+  Awaited<ReturnType<typeof shopOrderReviewsCreateProductReview>>,
+  TError,
+  {
+    orderId: BuyerAccountAddressId
+    storeId: BuyerAccountAddressId
+    data: ShopReviewsProductReviewInput
+  },
+  TContext
+> => {
+  const mutationKey = ["shopOrderReviewsCreateProductReview"]
+  const { mutation: mutationOptions, request: requestOptions } = options
+    ? options.mutation &&
+      "mutationKey" in options.mutation &&
+      options.mutation.mutationKey
+      ? options
+      : { ...options, mutation: { ...options.mutation, mutationKey } }
+    : { mutation: { mutationKey }, request: undefined }
+
+  const mutationFn: MutationFunction<
+    Awaited<ReturnType<typeof shopOrderReviewsCreateProductReview>>,
+    {
+      orderId: BuyerAccountAddressId
+      storeId: BuyerAccountAddressId
+      data: ShopReviewsProductReviewInput
+    }
+  > = (props) => {
+    const { orderId, storeId, data } = props ?? {}
+
+    return shopOrderReviewsCreateProductReview(
+      orderId,
+      storeId,
+      data,
+      requestOptions
+    )
+  }
+
+  return { mutationFn, ...mutationOptions }
+}
+
+export type ShopOrderReviewsCreateProductReviewMutationResult = NonNullable<
+  Awaited<ReturnType<typeof shopOrderReviewsCreateProductReview>>
+>
+export type ShopOrderReviewsCreateProductReviewMutationBody =
+  ShopReviewsProductReviewInput
+export type ShopOrderReviewsCreateProductReviewMutationError =
+  CommonErrorResponse
+
+export const useShopOrderReviewsCreateProductReview = <
+  TError = CommonErrorResponse,
+  TContext = unknown,
+>(
+  options?: {
+    mutation?: UseMutationOptions<
+      Awaited<ReturnType<typeof shopOrderReviewsCreateProductReview>>,
+      TError,
+      {
+        orderId: BuyerAccountAddressId
+        storeId: BuyerAccountAddressId
+        data: ShopReviewsProductReviewInput
+      },
+      TContext
+    >
+    request?: SecondParameter<typeof customAxiosInstance>
+  },
+  queryClient?: QueryClient
+): UseMutationResult<
+  Awaited<ReturnType<typeof shopOrderReviewsCreateProductReview>>,
+  TError,
+  {
+    orderId: BuyerAccountAddressId
+    storeId: BuyerAccountAddressId
+    data: ShopReviewsProductReviewInput
+  },
+  TContext
+> => {
+  return useMutation(
+    getShopOrderReviewsCreateProductReviewMutationOptions(options),
+    queryClient
+  )
+}
+
+/**
+ * C-045 đánh giá cửa hàng một lần cho mỗi đơn shop Hoàn thành trong 30 ngày; không sửa, công bố ngay. Đã đánh giá hoặc quá hạn trả 409.
+ */
+export const shopOrderReviewsCreateStoreReview = (
+  orderId: BuyerAccountAddressId,
+  storeId: BuyerAccountAddressId,
+  shopReviewsStoreReviewInput: ShopReviewsStoreReviewInput,
+  options?: SecondParameter<typeof customAxiosInstance>,
+  signal?: AbortSignal
+) => {
+  return customAxiosInstance<ShopReviewsOwnReview>(
+    {
+      url: `/api/v1/orders/${orderId}/stores/${storeId}/store-review`,
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      data: shopReviewsStoreReviewInput,
+      signal,
+    },
+    options
+  )
+}
+
+export const getShopOrderReviewsCreateStoreReviewMutationOptions = <
+  TError = CommonErrorResponse,
+  TContext = unknown,
+>(options?: {
+  mutation?: UseMutationOptions<
+    Awaited<ReturnType<typeof shopOrderReviewsCreateStoreReview>>,
+    TError,
+    {
+      orderId: BuyerAccountAddressId
+      storeId: BuyerAccountAddressId
+      data: ShopReviewsStoreReviewInput
+    },
+    TContext
+  >
+  request?: SecondParameter<typeof customAxiosInstance>
+}): UseMutationOptions<
+  Awaited<ReturnType<typeof shopOrderReviewsCreateStoreReview>>,
+  TError,
+  {
+    orderId: BuyerAccountAddressId
+    storeId: BuyerAccountAddressId
+    data: ShopReviewsStoreReviewInput
+  },
+  TContext
+> => {
+  const mutationKey = ["shopOrderReviewsCreateStoreReview"]
+  const { mutation: mutationOptions, request: requestOptions } = options
+    ? options.mutation &&
+      "mutationKey" in options.mutation &&
+      options.mutation.mutationKey
+      ? options
+      : { ...options, mutation: { ...options.mutation, mutationKey } }
+    : { mutation: { mutationKey }, request: undefined }
+
+  const mutationFn: MutationFunction<
+    Awaited<ReturnType<typeof shopOrderReviewsCreateStoreReview>>,
+    {
+      orderId: BuyerAccountAddressId
+      storeId: BuyerAccountAddressId
+      data: ShopReviewsStoreReviewInput
+    }
+  > = (props) => {
+    const { orderId, storeId, data } = props ?? {}
+
+    return shopOrderReviewsCreateStoreReview(
+      orderId,
+      storeId,
+      data,
+      requestOptions
+    )
+  }
+
+  return { mutationFn, ...mutationOptions }
+}
+
+export type ShopOrderReviewsCreateStoreReviewMutationResult = NonNullable<
+  Awaited<ReturnType<typeof shopOrderReviewsCreateStoreReview>>
+>
+export type ShopOrderReviewsCreateStoreReviewMutationBody =
+  ShopReviewsStoreReviewInput
+export type ShopOrderReviewsCreateStoreReviewMutationError = CommonErrorResponse
+
+export const useShopOrderReviewsCreateStoreReview = <
+  TError = CommonErrorResponse,
+  TContext = unknown,
+>(
+  options?: {
+    mutation?: UseMutationOptions<
+      Awaited<ReturnType<typeof shopOrderReviewsCreateStoreReview>>,
+      TError,
+      {
+        orderId: BuyerAccountAddressId
+        storeId: BuyerAccountAddressId
+        data: ShopReviewsStoreReviewInput
+      },
+      TContext
+    >
+    request?: SecondParameter<typeof customAxiosInstance>
+  },
+  queryClient?: QueryClient
+): UseMutationResult<
+  Awaited<ReturnType<typeof shopOrderReviewsCreateStoreReview>>,
+  TError,
+  {
+    orderId: BuyerAccountAddressId
+    storeId: BuyerAccountAddressId
+    data: ShopReviewsStoreReviewInput
+  },
+  TContext
+> => {
+  return useMutation(
+    getShopOrderReviewsCreateStoreReviewMutationOptions(options),
+    queryClient
+  )
+}
+
+/**
+ * IPN máy chủ VNPay gọi. Không dùng phiên người dùng; xác thực bằng chữ ký vnp_SecureHash. Xử lý idempotent. Thanh toán thất bại thì hủy đơn, trả tồn và đưa sản phẩm về giỏ (R-20).
+ */
+export const vnpayIpnReceive = (
+  params?: VnpayIpnReceiveParams,
+  options?: SecondParameter<typeof customAxiosInstance>,
+  signal?: AbortSignal
+) => {
+  return customAxiosInstance<ShopCheckoutVnpayIpnAck>(
+    { url: `/api/v1/payments/vnpay/ipn`, method: "GET", params, signal },
+    options
+  )
+}
+
+export const getVnpayIpnReceiveQueryKey = (params?: VnpayIpnReceiveParams) => {
+  return [`/api/v1/payments/vnpay/ipn`, ...(params ? [params] : [])] as const
+}
+
+export const getVnpayIpnReceiveQueryOptions = <
+  TData = Awaited<ReturnType<typeof vnpayIpnReceive>>,
+  TError = unknown,
+>(
+  params?: VnpayIpnReceiveParams,
+  options?: {
+    query?: Partial<
+      UseQueryOptions<
+        Awaited<ReturnType<typeof vnpayIpnReceive>>,
+        TError,
+        TData
+      >
+    >
+    request?: SecondParameter<typeof customAxiosInstance>
+  }
+) => {
+  const { query: queryOptions, request: requestOptions } = options ?? {}
+
+  const queryKey = queryOptions?.queryKey ?? getVnpayIpnReceiveQueryKey(params)
+
+  const queryFn: QueryFunction<Awaited<ReturnType<typeof vnpayIpnReceive>>> = ({
+    signal,
+  }) => vnpayIpnReceive(params, requestOptions, signal)
+
+  return { queryKey, queryFn, ...queryOptions } as UseQueryOptions<
+    Awaited<ReturnType<typeof vnpayIpnReceive>>,
+    TError,
+    TData
+  > & { queryKey: DataTag<QueryKey, TData, TError> }
+}
+
+export type VnpayIpnReceiveQueryResult = NonNullable<
+  Awaited<ReturnType<typeof vnpayIpnReceive>>
+>
+export type VnpayIpnReceiveQueryError = unknown
+
+export function useVnpayIpnReceive<
+  TData = Awaited<ReturnType<typeof vnpayIpnReceive>>,
+  TError = unknown,
+>(
+  params: undefined | VnpayIpnReceiveParams,
+  options: {
+    query: Partial<
+      UseQueryOptions<
+        Awaited<ReturnType<typeof vnpayIpnReceive>>,
+        TError,
+        TData
+      >
+    > &
+      Pick<
+        DefinedInitialDataOptions<
+          Awaited<ReturnType<typeof vnpayIpnReceive>>,
+          TError,
+          Awaited<ReturnType<typeof vnpayIpnReceive>>
+        >,
+        "initialData"
+      >
+    request?: SecondParameter<typeof customAxiosInstance>
+  },
+  queryClient?: QueryClient
+): DefinedUseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, TData, TError>
+}
+export function useVnpayIpnReceive<
+  TData = Awaited<ReturnType<typeof vnpayIpnReceive>>,
+  TError = unknown,
+>(
+  params?: VnpayIpnReceiveParams,
+  options?: {
+    query?: Partial<
+      UseQueryOptions<
+        Awaited<ReturnType<typeof vnpayIpnReceive>>,
+        TError,
+        TData
+      >
+    > &
+      Pick<
+        UndefinedInitialDataOptions<
+          Awaited<ReturnType<typeof vnpayIpnReceive>>,
+          TError,
+          Awaited<ReturnType<typeof vnpayIpnReceive>>
+        >,
+        "initialData"
+      >
+    request?: SecondParameter<typeof customAxiosInstance>
+  },
+  queryClient?: QueryClient
+): UseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, TData, TError>
+}
+export function useVnpayIpnReceive<
+  TData = Awaited<ReturnType<typeof vnpayIpnReceive>>,
+  TError = unknown,
+>(
+  params?: VnpayIpnReceiveParams,
+  options?: {
+    query?: Partial<
+      UseQueryOptions<
+        Awaited<ReturnType<typeof vnpayIpnReceive>>,
+        TError,
+        TData
+      >
+    >
+    request?: SecondParameter<typeof customAxiosInstance>
+  },
+  queryClient?: QueryClient
+): UseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, TData, TError>
+}
+
+export function useVnpayIpnReceive<
+  TData = Awaited<ReturnType<typeof vnpayIpnReceive>>,
+  TError = unknown,
+>(
+  params?: VnpayIpnReceiveParams,
+  options?: {
+    query?: Partial<
+      UseQueryOptions<
+        Awaited<ReturnType<typeof vnpayIpnReceive>>,
+        TError,
+        TData
+      >
+    >
+    request?: SecondParameter<typeof customAxiosInstance>
+  },
+  queryClient?: QueryClient
+): UseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, TData, TError>
+} {
+  const queryOptions = getVnpayIpnReceiveQueryOptions(params, options)
+
+  const query = useQuery(queryOptions, queryClient) as UseQueryResult<
+    TData,
+    TError
+  > & { queryKey: DataTag<QueryKey, TData, TError> }
+
+  return { ...query, queryKey: queryOptions.queryKey }
+}
+
+/**
+ * C-012, C-016, C-017: duyệt sản phẩm công khai. Mặc định sort=newest, limit 30 (tối đa 60); trang chủ gửi limit=8. Không gồm sản phẩm của gian hàng TamDong/BiKhoa (R-17, R-23).
+ */
+export const publicProductsListProducts = (
+  params?: PublicProductsListProductsParams,
+  options?: SecondParameter<typeof customAxiosInstance>,
+  signal?: AbortSignal
+) => {
+  return customAxiosInstance<ShopCatalogProductPage>(
+    { url: `/api/v1/products`, method: "GET", params, signal },
+    options
+  )
+}
+
+export const getPublicProductsListProductsQueryKey = (
+  params?: PublicProductsListProductsParams
+) => {
+  return [`/api/v1/products`, ...(params ? [params] : [])] as const
+}
+
+export const getPublicProductsListProductsQueryOptions = <
+  TData = Awaited<ReturnType<typeof publicProductsListProducts>>,
+  TError = CommonErrorResponse,
+>(
+  params?: PublicProductsListProductsParams,
+  options?: {
+    query?: Partial<
+      UseQueryOptions<
+        Awaited<ReturnType<typeof publicProductsListProducts>>,
+        TError,
+        TData
+      >
+    >
+    request?: SecondParameter<typeof customAxiosInstance>
+  }
+) => {
+  const { query: queryOptions, request: requestOptions } = options ?? {}
+
+  const queryKey =
+    queryOptions?.queryKey ?? getPublicProductsListProductsQueryKey(params)
+
+  const queryFn: QueryFunction<
+    Awaited<ReturnType<typeof publicProductsListProducts>>
+  > = ({ signal }) => publicProductsListProducts(params, requestOptions, signal)
+
+  return { queryKey, queryFn, ...queryOptions } as UseQueryOptions<
+    Awaited<ReturnType<typeof publicProductsListProducts>>,
+    TError,
+    TData
+  > & { queryKey: DataTag<QueryKey, TData, TError> }
+}
+
+export type PublicProductsListProductsQueryResult = NonNullable<
+  Awaited<ReturnType<typeof publicProductsListProducts>>
+>
+export type PublicProductsListProductsQueryError = CommonErrorResponse
+
+export function usePublicProductsListProducts<
+  TData = Awaited<ReturnType<typeof publicProductsListProducts>>,
+  TError = CommonErrorResponse,
+>(
+  params: undefined | PublicProductsListProductsParams,
+  options: {
+    query: Partial<
+      UseQueryOptions<
+        Awaited<ReturnType<typeof publicProductsListProducts>>,
+        TError,
+        TData
+      >
+    > &
+      Pick<
+        DefinedInitialDataOptions<
+          Awaited<ReturnType<typeof publicProductsListProducts>>,
+          TError,
+          Awaited<ReturnType<typeof publicProductsListProducts>>
+        >,
+        "initialData"
+      >
+    request?: SecondParameter<typeof customAxiosInstance>
+  },
+  queryClient?: QueryClient
+): DefinedUseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, TData, TError>
+}
+export function usePublicProductsListProducts<
+  TData = Awaited<ReturnType<typeof publicProductsListProducts>>,
+  TError = CommonErrorResponse,
+>(
+  params?: PublicProductsListProductsParams,
+  options?: {
+    query?: Partial<
+      UseQueryOptions<
+        Awaited<ReturnType<typeof publicProductsListProducts>>,
+        TError,
+        TData
+      >
+    > &
+      Pick<
+        UndefinedInitialDataOptions<
+          Awaited<ReturnType<typeof publicProductsListProducts>>,
+          TError,
+          Awaited<ReturnType<typeof publicProductsListProducts>>
+        >,
+        "initialData"
+      >
+    request?: SecondParameter<typeof customAxiosInstance>
+  },
+  queryClient?: QueryClient
+): UseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, TData, TError>
+}
+export function usePublicProductsListProducts<
+  TData = Awaited<ReturnType<typeof publicProductsListProducts>>,
+  TError = CommonErrorResponse,
+>(
+  params?: PublicProductsListProductsParams,
+  options?: {
+    query?: Partial<
+      UseQueryOptions<
+        Awaited<ReturnType<typeof publicProductsListProducts>>,
+        TError,
+        TData
+      >
+    >
+    request?: SecondParameter<typeof customAxiosInstance>
+  },
+  queryClient?: QueryClient
+): UseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, TData, TError>
+}
+
+export function usePublicProductsListProducts<
+  TData = Awaited<ReturnType<typeof publicProductsListProducts>>,
+  TError = CommonErrorResponse,
+>(
+  params?: PublicProductsListProductsParams,
+  options?: {
+    query?: Partial<
+      UseQueryOptions<
+        Awaited<ReturnType<typeof publicProductsListProducts>>,
+        TError,
+        TData
+      >
+    >
+    request?: SecondParameter<typeof customAxiosInstance>
+  },
+  queryClient?: QueryClient
+): UseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, TData, TError>
+} {
+  const queryOptions = getPublicProductsListProductsQueryOptions(
+    params,
+    options
+  )
+
+  const query = useQuery(queryOptions, queryClient) as UseQueryResult<
+    TData,
+    TError
+  > & { queryKey: DataTag<QueryKey, TData, TError> }
+
+  return { ...query, queryKey: queryOptions.queryKey }
+}
+
+/**
+ * Chi tiết sản phẩm công khai theo mã sản phẩm cho URL trình duyệt (slug-tên-MÃ); cùng quy tắc hiển thị với getProductDetail, mã không phân biệt hoa thường. Sản phẩm không công khai hoặc của gian hàng TamDong/BiKhoa trả 404 (R-23).
+ */
+export const publicProductsByCodeGetProductDetailByCode = (
+  code: CommonPublicCode,
+  options?: SecondParameter<typeof customAxiosInstance>,
+  signal?: AbortSignal
+) => {
+  return customAxiosInstance<ShopCatalogProductDetail>(
+    { url: `/api/v1/products/by-code/${code}`, method: "GET", signal },
+    options
+  )
+}
+
+export const getPublicProductsByCodeGetProductDetailByCodeQueryKey = (
+  code: CommonPublicCode
+) => {
+  return [`/api/v1/products/by-code/${code}`] as const
+}
+
+export const getPublicProductsByCodeGetProductDetailByCodeQueryOptions = <
+  TData = Awaited<
+    ReturnType<typeof publicProductsByCodeGetProductDetailByCode>
+  >,
+  TError = CommonErrorResponse,
+>(
+  code: CommonPublicCode,
+  options?: {
+    query?: Partial<
+      UseQueryOptions<
+        Awaited<ReturnType<typeof publicProductsByCodeGetProductDetailByCode>>,
+        TError,
+        TData
+      >
+    >
+    request?: SecondParameter<typeof customAxiosInstance>
+  }
+) => {
+  const { query: queryOptions, request: requestOptions } = options ?? {}
+
+  const queryKey =
+    queryOptions?.queryKey ??
+    getPublicProductsByCodeGetProductDetailByCodeQueryKey(code)
+
+  const queryFn: QueryFunction<
+    Awaited<ReturnType<typeof publicProductsByCodeGetProductDetailByCode>>
+  > = ({ signal }) =>
+    publicProductsByCodeGetProductDetailByCode(code, requestOptions, signal)
+
+  return {
+    queryKey,
+    queryFn,
+    enabled: code !== null && code !== undefined,
+    ...queryOptions,
+  } as UseQueryOptions<
+    Awaited<ReturnType<typeof publicProductsByCodeGetProductDetailByCode>>,
+    TError,
+    TData
+  > & { queryKey: DataTag<QueryKey, TData, TError> }
+}
+
+export type PublicProductsByCodeGetProductDetailByCodeQueryResult = NonNullable<
+  Awaited<ReturnType<typeof publicProductsByCodeGetProductDetailByCode>>
+>
+export type PublicProductsByCodeGetProductDetailByCodeQueryError =
+  CommonErrorResponse
+
+export function usePublicProductsByCodeGetProductDetailByCode<
+  TData = Awaited<
+    ReturnType<typeof publicProductsByCodeGetProductDetailByCode>
+  >,
+  TError = CommonErrorResponse,
+>(
+  code: CommonPublicCode,
+  options: {
+    query: Partial<
+      UseQueryOptions<
+        Awaited<ReturnType<typeof publicProductsByCodeGetProductDetailByCode>>,
+        TError,
+        TData
+      >
+    > &
+      Pick<
+        DefinedInitialDataOptions<
+          Awaited<
+            ReturnType<typeof publicProductsByCodeGetProductDetailByCode>
+          >,
+          TError,
+          Awaited<ReturnType<typeof publicProductsByCodeGetProductDetailByCode>>
+        >,
+        "initialData"
+      >
+    request?: SecondParameter<typeof customAxiosInstance>
+  },
+  queryClient?: QueryClient
+): DefinedUseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, TData, TError>
+}
+export function usePublicProductsByCodeGetProductDetailByCode<
+  TData = Awaited<
+    ReturnType<typeof publicProductsByCodeGetProductDetailByCode>
+  >,
+  TError = CommonErrorResponse,
+>(
+  code: CommonPublicCode,
+  options?: {
+    query?: Partial<
+      UseQueryOptions<
+        Awaited<ReturnType<typeof publicProductsByCodeGetProductDetailByCode>>,
+        TError,
+        TData
+      >
+    > &
+      Pick<
+        UndefinedInitialDataOptions<
+          Awaited<
+            ReturnType<typeof publicProductsByCodeGetProductDetailByCode>
+          >,
+          TError,
+          Awaited<ReturnType<typeof publicProductsByCodeGetProductDetailByCode>>
+        >,
+        "initialData"
+      >
+    request?: SecondParameter<typeof customAxiosInstance>
+  },
+  queryClient?: QueryClient
+): UseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, TData, TError>
+}
+export function usePublicProductsByCodeGetProductDetailByCode<
+  TData = Awaited<
+    ReturnType<typeof publicProductsByCodeGetProductDetailByCode>
+  >,
+  TError = CommonErrorResponse,
+>(
+  code: CommonPublicCode,
+  options?: {
+    query?: Partial<
+      UseQueryOptions<
+        Awaited<ReturnType<typeof publicProductsByCodeGetProductDetailByCode>>,
+        TError,
+        TData
+      >
+    >
+    request?: SecondParameter<typeof customAxiosInstance>
+  },
+  queryClient?: QueryClient
+): UseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, TData, TError>
+}
+
+export function usePublicProductsByCodeGetProductDetailByCode<
+  TData = Awaited<
+    ReturnType<typeof publicProductsByCodeGetProductDetailByCode>
+  >,
+  TError = CommonErrorResponse,
+>(
+  code: CommonPublicCode,
+  options?: {
+    query?: Partial<
+      UseQueryOptions<
+        Awaited<ReturnType<typeof publicProductsByCodeGetProductDetailByCode>>,
+        TError,
+        TData
+      >
+    >
+    request?: SecondParameter<typeof customAxiosInstance>
+  },
+  queryClient?: QueryClient
+): UseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, TData, TError>
+} {
+  const queryOptions =
+    getPublicProductsByCodeGetProductDetailByCodeQueryOptions(code, options)
+
+  const query = useQuery(queryOptions, queryClient) as UseQueryResult<
+    TData,
+    TError
+  > & { queryKey: DataTag<QueryKey, TData, TError> }
+
+  return { ...query, queryKey: queryOptions.queryKey }
+}
+
+/**
+ * C-013: sản phẩm gợi ý, mặc định 12 (R-23). Quy tắc xếp hạng còn mở theo R-17; khách chưa đăng nhập nhận gợi ý không cá nhân hóa.
+ */
+export const publicProductsListRecommendations = (
+  params?: PublicProductsListRecommendationsParams,
+  options?: SecondParameter<typeof customAxiosInstance>,
+  signal?: AbortSignal
+) => {
+  return customAxiosInstance<ShopCatalogRecommendationList>(
+    { url: `/api/v1/products/recommendations`, method: "GET", params, signal },
+    options
+  )
+}
+
+export const getPublicProductsListRecommendationsQueryKey = (
+  params?: PublicProductsListRecommendationsParams
+) => {
+  return [
+    `/api/v1/products/recommendations`,
+    ...(params ? [params] : []),
+  ] as const
+}
+
+export const getPublicProductsListRecommendationsQueryOptions = <
+  TData = Awaited<ReturnType<typeof publicProductsListRecommendations>>,
+  TError = CommonErrorResponse,
+>(
+  params?: PublicProductsListRecommendationsParams,
+  options?: {
+    query?: Partial<
+      UseQueryOptions<
+        Awaited<ReturnType<typeof publicProductsListRecommendations>>,
+        TError,
+        TData
+      >
+    >
+    request?: SecondParameter<typeof customAxiosInstance>
+  }
+) => {
+  const { query: queryOptions, request: requestOptions } = options ?? {}
+
+  const queryKey =
+    queryOptions?.queryKey ??
+    getPublicProductsListRecommendationsQueryKey(params)
+
+  const queryFn: QueryFunction<
+    Awaited<ReturnType<typeof publicProductsListRecommendations>>
+  > = ({ signal }) =>
+    publicProductsListRecommendations(params, requestOptions, signal)
+
+  return { queryKey, queryFn, ...queryOptions } as UseQueryOptions<
+    Awaited<ReturnType<typeof publicProductsListRecommendations>>,
+    TError,
+    TData
+  > & { queryKey: DataTag<QueryKey, TData, TError> }
+}
+
+export type PublicProductsListRecommendationsQueryResult = NonNullable<
+  Awaited<ReturnType<typeof publicProductsListRecommendations>>
+>
+export type PublicProductsListRecommendationsQueryError = CommonErrorResponse
+
+export function usePublicProductsListRecommendations<
+  TData = Awaited<ReturnType<typeof publicProductsListRecommendations>>,
+  TError = CommonErrorResponse,
+>(
+  params: undefined | PublicProductsListRecommendationsParams,
+  options: {
+    query: Partial<
+      UseQueryOptions<
+        Awaited<ReturnType<typeof publicProductsListRecommendations>>,
+        TError,
+        TData
+      >
+    > &
+      Pick<
+        DefinedInitialDataOptions<
+          Awaited<ReturnType<typeof publicProductsListRecommendations>>,
+          TError,
+          Awaited<ReturnType<typeof publicProductsListRecommendations>>
+        >,
+        "initialData"
+      >
+    request?: SecondParameter<typeof customAxiosInstance>
+  },
+  queryClient?: QueryClient
+): DefinedUseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, TData, TError>
+}
+export function usePublicProductsListRecommendations<
+  TData = Awaited<ReturnType<typeof publicProductsListRecommendations>>,
+  TError = CommonErrorResponse,
+>(
+  params?: PublicProductsListRecommendationsParams,
+  options?: {
+    query?: Partial<
+      UseQueryOptions<
+        Awaited<ReturnType<typeof publicProductsListRecommendations>>,
+        TError,
+        TData
+      >
+    > &
+      Pick<
+        UndefinedInitialDataOptions<
+          Awaited<ReturnType<typeof publicProductsListRecommendations>>,
+          TError,
+          Awaited<ReturnType<typeof publicProductsListRecommendations>>
+        >,
+        "initialData"
+      >
+    request?: SecondParameter<typeof customAxiosInstance>
+  },
+  queryClient?: QueryClient
+): UseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, TData, TError>
+}
+export function usePublicProductsListRecommendations<
+  TData = Awaited<ReturnType<typeof publicProductsListRecommendations>>,
+  TError = CommonErrorResponse,
+>(
+  params?: PublicProductsListRecommendationsParams,
+  options?: {
+    query?: Partial<
+      UseQueryOptions<
+        Awaited<ReturnType<typeof publicProductsListRecommendations>>,
+        TError,
+        TData
+      >
+    >
+    request?: SecondParameter<typeof customAxiosInstance>
+  },
+  queryClient?: QueryClient
+): UseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, TData, TError>
+}
+
+export function usePublicProductsListRecommendations<
+  TData = Awaited<ReturnType<typeof publicProductsListRecommendations>>,
+  TError = CommonErrorResponse,
+>(
+  params?: PublicProductsListRecommendationsParams,
+  options?: {
+    query?: Partial<
+      UseQueryOptions<
+        Awaited<ReturnType<typeof publicProductsListRecommendations>>,
+        TError,
+        TData
+      >
+    >
+    request?: SecondParameter<typeof customAxiosInstance>
+  },
+  queryClient?: QueryClient
+): UseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, TData, TError>
+} {
+  const queryOptions = getPublicProductsListRecommendationsQueryOptions(
+    params,
+    options
+  )
+
+  const query = useQuery(queryOptions, queryClient) as UseQueryResult<
+    TData,
+    TError
+  > & { queryKey: DataTag<QueryKey, TData, TError> }
+
+  return { ...query, queryKey: queryOptions.queryKey }
+}
+
+/**
+ * C-020: chi tiết sản phẩm công khai. Sản phẩm của gian hàng TamDong/BiKhoa trả 404 (R-23).
+ */
+export const publicProductsGetProductDetail = (
+  productId: BuyerAccountAddressId,
+  options?: SecondParameter<typeof customAxiosInstance>,
+  signal?: AbortSignal
+) => {
+  return customAxiosInstance<ShopCatalogProductDetail>(
+    { url: `/api/v1/products/${productId}`, method: "GET", signal },
+    options
+  )
+}
+
+export const getPublicProductsGetProductDetailQueryKey = (
+  productId: BuyerAccountAddressId
+) => {
+  return [`/api/v1/products/${productId}`] as const
+}
+
+export const getPublicProductsGetProductDetailQueryOptions = <
+  TData = Awaited<ReturnType<typeof publicProductsGetProductDetail>>,
+  TError = CommonErrorResponse,
+>(
+  productId: BuyerAccountAddressId,
+  options?: {
+    query?: Partial<
+      UseQueryOptions<
+        Awaited<ReturnType<typeof publicProductsGetProductDetail>>,
+        TError,
+        TData
+      >
+    >
+    request?: SecondParameter<typeof customAxiosInstance>
+  }
+) => {
+  const { query: queryOptions, request: requestOptions } = options ?? {}
+
+  const queryKey =
+    queryOptions?.queryKey ??
+    getPublicProductsGetProductDetailQueryKey(productId)
+
+  const queryFn: QueryFunction<
+    Awaited<ReturnType<typeof publicProductsGetProductDetail>>
+  > = ({ signal }) =>
+    publicProductsGetProductDetail(productId, requestOptions, signal)
+
+  return {
+    queryKey,
+    queryFn,
+    enabled: productId !== null && productId !== undefined,
+    ...queryOptions,
+  } as UseQueryOptions<
+    Awaited<ReturnType<typeof publicProductsGetProductDetail>>,
+    TError,
+    TData
+  > & { queryKey: DataTag<QueryKey, TData, TError> }
+}
+
+export type PublicProductsGetProductDetailQueryResult = NonNullable<
+  Awaited<ReturnType<typeof publicProductsGetProductDetail>>
+>
+export type PublicProductsGetProductDetailQueryError = CommonErrorResponse
+
+export function usePublicProductsGetProductDetail<
+  TData = Awaited<ReturnType<typeof publicProductsGetProductDetail>>,
+  TError = CommonErrorResponse,
+>(
+  productId: BuyerAccountAddressId,
+  options: {
+    query: Partial<
+      UseQueryOptions<
+        Awaited<ReturnType<typeof publicProductsGetProductDetail>>,
+        TError,
+        TData
+      >
+    > &
+      Pick<
+        DefinedInitialDataOptions<
+          Awaited<ReturnType<typeof publicProductsGetProductDetail>>,
+          TError,
+          Awaited<ReturnType<typeof publicProductsGetProductDetail>>
+        >,
+        "initialData"
+      >
+    request?: SecondParameter<typeof customAxiosInstance>
+  },
+  queryClient?: QueryClient
+): DefinedUseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, TData, TError>
+}
+export function usePublicProductsGetProductDetail<
+  TData = Awaited<ReturnType<typeof publicProductsGetProductDetail>>,
+  TError = CommonErrorResponse,
+>(
+  productId: BuyerAccountAddressId,
+  options?: {
+    query?: Partial<
+      UseQueryOptions<
+        Awaited<ReturnType<typeof publicProductsGetProductDetail>>,
+        TError,
+        TData
+      >
+    > &
+      Pick<
+        UndefinedInitialDataOptions<
+          Awaited<ReturnType<typeof publicProductsGetProductDetail>>,
+          TError,
+          Awaited<ReturnType<typeof publicProductsGetProductDetail>>
+        >,
+        "initialData"
+      >
+    request?: SecondParameter<typeof customAxiosInstance>
+  },
+  queryClient?: QueryClient
+): UseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, TData, TError>
+}
+export function usePublicProductsGetProductDetail<
+  TData = Awaited<ReturnType<typeof publicProductsGetProductDetail>>,
+  TError = CommonErrorResponse,
+>(
+  productId: BuyerAccountAddressId,
+  options?: {
+    query?: Partial<
+      UseQueryOptions<
+        Awaited<ReturnType<typeof publicProductsGetProductDetail>>,
+        TError,
+        TData
+      >
+    >
+    request?: SecondParameter<typeof customAxiosInstance>
+  },
+  queryClient?: QueryClient
+): UseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, TData, TError>
+}
+
+export function usePublicProductsGetProductDetail<
+  TData = Awaited<ReturnType<typeof publicProductsGetProductDetail>>,
+  TError = CommonErrorResponse,
+>(
+  productId: BuyerAccountAddressId,
+  options?: {
+    query?: Partial<
+      UseQueryOptions<
+        Awaited<ReturnType<typeof publicProductsGetProductDetail>>,
+        TError,
+        TData
+      >
+    >
+    request?: SecondParameter<typeof customAxiosInstance>
+  },
+  queryClient?: QueryClient
+): UseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, TData, TError>
+} {
+  const queryOptions = getPublicProductsGetProductDetailQueryOptions(
+    productId,
+    options
+  )
+
+  const query = useQuery(queryOptions, queryClient) as UseQueryResult<
+    TData,
+    TError
+  > & { queryKey: DataTag<QueryKey, TData, TError> }
+
+  return { ...query, queryKey: queryOptions.queryKey }
+}
+
+/**
+ * C-021 đọc công khai đánh giá của sản phẩm đang được công bố, gộp đánh giá của mọi biến thể (R-25); mới nhất trước, cùng thời điểm theo orderId rồi variantId giảm dần. Sản phẩm không công khai trả 404.
+ */
+export const shopProductReviewsListProductReviews = (
+  productId: BuyerAccountAddressId,
+  params?: ShopProductReviewsListProductReviewsParams,
+  options?: SecondParameter<typeof customAxiosInstance>,
+  signal?: AbortSignal
+) => {
+  return customAxiosInstance<ShopReviewsPublicReviewPage>(
+    {
+      url: `/api/v1/products/${productId}/reviews`,
+      method: "GET",
+      params,
+      signal,
+    },
+    options
+  )
+}
+
+export const getShopProductReviewsListProductReviewsQueryKey = (
+  productId: BuyerAccountAddressId,
+  params?: ShopProductReviewsListProductReviewsParams
+) => {
+  return [
+    `/api/v1/products/${productId}/reviews`,
+    ...(params ? [params] : []),
+  ] as const
+}
+
+export const getShopProductReviewsListProductReviewsQueryOptions = <
+  TData = Awaited<ReturnType<typeof shopProductReviewsListProductReviews>>,
+  TError = CommonErrorResponse,
+>(
+  productId: BuyerAccountAddressId,
+  params?: ShopProductReviewsListProductReviewsParams,
+  options?: {
+    query?: Partial<
+      UseQueryOptions<
+        Awaited<ReturnType<typeof shopProductReviewsListProductReviews>>,
+        TError,
+        TData
+      >
+    >
+    request?: SecondParameter<typeof customAxiosInstance>
+  }
+) => {
+  const { query: queryOptions, request: requestOptions } = options ?? {}
+
+  const queryKey =
+    queryOptions?.queryKey ??
+    getShopProductReviewsListProductReviewsQueryKey(productId, params)
+
+  const queryFn: QueryFunction<
+    Awaited<ReturnType<typeof shopProductReviewsListProductReviews>>
+  > = ({ signal }) =>
+    shopProductReviewsListProductReviews(
+      productId,
+      params,
+      requestOptions,
+      signal
+    )
+
+  return {
+    queryKey,
+    queryFn,
+    enabled: productId !== null && productId !== undefined,
+    ...queryOptions,
+  } as UseQueryOptions<
+    Awaited<ReturnType<typeof shopProductReviewsListProductReviews>>,
+    TError,
+    TData
+  > & { queryKey: DataTag<QueryKey, TData, TError> }
+}
+
+export type ShopProductReviewsListProductReviewsQueryResult = NonNullable<
+  Awaited<ReturnType<typeof shopProductReviewsListProductReviews>>
+>
+export type ShopProductReviewsListProductReviewsQueryError = CommonErrorResponse
+
+export function useShopProductReviewsListProductReviews<
+  TData = Awaited<ReturnType<typeof shopProductReviewsListProductReviews>>,
+  TError = CommonErrorResponse,
+>(
+  productId: BuyerAccountAddressId,
+  params: undefined | ShopProductReviewsListProductReviewsParams,
+  options: {
+    query: Partial<
+      UseQueryOptions<
+        Awaited<ReturnType<typeof shopProductReviewsListProductReviews>>,
+        TError,
+        TData
+      >
+    > &
+      Pick<
+        DefinedInitialDataOptions<
+          Awaited<ReturnType<typeof shopProductReviewsListProductReviews>>,
+          TError,
+          Awaited<ReturnType<typeof shopProductReviewsListProductReviews>>
+        >,
+        "initialData"
+      >
+    request?: SecondParameter<typeof customAxiosInstance>
+  },
+  queryClient?: QueryClient
+): DefinedUseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, TData, TError>
+}
+export function useShopProductReviewsListProductReviews<
+  TData = Awaited<ReturnType<typeof shopProductReviewsListProductReviews>>,
+  TError = CommonErrorResponse,
+>(
+  productId: BuyerAccountAddressId,
+  params?: ShopProductReviewsListProductReviewsParams,
+  options?: {
+    query?: Partial<
+      UseQueryOptions<
+        Awaited<ReturnType<typeof shopProductReviewsListProductReviews>>,
+        TError,
+        TData
+      >
+    > &
+      Pick<
+        UndefinedInitialDataOptions<
+          Awaited<ReturnType<typeof shopProductReviewsListProductReviews>>,
+          TError,
+          Awaited<ReturnType<typeof shopProductReviewsListProductReviews>>
+        >,
+        "initialData"
+      >
+    request?: SecondParameter<typeof customAxiosInstance>
+  },
+  queryClient?: QueryClient
+): UseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, TData, TError>
+}
+export function useShopProductReviewsListProductReviews<
+  TData = Awaited<ReturnType<typeof shopProductReviewsListProductReviews>>,
+  TError = CommonErrorResponse,
+>(
+  productId: BuyerAccountAddressId,
+  params?: ShopProductReviewsListProductReviewsParams,
+  options?: {
+    query?: Partial<
+      UseQueryOptions<
+        Awaited<ReturnType<typeof shopProductReviewsListProductReviews>>,
+        TError,
+        TData
+      >
+    >
+    request?: SecondParameter<typeof customAxiosInstance>
+  },
+  queryClient?: QueryClient
+): UseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, TData, TError>
+}
+
+export function useShopProductReviewsListProductReviews<
+  TData = Awaited<ReturnType<typeof shopProductReviewsListProductReviews>>,
+  TError = CommonErrorResponse,
+>(
+  productId: BuyerAccountAddressId,
+  params?: ShopProductReviewsListProductReviewsParams,
+  options?: {
+    query?: Partial<
+      UseQueryOptions<
+        Awaited<ReturnType<typeof shopProductReviewsListProductReviews>>,
+        TError,
+        TData
+      >
+    >
+    request?: SecondParameter<typeof customAxiosInstance>
+  },
+  queryClient?: QueryClient
+): UseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, TData, TError>
+} {
+  const queryOptions = getShopProductReviewsListProductReviewsQueryOptions(
+    productId,
+    params,
+    options
+  )
+
+  const query = useQuery(queryOptions, queryClient) as UseQueryResult<
+    TData,
+    TError
+  > & { queryKey: DataTag<QueryKey, TData, TError> }
+
+  return { ...query, queryKey: queryOptions.queryKey }
+}
+
+/**
+ * C-022: báo giá và kiểm tra tồn của một biến thể theo số lượng.
+ */
+export const publicProductsGetVariantQuote = (
+  productId: BuyerAccountAddressId,
+  variantId: BuyerAccountAddressId,
+  params?: PublicProductsGetVariantQuoteParams,
+  options?: SecondParameter<typeof customAxiosInstance>,
+  signal?: AbortSignal
+) => {
+  return customAxiosInstance<ShopCatalogVariantQuote>(
+    {
+      url: `/api/v1/products/${productId}/variants/${variantId}`,
+      method: "GET",
+      params,
+      signal,
+    },
+    options
+  )
+}
+
+export const getPublicProductsGetVariantQuoteQueryKey = (
+  productId: BuyerAccountAddressId,
+  variantId: BuyerAccountAddressId,
+  params?: PublicProductsGetVariantQuoteParams
+) => {
+  return [
+    `/api/v1/products/${productId}/variants/${variantId}`,
+    ...(params ? [params] : []),
+  ] as const
+}
+
+export const getPublicProductsGetVariantQuoteQueryOptions = <
+  TData = Awaited<ReturnType<typeof publicProductsGetVariantQuote>>,
+  TError = CommonErrorResponse,
+>(
+  productId: BuyerAccountAddressId,
+  variantId: BuyerAccountAddressId,
+  params?: PublicProductsGetVariantQuoteParams,
+  options?: {
+    query?: Partial<
+      UseQueryOptions<
+        Awaited<ReturnType<typeof publicProductsGetVariantQuote>>,
+        TError,
+        TData
+      >
+    >
+    request?: SecondParameter<typeof customAxiosInstance>
+  }
+) => {
+  const { query: queryOptions, request: requestOptions } = options ?? {}
+
+  const queryKey =
+    queryOptions?.queryKey ??
+    getPublicProductsGetVariantQuoteQueryKey(productId, variantId, params)
+
+  const queryFn: QueryFunction<
+    Awaited<ReturnType<typeof publicProductsGetVariantQuote>>
+  > = ({ signal }) =>
+    publicProductsGetVariantQuote(
+      productId,
+      variantId,
+      params,
+      requestOptions,
+      signal
+    )
+
+  return {
+    queryKey,
+    queryFn,
+    enabled:
+      productId !== null &&
+      productId !== undefined &&
+      variantId !== null &&
+      variantId !== undefined,
+    ...queryOptions,
+  } as UseQueryOptions<
+    Awaited<ReturnType<typeof publicProductsGetVariantQuote>>,
+    TError,
+    TData
+  > & { queryKey: DataTag<QueryKey, TData, TError> }
+}
+
+export type PublicProductsGetVariantQuoteQueryResult = NonNullable<
+  Awaited<ReturnType<typeof publicProductsGetVariantQuote>>
+>
+export type PublicProductsGetVariantQuoteQueryError = CommonErrorResponse
+
+export function usePublicProductsGetVariantQuote<
+  TData = Awaited<ReturnType<typeof publicProductsGetVariantQuote>>,
+  TError = CommonErrorResponse,
+>(
+  productId: BuyerAccountAddressId,
+  variantId: BuyerAccountAddressId,
+  params: undefined | PublicProductsGetVariantQuoteParams,
+  options: {
+    query: Partial<
+      UseQueryOptions<
+        Awaited<ReturnType<typeof publicProductsGetVariantQuote>>,
+        TError,
+        TData
+      >
+    > &
+      Pick<
+        DefinedInitialDataOptions<
+          Awaited<ReturnType<typeof publicProductsGetVariantQuote>>,
+          TError,
+          Awaited<ReturnType<typeof publicProductsGetVariantQuote>>
+        >,
+        "initialData"
+      >
+    request?: SecondParameter<typeof customAxiosInstance>
+  },
+  queryClient?: QueryClient
+): DefinedUseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, TData, TError>
+}
+export function usePublicProductsGetVariantQuote<
+  TData = Awaited<ReturnType<typeof publicProductsGetVariantQuote>>,
+  TError = CommonErrorResponse,
+>(
+  productId: BuyerAccountAddressId,
+  variantId: BuyerAccountAddressId,
+  params?: PublicProductsGetVariantQuoteParams,
+  options?: {
+    query?: Partial<
+      UseQueryOptions<
+        Awaited<ReturnType<typeof publicProductsGetVariantQuote>>,
+        TError,
+        TData
+      >
+    > &
+      Pick<
+        UndefinedInitialDataOptions<
+          Awaited<ReturnType<typeof publicProductsGetVariantQuote>>,
+          TError,
+          Awaited<ReturnType<typeof publicProductsGetVariantQuote>>
+        >,
+        "initialData"
+      >
+    request?: SecondParameter<typeof customAxiosInstance>
+  },
+  queryClient?: QueryClient
+): UseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, TData, TError>
+}
+export function usePublicProductsGetVariantQuote<
+  TData = Awaited<ReturnType<typeof publicProductsGetVariantQuote>>,
+  TError = CommonErrorResponse,
+>(
+  productId: BuyerAccountAddressId,
+  variantId: BuyerAccountAddressId,
+  params?: PublicProductsGetVariantQuoteParams,
+  options?: {
+    query?: Partial<
+      UseQueryOptions<
+        Awaited<ReturnType<typeof publicProductsGetVariantQuote>>,
+        TError,
+        TData
+      >
+    >
+    request?: SecondParameter<typeof customAxiosInstance>
+  },
+  queryClient?: QueryClient
+): UseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, TData, TError>
+}
+
+export function usePublicProductsGetVariantQuote<
+  TData = Awaited<ReturnType<typeof publicProductsGetVariantQuote>>,
+  TError = CommonErrorResponse,
+>(
+  productId: BuyerAccountAddressId,
+  variantId: BuyerAccountAddressId,
+  params?: PublicProductsGetVariantQuoteParams,
+  options?: {
+    query?: Partial<
+      UseQueryOptions<
+        Awaited<ReturnType<typeof publicProductsGetVariantQuote>>,
+        TError,
+        TData
+      >
+    >
+    request?: SecondParameter<typeof customAxiosInstance>
+  },
+  queryClient?: QueryClient
+): UseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, TData, TError>
+} {
+  const queryOptions = getPublicProductsGetVariantQuoteQueryOptions(
+    productId,
+    variantId,
+    params,
+    options
+  )
+
+  const query = useQuery(queryOptions, queryClient) as UseQueryResult<
+    TData,
+    TError
+  > & { queryKey: DataTag<QueryKey, TData, TError> }
+
+  return { ...query, queryKey: queryOptions.queryKey }
+}
+
+/**
+ * C-055 người mua báo cáo sản phẩm vi phạm; không có báo cáo gian hàng (R-23), người bán không báo cáo. Đã có báo cáo ChoXuLy của cùng người mua cho cùng sản phẩm trả 409. Sản phẩm không công khai trả 404.
+ */
+export const shopSupportSubmissionsCreateReport = (
+  shopSupportReportInput: ShopSupportReportInput,
+  options?: SecondParameter<typeof customAxiosInstance>,
+  signal?: AbortSignal
+) => {
+  return customAxiosInstance<ShopSupportSupportCaseDetail>(
+    {
+      url: `/api/v1/reports`,
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      data: shopSupportReportInput,
+      signal,
+    },
+    options
+  )
+}
+
+export const getShopSupportSubmissionsCreateReportMutationOptions = <
+  TError = CommonErrorResponse,
+  TContext = unknown,
+>(options?: {
+  mutation?: UseMutationOptions<
+    Awaited<ReturnType<typeof shopSupportSubmissionsCreateReport>>,
+    TError,
+    { data: ShopSupportReportInput },
+    TContext
+  >
+  request?: SecondParameter<typeof customAxiosInstance>
+}): UseMutationOptions<
+  Awaited<ReturnType<typeof shopSupportSubmissionsCreateReport>>,
+  TError,
+  { data: ShopSupportReportInput },
+  TContext
+> => {
+  const mutationKey = ["shopSupportSubmissionsCreateReport"]
+  const { mutation: mutationOptions, request: requestOptions } = options
+    ? options.mutation &&
+      "mutationKey" in options.mutation &&
+      options.mutation.mutationKey
+      ? options
+      : { ...options, mutation: { ...options.mutation, mutationKey } }
+    : { mutation: { mutationKey }, request: undefined }
+
+  const mutationFn: MutationFunction<
+    Awaited<ReturnType<typeof shopSupportSubmissionsCreateReport>>,
+    { data: ShopSupportReportInput }
+  > = (props) => {
+    const { data } = props ?? {}
+
+    return shopSupportSubmissionsCreateReport(data, requestOptions)
+  }
+
+  return { mutationFn, ...mutationOptions }
+}
+
+export type ShopSupportSubmissionsCreateReportMutationResult = NonNullable<
+  Awaited<ReturnType<typeof shopSupportSubmissionsCreateReport>>
+>
+export type ShopSupportSubmissionsCreateReportMutationBody =
+  ShopSupportReportInput
+export type ShopSupportSubmissionsCreateReportMutationError =
+  CommonErrorResponse
+
+export const useShopSupportSubmissionsCreateReport = <
+  TError = CommonErrorResponse,
+  TContext = unknown,
+>(
+  options?: {
+    mutation?: UseMutationOptions<
+      Awaited<ReturnType<typeof shopSupportSubmissionsCreateReport>>,
+      TError,
+      { data: ShopSupportReportInput },
+      TContext
+    >
+    request?: SecondParameter<typeof customAxiosInstance>
+  },
+  queryClient?: QueryClient
+): UseMutationResult<
+  Awaited<ReturnType<typeof shopSupportSubmissionsCreateReport>>,
+  TError,
+  { data: ShopSupportReportInput },
+  TContext
+> => {
+  return useMutation(
+    getShopSupportSubmissionsCreateReportMutationOptions(options),
+    queryClient
+  )
+}
+
+/**
+ * C-015–C-017: tìm sản phẩm theo từ khóa. Mặc định sort=relevance, limit 30, tối đa 60 (R-23).
+ */
+export const catalogSearchSearchProducts = (
+  params: CatalogSearchSearchProductsParams,
+  options?: SecondParameter<typeof customAxiosInstance>,
+  signal?: AbortSignal
+) => {
+  return customAxiosInstance<ShopCatalogProductPage>(
+    { url: `/api/v1/search`, method: "GET", params, signal },
+    options
+  )
+}
+
+export const getCatalogSearchSearchProductsQueryKey = (
+  params?: CatalogSearchSearchProductsParams
+) => {
+  return [`/api/v1/search`, ...(params ? [params] : [])] as const
+}
+
+export const getCatalogSearchSearchProductsQueryOptions = <
+  TData = Awaited<ReturnType<typeof catalogSearchSearchProducts>>,
+  TError = CommonErrorResponse,
+>(
+  params: CatalogSearchSearchProductsParams,
+  options?: {
+    query?: Partial<
+      UseQueryOptions<
+        Awaited<ReturnType<typeof catalogSearchSearchProducts>>,
+        TError,
+        TData
+      >
+    >
+    request?: SecondParameter<typeof customAxiosInstance>
+  }
+) => {
+  const { query: queryOptions, request: requestOptions } = options ?? {}
+
+  const queryKey =
+    queryOptions?.queryKey ?? getCatalogSearchSearchProductsQueryKey(params)
+
+  const queryFn: QueryFunction<
+    Awaited<ReturnType<typeof catalogSearchSearchProducts>>
+  > = ({ signal }) =>
+    catalogSearchSearchProducts(params, requestOptions, signal)
+
+  return { queryKey, queryFn, ...queryOptions } as UseQueryOptions<
+    Awaited<ReturnType<typeof catalogSearchSearchProducts>>,
+    TError,
+    TData
+  > & { queryKey: DataTag<QueryKey, TData, TError> }
+}
+
+export type CatalogSearchSearchProductsQueryResult = NonNullable<
+  Awaited<ReturnType<typeof catalogSearchSearchProducts>>
+>
+export type CatalogSearchSearchProductsQueryError = CommonErrorResponse
+
+export function useCatalogSearchSearchProducts<
+  TData = Awaited<ReturnType<typeof catalogSearchSearchProducts>>,
+  TError = CommonErrorResponse,
+>(
+  params: CatalogSearchSearchProductsParams,
+  options: {
+    query: Partial<
+      UseQueryOptions<
+        Awaited<ReturnType<typeof catalogSearchSearchProducts>>,
+        TError,
+        TData
+      >
+    > &
+      Pick<
+        DefinedInitialDataOptions<
+          Awaited<ReturnType<typeof catalogSearchSearchProducts>>,
+          TError,
+          Awaited<ReturnType<typeof catalogSearchSearchProducts>>
+        >,
+        "initialData"
+      >
+    request?: SecondParameter<typeof customAxiosInstance>
+  },
+  queryClient?: QueryClient
+): DefinedUseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, TData, TError>
+}
+export function useCatalogSearchSearchProducts<
+  TData = Awaited<ReturnType<typeof catalogSearchSearchProducts>>,
+  TError = CommonErrorResponse,
+>(
+  params: CatalogSearchSearchProductsParams,
+  options?: {
+    query?: Partial<
+      UseQueryOptions<
+        Awaited<ReturnType<typeof catalogSearchSearchProducts>>,
+        TError,
+        TData
+      >
+    > &
+      Pick<
+        UndefinedInitialDataOptions<
+          Awaited<ReturnType<typeof catalogSearchSearchProducts>>,
+          TError,
+          Awaited<ReturnType<typeof catalogSearchSearchProducts>>
+        >,
+        "initialData"
+      >
+    request?: SecondParameter<typeof customAxiosInstance>
+  },
+  queryClient?: QueryClient
+): UseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, TData, TError>
+}
+export function useCatalogSearchSearchProducts<
+  TData = Awaited<ReturnType<typeof catalogSearchSearchProducts>>,
+  TError = CommonErrorResponse,
+>(
+  params: CatalogSearchSearchProductsParams,
+  options?: {
+    query?: Partial<
+      UseQueryOptions<
+        Awaited<ReturnType<typeof catalogSearchSearchProducts>>,
+        TError,
+        TData
+      >
+    >
+    request?: SecondParameter<typeof customAxiosInstance>
+  },
+  queryClient?: QueryClient
+): UseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, TData, TError>
+}
+
+export function useCatalogSearchSearchProducts<
+  TData = Awaited<ReturnType<typeof catalogSearchSearchProducts>>,
+  TError = CommonErrorResponse,
+>(
+  params: CatalogSearchSearchProductsParams,
+  options?: {
+    query?: Partial<
+      UseQueryOptions<
+        Awaited<ReturnType<typeof catalogSearchSearchProducts>>,
+        TError,
+        TData
+      >
+    >
+    request?: SecondParameter<typeof customAxiosInstance>
+  },
+  queryClient?: QueryClient
+): UseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, TData, TError>
+} {
+  const queryOptions = getCatalogSearchSearchProductsQueryOptions(
+    params,
+    options
+  )
+
+  const query = useQuery(queryOptions, queryClient) as UseQueryResult<
+    TData,
+    TError
+  > & { queryKey: DataTag<QueryKey, TData, TError> }
+
+  return { ...query, queryKey: queryOptions.queryKey }
+}
+
+/**
+ * C-015, C-016: tìm cửa hàng theo từ khóa, lọc theo tỉnh/thành.
+ */
+export const catalogSearchSearchStores = (
+  params: CatalogSearchSearchStoresParams,
+  options?: SecondParameter<typeof customAxiosInstance>,
+  signal?: AbortSignal
+) => {
+  return customAxiosInstance<ShopCatalogStorePage>(
+    { url: `/api/v1/search/stores`, method: "GET", params, signal },
+    options
+  )
+}
+
+export const getCatalogSearchSearchStoresQueryKey = (
+  params?: CatalogSearchSearchStoresParams
+) => {
+  return [`/api/v1/search/stores`, ...(params ? [params] : [])] as const
+}
+
+export const getCatalogSearchSearchStoresQueryOptions = <
+  TData = Awaited<ReturnType<typeof catalogSearchSearchStores>>,
+  TError = CommonErrorResponse,
+>(
+  params: CatalogSearchSearchStoresParams,
+  options?: {
+    query?: Partial<
+      UseQueryOptions<
+        Awaited<ReturnType<typeof catalogSearchSearchStores>>,
+        TError,
+        TData
+      >
+    >
+    request?: SecondParameter<typeof customAxiosInstance>
+  }
+) => {
+  const { query: queryOptions, request: requestOptions } = options ?? {}
+
+  const queryKey =
+    queryOptions?.queryKey ?? getCatalogSearchSearchStoresQueryKey(params)
+
+  const queryFn: QueryFunction<
+    Awaited<ReturnType<typeof catalogSearchSearchStores>>
+  > = ({ signal }) => catalogSearchSearchStores(params, requestOptions, signal)
+
+  return { queryKey, queryFn, ...queryOptions } as UseQueryOptions<
+    Awaited<ReturnType<typeof catalogSearchSearchStores>>,
+    TError,
+    TData
+  > & { queryKey: DataTag<QueryKey, TData, TError> }
+}
+
+export type CatalogSearchSearchStoresQueryResult = NonNullable<
+  Awaited<ReturnType<typeof catalogSearchSearchStores>>
+>
+export type CatalogSearchSearchStoresQueryError = CommonErrorResponse
+
+export function useCatalogSearchSearchStores<
+  TData = Awaited<ReturnType<typeof catalogSearchSearchStores>>,
+  TError = CommonErrorResponse,
+>(
+  params: CatalogSearchSearchStoresParams,
+  options: {
+    query: Partial<
+      UseQueryOptions<
+        Awaited<ReturnType<typeof catalogSearchSearchStores>>,
+        TError,
+        TData
+      >
+    > &
+      Pick<
+        DefinedInitialDataOptions<
+          Awaited<ReturnType<typeof catalogSearchSearchStores>>,
+          TError,
+          Awaited<ReturnType<typeof catalogSearchSearchStores>>
+        >,
+        "initialData"
+      >
+    request?: SecondParameter<typeof customAxiosInstance>
+  },
+  queryClient?: QueryClient
+): DefinedUseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, TData, TError>
+}
+export function useCatalogSearchSearchStores<
+  TData = Awaited<ReturnType<typeof catalogSearchSearchStores>>,
+  TError = CommonErrorResponse,
+>(
+  params: CatalogSearchSearchStoresParams,
+  options?: {
+    query?: Partial<
+      UseQueryOptions<
+        Awaited<ReturnType<typeof catalogSearchSearchStores>>,
+        TError,
+        TData
+      >
+    > &
+      Pick<
+        UndefinedInitialDataOptions<
+          Awaited<ReturnType<typeof catalogSearchSearchStores>>,
+          TError,
+          Awaited<ReturnType<typeof catalogSearchSearchStores>>
+        >,
+        "initialData"
+      >
+    request?: SecondParameter<typeof customAxiosInstance>
+  },
+  queryClient?: QueryClient
+): UseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, TData, TError>
+}
+export function useCatalogSearchSearchStores<
+  TData = Awaited<ReturnType<typeof catalogSearchSearchStores>>,
+  TError = CommonErrorResponse,
+>(
+  params: CatalogSearchSearchStoresParams,
+  options?: {
+    query?: Partial<
+      UseQueryOptions<
+        Awaited<ReturnType<typeof catalogSearchSearchStores>>,
+        TError,
+        TData
+      >
+    >
+    request?: SecondParameter<typeof customAxiosInstance>
+  },
+  queryClient?: QueryClient
+): UseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, TData, TError>
+}
+
+export function useCatalogSearchSearchStores<
+  TData = Awaited<ReturnType<typeof catalogSearchSearchStores>>,
+  TError = CommonErrorResponse,
+>(
+  params: CatalogSearchSearchStoresParams,
+  options?: {
+    query?: Partial<
+      UseQueryOptions<
+        Awaited<ReturnType<typeof catalogSearchSearchStores>>,
+        TError,
+        TData
+      >
+    >
+    request?: SecondParameter<typeof customAxiosInstance>
+  },
+  queryClient?: QueryClient
+): UseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, TData, TError>
+} {
+  const queryOptions = getCatalogSearchSearchStoresQueryOptions(params, options)
+
+  const query = useQuery(queryOptions, queryClient) as UseQueryResult<
+    TData,
+    TError
+  > & { queryKey: DataTag<QueryKey, TData, TError> }
+
+  return { ...query, queryKey: queryOptions.queryKey }
+}
+
+/**
+ * C-014: gợi ý từ khóa khi đang nhập, mặc định 8 (R-23).
+ */
+export const catalogSearchSuggestKeywords = (
+  params: CatalogSearchSuggestKeywordsParams,
+  options?: SecondParameter<typeof customAxiosInstance>,
+  signal?: AbortSignal
+) => {
+  return customAxiosInstance<ShopCatalogKeywordSuggestionList>(
+    { url: `/api/v1/search/suggestions`, method: "GET", params, signal },
+    options
+  )
+}
+
+export const getCatalogSearchSuggestKeywordsQueryKey = (
+  params?: CatalogSearchSuggestKeywordsParams
+) => {
+  return [`/api/v1/search/suggestions`, ...(params ? [params] : [])] as const
+}
+
+export const getCatalogSearchSuggestKeywordsQueryOptions = <
+  TData = Awaited<ReturnType<typeof catalogSearchSuggestKeywords>>,
+  TError = CommonErrorResponse,
+>(
+  params: CatalogSearchSuggestKeywordsParams,
+  options?: {
+    query?: Partial<
+      UseQueryOptions<
+        Awaited<ReturnType<typeof catalogSearchSuggestKeywords>>,
+        TError,
+        TData
+      >
+    >
+    request?: SecondParameter<typeof customAxiosInstance>
+  }
+) => {
+  const { query: queryOptions, request: requestOptions } = options ?? {}
+
+  const queryKey =
+    queryOptions?.queryKey ?? getCatalogSearchSuggestKeywordsQueryKey(params)
+
+  const queryFn: QueryFunction<
+    Awaited<ReturnType<typeof catalogSearchSuggestKeywords>>
+  > = ({ signal }) =>
+    catalogSearchSuggestKeywords(params, requestOptions, signal)
+
+  return { queryKey, queryFn, ...queryOptions } as UseQueryOptions<
+    Awaited<ReturnType<typeof catalogSearchSuggestKeywords>>,
+    TError,
+    TData
+  > & { queryKey: DataTag<QueryKey, TData, TError> }
+}
+
+export type CatalogSearchSuggestKeywordsQueryResult = NonNullable<
+  Awaited<ReturnType<typeof catalogSearchSuggestKeywords>>
+>
+export type CatalogSearchSuggestKeywordsQueryError = CommonErrorResponse
+
+export function useCatalogSearchSuggestKeywords<
+  TData = Awaited<ReturnType<typeof catalogSearchSuggestKeywords>>,
+  TError = CommonErrorResponse,
+>(
+  params: CatalogSearchSuggestKeywordsParams,
+  options: {
+    query: Partial<
+      UseQueryOptions<
+        Awaited<ReturnType<typeof catalogSearchSuggestKeywords>>,
+        TError,
+        TData
+      >
+    > &
+      Pick<
+        DefinedInitialDataOptions<
+          Awaited<ReturnType<typeof catalogSearchSuggestKeywords>>,
+          TError,
+          Awaited<ReturnType<typeof catalogSearchSuggestKeywords>>
+        >,
+        "initialData"
+      >
+    request?: SecondParameter<typeof customAxiosInstance>
+  },
+  queryClient?: QueryClient
+): DefinedUseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, TData, TError>
+}
+export function useCatalogSearchSuggestKeywords<
+  TData = Awaited<ReturnType<typeof catalogSearchSuggestKeywords>>,
+  TError = CommonErrorResponse,
+>(
+  params: CatalogSearchSuggestKeywordsParams,
+  options?: {
+    query?: Partial<
+      UseQueryOptions<
+        Awaited<ReturnType<typeof catalogSearchSuggestKeywords>>,
+        TError,
+        TData
+      >
+    > &
+      Pick<
+        UndefinedInitialDataOptions<
+          Awaited<ReturnType<typeof catalogSearchSuggestKeywords>>,
+          TError,
+          Awaited<ReturnType<typeof catalogSearchSuggestKeywords>>
+        >,
+        "initialData"
+      >
+    request?: SecondParameter<typeof customAxiosInstance>
+  },
+  queryClient?: QueryClient
+): UseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, TData, TError>
+}
+export function useCatalogSearchSuggestKeywords<
+  TData = Awaited<ReturnType<typeof catalogSearchSuggestKeywords>>,
+  TError = CommonErrorResponse,
+>(
+  params: CatalogSearchSuggestKeywordsParams,
+  options?: {
+    query?: Partial<
+      UseQueryOptions<
+        Awaited<ReturnType<typeof catalogSearchSuggestKeywords>>,
+        TError,
+        TData
+      >
+    >
+    request?: SecondParameter<typeof customAxiosInstance>
+  },
+  queryClient?: QueryClient
+): UseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, TData, TError>
+}
+
+export function useCatalogSearchSuggestKeywords<
+  TData = Awaited<ReturnType<typeof catalogSearchSuggestKeywords>>,
+  TError = CommonErrorResponse,
+>(
+  params: CatalogSearchSuggestKeywordsParams,
+  options?: {
+    query?: Partial<
+      UseQueryOptions<
+        Awaited<ReturnType<typeof catalogSearchSuggestKeywords>>,
+        TError,
+        TData
+      >
+    >
+    request?: SecondParameter<typeof customAxiosInstance>
+  },
+  queryClient?: QueryClient
+): UseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, TData, TError>
+} {
+  const queryOptions = getCatalogSearchSuggestKeywordsQueryOptions(
+    params,
+    options
+  )
+
+  const query = useQuery(queryOptions, queryClient) as UseQueryResult<
+    TData,
+    TError
+  > & { queryKey: DataTag<QueryKey, TData, TError> }
+
+  return { ...query, queryKey: queryOptions.queryKey }
+}
+
 export const sellerAuthRecover = (
   buyerAccountRecoveryInput: BuyerAccountRecoveryInput,
   options?: SecondParameter<typeof customAxiosInstance>,
@@ -2653,6 +8932,788 @@ export const useSellerProfileChangePassword = <
   )
 }
 
+/**
+ * S-038 liệt kê thông báo của tài khoản người bán đang đăng nhập, gồm mọi gian hàng sở hữu; mới nhất trước, cùng thời điểm theo ID giảm dần.
+ */
+export const sellerNotificationsListSellerNotifications = (
+  params?: SellerNotificationsListSellerNotificationsParams,
+  options?: SecondParameter<typeof customAxiosInstance>,
+  signal?: AbortSignal
+) => {
+  return customAxiosInstance<SellerNotificationsSellerNotificationPage>(
+    { url: `/api/v1/seller/notifications`, method: "GET", params, signal },
+    options
+  )
+}
+
+export const getSellerNotificationsListSellerNotificationsQueryKey = (
+  params?: SellerNotificationsListSellerNotificationsParams
+) => {
+  return [`/api/v1/seller/notifications`, ...(params ? [params] : [])] as const
+}
+
+export const getSellerNotificationsListSellerNotificationsQueryOptions = <
+  TData = Awaited<
+    ReturnType<typeof sellerNotificationsListSellerNotifications>
+  >,
+  TError = CommonErrorResponse,
+>(
+  params?: SellerNotificationsListSellerNotificationsParams,
+  options?: {
+    query?: Partial<
+      UseQueryOptions<
+        Awaited<ReturnType<typeof sellerNotificationsListSellerNotifications>>,
+        TError,
+        TData
+      >
+    >
+    request?: SecondParameter<typeof customAxiosInstance>
+  }
+) => {
+  const { query: queryOptions, request: requestOptions } = options ?? {}
+
+  const queryKey =
+    queryOptions?.queryKey ??
+    getSellerNotificationsListSellerNotificationsQueryKey(params)
+
+  const queryFn: QueryFunction<
+    Awaited<ReturnType<typeof sellerNotificationsListSellerNotifications>>
+  > = ({ signal }) =>
+    sellerNotificationsListSellerNotifications(params, requestOptions, signal)
+
+  return { queryKey, queryFn, ...queryOptions } as UseQueryOptions<
+    Awaited<ReturnType<typeof sellerNotificationsListSellerNotifications>>,
+    TError,
+    TData
+  > & { queryKey: DataTag<QueryKey, TData, TError> }
+}
+
+export type SellerNotificationsListSellerNotificationsQueryResult = NonNullable<
+  Awaited<ReturnType<typeof sellerNotificationsListSellerNotifications>>
+>
+export type SellerNotificationsListSellerNotificationsQueryError =
+  CommonErrorResponse
+
+export function useSellerNotificationsListSellerNotifications<
+  TData = Awaited<
+    ReturnType<typeof sellerNotificationsListSellerNotifications>
+  >,
+  TError = CommonErrorResponse,
+>(
+  params: undefined | SellerNotificationsListSellerNotificationsParams,
+  options: {
+    query: Partial<
+      UseQueryOptions<
+        Awaited<ReturnType<typeof sellerNotificationsListSellerNotifications>>,
+        TError,
+        TData
+      >
+    > &
+      Pick<
+        DefinedInitialDataOptions<
+          Awaited<
+            ReturnType<typeof sellerNotificationsListSellerNotifications>
+          >,
+          TError,
+          Awaited<ReturnType<typeof sellerNotificationsListSellerNotifications>>
+        >,
+        "initialData"
+      >
+    request?: SecondParameter<typeof customAxiosInstance>
+  },
+  queryClient?: QueryClient
+): DefinedUseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, TData, TError>
+}
+export function useSellerNotificationsListSellerNotifications<
+  TData = Awaited<
+    ReturnType<typeof sellerNotificationsListSellerNotifications>
+  >,
+  TError = CommonErrorResponse,
+>(
+  params?: SellerNotificationsListSellerNotificationsParams,
+  options?: {
+    query?: Partial<
+      UseQueryOptions<
+        Awaited<ReturnType<typeof sellerNotificationsListSellerNotifications>>,
+        TError,
+        TData
+      >
+    > &
+      Pick<
+        UndefinedInitialDataOptions<
+          Awaited<
+            ReturnType<typeof sellerNotificationsListSellerNotifications>
+          >,
+          TError,
+          Awaited<ReturnType<typeof sellerNotificationsListSellerNotifications>>
+        >,
+        "initialData"
+      >
+    request?: SecondParameter<typeof customAxiosInstance>
+  },
+  queryClient?: QueryClient
+): UseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, TData, TError>
+}
+export function useSellerNotificationsListSellerNotifications<
+  TData = Awaited<
+    ReturnType<typeof sellerNotificationsListSellerNotifications>
+  >,
+  TError = CommonErrorResponse,
+>(
+  params?: SellerNotificationsListSellerNotificationsParams,
+  options?: {
+    query?: Partial<
+      UseQueryOptions<
+        Awaited<ReturnType<typeof sellerNotificationsListSellerNotifications>>,
+        TError,
+        TData
+      >
+    >
+    request?: SecondParameter<typeof customAxiosInstance>
+  },
+  queryClient?: QueryClient
+): UseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, TData, TError>
+}
+
+export function useSellerNotificationsListSellerNotifications<
+  TData = Awaited<
+    ReturnType<typeof sellerNotificationsListSellerNotifications>
+  >,
+  TError = CommonErrorResponse,
+>(
+  params?: SellerNotificationsListSellerNotificationsParams,
+  options?: {
+    query?: Partial<
+      UseQueryOptions<
+        Awaited<ReturnType<typeof sellerNotificationsListSellerNotifications>>,
+        TError,
+        TData
+      >
+    >
+    request?: SecondParameter<typeof customAxiosInstance>
+  },
+  queryClient?: QueryClient
+): UseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, TData, TError>
+} {
+  const queryOptions =
+    getSellerNotificationsListSellerNotificationsQueryOptions(params, options)
+
+  const query = useQuery(queryOptions, queryClient) as UseQueryResult<
+    TData,
+    TError
+  > & { queryKey: DataTag<QueryKey, TData, TError> }
+
+  return { ...query, queryKey: queryOptions.queryKey }
+}
+
+/**
+ * S-040 đánh dấu mọi thông báo chưa đọc của tài khoản người bán có sentAt không muộn hơn thời điểm bắt đầu xử lý.
+ */
+export const sellerNotificationsMarkAllSellerNotificationsRead = (
+  options?: SecondParameter<typeof customAxiosInstance>,
+  signal?: AbortSignal
+) => {
+  return customAxiosInstance<ShopNotificationsMarkAllResult>(
+    { url: `/api/v1/seller/notifications/read-all`, method: "POST", signal },
+    options
+  )
+}
+
+export const getSellerNotificationsMarkAllSellerNotificationsReadMutationOptions =
+  <TError = CommonErrorResponse, TContext = unknown>(options?: {
+    mutation?: UseMutationOptions<
+      Awaited<
+        ReturnType<typeof sellerNotificationsMarkAllSellerNotificationsRead>
+      >,
+      TError,
+      void,
+      TContext
+    >
+    request?: SecondParameter<typeof customAxiosInstance>
+  }): UseMutationOptions<
+    Awaited<
+      ReturnType<typeof sellerNotificationsMarkAllSellerNotificationsRead>
+    >,
+    TError,
+    void,
+    TContext
+  > => {
+    const mutationKey = ["sellerNotificationsMarkAllSellerNotificationsRead"]
+    const { mutation: mutationOptions, request: requestOptions } = options
+      ? options.mutation &&
+        "mutationKey" in options.mutation &&
+        options.mutation.mutationKey
+        ? options
+        : { ...options, mutation: { ...options.mutation, mutationKey } }
+      : { mutation: { mutationKey }, request: undefined }
+
+    const mutationFn: MutationFunction<
+      Awaited<
+        ReturnType<typeof sellerNotificationsMarkAllSellerNotificationsRead>
+      >,
+      void
+    > = () => {
+      return sellerNotificationsMarkAllSellerNotificationsRead(requestOptions)
+    }
+
+    return { mutationFn, ...mutationOptions }
+  }
+
+export type SellerNotificationsMarkAllSellerNotificationsReadMutationResult =
+  NonNullable<
+    Awaited<
+      ReturnType<typeof sellerNotificationsMarkAllSellerNotificationsRead>
+    >
+  >
+
+export type SellerNotificationsMarkAllSellerNotificationsReadMutationError =
+  CommonErrorResponse
+
+export const useSellerNotificationsMarkAllSellerNotificationsRead = <
+  TError = CommonErrorResponse,
+  TContext = unknown,
+>(
+  options?: {
+    mutation?: UseMutationOptions<
+      Awaited<
+        ReturnType<typeof sellerNotificationsMarkAllSellerNotificationsRead>
+      >,
+      TError,
+      void,
+      TContext
+    >
+    request?: SecondParameter<typeof customAxiosInstance>
+  },
+  queryClient?: QueryClient
+): UseMutationResult<
+  Awaited<ReturnType<typeof sellerNotificationsMarkAllSellerNotificationsRead>>,
+  TError,
+  void,
+  TContext
+> => {
+  return useMutation(
+    getSellerNotificationsMarkAllSellerNotificationsReadMutationOptions(
+      options
+    ),
+    queryClient
+  )
+}
+
+/**
+ * S-039 đọc chi tiết thông báo của chính người bán; GET không đổi trạng thái đọc (R-06). Thông báo của tài khoản khác trả 404.
+ */
+export const sellerNotificationsGetSellerNotification = (
+  notificationId: ShopNotificationsNotificationId,
+  options?: SecondParameter<typeof customAxiosInstance>,
+  signal?: AbortSignal
+) => {
+  return customAxiosInstance<SellerNotificationsSellerNotificationDetail>(
+    {
+      url: `/api/v1/seller/notifications/${notificationId}`,
+      method: "GET",
+      signal,
+    },
+    options
+  )
+}
+
+export const getSellerNotificationsGetSellerNotificationQueryKey = (
+  notificationId: ShopNotificationsNotificationId
+) => {
+  return [`/api/v1/seller/notifications/${notificationId}`] as const
+}
+
+export const getSellerNotificationsGetSellerNotificationQueryOptions = <
+  TData = Awaited<ReturnType<typeof sellerNotificationsGetSellerNotification>>,
+  TError = CommonErrorResponse,
+>(
+  notificationId: ShopNotificationsNotificationId,
+  options?: {
+    query?: Partial<
+      UseQueryOptions<
+        Awaited<ReturnType<typeof sellerNotificationsGetSellerNotification>>,
+        TError,
+        TData
+      >
+    >
+    request?: SecondParameter<typeof customAxiosInstance>
+  }
+) => {
+  const { query: queryOptions, request: requestOptions } = options ?? {}
+
+  const queryKey =
+    queryOptions?.queryKey ??
+    getSellerNotificationsGetSellerNotificationQueryKey(notificationId)
+
+  const queryFn: QueryFunction<
+    Awaited<ReturnType<typeof sellerNotificationsGetSellerNotification>>
+  > = ({ signal }) =>
+    sellerNotificationsGetSellerNotification(
+      notificationId,
+      requestOptions,
+      signal
+    )
+
+  return {
+    queryKey,
+    queryFn,
+    enabled: notificationId !== null && notificationId !== undefined,
+    ...queryOptions,
+  } as UseQueryOptions<
+    Awaited<ReturnType<typeof sellerNotificationsGetSellerNotification>>,
+    TError,
+    TData
+  > & { queryKey: DataTag<QueryKey, TData, TError> }
+}
+
+export type SellerNotificationsGetSellerNotificationQueryResult = NonNullable<
+  Awaited<ReturnType<typeof sellerNotificationsGetSellerNotification>>
+>
+export type SellerNotificationsGetSellerNotificationQueryError =
+  CommonErrorResponse
+
+export function useSellerNotificationsGetSellerNotification<
+  TData = Awaited<ReturnType<typeof sellerNotificationsGetSellerNotification>>,
+  TError = CommonErrorResponse,
+>(
+  notificationId: ShopNotificationsNotificationId,
+  options: {
+    query: Partial<
+      UseQueryOptions<
+        Awaited<ReturnType<typeof sellerNotificationsGetSellerNotification>>,
+        TError,
+        TData
+      >
+    > &
+      Pick<
+        DefinedInitialDataOptions<
+          Awaited<ReturnType<typeof sellerNotificationsGetSellerNotification>>,
+          TError,
+          Awaited<ReturnType<typeof sellerNotificationsGetSellerNotification>>
+        >,
+        "initialData"
+      >
+    request?: SecondParameter<typeof customAxiosInstance>
+  },
+  queryClient?: QueryClient
+): DefinedUseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, TData, TError>
+}
+export function useSellerNotificationsGetSellerNotification<
+  TData = Awaited<ReturnType<typeof sellerNotificationsGetSellerNotification>>,
+  TError = CommonErrorResponse,
+>(
+  notificationId: ShopNotificationsNotificationId,
+  options?: {
+    query?: Partial<
+      UseQueryOptions<
+        Awaited<ReturnType<typeof sellerNotificationsGetSellerNotification>>,
+        TError,
+        TData
+      >
+    > &
+      Pick<
+        UndefinedInitialDataOptions<
+          Awaited<ReturnType<typeof sellerNotificationsGetSellerNotification>>,
+          TError,
+          Awaited<ReturnType<typeof sellerNotificationsGetSellerNotification>>
+        >,
+        "initialData"
+      >
+    request?: SecondParameter<typeof customAxiosInstance>
+  },
+  queryClient?: QueryClient
+): UseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, TData, TError>
+}
+export function useSellerNotificationsGetSellerNotification<
+  TData = Awaited<ReturnType<typeof sellerNotificationsGetSellerNotification>>,
+  TError = CommonErrorResponse,
+>(
+  notificationId: ShopNotificationsNotificationId,
+  options?: {
+    query?: Partial<
+      UseQueryOptions<
+        Awaited<ReturnType<typeof sellerNotificationsGetSellerNotification>>,
+        TError,
+        TData
+      >
+    >
+    request?: SecondParameter<typeof customAxiosInstance>
+  },
+  queryClient?: QueryClient
+): UseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, TData, TError>
+}
+
+export function useSellerNotificationsGetSellerNotification<
+  TData = Awaited<ReturnType<typeof sellerNotificationsGetSellerNotification>>,
+  TError = CommonErrorResponse,
+>(
+  notificationId: ShopNotificationsNotificationId,
+  options?: {
+    query?: Partial<
+      UseQueryOptions<
+        Awaited<ReturnType<typeof sellerNotificationsGetSellerNotification>>,
+        TError,
+        TData
+      >
+    >
+    request?: SecondParameter<typeof customAxiosInstance>
+  },
+  queryClient?: QueryClient
+): UseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, TData, TError>
+} {
+  const queryOptions = getSellerNotificationsGetSellerNotificationQueryOptions(
+    notificationId,
+    options
+  )
+
+  const query = useQuery(queryOptions, queryClient) as UseQueryResult<
+    TData,
+    TError
+  > & { queryKey: DataTag<QueryKey, TData, TError> }
+
+  return { ...query, queryKey: queryOptions.queryKey }
+}
+
+/**
+ * S-039 đánh dấu một thông báo của chính người bán là đã đọc; gọi lặp trả cùng kết quả.
+ */
+export const sellerNotificationsMarkSellerNotificationRead = (
+  notificationId: ShopNotificationsNotificationId,
+  options?: SecondParameter<typeof customAxiosInstance>,
+  signal?: AbortSignal
+) => {
+  return customAxiosInstance<SellerNotificationsSellerNotificationDetail>(
+    {
+      url: `/api/v1/seller/notifications/${notificationId}/read`,
+      method: "POST",
+      signal,
+    },
+    options
+  )
+}
+
+export const getSellerNotificationsMarkSellerNotificationReadMutationOptions = <
+  TError = CommonErrorResponse,
+  TContext = unknown,
+>(options?: {
+  mutation?: UseMutationOptions<
+    Awaited<ReturnType<typeof sellerNotificationsMarkSellerNotificationRead>>,
+    TError,
+    { notificationId: ShopNotificationsNotificationId },
+    TContext
+  >
+  request?: SecondParameter<typeof customAxiosInstance>
+}): UseMutationOptions<
+  Awaited<ReturnType<typeof sellerNotificationsMarkSellerNotificationRead>>,
+  TError,
+  { notificationId: ShopNotificationsNotificationId },
+  TContext
+> => {
+  const mutationKey = ["sellerNotificationsMarkSellerNotificationRead"]
+  const { mutation: mutationOptions, request: requestOptions } = options
+    ? options.mutation &&
+      "mutationKey" in options.mutation &&
+      options.mutation.mutationKey
+      ? options
+      : { ...options, mutation: { ...options.mutation, mutationKey } }
+    : { mutation: { mutationKey }, request: undefined }
+
+  const mutationFn: MutationFunction<
+    Awaited<ReturnType<typeof sellerNotificationsMarkSellerNotificationRead>>,
+    { notificationId: ShopNotificationsNotificationId }
+  > = (props) => {
+    const { notificationId } = props ?? {}
+
+    return sellerNotificationsMarkSellerNotificationRead(
+      notificationId,
+      requestOptions
+    )
+  }
+
+  return { mutationFn, ...mutationOptions }
+}
+
+export type SellerNotificationsMarkSellerNotificationReadMutationResult =
+  NonNullable<
+    Awaited<ReturnType<typeof sellerNotificationsMarkSellerNotificationRead>>
+  >
+
+export type SellerNotificationsMarkSellerNotificationReadMutationError =
+  CommonErrorResponse
+
+export const useSellerNotificationsMarkSellerNotificationRead = <
+  TError = CommonErrorResponse,
+  TContext = unknown,
+>(
+  options?: {
+    mutation?: UseMutationOptions<
+      Awaited<ReturnType<typeof sellerNotificationsMarkSellerNotificationRead>>,
+      TError,
+      { notificationId: ShopNotificationsNotificationId },
+      TContext
+    >
+    request?: SecondParameter<typeof customAxiosInstance>
+  },
+  queryClient?: QueryClient
+): UseMutationResult<
+  Awaited<ReturnType<typeof sellerNotificationsMarkSellerNotificationRead>>,
+  TError,
+  { notificationId: ShopNotificationsNotificationId },
+  TContext
+> => {
+  return useMutation(
+    getSellerNotificationsMarkSellerNotificationReadMutationOptions(options),
+    queryClient
+  )
+}
+
+export const sellerOwnerProfileGetOwnerProfile = (
+  options?: SecondParameter<typeof customAxiosInstance>,
+  signal?: AbortSignal
+) => {
+  return customAxiosInstance<SellerAccountOwnerProfile>(
+    { url: `/api/v1/seller/owner-profile`, method: "GET", signal },
+    options
+  )
+}
+
+export const getSellerOwnerProfileGetOwnerProfileQueryKey = () => {
+  return [`/api/v1/seller/owner-profile`] as const
+}
+
+export const getSellerOwnerProfileGetOwnerProfileQueryOptions = <
+  TData = Awaited<ReturnType<typeof sellerOwnerProfileGetOwnerProfile>>,
+  TError = CommonErrorResponse,
+>(options?: {
+  query?: Partial<
+    UseQueryOptions<
+      Awaited<ReturnType<typeof sellerOwnerProfileGetOwnerProfile>>,
+      TError,
+      TData
+    >
+  >
+  request?: SecondParameter<typeof customAxiosInstance>
+}) => {
+  const { query: queryOptions, request: requestOptions } = options ?? {}
+
+  const queryKey =
+    queryOptions?.queryKey ?? getSellerOwnerProfileGetOwnerProfileQueryKey()
+
+  const queryFn: QueryFunction<
+    Awaited<ReturnType<typeof sellerOwnerProfileGetOwnerProfile>>
+  > = ({ signal }) => sellerOwnerProfileGetOwnerProfile(requestOptions, signal)
+
+  return { queryKey, queryFn, ...queryOptions } as UseQueryOptions<
+    Awaited<ReturnType<typeof sellerOwnerProfileGetOwnerProfile>>,
+    TError,
+    TData
+  > & { queryKey: DataTag<QueryKey, TData, TError> }
+}
+
+export type SellerOwnerProfileGetOwnerProfileQueryResult = NonNullable<
+  Awaited<ReturnType<typeof sellerOwnerProfileGetOwnerProfile>>
+>
+export type SellerOwnerProfileGetOwnerProfileQueryError = CommonErrorResponse
+
+export function useSellerOwnerProfileGetOwnerProfile<
+  TData = Awaited<ReturnType<typeof sellerOwnerProfileGetOwnerProfile>>,
+  TError = CommonErrorResponse,
+>(
+  options: {
+    query: Partial<
+      UseQueryOptions<
+        Awaited<ReturnType<typeof sellerOwnerProfileGetOwnerProfile>>,
+        TError,
+        TData
+      >
+    > &
+      Pick<
+        DefinedInitialDataOptions<
+          Awaited<ReturnType<typeof sellerOwnerProfileGetOwnerProfile>>,
+          TError,
+          Awaited<ReturnType<typeof sellerOwnerProfileGetOwnerProfile>>
+        >,
+        "initialData"
+      >
+    request?: SecondParameter<typeof customAxiosInstance>
+  },
+  queryClient?: QueryClient
+): DefinedUseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, TData, TError>
+}
+export function useSellerOwnerProfileGetOwnerProfile<
+  TData = Awaited<ReturnType<typeof sellerOwnerProfileGetOwnerProfile>>,
+  TError = CommonErrorResponse,
+>(
+  options?: {
+    query?: Partial<
+      UseQueryOptions<
+        Awaited<ReturnType<typeof sellerOwnerProfileGetOwnerProfile>>,
+        TError,
+        TData
+      >
+    > &
+      Pick<
+        UndefinedInitialDataOptions<
+          Awaited<ReturnType<typeof sellerOwnerProfileGetOwnerProfile>>,
+          TError,
+          Awaited<ReturnType<typeof sellerOwnerProfileGetOwnerProfile>>
+        >,
+        "initialData"
+      >
+    request?: SecondParameter<typeof customAxiosInstance>
+  },
+  queryClient?: QueryClient
+): UseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, TData, TError>
+}
+export function useSellerOwnerProfileGetOwnerProfile<
+  TData = Awaited<ReturnType<typeof sellerOwnerProfileGetOwnerProfile>>,
+  TError = CommonErrorResponse,
+>(
+  options?: {
+    query?: Partial<
+      UseQueryOptions<
+        Awaited<ReturnType<typeof sellerOwnerProfileGetOwnerProfile>>,
+        TError,
+        TData
+      >
+    >
+    request?: SecondParameter<typeof customAxiosInstance>
+  },
+  queryClient?: QueryClient
+): UseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, TData, TError>
+}
+
+export function useSellerOwnerProfileGetOwnerProfile<
+  TData = Awaited<ReturnType<typeof sellerOwnerProfileGetOwnerProfile>>,
+  TError = CommonErrorResponse,
+>(
+  options?: {
+    query?: Partial<
+      UseQueryOptions<
+        Awaited<ReturnType<typeof sellerOwnerProfileGetOwnerProfile>>,
+        TError,
+        TData
+      >
+    >
+    request?: SecondParameter<typeof customAxiosInstance>
+  },
+  queryClient?: QueryClient
+): UseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, TData, TError>
+} {
+  const queryOptions = getSellerOwnerProfileGetOwnerProfileQueryOptions(options)
+
+  const query = useQuery(queryOptions, queryClient) as UseQueryResult<
+    TData,
+    TError
+  > & { queryKey: DataTag<QueryKey, TData, TError> }
+
+  return { ...query, queryKey: queryOptions.queryKey }
+}
+
+/**
+ * Ghi đè hồ sơ chủ, dùng khi cập nhật sau khi bị từ chối. 409 OWNER_PROFILE_LOCKED khi hồ sơ đã khóa; 409 OWNER_ID_TAKEN/TAX_CODE_TAKEN khi số CCCD/mã số thuế thuộc người bán khác.
+ */
+export const sellerOwnerProfileUpdateOwnerProfile = (
+  sellerAccountOwnerProfileInput: SellerAccountOwnerProfileInput,
+  options?: SecondParameter<typeof customAxiosInstance>,
+  signal?: AbortSignal
+) => {
+  return customAxiosInstance<SellerAccountOwnerProfile>(
+    {
+      url: `/api/v1/seller/owner-profile`,
+      method: "PUT",
+      headers: { "Content-Type": "application/json" },
+      data: sellerAccountOwnerProfileInput,
+      signal,
+    },
+    options
+  )
+}
+
+export const getSellerOwnerProfileUpdateOwnerProfileMutationOptions = <
+  TError = CommonErrorResponse,
+  TContext = unknown,
+>(options?: {
+  mutation?: UseMutationOptions<
+    Awaited<ReturnType<typeof sellerOwnerProfileUpdateOwnerProfile>>,
+    TError,
+    { data: SellerAccountOwnerProfileInput },
+    TContext
+  >
+  request?: SecondParameter<typeof customAxiosInstance>
+}): UseMutationOptions<
+  Awaited<ReturnType<typeof sellerOwnerProfileUpdateOwnerProfile>>,
+  TError,
+  { data: SellerAccountOwnerProfileInput },
+  TContext
+> => {
+  const mutationKey = ["sellerOwnerProfileUpdateOwnerProfile"]
+  const { mutation: mutationOptions, request: requestOptions } = options
+    ? options.mutation &&
+      "mutationKey" in options.mutation &&
+      options.mutation.mutationKey
+      ? options
+      : { ...options, mutation: { ...options.mutation, mutationKey } }
+    : { mutation: { mutationKey }, request: undefined }
+
+  const mutationFn: MutationFunction<
+    Awaited<ReturnType<typeof sellerOwnerProfileUpdateOwnerProfile>>,
+    { data: SellerAccountOwnerProfileInput }
+  > = (props) => {
+    const { data } = props ?? {}
+
+    return sellerOwnerProfileUpdateOwnerProfile(data, requestOptions)
+  }
+
+  return { mutationFn, ...mutationOptions }
+}
+
+export type SellerOwnerProfileUpdateOwnerProfileMutationResult = NonNullable<
+  Awaited<ReturnType<typeof sellerOwnerProfileUpdateOwnerProfile>>
+>
+export type SellerOwnerProfileUpdateOwnerProfileMutationBody =
+  SellerAccountOwnerProfileInput
+export type SellerOwnerProfileUpdateOwnerProfileMutationError =
+  CommonErrorResponse
+
+export const useSellerOwnerProfileUpdateOwnerProfile = <
+  TError = CommonErrorResponse,
+  TContext = unknown,
+>(
+  options?: {
+    mutation?: UseMutationOptions<
+      Awaited<ReturnType<typeof sellerOwnerProfileUpdateOwnerProfile>>,
+      TError,
+      { data: SellerAccountOwnerProfileInput },
+      TContext
+    >
+    request?: SecondParameter<typeof customAxiosInstance>
+  },
+  queryClient?: QueryClient
+): UseMutationResult<
+  Awaited<ReturnType<typeof sellerOwnerProfileUpdateOwnerProfile>>,
+  TError,
+  { data: SellerAccountOwnerProfileInput },
+  TContext
+> => {
+  return useMutation(
+    getSellerOwnerProfileUpdateOwnerProfileMutationOptions(options),
+    queryClient
+  )
+}
+
 export const sellerStoresList = (
   options?: SecondParameter<typeof customAxiosInstance>,
   signal?: AbortSignal
@@ -2793,6 +9854,93 @@ export function useSellerStoresList<
   > & { queryKey: DataTag<QueryKey, TData, TError> }
 
   return { ...query, queryKey: queryOptions.queryKey }
+}
+
+/**
+ * S-003, đặc tả 1.75: người bán tạo cửa hàng và gửi duyệt ngay (verificationStatus ChoDuyet, trangThai HoatDong). Tối đa 3 cửa hàng mỗi người bán, tính mọi trạng thái (409 STORE_LIMIT_REACHED). Hồ sơ chủ: 400 OWNER_PROFILE_REQUIRED, 409 OWNER_PROFILE_LOCKED/OWNER_ID_TAKEN/TAX_CODE_TAKEN. Nhân viên có quyền duyệt nhận thông báo trong cùng giao dịch. Cửa hàng chưa công khai và chưa bán được tới khi DaXacMinh.
+ */
+export const sellerStoresCreate = (
+  sellerAccountStoreRegistration: SellerAccountStoreRegistration,
+  options?: SecondParameter<typeof customAxiosInstance>,
+  signal?: AbortSignal
+) => {
+  return customAxiosInstance<SellerAccountStoreDetails>(
+    {
+      url: `/api/v1/seller/stores`,
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      data: sellerAccountStoreRegistration,
+      signal,
+    },
+    options
+  )
+}
+
+export const getSellerStoresCreateMutationOptions = <
+  TError = CommonErrorResponse,
+  TContext = unknown,
+>(options?: {
+  mutation?: UseMutationOptions<
+    Awaited<ReturnType<typeof sellerStoresCreate>>,
+    TError,
+    { data: SellerAccountStoreRegistration },
+    TContext
+  >
+  request?: SecondParameter<typeof customAxiosInstance>
+}): UseMutationOptions<
+  Awaited<ReturnType<typeof sellerStoresCreate>>,
+  TError,
+  { data: SellerAccountStoreRegistration },
+  TContext
+> => {
+  const mutationKey = ["sellerStoresCreate"]
+  const { mutation: mutationOptions, request: requestOptions } = options
+    ? options.mutation &&
+      "mutationKey" in options.mutation &&
+      options.mutation.mutationKey
+      ? options
+      : { ...options, mutation: { ...options.mutation, mutationKey } }
+    : { mutation: { mutationKey }, request: undefined }
+
+  const mutationFn: MutationFunction<
+    Awaited<ReturnType<typeof sellerStoresCreate>>,
+    { data: SellerAccountStoreRegistration }
+  > = (props) => {
+    const { data } = props ?? {}
+
+    return sellerStoresCreate(data, requestOptions)
+  }
+
+  return { mutationFn, ...mutationOptions }
+}
+
+export type SellerStoresCreateMutationResult = NonNullable<
+  Awaited<ReturnType<typeof sellerStoresCreate>>
+>
+export type SellerStoresCreateMutationBody = SellerAccountStoreRegistration
+export type SellerStoresCreateMutationError = CommonErrorResponse
+
+export const useSellerStoresCreate = <
+  TError = CommonErrorResponse,
+  TContext = unknown,
+>(
+  options?: {
+    mutation?: UseMutationOptions<
+      Awaited<ReturnType<typeof sellerStoresCreate>>,
+      TError,
+      { data: SellerAccountStoreRegistration },
+      TContext
+    >
+    request?: SecondParameter<typeof customAxiosInstance>
+  },
+  queryClient?: QueryClient
+): UseMutationResult<
+  Awaited<ReturnType<typeof sellerStoresCreate>>,
+  TError,
+  { data: SellerAccountStoreRegistration },
+  TContext
+> => {
+  return useMutation(getSellerStoresCreateMutationOptions(options), queryClient)
 }
 
 export const sellerStoresGetStore = (
@@ -3043,6 +10191,1123 @@ export const useSellerStoresUpdateStore = <
     getSellerStoresUpdateStoreMutationOptions(options),
     queryClient
   )
+}
+
+/**
+ * S-051 xuất các sheet Tổng quan, Tài chính, Vận hành, Tăng trưởng, Top sản phẩm theo cùng bộ lọc; dùng GET tải trực tiếp (R-22).
+ */
+export const sellerAnalyticsExportWorkbook = (
+  storeId: BuyerAccountAddressId,
+  params?: SellerAnalyticsExportWorkbookParams,
+  options?: SecondParameter<typeof customAxiosInstance>,
+  signal?: AbortSignal
+) => {
+  return customAxiosInstance<Blob>(
+    {
+      url: `/api/v1/seller/stores/${storeId}/analytics/export`,
+      method: "GET",
+      params,
+      responseType: "blob",
+      signal,
+    },
+    options
+  )
+}
+
+export const getSellerAnalyticsExportWorkbookQueryKey = (
+  storeId: BuyerAccountAddressId,
+  params?: SellerAnalyticsExportWorkbookParams
+) => {
+  return [
+    `/api/v1/seller/stores/${storeId}/analytics/export`,
+    ...(params ? [params] : []),
+  ] as const
+}
+
+export const getSellerAnalyticsExportWorkbookQueryOptions = <
+  TData = Awaited<ReturnType<typeof sellerAnalyticsExportWorkbook>>,
+  TError = CommonErrorResponse,
+>(
+  storeId: BuyerAccountAddressId,
+  params?: SellerAnalyticsExportWorkbookParams,
+  options?: {
+    query?: Partial<
+      UseQueryOptions<
+        Awaited<ReturnType<typeof sellerAnalyticsExportWorkbook>>,
+        TError,
+        TData
+      >
+    >
+    request?: SecondParameter<typeof customAxiosInstance>
+  }
+) => {
+  const { query: queryOptions, request: requestOptions } = options ?? {}
+
+  const queryKey =
+    queryOptions?.queryKey ??
+    getSellerAnalyticsExportWorkbookQueryKey(storeId, params)
+
+  const queryFn: QueryFunction<
+    Awaited<ReturnType<typeof sellerAnalyticsExportWorkbook>>
+  > = ({ signal }) =>
+    sellerAnalyticsExportWorkbook(storeId, params, requestOptions, signal)
+
+  return {
+    queryKey,
+    queryFn,
+    enabled: storeId !== null && storeId !== undefined,
+    ...queryOptions,
+  } as UseQueryOptions<
+    Awaited<ReturnType<typeof sellerAnalyticsExportWorkbook>>,
+    TError,
+    TData
+  > & { queryKey: DataTag<QueryKey, TData, TError> }
+}
+
+export type SellerAnalyticsExportWorkbookQueryResult = NonNullable<
+  Awaited<ReturnType<typeof sellerAnalyticsExportWorkbook>>
+>
+export type SellerAnalyticsExportWorkbookQueryError = CommonErrorResponse
+
+export function useSellerAnalyticsExportWorkbook<
+  TData = Awaited<ReturnType<typeof sellerAnalyticsExportWorkbook>>,
+  TError = CommonErrorResponse,
+>(
+  storeId: BuyerAccountAddressId,
+  params: undefined | SellerAnalyticsExportWorkbookParams,
+  options: {
+    query: Partial<
+      UseQueryOptions<
+        Awaited<ReturnType<typeof sellerAnalyticsExportWorkbook>>,
+        TError,
+        TData
+      >
+    > &
+      Pick<
+        DefinedInitialDataOptions<
+          Awaited<ReturnType<typeof sellerAnalyticsExportWorkbook>>,
+          TError,
+          Awaited<ReturnType<typeof sellerAnalyticsExportWorkbook>>
+        >,
+        "initialData"
+      >
+    request?: SecondParameter<typeof customAxiosInstance>
+  },
+  queryClient?: QueryClient
+): DefinedUseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, TData, TError>
+}
+export function useSellerAnalyticsExportWorkbook<
+  TData = Awaited<ReturnType<typeof sellerAnalyticsExportWorkbook>>,
+  TError = CommonErrorResponse,
+>(
+  storeId: BuyerAccountAddressId,
+  params?: SellerAnalyticsExportWorkbookParams,
+  options?: {
+    query?: Partial<
+      UseQueryOptions<
+        Awaited<ReturnType<typeof sellerAnalyticsExportWorkbook>>,
+        TError,
+        TData
+      >
+    > &
+      Pick<
+        UndefinedInitialDataOptions<
+          Awaited<ReturnType<typeof sellerAnalyticsExportWorkbook>>,
+          TError,
+          Awaited<ReturnType<typeof sellerAnalyticsExportWorkbook>>
+        >,
+        "initialData"
+      >
+    request?: SecondParameter<typeof customAxiosInstance>
+  },
+  queryClient?: QueryClient
+): UseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, TData, TError>
+}
+export function useSellerAnalyticsExportWorkbook<
+  TData = Awaited<ReturnType<typeof sellerAnalyticsExportWorkbook>>,
+  TError = CommonErrorResponse,
+>(
+  storeId: BuyerAccountAddressId,
+  params?: SellerAnalyticsExportWorkbookParams,
+  options?: {
+    query?: Partial<
+      UseQueryOptions<
+        Awaited<ReturnType<typeof sellerAnalyticsExportWorkbook>>,
+        TError,
+        TData
+      >
+    >
+    request?: SecondParameter<typeof customAxiosInstance>
+  },
+  queryClient?: QueryClient
+): UseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, TData, TError>
+}
+
+export function useSellerAnalyticsExportWorkbook<
+  TData = Awaited<ReturnType<typeof sellerAnalyticsExportWorkbook>>,
+  TError = CommonErrorResponse,
+>(
+  storeId: BuyerAccountAddressId,
+  params?: SellerAnalyticsExportWorkbookParams,
+  options?: {
+    query?: Partial<
+      UseQueryOptions<
+        Awaited<ReturnType<typeof sellerAnalyticsExportWorkbook>>,
+        TError,
+        TData
+      >
+    >
+    request?: SecondParameter<typeof customAxiosInstance>
+  },
+  queryClient?: QueryClient
+): UseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, TData, TError>
+} {
+  const queryOptions = getSellerAnalyticsExportWorkbookQueryOptions(
+    storeId,
+    params,
+    options
+  )
+
+  const query = useQuery(queryOptions, queryClient) as UseQueryResult<
+    TData,
+    TError
+  > & { queryKey: DataTag<QueryKey, TData, TError> }
+
+  return { ...query, queryKey: queryOptions.queryKey }
+}
+
+/**
+ * S-046 doanh thu gộp, thực nhận (đã trừ phí sàn) theo kỳ và tiền tạm giữ hiện tại.
+ */
+export const sellerAnalyticsGetFinance = (
+  storeId: BuyerAccountAddressId,
+  params?: SellerAnalyticsGetFinanceParams,
+  options?: SecondParameter<typeof customAxiosInstance>,
+  signal?: AbortSignal
+) => {
+  return customAxiosInstance<SellerAnalyticsFinance>(
+    {
+      url: `/api/v1/seller/stores/${storeId}/analytics/finance`,
+      method: "GET",
+      params,
+      signal,
+    },
+    options
+  )
+}
+
+export const getSellerAnalyticsGetFinanceQueryKey = (
+  storeId: BuyerAccountAddressId,
+  params?: SellerAnalyticsGetFinanceParams
+) => {
+  return [
+    `/api/v1/seller/stores/${storeId}/analytics/finance`,
+    ...(params ? [params] : []),
+  ] as const
+}
+
+export const getSellerAnalyticsGetFinanceQueryOptions = <
+  TData = Awaited<ReturnType<typeof sellerAnalyticsGetFinance>>,
+  TError = CommonErrorResponse,
+>(
+  storeId: BuyerAccountAddressId,
+  params?: SellerAnalyticsGetFinanceParams,
+  options?: {
+    query?: Partial<
+      UseQueryOptions<
+        Awaited<ReturnType<typeof sellerAnalyticsGetFinance>>,
+        TError,
+        TData
+      >
+    >
+    request?: SecondParameter<typeof customAxiosInstance>
+  }
+) => {
+  const { query: queryOptions, request: requestOptions } = options ?? {}
+
+  const queryKey =
+    queryOptions?.queryKey ??
+    getSellerAnalyticsGetFinanceQueryKey(storeId, params)
+
+  const queryFn: QueryFunction<
+    Awaited<ReturnType<typeof sellerAnalyticsGetFinance>>
+  > = ({ signal }) =>
+    sellerAnalyticsGetFinance(storeId, params, requestOptions, signal)
+
+  return {
+    queryKey,
+    queryFn,
+    enabled: storeId !== null && storeId !== undefined,
+    ...queryOptions,
+  } as UseQueryOptions<
+    Awaited<ReturnType<typeof sellerAnalyticsGetFinance>>,
+    TError,
+    TData
+  > & { queryKey: DataTag<QueryKey, TData, TError> }
+}
+
+export type SellerAnalyticsGetFinanceQueryResult = NonNullable<
+  Awaited<ReturnType<typeof sellerAnalyticsGetFinance>>
+>
+export type SellerAnalyticsGetFinanceQueryError = CommonErrorResponse
+
+export function useSellerAnalyticsGetFinance<
+  TData = Awaited<ReturnType<typeof sellerAnalyticsGetFinance>>,
+  TError = CommonErrorResponse,
+>(
+  storeId: BuyerAccountAddressId,
+  params: undefined | SellerAnalyticsGetFinanceParams,
+  options: {
+    query: Partial<
+      UseQueryOptions<
+        Awaited<ReturnType<typeof sellerAnalyticsGetFinance>>,
+        TError,
+        TData
+      >
+    > &
+      Pick<
+        DefinedInitialDataOptions<
+          Awaited<ReturnType<typeof sellerAnalyticsGetFinance>>,
+          TError,
+          Awaited<ReturnType<typeof sellerAnalyticsGetFinance>>
+        >,
+        "initialData"
+      >
+    request?: SecondParameter<typeof customAxiosInstance>
+  },
+  queryClient?: QueryClient
+): DefinedUseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, TData, TError>
+}
+export function useSellerAnalyticsGetFinance<
+  TData = Awaited<ReturnType<typeof sellerAnalyticsGetFinance>>,
+  TError = CommonErrorResponse,
+>(
+  storeId: BuyerAccountAddressId,
+  params?: SellerAnalyticsGetFinanceParams,
+  options?: {
+    query?: Partial<
+      UseQueryOptions<
+        Awaited<ReturnType<typeof sellerAnalyticsGetFinance>>,
+        TError,
+        TData
+      >
+    > &
+      Pick<
+        UndefinedInitialDataOptions<
+          Awaited<ReturnType<typeof sellerAnalyticsGetFinance>>,
+          TError,
+          Awaited<ReturnType<typeof sellerAnalyticsGetFinance>>
+        >,
+        "initialData"
+      >
+    request?: SecondParameter<typeof customAxiosInstance>
+  },
+  queryClient?: QueryClient
+): UseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, TData, TError>
+}
+export function useSellerAnalyticsGetFinance<
+  TData = Awaited<ReturnType<typeof sellerAnalyticsGetFinance>>,
+  TError = CommonErrorResponse,
+>(
+  storeId: BuyerAccountAddressId,
+  params?: SellerAnalyticsGetFinanceParams,
+  options?: {
+    query?: Partial<
+      UseQueryOptions<
+        Awaited<ReturnType<typeof sellerAnalyticsGetFinance>>,
+        TError,
+        TData
+      >
+    >
+    request?: SecondParameter<typeof customAxiosInstance>
+  },
+  queryClient?: QueryClient
+): UseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, TData, TError>
+}
+
+export function useSellerAnalyticsGetFinance<
+  TData = Awaited<ReturnType<typeof sellerAnalyticsGetFinance>>,
+  TError = CommonErrorResponse,
+>(
+  storeId: BuyerAccountAddressId,
+  params?: SellerAnalyticsGetFinanceParams,
+  options?: {
+    query?: Partial<
+      UseQueryOptions<
+        Awaited<ReturnType<typeof sellerAnalyticsGetFinance>>,
+        TError,
+        TData
+      >
+    >
+    request?: SecondParameter<typeof customAxiosInstance>
+  },
+  queryClient?: QueryClient
+): UseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, TData, TError>
+} {
+  const queryOptions = getSellerAnalyticsGetFinanceQueryOptions(
+    storeId,
+    params,
+    options
+  )
+
+  const query = useQuery(queryOptions, queryClient) as UseQueryResult<
+    TData,
+    TError
+  > & { queryKey: DataTag<QueryKey, TData, TError> }
+
+  return { ...query, queryKey: queryOptions.queryKey }
+}
+
+/**
+ * S-048 doanh thu gộp và số đơn theo ngày.
+ */
+export const sellerAnalyticsGetGrowth = (
+  storeId: BuyerAccountAddressId,
+  params?: SellerAnalyticsGetGrowthParams,
+  options?: SecondParameter<typeof customAxiosInstance>,
+  signal?: AbortSignal
+) => {
+  return customAxiosInstance<SellerAnalyticsGrowth>(
+    {
+      url: `/api/v1/seller/stores/${storeId}/analytics/growth`,
+      method: "GET",
+      params,
+      signal,
+    },
+    options
+  )
+}
+
+export const getSellerAnalyticsGetGrowthQueryKey = (
+  storeId: BuyerAccountAddressId,
+  params?: SellerAnalyticsGetGrowthParams
+) => {
+  return [
+    `/api/v1/seller/stores/${storeId}/analytics/growth`,
+    ...(params ? [params] : []),
+  ] as const
+}
+
+export const getSellerAnalyticsGetGrowthQueryOptions = <
+  TData = Awaited<ReturnType<typeof sellerAnalyticsGetGrowth>>,
+  TError = CommonErrorResponse,
+>(
+  storeId: BuyerAccountAddressId,
+  params?: SellerAnalyticsGetGrowthParams,
+  options?: {
+    query?: Partial<
+      UseQueryOptions<
+        Awaited<ReturnType<typeof sellerAnalyticsGetGrowth>>,
+        TError,
+        TData
+      >
+    >
+    request?: SecondParameter<typeof customAxiosInstance>
+  }
+) => {
+  const { query: queryOptions, request: requestOptions } = options ?? {}
+
+  const queryKey =
+    queryOptions?.queryKey ??
+    getSellerAnalyticsGetGrowthQueryKey(storeId, params)
+
+  const queryFn: QueryFunction<
+    Awaited<ReturnType<typeof sellerAnalyticsGetGrowth>>
+  > = ({ signal }) =>
+    sellerAnalyticsGetGrowth(storeId, params, requestOptions, signal)
+
+  return {
+    queryKey,
+    queryFn,
+    enabled: storeId !== null && storeId !== undefined,
+    ...queryOptions,
+  } as UseQueryOptions<
+    Awaited<ReturnType<typeof sellerAnalyticsGetGrowth>>,
+    TError,
+    TData
+  > & { queryKey: DataTag<QueryKey, TData, TError> }
+}
+
+export type SellerAnalyticsGetGrowthQueryResult = NonNullable<
+  Awaited<ReturnType<typeof sellerAnalyticsGetGrowth>>
+>
+export type SellerAnalyticsGetGrowthQueryError = CommonErrorResponse
+
+export function useSellerAnalyticsGetGrowth<
+  TData = Awaited<ReturnType<typeof sellerAnalyticsGetGrowth>>,
+  TError = CommonErrorResponse,
+>(
+  storeId: BuyerAccountAddressId,
+  params: undefined | SellerAnalyticsGetGrowthParams,
+  options: {
+    query: Partial<
+      UseQueryOptions<
+        Awaited<ReturnType<typeof sellerAnalyticsGetGrowth>>,
+        TError,
+        TData
+      >
+    > &
+      Pick<
+        DefinedInitialDataOptions<
+          Awaited<ReturnType<typeof sellerAnalyticsGetGrowth>>,
+          TError,
+          Awaited<ReturnType<typeof sellerAnalyticsGetGrowth>>
+        >,
+        "initialData"
+      >
+    request?: SecondParameter<typeof customAxiosInstance>
+  },
+  queryClient?: QueryClient
+): DefinedUseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, TData, TError>
+}
+export function useSellerAnalyticsGetGrowth<
+  TData = Awaited<ReturnType<typeof sellerAnalyticsGetGrowth>>,
+  TError = CommonErrorResponse,
+>(
+  storeId: BuyerAccountAddressId,
+  params?: SellerAnalyticsGetGrowthParams,
+  options?: {
+    query?: Partial<
+      UseQueryOptions<
+        Awaited<ReturnType<typeof sellerAnalyticsGetGrowth>>,
+        TError,
+        TData
+      >
+    > &
+      Pick<
+        UndefinedInitialDataOptions<
+          Awaited<ReturnType<typeof sellerAnalyticsGetGrowth>>,
+          TError,
+          Awaited<ReturnType<typeof sellerAnalyticsGetGrowth>>
+        >,
+        "initialData"
+      >
+    request?: SecondParameter<typeof customAxiosInstance>
+  },
+  queryClient?: QueryClient
+): UseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, TData, TError>
+}
+export function useSellerAnalyticsGetGrowth<
+  TData = Awaited<ReturnType<typeof sellerAnalyticsGetGrowth>>,
+  TError = CommonErrorResponse,
+>(
+  storeId: BuyerAccountAddressId,
+  params?: SellerAnalyticsGetGrowthParams,
+  options?: {
+    query?: Partial<
+      UseQueryOptions<
+        Awaited<ReturnType<typeof sellerAnalyticsGetGrowth>>,
+        TError,
+        TData
+      >
+    >
+    request?: SecondParameter<typeof customAxiosInstance>
+  },
+  queryClient?: QueryClient
+): UseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, TData, TError>
+}
+
+export function useSellerAnalyticsGetGrowth<
+  TData = Awaited<ReturnType<typeof sellerAnalyticsGetGrowth>>,
+  TError = CommonErrorResponse,
+>(
+  storeId: BuyerAccountAddressId,
+  params?: SellerAnalyticsGetGrowthParams,
+  options?: {
+    query?: Partial<
+      UseQueryOptions<
+        Awaited<ReturnType<typeof sellerAnalyticsGetGrowth>>,
+        TError,
+        TData
+      >
+    >
+    request?: SecondParameter<typeof customAxiosInstance>
+  },
+  queryClient?: QueryClient
+): UseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, TData, TError>
+} {
+  const queryOptions = getSellerAnalyticsGetGrowthQueryOptions(
+    storeId,
+    params,
+    options
+  )
+
+  const query = useQuery(queryOptions, queryClient) as UseQueryResult<
+    TData,
+    TError
+  > & { queryKey: DataTag<QueryKey, TData, TError> }
+
+  return { ...query, queryKey: queryOptions.queryKey }
+}
+
+/**
+ * S-047 tổng đơn, đơn giao/hủy, tỷ lệ hoàn theo kỳ và kỳ trước.
+ */
+export const sellerAnalyticsGetOperations = (
+  storeId: BuyerAccountAddressId,
+  params?: SellerAnalyticsGetOperationsParams,
+  options?: SecondParameter<typeof customAxiosInstance>,
+  signal?: AbortSignal
+) => {
+  return customAxiosInstance<SellerAnalyticsOperations>(
+    {
+      url: `/api/v1/seller/stores/${storeId}/analytics/operations`,
+      method: "GET",
+      params,
+      signal,
+    },
+    options
+  )
+}
+
+export const getSellerAnalyticsGetOperationsQueryKey = (
+  storeId: BuyerAccountAddressId,
+  params?: SellerAnalyticsGetOperationsParams
+) => {
+  return [
+    `/api/v1/seller/stores/${storeId}/analytics/operations`,
+    ...(params ? [params] : []),
+  ] as const
+}
+
+export const getSellerAnalyticsGetOperationsQueryOptions = <
+  TData = Awaited<ReturnType<typeof sellerAnalyticsGetOperations>>,
+  TError = CommonErrorResponse,
+>(
+  storeId: BuyerAccountAddressId,
+  params?: SellerAnalyticsGetOperationsParams,
+  options?: {
+    query?: Partial<
+      UseQueryOptions<
+        Awaited<ReturnType<typeof sellerAnalyticsGetOperations>>,
+        TError,
+        TData
+      >
+    >
+    request?: SecondParameter<typeof customAxiosInstance>
+  }
+) => {
+  const { query: queryOptions, request: requestOptions } = options ?? {}
+
+  const queryKey =
+    queryOptions?.queryKey ??
+    getSellerAnalyticsGetOperationsQueryKey(storeId, params)
+
+  const queryFn: QueryFunction<
+    Awaited<ReturnType<typeof sellerAnalyticsGetOperations>>
+  > = ({ signal }) =>
+    sellerAnalyticsGetOperations(storeId, params, requestOptions, signal)
+
+  return {
+    queryKey,
+    queryFn,
+    enabled: storeId !== null && storeId !== undefined,
+    ...queryOptions,
+  } as UseQueryOptions<
+    Awaited<ReturnType<typeof sellerAnalyticsGetOperations>>,
+    TError,
+    TData
+  > & { queryKey: DataTag<QueryKey, TData, TError> }
+}
+
+export type SellerAnalyticsGetOperationsQueryResult = NonNullable<
+  Awaited<ReturnType<typeof sellerAnalyticsGetOperations>>
+>
+export type SellerAnalyticsGetOperationsQueryError = CommonErrorResponse
+
+export function useSellerAnalyticsGetOperations<
+  TData = Awaited<ReturnType<typeof sellerAnalyticsGetOperations>>,
+  TError = CommonErrorResponse,
+>(
+  storeId: BuyerAccountAddressId,
+  params: undefined | SellerAnalyticsGetOperationsParams,
+  options: {
+    query: Partial<
+      UseQueryOptions<
+        Awaited<ReturnType<typeof sellerAnalyticsGetOperations>>,
+        TError,
+        TData
+      >
+    > &
+      Pick<
+        DefinedInitialDataOptions<
+          Awaited<ReturnType<typeof sellerAnalyticsGetOperations>>,
+          TError,
+          Awaited<ReturnType<typeof sellerAnalyticsGetOperations>>
+        >,
+        "initialData"
+      >
+    request?: SecondParameter<typeof customAxiosInstance>
+  },
+  queryClient?: QueryClient
+): DefinedUseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, TData, TError>
+}
+export function useSellerAnalyticsGetOperations<
+  TData = Awaited<ReturnType<typeof sellerAnalyticsGetOperations>>,
+  TError = CommonErrorResponse,
+>(
+  storeId: BuyerAccountAddressId,
+  params?: SellerAnalyticsGetOperationsParams,
+  options?: {
+    query?: Partial<
+      UseQueryOptions<
+        Awaited<ReturnType<typeof sellerAnalyticsGetOperations>>,
+        TError,
+        TData
+      >
+    > &
+      Pick<
+        UndefinedInitialDataOptions<
+          Awaited<ReturnType<typeof sellerAnalyticsGetOperations>>,
+          TError,
+          Awaited<ReturnType<typeof sellerAnalyticsGetOperations>>
+        >,
+        "initialData"
+      >
+    request?: SecondParameter<typeof customAxiosInstance>
+  },
+  queryClient?: QueryClient
+): UseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, TData, TError>
+}
+export function useSellerAnalyticsGetOperations<
+  TData = Awaited<ReturnType<typeof sellerAnalyticsGetOperations>>,
+  TError = CommonErrorResponse,
+>(
+  storeId: BuyerAccountAddressId,
+  params?: SellerAnalyticsGetOperationsParams,
+  options?: {
+    query?: Partial<
+      UseQueryOptions<
+        Awaited<ReturnType<typeof sellerAnalyticsGetOperations>>,
+        TError,
+        TData
+      >
+    >
+    request?: SecondParameter<typeof customAxiosInstance>
+  },
+  queryClient?: QueryClient
+): UseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, TData, TError>
+}
+
+export function useSellerAnalyticsGetOperations<
+  TData = Awaited<ReturnType<typeof sellerAnalyticsGetOperations>>,
+  TError = CommonErrorResponse,
+>(
+  storeId: BuyerAccountAddressId,
+  params?: SellerAnalyticsGetOperationsParams,
+  options?: {
+    query?: Partial<
+      UseQueryOptions<
+        Awaited<ReturnType<typeof sellerAnalyticsGetOperations>>,
+        TError,
+        TData
+      >
+    >
+    request?: SecondParameter<typeof customAxiosInstance>
+  },
+  queryClient?: QueryClient
+): UseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, TData, TError>
+} {
+  const queryOptions = getSellerAnalyticsGetOperationsQueryOptions(
+    storeId,
+    params,
+    options
+  )
+
+  const query = useQuery(queryOptions, queryClient) as UseQueryResult<
+    TData,
+    TError
+  > & { queryKey: DataTag<QueryKey, TData, TError> }
+
+  return { ...query, queryKey: queryOptions.queryKey }
+}
+
+/**
+ * S-045 tổng quan đơn shop trong kỳ và việc cần làm theo thời gian thực.
+ */
+export const sellerAnalyticsGetOverview = (
+  storeId: BuyerAccountAddressId,
+  params?: SellerAnalyticsGetOverviewParams,
+  options?: SecondParameter<typeof customAxiosInstance>,
+  signal?: AbortSignal
+) => {
+  return customAxiosInstance<SellerAnalyticsOverview>(
+    {
+      url: `/api/v1/seller/stores/${storeId}/analytics/overview`,
+      method: "GET",
+      params,
+      signal,
+    },
+    options
+  )
+}
+
+export const getSellerAnalyticsGetOverviewQueryKey = (
+  storeId: BuyerAccountAddressId,
+  params?: SellerAnalyticsGetOverviewParams
+) => {
+  return [
+    `/api/v1/seller/stores/${storeId}/analytics/overview`,
+    ...(params ? [params] : []),
+  ] as const
+}
+
+export const getSellerAnalyticsGetOverviewQueryOptions = <
+  TData = Awaited<ReturnType<typeof sellerAnalyticsGetOverview>>,
+  TError = CommonErrorResponse,
+>(
+  storeId: BuyerAccountAddressId,
+  params?: SellerAnalyticsGetOverviewParams,
+  options?: {
+    query?: Partial<
+      UseQueryOptions<
+        Awaited<ReturnType<typeof sellerAnalyticsGetOverview>>,
+        TError,
+        TData
+      >
+    >
+    request?: SecondParameter<typeof customAxiosInstance>
+  }
+) => {
+  const { query: queryOptions, request: requestOptions } = options ?? {}
+
+  const queryKey =
+    queryOptions?.queryKey ??
+    getSellerAnalyticsGetOverviewQueryKey(storeId, params)
+
+  const queryFn: QueryFunction<
+    Awaited<ReturnType<typeof sellerAnalyticsGetOverview>>
+  > = ({ signal }) =>
+    sellerAnalyticsGetOverview(storeId, params, requestOptions, signal)
+
+  return {
+    queryKey,
+    queryFn,
+    enabled: storeId !== null && storeId !== undefined,
+    ...queryOptions,
+  } as UseQueryOptions<
+    Awaited<ReturnType<typeof sellerAnalyticsGetOverview>>,
+    TError,
+    TData
+  > & { queryKey: DataTag<QueryKey, TData, TError> }
+}
+
+export type SellerAnalyticsGetOverviewQueryResult = NonNullable<
+  Awaited<ReturnType<typeof sellerAnalyticsGetOverview>>
+>
+export type SellerAnalyticsGetOverviewQueryError = CommonErrorResponse
+
+export function useSellerAnalyticsGetOverview<
+  TData = Awaited<ReturnType<typeof sellerAnalyticsGetOverview>>,
+  TError = CommonErrorResponse,
+>(
+  storeId: BuyerAccountAddressId,
+  params: undefined | SellerAnalyticsGetOverviewParams,
+  options: {
+    query: Partial<
+      UseQueryOptions<
+        Awaited<ReturnType<typeof sellerAnalyticsGetOverview>>,
+        TError,
+        TData
+      >
+    > &
+      Pick<
+        DefinedInitialDataOptions<
+          Awaited<ReturnType<typeof sellerAnalyticsGetOverview>>,
+          TError,
+          Awaited<ReturnType<typeof sellerAnalyticsGetOverview>>
+        >,
+        "initialData"
+      >
+    request?: SecondParameter<typeof customAxiosInstance>
+  },
+  queryClient?: QueryClient
+): DefinedUseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, TData, TError>
+}
+export function useSellerAnalyticsGetOverview<
+  TData = Awaited<ReturnType<typeof sellerAnalyticsGetOverview>>,
+  TError = CommonErrorResponse,
+>(
+  storeId: BuyerAccountAddressId,
+  params?: SellerAnalyticsGetOverviewParams,
+  options?: {
+    query?: Partial<
+      UseQueryOptions<
+        Awaited<ReturnType<typeof sellerAnalyticsGetOverview>>,
+        TError,
+        TData
+      >
+    > &
+      Pick<
+        UndefinedInitialDataOptions<
+          Awaited<ReturnType<typeof sellerAnalyticsGetOverview>>,
+          TError,
+          Awaited<ReturnType<typeof sellerAnalyticsGetOverview>>
+        >,
+        "initialData"
+      >
+    request?: SecondParameter<typeof customAxiosInstance>
+  },
+  queryClient?: QueryClient
+): UseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, TData, TError>
+}
+export function useSellerAnalyticsGetOverview<
+  TData = Awaited<ReturnType<typeof sellerAnalyticsGetOverview>>,
+  TError = CommonErrorResponse,
+>(
+  storeId: BuyerAccountAddressId,
+  params?: SellerAnalyticsGetOverviewParams,
+  options?: {
+    query?: Partial<
+      UseQueryOptions<
+        Awaited<ReturnType<typeof sellerAnalyticsGetOverview>>,
+        TError,
+        TData
+      >
+    >
+    request?: SecondParameter<typeof customAxiosInstance>
+  },
+  queryClient?: QueryClient
+): UseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, TData, TError>
+}
+
+export function useSellerAnalyticsGetOverview<
+  TData = Awaited<ReturnType<typeof sellerAnalyticsGetOverview>>,
+  TError = CommonErrorResponse,
+>(
+  storeId: BuyerAccountAddressId,
+  params?: SellerAnalyticsGetOverviewParams,
+  options?: {
+    query?: Partial<
+      UseQueryOptions<
+        Awaited<ReturnType<typeof sellerAnalyticsGetOverview>>,
+        TError,
+        TData
+      >
+    >
+    request?: SecondParameter<typeof customAxiosInstance>
+  },
+  queryClient?: QueryClient
+): UseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, TData, TError>
+} {
+  const queryOptions = getSellerAnalyticsGetOverviewQueryOptions(
+    storeId,
+    params,
+    options
+  )
+
+  const query = useQuery(queryOptions, queryClient) as UseQueryResult<
+    TData,
+    TError
+  > & { queryKey: DataTag<QueryKey, TData, TError> }
+
+  return { ...query, queryKey: queryOptions.queryKey }
+}
+
+/**
+ * S-050 top 5 sản phẩm theo doanh thu.
+ */
+export const sellerAnalyticsGetTopProducts = (
+  storeId: BuyerAccountAddressId,
+  params?: SellerAnalyticsGetTopProductsParams,
+  options?: SecondParameter<typeof customAxiosInstance>,
+  signal?: AbortSignal
+) => {
+  return customAxiosInstance<SellerAnalyticsTopProducts>(
+    {
+      url: `/api/v1/seller/stores/${storeId}/analytics/top-products`,
+      method: "GET",
+      params,
+      signal,
+    },
+    options
+  )
+}
+
+export const getSellerAnalyticsGetTopProductsQueryKey = (
+  storeId: BuyerAccountAddressId,
+  params?: SellerAnalyticsGetTopProductsParams
+) => {
+  return [
+    `/api/v1/seller/stores/${storeId}/analytics/top-products`,
+    ...(params ? [params] : []),
+  ] as const
+}
+
+export const getSellerAnalyticsGetTopProductsQueryOptions = <
+  TData = Awaited<ReturnType<typeof sellerAnalyticsGetTopProducts>>,
+  TError = CommonErrorResponse,
+>(
+  storeId: BuyerAccountAddressId,
+  params?: SellerAnalyticsGetTopProductsParams,
+  options?: {
+    query?: Partial<
+      UseQueryOptions<
+        Awaited<ReturnType<typeof sellerAnalyticsGetTopProducts>>,
+        TError,
+        TData
+      >
+    >
+    request?: SecondParameter<typeof customAxiosInstance>
+  }
+) => {
+  const { query: queryOptions, request: requestOptions } = options ?? {}
+
+  const queryKey =
+    queryOptions?.queryKey ??
+    getSellerAnalyticsGetTopProductsQueryKey(storeId, params)
+
+  const queryFn: QueryFunction<
+    Awaited<ReturnType<typeof sellerAnalyticsGetTopProducts>>
+  > = ({ signal }) =>
+    sellerAnalyticsGetTopProducts(storeId, params, requestOptions, signal)
+
+  return {
+    queryKey,
+    queryFn,
+    enabled: storeId !== null && storeId !== undefined,
+    ...queryOptions,
+  } as UseQueryOptions<
+    Awaited<ReturnType<typeof sellerAnalyticsGetTopProducts>>,
+    TError,
+    TData
+  > & { queryKey: DataTag<QueryKey, TData, TError> }
+}
+
+export type SellerAnalyticsGetTopProductsQueryResult = NonNullable<
+  Awaited<ReturnType<typeof sellerAnalyticsGetTopProducts>>
+>
+export type SellerAnalyticsGetTopProductsQueryError = CommonErrorResponse
+
+export function useSellerAnalyticsGetTopProducts<
+  TData = Awaited<ReturnType<typeof sellerAnalyticsGetTopProducts>>,
+  TError = CommonErrorResponse,
+>(
+  storeId: BuyerAccountAddressId,
+  params: undefined | SellerAnalyticsGetTopProductsParams,
+  options: {
+    query: Partial<
+      UseQueryOptions<
+        Awaited<ReturnType<typeof sellerAnalyticsGetTopProducts>>,
+        TError,
+        TData
+      >
+    > &
+      Pick<
+        DefinedInitialDataOptions<
+          Awaited<ReturnType<typeof sellerAnalyticsGetTopProducts>>,
+          TError,
+          Awaited<ReturnType<typeof sellerAnalyticsGetTopProducts>>
+        >,
+        "initialData"
+      >
+    request?: SecondParameter<typeof customAxiosInstance>
+  },
+  queryClient?: QueryClient
+): DefinedUseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, TData, TError>
+}
+export function useSellerAnalyticsGetTopProducts<
+  TData = Awaited<ReturnType<typeof sellerAnalyticsGetTopProducts>>,
+  TError = CommonErrorResponse,
+>(
+  storeId: BuyerAccountAddressId,
+  params?: SellerAnalyticsGetTopProductsParams,
+  options?: {
+    query?: Partial<
+      UseQueryOptions<
+        Awaited<ReturnType<typeof sellerAnalyticsGetTopProducts>>,
+        TError,
+        TData
+      >
+    > &
+      Pick<
+        UndefinedInitialDataOptions<
+          Awaited<ReturnType<typeof sellerAnalyticsGetTopProducts>>,
+          TError,
+          Awaited<ReturnType<typeof sellerAnalyticsGetTopProducts>>
+        >,
+        "initialData"
+      >
+    request?: SecondParameter<typeof customAxiosInstance>
+  },
+  queryClient?: QueryClient
+): UseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, TData, TError>
+}
+export function useSellerAnalyticsGetTopProducts<
+  TData = Awaited<ReturnType<typeof sellerAnalyticsGetTopProducts>>,
+  TError = CommonErrorResponse,
+>(
+  storeId: BuyerAccountAddressId,
+  params?: SellerAnalyticsGetTopProductsParams,
+  options?: {
+    query?: Partial<
+      UseQueryOptions<
+        Awaited<ReturnType<typeof sellerAnalyticsGetTopProducts>>,
+        TError,
+        TData
+      >
+    >
+    request?: SecondParameter<typeof customAxiosInstance>
+  },
+  queryClient?: QueryClient
+): UseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, TData, TError>
+}
+
+export function useSellerAnalyticsGetTopProducts<
+  TData = Awaited<ReturnType<typeof sellerAnalyticsGetTopProducts>>,
+  TError = CommonErrorResponse,
+>(
+  storeId: BuyerAccountAddressId,
+  params?: SellerAnalyticsGetTopProductsParams,
+  options?: {
+    query?: Partial<
+      UseQueryOptions<
+        Awaited<ReturnType<typeof sellerAnalyticsGetTopProducts>>,
+        TError,
+        TData
+      >
+    >
+    request?: SecondParameter<typeof customAxiosInstance>
+  },
+  queryClient?: QueryClient
+): UseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, TData, TError>
+} {
+  const queryOptions = getSellerAnalyticsGetTopProductsQueryOptions(
+    storeId,
+    params,
+    options
+  )
+
+  const query = useQuery(queryOptions, queryClient) as UseQueryResult<
+    TData,
+    TError
+  > & { queryKey: DataTag<QueryKey, TData, TError> }
+
+  return { ...query, queryKey: queryOptions.queryKey }
 }
 
 export const sellerStoresGetAppearance = (
@@ -3394,6 +11659,762 @@ export const useSellerStoresUpdateCategories = <
 > => {
   return useMutation(
     getSellerStoresUpdateCategoriesMutationOptions(options),
+    queryClient
+  )
+}
+
+/**
+ * S-037 đọc cấu hình trả lời tự động của gian hàng; chưa cấu hình trả enabled = false, message = null.
+ */
+export const sellerAutoReplyGetAutoReply = (
+  storeId: BuyerAccountAddressId,
+  options?: SecondParameter<typeof customAxiosInstance>,
+  signal?: AbortSignal
+) => {
+  return customAxiosInstance<SellerMessagingAutoReply>(
+    {
+      url: `/api/v1/seller/stores/${storeId}/auto-reply`,
+      method: "GET",
+      signal,
+    },
+    options
+  )
+}
+
+export const getSellerAutoReplyGetAutoReplyQueryKey = (
+  storeId: BuyerAccountAddressId
+) => {
+  return [`/api/v1/seller/stores/${storeId}/auto-reply`] as const
+}
+
+export const getSellerAutoReplyGetAutoReplyQueryOptions = <
+  TData = Awaited<ReturnType<typeof sellerAutoReplyGetAutoReply>>,
+  TError = CommonErrorResponse,
+>(
+  storeId: BuyerAccountAddressId,
+  options?: {
+    query?: Partial<
+      UseQueryOptions<
+        Awaited<ReturnType<typeof sellerAutoReplyGetAutoReply>>,
+        TError,
+        TData
+      >
+    >
+    request?: SecondParameter<typeof customAxiosInstance>
+  }
+) => {
+  const { query: queryOptions, request: requestOptions } = options ?? {}
+
+  const queryKey =
+    queryOptions?.queryKey ?? getSellerAutoReplyGetAutoReplyQueryKey(storeId)
+
+  const queryFn: QueryFunction<
+    Awaited<ReturnType<typeof sellerAutoReplyGetAutoReply>>
+  > = ({ signal }) =>
+    sellerAutoReplyGetAutoReply(storeId, requestOptions, signal)
+
+  return {
+    queryKey,
+    queryFn,
+    enabled: storeId !== null && storeId !== undefined,
+    ...queryOptions,
+  } as UseQueryOptions<
+    Awaited<ReturnType<typeof sellerAutoReplyGetAutoReply>>,
+    TError,
+    TData
+  > & { queryKey: DataTag<QueryKey, TData, TError> }
+}
+
+export type SellerAutoReplyGetAutoReplyQueryResult = NonNullable<
+  Awaited<ReturnType<typeof sellerAutoReplyGetAutoReply>>
+>
+export type SellerAutoReplyGetAutoReplyQueryError = CommonErrorResponse
+
+export function useSellerAutoReplyGetAutoReply<
+  TData = Awaited<ReturnType<typeof sellerAutoReplyGetAutoReply>>,
+  TError = CommonErrorResponse,
+>(
+  storeId: BuyerAccountAddressId,
+  options: {
+    query: Partial<
+      UseQueryOptions<
+        Awaited<ReturnType<typeof sellerAutoReplyGetAutoReply>>,
+        TError,
+        TData
+      >
+    > &
+      Pick<
+        DefinedInitialDataOptions<
+          Awaited<ReturnType<typeof sellerAutoReplyGetAutoReply>>,
+          TError,
+          Awaited<ReturnType<typeof sellerAutoReplyGetAutoReply>>
+        >,
+        "initialData"
+      >
+    request?: SecondParameter<typeof customAxiosInstance>
+  },
+  queryClient?: QueryClient
+): DefinedUseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, TData, TError>
+}
+export function useSellerAutoReplyGetAutoReply<
+  TData = Awaited<ReturnType<typeof sellerAutoReplyGetAutoReply>>,
+  TError = CommonErrorResponse,
+>(
+  storeId: BuyerAccountAddressId,
+  options?: {
+    query?: Partial<
+      UseQueryOptions<
+        Awaited<ReturnType<typeof sellerAutoReplyGetAutoReply>>,
+        TError,
+        TData
+      >
+    > &
+      Pick<
+        UndefinedInitialDataOptions<
+          Awaited<ReturnType<typeof sellerAutoReplyGetAutoReply>>,
+          TError,
+          Awaited<ReturnType<typeof sellerAutoReplyGetAutoReply>>
+        >,
+        "initialData"
+      >
+    request?: SecondParameter<typeof customAxiosInstance>
+  },
+  queryClient?: QueryClient
+): UseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, TData, TError>
+}
+export function useSellerAutoReplyGetAutoReply<
+  TData = Awaited<ReturnType<typeof sellerAutoReplyGetAutoReply>>,
+  TError = CommonErrorResponse,
+>(
+  storeId: BuyerAccountAddressId,
+  options?: {
+    query?: Partial<
+      UseQueryOptions<
+        Awaited<ReturnType<typeof sellerAutoReplyGetAutoReply>>,
+        TError,
+        TData
+      >
+    >
+    request?: SecondParameter<typeof customAxiosInstance>
+  },
+  queryClient?: QueryClient
+): UseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, TData, TError>
+}
+
+export function useSellerAutoReplyGetAutoReply<
+  TData = Awaited<ReturnType<typeof sellerAutoReplyGetAutoReply>>,
+  TError = CommonErrorResponse,
+>(
+  storeId: BuyerAccountAddressId,
+  options?: {
+    query?: Partial<
+      UseQueryOptions<
+        Awaited<ReturnType<typeof sellerAutoReplyGetAutoReply>>,
+        TError,
+        TData
+      >
+    >
+    request?: SecondParameter<typeof customAxiosInstance>
+  },
+  queryClient?: QueryClient
+): UseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, TData, TError>
+} {
+  const queryOptions = getSellerAutoReplyGetAutoReplyQueryOptions(
+    storeId,
+    options
+  )
+
+  const query = useQuery(queryOptions, queryClient) as UseQueryResult<
+    TData,
+    TError
+  > & { queryKey: DataTag<QueryKey, TData, TError> }
+
+  return { ...query, queryKey: queryOptions.queryKey }
+}
+
+/**
+ * S-037 thay toàn bộ cấu hình trả lời tự động của gian hàng; gọi lặp cùng dữ liệu cho cùng kết quả. enabled = true mà thiếu message trả 400. Tin tự động gửi khi người mua nhắn, tối đa một lần mỗi 24 giờ cho mỗi hội thoại (R-23).
+ */
+export const sellerAutoReplySetAutoReply = (
+  storeId: BuyerAccountAddressId,
+  sellerMessagingAutoReplyInput: SellerMessagingAutoReplyInput,
+  options?: SecondParameter<typeof customAxiosInstance>,
+  signal?: AbortSignal
+) => {
+  return customAxiosInstance<SellerMessagingAutoReply>(
+    {
+      url: `/api/v1/seller/stores/${storeId}/auto-reply`,
+      method: "PUT",
+      headers: { "Content-Type": "application/json" },
+      data: sellerMessagingAutoReplyInput,
+      signal,
+    },
+    options
+  )
+}
+
+export const getSellerAutoReplySetAutoReplyMutationOptions = <
+  TError = CommonErrorResponse,
+  TContext = unknown,
+>(options?: {
+  mutation?: UseMutationOptions<
+    Awaited<ReturnType<typeof sellerAutoReplySetAutoReply>>,
+    TError,
+    { storeId: BuyerAccountAddressId; data: SellerMessagingAutoReplyInput },
+    TContext
+  >
+  request?: SecondParameter<typeof customAxiosInstance>
+}): UseMutationOptions<
+  Awaited<ReturnType<typeof sellerAutoReplySetAutoReply>>,
+  TError,
+  { storeId: BuyerAccountAddressId; data: SellerMessagingAutoReplyInput },
+  TContext
+> => {
+  const mutationKey = ["sellerAutoReplySetAutoReply"]
+  const { mutation: mutationOptions, request: requestOptions } = options
+    ? options.mutation &&
+      "mutationKey" in options.mutation &&
+      options.mutation.mutationKey
+      ? options
+      : { ...options, mutation: { ...options.mutation, mutationKey } }
+    : { mutation: { mutationKey }, request: undefined }
+
+  const mutationFn: MutationFunction<
+    Awaited<ReturnType<typeof sellerAutoReplySetAutoReply>>,
+    { storeId: BuyerAccountAddressId; data: SellerMessagingAutoReplyInput }
+  > = (props) => {
+    const { storeId, data } = props ?? {}
+
+    return sellerAutoReplySetAutoReply(storeId, data, requestOptions)
+  }
+
+  return { mutationFn, ...mutationOptions }
+}
+
+export type SellerAutoReplySetAutoReplyMutationResult = NonNullable<
+  Awaited<ReturnType<typeof sellerAutoReplySetAutoReply>>
+>
+export type SellerAutoReplySetAutoReplyMutationBody =
+  SellerMessagingAutoReplyInput
+export type SellerAutoReplySetAutoReplyMutationError = CommonErrorResponse
+
+export const useSellerAutoReplySetAutoReply = <
+  TError = CommonErrorResponse,
+  TContext = unknown,
+>(
+  options?: {
+    mutation?: UseMutationOptions<
+      Awaited<ReturnType<typeof sellerAutoReplySetAutoReply>>,
+      TError,
+      { storeId: BuyerAccountAddressId; data: SellerMessagingAutoReplyInput },
+      TContext
+    >
+    request?: SecondParameter<typeof customAxiosInstance>
+  },
+  queryClient?: QueryClient
+): UseMutationResult<
+  Awaited<ReturnType<typeof sellerAutoReplySetAutoReply>>,
+  TError,
+  { storeId: BuyerAccountAddressId; data: SellerMessagingAutoReplyInput },
+  TContext
+> => {
+  return useMutation(
+    getSellerAutoReplySetAutoReplyMutationOptions(options),
+    queryClient
+  )
+}
+
+/**
+ * S-044 liệt kê tranh chấp hoàn hàng của gian hàng thuộc người bán đang đăng nhập; mở mới nhất trước, cùng thời điểm theo caseId giảm dần. Gian hàng không thuộc người bán trả 404.
+ */
+export const sellerSupportCasesListSellerCases = (
+  storeId: BuyerAccountAddressId,
+  params?: SellerSupportCasesListSellerCasesParams,
+  options?: SecondParameter<typeof customAxiosInstance>,
+  signal?: AbortSignal
+) => {
+  return customAxiosInstance<SellerSupportSellerDisputePage>(
+    {
+      url: `/api/v1/seller/stores/${storeId}/cases`,
+      method: "GET",
+      params,
+      signal,
+    },
+    options
+  )
+}
+
+export const getSellerSupportCasesListSellerCasesQueryKey = (
+  storeId: BuyerAccountAddressId,
+  params?: SellerSupportCasesListSellerCasesParams
+) => {
+  return [
+    `/api/v1/seller/stores/${storeId}/cases`,
+    ...(params ? [params] : []),
+  ] as const
+}
+
+export const getSellerSupportCasesListSellerCasesQueryOptions = <
+  TData = Awaited<ReturnType<typeof sellerSupportCasesListSellerCases>>,
+  TError = CommonErrorResponse,
+>(
+  storeId: BuyerAccountAddressId,
+  params?: SellerSupportCasesListSellerCasesParams,
+  options?: {
+    query?: Partial<
+      UseQueryOptions<
+        Awaited<ReturnType<typeof sellerSupportCasesListSellerCases>>,
+        TError,
+        TData
+      >
+    >
+    request?: SecondParameter<typeof customAxiosInstance>
+  }
+) => {
+  const { query: queryOptions, request: requestOptions } = options ?? {}
+
+  const queryKey =
+    queryOptions?.queryKey ??
+    getSellerSupportCasesListSellerCasesQueryKey(storeId, params)
+
+  const queryFn: QueryFunction<
+    Awaited<ReturnType<typeof sellerSupportCasesListSellerCases>>
+  > = ({ signal }) =>
+    sellerSupportCasesListSellerCases(storeId, params, requestOptions, signal)
+
+  return {
+    queryKey,
+    queryFn,
+    enabled: storeId !== null && storeId !== undefined,
+    ...queryOptions,
+  } as UseQueryOptions<
+    Awaited<ReturnType<typeof sellerSupportCasesListSellerCases>>,
+    TError,
+    TData
+  > & { queryKey: DataTag<QueryKey, TData, TError> }
+}
+
+export type SellerSupportCasesListSellerCasesQueryResult = NonNullable<
+  Awaited<ReturnType<typeof sellerSupportCasesListSellerCases>>
+>
+export type SellerSupportCasesListSellerCasesQueryError = CommonErrorResponse
+
+export function useSellerSupportCasesListSellerCases<
+  TData = Awaited<ReturnType<typeof sellerSupportCasesListSellerCases>>,
+  TError = CommonErrorResponse,
+>(
+  storeId: BuyerAccountAddressId,
+  params: undefined | SellerSupportCasesListSellerCasesParams,
+  options: {
+    query: Partial<
+      UseQueryOptions<
+        Awaited<ReturnType<typeof sellerSupportCasesListSellerCases>>,
+        TError,
+        TData
+      >
+    > &
+      Pick<
+        DefinedInitialDataOptions<
+          Awaited<ReturnType<typeof sellerSupportCasesListSellerCases>>,
+          TError,
+          Awaited<ReturnType<typeof sellerSupportCasesListSellerCases>>
+        >,
+        "initialData"
+      >
+    request?: SecondParameter<typeof customAxiosInstance>
+  },
+  queryClient?: QueryClient
+): DefinedUseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, TData, TError>
+}
+export function useSellerSupportCasesListSellerCases<
+  TData = Awaited<ReturnType<typeof sellerSupportCasesListSellerCases>>,
+  TError = CommonErrorResponse,
+>(
+  storeId: BuyerAccountAddressId,
+  params?: SellerSupportCasesListSellerCasesParams,
+  options?: {
+    query?: Partial<
+      UseQueryOptions<
+        Awaited<ReturnType<typeof sellerSupportCasesListSellerCases>>,
+        TError,
+        TData
+      >
+    > &
+      Pick<
+        UndefinedInitialDataOptions<
+          Awaited<ReturnType<typeof sellerSupportCasesListSellerCases>>,
+          TError,
+          Awaited<ReturnType<typeof sellerSupportCasesListSellerCases>>
+        >,
+        "initialData"
+      >
+    request?: SecondParameter<typeof customAxiosInstance>
+  },
+  queryClient?: QueryClient
+): UseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, TData, TError>
+}
+export function useSellerSupportCasesListSellerCases<
+  TData = Awaited<ReturnType<typeof sellerSupportCasesListSellerCases>>,
+  TError = CommonErrorResponse,
+>(
+  storeId: BuyerAccountAddressId,
+  params?: SellerSupportCasesListSellerCasesParams,
+  options?: {
+    query?: Partial<
+      UseQueryOptions<
+        Awaited<ReturnType<typeof sellerSupportCasesListSellerCases>>,
+        TError,
+        TData
+      >
+    >
+    request?: SecondParameter<typeof customAxiosInstance>
+  },
+  queryClient?: QueryClient
+): UseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, TData, TError>
+}
+
+export function useSellerSupportCasesListSellerCases<
+  TData = Awaited<ReturnType<typeof sellerSupportCasesListSellerCases>>,
+  TError = CommonErrorResponse,
+>(
+  storeId: BuyerAccountAddressId,
+  params?: SellerSupportCasesListSellerCasesParams,
+  options?: {
+    query?: Partial<
+      UseQueryOptions<
+        Awaited<ReturnType<typeof sellerSupportCasesListSellerCases>>,
+        TError,
+        TData
+      >
+    >
+    request?: SecondParameter<typeof customAxiosInstance>
+  },
+  queryClient?: QueryClient
+): UseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, TData, TError>
+} {
+  const queryOptions = getSellerSupportCasesListSellerCasesQueryOptions(
+    storeId,
+    params,
+    options
+  )
+
+  const query = useQuery(queryOptions, queryClient) as UseQueryResult<
+    TData,
+    TError
+  > & { queryKey: DataTag<QueryKey, TData, TError> }
+
+  return { ...query, queryKey: queryOptions.queryKey }
+}
+
+/**
+ * S-044 xem chi tiết, bằng chứng hai bên, lịch sử công khai và phán quyết A-033 của tranh chấp thuộc gian hàng. caseId của gian hàng khác trả 404.
+ */
+export const sellerSupportCasesGetSellerCase = (
+  storeId: BuyerAccountAddressId,
+  caseId: OrderCommonDisputeId,
+  options?: SecondParameter<typeof customAxiosInstance>,
+  signal?: AbortSignal
+) => {
+  return customAxiosInstance<SellerSupportSellerDisputeDetail>(
+    {
+      url: `/api/v1/seller/stores/${storeId}/cases/${caseId}`,
+      method: "GET",
+      signal,
+    },
+    options
+  )
+}
+
+export const getSellerSupportCasesGetSellerCaseQueryKey = (
+  storeId: BuyerAccountAddressId,
+  caseId: OrderCommonDisputeId
+) => {
+  return [`/api/v1/seller/stores/${storeId}/cases/${caseId}`] as const
+}
+
+export const getSellerSupportCasesGetSellerCaseQueryOptions = <
+  TData = Awaited<ReturnType<typeof sellerSupportCasesGetSellerCase>>,
+  TError = CommonErrorResponse,
+>(
+  storeId: BuyerAccountAddressId,
+  caseId: OrderCommonDisputeId,
+  options?: {
+    query?: Partial<
+      UseQueryOptions<
+        Awaited<ReturnType<typeof sellerSupportCasesGetSellerCase>>,
+        TError,
+        TData
+      >
+    >
+    request?: SecondParameter<typeof customAxiosInstance>
+  }
+) => {
+  const { query: queryOptions, request: requestOptions } = options ?? {}
+
+  const queryKey =
+    queryOptions?.queryKey ??
+    getSellerSupportCasesGetSellerCaseQueryKey(storeId, caseId)
+
+  const queryFn: QueryFunction<
+    Awaited<ReturnType<typeof sellerSupportCasesGetSellerCase>>
+  > = ({ signal }) =>
+    sellerSupportCasesGetSellerCase(storeId, caseId, requestOptions, signal)
+
+  return {
+    queryKey,
+    queryFn,
+    enabled:
+      storeId !== null &&
+      storeId !== undefined &&
+      caseId !== null &&
+      caseId !== undefined,
+    ...queryOptions,
+  } as UseQueryOptions<
+    Awaited<ReturnType<typeof sellerSupportCasesGetSellerCase>>,
+    TError,
+    TData
+  > & { queryKey: DataTag<QueryKey, TData, TError> }
+}
+
+export type SellerSupportCasesGetSellerCaseQueryResult = NonNullable<
+  Awaited<ReturnType<typeof sellerSupportCasesGetSellerCase>>
+>
+export type SellerSupportCasesGetSellerCaseQueryError = CommonErrorResponse
+
+export function useSellerSupportCasesGetSellerCase<
+  TData = Awaited<ReturnType<typeof sellerSupportCasesGetSellerCase>>,
+  TError = CommonErrorResponse,
+>(
+  storeId: BuyerAccountAddressId,
+  caseId: OrderCommonDisputeId,
+  options: {
+    query: Partial<
+      UseQueryOptions<
+        Awaited<ReturnType<typeof sellerSupportCasesGetSellerCase>>,
+        TError,
+        TData
+      >
+    > &
+      Pick<
+        DefinedInitialDataOptions<
+          Awaited<ReturnType<typeof sellerSupportCasesGetSellerCase>>,
+          TError,
+          Awaited<ReturnType<typeof sellerSupportCasesGetSellerCase>>
+        >,
+        "initialData"
+      >
+    request?: SecondParameter<typeof customAxiosInstance>
+  },
+  queryClient?: QueryClient
+): DefinedUseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, TData, TError>
+}
+export function useSellerSupportCasesGetSellerCase<
+  TData = Awaited<ReturnType<typeof sellerSupportCasesGetSellerCase>>,
+  TError = CommonErrorResponse,
+>(
+  storeId: BuyerAccountAddressId,
+  caseId: OrderCommonDisputeId,
+  options?: {
+    query?: Partial<
+      UseQueryOptions<
+        Awaited<ReturnType<typeof sellerSupportCasesGetSellerCase>>,
+        TError,
+        TData
+      >
+    > &
+      Pick<
+        UndefinedInitialDataOptions<
+          Awaited<ReturnType<typeof sellerSupportCasesGetSellerCase>>,
+          TError,
+          Awaited<ReturnType<typeof sellerSupportCasesGetSellerCase>>
+        >,
+        "initialData"
+      >
+    request?: SecondParameter<typeof customAxiosInstance>
+  },
+  queryClient?: QueryClient
+): UseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, TData, TError>
+}
+export function useSellerSupportCasesGetSellerCase<
+  TData = Awaited<ReturnType<typeof sellerSupportCasesGetSellerCase>>,
+  TError = CommonErrorResponse,
+>(
+  storeId: BuyerAccountAddressId,
+  caseId: OrderCommonDisputeId,
+  options?: {
+    query?: Partial<
+      UseQueryOptions<
+        Awaited<ReturnType<typeof sellerSupportCasesGetSellerCase>>,
+        TError,
+        TData
+      >
+    >
+    request?: SecondParameter<typeof customAxiosInstance>
+  },
+  queryClient?: QueryClient
+): UseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, TData, TError>
+}
+
+export function useSellerSupportCasesGetSellerCase<
+  TData = Awaited<ReturnType<typeof sellerSupportCasesGetSellerCase>>,
+  TError = CommonErrorResponse,
+>(
+  storeId: BuyerAccountAddressId,
+  caseId: OrderCommonDisputeId,
+  options?: {
+    query?: Partial<
+      UseQueryOptions<
+        Awaited<ReturnType<typeof sellerSupportCasesGetSellerCase>>,
+        TError,
+        TData
+      >
+    >
+    request?: SecondParameter<typeof customAxiosInstance>
+  },
+  queryClient?: QueryClient
+): UseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, TData, TError>
+} {
+  const queryOptions = getSellerSupportCasesGetSellerCaseQueryOptions(
+    storeId,
+    caseId,
+    options
+  )
+
+  const query = useQuery(queryOptions, queryClient) as UseQueryResult<
+    TData,
+    TError
+  > & { queryKey: DataTag<QueryKey, TData, TError> }
+
+  return { ...query, queryKey: queryOptions.queryKey }
+}
+
+/**
+ * S-043 gian hàng bổ sung ghi chú hoặc URL bằng chứng khi tranh chấp còn ChoXuLy (gồm khi sàn yêu cầu bổ sung). Tranh chấp đã phán quyết, kể cả đóng đồng thời, trả 409; tổng URL của hồ sơ (gồm bằng chứng yêu cầu hoàn và từ chối của shop) vượt 6 trả 409 EVIDENCE_LIMIT_EXCEEDED (R-19).
+ */
+export const sellerSupportCasesAddSellerCaseEvidence = (
+  storeId: BuyerAccountAddressId,
+  caseId: OrderCommonDisputeId,
+  shopSupportEvidenceInput: ShopSupportEvidenceInput,
+  options?: SecondParameter<typeof customAxiosInstance>,
+  signal?: AbortSignal
+) => {
+  return customAxiosInstance<ShopSupportEvidenceEntry>(
+    {
+      url: `/api/v1/seller/stores/${storeId}/cases/${caseId}/evidence`,
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      data: shopSupportEvidenceInput,
+      signal,
+    },
+    options
+  )
+}
+
+export const getSellerSupportCasesAddSellerCaseEvidenceMutationOptions = <
+  TError = CommonErrorResponse,
+  TContext = unknown,
+>(options?: {
+  mutation?: UseMutationOptions<
+    Awaited<ReturnType<typeof sellerSupportCasesAddSellerCaseEvidence>>,
+    TError,
+    {
+      storeId: BuyerAccountAddressId
+      caseId: OrderCommonDisputeId
+      data: ShopSupportEvidenceInput
+    },
+    TContext
+  >
+  request?: SecondParameter<typeof customAxiosInstance>
+}): UseMutationOptions<
+  Awaited<ReturnType<typeof sellerSupportCasesAddSellerCaseEvidence>>,
+  TError,
+  {
+    storeId: BuyerAccountAddressId
+    caseId: OrderCommonDisputeId
+    data: ShopSupportEvidenceInput
+  },
+  TContext
+> => {
+  const mutationKey = ["sellerSupportCasesAddSellerCaseEvidence"]
+  const { mutation: mutationOptions, request: requestOptions } = options
+    ? options.mutation &&
+      "mutationKey" in options.mutation &&
+      options.mutation.mutationKey
+      ? options
+      : { ...options, mutation: { ...options.mutation, mutationKey } }
+    : { mutation: { mutationKey }, request: undefined }
+
+  const mutationFn: MutationFunction<
+    Awaited<ReturnType<typeof sellerSupportCasesAddSellerCaseEvidence>>,
+    {
+      storeId: BuyerAccountAddressId
+      caseId: OrderCommonDisputeId
+      data: ShopSupportEvidenceInput
+    }
+  > = (props) => {
+    const { storeId, caseId, data } = props ?? {}
+
+    return sellerSupportCasesAddSellerCaseEvidence(
+      storeId,
+      caseId,
+      data,
+      requestOptions
+    )
+  }
+
+  return { mutationFn, ...mutationOptions }
+}
+
+export type SellerSupportCasesAddSellerCaseEvidenceMutationResult = NonNullable<
+  Awaited<ReturnType<typeof sellerSupportCasesAddSellerCaseEvidence>>
+>
+export type SellerSupportCasesAddSellerCaseEvidenceMutationBody =
+  ShopSupportEvidenceInput
+export type SellerSupportCasesAddSellerCaseEvidenceMutationError =
+  CommonErrorResponse
+
+export const useSellerSupportCasesAddSellerCaseEvidence = <
+  TError = CommonErrorResponse,
+  TContext = unknown,
+>(
+  options?: {
+    mutation?: UseMutationOptions<
+      Awaited<ReturnType<typeof sellerSupportCasesAddSellerCaseEvidence>>,
+      TError,
+      {
+        storeId: BuyerAccountAddressId
+        caseId: OrderCommonDisputeId
+        data: ShopSupportEvidenceInput
+      },
+      TContext
+    >
+    request?: SecondParameter<typeof customAxiosInstance>
+  },
+  queryClient?: QueryClient
+): UseMutationResult<
+  Awaited<ReturnType<typeof sellerSupportCasesAddSellerCaseEvidence>>,
+  TError,
+  {
+    storeId: BuyerAccountAddressId
+    caseId: OrderCommonDisputeId
+    data: ShopSupportEvidenceInput
+  },
+  TContext
+> => {
+  return useMutation(
+    getSellerSupportCasesAddSellerCaseEvidenceMutationOptions(options),
     queryClient
   )
 }
@@ -3843,6 +12864,2106 @@ export const useCatalogCategoriesRemove = <
 > => {
   return useMutation(
     getCatalogCategoriesRemoveMutationOptions(options),
+    queryClient
+  )
+}
+
+/**
+ * S-034 liệt kê hội thoại của gian hàng thuộc người bán đang đăng nhập; tin cuối mới nhất trước, cùng thời điểm theo ConversationId giảm dần. Gian hàng không thuộc người bán trả 404. Người bán không chủ động mở hội thoại mới.
+ */
+export const sellerConversationsListSellerConversations = (
+  storeId: BuyerAccountAddressId,
+  params?: SellerConversationsListSellerConversationsParams,
+  options?: SecondParameter<typeof customAxiosInstance>,
+  signal?: AbortSignal
+) => {
+  return customAxiosInstance<SellerMessagingSellerConversationPage>(
+    {
+      url: `/api/v1/seller/stores/${storeId}/conversations`,
+      method: "GET",
+      params,
+      signal,
+    },
+    options
+  )
+}
+
+export const getSellerConversationsListSellerConversationsQueryKey = (
+  storeId: BuyerAccountAddressId,
+  params?: SellerConversationsListSellerConversationsParams
+) => {
+  return [
+    `/api/v1/seller/stores/${storeId}/conversations`,
+    ...(params ? [params] : []),
+  ] as const
+}
+
+export const getSellerConversationsListSellerConversationsQueryOptions = <
+  TData = Awaited<
+    ReturnType<typeof sellerConversationsListSellerConversations>
+  >,
+  TError = CommonErrorResponse,
+>(
+  storeId: BuyerAccountAddressId,
+  params?: SellerConversationsListSellerConversationsParams,
+  options?: {
+    query?: Partial<
+      UseQueryOptions<
+        Awaited<ReturnType<typeof sellerConversationsListSellerConversations>>,
+        TError,
+        TData
+      >
+    >
+    request?: SecondParameter<typeof customAxiosInstance>
+  }
+) => {
+  const { query: queryOptions, request: requestOptions } = options ?? {}
+
+  const queryKey =
+    queryOptions?.queryKey ??
+    getSellerConversationsListSellerConversationsQueryKey(storeId, params)
+
+  const queryFn: QueryFunction<
+    Awaited<ReturnType<typeof sellerConversationsListSellerConversations>>
+  > = ({ signal }) =>
+    sellerConversationsListSellerConversations(
+      storeId,
+      params,
+      requestOptions,
+      signal
+    )
+
+  return {
+    queryKey,
+    queryFn,
+    enabled: storeId !== null && storeId !== undefined,
+    ...queryOptions,
+  } as UseQueryOptions<
+    Awaited<ReturnType<typeof sellerConversationsListSellerConversations>>,
+    TError,
+    TData
+  > & { queryKey: DataTag<QueryKey, TData, TError> }
+}
+
+export type SellerConversationsListSellerConversationsQueryResult = NonNullable<
+  Awaited<ReturnType<typeof sellerConversationsListSellerConversations>>
+>
+export type SellerConversationsListSellerConversationsQueryError =
+  CommonErrorResponse
+
+export function useSellerConversationsListSellerConversations<
+  TData = Awaited<
+    ReturnType<typeof sellerConversationsListSellerConversations>
+  >,
+  TError = CommonErrorResponse,
+>(
+  storeId: BuyerAccountAddressId,
+  params: undefined | SellerConversationsListSellerConversationsParams,
+  options: {
+    query: Partial<
+      UseQueryOptions<
+        Awaited<ReturnType<typeof sellerConversationsListSellerConversations>>,
+        TError,
+        TData
+      >
+    > &
+      Pick<
+        DefinedInitialDataOptions<
+          Awaited<
+            ReturnType<typeof sellerConversationsListSellerConversations>
+          >,
+          TError,
+          Awaited<ReturnType<typeof sellerConversationsListSellerConversations>>
+        >,
+        "initialData"
+      >
+    request?: SecondParameter<typeof customAxiosInstance>
+  },
+  queryClient?: QueryClient
+): DefinedUseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, TData, TError>
+}
+export function useSellerConversationsListSellerConversations<
+  TData = Awaited<
+    ReturnType<typeof sellerConversationsListSellerConversations>
+  >,
+  TError = CommonErrorResponse,
+>(
+  storeId: BuyerAccountAddressId,
+  params?: SellerConversationsListSellerConversationsParams,
+  options?: {
+    query?: Partial<
+      UseQueryOptions<
+        Awaited<ReturnType<typeof sellerConversationsListSellerConversations>>,
+        TError,
+        TData
+      >
+    > &
+      Pick<
+        UndefinedInitialDataOptions<
+          Awaited<
+            ReturnType<typeof sellerConversationsListSellerConversations>
+          >,
+          TError,
+          Awaited<ReturnType<typeof sellerConversationsListSellerConversations>>
+        >,
+        "initialData"
+      >
+    request?: SecondParameter<typeof customAxiosInstance>
+  },
+  queryClient?: QueryClient
+): UseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, TData, TError>
+}
+export function useSellerConversationsListSellerConversations<
+  TData = Awaited<
+    ReturnType<typeof sellerConversationsListSellerConversations>
+  >,
+  TError = CommonErrorResponse,
+>(
+  storeId: BuyerAccountAddressId,
+  params?: SellerConversationsListSellerConversationsParams,
+  options?: {
+    query?: Partial<
+      UseQueryOptions<
+        Awaited<ReturnType<typeof sellerConversationsListSellerConversations>>,
+        TError,
+        TData
+      >
+    >
+    request?: SecondParameter<typeof customAxiosInstance>
+  },
+  queryClient?: QueryClient
+): UseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, TData, TError>
+}
+
+export function useSellerConversationsListSellerConversations<
+  TData = Awaited<
+    ReturnType<typeof sellerConversationsListSellerConversations>
+  >,
+  TError = CommonErrorResponse,
+>(
+  storeId: BuyerAccountAddressId,
+  params?: SellerConversationsListSellerConversationsParams,
+  options?: {
+    query?: Partial<
+      UseQueryOptions<
+        Awaited<ReturnType<typeof sellerConversationsListSellerConversations>>,
+        TError,
+        TData
+      >
+    >
+    request?: SecondParameter<typeof customAxiosInstance>
+  },
+  queryClient?: QueryClient
+): UseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, TData, TError>
+} {
+  const queryOptions =
+    getSellerConversationsListSellerConversationsQueryOptions(
+      storeId,
+      params,
+      options
+    )
+
+  const query = useQuery(queryOptions, queryClient) as UseQueryResult<
+    TData,
+    TError
+  > & { queryKey: DataTag<QueryKey, TData, TError> }
+
+  return { ...query, queryKey: queryOptions.queryKey }
+}
+
+/**
+ * S-035 đọc tin nhắn của hội thoại thuộc gian hàng; GET không đổi trạng thái đọc. Hội thoại không thuộc gian hàng trả 404.
+ */
+export const sellerConversationsListSellerMessages = (
+  storeId: BuyerAccountAddressId,
+  conversationId: ShopMessagingConversationId,
+  params?: SellerConversationsListSellerMessagesParams,
+  options?: SecondParameter<typeof customAxiosInstance>,
+  signal?: AbortSignal
+) => {
+  return customAxiosInstance<ShopMessagingMessagePage>(
+    {
+      url: `/api/v1/seller/stores/${storeId}/conversations/${conversationId}/messages`,
+      method: "GET",
+      params,
+      signal,
+    },
+    options
+  )
+}
+
+export const getSellerConversationsListSellerMessagesQueryKey = (
+  storeId: BuyerAccountAddressId,
+  conversationId: ShopMessagingConversationId,
+  params?: SellerConversationsListSellerMessagesParams
+) => {
+  return [
+    `/api/v1/seller/stores/${storeId}/conversations/${conversationId}/messages`,
+    ...(params ? [params] : []),
+  ] as const
+}
+
+export const getSellerConversationsListSellerMessagesQueryOptions = <
+  TData = Awaited<ReturnType<typeof sellerConversationsListSellerMessages>>,
+  TError = CommonErrorResponse,
+>(
+  storeId: BuyerAccountAddressId,
+  conversationId: ShopMessagingConversationId,
+  params?: SellerConversationsListSellerMessagesParams,
+  options?: {
+    query?: Partial<
+      UseQueryOptions<
+        Awaited<ReturnType<typeof sellerConversationsListSellerMessages>>,
+        TError,
+        TData
+      >
+    >
+    request?: SecondParameter<typeof customAxiosInstance>
+  }
+) => {
+  const { query: queryOptions, request: requestOptions } = options ?? {}
+
+  const queryKey =
+    queryOptions?.queryKey ??
+    getSellerConversationsListSellerMessagesQueryKey(
+      storeId,
+      conversationId,
+      params
+    )
+
+  const queryFn: QueryFunction<
+    Awaited<ReturnType<typeof sellerConversationsListSellerMessages>>
+  > = ({ signal }) =>
+    sellerConversationsListSellerMessages(
+      storeId,
+      conversationId,
+      params,
+      requestOptions,
+      signal
+    )
+
+  return {
+    queryKey,
+    queryFn,
+    enabled:
+      storeId !== null &&
+      storeId !== undefined &&
+      conversationId !== null &&
+      conversationId !== undefined,
+    ...queryOptions,
+  } as UseQueryOptions<
+    Awaited<ReturnType<typeof sellerConversationsListSellerMessages>>,
+    TError,
+    TData
+  > & { queryKey: DataTag<QueryKey, TData, TError> }
+}
+
+export type SellerConversationsListSellerMessagesQueryResult = NonNullable<
+  Awaited<ReturnType<typeof sellerConversationsListSellerMessages>>
+>
+export type SellerConversationsListSellerMessagesQueryError =
+  CommonErrorResponse
+
+export function useSellerConversationsListSellerMessages<
+  TData = Awaited<ReturnType<typeof sellerConversationsListSellerMessages>>,
+  TError = CommonErrorResponse,
+>(
+  storeId: BuyerAccountAddressId,
+  conversationId: ShopMessagingConversationId,
+  params: undefined | SellerConversationsListSellerMessagesParams,
+  options: {
+    query: Partial<
+      UseQueryOptions<
+        Awaited<ReturnType<typeof sellerConversationsListSellerMessages>>,
+        TError,
+        TData
+      >
+    > &
+      Pick<
+        DefinedInitialDataOptions<
+          Awaited<ReturnType<typeof sellerConversationsListSellerMessages>>,
+          TError,
+          Awaited<ReturnType<typeof sellerConversationsListSellerMessages>>
+        >,
+        "initialData"
+      >
+    request?: SecondParameter<typeof customAxiosInstance>
+  },
+  queryClient?: QueryClient
+): DefinedUseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, TData, TError>
+}
+export function useSellerConversationsListSellerMessages<
+  TData = Awaited<ReturnType<typeof sellerConversationsListSellerMessages>>,
+  TError = CommonErrorResponse,
+>(
+  storeId: BuyerAccountAddressId,
+  conversationId: ShopMessagingConversationId,
+  params?: SellerConversationsListSellerMessagesParams,
+  options?: {
+    query?: Partial<
+      UseQueryOptions<
+        Awaited<ReturnType<typeof sellerConversationsListSellerMessages>>,
+        TError,
+        TData
+      >
+    > &
+      Pick<
+        UndefinedInitialDataOptions<
+          Awaited<ReturnType<typeof sellerConversationsListSellerMessages>>,
+          TError,
+          Awaited<ReturnType<typeof sellerConversationsListSellerMessages>>
+        >,
+        "initialData"
+      >
+    request?: SecondParameter<typeof customAxiosInstance>
+  },
+  queryClient?: QueryClient
+): UseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, TData, TError>
+}
+export function useSellerConversationsListSellerMessages<
+  TData = Awaited<ReturnType<typeof sellerConversationsListSellerMessages>>,
+  TError = CommonErrorResponse,
+>(
+  storeId: BuyerAccountAddressId,
+  conversationId: ShopMessagingConversationId,
+  params?: SellerConversationsListSellerMessagesParams,
+  options?: {
+    query?: Partial<
+      UseQueryOptions<
+        Awaited<ReturnType<typeof sellerConversationsListSellerMessages>>,
+        TError,
+        TData
+      >
+    >
+    request?: SecondParameter<typeof customAxiosInstance>
+  },
+  queryClient?: QueryClient
+): UseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, TData, TError>
+}
+
+export function useSellerConversationsListSellerMessages<
+  TData = Awaited<ReturnType<typeof sellerConversationsListSellerMessages>>,
+  TError = CommonErrorResponse,
+>(
+  storeId: BuyerAccountAddressId,
+  conversationId: ShopMessagingConversationId,
+  params?: SellerConversationsListSellerMessagesParams,
+  options?: {
+    query?: Partial<
+      UseQueryOptions<
+        Awaited<ReturnType<typeof sellerConversationsListSellerMessages>>,
+        TError,
+        TData
+      >
+    >
+    request?: SecondParameter<typeof customAxiosInstance>
+  },
+  queryClient?: QueryClient
+): UseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, TData, TError>
+} {
+  const queryOptions = getSellerConversationsListSellerMessagesQueryOptions(
+    storeId,
+    conversationId,
+    params,
+    options
+  )
+
+  const query = useQuery(queryOptions, queryClient) as UseQueryResult<
+    TData,
+    TError
+  > & { queryKey: DataTag<QueryKey, TData, TError> }
+
+  return { ...query, queryKey: queryOptions.queryKey }
+}
+
+/**
+ * S-036 gửi tin văn bản thật (automatic = false) tới người mua. Gian hàng bị Admin khóa trả 409.
+ */
+export const sellerConversationsSendSellerMessage = (
+  storeId: BuyerAccountAddressId,
+  conversationId: ShopMessagingConversationId,
+  shopMessagingSendMessageInput: ShopMessagingSendMessageInput,
+  options?: SecondParameter<typeof customAxiosInstance>,
+  signal?: AbortSignal
+) => {
+  return customAxiosInstance<ShopMessagingMessage>(
+    {
+      url: `/api/v1/seller/stores/${storeId}/conversations/${conversationId}/messages`,
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      data: shopMessagingSendMessageInput,
+      signal,
+    },
+    options
+  )
+}
+
+export const getSellerConversationsSendSellerMessageMutationOptions = <
+  TError = CommonErrorResponse,
+  TContext = unknown,
+>(options?: {
+  mutation?: UseMutationOptions<
+    Awaited<ReturnType<typeof sellerConversationsSendSellerMessage>>,
+    TError,
+    {
+      storeId: BuyerAccountAddressId
+      conversationId: ShopMessagingConversationId
+      data: ShopMessagingSendMessageInput
+    },
+    TContext
+  >
+  request?: SecondParameter<typeof customAxiosInstance>
+}): UseMutationOptions<
+  Awaited<ReturnType<typeof sellerConversationsSendSellerMessage>>,
+  TError,
+  {
+    storeId: BuyerAccountAddressId
+    conversationId: ShopMessagingConversationId
+    data: ShopMessagingSendMessageInput
+  },
+  TContext
+> => {
+  const mutationKey = ["sellerConversationsSendSellerMessage"]
+  const { mutation: mutationOptions, request: requestOptions } = options
+    ? options.mutation &&
+      "mutationKey" in options.mutation &&
+      options.mutation.mutationKey
+      ? options
+      : { ...options, mutation: { ...options.mutation, mutationKey } }
+    : { mutation: { mutationKey }, request: undefined }
+
+  const mutationFn: MutationFunction<
+    Awaited<ReturnType<typeof sellerConversationsSendSellerMessage>>,
+    {
+      storeId: BuyerAccountAddressId
+      conversationId: ShopMessagingConversationId
+      data: ShopMessagingSendMessageInput
+    }
+  > = (props) => {
+    const { storeId, conversationId, data } = props ?? {}
+
+    return sellerConversationsSendSellerMessage(
+      storeId,
+      conversationId,
+      data,
+      requestOptions
+    )
+  }
+
+  return { mutationFn, ...mutationOptions }
+}
+
+export type SellerConversationsSendSellerMessageMutationResult = NonNullable<
+  Awaited<ReturnType<typeof sellerConversationsSendSellerMessage>>
+>
+export type SellerConversationsSendSellerMessageMutationBody =
+  ShopMessagingSendMessageInput
+export type SellerConversationsSendSellerMessageMutationError =
+  CommonErrorResponse
+
+export const useSellerConversationsSendSellerMessage = <
+  TError = CommonErrorResponse,
+  TContext = unknown,
+>(
+  options?: {
+    mutation?: UseMutationOptions<
+      Awaited<ReturnType<typeof sellerConversationsSendSellerMessage>>,
+      TError,
+      {
+        storeId: BuyerAccountAddressId
+        conversationId: ShopMessagingConversationId
+        data: ShopMessagingSendMessageInput
+      },
+      TContext
+    >
+    request?: SecondParameter<typeof customAxiosInstance>
+  },
+  queryClient?: QueryClient
+): UseMutationResult<
+  Awaited<ReturnType<typeof sellerConversationsSendSellerMessage>>,
+  TError,
+  {
+    storeId: BuyerAccountAddressId
+    conversationId: ShopMessagingConversationId
+    data: ShopMessagingSendMessageInput
+  },
+  TContext
+> => {
+  return useMutation(
+    getSellerConversationsSendSellerMessageMutationOptions(options),
+    queryClient
+  )
+}
+
+/**
+ * S-035 đánh dấu mọi tin của người mua trong hội thoại là đã đọc.
+ */
+export const sellerConversationsMarkSellerConversationRead = (
+  storeId: BuyerAccountAddressId,
+  conversationId: ShopMessagingConversationId,
+  options?: SecondParameter<typeof customAxiosInstance>,
+  signal?: AbortSignal
+) => {
+  return customAxiosInstance<ShopMessagingReadResult>(
+    {
+      url: `/api/v1/seller/stores/${storeId}/conversations/${conversationId}/read`,
+      method: "POST",
+      signal,
+    },
+    options
+  )
+}
+
+export const getSellerConversationsMarkSellerConversationReadMutationOptions = <
+  TError = CommonErrorResponse,
+  TContext = unknown,
+>(options?: {
+  mutation?: UseMutationOptions<
+    Awaited<ReturnType<typeof sellerConversationsMarkSellerConversationRead>>,
+    TError,
+    {
+      storeId: BuyerAccountAddressId
+      conversationId: ShopMessagingConversationId
+    },
+    TContext
+  >
+  request?: SecondParameter<typeof customAxiosInstance>
+}): UseMutationOptions<
+  Awaited<ReturnType<typeof sellerConversationsMarkSellerConversationRead>>,
+  TError,
+  {
+    storeId: BuyerAccountAddressId
+    conversationId: ShopMessagingConversationId
+  },
+  TContext
+> => {
+  const mutationKey = ["sellerConversationsMarkSellerConversationRead"]
+  const { mutation: mutationOptions, request: requestOptions } = options
+    ? options.mutation &&
+      "mutationKey" in options.mutation &&
+      options.mutation.mutationKey
+      ? options
+      : { ...options, mutation: { ...options.mutation, mutationKey } }
+    : { mutation: { mutationKey }, request: undefined }
+
+  const mutationFn: MutationFunction<
+    Awaited<ReturnType<typeof sellerConversationsMarkSellerConversationRead>>,
+    {
+      storeId: BuyerAccountAddressId
+      conversationId: ShopMessagingConversationId
+    }
+  > = (props) => {
+    const { storeId, conversationId } = props ?? {}
+
+    return sellerConversationsMarkSellerConversationRead(
+      storeId,
+      conversationId,
+      requestOptions
+    )
+  }
+
+  return { mutationFn, ...mutationOptions }
+}
+
+export type SellerConversationsMarkSellerConversationReadMutationResult =
+  NonNullable<
+    Awaited<ReturnType<typeof sellerConversationsMarkSellerConversationRead>>
+  >
+
+export type SellerConversationsMarkSellerConversationReadMutationError =
+  CommonErrorResponse
+
+export const useSellerConversationsMarkSellerConversationRead = <
+  TError = CommonErrorResponse,
+  TContext = unknown,
+>(
+  options?: {
+    mutation?: UseMutationOptions<
+      Awaited<ReturnType<typeof sellerConversationsMarkSellerConversationRead>>,
+      TError,
+      {
+        storeId: BuyerAccountAddressId
+        conversationId: ShopMessagingConversationId
+      },
+      TContext
+    >
+    request?: SecondParameter<typeof customAxiosInstance>
+  },
+  queryClient?: QueryClient
+): UseMutationResult<
+  Awaited<ReturnType<typeof sellerConversationsMarkSellerConversationRead>>,
+  TError,
+  {
+    storeId: BuyerAccountAddressId
+    conversationId: ShopMessagingConversationId
+  },
+  TContext
+> => {
+  return useMutation(
+    getSellerConversationsMarkSellerConversationReadMutationOptions(options),
+    queryClient
+  )
+}
+
+/**
+ * S-062 hiệu quả voucher theo kỳ và số video ngắn hiện có; không có chỉ số lượt xem (R-23), livestream hoãn theo R-18.
+ */
+export const sellerMarketingAnalyticsGetMarketing = (
+  storeId: BuyerAccountAddressId,
+  params?: SellerMarketingAnalyticsGetMarketingParams,
+  options?: SecondParameter<typeof customAxiosInstance>,
+  signal?: AbortSignal
+) => {
+  return customAxiosInstance<SellerAnalyticsMarketingAnalytics>(
+    {
+      url: `/api/v1/seller/stores/${storeId}/marketing/analytics`,
+      method: "GET",
+      params,
+      signal,
+    },
+    options
+  )
+}
+
+export const getSellerMarketingAnalyticsGetMarketingQueryKey = (
+  storeId: BuyerAccountAddressId,
+  params?: SellerMarketingAnalyticsGetMarketingParams
+) => {
+  return [
+    `/api/v1/seller/stores/${storeId}/marketing/analytics`,
+    ...(params ? [params] : []),
+  ] as const
+}
+
+export const getSellerMarketingAnalyticsGetMarketingQueryOptions = <
+  TData = Awaited<ReturnType<typeof sellerMarketingAnalyticsGetMarketing>>,
+  TError = CommonErrorResponse,
+>(
+  storeId: BuyerAccountAddressId,
+  params?: SellerMarketingAnalyticsGetMarketingParams,
+  options?: {
+    query?: Partial<
+      UseQueryOptions<
+        Awaited<ReturnType<typeof sellerMarketingAnalyticsGetMarketing>>,
+        TError,
+        TData
+      >
+    >
+    request?: SecondParameter<typeof customAxiosInstance>
+  }
+) => {
+  const { query: queryOptions, request: requestOptions } = options ?? {}
+
+  const queryKey =
+    queryOptions?.queryKey ??
+    getSellerMarketingAnalyticsGetMarketingQueryKey(storeId, params)
+
+  const queryFn: QueryFunction<
+    Awaited<ReturnType<typeof sellerMarketingAnalyticsGetMarketing>>
+  > = ({ signal }) =>
+    sellerMarketingAnalyticsGetMarketing(
+      storeId,
+      params,
+      requestOptions,
+      signal
+    )
+
+  return {
+    queryKey,
+    queryFn,
+    enabled: storeId !== null && storeId !== undefined,
+    ...queryOptions,
+  } as UseQueryOptions<
+    Awaited<ReturnType<typeof sellerMarketingAnalyticsGetMarketing>>,
+    TError,
+    TData
+  > & { queryKey: DataTag<QueryKey, TData, TError> }
+}
+
+export type SellerMarketingAnalyticsGetMarketingQueryResult = NonNullable<
+  Awaited<ReturnType<typeof sellerMarketingAnalyticsGetMarketing>>
+>
+export type SellerMarketingAnalyticsGetMarketingQueryError = CommonErrorResponse
+
+export function useSellerMarketingAnalyticsGetMarketing<
+  TData = Awaited<ReturnType<typeof sellerMarketingAnalyticsGetMarketing>>,
+  TError = CommonErrorResponse,
+>(
+  storeId: BuyerAccountAddressId,
+  params: undefined | SellerMarketingAnalyticsGetMarketingParams,
+  options: {
+    query: Partial<
+      UseQueryOptions<
+        Awaited<ReturnType<typeof sellerMarketingAnalyticsGetMarketing>>,
+        TError,
+        TData
+      >
+    > &
+      Pick<
+        DefinedInitialDataOptions<
+          Awaited<ReturnType<typeof sellerMarketingAnalyticsGetMarketing>>,
+          TError,
+          Awaited<ReturnType<typeof sellerMarketingAnalyticsGetMarketing>>
+        >,
+        "initialData"
+      >
+    request?: SecondParameter<typeof customAxiosInstance>
+  },
+  queryClient?: QueryClient
+): DefinedUseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, TData, TError>
+}
+export function useSellerMarketingAnalyticsGetMarketing<
+  TData = Awaited<ReturnType<typeof sellerMarketingAnalyticsGetMarketing>>,
+  TError = CommonErrorResponse,
+>(
+  storeId: BuyerAccountAddressId,
+  params?: SellerMarketingAnalyticsGetMarketingParams,
+  options?: {
+    query?: Partial<
+      UseQueryOptions<
+        Awaited<ReturnType<typeof sellerMarketingAnalyticsGetMarketing>>,
+        TError,
+        TData
+      >
+    > &
+      Pick<
+        UndefinedInitialDataOptions<
+          Awaited<ReturnType<typeof sellerMarketingAnalyticsGetMarketing>>,
+          TError,
+          Awaited<ReturnType<typeof sellerMarketingAnalyticsGetMarketing>>
+        >,
+        "initialData"
+      >
+    request?: SecondParameter<typeof customAxiosInstance>
+  },
+  queryClient?: QueryClient
+): UseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, TData, TError>
+}
+export function useSellerMarketingAnalyticsGetMarketing<
+  TData = Awaited<ReturnType<typeof sellerMarketingAnalyticsGetMarketing>>,
+  TError = CommonErrorResponse,
+>(
+  storeId: BuyerAccountAddressId,
+  params?: SellerMarketingAnalyticsGetMarketingParams,
+  options?: {
+    query?: Partial<
+      UseQueryOptions<
+        Awaited<ReturnType<typeof sellerMarketingAnalyticsGetMarketing>>,
+        TError,
+        TData
+      >
+    >
+    request?: SecondParameter<typeof customAxiosInstance>
+  },
+  queryClient?: QueryClient
+): UseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, TData, TError>
+}
+
+export function useSellerMarketingAnalyticsGetMarketing<
+  TData = Awaited<ReturnType<typeof sellerMarketingAnalyticsGetMarketing>>,
+  TError = CommonErrorResponse,
+>(
+  storeId: BuyerAccountAddressId,
+  params?: SellerMarketingAnalyticsGetMarketingParams,
+  options?: {
+    query?: Partial<
+      UseQueryOptions<
+        Awaited<ReturnType<typeof sellerMarketingAnalyticsGetMarketing>>,
+        TError,
+        TData
+      >
+    >
+    request?: SecondParameter<typeof customAxiosInstance>
+  },
+  queryClient?: QueryClient
+): UseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, TData, TError>
+} {
+  const queryOptions = getSellerMarketingAnalyticsGetMarketingQueryOptions(
+    storeId,
+    params,
+    options
+  )
+
+  const query = useQuery(queryOptions, queryClient) as UseQueryResult<
+    TData,
+    TError
+  > & { queryKey: DataTag<QueryKey, TData, TError> }
+
+  return { ...query, queryKey: queryOptions.queryKey }
+}
+
+/**
+ * S-024: đơn shop của gian hàng sở hữu, placedAt giảm dần rồi orderId. Không bao giờ gồm đơn QR chưa thanh toán thành công hoặc bị hủy do VNPay thất bại/hết hạn (R-20).
+ */
+export const sellerOrdersListSellerOrders = (
+  storeId: OrderCommonEntityId,
+  params?: SellerOrdersListSellerOrdersParams,
+  options?: SecondParameter<typeof customAxiosInstance>,
+  signal?: AbortSignal
+) => {
+  return customAxiosInstance<SellerOrdersListSellerOrders200>(
+    {
+      url: `/api/v1/seller/stores/${storeId}/orders`,
+      method: "GET",
+      params,
+      signal,
+    },
+    options
+  )
+}
+
+export const getSellerOrdersListSellerOrdersQueryKey = (
+  storeId: OrderCommonEntityId,
+  params?: SellerOrdersListSellerOrdersParams
+) => {
+  return [
+    `/api/v1/seller/stores/${storeId}/orders`,
+    ...(params ? [params] : []),
+  ] as const
+}
+
+export const getSellerOrdersListSellerOrdersQueryOptions = <
+  TData = Awaited<ReturnType<typeof sellerOrdersListSellerOrders>>,
+  TError = CommonErrorResponse,
+>(
+  storeId: OrderCommonEntityId,
+  params?: SellerOrdersListSellerOrdersParams,
+  options?: {
+    query?: Partial<
+      UseQueryOptions<
+        Awaited<ReturnType<typeof sellerOrdersListSellerOrders>>,
+        TError,
+        TData
+      >
+    >
+    request?: SecondParameter<typeof customAxiosInstance>
+  }
+) => {
+  const { query: queryOptions, request: requestOptions } = options ?? {}
+
+  const queryKey =
+    queryOptions?.queryKey ??
+    getSellerOrdersListSellerOrdersQueryKey(storeId, params)
+
+  const queryFn: QueryFunction<
+    Awaited<ReturnType<typeof sellerOrdersListSellerOrders>>
+  > = ({ signal }) =>
+    sellerOrdersListSellerOrders(storeId, params, requestOptions, signal)
+
+  return {
+    queryKey,
+    queryFn,
+    enabled: storeId !== null && storeId !== undefined,
+    ...queryOptions,
+  } as UseQueryOptions<
+    Awaited<ReturnType<typeof sellerOrdersListSellerOrders>>,
+    TError,
+    TData
+  > & { queryKey: DataTag<QueryKey, TData, TError> }
+}
+
+export type SellerOrdersListSellerOrdersQueryResult = NonNullable<
+  Awaited<ReturnType<typeof sellerOrdersListSellerOrders>>
+>
+export type SellerOrdersListSellerOrdersQueryError = CommonErrorResponse
+
+export function useSellerOrdersListSellerOrders<
+  TData = Awaited<ReturnType<typeof sellerOrdersListSellerOrders>>,
+  TError = CommonErrorResponse,
+>(
+  storeId: OrderCommonEntityId,
+  params: undefined | SellerOrdersListSellerOrdersParams,
+  options: {
+    query: Partial<
+      UseQueryOptions<
+        Awaited<ReturnType<typeof sellerOrdersListSellerOrders>>,
+        TError,
+        TData
+      >
+    > &
+      Pick<
+        DefinedInitialDataOptions<
+          Awaited<ReturnType<typeof sellerOrdersListSellerOrders>>,
+          TError,
+          Awaited<ReturnType<typeof sellerOrdersListSellerOrders>>
+        >,
+        "initialData"
+      >
+    request?: SecondParameter<typeof customAxiosInstance>
+  },
+  queryClient?: QueryClient
+): DefinedUseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, TData, TError>
+}
+export function useSellerOrdersListSellerOrders<
+  TData = Awaited<ReturnType<typeof sellerOrdersListSellerOrders>>,
+  TError = CommonErrorResponse,
+>(
+  storeId: OrderCommonEntityId,
+  params?: SellerOrdersListSellerOrdersParams,
+  options?: {
+    query?: Partial<
+      UseQueryOptions<
+        Awaited<ReturnType<typeof sellerOrdersListSellerOrders>>,
+        TError,
+        TData
+      >
+    > &
+      Pick<
+        UndefinedInitialDataOptions<
+          Awaited<ReturnType<typeof sellerOrdersListSellerOrders>>,
+          TError,
+          Awaited<ReturnType<typeof sellerOrdersListSellerOrders>>
+        >,
+        "initialData"
+      >
+    request?: SecondParameter<typeof customAxiosInstance>
+  },
+  queryClient?: QueryClient
+): UseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, TData, TError>
+}
+export function useSellerOrdersListSellerOrders<
+  TData = Awaited<ReturnType<typeof sellerOrdersListSellerOrders>>,
+  TError = CommonErrorResponse,
+>(
+  storeId: OrderCommonEntityId,
+  params?: SellerOrdersListSellerOrdersParams,
+  options?: {
+    query?: Partial<
+      UseQueryOptions<
+        Awaited<ReturnType<typeof sellerOrdersListSellerOrders>>,
+        TError,
+        TData
+      >
+    >
+    request?: SecondParameter<typeof customAxiosInstance>
+  },
+  queryClient?: QueryClient
+): UseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, TData, TError>
+}
+
+export function useSellerOrdersListSellerOrders<
+  TData = Awaited<ReturnType<typeof sellerOrdersListSellerOrders>>,
+  TError = CommonErrorResponse,
+>(
+  storeId: OrderCommonEntityId,
+  params?: SellerOrdersListSellerOrdersParams,
+  options?: {
+    query?: Partial<
+      UseQueryOptions<
+        Awaited<ReturnType<typeof sellerOrdersListSellerOrders>>,
+        TError,
+        TData
+      >
+    >
+    request?: SecondParameter<typeof customAxiosInstance>
+  },
+  queryClient?: QueryClient
+): UseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, TData, TError>
+} {
+  const queryOptions = getSellerOrdersListSellerOrdersQueryOptions(
+    storeId,
+    params,
+    options
+  )
+
+  const query = useQuery(queryOptions, queryClient) as UseQueryResult<
+    TData,
+    TError
+  > & { queryKey: DataTag<QueryKey, TData, TError> }
+
+  return { ...query, queryKey: queryOptions.queryKey }
+}
+
+/**
+ * S-025: chi tiết đơn shop của gian hàng.
+ */
+export const sellerOrdersGetSellerOrder = (
+  storeId: OrderCommonEntityId,
+  orderId: OrderCommonEntityId,
+  options?: SecondParameter<typeof customAxiosInstance>,
+  signal?: AbortSignal
+) => {
+  return customAxiosInstance<SellerOrdersSellerOrderDetail>(
+    {
+      url: `/api/v1/seller/stores/${storeId}/orders/${orderId}`,
+      method: "GET",
+      signal,
+    },
+    options
+  )
+}
+
+export const getSellerOrdersGetSellerOrderQueryKey = (
+  storeId: OrderCommonEntityId,
+  orderId: OrderCommonEntityId
+) => {
+  return [`/api/v1/seller/stores/${storeId}/orders/${orderId}`] as const
+}
+
+export const getSellerOrdersGetSellerOrderQueryOptions = <
+  TData = Awaited<ReturnType<typeof sellerOrdersGetSellerOrder>>,
+  TError = CommonErrorResponse,
+>(
+  storeId: OrderCommonEntityId,
+  orderId: OrderCommonEntityId,
+  options?: {
+    query?: Partial<
+      UseQueryOptions<
+        Awaited<ReturnType<typeof sellerOrdersGetSellerOrder>>,
+        TError,
+        TData
+      >
+    >
+    request?: SecondParameter<typeof customAxiosInstance>
+  }
+) => {
+  const { query: queryOptions, request: requestOptions } = options ?? {}
+
+  const queryKey =
+    queryOptions?.queryKey ??
+    getSellerOrdersGetSellerOrderQueryKey(storeId, orderId)
+
+  const queryFn: QueryFunction<
+    Awaited<ReturnType<typeof sellerOrdersGetSellerOrder>>
+  > = ({ signal }) =>
+    sellerOrdersGetSellerOrder(storeId, orderId, requestOptions, signal)
+
+  return {
+    queryKey,
+    queryFn,
+    enabled:
+      storeId !== null &&
+      storeId !== undefined &&
+      orderId !== null &&
+      orderId !== undefined,
+    ...queryOptions,
+  } as UseQueryOptions<
+    Awaited<ReturnType<typeof sellerOrdersGetSellerOrder>>,
+    TError,
+    TData
+  > & { queryKey: DataTag<QueryKey, TData, TError> }
+}
+
+export type SellerOrdersGetSellerOrderQueryResult = NonNullable<
+  Awaited<ReturnType<typeof sellerOrdersGetSellerOrder>>
+>
+export type SellerOrdersGetSellerOrderQueryError = CommonErrorResponse
+
+export function useSellerOrdersGetSellerOrder<
+  TData = Awaited<ReturnType<typeof sellerOrdersGetSellerOrder>>,
+  TError = CommonErrorResponse,
+>(
+  storeId: OrderCommonEntityId,
+  orderId: OrderCommonEntityId,
+  options: {
+    query: Partial<
+      UseQueryOptions<
+        Awaited<ReturnType<typeof sellerOrdersGetSellerOrder>>,
+        TError,
+        TData
+      >
+    > &
+      Pick<
+        DefinedInitialDataOptions<
+          Awaited<ReturnType<typeof sellerOrdersGetSellerOrder>>,
+          TError,
+          Awaited<ReturnType<typeof sellerOrdersGetSellerOrder>>
+        >,
+        "initialData"
+      >
+    request?: SecondParameter<typeof customAxiosInstance>
+  },
+  queryClient?: QueryClient
+): DefinedUseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, TData, TError>
+}
+export function useSellerOrdersGetSellerOrder<
+  TData = Awaited<ReturnType<typeof sellerOrdersGetSellerOrder>>,
+  TError = CommonErrorResponse,
+>(
+  storeId: OrderCommonEntityId,
+  orderId: OrderCommonEntityId,
+  options?: {
+    query?: Partial<
+      UseQueryOptions<
+        Awaited<ReturnType<typeof sellerOrdersGetSellerOrder>>,
+        TError,
+        TData
+      >
+    > &
+      Pick<
+        UndefinedInitialDataOptions<
+          Awaited<ReturnType<typeof sellerOrdersGetSellerOrder>>,
+          TError,
+          Awaited<ReturnType<typeof sellerOrdersGetSellerOrder>>
+        >,
+        "initialData"
+      >
+    request?: SecondParameter<typeof customAxiosInstance>
+  },
+  queryClient?: QueryClient
+): UseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, TData, TError>
+}
+export function useSellerOrdersGetSellerOrder<
+  TData = Awaited<ReturnType<typeof sellerOrdersGetSellerOrder>>,
+  TError = CommonErrorResponse,
+>(
+  storeId: OrderCommonEntityId,
+  orderId: OrderCommonEntityId,
+  options?: {
+    query?: Partial<
+      UseQueryOptions<
+        Awaited<ReturnType<typeof sellerOrdersGetSellerOrder>>,
+        TError,
+        TData
+      >
+    >
+    request?: SecondParameter<typeof customAxiosInstance>
+  },
+  queryClient?: QueryClient
+): UseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, TData, TError>
+}
+
+export function useSellerOrdersGetSellerOrder<
+  TData = Awaited<ReturnType<typeof sellerOrdersGetSellerOrder>>,
+  TError = CommonErrorResponse,
+>(
+  storeId: OrderCommonEntityId,
+  orderId: OrderCommonEntityId,
+  options?: {
+    query?: Partial<
+      UseQueryOptions<
+        Awaited<ReturnType<typeof sellerOrdersGetSellerOrder>>,
+        TError,
+        TData
+      >
+    >
+    request?: SecondParameter<typeof customAxiosInstance>
+  },
+  queryClient?: QueryClient
+): UseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, TData, TError>
+} {
+  const queryOptions = getSellerOrdersGetSellerOrderQueryOptions(
+    storeId,
+    orderId,
+    options
+  )
+
+  const query = useQuery(queryOptions, queryClient) as UseQueryResult<
+    TData,
+    TError
+  > & { queryKey: DataTag<QueryKey, TData, TError> }
+
+  return { ...query, queryKey: queryOptions.queryKey }
+}
+
+/**
+ * S-026: ChoXacNhan → DangChuanBi; báo người mua. Gọi lặp khi đã DangChuanBi trả 200.
+ */
+export const sellerOrdersConfirmSellerOrder = (
+  storeId: OrderCommonEntityId,
+  orderId: OrderCommonEntityId,
+  options?: SecondParameter<typeof customAxiosInstance>,
+  signal?: AbortSignal
+) => {
+  return customAxiosInstance<SellerOrdersSellerOrderDetail>(
+    {
+      url: `/api/v1/seller/stores/${storeId}/orders/${orderId}/confirmation`,
+      method: "POST",
+      signal,
+    },
+    options
+  )
+}
+
+export const getSellerOrdersConfirmSellerOrderMutationOptions = <
+  TError = CommonErrorResponse,
+  TContext = unknown,
+>(options?: {
+  mutation?: UseMutationOptions<
+    Awaited<ReturnType<typeof sellerOrdersConfirmSellerOrder>>,
+    TError,
+    { storeId: OrderCommonEntityId; orderId: OrderCommonEntityId },
+    TContext
+  >
+  request?: SecondParameter<typeof customAxiosInstance>
+}): UseMutationOptions<
+  Awaited<ReturnType<typeof sellerOrdersConfirmSellerOrder>>,
+  TError,
+  { storeId: OrderCommonEntityId; orderId: OrderCommonEntityId },
+  TContext
+> => {
+  const mutationKey = ["sellerOrdersConfirmSellerOrder"]
+  const { mutation: mutationOptions, request: requestOptions } = options
+    ? options.mutation &&
+      "mutationKey" in options.mutation &&
+      options.mutation.mutationKey
+      ? options
+      : { ...options, mutation: { ...options.mutation, mutationKey } }
+    : { mutation: { mutationKey }, request: undefined }
+
+  const mutationFn: MutationFunction<
+    Awaited<ReturnType<typeof sellerOrdersConfirmSellerOrder>>,
+    { storeId: OrderCommonEntityId; orderId: OrderCommonEntityId }
+  > = (props) => {
+    const { storeId, orderId } = props ?? {}
+
+    return sellerOrdersConfirmSellerOrder(storeId, orderId, requestOptions)
+  }
+
+  return { mutationFn, ...mutationOptions }
+}
+
+export type SellerOrdersConfirmSellerOrderMutationResult = NonNullable<
+  Awaited<ReturnType<typeof sellerOrdersConfirmSellerOrder>>
+>
+
+export type SellerOrdersConfirmSellerOrderMutationError = CommonErrorResponse
+
+export const useSellerOrdersConfirmSellerOrder = <
+  TError = CommonErrorResponse,
+  TContext = unknown,
+>(
+  options?: {
+    mutation?: UseMutationOptions<
+      Awaited<ReturnType<typeof sellerOrdersConfirmSellerOrder>>,
+      TError,
+      { storeId: OrderCommonEntityId; orderId: OrderCommonEntityId },
+      TContext
+    >
+    request?: SecondParameter<typeof customAxiosInstance>
+  },
+  queryClient?: QueryClient
+): UseMutationResult<
+  Awaited<ReturnType<typeof sellerOrdersConfirmSellerOrder>>,
+  TError,
+  { storeId: OrderCommonEntityId; orderId: OrderCommonEntityId },
+  TContext
+> => {
+  return useMutation(
+    getSellerOrdersConfirmSellerOrderMutationOptions(options),
+    queryClient
+  )
+}
+
+/**
+ * S-027: chỉ ở ChoXacNhan, bắt buộc lý do (R-12) → DaHuy; hoàn tồn và hoàn khoản đã thu vào Ví Anhà (R-15).
+ */
+export const sellerOrdersRejectSellerOrder = (
+  storeId: OrderCommonEntityId,
+  orderId: OrderCommonEntityId,
+  sellerOrdersRejectOrderInput: SellerOrdersRejectOrderInput,
+  options?: SecondParameter<typeof customAxiosInstance>,
+  signal?: AbortSignal
+) => {
+  return customAxiosInstance<SellerOrdersSellerOrderDetail>(
+    {
+      url: `/api/v1/seller/stores/${storeId}/orders/${orderId}/rejection`,
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      data: sellerOrdersRejectOrderInput,
+      signal,
+    },
+    options
+  )
+}
+
+export const getSellerOrdersRejectSellerOrderMutationOptions = <
+  TError = CommonErrorResponse,
+  TContext = unknown,
+>(options?: {
+  mutation?: UseMutationOptions<
+    Awaited<ReturnType<typeof sellerOrdersRejectSellerOrder>>,
+    TError,
+    {
+      storeId: OrderCommonEntityId
+      orderId: OrderCommonEntityId
+      data: SellerOrdersRejectOrderInput
+    },
+    TContext
+  >
+  request?: SecondParameter<typeof customAxiosInstance>
+}): UseMutationOptions<
+  Awaited<ReturnType<typeof sellerOrdersRejectSellerOrder>>,
+  TError,
+  {
+    storeId: OrderCommonEntityId
+    orderId: OrderCommonEntityId
+    data: SellerOrdersRejectOrderInput
+  },
+  TContext
+> => {
+  const mutationKey = ["sellerOrdersRejectSellerOrder"]
+  const { mutation: mutationOptions, request: requestOptions } = options
+    ? options.mutation &&
+      "mutationKey" in options.mutation &&
+      options.mutation.mutationKey
+      ? options
+      : { ...options, mutation: { ...options.mutation, mutationKey } }
+    : { mutation: { mutationKey }, request: undefined }
+
+  const mutationFn: MutationFunction<
+    Awaited<ReturnType<typeof sellerOrdersRejectSellerOrder>>,
+    {
+      storeId: OrderCommonEntityId
+      orderId: OrderCommonEntityId
+      data: SellerOrdersRejectOrderInput
+    }
+  > = (props) => {
+    const { storeId, orderId, data } = props ?? {}
+
+    return sellerOrdersRejectSellerOrder(storeId, orderId, data, requestOptions)
+  }
+
+  return { mutationFn, ...mutationOptions }
+}
+
+export type SellerOrdersRejectSellerOrderMutationResult = NonNullable<
+  Awaited<ReturnType<typeof sellerOrdersRejectSellerOrder>>
+>
+export type SellerOrdersRejectSellerOrderMutationBody =
+  SellerOrdersRejectOrderInput
+export type SellerOrdersRejectSellerOrderMutationError = CommonErrorResponse
+
+export const useSellerOrdersRejectSellerOrder = <
+  TError = CommonErrorResponse,
+  TContext = unknown,
+>(
+  options?: {
+    mutation?: UseMutationOptions<
+      Awaited<ReturnType<typeof sellerOrdersRejectSellerOrder>>,
+      TError,
+      {
+        storeId: OrderCommonEntityId
+        orderId: OrderCommonEntityId
+        data: SellerOrdersRejectOrderInput
+      },
+      TContext
+    >
+    request?: SecondParameter<typeof customAxiosInstance>
+  },
+  queryClient?: QueryClient
+): UseMutationResult<
+  Awaited<ReturnType<typeof sellerOrdersRejectSellerOrder>>,
+  TError,
+  {
+    storeId: OrderCommonEntityId
+    orderId: OrderCommonEntityId
+    data: SellerOrdersRejectOrderInput
+  },
+  TContext
+> => {
+  return useMutation(
+    getSellerOrdersRejectSellerOrderMutationOptions(options),
+    queryClient
+  )
+}
+
+/**
+ * S-029: chi tiết phiếu hoàn hàng của đơn shop; 404 nếu chưa có phiếu.
+ */
+export const sellerOrdersGetSellerReturn = (
+  storeId: OrderCommonEntityId,
+  orderId: OrderCommonEntityId,
+  options?: SecondParameter<typeof customAxiosInstance>,
+  signal?: AbortSignal
+) => {
+  return customAxiosInstance<OrderCommonReturnDetail>(
+    {
+      url: `/api/v1/seller/stores/${storeId}/orders/${orderId}/return`,
+      method: "GET",
+      signal,
+    },
+    options
+  )
+}
+
+export const getSellerOrdersGetSellerReturnQueryKey = (
+  storeId: OrderCommonEntityId,
+  orderId: OrderCommonEntityId
+) => {
+  return [`/api/v1/seller/stores/${storeId}/orders/${orderId}/return`] as const
+}
+
+export const getSellerOrdersGetSellerReturnQueryOptions = <
+  TData = Awaited<ReturnType<typeof sellerOrdersGetSellerReturn>>,
+  TError = CommonErrorResponse,
+>(
+  storeId: OrderCommonEntityId,
+  orderId: OrderCommonEntityId,
+  options?: {
+    query?: Partial<
+      UseQueryOptions<
+        Awaited<ReturnType<typeof sellerOrdersGetSellerReturn>>,
+        TError,
+        TData
+      >
+    >
+    request?: SecondParameter<typeof customAxiosInstance>
+  }
+) => {
+  const { query: queryOptions, request: requestOptions } = options ?? {}
+
+  const queryKey =
+    queryOptions?.queryKey ??
+    getSellerOrdersGetSellerReturnQueryKey(storeId, orderId)
+
+  const queryFn: QueryFunction<
+    Awaited<ReturnType<typeof sellerOrdersGetSellerReturn>>
+  > = ({ signal }) =>
+    sellerOrdersGetSellerReturn(storeId, orderId, requestOptions, signal)
+
+  return {
+    queryKey,
+    queryFn,
+    enabled:
+      storeId !== null &&
+      storeId !== undefined &&
+      orderId !== null &&
+      orderId !== undefined,
+    ...queryOptions,
+  } as UseQueryOptions<
+    Awaited<ReturnType<typeof sellerOrdersGetSellerReturn>>,
+    TError,
+    TData
+  > & { queryKey: DataTag<QueryKey, TData, TError> }
+}
+
+export type SellerOrdersGetSellerReturnQueryResult = NonNullable<
+  Awaited<ReturnType<typeof sellerOrdersGetSellerReturn>>
+>
+export type SellerOrdersGetSellerReturnQueryError = CommonErrorResponse
+
+export function useSellerOrdersGetSellerReturn<
+  TData = Awaited<ReturnType<typeof sellerOrdersGetSellerReturn>>,
+  TError = CommonErrorResponse,
+>(
+  storeId: OrderCommonEntityId,
+  orderId: OrderCommonEntityId,
+  options: {
+    query: Partial<
+      UseQueryOptions<
+        Awaited<ReturnType<typeof sellerOrdersGetSellerReturn>>,
+        TError,
+        TData
+      >
+    > &
+      Pick<
+        DefinedInitialDataOptions<
+          Awaited<ReturnType<typeof sellerOrdersGetSellerReturn>>,
+          TError,
+          Awaited<ReturnType<typeof sellerOrdersGetSellerReturn>>
+        >,
+        "initialData"
+      >
+    request?: SecondParameter<typeof customAxiosInstance>
+  },
+  queryClient?: QueryClient
+): DefinedUseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, TData, TError>
+}
+export function useSellerOrdersGetSellerReturn<
+  TData = Awaited<ReturnType<typeof sellerOrdersGetSellerReturn>>,
+  TError = CommonErrorResponse,
+>(
+  storeId: OrderCommonEntityId,
+  orderId: OrderCommonEntityId,
+  options?: {
+    query?: Partial<
+      UseQueryOptions<
+        Awaited<ReturnType<typeof sellerOrdersGetSellerReturn>>,
+        TError,
+        TData
+      >
+    > &
+      Pick<
+        UndefinedInitialDataOptions<
+          Awaited<ReturnType<typeof sellerOrdersGetSellerReturn>>,
+          TError,
+          Awaited<ReturnType<typeof sellerOrdersGetSellerReturn>>
+        >,
+        "initialData"
+      >
+    request?: SecondParameter<typeof customAxiosInstance>
+  },
+  queryClient?: QueryClient
+): UseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, TData, TError>
+}
+export function useSellerOrdersGetSellerReturn<
+  TData = Awaited<ReturnType<typeof sellerOrdersGetSellerReturn>>,
+  TError = CommonErrorResponse,
+>(
+  storeId: OrderCommonEntityId,
+  orderId: OrderCommonEntityId,
+  options?: {
+    query?: Partial<
+      UseQueryOptions<
+        Awaited<ReturnType<typeof sellerOrdersGetSellerReturn>>,
+        TError,
+        TData
+      >
+    >
+    request?: SecondParameter<typeof customAxiosInstance>
+  },
+  queryClient?: QueryClient
+): UseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, TData, TError>
+}
+
+export function useSellerOrdersGetSellerReturn<
+  TData = Awaited<ReturnType<typeof sellerOrdersGetSellerReturn>>,
+  TError = CommonErrorResponse,
+>(
+  storeId: OrderCommonEntityId,
+  orderId: OrderCommonEntityId,
+  options?: {
+    query?: Partial<
+      UseQueryOptions<
+        Awaited<ReturnType<typeof sellerOrdersGetSellerReturn>>,
+        TError,
+        TData
+      >
+    >
+    request?: SecondParameter<typeof customAxiosInstance>
+  },
+  queryClient?: QueryClient
+): UseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, TData, TError>
+} {
+  const queryOptions = getSellerOrdersGetSellerReturnQueryOptions(
+    storeId,
+    orderId,
+    options
+  )
+
+  const query = useQuery(queryOptions, queryClient) as UseQueryResult<
+    TData,
+    TError
+  > & { queryKey: DataTag<QueryKey, TData, TError> }
+
+  return { ...query, queryKey: queryOptions.queryKey }
+}
+
+/**
+ * S-030: chấp nhận khi phiếu ChoNguoiBan và chưa quá hạn 3 ngày → ChoGuiTra; người mua có 7 ngày gửi hàng trả (R-19). Không qua phân xử; chưa hoàn tiền, đơn giữ DangHoanHang (R-24). Gọi lặp khi phiếu đã ChoGuiTra trả 200.
+ */
+export const sellerOrdersAcceptSellerReturn = (
+  storeId: OrderCommonEntityId,
+  orderId: OrderCommonEntityId,
+  options?: SecondParameter<typeof customAxiosInstance>,
+  signal?: AbortSignal
+) => {
+  return customAxiosInstance<OrderCommonReturnDetail>(
+    {
+      url: `/api/v1/seller/stores/${storeId}/orders/${orderId}/return/acceptance`,
+      method: "POST",
+      signal,
+    },
+    options
+  )
+}
+
+export const getSellerOrdersAcceptSellerReturnMutationOptions = <
+  TError = CommonErrorResponse,
+  TContext = unknown,
+>(options?: {
+  mutation?: UseMutationOptions<
+    Awaited<ReturnType<typeof sellerOrdersAcceptSellerReturn>>,
+    TError,
+    { storeId: OrderCommonEntityId; orderId: OrderCommonEntityId },
+    TContext
+  >
+  request?: SecondParameter<typeof customAxiosInstance>
+}): UseMutationOptions<
+  Awaited<ReturnType<typeof sellerOrdersAcceptSellerReturn>>,
+  TError,
+  { storeId: OrderCommonEntityId; orderId: OrderCommonEntityId },
+  TContext
+> => {
+  const mutationKey = ["sellerOrdersAcceptSellerReturn"]
+  const { mutation: mutationOptions, request: requestOptions } = options
+    ? options.mutation &&
+      "mutationKey" in options.mutation &&
+      options.mutation.mutationKey
+      ? options
+      : { ...options, mutation: { ...options.mutation, mutationKey } }
+    : { mutation: { mutationKey }, request: undefined }
+
+  const mutationFn: MutationFunction<
+    Awaited<ReturnType<typeof sellerOrdersAcceptSellerReturn>>,
+    { storeId: OrderCommonEntityId; orderId: OrderCommonEntityId }
+  > = (props) => {
+    const { storeId, orderId } = props ?? {}
+
+    return sellerOrdersAcceptSellerReturn(storeId, orderId, requestOptions)
+  }
+
+  return { mutationFn, ...mutationOptions }
+}
+
+export type SellerOrdersAcceptSellerReturnMutationResult = NonNullable<
+  Awaited<ReturnType<typeof sellerOrdersAcceptSellerReturn>>
+>
+
+export type SellerOrdersAcceptSellerReturnMutationError = CommonErrorResponse
+
+export const useSellerOrdersAcceptSellerReturn = <
+  TError = CommonErrorResponse,
+  TContext = unknown,
+>(
+  options?: {
+    mutation?: UseMutationOptions<
+      Awaited<ReturnType<typeof sellerOrdersAcceptSellerReturn>>,
+      TError,
+      { storeId: OrderCommonEntityId; orderId: OrderCommonEntityId },
+      TContext
+    >
+    request?: SecondParameter<typeof customAxiosInstance>
+  },
+  queryClient?: QueryClient
+): UseMutationResult<
+  Awaited<ReturnType<typeof sellerOrdersAcceptSellerReturn>>,
+  TError,
+  { storeId: OrderCommonEntityId; orderId: OrderCommonEntityId },
+  TContext
+> => {
+  return useMutation(
+    getSellerOrdersAcceptSellerReturnMutationOptions(options),
+    queryClient
+  )
+}
+
+/**
+ * S-030: xác nhận đã nhận hàng trả khi phiếu DangGuiTra (R-19) → HoanTat; hoàn toàn bộ khoản đã thu của đơn shop vào Ví Anhà người mua (R-15), đơn → DaHoanTien. Gọi lặp khi phiếu đã HoanTat do xác nhận này trả 200.
+ */
+export const sellerOrdersConfirmSellerReturnReceipt = (
+  storeId: OrderCommonEntityId,
+  orderId: OrderCommonEntityId,
+  options?: SecondParameter<typeof customAxiosInstance>,
+  signal?: AbortSignal
+) => {
+  return customAxiosInstance<OrderCommonReturnDetail>(
+    {
+      url: `/api/v1/seller/stores/${storeId}/orders/${orderId}/return/receipt`,
+      method: "POST",
+      signal,
+    },
+    options
+  )
+}
+
+export const getSellerOrdersConfirmSellerReturnReceiptMutationOptions = <
+  TError = CommonErrorResponse,
+  TContext = unknown,
+>(options?: {
+  mutation?: UseMutationOptions<
+    Awaited<ReturnType<typeof sellerOrdersConfirmSellerReturnReceipt>>,
+    TError,
+    { storeId: OrderCommonEntityId; orderId: OrderCommonEntityId },
+    TContext
+  >
+  request?: SecondParameter<typeof customAxiosInstance>
+}): UseMutationOptions<
+  Awaited<ReturnType<typeof sellerOrdersConfirmSellerReturnReceipt>>,
+  TError,
+  { storeId: OrderCommonEntityId; orderId: OrderCommonEntityId },
+  TContext
+> => {
+  const mutationKey = ["sellerOrdersConfirmSellerReturnReceipt"]
+  const { mutation: mutationOptions, request: requestOptions } = options
+    ? options.mutation &&
+      "mutationKey" in options.mutation &&
+      options.mutation.mutationKey
+      ? options
+      : { ...options, mutation: { ...options.mutation, mutationKey } }
+    : { mutation: { mutationKey }, request: undefined }
+
+  const mutationFn: MutationFunction<
+    Awaited<ReturnType<typeof sellerOrdersConfirmSellerReturnReceipt>>,
+    { storeId: OrderCommonEntityId; orderId: OrderCommonEntityId }
+  > = (props) => {
+    const { storeId, orderId } = props ?? {}
+
+    return sellerOrdersConfirmSellerReturnReceipt(
+      storeId,
+      orderId,
+      requestOptions
+    )
+  }
+
+  return { mutationFn, ...mutationOptions }
+}
+
+export type SellerOrdersConfirmSellerReturnReceiptMutationResult = NonNullable<
+  Awaited<ReturnType<typeof sellerOrdersConfirmSellerReturnReceipt>>
+>
+
+export type SellerOrdersConfirmSellerReturnReceiptMutationError =
+  CommonErrorResponse
+
+export const useSellerOrdersConfirmSellerReturnReceipt = <
+  TError = CommonErrorResponse,
+  TContext = unknown,
+>(
+  options?: {
+    mutation?: UseMutationOptions<
+      Awaited<ReturnType<typeof sellerOrdersConfirmSellerReturnReceipt>>,
+      TError,
+      { storeId: OrderCommonEntityId; orderId: OrderCommonEntityId },
+      TContext
+    >
+    request?: SecondParameter<typeof customAxiosInstance>
+  },
+  queryClient?: QueryClient
+): UseMutationResult<
+  Awaited<ReturnType<typeof sellerOrdersConfirmSellerReturnReceipt>>,
+  TError,
+  { storeId: OrderCommonEntityId; orderId: OrderCommonEntityId },
+  TContext
+> => {
+  return useMutation(
+    getSellerOrdersConfirmSellerReturnReceiptMutationOptions(options),
+    queryClient
+  )
+}
+
+/**
+ * S-031: từ chối yêu cầu hoàn (R-24) khi phiếu ChoNguoiBan và chưa quá sellerResponseDeadlineAt → DangTranhChap; tự mở tranh chấp dispute:orderId:storeId cho Admin A-033 phân xử trước khi gửi hàng (NguoiMuaThang → ChoGuiTra, NguoiBanThang → TuChoi, đơn DaNhan). Mỗi yêu cầu hoàn tối đa một tranh chấp; shop không kháng cáo.
+ */
+export const sellerOrdersRefuseSellerReturn = (
+  storeId: OrderCommonEntityId,
+  orderId: OrderCommonEntityId,
+  orderCommonReturnRefusalInput: OrderCommonReturnRefusalInput,
+  options?: SecondParameter<typeof customAxiosInstance>,
+  signal?: AbortSignal
+) => {
+  return customAxiosInstance<OrderCommonReturnDetail>(
+    {
+      url: `/api/v1/seller/stores/${storeId}/orders/${orderId}/return/refusal`,
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      data: orderCommonReturnRefusalInput,
+      signal,
+    },
+    options
+  )
+}
+
+export const getSellerOrdersRefuseSellerReturnMutationOptions = <
+  TError = CommonErrorResponse,
+  TContext = unknown,
+>(options?: {
+  mutation?: UseMutationOptions<
+    Awaited<ReturnType<typeof sellerOrdersRefuseSellerReturn>>,
+    TError,
+    {
+      storeId: OrderCommonEntityId
+      orderId: OrderCommonEntityId
+      data: OrderCommonReturnRefusalInput
+    },
+    TContext
+  >
+  request?: SecondParameter<typeof customAxiosInstance>
+}): UseMutationOptions<
+  Awaited<ReturnType<typeof sellerOrdersRefuseSellerReturn>>,
+  TError,
+  {
+    storeId: OrderCommonEntityId
+    orderId: OrderCommonEntityId
+    data: OrderCommonReturnRefusalInput
+  },
+  TContext
+> => {
+  const mutationKey = ["sellerOrdersRefuseSellerReturn"]
+  const { mutation: mutationOptions, request: requestOptions } = options
+    ? options.mutation &&
+      "mutationKey" in options.mutation &&
+      options.mutation.mutationKey
+      ? options
+      : { ...options, mutation: { ...options.mutation, mutationKey } }
+    : { mutation: { mutationKey }, request: undefined }
+
+  const mutationFn: MutationFunction<
+    Awaited<ReturnType<typeof sellerOrdersRefuseSellerReturn>>,
+    {
+      storeId: OrderCommonEntityId
+      orderId: OrderCommonEntityId
+      data: OrderCommonReturnRefusalInput
+    }
+  > = (props) => {
+    const { storeId, orderId, data } = props ?? {}
+
+    return sellerOrdersRefuseSellerReturn(
+      storeId,
+      orderId,
+      data,
+      requestOptions
+    )
+  }
+
+  return { mutationFn, ...mutationOptions }
+}
+
+export type SellerOrdersRefuseSellerReturnMutationResult = NonNullable<
+  Awaited<ReturnType<typeof sellerOrdersRefuseSellerReturn>>
+>
+export type SellerOrdersRefuseSellerReturnMutationBody =
+  OrderCommonReturnRefusalInput
+export type SellerOrdersRefuseSellerReturnMutationError = CommonErrorResponse
+
+export const useSellerOrdersRefuseSellerReturn = <
+  TError = CommonErrorResponse,
+  TContext = unknown,
+>(
+  options?: {
+    mutation?: UseMutationOptions<
+      Awaited<ReturnType<typeof sellerOrdersRefuseSellerReturn>>,
+      TError,
+      {
+        storeId: OrderCommonEntityId
+        orderId: OrderCommonEntityId
+        data: OrderCommonReturnRefusalInput
+      },
+      TContext
+    >
+    request?: SecondParameter<typeof customAxiosInstance>
+  },
+  queryClient?: QueryClient
+): UseMutationResult<
+  Awaited<ReturnType<typeof sellerOrdersRefuseSellerReturn>>,
+  TError,
+  {
+    storeId: OrderCommonEntityId
+    orderId: OrderCommonEntityId
+    data: OrderCommonReturnRefusalInput
+  },
+  TContext
+> => {
+  return useMutation(
+    getSellerOrdersRefuseSellerReturnMutationOptions(options),
+    queryClient
+  )
+}
+
+/**
+ * S-028: DangChuanBi → DangGiao, mã vận đơn tùy chọn (R-13). Gọi lặp khi đã DangGiao trả 200 và chỉ cập nhật trackingCode nếu trước đó trống.
+ */
+export const sellerOrdersUpdateSellerShipmentStatus = (
+  storeId: OrderCommonEntityId,
+  orderId: OrderCommonEntityId,
+  sellerOrdersShipmentStatusInput: SellerOrdersShipmentStatusInput,
+  options?: SecondParameter<typeof customAxiosInstance>,
+  signal?: AbortSignal
+) => {
+  return customAxiosInstance<SellerOrdersSellerOrderDetail>(
+    {
+      url: `/api/v1/seller/stores/${storeId}/orders/${orderId}/shipment-status`,
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      data: sellerOrdersShipmentStatusInput,
+      signal,
+    },
+    options
+  )
+}
+
+export const getSellerOrdersUpdateSellerShipmentStatusMutationOptions = <
+  TError = CommonErrorResponse,
+  TContext = unknown,
+>(options?: {
+  mutation?: UseMutationOptions<
+    Awaited<ReturnType<typeof sellerOrdersUpdateSellerShipmentStatus>>,
+    TError,
+    {
+      storeId: OrderCommonEntityId
+      orderId: OrderCommonEntityId
+      data: SellerOrdersShipmentStatusInput
+    },
+    TContext
+  >
+  request?: SecondParameter<typeof customAxiosInstance>
+}): UseMutationOptions<
+  Awaited<ReturnType<typeof sellerOrdersUpdateSellerShipmentStatus>>,
+  TError,
+  {
+    storeId: OrderCommonEntityId
+    orderId: OrderCommonEntityId
+    data: SellerOrdersShipmentStatusInput
+  },
+  TContext
+> => {
+  const mutationKey = ["sellerOrdersUpdateSellerShipmentStatus"]
+  const { mutation: mutationOptions, request: requestOptions } = options
+    ? options.mutation &&
+      "mutationKey" in options.mutation &&
+      options.mutation.mutationKey
+      ? options
+      : { ...options, mutation: { ...options.mutation, mutationKey } }
+    : { mutation: { mutationKey }, request: undefined }
+
+  const mutationFn: MutationFunction<
+    Awaited<ReturnType<typeof sellerOrdersUpdateSellerShipmentStatus>>,
+    {
+      storeId: OrderCommonEntityId
+      orderId: OrderCommonEntityId
+      data: SellerOrdersShipmentStatusInput
+    }
+  > = (props) => {
+    const { storeId, orderId, data } = props ?? {}
+
+    return sellerOrdersUpdateSellerShipmentStatus(
+      storeId,
+      orderId,
+      data,
+      requestOptions
+    )
+  }
+
+  return { mutationFn, ...mutationOptions }
+}
+
+export type SellerOrdersUpdateSellerShipmentStatusMutationResult = NonNullable<
+  Awaited<ReturnType<typeof sellerOrdersUpdateSellerShipmentStatus>>
+>
+export type SellerOrdersUpdateSellerShipmentStatusMutationBody =
+  SellerOrdersShipmentStatusInput
+export type SellerOrdersUpdateSellerShipmentStatusMutationError =
+  CommonErrorResponse
+
+export const useSellerOrdersUpdateSellerShipmentStatus = <
+  TError = CommonErrorResponse,
+  TContext = unknown,
+>(
+  options?: {
+    mutation?: UseMutationOptions<
+      Awaited<ReturnType<typeof sellerOrdersUpdateSellerShipmentStatus>>,
+      TError,
+      {
+        storeId: OrderCommonEntityId
+        orderId: OrderCommonEntityId
+        data: SellerOrdersShipmentStatusInput
+      },
+      TContext
+    >
+    request?: SecondParameter<typeof customAxiosInstance>
+  },
+  queryClient?: QueryClient
+): UseMutationResult<
+  Awaited<ReturnType<typeof sellerOrdersUpdateSellerShipmentStatus>>,
+  TError,
+  {
+    storeId: OrderCommonEntityId
+    orderId: OrderCommonEntityId
+    data: SellerOrdersShipmentStatusInput
+  },
+  TContext
+> => {
+  return useMutation(
+    getSellerOrdersUpdateSellerShipmentStatusMutationOptions(options),
+    queryClient
+  )
+}
+
+/**
+ * S-009: người bán tạm đóng gian hàng của mình (R-07): HoatDong → TamDong. Trong cùng giao dịch hủy các đơn shop ChoXacNhan và DangChuanBi của gian hàng, hoàn toàn bộ phần đã thu vào Ví Anhà của người mua (R-15, R-20); đơn DangGiao tiếp tục. Gian hàng TamDong bị ẩn khỏi khám phá (404, R-23). Gọi lặp khi đã TamDong trả 200, không có tác dụng phụ. Gian hàng BiKhoa trả 409.
+ */
+export const sellerStoresPauseStore = (
+  storeId: BuyerAccountAddressId,
+  options?: SecondParameter<typeof customAxiosInstance>,
+  signal?: AbortSignal
+) => {
+  return customAxiosInstance<SellerAccountStoreDetails>(
+    { url: `/api/v1/seller/stores/${storeId}/pause`, method: "POST", signal },
+    options
+  )
+}
+
+export const getSellerStoresPauseStoreMutationOptions = <
+  TError = CommonErrorResponse,
+  TContext = unknown,
+>(options?: {
+  mutation?: UseMutationOptions<
+    Awaited<ReturnType<typeof sellerStoresPauseStore>>,
+    TError,
+    { storeId: BuyerAccountAddressId },
+    TContext
+  >
+  request?: SecondParameter<typeof customAxiosInstance>
+}): UseMutationOptions<
+  Awaited<ReturnType<typeof sellerStoresPauseStore>>,
+  TError,
+  { storeId: BuyerAccountAddressId },
+  TContext
+> => {
+  const mutationKey = ["sellerStoresPauseStore"]
+  const { mutation: mutationOptions, request: requestOptions } = options
+    ? options.mutation &&
+      "mutationKey" in options.mutation &&
+      options.mutation.mutationKey
+      ? options
+      : { ...options, mutation: { ...options.mutation, mutationKey } }
+    : { mutation: { mutationKey }, request: undefined }
+
+  const mutationFn: MutationFunction<
+    Awaited<ReturnType<typeof sellerStoresPauseStore>>,
+    { storeId: BuyerAccountAddressId }
+  > = (props) => {
+    const { storeId } = props ?? {}
+
+    return sellerStoresPauseStore(storeId, requestOptions)
+  }
+
+  return { mutationFn, ...mutationOptions }
+}
+
+export type SellerStoresPauseStoreMutationResult = NonNullable<
+  Awaited<ReturnType<typeof sellerStoresPauseStore>>
+>
+
+export type SellerStoresPauseStoreMutationError = CommonErrorResponse
+
+export const useSellerStoresPauseStore = <
+  TError = CommonErrorResponse,
+  TContext = unknown,
+>(
+  options?: {
+    mutation?: UseMutationOptions<
+      Awaited<ReturnType<typeof sellerStoresPauseStore>>,
+      TError,
+      { storeId: BuyerAccountAddressId },
+      TContext
+    >
+    request?: SecondParameter<typeof customAxiosInstance>
+  },
+  queryClient?: QueryClient
+): UseMutationResult<
+  Awaited<ReturnType<typeof sellerStoresPauseStore>>,
+  TError,
+  { storeId: BuyerAccountAddressId },
+  TContext
+> => {
+  return useMutation(
+    getSellerStoresPauseStoreMutationOptions(options),
     queryClient
   )
 }
@@ -4904,6 +16025,1248 @@ export const useProductsSetWholesalePrices = <
   )
 }
 
+/**
+ * S-009: người bán mở lại gian hàng do mình tạm đóng (R-07): TamDong → HoatDong. Gọi lặp khi đã HoatDong trả 200. Gian hàng BiKhoa do Admin khóa chỉ Admin gỡ (A-007) nên trả 409; sau khi Admin gỡ khóa, gian hàng về TamDong và người bán mở lại bằng thao tác này.
+ */
+export const sellerStoresResumeStore = (
+  storeId: BuyerAccountAddressId,
+  options?: SecondParameter<typeof customAxiosInstance>,
+  signal?: AbortSignal
+) => {
+  return customAxiosInstance<SellerAccountStoreDetails>(
+    { url: `/api/v1/seller/stores/${storeId}/resume`, method: "POST", signal },
+    options
+  )
+}
+
+export const getSellerStoresResumeStoreMutationOptions = <
+  TError = CommonErrorResponse,
+  TContext = unknown,
+>(options?: {
+  mutation?: UseMutationOptions<
+    Awaited<ReturnType<typeof sellerStoresResumeStore>>,
+    TError,
+    { storeId: BuyerAccountAddressId },
+    TContext
+  >
+  request?: SecondParameter<typeof customAxiosInstance>
+}): UseMutationOptions<
+  Awaited<ReturnType<typeof sellerStoresResumeStore>>,
+  TError,
+  { storeId: BuyerAccountAddressId },
+  TContext
+> => {
+  const mutationKey = ["sellerStoresResumeStore"]
+  const { mutation: mutationOptions, request: requestOptions } = options
+    ? options.mutation &&
+      "mutationKey" in options.mutation &&
+      options.mutation.mutationKey
+      ? options
+      : { ...options, mutation: { ...options.mutation, mutationKey } }
+    : { mutation: { mutationKey }, request: undefined }
+
+  const mutationFn: MutationFunction<
+    Awaited<ReturnType<typeof sellerStoresResumeStore>>,
+    { storeId: BuyerAccountAddressId }
+  > = (props) => {
+    const { storeId } = props ?? {}
+
+    return sellerStoresResumeStore(storeId, requestOptions)
+  }
+
+  return { mutationFn, ...mutationOptions }
+}
+
+export type SellerStoresResumeStoreMutationResult = NonNullable<
+  Awaited<ReturnType<typeof sellerStoresResumeStore>>
+>
+
+export type SellerStoresResumeStoreMutationError = CommonErrorResponse
+
+export const useSellerStoresResumeStore = <
+  TError = CommonErrorResponse,
+  TContext = unknown,
+>(
+  options?: {
+    mutation?: UseMutationOptions<
+      Awaited<ReturnType<typeof sellerStoresResumeStore>>,
+      TError,
+      { storeId: BuyerAccountAddressId },
+      TContext
+    >
+    request?: SecondParameter<typeof customAxiosInstance>
+  },
+  queryClient?: QueryClient
+): UseMutationResult<
+  Awaited<ReturnType<typeof sellerStoresResumeStore>>,
+  TError,
+  { storeId: BuyerAccountAddressId },
+  TContext
+> => {
+  return useMutation(
+    getSellerStoresResumeStoreMutationOptions(options),
+    queryClient
+  )
+}
+
+/**
+ * S-029: phiếu hoàn hàng của gian hàng, requestedAt giảm dần rồi orderId.
+ */
+export const sellerReturnsListSellerReturns = (
+  storeId: OrderCommonEntityId,
+  params?: SellerReturnsListSellerReturnsParams,
+  options?: SecondParameter<typeof customAxiosInstance>,
+  signal?: AbortSignal
+) => {
+  return customAxiosInstance<SellerReturnsListSellerReturns200>(
+    {
+      url: `/api/v1/seller/stores/${storeId}/returns`,
+      method: "GET",
+      params,
+      signal,
+    },
+    options
+  )
+}
+
+export const getSellerReturnsListSellerReturnsQueryKey = (
+  storeId: OrderCommonEntityId,
+  params?: SellerReturnsListSellerReturnsParams
+) => {
+  return [
+    `/api/v1/seller/stores/${storeId}/returns`,
+    ...(params ? [params] : []),
+  ] as const
+}
+
+export const getSellerReturnsListSellerReturnsQueryOptions = <
+  TData = Awaited<ReturnType<typeof sellerReturnsListSellerReturns>>,
+  TError = CommonErrorResponse,
+>(
+  storeId: OrderCommonEntityId,
+  params?: SellerReturnsListSellerReturnsParams,
+  options?: {
+    query?: Partial<
+      UseQueryOptions<
+        Awaited<ReturnType<typeof sellerReturnsListSellerReturns>>,
+        TError,
+        TData
+      >
+    >
+    request?: SecondParameter<typeof customAxiosInstance>
+  }
+) => {
+  const { query: queryOptions, request: requestOptions } = options ?? {}
+
+  const queryKey =
+    queryOptions?.queryKey ??
+    getSellerReturnsListSellerReturnsQueryKey(storeId, params)
+
+  const queryFn: QueryFunction<
+    Awaited<ReturnType<typeof sellerReturnsListSellerReturns>>
+  > = ({ signal }) =>
+    sellerReturnsListSellerReturns(storeId, params, requestOptions, signal)
+
+  return {
+    queryKey,
+    queryFn,
+    enabled: storeId !== null && storeId !== undefined,
+    ...queryOptions,
+  } as UseQueryOptions<
+    Awaited<ReturnType<typeof sellerReturnsListSellerReturns>>,
+    TError,
+    TData
+  > & { queryKey: DataTag<QueryKey, TData, TError> }
+}
+
+export type SellerReturnsListSellerReturnsQueryResult = NonNullable<
+  Awaited<ReturnType<typeof sellerReturnsListSellerReturns>>
+>
+export type SellerReturnsListSellerReturnsQueryError = CommonErrorResponse
+
+export function useSellerReturnsListSellerReturns<
+  TData = Awaited<ReturnType<typeof sellerReturnsListSellerReturns>>,
+  TError = CommonErrorResponse,
+>(
+  storeId: OrderCommonEntityId,
+  params: undefined | SellerReturnsListSellerReturnsParams,
+  options: {
+    query: Partial<
+      UseQueryOptions<
+        Awaited<ReturnType<typeof sellerReturnsListSellerReturns>>,
+        TError,
+        TData
+      >
+    > &
+      Pick<
+        DefinedInitialDataOptions<
+          Awaited<ReturnType<typeof sellerReturnsListSellerReturns>>,
+          TError,
+          Awaited<ReturnType<typeof sellerReturnsListSellerReturns>>
+        >,
+        "initialData"
+      >
+    request?: SecondParameter<typeof customAxiosInstance>
+  },
+  queryClient?: QueryClient
+): DefinedUseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, TData, TError>
+}
+export function useSellerReturnsListSellerReturns<
+  TData = Awaited<ReturnType<typeof sellerReturnsListSellerReturns>>,
+  TError = CommonErrorResponse,
+>(
+  storeId: OrderCommonEntityId,
+  params?: SellerReturnsListSellerReturnsParams,
+  options?: {
+    query?: Partial<
+      UseQueryOptions<
+        Awaited<ReturnType<typeof sellerReturnsListSellerReturns>>,
+        TError,
+        TData
+      >
+    > &
+      Pick<
+        UndefinedInitialDataOptions<
+          Awaited<ReturnType<typeof sellerReturnsListSellerReturns>>,
+          TError,
+          Awaited<ReturnType<typeof sellerReturnsListSellerReturns>>
+        >,
+        "initialData"
+      >
+    request?: SecondParameter<typeof customAxiosInstance>
+  },
+  queryClient?: QueryClient
+): UseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, TData, TError>
+}
+export function useSellerReturnsListSellerReturns<
+  TData = Awaited<ReturnType<typeof sellerReturnsListSellerReturns>>,
+  TError = CommonErrorResponse,
+>(
+  storeId: OrderCommonEntityId,
+  params?: SellerReturnsListSellerReturnsParams,
+  options?: {
+    query?: Partial<
+      UseQueryOptions<
+        Awaited<ReturnType<typeof sellerReturnsListSellerReturns>>,
+        TError,
+        TData
+      >
+    >
+    request?: SecondParameter<typeof customAxiosInstance>
+  },
+  queryClient?: QueryClient
+): UseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, TData, TError>
+}
+
+export function useSellerReturnsListSellerReturns<
+  TData = Awaited<ReturnType<typeof sellerReturnsListSellerReturns>>,
+  TError = CommonErrorResponse,
+>(
+  storeId: OrderCommonEntityId,
+  params?: SellerReturnsListSellerReturnsParams,
+  options?: {
+    query?: Partial<
+      UseQueryOptions<
+        Awaited<ReturnType<typeof sellerReturnsListSellerReturns>>,
+        TError,
+        TData
+      >
+    >
+    request?: SecondParameter<typeof customAxiosInstance>
+  },
+  queryClient?: QueryClient
+): UseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, TData, TError>
+} {
+  const queryOptions = getSellerReturnsListSellerReturnsQueryOptions(
+    storeId,
+    params,
+    options
+  )
+
+  const query = useQuery(queryOptions, queryClient) as UseQueryResult<
+    TData,
+    TError
+  > & { queryKey: DataTag<QueryKey, TData, TError> }
+
+  return { ...query, queryKey: queryOptions.queryKey }
+}
+
+/**
+ * S-032 liệt kê đánh giá sản phẩm và cửa hàng của gian hàng thuộc người bán đang đăng nhập; mới nhất trước, cùng thời điểm theo ReviewId giảm dần. Gian hàng không thuộc người bán trả 404.
+ */
+export const sellerStoreReviewsListSellerReviews = (
+  storeId: BuyerAccountAddressId,
+  params?: SellerStoreReviewsListSellerReviewsParams,
+  options?: SecondParameter<typeof customAxiosInstance>,
+  signal?: AbortSignal
+) => {
+  return customAxiosInstance<SellerReviewsSellerReviewPage>(
+    {
+      url: `/api/v1/seller/stores/${storeId}/reviews`,
+      method: "GET",
+      params,
+      signal,
+    },
+    options
+  )
+}
+
+export const getSellerStoreReviewsListSellerReviewsQueryKey = (
+  storeId: BuyerAccountAddressId,
+  params?: SellerStoreReviewsListSellerReviewsParams
+) => {
+  return [
+    `/api/v1/seller/stores/${storeId}/reviews`,
+    ...(params ? [params] : []),
+  ] as const
+}
+
+export const getSellerStoreReviewsListSellerReviewsQueryOptions = <
+  TData = Awaited<ReturnType<typeof sellerStoreReviewsListSellerReviews>>,
+  TError = CommonErrorResponse,
+>(
+  storeId: BuyerAccountAddressId,
+  params?: SellerStoreReviewsListSellerReviewsParams,
+  options?: {
+    query?: Partial<
+      UseQueryOptions<
+        Awaited<ReturnType<typeof sellerStoreReviewsListSellerReviews>>,
+        TError,
+        TData
+      >
+    >
+    request?: SecondParameter<typeof customAxiosInstance>
+  }
+) => {
+  const { query: queryOptions, request: requestOptions } = options ?? {}
+
+  const queryKey =
+    queryOptions?.queryKey ??
+    getSellerStoreReviewsListSellerReviewsQueryKey(storeId, params)
+
+  const queryFn: QueryFunction<
+    Awaited<ReturnType<typeof sellerStoreReviewsListSellerReviews>>
+  > = ({ signal }) =>
+    sellerStoreReviewsListSellerReviews(storeId, params, requestOptions, signal)
+
+  return {
+    queryKey,
+    queryFn,
+    enabled: storeId !== null && storeId !== undefined,
+    ...queryOptions,
+  } as UseQueryOptions<
+    Awaited<ReturnType<typeof sellerStoreReviewsListSellerReviews>>,
+    TError,
+    TData
+  > & { queryKey: DataTag<QueryKey, TData, TError> }
+}
+
+export type SellerStoreReviewsListSellerReviewsQueryResult = NonNullable<
+  Awaited<ReturnType<typeof sellerStoreReviewsListSellerReviews>>
+>
+export type SellerStoreReviewsListSellerReviewsQueryError = CommonErrorResponse
+
+export function useSellerStoreReviewsListSellerReviews<
+  TData = Awaited<ReturnType<typeof sellerStoreReviewsListSellerReviews>>,
+  TError = CommonErrorResponse,
+>(
+  storeId: BuyerAccountAddressId,
+  params: undefined | SellerStoreReviewsListSellerReviewsParams,
+  options: {
+    query: Partial<
+      UseQueryOptions<
+        Awaited<ReturnType<typeof sellerStoreReviewsListSellerReviews>>,
+        TError,
+        TData
+      >
+    > &
+      Pick<
+        DefinedInitialDataOptions<
+          Awaited<ReturnType<typeof sellerStoreReviewsListSellerReviews>>,
+          TError,
+          Awaited<ReturnType<typeof sellerStoreReviewsListSellerReviews>>
+        >,
+        "initialData"
+      >
+    request?: SecondParameter<typeof customAxiosInstance>
+  },
+  queryClient?: QueryClient
+): DefinedUseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, TData, TError>
+}
+export function useSellerStoreReviewsListSellerReviews<
+  TData = Awaited<ReturnType<typeof sellerStoreReviewsListSellerReviews>>,
+  TError = CommonErrorResponse,
+>(
+  storeId: BuyerAccountAddressId,
+  params?: SellerStoreReviewsListSellerReviewsParams,
+  options?: {
+    query?: Partial<
+      UseQueryOptions<
+        Awaited<ReturnType<typeof sellerStoreReviewsListSellerReviews>>,
+        TError,
+        TData
+      >
+    > &
+      Pick<
+        UndefinedInitialDataOptions<
+          Awaited<ReturnType<typeof sellerStoreReviewsListSellerReviews>>,
+          TError,
+          Awaited<ReturnType<typeof sellerStoreReviewsListSellerReviews>>
+        >,
+        "initialData"
+      >
+    request?: SecondParameter<typeof customAxiosInstance>
+  },
+  queryClient?: QueryClient
+): UseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, TData, TError>
+}
+export function useSellerStoreReviewsListSellerReviews<
+  TData = Awaited<ReturnType<typeof sellerStoreReviewsListSellerReviews>>,
+  TError = CommonErrorResponse,
+>(
+  storeId: BuyerAccountAddressId,
+  params?: SellerStoreReviewsListSellerReviewsParams,
+  options?: {
+    query?: Partial<
+      UseQueryOptions<
+        Awaited<ReturnType<typeof sellerStoreReviewsListSellerReviews>>,
+        TError,
+        TData
+      >
+    >
+    request?: SecondParameter<typeof customAxiosInstance>
+  },
+  queryClient?: QueryClient
+): UseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, TData, TError>
+}
+
+export function useSellerStoreReviewsListSellerReviews<
+  TData = Awaited<ReturnType<typeof sellerStoreReviewsListSellerReviews>>,
+  TError = CommonErrorResponse,
+>(
+  storeId: BuyerAccountAddressId,
+  params?: SellerStoreReviewsListSellerReviewsParams,
+  options?: {
+    query?: Partial<
+      UseQueryOptions<
+        Awaited<ReturnType<typeof sellerStoreReviewsListSellerReviews>>,
+        TError,
+        TData
+      >
+    >
+    request?: SecondParameter<typeof customAxiosInstance>
+  },
+  queryClient?: QueryClient
+): UseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, TData, TError>
+} {
+  const queryOptions = getSellerStoreReviewsListSellerReviewsQueryOptions(
+    storeId,
+    params,
+    options
+  )
+
+  const query = useQuery(queryOptions, queryClient) as UseQueryResult<
+    TData,
+    TError
+  > & { queryKey: DataTag<QueryKey, TData, TError> }
+
+  return { ...query, queryKey: queryOptions.queryKey }
+}
+
+/**
+ * S-033 phản hồi một lần cho đánh giá thuộc gian hàng; không sửa hoặc xóa. Đã phản hồi trả 409. Ghi phản hồi và thông báo người mua trong cùng giao dịch.
+ */
+export const sellerStoreReviewsReplyToReview = (
+  storeId: BuyerAccountAddressId,
+  reviewId: ShopReviewsReviewId,
+  sellerReviewsReplyInput: SellerReviewsReplyInput,
+  options?: SecondParameter<typeof customAxiosInstance>,
+  signal?: AbortSignal
+) => {
+  return customAxiosInstance<SellerReviewsSellerReview>(
+    {
+      url: `/api/v1/seller/stores/${storeId}/reviews/${reviewId}/reply`,
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      data: sellerReviewsReplyInput,
+      signal,
+    },
+    options
+  )
+}
+
+export const getSellerStoreReviewsReplyToReviewMutationOptions = <
+  TError = CommonErrorResponse,
+  TContext = unknown,
+>(options?: {
+  mutation?: UseMutationOptions<
+    Awaited<ReturnType<typeof sellerStoreReviewsReplyToReview>>,
+    TError,
+    {
+      storeId: BuyerAccountAddressId
+      reviewId: ShopReviewsReviewId
+      data: SellerReviewsReplyInput
+    },
+    TContext
+  >
+  request?: SecondParameter<typeof customAxiosInstance>
+}): UseMutationOptions<
+  Awaited<ReturnType<typeof sellerStoreReviewsReplyToReview>>,
+  TError,
+  {
+    storeId: BuyerAccountAddressId
+    reviewId: ShopReviewsReviewId
+    data: SellerReviewsReplyInput
+  },
+  TContext
+> => {
+  const mutationKey = ["sellerStoreReviewsReplyToReview"]
+  const { mutation: mutationOptions, request: requestOptions } = options
+    ? options.mutation &&
+      "mutationKey" in options.mutation &&
+      options.mutation.mutationKey
+      ? options
+      : { ...options, mutation: { ...options.mutation, mutationKey } }
+    : { mutation: { mutationKey }, request: undefined }
+
+  const mutationFn: MutationFunction<
+    Awaited<ReturnType<typeof sellerStoreReviewsReplyToReview>>,
+    {
+      storeId: BuyerAccountAddressId
+      reviewId: ShopReviewsReviewId
+      data: SellerReviewsReplyInput
+    }
+  > = (props) => {
+    const { storeId, reviewId, data } = props ?? {}
+
+    return sellerStoreReviewsReplyToReview(
+      storeId,
+      reviewId,
+      data,
+      requestOptions
+    )
+  }
+
+  return { mutationFn, ...mutationOptions }
+}
+
+export type SellerStoreReviewsReplyToReviewMutationResult = NonNullable<
+  Awaited<ReturnType<typeof sellerStoreReviewsReplyToReview>>
+>
+export type SellerStoreReviewsReplyToReviewMutationBody =
+  SellerReviewsReplyInput
+export type SellerStoreReviewsReplyToReviewMutationError = CommonErrorResponse
+
+export const useSellerStoreReviewsReplyToReview = <
+  TError = CommonErrorResponse,
+  TContext = unknown,
+>(
+  options?: {
+    mutation?: UseMutationOptions<
+      Awaited<ReturnType<typeof sellerStoreReviewsReplyToReview>>,
+      TError,
+      {
+        storeId: BuyerAccountAddressId
+        reviewId: ShopReviewsReviewId
+        data: SellerReviewsReplyInput
+      },
+      TContext
+    >
+    request?: SecondParameter<typeof customAxiosInstance>
+  },
+  queryClient?: QueryClient
+): UseMutationResult<
+  Awaited<ReturnType<typeof sellerStoreReviewsReplyToReview>>,
+  TError,
+  {
+    storeId: BuyerAccountAddressId
+    reviewId: ShopReviewsReviewId
+    data: SellerReviewsReplyInput
+  },
+  TContext
+> => {
+  return useMutation(
+    getSellerStoreReviewsReplyToReviewMutationOptions(options),
+    queryClient
+  )
+}
+
+/**
+ * Danh sách quản lý/lịch sử đăng video của cửa hàng, mới nhất trước (createdAt giảm dần, videoId giảm dần).
+ */
+export const sellerShortVideosList = (
+  storeId: BuyerAccountAddressId,
+  params?: SellerShortVideosListParams,
+  options?: SecondParameter<typeof customAxiosInstance>,
+  signal?: AbortSignal
+) => {
+  return customAxiosInstance<SellerShortVideosShortVideoList>(
+    {
+      url: `/api/v1/seller/stores/${storeId}/short-videos`,
+      method: "GET",
+      params,
+      signal,
+    },
+    options
+  )
+}
+
+export const getSellerShortVideosListQueryKey = (
+  storeId: BuyerAccountAddressId,
+  params?: SellerShortVideosListParams
+) => {
+  return [
+    `/api/v1/seller/stores/${storeId}/short-videos`,
+    ...(params ? [params] : []),
+  ] as const
+}
+
+export const getSellerShortVideosListQueryOptions = <
+  TData = Awaited<ReturnType<typeof sellerShortVideosList>>,
+  TError = CommonErrorResponse,
+>(
+  storeId: BuyerAccountAddressId,
+  params?: SellerShortVideosListParams,
+  options?: {
+    query?: Partial<
+      UseQueryOptions<
+        Awaited<ReturnType<typeof sellerShortVideosList>>,
+        TError,
+        TData
+      >
+    >
+    request?: SecondParameter<typeof customAxiosInstance>
+  }
+) => {
+  const { query: queryOptions, request: requestOptions } = options ?? {}
+
+  const queryKey =
+    queryOptions?.queryKey ?? getSellerShortVideosListQueryKey(storeId, params)
+
+  const queryFn: QueryFunction<
+    Awaited<ReturnType<typeof sellerShortVideosList>>
+  > = ({ signal }) =>
+    sellerShortVideosList(storeId, params, requestOptions, signal)
+
+  return {
+    queryKey,
+    queryFn,
+    enabled: storeId !== null && storeId !== undefined,
+    ...queryOptions,
+  } as UseQueryOptions<
+    Awaited<ReturnType<typeof sellerShortVideosList>>,
+    TError,
+    TData
+  > & { queryKey: DataTag<QueryKey, TData, TError> }
+}
+
+export type SellerShortVideosListQueryResult = NonNullable<
+  Awaited<ReturnType<typeof sellerShortVideosList>>
+>
+export type SellerShortVideosListQueryError = CommonErrorResponse
+
+export function useSellerShortVideosList<
+  TData = Awaited<ReturnType<typeof sellerShortVideosList>>,
+  TError = CommonErrorResponse,
+>(
+  storeId: BuyerAccountAddressId,
+  params: undefined | SellerShortVideosListParams,
+  options: {
+    query: Partial<
+      UseQueryOptions<
+        Awaited<ReturnType<typeof sellerShortVideosList>>,
+        TError,
+        TData
+      >
+    > &
+      Pick<
+        DefinedInitialDataOptions<
+          Awaited<ReturnType<typeof sellerShortVideosList>>,
+          TError,
+          Awaited<ReturnType<typeof sellerShortVideosList>>
+        >,
+        "initialData"
+      >
+    request?: SecondParameter<typeof customAxiosInstance>
+  },
+  queryClient?: QueryClient
+): DefinedUseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, TData, TError>
+}
+export function useSellerShortVideosList<
+  TData = Awaited<ReturnType<typeof sellerShortVideosList>>,
+  TError = CommonErrorResponse,
+>(
+  storeId: BuyerAccountAddressId,
+  params?: SellerShortVideosListParams,
+  options?: {
+    query?: Partial<
+      UseQueryOptions<
+        Awaited<ReturnType<typeof sellerShortVideosList>>,
+        TError,
+        TData
+      >
+    > &
+      Pick<
+        UndefinedInitialDataOptions<
+          Awaited<ReturnType<typeof sellerShortVideosList>>,
+          TError,
+          Awaited<ReturnType<typeof sellerShortVideosList>>
+        >,
+        "initialData"
+      >
+    request?: SecondParameter<typeof customAxiosInstance>
+  },
+  queryClient?: QueryClient
+): UseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, TData, TError>
+}
+export function useSellerShortVideosList<
+  TData = Awaited<ReturnType<typeof sellerShortVideosList>>,
+  TError = CommonErrorResponse,
+>(
+  storeId: BuyerAccountAddressId,
+  params?: SellerShortVideosListParams,
+  options?: {
+    query?: Partial<
+      UseQueryOptions<
+        Awaited<ReturnType<typeof sellerShortVideosList>>,
+        TError,
+        TData
+      >
+    >
+    request?: SecondParameter<typeof customAxiosInstance>
+  },
+  queryClient?: QueryClient
+): UseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, TData, TError>
+}
+
+export function useSellerShortVideosList<
+  TData = Awaited<ReturnType<typeof sellerShortVideosList>>,
+  TError = CommonErrorResponse,
+>(
+  storeId: BuyerAccountAddressId,
+  params?: SellerShortVideosListParams,
+  options?: {
+    query?: Partial<
+      UseQueryOptions<
+        Awaited<ReturnType<typeof sellerShortVideosList>>,
+        TError,
+        TData
+      >
+    >
+    request?: SecondParameter<typeof customAxiosInstance>
+  },
+  queryClient?: QueryClient
+): UseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, TData, TError>
+} {
+  const queryOptions = getSellerShortVideosListQueryOptions(
+    storeId,
+    params,
+    options
+  )
+
+  const query = useQuery(queryOptions, queryClient) as UseQueryResult<
+    TData,
+    TError
+  > & { queryKey: DataTag<QueryKey, TData, TError> }
+
+  return { ...query, queryKey: queryOptions.queryKey }
+}
+
+/**
+ * S-059 đăng video ngắn; công bố ngay, không qua duyệt thủ công.
+ */
+export const sellerShortVideosCreate = (
+  storeId: BuyerAccountAddressId,
+  sellerShortVideosShortVideoInput: SellerShortVideosShortVideoInput,
+  options?: SecondParameter<typeof customAxiosInstance>,
+  signal?: AbortSignal
+) => {
+  return customAxiosInstance<SellerShortVideosShortVideo>(
+    {
+      url: `/api/v1/seller/stores/${storeId}/short-videos`,
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      data: sellerShortVideosShortVideoInput,
+      signal,
+    },
+    options
+  )
+}
+
+export const getSellerShortVideosCreateMutationOptions = <
+  TError = CommonErrorResponse,
+  TContext = unknown,
+>(options?: {
+  mutation?: UseMutationOptions<
+    Awaited<ReturnType<typeof sellerShortVideosCreate>>,
+    TError,
+    { storeId: BuyerAccountAddressId; data: SellerShortVideosShortVideoInput },
+    TContext
+  >
+  request?: SecondParameter<typeof customAxiosInstance>
+}): UseMutationOptions<
+  Awaited<ReturnType<typeof sellerShortVideosCreate>>,
+  TError,
+  { storeId: BuyerAccountAddressId; data: SellerShortVideosShortVideoInput },
+  TContext
+> => {
+  const mutationKey = ["sellerShortVideosCreate"]
+  const { mutation: mutationOptions, request: requestOptions } = options
+    ? options.mutation &&
+      "mutationKey" in options.mutation &&
+      options.mutation.mutationKey
+      ? options
+      : { ...options, mutation: { ...options.mutation, mutationKey } }
+    : { mutation: { mutationKey }, request: undefined }
+
+  const mutationFn: MutationFunction<
+    Awaited<ReturnType<typeof sellerShortVideosCreate>>,
+    { storeId: BuyerAccountAddressId; data: SellerShortVideosShortVideoInput }
+  > = (props) => {
+    const { storeId, data } = props ?? {}
+
+    return sellerShortVideosCreate(storeId, data, requestOptions)
+  }
+
+  return { mutationFn, ...mutationOptions }
+}
+
+export type SellerShortVideosCreateMutationResult = NonNullable<
+  Awaited<ReturnType<typeof sellerShortVideosCreate>>
+>
+export type SellerShortVideosCreateMutationBody =
+  SellerShortVideosShortVideoInput
+export type SellerShortVideosCreateMutationError = CommonErrorResponse
+
+export const useSellerShortVideosCreate = <
+  TError = CommonErrorResponse,
+  TContext = unknown,
+>(
+  options?: {
+    mutation?: UseMutationOptions<
+      Awaited<ReturnType<typeof sellerShortVideosCreate>>,
+      TError,
+      {
+        storeId: BuyerAccountAddressId
+        data: SellerShortVideosShortVideoInput
+      },
+      TContext
+    >
+    request?: SecondParameter<typeof customAxiosInstance>
+  },
+  queryClient?: QueryClient
+): UseMutationResult<
+  Awaited<ReturnType<typeof sellerShortVideosCreate>>,
+  TError,
+  { storeId: BuyerAccountAddressId; data: SellerShortVideosShortVideoInput },
+  TContext
+> => {
+  return useMutation(
+    getSellerShortVideosCreateMutationOptions(options),
+    queryClient
+  )
+}
+
+export const sellerShortVideosGetShortVideo = (
+  storeId: BuyerAccountAddressId,
+  videoId: BuyerAccountAddressId,
+  options?: SecondParameter<typeof customAxiosInstance>,
+  signal?: AbortSignal
+) => {
+  return customAxiosInstance<SellerShortVideosShortVideo>(
+    {
+      url: `/api/v1/seller/stores/${storeId}/short-videos/${videoId}`,
+      method: "GET",
+      signal,
+    },
+    options
+  )
+}
+
+export const getSellerShortVideosGetShortVideoQueryKey = (
+  storeId: BuyerAccountAddressId,
+  videoId: BuyerAccountAddressId
+) => {
+  return [`/api/v1/seller/stores/${storeId}/short-videos/${videoId}`] as const
+}
+
+export const getSellerShortVideosGetShortVideoQueryOptions = <
+  TData = Awaited<ReturnType<typeof sellerShortVideosGetShortVideo>>,
+  TError = CommonErrorResponse,
+>(
+  storeId: BuyerAccountAddressId,
+  videoId: BuyerAccountAddressId,
+  options?: {
+    query?: Partial<
+      UseQueryOptions<
+        Awaited<ReturnType<typeof sellerShortVideosGetShortVideo>>,
+        TError,
+        TData
+      >
+    >
+    request?: SecondParameter<typeof customAxiosInstance>
+  }
+) => {
+  const { query: queryOptions, request: requestOptions } = options ?? {}
+
+  const queryKey =
+    queryOptions?.queryKey ??
+    getSellerShortVideosGetShortVideoQueryKey(storeId, videoId)
+
+  const queryFn: QueryFunction<
+    Awaited<ReturnType<typeof sellerShortVideosGetShortVideo>>
+  > = ({ signal }) =>
+    sellerShortVideosGetShortVideo(storeId, videoId, requestOptions, signal)
+
+  return {
+    queryKey,
+    queryFn,
+    enabled:
+      storeId !== null &&
+      storeId !== undefined &&
+      videoId !== null &&
+      videoId !== undefined,
+    ...queryOptions,
+  } as UseQueryOptions<
+    Awaited<ReturnType<typeof sellerShortVideosGetShortVideo>>,
+    TError,
+    TData
+  > & { queryKey: DataTag<QueryKey, TData, TError> }
+}
+
+export type SellerShortVideosGetShortVideoQueryResult = NonNullable<
+  Awaited<ReturnType<typeof sellerShortVideosGetShortVideo>>
+>
+export type SellerShortVideosGetShortVideoQueryError = CommonErrorResponse
+
+export function useSellerShortVideosGetShortVideo<
+  TData = Awaited<ReturnType<typeof sellerShortVideosGetShortVideo>>,
+  TError = CommonErrorResponse,
+>(
+  storeId: BuyerAccountAddressId,
+  videoId: BuyerAccountAddressId,
+  options: {
+    query: Partial<
+      UseQueryOptions<
+        Awaited<ReturnType<typeof sellerShortVideosGetShortVideo>>,
+        TError,
+        TData
+      >
+    > &
+      Pick<
+        DefinedInitialDataOptions<
+          Awaited<ReturnType<typeof sellerShortVideosGetShortVideo>>,
+          TError,
+          Awaited<ReturnType<typeof sellerShortVideosGetShortVideo>>
+        >,
+        "initialData"
+      >
+    request?: SecondParameter<typeof customAxiosInstance>
+  },
+  queryClient?: QueryClient
+): DefinedUseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, TData, TError>
+}
+export function useSellerShortVideosGetShortVideo<
+  TData = Awaited<ReturnType<typeof sellerShortVideosGetShortVideo>>,
+  TError = CommonErrorResponse,
+>(
+  storeId: BuyerAccountAddressId,
+  videoId: BuyerAccountAddressId,
+  options?: {
+    query?: Partial<
+      UseQueryOptions<
+        Awaited<ReturnType<typeof sellerShortVideosGetShortVideo>>,
+        TError,
+        TData
+      >
+    > &
+      Pick<
+        UndefinedInitialDataOptions<
+          Awaited<ReturnType<typeof sellerShortVideosGetShortVideo>>,
+          TError,
+          Awaited<ReturnType<typeof sellerShortVideosGetShortVideo>>
+        >,
+        "initialData"
+      >
+    request?: SecondParameter<typeof customAxiosInstance>
+  },
+  queryClient?: QueryClient
+): UseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, TData, TError>
+}
+export function useSellerShortVideosGetShortVideo<
+  TData = Awaited<ReturnType<typeof sellerShortVideosGetShortVideo>>,
+  TError = CommonErrorResponse,
+>(
+  storeId: BuyerAccountAddressId,
+  videoId: BuyerAccountAddressId,
+  options?: {
+    query?: Partial<
+      UseQueryOptions<
+        Awaited<ReturnType<typeof sellerShortVideosGetShortVideo>>,
+        TError,
+        TData
+      >
+    >
+    request?: SecondParameter<typeof customAxiosInstance>
+  },
+  queryClient?: QueryClient
+): UseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, TData, TError>
+}
+
+export function useSellerShortVideosGetShortVideo<
+  TData = Awaited<ReturnType<typeof sellerShortVideosGetShortVideo>>,
+  TError = CommonErrorResponse,
+>(
+  storeId: BuyerAccountAddressId,
+  videoId: BuyerAccountAddressId,
+  options?: {
+    query?: Partial<
+      UseQueryOptions<
+        Awaited<ReturnType<typeof sellerShortVideosGetShortVideo>>,
+        TError,
+        TData
+      >
+    >
+    request?: SecondParameter<typeof customAxiosInstance>
+  },
+  queryClient?: QueryClient
+): UseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, TData, TError>
+} {
+  const queryOptions = getSellerShortVideosGetShortVideoQueryOptions(
+    storeId,
+    videoId,
+    options
+  )
+
+  const query = useQuery(queryOptions, queryClient) as UseQueryResult<
+    TData,
+    TError
+  > & { queryKey: DataTag<QueryKey, TData, TError> }
+
+  return { ...query, queryKey: queryOptions.queryKey }
+}
+
+/**
+ * S-060 cập nhật một phần.
+ */
+export const sellerShortVideosUpdate = (
+  storeId: BuyerAccountAddressId,
+  videoId: BuyerAccountAddressId,
+  sellerShortVideosShortVideoUpdate: SellerShortVideosShortVideoUpdate,
+  options?: SecondParameter<typeof customAxiosInstance>,
+  signal?: AbortSignal
+) => {
+  return customAxiosInstance<SellerShortVideosShortVideo>(
+    {
+      url: `/api/v1/seller/stores/${storeId}/short-videos/${videoId}`,
+      method: "PATCH",
+      headers: { "Content-Type": "application/json" },
+      data: sellerShortVideosShortVideoUpdate,
+      signal,
+    },
+    options
+  )
+}
+
+export const getSellerShortVideosUpdateMutationOptions = <
+  TError = CommonErrorResponse,
+  TContext = unknown,
+>(options?: {
+  mutation?: UseMutationOptions<
+    Awaited<ReturnType<typeof sellerShortVideosUpdate>>,
+    TError,
+    {
+      storeId: BuyerAccountAddressId
+      videoId: BuyerAccountAddressId
+      data: SellerShortVideosShortVideoUpdate
+    },
+    TContext
+  >
+  request?: SecondParameter<typeof customAxiosInstance>
+}): UseMutationOptions<
+  Awaited<ReturnType<typeof sellerShortVideosUpdate>>,
+  TError,
+  {
+    storeId: BuyerAccountAddressId
+    videoId: BuyerAccountAddressId
+    data: SellerShortVideosShortVideoUpdate
+  },
+  TContext
+> => {
+  const mutationKey = ["sellerShortVideosUpdate"]
+  const { mutation: mutationOptions, request: requestOptions } = options
+    ? options.mutation &&
+      "mutationKey" in options.mutation &&
+      options.mutation.mutationKey
+      ? options
+      : { ...options, mutation: { ...options.mutation, mutationKey } }
+    : { mutation: { mutationKey }, request: undefined }
+
+  const mutationFn: MutationFunction<
+    Awaited<ReturnType<typeof sellerShortVideosUpdate>>,
+    {
+      storeId: BuyerAccountAddressId
+      videoId: BuyerAccountAddressId
+      data: SellerShortVideosShortVideoUpdate
+    }
+  > = (props) => {
+    const { storeId, videoId, data } = props ?? {}
+
+    return sellerShortVideosUpdate(storeId, videoId, data, requestOptions)
+  }
+
+  return { mutationFn, ...mutationOptions }
+}
+
+export type SellerShortVideosUpdateMutationResult = NonNullable<
+  Awaited<ReturnType<typeof sellerShortVideosUpdate>>
+>
+export type SellerShortVideosUpdateMutationBody =
+  SellerShortVideosShortVideoUpdate
+export type SellerShortVideosUpdateMutationError = CommonErrorResponse
+
+export const useSellerShortVideosUpdate = <
+  TError = CommonErrorResponse,
+  TContext = unknown,
+>(
+  options?: {
+    mutation?: UseMutationOptions<
+      Awaited<ReturnType<typeof sellerShortVideosUpdate>>,
+      TError,
+      {
+        storeId: BuyerAccountAddressId
+        videoId: BuyerAccountAddressId
+        data: SellerShortVideosShortVideoUpdate
+      },
+      TContext
+    >
+    request?: SecondParameter<typeof customAxiosInstance>
+  },
+  queryClient?: QueryClient
+): UseMutationResult<
+  Awaited<ReturnType<typeof sellerShortVideosUpdate>>,
+  TError,
+  {
+    storeId: BuyerAccountAddressId
+    videoId: BuyerAccountAddressId
+    data: SellerShortVideosShortVideoUpdate
+  },
+  TContext
+> => {
+  return useMutation(
+    getSellerShortVideosUpdateMutationOptions(options),
+    queryClient
+  )
+}
+
+/**
+ * S-061 gỡ video bằng xóa cứng (R-23): xóa bản ghi video và liên kết sản phẩm gắn kèm; sau khi gỡ không còn trong danh sách, chi tiết hay bề mặt công khai. Không đếm lượt xem.
+ */
+export const sellerShortVideosRemove = (
+  storeId: BuyerAccountAddressId,
+  videoId: BuyerAccountAddressId,
+  options?: SecondParameter<typeof customAxiosInstance>,
+  signal?: AbortSignal
+) => {
+  return customAxiosInstance<void>(
+    {
+      url: `/api/v1/seller/stores/${storeId}/short-videos/${videoId}`,
+      method: "DELETE",
+      signal,
+    },
+    options
+  )
+}
+
+export const getSellerShortVideosRemoveMutationOptions = <
+  TError = CommonErrorResponse,
+  TContext = unknown,
+>(options?: {
+  mutation?: UseMutationOptions<
+    Awaited<ReturnType<typeof sellerShortVideosRemove>>,
+    TError,
+    { storeId: BuyerAccountAddressId; videoId: BuyerAccountAddressId },
+    TContext
+  >
+  request?: SecondParameter<typeof customAxiosInstance>
+}): UseMutationOptions<
+  Awaited<ReturnType<typeof sellerShortVideosRemove>>,
+  TError,
+  { storeId: BuyerAccountAddressId; videoId: BuyerAccountAddressId },
+  TContext
+> => {
+  const mutationKey = ["sellerShortVideosRemove"]
+  const { mutation: mutationOptions, request: requestOptions } = options
+    ? options.mutation &&
+      "mutationKey" in options.mutation &&
+      options.mutation.mutationKey
+      ? options
+      : { ...options, mutation: { ...options.mutation, mutationKey } }
+    : { mutation: { mutationKey }, request: undefined }
+
+  const mutationFn: MutationFunction<
+    Awaited<ReturnType<typeof sellerShortVideosRemove>>,
+    { storeId: BuyerAccountAddressId; videoId: BuyerAccountAddressId }
+  > = (props) => {
+    const { storeId, videoId } = props ?? {}
+
+    return sellerShortVideosRemove(storeId, videoId, requestOptions)
+  }
+
+  return { mutationFn, ...mutationOptions }
+}
+
+export type SellerShortVideosRemoveMutationResult = NonNullable<
+  Awaited<ReturnType<typeof sellerShortVideosRemove>>
+>
+
+export type SellerShortVideosRemoveMutationError = CommonErrorResponse
+
+export const useSellerShortVideosRemove = <
+  TError = CommonErrorResponse,
+  TContext = unknown,
+>(
+  options?: {
+    mutation?: UseMutationOptions<
+      Awaited<ReturnType<typeof sellerShortVideosRemove>>,
+      TError,
+      { storeId: BuyerAccountAddressId; videoId: BuyerAccountAddressId },
+      TContext
+    >
+    request?: SecondParameter<typeof customAxiosInstance>
+  },
+  queryClient?: QueryClient
+): UseMutationResult<
+  Awaited<ReturnType<typeof sellerShortVideosRemove>>,
+  TError,
+  { storeId: BuyerAccountAddressId; videoId: BuyerAccountAddressId },
+  TContext
+> => {
+  return useMutation(
+    getSellerShortVideosRemoveMutationOptions(options),
+    queryClient
+  )
+}
+
+/**
+ * Gửi lại hồ sơ cửa hàng ChuaNop/TuChoi để duyệt. Cần đã lưu hồ sơ chủ (400 OWNER_PROFILE_REQUIRED); nhân viên có quyền duyệt nhận thông báo trong cùng giao dịch.
+ */
 export const sellerStoreSubmissionSubmit = (
   storeId: BuyerAccountAddressId,
   options?: SecondParameter<typeof customAxiosInstance>,
@@ -4987,4 +17350,2579 @@ export const useSellerStoreSubmissionSubmit = <
     getSellerStoreSubmissionSubmitMutationOptions(options),
     queryClient
   )
+}
+
+/**
+ * Danh sách voucher của gian hàng, mới tạo trước (createdAt giảm dần, rồi voucherId giảm dần).
+ */
+export const storeVouchersList = (
+  storeId: BuyerAccountAddressId,
+  params?: StoreVouchersListParams,
+  options?: SecondParameter<typeof customAxiosInstance>,
+  signal?: AbortSignal
+) => {
+  return customAxiosInstance<StoreVouchersList200>(
+    {
+      url: `/api/v1/seller/stores/${storeId}/vouchers`,
+      method: "GET",
+      params,
+      signal,
+    },
+    options
+  )
+}
+
+export const getStoreVouchersListQueryKey = (
+  storeId: BuyerAccountAddressId,
+  params?: StoreVouchersListParams
+) => {
+  return [
+    `/api/v1/seller/stores/${storeId}/vouchers`,
+    ...(params ? [params] : []),
+  ] as const
+}
+
+export const getStoreVouchersListQueryOptions = <
+  TData = Awaited<ReturnType<typeof storeVouchersList>>,
+  TError = CommonErrorResponse,
+>(
+  storeId: BuyerAccountAddressId,
+  params?: StoreVouchersListParams,
+  options?: {
+    query?: Partial<
+      UseQueryOptions<
+        Awaited<ReturnType<typeof storeVouchersList>>,
+        TError,
+        TData
+      >
+    >
+    request?: SecondParameter<typeof customAxiosInstance>
+  }
+) => {
+  const { query: queryOptions, request: requestOptions } = options ?? {}
+
+  const queryKey =
+    queryOptions?.queryKey ?? getStoreVouchersListQueryKey(storeId, params)
+
+  const queryFn: QueryFunction<
+    Awaited<ReturnType<typeof storeVouchersList>>
+  > = ({ signal }) => storeVouchersList(storeId, params, requestOptions, signal)
+
+  return {
+    queryKey,
+    queryFn,
+    enabled: storeId !== null && storeId !== undefined,
+    ...queryOptions,
+  } as UseQueryOptions<
+    Awaited<ReturnType<typeof storeVouchersList>>,
+    TError,
+    TData
+  > & { queryKey: DataTag<QueryKey, TData, TError> }
+}
+
+export type StoreVouchersListQueryResult = NonNullable<
+  Awaited<ReturnType<typeof storeVouchersList>>
+>
+export type StoreVouchersListQueryError = CommonErrorResponse
+
+export function useStoreVouchersList<
+  TData = Awaited<ReturnType<typeof storeVouchersList>>,
+  TError = CommonErrorResponse,
+>(
+  storeId: BuyerAccountAddressId,
+  params: undefined | StoreVouchersListParams,
+  options: {
+    query: Partial<
+      UseQueryOptions<
+        Awaited<ReturnType<typeof storeVouchersList>>,
+        TError,
+        TData
+      >
+    > &
+      Pick<
+        DefinedInitialDataOptions<
+          Awaited<ReturnType<typeof storeVouchersList>>,
+          TError,
+          Awaited<ReturnType<typeof storeVouchersList>>
+        >,
+        "initialData"
+      >
+    request?: SecondParameter<typeof customAxiosInstance>
+  },
+  queryClient?: QueryClient
+): DefinedUseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, TData, TError>
+}
+export function useStoreVouchersList<
+  TData = Awaited<ReturnType<typeof storeVouchersList>>,
+  TError = CommonErrorResponse,
+>(
+  storeId: BuyerAccountAddressId,
+  params?: StoreVouchersListParams,
+  options?: {
+    query?: Partial<
+      UseQueryOptions<
+        Awaited<ReturnType<typeof storeVouchersList>>,
+        TError,
+        TData
+      >
+    > &
+      Pick<
+        UndefinedInitialDataOptions<
+          Awaited<ReturnType<typeof storeVouchersList>>,
+          TError,
+          Awaited<ReturnType<typeof storeVouchersList>>
+        >,
+        "initialData"
+      >
+    request?: SecondParameter<typeof customAxiosInstance>
+  },
+  queryClient?: QueryClient
+): UseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, TData, TError>
+}
+export function useStoreVouchersList<
+  TData = Awaited<ReturnType<typeof storeVouchersList>>,
+  TError = CommonErrorResponse,
+>(
+  storeId: BuyerAccountAddressId,
+  params?: StoreVouchersListParams,
+  options?: {
+    query?: Partial<
+      UseQueryOptions<
+        Awaited<ReturnType<typeof storeVouchersList>>,
+        TError,
+        TData
+      >
+    >
+    request?: SecondParameter<typeof customAxiosInstance>
+  },
+  queryClient?: QueryClient
+): UseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, TData, TError>
+}
+
+export function useStoreVouchersList<
+  TData = Awaited<ReturnType<typeof storeVouchersList>>,
+  TError = CommonErrorResponse,
+>(
+  storeId: BuyerAccountAddressId,
+  params?: StoreVouchersListParams,
+  options?: {
+    query?: Partial<
+      UseQueryOptions<
+        Awaited<ReturnType<typeof storeVouchersList>>,
+        TError,
+        TData
+      >
+    >
+    request?: SecondParameter<typeof customAxiosInstance>
+  },
+  queryClient?: QueryClient
+): UseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, TData, TError>
+} {
+  const queryOptions = getStoreVouchersListQueryOptions(
+    storeId,
+    params,
+    options
+  )
+
+  const query = useQuery(queryOptions, queryClient) as UseQueryResult<
+    TData,
+    TError
+  > & { queryKey: DataTag<QueryKey, TData, TError> }
+
+  return { ...query, queryKey: queryOptions.queryKey }
+}
+
+/**
+ * S-052: tạo voucher. Mã trùng với voucher khác của cùng gian hàng trả 409; trùng mã với gian hàng khác được phép (R-21).
+ */
+export const storeVouchersCreate = (
+  storeId: BuyerAccountAddressId,
+  sellerVouchersVoucherInput: SellerVouchersVoucherInput,
+  options?: SecondParameter<typeof customAxiosInstance>,
+  signal?: AbortSignal
+) => {
+  return customAxiosInstance<SellerVouchersVoucher>(
+    {
+      url: `/api/v1/seller/stores/${storeId}/vouchers`,
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      data: sellerVouchersVoucherInput,
+      signal,
+    },
+    options
+  )
+}
+
+export const getStoreVouchersCreateMutationOptions = <
+  TError = CommonErrorResponse,
+  TContext = unknown,
+>(options?: {
+  mutation?: UseMutationOptions<
+    Awaited<ReturnType<typeof storeVouchersCreate>>,
+    TError,
+    { storeId: BuyerAccountAddressId; data: SellerVouchersVoucherInput },
+    TContext
+  >
+  request?: SecondParameter<typeof customAxiosInstance>
+}): UseMutationOptions<
+  Awaited<ReturnType<typeof storeVouchersCreate>>,
+  TError,
+  { storeId: BuyerAccountAddressId; data: SellerVouchersVoucherInput },
+  TContext
+> => {
+  const mutationKey = ["storeVouchersCreate"]
+  const { mutation: mutationOptions, request: requestOptions } = options
+    ? options.mutation &&
+      "mutationKey" in options.mutation &&
+      options.mutation.mutationKey
+      ? options
+      : { ...options, mutation: { ...options.mutation, mutationKey } }
+    : { mutation: { mutationKey }, request: undefined }
+
+  const mutationFn: MutationFunction<
+    Awaited<ReturnType<typeof storeVouchersCreate>>,
+    { storeId: BuyerAccountAddressId; data: SellerVouchersVoucherInput }
+  > = (props) => {
+    const { storeId, data } = props ?? {}
+
+    return storeVouchersCreate(storeId, data, requestOptions)
+  }
+
+  return { mutationFn, ...mutationOptions }
+}
+
+export type StoreVouchersCreateMutationResult = NonNullable<
+  Awaited<ReturnType<typeof storeVouchersCreate>>
+>
+export type StoreVouchersCreateMutationBody = SellerVouchersVoucherInput
+export type StoreVouchersCreateMutationError = CommonErrorResponse
+
+export const useStoreVouchersCreate = <
+  TError = CommonErrorResponse,
+  TContext = unknown,
+>(
+  options?: {
+    mutation?: UseMutationOptions<
+      Awaited<ReturnType<typeof storeVouchersCreate>>,
+      TError,
+      { storeId: BuyerAccountAddressId; data: SellerVouchersVoucherInput },
+      TContext
+    >
+    request?: SecondParameter<typeof customAxiosInstance>
+  },
+  queryClient?: QueryClient
+): UseMutationResult<
+  Awaited<ReturnType<typeof storeVouchersCreate>>,
+  TError,
+  { storeId: BuyerAccountAddressId; data: SellerVouchersVoucherInput },
+  TContext
+> => {
+  return useMutation(
+    getStoreVouchersCreateMutationOptions(options),
+    queryClient
+  )
+}
+
+/**
+ * Chi tiết voucher (chỉ đọc; voucher không sửa sau khi tạo, R-21).
+ */
+export const storeVouchersGetVoucher = (
+  storeId: BuyerAccountAddressId,
+  voucherId: BuyerAccountAddressId,
+  options?: SecondParameter<typeof customAxiosInstance>,
+  signal?: AbortSignal
+) => {
+  return customAxiosInstance<SellerVouchersVoucher>(
+    {
+      url: `/api/v1/seller/stores/${storeId}/vouchers/${voucherId}`,
+      method: "GET",
+      signal,
+    },
+    options
+  )
+}
+
+export const getStoreVouchersGetVoucherQueryKey = (
+  storeId: BuyerAccountAddressId,
+  voucherId: BuyerAccountAddressId
+) => {
+  return [`/api/v1/seller/stores/${storeId}/vouchers/${voucherId}`] as const
+}
+
+export const getStoreVouchersGetVoucherQueryOptions = <
+  TData = Awaited<ReturnType<typeof storeVouchersGetVoucher>>,
+  TError = CommonErrorResponse,
+>(
+  storeId: BuyerAccountAddressId,
+  voucherId: BuyerAccountAddressId,
+  options?: {
+    query?: Partial<
+      UseQueryOptions<
+        Awaited<ReturnType<typeof storeVouchersGetVoucher>>,
+        TError,
+        TData
+      >
+    >
+    request?: SecondParameter<typeof customAxiosInstance>
+  }
+) => {
+  const { query: queryOptions, request: requestOptions } = options ?? {}
+
+  const queryKey =
+    queryOptions?.queryKey ??
+    getStoreVouchersGetVoucherQueryKey(storeId, voucherId)
+
+  const queryFn: QueryFunction<
+    Awaited<ReturnType<typeof storeVouchersGetVoucher>>
+  > = ({ signal }) =>
+    storeVouchersGetVoucher(storeId, voucherId, requestOptions, signal)
+
+  return {
+    queryKey,
+    queryFn,
+    enabled:
+      storeId !== null &&
+      storeId !== undefined &&
+      voucherId !== null &&
+      voucherId !== undefined,
+    ...queryOptions,
+  } as UseQueryOptions<
+    Awaited<ReturnType<typeof storeVouchersGetVoucher>>,
+    TError,
+    TData
+  > & { queryKey: DataTag<QueryKey, TData, TError> }
+}
+
+export type StoreVouchersGetVoucherQueryResult = NonNullable<
+  Awaited<ReturnType<typeof storeVouchersGetVoucher>>
+>
+export type StoreVouchersGetVoucherQueryError = CommonErrorResponse
+
+export function useStoreVouchersGetVoucher<
+  TData = Awaited<ReturnType<typeof storeVouchersGetVoucher>>,
+  TError = CommonErrorResponse,
+>(
+  storeId: BuyerAccountAddressId,
+  voucherId: BuyerAccountAddressId,
+  options: {
+    query: Partial<
+      UseQueryOptions<
+        Awaited<ReturnType<typeof storeVouchersGetVoucher>>,
+        TError,
+        TData
+      >
+    > &
+      Pick<
+        DefinedInitialDataOptions<
+          Awaited<ReturnType<typeof storeVouchersGetVoucher>>,
+          TError,
+          Awaited<ReturnType<typeof storeVouchersGetVoucher>>
+        >,
+        "initialData"
+      >
+    request?: SecondParameter<typeof customAxiosInstance>
+  },
+  queryClient?: QueryClient
+): DefinedUseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, TData, TError>
+}
+export function useStoreVouchersGetVoucher<
+  TData = Awaited<ReturnType<typeof storeVouchersGetVoucher>>,
+  TError = CommonErrorResponse,
+>(
+  storeId: BuyerAccountAddressId,
+  voucherId: BuyerAccountAddressId,
+  options?: {
+    query?: Partial<
+      UseQueryOptions<
+        Awaited<ReturnType<typeof storeVouchersGetVoucher>>,
+        TError,
+        TData
+      >
+    > &
+      Pick<
+        UndefinedInitialDataOptions<
+          Awaited<ReturnType<typeof storeVouchersGetVoucher>>,
+          TError,
+          Awaited<ReturnType<typeof storeVouchersGetVoucher>>
+        >,
+        "initialData"
+      >
+    request?: SecondParameter<typeof customAxiosInstance>
+  },
+  queryClient?: QueryClient
+): UseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, TData, TError>
+}
+export function useStoreVouchersGetVoucher<
+  TData = Awaited<ReturnType<typeof storeVouchersGetVoucher>>,
+  TError = CommonErrorResponse,
+>(
+  storeId: BuyerAccountAddressId,
+  voucherId: BuyerAccountAddressId,
+  options?: {
+    query?: Partial<
+      UseQueryOptions<
+        Awaited<ReturnType<typeof storeVouchersGetVoucher>>,
+        TError,
+        TData
+      >
+    >
+    request?: SecondParameter<typeof customAxiosInstance>
+  },
+  queryClient?: QueryClient
+): UseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, TData, TError>
+}
+
+export function useStoreVouchersGetVoucher<
+  TData = Awaited<ReturnType<typeof storeVouchersGetVoucher>>,
+  TError = CommonErrorResponse,
+>(
+  storeId: BuyerAccountAddressId,
+  voucherId: BuyerAccountAddressId,
+  options?: {
+    query?: Partial<
+      UseQueryOptions<
+        Awaited<ReturnType<typeof storeVouchersGetVoucher>>,
+        TError,
+        TData
+      >
+    >
+    request?: SecondParameter<typeof customAxiosInstance>
+  },
+  queryClient?: QueryClient
+): UseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, TData, TError>
+} {
+  const queryOptions = getStoreVouchersGetVoucherQueryOptions(
+    storeId,
+    voucherId,
+    options
+  )
+
+  const query = useQuery(queryOptions, queryClient) as UseQueryResult<
+    TData,
+    TError
+  > & { queryKey: DataTag<QueryKey, TData, TError> }
+
+  return { ...query, queryKey: queryOptions.queryKey }
+}
+
+/**
+ * S-054: kết thúc sớm; voucher không áp cho checkout mới. Gọi lại trên voucher đã kết thúc trả trạng thái hiện tại. Muốn đổi điều kiện thì kết thúc rồi tạo voucher mới (R-21).
+ */
+export const storeVouchersEnd = (
+  storeId: BuyerAccountAddressId,
+  voucherId: BuyerAccountAddressId,
+  options?: SecondParameter<typeof customAxiosInstance>,
+  signal?: AbortSignal
+) => {
+  return customAxiosInstance<SellerVouchersVoucher>(
+    {
+      url: `/api/v1/seller/stores/${storeId}/vouchers/${voucherId}/end`,
+      method: "POST",
+      signal,
+    },
+    options
+  )
+}
+
+export const getStoreVouchersEndMutationOptions = <
+  TError = CommonErrorResponse,
+  TContext = unknown,
+>(options?: {
+  mutation?: UseMutationOptions<
+    Awaited<ReturnType<typeof storeVouchersEnd>>,
+    TError,
+    { storeId: BuyerAccountAddressId; voucherId: BuyerAccountAddressId },
+    TContext
+  >
+  request?: SecondParameter<typeof customAxiosInstance>
+}): UseMutationOptions<
+  Awaited<ReturnType<typeof storeVouchersEnd>>,
+  TError,
+  { storeId: BuyerAccountAddressId; voucherId: BuyerAccountAddressId },
+  TContext
+> => {
+  const mutationKey = ["storeVouchersEnd"]
+  const { mutation: mutationOptions, request: requestOptions } = options
+    ? options.mutation &&
+      "mutationKey" in options.mutation &&
+      options.mutation.mutationKey
+      ? options
+      : { ...options, mutation: { ...options.mutation, mutationKey } }
+    : { mutation: { mutationKey }, request: undefined }
+
+  const mutationFn: MutationFunction<
+    Awaited<ReturnType<typeof storeVouchersEnd>>,
+    { storeId: BuyerAccountAddressId; voucherId: BuyerAccountAddressId }
+  > = (props) => {
+    const { storeId, voucherId } = props ?? {}
+
+    return storeVouchersEnd(storeId, voucherId, requestOptions)
+  }
+
+  return { mutationFn, ...mutationOptions }
+}
+
+export type StoreVouchersEndMutationResult = NonNullable<
+  Awaited<ReturnType<typeof storeVouchersEnd>>
+>
+
+export type StoreVouchersEndMutationError = CommonErrorResponse
+
+export const useStoreVouchersEnd = <
+  TError = CommonErrorResponse,
+  TContext = unknown,
+>(
+  options?: {
+    mutation?: UseMutationOptions<
+      Awaited<ReturnType<typeof storeVouchersEnd>>,
+      TError,
+      { storeId: BuyerAccountAddressId; voucherId: BuyerAccountAddressId },
+      TContext
+    >
+    request?: SecondParameter<typeof customAxiosInstance>
+  },
+  queryClient?: QueryClient
+): UseMutationResult<
+  Awaited<ReturnType<typeof storeVouchersEnd>>,
+  TError,
+  { storeId: BuyerAccountAddressId; voucherId: BuyerAccountAddressId },
+  TContext
+> => {
+  return useMutation(getStoreVouchersEndMutationOptions(options), queryClient)
+}
+
+/**
+ * S-064: số dư khả dụng, tiền tạm giữ và trạng thái ví của người bán trong phiên. Chưa có ví thì trả 200 với available = 0 (R-22).
+ */
+export const sellerWalletGetSummary = (
+  options?: SecondParameter<typeof customAxiosInstance>,
+  signal?: AbortSignal
+) => {
+  return customAxiosInstance<SellerWalletsSellerWalletSummary>(
+    { url: `/api/v1/seller/wallet`, method: "GET", signal },
+    options
+  )
+}
+
+export const getSellerWalletGetSummaryQueryKey = () => {
+  return [`/api/v1/seller/wallet`] as const
+}
+
+export const getSellerWalletGetSummaryQueryOptions = <
+  TData = Awaited<ReturnType<typeof sellerWalletGetSummary>>,
+  TError = CommonErrorResponse,
+>(options?: {
+  query?: Partial<
+    UseQueryOptions<
+      Awaited<ReturnType<typeof sellerWalletGetSummary>>,
+      TError,
+      TData
+    >
+  >
+  request?: SecondParameter<typeof customAxiosInstance>
+}) => {
+  const { query: queryOptions, request: requestOptions } = options ?? {}
+
+  const queryKey = queryOptions?.queryKey ?? getSellerWalletGetSummaryQueryKey()
+
+  const queryFn: QueryFunction<
+    Awaited<ReturnType<typeof sellerWalletGetSummary>>
+  > = ({ signal }) => sellerWalletGetSummary(requestOptions, signal)
+
+  return { queryKey, queryFn, ...queryOptions } as UseQueryOptions<
+    Awaited<ReturnType<typeof sellerWalletGetSummary>>,
+    TError,
+    TData
+  > & { queryKey: DataTag<QueryKey, TData, TError> }
+}
+
+export type SellerWalletGetSummaryQueryResult = NonNullable<
+  Awaited<ReturnType<typeof sellerWalletGetSummary>>
+>
+export type SellerWalletGetSummaryQueryError = CommonErrorResponse
+
+export function useSellerWalletGetSummary<
+  TData = Awaited<ReturnType<typeof sellerWalletGetSummary>>,
+  TError = CommonErrorResponse,
+>(
+  options: {
+    query: Partial<
+      UseQueryOptions<
+        Awaited<ReturnType<typeof sellerWalletGetSummary>>,
+        TError,
+        TData
+      >
+    > &
+      Pick<
+        DefinedInitialDataOptions<
+          Awaited<ReturnType<typeof sellerWalletGetSummary>>,
+          TError,
+          Awaited<ReturnType<typeof sellerWalletGetSummary>>
+        >,
+        "initialData"
+      >
+    request?: SecondParameter<typeof customAxiosInstance>
+  },
+  queryClient?: QueryClient
+): DefinedUseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, TData, TError>
+}
+export function useSellerWalletGetSummary<
+  TData = Awaited<ReturnType<typeof sellerWalletGetSummary>>,
+  TError = CommonErrorResponse,
+>(
+  options?: {
+    query?: Partial<
+      UseQueryOptions<
+        Awaited<ReturnType<typeof sellerWalletGetSummary>>,
+        TError,
+        TData
+      >
+    > &
+      Pick<
+        UndefinedInitialDataOptions<
+          Awaited<ReturnType<typeof sellerWalletGetSummary>>,
+          TError,
+          Awaited<ReturnType<typeof sellerWalletGetSummary>>
+        >,
+        "initialData"
+      >
+    request?: SecondParameter<typeof customAxiosInstance>
+  },
+  queryClient?: QueryClient
+): UseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, TData, TError>
+}
+export function useSellerWalletGetSummary<
+  TData = Awaited<ReturnType<typeof sellerWalletGetSummary>>,
+  TError = CommonErrorResponse,
+>(
+  options?: {
+    query?: Partial<
+      UseQueryOptions<
+        Awaited<ReturnType<typeof sellerWalletGetSummary>>,
+        TError,
+        TData
+      >
+    >
+    request?: SecondParameter<typeof customAxiosInstance>
+  },
+  queryClient?: QueryClient
+): UseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, TData, TError>
+}
+
+export function useSellerWalletGetSummary<
+  TData = Awaited<ReturnType<typeof sellerWalletGetSummary>>,
+  TError = CommonErrorResponse,
+>(
+  options?: {
+    query?: Partial<
+      UseQueryOptions<
+        Awaited<ReturnType<typeof sellerWalletGetSummary>>,
+        TError,
+        TData
+      >
+    >
+    request?: SecondParameter<typeof customAxiosInstance>
+  },
+  queryClient?: QueryClient
+): UseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, TData, TError>
+} {
+  const queryOptions = getSellerWalletGetSummaryQueryOptions(options)
+
+  const query = useQuery(queryOptions, queryClient) as UseQueryResult<
+    TData,
+    TError
+  > & { queryKey: DataTag<QueryKey, TData, TError> }
+
+  return { ...query, queryKey: queryOptions.queryKey }
+}
+
+/**
+ * S-064: lịch sử đối soát, mới nhất trước (createdAt giảm dần, rồi transactionId giảm dần).
+ */
+export const sellerWalletListTransactions = (
+  params?: SellerWalletListTransactionsParams,
+  options?: SecondParameter<typeof customAxiosInstance>,
+  signal?: AbortSignal
+) => {
+  return customAxiosInstance<SellerWalletListTransactions200>(
+    {
+      url: `/api/v1/seller/wallet/transactions`,
+      method: "GET",
+      params,
+      signal,
+    },
+    options
+  )
+}
+
+export const getSellerWalletListTransactionsQueryKey = (
+  params?: SellerWalletListTransactionsParams
+) => {
+  return [
+    `/api/v1/seller/wallet/transactions`,
+    ...(params ? [params] : []),
+  ] as const
+}
+
+export const getSellerWalletListTransactionsQueryOptions = <
+  TData = Awaited<ReturnType<typeof sellerWalletListTransactions>>,
+  TError = CommonErrorResponse,
+>(
+  params?: SellerWalletListTransactionsParams,
+  options?: {
+    query?: Partial<
+      UseQueryOptions<
+        Awaited<ReturnType<typeof sellerWalletListTransactions>>,
+        TError,
+        TData
+      >
+    >
+    request?: SecondParameter<typeof customAxiosInstance>
+  }
+) => {
+  const { query: queryOptions, request: requestOptions } = options ?? {}
+
+  const queryKey =
+    queryOptions?.queryKey ?? getSellerWalletListTransactionsQueryKey(params)
+
+  const queryFn: QueryFunction<
+    Awaited<ReturnType<typeof sellerWalletListTransactions>>
+  > = ({ signal }) =>
+    sellerWalletListTransactions(params, requestOptions, signal)
+
+  return { queryKey, queryFn, ...queryOptions } as UseQueryOptions<
+    Awaited<ReturnType<typeof sellerWalletListTransactions>>,
+    TError,
+    TData
+  > & { queryKey: DataTag<QueryKey, TData, TError> }
+}
+
+export type SellerWalletListTransactionsQueryResult = NonNullable<
+  Awaited<ReturnType<typeof sellerWalletListTransactions>>
+>
+export type SellerWalletListTransactionsQueryError = CommonErrorResponse
+
+export function useSellerWalletListTransactions<
+  TData = Awaited<ReturnType<typeof sellerWalletListTransactions>>,
+  TError = CommonErrorResponse,
+>(
+  params: undefined | SellerWalletListTransactionsParams,
+  options: {
+    query: Partial<
+      UseQueryOptions<
+        Awaited<ReturnType<typeof sellerWalletListTransactions>>,
+        TError,
+        TData
+      >
+    > &
+      Pick<
+        DefinedInitialDataOptions<
+          Awaited<ReturnType<typeof sellerWalletListTransactions>>,
+          TError,
+          Awaited<ReturnType<typeof sellerWalletListTransactions>>
+        >,
+        "initialData"
+      >
+    request?: SecondParameter<typeof customAxiosInstance>
+  },
+  queryClient?: QueryClient
+): DefinedUseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, TData, TError>
+}
+export function useSellerWalletListTransactions<
+  TData = Awaited<ReturnType<typeof sellerWalletListTransactions>>,
+  TError = CommonErrorResponse,
+>(
+  params?: SellerWalletListTransactionsParams,
+  options?: {
+    query?: Partial<
+      UseQueryOptions<
+        Awaited<ReturnType<typeof sellerWalletListTransactions>>,
+        TError,
+        TData
+      >
+    > &
+      Pick<
+        UndefinedInitialDataOptions<
+          Awaited<ReturnType<typeof sellerWalletListTransactions>>,
+          TError,
+          Awaited<ReturnType<typeof sellerWalletListTransactions>>
+        >,
+        "initialData"
+      >
+    request?: SecondParameter<typeof customAxiosInstance>
+  },
+  queryClient?: QueryClient
+): UseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, TData, TError>
+}
+export function useSellerWalletListTransactions<
+  TData = Awaited<ReturnType<typeof sellerWalletListTransactions>>,
+  TError = CommonErrorResponse,
+>(
+  params?: SellerWalletListTransactionsParams,
+  options?: {
+    query?: Partial<
+      UseQueryOptions<
+        Awaited<ReturnType<typeof sellerWalletListTransactions>>,
+        TError,
+        TData
+      >
+    >
+    request?: SecondParameter<typeof customAxiosInstance>
+  },
+  queryClient?: QueryClient
+): UseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, TData, TError>
+}
+
+export function useSellerWalletListTransactions<
+  TData = Awaited<ReturnType<typeof sellerWalletListTransactions>>,
+  TError = CommonErrorResponse,
+>(
+  params?: SellerWalletListTransactionsParams,
+  options?: {
+    query?: Partial<
+      UseQueryOptions<
+        Awaited<ReturnType<typeof sellerWalletListTransactions>>,
+        TError,
+        TData
+      >
+    >
+    request?: SecondParameter<typeof customAxiosInstance>
+  },
+  queryClient?: QueryClient
+): UseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, TData, TError>
+} {
+  const queryOptions = getSellerWalletListTransactionsQueryOptions(
+    params,
+    options
+  )
+
+  const query = useQuery(queryOptions, queryClient) as UseQueryResult<
+    TData,
+    TError
+  > & { queryKey: DataTag<QueryKey, TData, TError> }
+
+  return { ...query, queryKey: queryOptions.queryKey }
+}
+
+/**
+ * Trang cửa hàng công khai theo mã gian hàng cho URL trình duyệt; cùng quy tắc với getPublicStore, mã không phân biệt hoa thường. Gian hàng không tồn tại, chưa duyệt, TamDong hoặc BiKhoa trả 404 (R-23).
+ */
+export const publicStoresByCodeGetPublicStoreByCode = (
+  code: CommonPublicCode,
+  options?: SecondParameter<typeof customAxiosInstance>,
+  signal?: AbortSignal
+) => {
+  return customAxiosInstance<ShopCatalogPublicStore>(
+    { url: `/api/v1/stores/by-code/${code}`, method: "GET", signal },
+    options
+  )
+}
+
+export const getPublicStoresByCodeGetPublicStoreByCodeQueryKey = (
+  code: CommonPublicCode
+) => {
+  return [`/api/v1/stores/by-code/${code}`] as const
+}
+
+export const getPublicStoresByCodeGetPublicStoreByCodeQueryOptions = <
+  TData = Awaited<ReturnType<typeof publicStoresByCodeGetPublicStoreByCode>>,
+  TError = CommonErrorResponse,
+>(
+  code: CommonPublicCode,
+  options?: {
+    query?: Partial<
+      UseQueryOptions<
+        Awaited<ReturnType<typeof publicStoresByCodeGetPublicStoreByCode>>,
+        TError,
+        TData
+      >
+    >
+    request?: SecondParameter<typeof customAxiosInstance>
+  }
+) => {
+  const { query: queryOptions, request: requestOptions } = options ?? {}
+
+  const queryKey =
+    queryOptions?.queryKey ??
+    getPublicStoresByCodeGetPublicStoreByCodeQueryKey(code)
+
+  const queryFn: QueryFunction<
+    Awaited<ReturnType<typeof publicStoresByCodeGetPublicStoreByCode>>
+  > = ({ signal }) =>
+    publicStoresByCodeGetPublicStoreByCode(code, requestOptions, signal)
+
+  return {
+    queryKey,
+    queryFn,
+    enabled: code !== null && code !== undefined,
+    ...queryOptions,
+  } as UseQueryOptions<
+    Awaited<ReturnType<typeof publicStoresByCodeGetPublicStoreByCode>>,
+    TError,
+    TData
+  > & { queryKey: DataTag<QueryKey, TData, TError> }
+}
+
+export type PublicStoresByCodeGetPublicStoreByCodeQueryResult = NonNullable<
+  Awaited<ReturnType<typeof publicStoresByCodeGetPublicStoreByCode>>
+>
+export type PublicStoresByCodeGetPublicStoreByCodeQueryError =
+  CommonErrorResponse
+
+export function usePublicStoresByCodeGetPublicStoreByCode<
+  TData = Awaited<ReturnType<typeof publicStoresByCodeGetPublicStoreByCode>>,
+  TError = CommonErrorResponse,
+>(
+  code: CommonPublicCode,
+  options: {
+    query: Partial<
+      UseQueryOptions<
+        Awaited<ReturnType<typeof publicStoresByCodeGetPublicStoreByCode>>,
+        TError,
+        TData
+      >
+    > &
+      Pick<
+        DefinedInitialDataOptions<
+          Awaited<ReturnType<typeof publicStoresByCodeGetPublicStoreByCode>>,
+          TError,
+          Awaited<ReturnType<typeof publicStoresByCodeGetPublicStoreByCode>>
+        >,
+        "initialData"
+      >
+    request?: SecondParameter<typeof customAxiosInstance>
+  },
+  queryClient?: QueryClient
+): DefinedUseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, TData, TError>
+}
+export function usePublicStoresByCodeGetPublicStoreByCode<
+  TData = Awaited<ReturnType<typeof publicStoresByCodeGetPublicStoreByCode>>,
+  TError = CommonErrorResponse,
+>(
+  code: CommonPublicCode,
+  options?: {
+    query?: Partial<
+      UseQueryOptions<
+        Awaited<ReturnType<typeof publicStoresByCodeGetPublicStoreByCode>>,
+        TError,
+        TData
+      >
+    > &
+      Pick<
+        UndefinedInitialDataOptions<
+          Awaited<ReturnType<typeof publicStoresByCodeGetPublicStoreByCode>>,
+          TError,
+          Awaited<ReturnType<typeof publicStoresByCodeGetPublicStoreByCode>>
+        >,
+        "initialData"
+      >
+    request?: SecondParameter<typeof customAxiosInstance>
+  },
+  queryClient?: QueryClient
+): UseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, TData, TError>
+}
+export function usePublicStoresByCodeGetPublicStoreByCode<
+  TData = Awaited<ReturnType<typeof publicStoresByCodeGetPublicStoreByCode>>,
+  TError = CommonErrorResponse,
+>(
+  code: CommonPublicCode,
+  options?: {
+    query?: Partial<
+      UseQueryOptions<
+        Awaited<ReturnType<typeof publicStoresByCodeGetPublicStoreByCode>>,
+        TError,
+        TData
+      >
+    >
+    request?: SecondParameter<typeof customAxiosInstance>
+  },
+  queryClient?: QueryClient
+): UseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, TData, TError>
+}
+
+export function usePublicStoresByCodeGetPublicStoreByCode<
+  TData = Awaited<ReturnType<typeof publicStoresByCodeGetPublicStoreByCode>>,
+  TError = CommonErrorResponse,
+>(
+  code: CommonPublicCode,
+  options?: {
+    query?: Partial<
+      UseQueryOptions<
+        Awaited<ReturnType<typeof publicStoresByCodeGetPublicStoreByCode>>,
+        TError,
+        TData
+      >
+    >
+    request?: SecondParameter<typeof customAxiosInstance>
+  },
+  queryClient?: QueryClient
+): UseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, TData, TError>
+} {
+  const queryOptions = getPublicStoresByCodeGetPublicStoreByCodeQueryOptions(
+    code,
+    options
+  )
+
+  const query = useQuery(queryOptions, queryClient) as UseQueryResult<
+    TData,
+    TError
+  > & { queryKey: DataTag<QueryKey, TData, TError> }
+
+  return { ...query, queryKey: queryOptions.queryKey }
+}
+
+/**
+ * C-018: trang cửa hàng công khai. Gian hàng không tồn tại, chưa duyệt, TamDong hoặc BiKhoa trả 404 (R-23).
+ */
+export const publicStoresGetPublicStore = (
+  storeId: BuyerAccountAddressId,
+  options?: SecondParameter<typeof customAxiosInstance>,
+  signal?: AbortSignal
+) => {
+  return customAxiosInstance<ShopCatalogPublicStore>(
+    { url: `/api/v1/stores/${storeId}`, method: "GET", signal },
+    options
+  )
+}
+
+export const getPublicStoresGetPublicStoreQueryKey = (
+  storeId: BuyerAccountAddressId
+) => {
+  return [`/api/v1/stores/${storeId}`] as const
+}
+
+export const getPublicStoresGetPublicStoreQueryOptions = <
+  TData = Awaited<ReturnType<typeof publicStoresGetPublicStore>>,
+  TError = CommonErrorResponse,
+>(
+  storeId: BuyerAccountAddressId,
+  options?: {
+    query?: Partial<
+      UseQueryOptions<
+        Awaited<ReturnType<typeof publicStoresGetPublicStore>>,
+        TError,
+        TData
+      >
+    >
+    request?: SecondParameter<typeof customAxiosInstance>
+  }
+) => {
+  const { query: queryOptions, request: requestOptions } = options ?? {}
+
+  const queryKey =
+    queryOptions?.queryKey ?? getPublicStoresGetPublicStoreQueryKey(storeId)
+
+  const queryFn: QueryFunction<
+    Awaited<ReturnType<typeof publicStoresGetPublicStore>>
+  > = ({ signal }) =>
+    publicStoresGetPublicStore(storeId, requestOptions, signal)
+
+  return {
+    queryKey,
+    queryFn,
+    enabled: storeId !== null && storeId !== undefined,
+    ...queryOptions,
+  } as UseQueryOptions<
+    Awaited<ReturnType<typeof publicStoresGetPublicStore>>,
+    TError,
+    TData
+  > & { queryKey: DataTag<QueryKey, TData, TError> }
+}
+
+export type PublicStoresGetPublicStoreQueryResult = NonNullable<
+  Awaited<ReturnType<typeof publicStoresGetPublicStore>>
+>
+export type PublicStoresGetPublicStoreQueryError = CommonErrorResponse
+
+export function usePublicStoresGetPublicStore<
+  TData = Awaited<ReturnType<typeof publicStoresGetPublicStore>>,
+  TError = CommonErrorResponse,
+>(
+  storeId: BuyerAccountAddressId,
+  options: {
+    query: Partial<
+      UseQueryOptions<
+        Awaited<ReturnType<typeof publicStoresGetPublicStore>>,
+        TError,
+        TData
+      >
+    > &
+      Pick<
+        DefinedInitialDataOptions<
+          Awaited<ReturnType<typeof publicStoresGetPublicStore>>,
+          TError,
+          Awaited<ReturnType<typeof publicStoresGetPublicStore>>
+        >,
+        "initialData"
+      >
+    request?: SecondParameter<typeof customAxiosInstance>
+  },
+  queryClient?: QueryClient
+): DefinedUseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, TData, TError>
+}
+export function usePublicStoresGetPublicStore<
+  TData = Awaited<ReturnType<typeof publicStoresGetPublicStore>>,
+  TError = CommonErrorResponse,
+>(
+  storeId: BuyerAccountAddressId,
+  options?: {
+    query?: Partial<
+      UseQueryOptions<
+        Awaited<ReturnType<typeof publicStoresGetPublicStore>>,
+        TError,
+        TData
+      >
+    > &
+      Pick<
+        UndefinedInitialDataOptions<
+          Awaited<ReturnType<typeof publicStoresGetPublicStore>>,
+          TError,
+          Awaited<ReturnType<typeof publicStoresGetPublicStore>>
+        >,
+        "initialData"
+      >
+    request?: SecondParameter<typeof customAxiosInstance>
+  },
+  queryClient?: QueryClient
+): UseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, TData, TError>
+}
+export function usePublicStoresGetPublicStore<
+  TData = Awaited<ReturnType<typeof publicStoresGetPublicStore>>,
+  TError = CommonErrorResponse,
+>(
+  storeId: BuyerAccountAddressId,
+  options?: {
+    query?: Partial<
+      UseQueryOptions<
+        Awaited<ReturnType<typeof publicStoresGetPublicStore>>,
+        TError,
+        TData
+      >
+    >
+    request?: SecondParameter<typeof customAxiosInstance>
+  },
+  queryClient?: QueryClient
+): UseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, TData, TError>
+}
+
+export function usePublicStoresGetPublicStore<
+  TData = Awaited<ReturnType<typeof publicStoresGetPublicStore>>,
+  TError = CommonErrorResponse,
+>(
+  storeId: BuyerAccountAddressId,
+  options?: {
+    query?: Partial<
+      UseQueryOptions<
+        Awaited<ReturnType<typeof publicStoresGetPublicStore>>,
+        TError,
+        TData
+      >
+    >
+    request?: SecondParameter<typeof customAxiosInstance>
+  },
+  queryClient?: QueryClient
+): UseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, TData, TError>
+} {
+  const queryOptions = getPublicStoresGetPublicStoreQueryOptions(
+    storeId,
+    options
+  )
+
+  const query = useQuery(queryOptions, queryClient) as UseQueryResult<
+    TData,
+    TError
+  > & { queryKey: DataTag<QueryKey, TData, TError> }
+
+  return { ...query, queryKey: queryOptions.queryKey }
+}
+
+/**
+ * C-018, C-019: sản phẩm của cửa hàng, lọc theo danh mục shop. Mặc định sort=newest. Gian hàng không công khai (gồm TamDong/BiKhoa) trả 404 (R-23).
+ */
+export const publicStoresListStoreProducts = (
+  storeId: BuyerAccountAddressId,
+  params?: PublicStoresListStoreProductsParams,
+  options?: SecondParameter<typeof customAxiosInstance>,
+  signal?: AbortSignal
+) => {
+  return customAxiosInstance<ShopCatalogProductPage>(
+    {
+      url: `/api/v1/stores/${storeId}/products`,
+      method: "GET",
+      params,
+      signal,
+    },
+    options
+  )
+}
+
+export const getPublicStoresListStoreProductsQueryKey = (
+  storeId: BuyerAccountAddressId,
+  params?: PublicStoresListStoreProductsParams
+) => {
+  return [
+    `/api/v1/stores/${storeId}/products`,
+    ...(params ? [params] : []),
+  ] as const
+}
+
+export const getPublicStoresListStoreProductsQueryOptions = <
+  TData = Awaited<ReturnType<typeof publicStoresListStoreProducts>>,
+  TError = CommonErrorResponse,
+>(
+  storeId: BuyerAccountAddressId,
+  params?: PublicStoresListStoreProductsParams,
+  options?: {
+    query?: Partial<
+      UseQueryOptions<
+        Awaited<ReturnType<typeof publicStoresListStoreProducts>>,
+        TError,
+        TData
+      >
+    >
+    request?: SecondParameter<typeof customAxiosInstance>
+  }
+) => {
+  const { query: queryOptions, request: requestOptions } = options ?? {}
+
+  const queryKey =
+    queryOptions?.queryKey ??
+    getPublicStoresListStoreProductsQueryKey(storeId, params)
+
+  const queryFn: QueryFunction<
+    Awaited<ReturnType<typeof publicStoresListStoreProducts>>
+  > = ({ signal }) =>
+    publicStoresListStoreProducts(storeId, params, requestOptions, signal)
+
+  return {
+    queryKey,
+    queryFn,
+    enabled: storeId !== null && storeId !== undefined,
+    ...queryOptions,
+  } as UseQueryOptions<
+    Awaited<ReturnType<typeof publicStoresListStoreProducts>>,
+    TError,
+    TData
+  > & { queryKey: DataTag<QueryKey, TData, TError> }
+}
+
+export type PublicStoresListStoreProductsQueryResult = NonNullable<
+  Awaited<ReturnType<typeof publicStoresListStoreProducts>>
+>
+export type PublicStoresListStoreProductsQueryError = CommonErrorResponse
+
+export function usePublicStoresListStoreProducts<
+  TData = Awaited<ReturnType<typeof publicStoresListStoreProducts>>,
+  TError = CommonErrorResponse,
+>(
+  storeId: BuyerAccountAddressId,
+  params: undefined | PublicStoresListStoreProductsParams,
+  options: {
+    query: Partial<
+      UseQueryOptions<
+        Awaited<ReturnType<typeof publicStoresListStoreProducts>>,
+        TError,
+        TData
+      >
+    > &
+      Pick<
+        DefinedInitialDataOptions<
+          Awaited<ReturnType<typeof publicStoresListStoreProducts>>,
+          TError,
+          Awaited<ReturnType<typeof publicStoresListStoreProducts>>
+        >,
+        "initialData"
+      >
+    request?: SecondParameter<typeof customAxiosInstance>
+  },
+  queryClient?: QueryClient
+): DefinedUseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, TData, TError>
+}
+export function usePublicStoresListStoreProducts<
+  TData = Awaited<ReturnType<typeof publicStoresListStoreProducts>>,
+  TError = CommonErrorResponse,
+>(
+  storeId: BuyerAccountAddressId,
+  params?: PublicStoresListStoreProductsParams,
+  options?: {
+    query?: Partial<
+      UseQueryOptions<
+        Awaited<ReturnType<typeof publicStoresListStoreProducts>>,
+        TError,
+        TData
+      >
+    > &
+      Pick<
+        UndefinedInitialDataOptions<
+          Awaited<ReturnType<typeof publicStoresListStoreProducts>>,
+          TError,
+          Awaited<ReturnType<typeof publicStoresListStoreProducts>>
+        >,
+        "initialData"
+      >
+    request?: SecondParameter<typeof customAxiosInstance>
+  },
+  queryClient?: QueryClient
+): UseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, TData, TError>
+}
+export function usePublicStoresListStoreProducts<
+  TData = Awaited<ReturnType<typeof publicStoresListStoreProducts>>,
+  TError = CommonErrorResponse,
+>(
+  storeId: BuyerAccountAddressId,
+  params?: PublicStoresListStoreProductsParams,
+  options?: {
+    query?: Partial<
+      UseQueryOptions<
+        Awaited<ReturnType<typeof publicStoresListStoreProducts>>,
+        TError,
+        TData
+      >
+    >
+    request?: SecondParameter<typeof customAxiosInstance>
+  },
+  queryClient?: QueryClient
+): UseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, TData, TError>
+}
+
+export function usePublicStoresListStoreProducts<
+  TData = Awaited<ReturnType<typeof publicStoresListStoreProducts>>,
+  TError = CommonErrorResponse,
+>(
+  storeId: BuyerAccountAddressId,
+  params?: PublicStoresListStoreProductsParams,
+  options?: {
+    query?: Partial<
+      UseQueryOptions<
+        Awaited<ReturnType<typeof publicStoresListStoreProducts>>,
+        TError,
+        TData
+      >
+    >
+    request?: SecondParameter<typeof customAxiosInstance>
+  },
+  queryClient?: QueryClient
+): UseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, TData, TError>
+} {
+  const queryOptions = getPublicStoresListStoreProductsQueryOptions(
+    storeId,
+    params,
+    options
+  )
+
+  const query = useQuery(queryOptions, queryClient) as UseQueryResult<
+    TData,
+    TError
+  > & { queryKey: DataTag<QueryKey, TData, TError> }
+
+  return { ...query, queryKey: queryOptions.queryKey }
+}
+
+/**
+ * C-045 đọc công khai đánh giá cửa hàng của gian hàng đã duyệt và đang hiển thị; cùng thứ tự và cursor với C-021.
+ */
+export const shopStoreReviewsListStoreReviews = (
+  storeId: BuyerAccountAddressId,
+  params?: ShopStoreReviewsListStoreReviewsParams,
+  options?: SecondParameter<typeof customAxiosInstance>,
+  signal?: AbortSignal
+) => {
+  return customAxiosInstance<ShopReviewsPublicReviewPage>(
+    { url: `/api/v1/stores/${storeId}/reviews`, method: "GET", params, signal },
+    options
+  )
+}
+
+export const getShopStoreReviewsListStoreReviewsQueryKey = (
+  storeId: BuyerAccountAddressId,
+  params?: ShopStoreReviewsListStoreReviewsParams
+) => {
+  return [
+    `/api/v1/stores/${storeId}/reviews`,
+    ...(params ? [params] : []),
+  ] as const
+}
+
+export const getShopStoreReviewsListStoreReviewsQueryOptions = <
+  TData = Awaited<ReturnType<typeof shopStoreReviewsListStoreReviews>>,
+  TError = CommonErrorResponse,
+>(
+  storeId: BuyerAccountAddressId,
+  params?: ShopStoreReviewsListStoreReviewsParams,
+  options?: {
+    query?: Partial<
+      UseQueryOptions<
+        Awaited<ReturnType<typeof shopStoreReviewsListStoreReviews>>,
+        TError,
+        TData
+      >
+    >
+    request?: SecondParameter<typeof customAxiosInstance>
+  }
+) => {
+  const { query: queryOptions, request: requestOptions } = options ?? {}
+
+  const queryKey =
+    queryOptions?.queryKey ??
+    getShopStoreReviewsListStoreReviewsQueryKey(storeId, params)
+
+  const queryFn: QueryFunction<
+    Awaited<ReturnType<typeof shopStoreReviewsListStoreReviews>>
+  > = ({ signal }) =>
+    shopStoreReviewsListStoreReviews(storeId, params, requestOptions, signal)
+
+  return {
+    queryKey,
+    queryFn,
+    enabled: storeId !== null && storeId !== undefined,
+    ...queryOptions,
+  } as UseQueryOptions<
+    Awaited<ReturnType<typeof shopStoreReviewsListStoreReviews>>,
+    TError,
+    TData
+  > & { queryKey: DataTag<QueryKey, TData, TError> }
+}
+
+export type ShopStoreReviewsListStoreReviewsQueryResult = NonNullable<
+  Awaited<ReturnType<typeof shopStoreReviewsListStoreReviews>>
+>
+export type ShopStoreReviewsListStoreReviewsQueryError = CommonErrorResponse
+
+export function useShopStoreReviewsListStoreReviews<
+  TData = Awaited<ReturnType<typeof shopStoreReviewsListStoreReviews>>,
+  TError = CommonErrorResponse,
+>(
+  storeId: BuyerAccountAddressId,
+  params: undefined | ShopStoreReviewsListStoreReviewsParams,
+  options: {
+    query: Partial<
+      UseQueryOptions<
+        Awaited<ReturnType<typeof shopStoreReviewsListStoreReviews>>,
+        TError,
+        TData
+      >
+    > &
+      Pick<
+        DefinedInitialDataOptions<
+          Awaited<ReturnType<typeof shopStoreReviewsListStoreReviews>>,
+          TError,
+          Awaited<ReturnType<typeof shopStoreReviewsListStoreReviews>>
+        >,
+        "initialData"
+      >
+    request?: SecondParameter<typeof customAxiosInstance>
+  },
+  queryClient?: QueryClient
+): DefinedUseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, TData, TError>
+}
+export function useShopStoreReviewsListStoreReviews<
+  TData = Awaited<ReturnType<typeof shopStoreReviewsListStoreReviews>>,
+  TError = CommonErrorResponse,
+>(
+  storeId: BuyerAccountAddressId,
+  params?: ShopStoreReviewsListStoreReviewsParams,
+  options?: {
+    query?: Partial<
+      UseQueryOptions<
+        Awaited<ReturnType<typeof shopStoreReviewsListStoreReviews>>,
+        TError,
+        TData
+      >
+    > &
+      Pick<
+        UndefinedInitialDataOptions<
+          Awaited<ReturnType<typeof shopStoreReviewsListStoreReviews>>,
+          TError,
+          Awaited<ReturnType<typeof shopStoreReviewsListStoreReviews>>
+        >,
+        "initialData"
+      >
+    request?: SecondParameter<typeof customAxiosInstance>
+  },
+  queryClient?: QueryClient
+): UseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, TData, TError>
+}
+export function useShopStoreReviewsListStoreReviews<
+  TData = Awaited<ReturnType<typeof shopStoreReviewsListStoreReviews>>,
+  TError = CommonErrorResponse,
+>(
+  storeId: BuyerAccountAddressId,
+  params?: ShopStoreReviewsListStoreReviewsParams,
+  options?: {
+    query?: Partial<
+      UseQueryOptions<
+        Awaited<ReturnType<typeof shopStoreReviewsListStoreReviews>>,
+        TError,
+        TData
+      >
+    >
+    request?: SecondParameter<typeof customAxiosInstance>
+  },
+  queryClient?: QueryClient
+): UseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, TData, TError>
+}
+
+export function useShopStoreReviewsListStoreReviews<
+  TData = Awaited<ReturnType<typeof shopStoreReviewsListStoreReviews>>,
+  TError = CommonErrorResponse,
+>(
+  storeId: BuyerAccountAddressId,
+  params?: ShopStoreReviewsListStoreReviewsParams,
+  options?: {
+    query?: Partial<
+      UseQueryOptions<
+        Awaited<ReturnType<typeof shopStoreReviewsListStoreReviews>>,
+        TError,
+        TData
+      >
+    >
+    request?: SecondParameter<typeof customAxiosInstance>
+  },
+  queryClient?: QueryClient
+): UseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, TData, TError>
+} {
+  const queryOptions = getShopStoreReviewsListStoreReviewsQueryOptions(
+    storeId,
+    params,
+    options
+  )
+
+  const query = useQuery(queryOptions, queryClient) as UseQueryResult<
+    TData,
+    TError
+  > & { queryKey: DataTag<QueryKey, TData, TError> }
+
+  return { ...query, queryKey: queryOptions.queryKey }
+}
+
+/**
+ * C-058 liệt kê báo cáo, khiếu nại và tranh chấp hoàn hàng mà người mua là bên gửi; tạo mới nhất trước, cùng thời điểm theo CaseId giảm dần.
+ */
+export const shopSupportCasesListSupportCases = (
+  params?: ShopSupportCasesListSupportCasesParams,
+  options?: SecondParameter<typeof customAxiosInstance>,
+  signal?: AbortSignal
+) => {
+  return customAxiosInstance<ShopSupportSupportCasePage>(
+    { url: `/api/v1/support/cases`, method: "GET", params, signal },
+    options
+  )
+}
+
+export const getShopSupportCasesListSupportCasesQueryKey = (
+  params?: ShopSupportCasesListSupportCasesParams
+) => {
+  return [`/api/v1/support/cases`, ...(params ? [params] : [])] as const
+}
+
+export const getShopSupportCasesListSupportCasesQueryOptions = <
+  TData = Awaited<ReturnType<typeof shopSupportCasesListSupportCases>>,
+  TError = CommonErrorResponse,
+>(
+  params?: ShopSupportCasesListSupportCasesParams,
+  options?: {
+    query?: Partial<
+      UseQueryOptions<
+        Awaited<ReturnType<typeof shopSupportCasesListSupportCases>>,
+        TError,
+        TData
+      >
+    >
+    request?: SecondParameter<typeof customAxiosInstance>
+  }
+) => {
+  const { query: queryOptions, request: requestOptions } = options ?? {}
+
+  const queryKey =
+    queryOptions?.queryKey ??
+    getShopSupportCasesListSupportCasesQueryKey(params)
+
+  const queryFn: QueryFunction<
+    Awaited<ReturnType<typeof shopSupportCasesListSupportCases>>
+  > = ({ signal }) =>
+    shopSupportCasesListSupportCases(params, requestOptions, signal)
+
+  return { queryKey, queryFn, ...queryOptions } as UseQueryOptions<
+    Awaited<ReturnType<typeof shopSupportCasesListSupportCases>>,
+    TError,
+    TData
+  > & { queryKey: DataTag<QueryKey, TData, TError> }
+}
+
+export type ShopSupportCasesListSupportCasesQueryResult = NonNullable<
+  Awaited<ReturnType<typeof shopSupportCasesListSupportCases>>
+>
+export type ShopSupportCasesListSupportCasesQueryError = CommonErrorResponse
+
+export function useShopSupportCasesListSupportCases<
+  TData = Awaited<ReturnType<typeof shopSupportCasesListSupportCases>>,
+  TError = CommonErrorResponse,
+>(
+  params: undefined | ShopSupportCasesListSupportCasesParams,
+  options: {
+    query: Partial<
+      UseQueryOptions<
+        Awaited<ReturnType<typeof shopSupportCasesListSupportCases>>,
+        TError,
+        TData
+      >
+    > &
+      Pick<
+        DefinedInitialDataOptions<
+          Awaited<ReturnType<typeof shopSupportCasesListSupportCases>>,
+          TError,
+          Awaited<ReturnType<typeof shopSupportCasesListSupportCases>>
+        >,
+        "initialData"
+      >
+    request?: SecondParameter<typeof customAxiosInstance>
+  },
+  queryClient?: QueryClient
+): DefinedUseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, TData, TError>
+}
+export function useShopSupportCasesListSupportCases<
+  TData = Awaited<ReturnType<typeof shopSupportCasesListSupportCases>>,
+  TError = CommonErrorResponse,
+>(
+  params?: ShopSupportCasesListSupportCasesParams,
+  options?: {
+    query?: Partial<
+      UseQueryOptions<
+        Awaited<ReturnType<typeof shopSupportCasesListSupportCases>>,
+        TError,
+        TData
+      >
+    > &
+      Pick<
+        UndefinedInitialDataOptions<
+          Awaited<ReturnType<typeof shopSupportCasesListSupportCases>>,
+          TError,
+          Awaited<ReturnType<typeof shopSupportCasesListSupportCases>>
+        >,
+        "initialData"
+      >
+    request?: SecondParameter<typeof customAxiosInstance>
+  },
+  queryClient?: QueryClient
+): UseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, TData, TError>
+}
+export function useShopSupportCasesListSupportCases<
+  TData = Awaited<ReturnType<typeof shopSupportCasesListSupportCases>>,
+  TError = CommonErrorResponse,
+>(
+  params?: ShopSupportCasesListSupportCasesParams,
+  options?: {
+    query?: Partial<
+      UseQueryOptions<
+        Awaited<ReturnType<typeof shopSupportCasesListSupportCases>>,
+        TError,
+        TData
+      >
+    >
+    request?: SecondParameter<typeof customAxiosInstance>
+  },
+  queryClient?: QueryClient
+): UseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, TData, TError>
+}
+
+export function useShopSupportCasesListSupportCases<
+  TData = Awaited<ReturnType<typeof shopSupportCasesListSupportCases>>,
+  TError = CommonErrorResponse,
+>(
+  params?: ShopSupportCasesListSupportCasesParams,
+  options?: {
+    query?: Partial<
+      UseQueryOptions<
+        Awaited<ReturnType<typeof shopSupportCasesListSupportCases>>,
+        TError,
+        TData
+      >
+    >
+    request?: SecondParameter<typeof customAxiosInstance>
+  },
+  queryClient?: QueryClient
+): UseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, TData, TError>
+} {
+  const queryOptions = getShopSupportCasesListSupportCasesQueryOptions(
+    params,
+    options
+  )
+
+  const query = useQuery(queryOptions, queryClient) as UseQueryResult<
+    TData,
+    TError
+  > & { queryKey: DataTag<QueryKey, TData, TError> }
+
+  return { ...query, queryKey: queryOptions.queryKey }
+}
+
+/**
+ * C-058 chi tiết hồ sơ theo mã hồ sơ công khai (CaseCode) cho URL trình duyệt. Mã không tồn tại hoặc hồ sơ không do người mua gửi trả 404.
+ */
+export const shopSupportCasesGetSupportCaseByCode = (
+  caseCode: ShopSupportCaseCode,
+  options?: SecondParameter<typeof customAxiosInstance>,
+  signal?: AbortSignal
+) => {
+  return customAxiosInstance<ShopSupportSupportCaseDetail>(
+    { url: `/api/v1/support/cases/by-code/${caseCode}`, method: "GET", signal },
+    options
+  )
+}
+
+export const getShopSupportCasesGetSupportCaseByCodeQueryKey = (
+  caseCode: ShopSupportCaseCode
+) => {
+  return [`/api/v1/support/cases/by-code/${caseCode}`] as const
+}
+
+export const getShopSupportCasesGetSupportCaseByCodeQueryOptions = <
+  TData = Awaited<ReturnType<typeof shopSupportCasesGetSupportCaseByCode>>,
+  TError = CommonErrorResponse,
+>(
+  caseCode: ShopSupportCaseCode,
+  options?: {
+    query?: Partial<
+      UseQueryOptions<
+        Awaited<ReturnType<typeof shopSupportCasesGetSupportCaseByCode>>,
+        TError,
+        TData
+      >
+    >
+    request?: SecondParameter<typeof customAxiosInstance>
+  }
+) => {
+  const { query: queryOptions, request: requestOptions } = options ?? {}
+
+  const queryKey =
+    queryOptions?.queryKey ??
+    getShopSupportCasesGetSupportCaseByCodeQueryKey(caseCode)
+
+  const queryFn: QueryFunction<
+    Awaited<ReturnType<typeof shopSupportCasesGetSupportCaseByCode>>
+  > = ({ signal }) =>
+    shopSupportCasesGetSupportCaseByCode(caseCode, requestOptions, signal)
+
+  return {
+    queryKey,
+    queryFn,
+    enabled: caseCode !== null && caseCode !== undefined,
+    ...queryOptions,
+  } as UseQueryOptions<
+    Awaited<ReturnType<typeof shopSupportCasesGetSupportCaseByCode>>,
+    TError,
+    TData
+  > & { queryKey: DataTag<QueryKey, TData, TError> }
+}
+
+export type ShopSupportCasesGetSupportCaseByCodeQueryResult = NonNullable<
+  Awaited<ReturnType<typeof shopSupportCasesGetSupportCaseByCode>>
+>
+export type ShopSupportCasesGetSupportCaseByCodeQueryError = CommonErrorResponse
+
+export function useShopSupportCasesGetSupportCaseByCode<
+  TData = Awaited<ReturnType<typeof shopSupportCasesGetSupportCaseByCode>>,
+  TError = CommonErrorResponse,
+>(
+  caseCode: ShopSupportCaseCode,
+  options: {
+    query: Partial<
+      UseQueryOptions<
+        Awaited<ReturnType<typeof shopSupportCasesGetSupportCaseByCode>>,
+        TError,
+        TData
+      >
+    > &
+      Pick<
+        DefinedInitialDataOptions<
+          Awaited<ReturnType<typeof shopSupportCasesGetSupportCaseByCode>>,
+          TError,
+          Awaited<ReturnType<typeof shopSupportCasesGetSupportCaseByCode>>
+        >,
+        "initialData"
+      >
+    request?: SecondParameter<typeof customAxiosInstance>
+  },
+  queryClient?: QueryClient
+): DefinedUseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, TData, TError>
+}
+export function useShopSupportCasesGetSupportCaseByCode<
+  TData = Awaited<ReturnType<typeof shopSupportCasesGetSupportCaseByCode>>,
+  TError = CommonErrorResponse,
+>(
+  caseCode: ShopSupportCaseCode,
+  options?: {
+    query?: Partial<
+      UseQueryOptions<
+        Awaited<ReturnType<typeof shopSupportCasesGetSupportCaseByCode>>,
+        TError,
+        TData
+      >
+    > &
+      Pick<
+        UndefinedInitialDataOptions<
+          Awaited<ReturnType<typeof shopSupportCasesGetSupportCaseByCode>>,
+          TError,
+          Awaited<ReturnType<typeof shopSupportCasesGetSupportCaseByCode>>
+        >,
+        "initialData"
+      >
+    request?: SecondParameter<typeof customAxiosInstance>
+  },
+  queryClient?: QueryClient
+): UseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, TData, TError>
+}
+export function useShopSupportCasesGetSupportCaseByCode<
+  TData = Awaited<ReturnType<typeof shopSupportCasesGetSupportCaseByCode>>,
+  TError = CommonErrorResponse,
+>(
+  caseCode: ShopSupportCaseCode,
+  options?: {
+    query?: Partial<
+      UseQueryOptions<
+        Awaited<ReturnType<typeof shopSupportCasesGetSupportCaseByCode>>,
+        TError,
+        TData
+      >
+    >
+    request?: SecondParameter<typeof customAxiosInstance>
+  },
+  queryClient?: QueryClient
+): UseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, TData, TError>
+}
+
+export function useShopSupportCasesGetSupportCaseByCode<
+  TData = Awaited<ReturnType<typeof shopSupportCasesGetSupportCaseByCode>>,
+  TError = CommonErrorResponse,
+>(
+  caseCode: ShopSupportCaseCode,
+  options?: {
+    query?: Partial<
+      UseQueryOptions<
+        Awaited<ReturnType<typeof shopSupportCasesGetSupportCaseByCode>>,
+        TError,
+        TData
+      >
+    >
+    request?: SecondParameter<typeof customAxiosInstance>
+  },
+  queryClient?: QueryClient
+): UseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, TData, TError>
+} {
+  const queryOptions = getShopSupportCasesGetSupportCaseByCodeQueryOptions(
+    caseCode,
+    options
+  )
+
+  const query = useQuery(queryOptions, queryClient) as UseQueryResult<
+    TData,
+    TError
+  > & { queryKey: DataTag<QueryKey, TData, TError> }
+
+  return { ...query, queryKey: queryOptions.queryKey }
+}
+
+/**
+ * C-058 xem chi tiết, bằng chứng, lịch sử công khai và kết quả của hồ sơ thuộc người mua. Hồ sơ của người khác trả 404.
+ */
+export const shopSupportCasesGetSupportCase = (
+  caseId: ShopSupportCaseId,
+  options?: SecondParameter<typeof customAxiosInstance>,
+  signal?: AbortSignal
+) => {
+  return customAxiosInstance<ShopSupportSupportCaseDetail>(
+    { url: `/api/v1/support/cases/${caseId}`, method: "GET", signal },
+    options
+  )
+}
+
+export const getShopSupportCasesGetSupportCaseQueryKey = (
+  caseId: ShopSupportCaseId
+) => {
+  return [`/api/v1/support/cases/${caseId}`] as const
+}
+
+export const getShopSupportCasesGetSupportCaseQueryOptions = <
+  TData = Awaited<ReturnType<typeof shopSupportCasesGetSupportCase>>,
+  TError = CommonErrorResponse,
+>(
+  caseId: ShopSupportCaseId,
+  options?: {
+    query?: Partial<
+      UseQueryOptions<
+        Awaited<ReturnType<typeof shopSupportCasesGetSupportCase>>,
+        TError,
+        TData
+      >
+    >
+    request?: SecondParameter<typeof customAxiosInstance>
+  }
+) => {
+  const { query: queryOptions, request: requestOptions } = options ?? {}
+
+  const queryKey =
+    queryOptions?.queryKey ?? getShopSupportCasesGetSupportCaseQueryKey(caseId)
+
+  const queryFn: QueryFunction<
+    Awaited<ReturnType<typeof shopSupportCasesGetSupportCase>>
+  > = ({ signal }) =>
+    shopSupportCasesGetSupportCase(caseId, requestOptions, signal)
+
+  return {
+    queryKey,
+    queryFn,
+    enabled: caseId !== null && caseId !== undefined,
+    ...queryOptions,
+  } as UseQueryOptions<
+    Awaited<ReturnType<typeof shopSupportCasesGetSupportCase>>,
+    TError,
+    TData
+  > & { queryKey: DataTag<QueryKey, TData, TError> }
+}
+
+export type ShopSupportCasesGetSupportCaseQueryResult = NonNullable<
+  Awaited<ReturnType<typeof shopSupportCasesGetSupportCase>>
+>
+export type ShopSupportCasesGetSupportCaseQueryError = CommonErrorResponse
+
+export function useShopSupportCasesGetSupportCase<
+  TData = Awaited<ReturnType<typeof shopSupportCasesGetSupportCase>>,
+  TError = CommonErrorResponse,
+>(
+  caseId: ShopSupportCaseId,
+  options: {
+    query: Partial<
+      UseQueryOptions<
+        Awaited<ReturnType<typeof shopSupportCasesGetSupportCase>>,
+        TError,
+        TData
+      >
+    > &
+      Pick<
+        DefinedInitialDataOptions<
+          Awaited<ReturnType<typeof shopSupportCasesGetSupportCase>>,
+          TError,
+          Awaited<ReturnType<typeof shopSupportCasesGetSupportCase>>
+        >,
+        "initialData"
+      >
+    request?: SecondParameter<typeof customAxiosInstance>
+  },
+  queryClient?: QueryClient
+): DefinedUseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, TData, TError>
+}
+export function useShopSupportCasesGetSupportCase<
+  TData = Awaited<ReturnType<typeof shopSupportCasesGetSupportCase>>,
+  TError = CommonErrorResponse,
+>(
+  caseId: ShopSupportCaseId,
+  options?: {
+    query?: Partial<
+      UseQueryOptions<
+        Awaited<ReturnType<typeof shopSupportCasesGetSupportCase>>,
+        TError,
+        TData
+      >
+    > &
+      Pick<
+        UndefinedInitialDataOptions<
+          Awaited<ReturnType<typeof shopSupportCasesGetSupportCase>>,
+          TError,
+          Awaited<ReturnType<typeof shopSupportCasesGetSupportCase>>
+        >,
+        "initialData"
+      >
+    request?: SecondParameter<typeof customAxiosInstance>
+  },
+  queryClient?: QueryClient
+): UseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, TData, TError>
+}
+export function useShopSupportCasesGetSupportCase<
+  TData = Awaited<ReturnType<typeof shopSupportCasesGetSupportCase>>,
+  TError = CommonErrorResponse,
+>(
+  caseId: ShopSupportCaseId,
+  options?: {
+    query?: Partial<
+      UseQueryOptions<
+        Awaited<ReturnType<typeof shopSupportCasesGetSupportCase>>,
+        TError,
+        TData
+      >
+    >
+    request?: SecondParameter<typeof customAxiosInstance>
+  },
+  queryClient?: QueryClient
+): UseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, TData, TError>
+}
+
+export function useShopSupportCasesGetSupportCase<
+  TData = Awaited<ReturnType<typeof shopSupportCasesGetSupportCase>>,
+  TError = CommonErrorResponse,
+>(
+  caseId: ShopSupportCaseId,
+  options?: {
+    query?: Partial<
+      UseQueryOptions<
+        Awaited<ReturnType<typeof shopSupportCasesGetSupportCase>>,
+        TError,
+        TData
+      >
+    >
+    request?: SecondParameter<typeof customAxiosInstance>
+  },
+  queryClient?: QueryClient
+): UseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, TData, TError>
+} {
+  const queryOptions = getShopSupportCasesGetSupportCaseQueryOptions(
+    caseId,
+    options
+  )
+
+  const query = useQuery(queryOptions, queryClient) as UseQueryResult<
+    TData,
+    TError
+  > & { queryKey: DataTag<QueryKey, TData, TError> }
+
+  return { ...query, queryKey: queryOptions.queryKey }
+}
+
+/**
+ * C-057 bổ sung ghi chú hoặc URL bằng chứng khi hồ sơ còn ChoXuLy (gồm khi sàn yêu cầu bổ sung). Hồ sơ đã kết luận, kể cả đóng đồng thời, trả 409; tổng URL của hồ sơ vượt 6 trả 409 EVIDENCE_LIMIT_EXCEEDED (R-19).
+ */
+export const shopSupportCasesAddCaseEvidence = (
+  caseId: ShopSupportCaseId,
+  shopSupportEvidenceInput: ShopSupportEvidenceInput,
+  options?: SecondParameter<typeof customAxiosInstance>,
+  signal?: AbortSignal
+) => {
+  return customAxiosInstance<ShopSupportEvidenceEntry>(
+    {
+      url: `/api/v1/support/cases/${caseId}/evidence`,
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      data: shopSupportEvidenceInput,
+      signal,
+    },
+    options
+  )
+}
+
+export const getShopSupportCasesAddCaseEvidenceMutationOptions = <
+  TError = CommonErrorResponse,
+  TContext = unknown,
+>(options?: {
+  mutation?: UseMutationOptions<
+    Awaited<ReturnType<typeof shopSupportCasesAddCaseEvidence>>,
+    TError,
+    { caseId: ShopSupportCaseId; data: ShopSupportEvidenceInput },
+    TContext
+  >
+  request?: SecondParameter<typeof customAxiosInstance>
+}): UseMutationOptions<
+  Awaited<ReturnType<typeof shopSupportCasesAddCaseEvidence>>,
+  TError,
+  { caseId: ShopSupportCaseId; data: ShopSupportEvidenceInput },
+  TContext
+> => {
+  const mutationKey = ["shopSupportCasesAddCaseEvidence"]
+  const { mutation: mutationOptions, request: requestOptions } = options
+    ? options.mutation &&
+      "mutationKey" in options.mutation &&
+      options.mutation.mutationKey
+      ? options
+      : { ...options, mutation: { ...options.mutation, mutationKey } }
+    : { mutation: { mutationKey }, request: undefined }
+
+  const mutationFn: MutationFunction<
+    Awaited<ReturnType<typeof shopSupportCasesAddCaseEvidence>>,
+    { caseId: ShopSupportCaseId; data: ShopSupportEvidenceInput }
+  > = (props) => {
+    const { caseId, data } = props ?? {}
+
+    return shopSupportCasesAddCaseEvidence(caseId, data, requestOptions)
+  }
+
+  return { mutationFn, ...mutationOptions }
+}
+
+export type ShopSupportCasesAddCaseEvidenceMutationResult = NonNullable<
+  Awaited<ReturnType<typeof shopSupportCasesAddCaseEvidence>>
+>
+export type ShopSupportCasesAddCaseEvidenceMutationBody =
+  ShopSupportEvidenceInput
+export type ShopSupportCasesAddCaseEvidenceMutationError = CommonErrorResponse
+
+export const useShopSupportCasesAddCaseEvidence = <
+  TError = CommonErrorResponse,
+  TContext = unknown,
+>(
+  options?: {
+    mutation?: UseMutationOptions<
+      Awaited<ReturnType<typeof shopSupportCasesAddCaseEvidence>>,
+      TError,
+      { caseId: ShopSupportCaseId; data: ShopSupportEvidenceInput },
+      TContext
+    >
+    request?: SecondParameter<typeof customAxiosInstance>
+  },
+  queryClient?: QueryClient
+): UseMutationResult<
+  Awaited<ReturnType<typeof shopSupportCasesAddCaseEvidence>>,
+  TError,
+  { caseId: ShopSupportCaseId; data: ShopSupportEvidenceInput },
+  TContext
+> => {
+  return useMutation(
+    getShopSupportCasesAddCaseEvidenceMutationOptions(options),
+    queryClient
+  )
+}
+
+/**
+ * Cấp chữ ký tải lên Cloudinary theo mục đích và vai trò. 400 khi purpose hoặc ngữ cảnh sai, 403 khi vai trò không được dùng purpose, 404 khi mã ngữ cảnh không thuộc người gọi, 503 UPLOAD_UNAVAILABLE khi máy chủ chưa cấu hình Cloudinary.
+ */
+export const shopUploadsCreateUploadSignature = (
+  shopUploadsUploadSignatureInput: ShopUploadsUploadSignatureInput,
+  options?: SecondParameter<typeof customAxiosInstance>,
+  signal?: AbortSignal
+) => {
+  return customAxiosInstance<CommonUploadSignature>(
+    {
+      url: `/api/v1/uploads/signature`,
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      data: shopUploadsUploadSignatureInput,
+      signal,
+    },
+    options
+  )
+}
+
+export const getShopUploadsCreateUploadSignatureMutationOptions = <
+  TError = CommonErrorResponse,
+  TContext = unknown,
+>(options?: {
+  mutation?: UseMutationOptions<
+    Awaited<ReturnType<typeof shopUploadsCreateUploadSignature>>,
+    TError,
+    { data: ShopUploadsUploadSignatureInput },
+    TContext
+  >
+  request?: SecondParameter<typeof customAxiosInstance>
+}): UseMutationOptions<
+  Awaited<ReturnType<typeof shopUploadsCreateUploadSignature>>,
+  TError,
+  { data: ShopUploadsUploadSignatureInput },
+  TContext
+> => {
+  const mutationKey = ["shopUploadsCreateUploadSignature"]
+  const { mutation: mutationOptions, request: requestOptions } = options
+    ? options.mutation &&
+      "mutationKey" in options.mutation &&
+      options.mutation.mutationKey
+      ? options
+      : { ...options, mutation: { ...options.mutation, mutationKey } }
+    : { mutation: { mutationKey }, request: undefined }
+
+  const mutationFn: MutationFunction<
+    Awaited<ReturnType<typeof shopUploadsCreateUploadSignature>>,
+    { data: ShopUploadsUploadSignatureInput }
+  > = (props) => {
+    const { data } = props ?? {}
+
+    return shopUploadsCreateUploadSignature(data, requestOptions)
+  }
+
+  return { mutationFn, ...mutationOptions }
+}
+
+export type ShopUploadsCreateUploadSignatureMutationResult = NonNullable<
+  Awaited<ReturnType<typeof shopUploadsCreateUploadSignature>>
+>
+export type ShopUploadsCreateUploadSignatureMutationBody =
+  ShopUploadsUploadSignatureInput
+export type ShopUploadsCreateUploadSignatureMutationError = CommonErrorResponse
+
+export const useShopUploadsCreateUploadSignature = <
+  TError = CommonErrorResponse,
+  TContext = unknown,
+>(
+  options?: {
+    mutation?: UseMutationOptions<
+      Awaited<ReturnType<typeof shopUploadsCreateUploadSignature>>,
+      TError,
+      { data: ShopUploadsUploadSignatureInput },
+      TContext
+    >
+    request?: SecondParameter<typeof customAxiosInstance>
+  },
+  queryClient?: QueryClient
+): UseMutationResult<
+  Awaited<ReturnType<typeof shopUploadsCreateUploadSignature>>,
+  TError,
+  { data: ShopUploadsUploadSignatureInput },
+  TContext
+> => {
+  return useMutation(
+    getShopUploadsCreateUploadSignatureMutationOptions(options),
+    queryClient
+  )
+}
+
+/**
+ * C-060: số dư và trạng thái Ví Anhà của người mua trong phiên. Chưa có ví thì trả 200 với available = 0, không trả 404 (R-22).
+ */
+export const buyerWalletGetSummary = (
+  options?: SecondParameter<typeof customAxiosInstance>,
+  signal?: AbortSignal
+) => {
+  return customAxiosInstance<ShopWalletBuyerWalletSummary>(
+    { url: `/api/v1/wallet`, method: "GET", signal },
+    options
+  )
+}
+
+export const getBuyerWalletGetSummaryQueryKey = () => {
+  return [`/api/v1/wallet`] as const
+}
+
+export const getBuyerWalletGetSummaryQueryOptions = <
+  TData = Awaited<ReturnType<typeof buyerWalletGetSummary>>,
+  TError = CommonErrorResponse,
+>(options?: {
+  query?: Partial<
+    UseQueryOptions<
+      Awaited<ReturnType<typeof buyerWalletGetSummary>>,
+      TError,
+      TData
+    >
+  >
+  request?: SecondParameter<typeof customAxiosInstance>
+}) => {
+  const { query: queryOptions, request: requestOptions } = options ?? {}
+
+  const queryKey = queryOptions?.queryKey ?? getBuyerWalletGetSummaryQueryKey()
+
+  const queryFn: QueryFunction<
+    Awaited<ReturnType<typeof buyerWalletGetSummary>>
+  > = ({ signal }) => buyerWalletGetSummary(requestOptions, signal)
+
+  return { queryKey, queryFn, ...queryOptions } as UseQueryOptions<
+    Awaited<ReturnType<typeof buyerWalletGetSummary>>,
+    TError,
+    TData
+  > & { queryKey: DataTag<QueryKey, TData, TError> }
+}
+
+export type BuyerWalletGetSummaryQueryResult = NonNullable<
+  Awaited<ReturnType<typeof buyerWalletGetSummary>>
+>
+export type BuyerWalletGetSummaryQueryError = CommonErrorResponse
+
+export function useBuyerWalletGetSummary<
+  TData = Awaited<ReturnType<typeof buyerWalletGetSummary>>,
+  TError = CommonErrorResponse,
+>(
+  options: {
+    query: Partial<
+      UseQueryOptions<
+        Awaited<ReturnType<typeof buyerWalletGetSummary>>,
+        TError,
+        TData
+      >
+    > &
+      Pick<
+        DefinedInitialDataOptions<
+          Awaited<ReturnType<typeof buyerWalletGetSummary>>,
+          TError,
+          Awaited<ReturnType<typeof buyerWalletGetSummary>>
+        >,
+        "initialData"
+      >
+    request?: SecondParameter<typeof customAxiosInstance>
+  },
+  queryClient?: QueryClient
+): DefinedUseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, TData, TError>
+}
+export function useBuyerWalletGetSummary<
+  TData = Awaited<ReturnType<typeof buyerWalletGetSummary>>,
+  TError = CommonErrorResponse,
+>(
+  options?: {
+    query?: Partial<
+      UseQueryOptions<
+        Awaited<ReturnType<typeof buyerWalletGetSummary>>,
+        TError,
+        TData
+      >
+    > &
+      Pick<
+        UndefinedInitialDataOptions<
+          Awaited<ReturnType<typeof buyerWalletGetSummary>>,
+          TError,
+          Awaited<ReturnType<typeof buyerWalletGetSummary>>
+        >,
+        "initialData"
+      >
+    request?: SecondParameter<typeof customAxiosInstance>
+  },
+  queryClient?: QueryClient
+): UseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, TData, TError>
+}
+export function useBuyerWalletGetSummary<
+  TData = Awaited<ReturnType<typeof buyerWalletGetSummary>>,
+  TError = CommonErrorResponse,
+>(
+  options?: {
+    query?: Partial<
+      UseQueryOptions<
+        Awaited<ReturnType<typeof buyerWalletGetSummary>>,
+        TError,
+        TData
+      >
+    >
+    request?: SecondParameter<typeof customAxiosInstance>
+  },
+  queryClient?: QueryClient
+): UseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, TData, TError>
+}
+
+export function useBuyerWalletGetSummary<
+  TData = Awaited<ReturnType<typeof buyerWalletGetSummary>>,
+  TError = CommonErrorResponse,
+>(
+  options?: {
+    query?: Partial<
+      UseQueryOptions<
+        Awaited<ReturnType<typeof buyerWalletGetSummary>>,
+        TError,
+        TData
+      >
+    >
+    request?: SecondParameter<typeof customAxiosInstance>
+  },
+  queryClient?: QueryClient
+): UseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, TData, TError>
+} {
+  const queryOptions = getBuyerWalletGetSummaryQueryOptions(options)
+
+  const query = useQuery(queryOptions, queryClient) as UseQueryResult<
+    TData,
+    TError
+  > & { queryKey: DataTag<QueryKey, TData, TError> }
+
+  return { ...query, queryKey: queryOptions.queryKey }
+}
+
+/**
+ * C-060: lịch sử giao dịch, mới nhất trước (createdAt giảm dần, rồi transactionId giảm dần).
+ */
+export const buyerWalletListTransactions = (
+  params?: BuyerWalletListTransactionsParams,
+  options?: SecondParameter<typeof customAxiosInstance>,
+  signal?: AbortSignal
+) => {
+  return customAxiosInstance<BuyerWalletListTransactions200>(
+    { url: `/api/v1/wallet/transactions`, method: "GET", params, signal },
+    options
+  )
+}
+
+export const getBuyerWalletListTransactionsQueryKey = (
+  params?: BuyerWalletListTransactionsParams
+) => {
+  return [`/api/v1/wallet/transactions`, ...(params ? [params] : [])] as const
+}
+
+export const getBuyerWalletListTransactionsQueryOptions = <
+  TData = Awaited<ReturnType<typeof buyerWalletListTransactions>>,
+  TError = CommonErrorResponse,
+>(
+  params?: BuyerWalletListTransactionsParams,
+  options?: {
+    query?: Partial<
+      UseQueryOptions<
+        Awaited<ReturnType<typeof buyerWalletListTransactions>>,
+        TError,
+        TData
+      >
+    >
+    request?: SecondParameter<typeof customAxiosInstance>
+  }
+) => {
+  const { query: queryOptions, request: requestOptions } = options ?? {}
+
+  const queryKey =
+    queryOptions?.queryKey ?? getBuyerWalletListTransactionsQueryKey(params)
+
+  const queryFn: QueryFunction<
+    Awaited<ReturnType<typeof buyerWalletListTransactions>>
+  > = ({ signal }) =>
+    buyerWalletListTransactions(params, requestOptions, signal)
+
+  return { queryKey, queryFn, ...queryOptions } as UseQueryOptions<
+    Awaited<ReturnType<typeof buyerWalletListTransactions>>,
+    TError,
+    TData
+  > & { queryKey: DataTag<QueryKey, TData, TError> }
+}
+
+export type BuyerWalletListTransactionsQueryResult = NonNullable<
+  Awaited<ReturnType<typeof buyerWalletListTransactions>>
+>
+export type BuyerWalletListTransactionsQueryError = CommonErrorResponse
+
+export function useBuyerWalletListTransactions<
+  TData = Awaited<ReturnType<typeof buyerWalletListTransactions>>,
+  TError = CommonErrorResponse,
+>(
+  params: undefined | BuyerWalletListTransactionsParams,
+  options: {
+    query: Partial<
+      UseQueryOptions<
+        Awaited<ReturnType<typeof buyerWalletListTransactions>>,
+        TError,
+        TData
+      >
+    > &
+      Pick<
+        DefinedInitialDataOptions<
+          Awaited<ReturnType<typeof buyerWalletListTransactions>>,
+          TError,
+          Awaited<ReturnType<typeof buyerWalletListTransactions>>
+        >,
+        "initialData"
+      >
+    request?: SecondParameter<typeof customAxiosInstance>
+  },
+  queryClient?: QueryClient
+): DefinedUseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, TData, TError>
+}
+export function useBuyerWalletListTransactions<
+  TData = Awaited<ReturnType<typeof buyerWalletListTransactions>>,
+  TError = CommonErrorResponse,
+>(
+  params?: BuyerWalletListTransactionsParams,
+  options?: {
+    query?: Partial<
+      UseQueryOptions<
+        Awaited<ReturnType<typeof buyerWalletListTransactions>>,
+        TError,
+        TData
+      >
+    > &
+      Pick<
+        UndefinedInitialDataOptions<
+          Awaited<ReturnType<typeof buyerWalletListTransactions>>,
+          TError,
+          Awaited<ReturnType<typeof buyerWalletListTransactions>>
+        >,
+        "initialData"
+      >
+    request?: SecondParameter<typeof customAxiosInstance>
+  },
+  queryClient?: QueryClient
+): UseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, TData, TError>
+}
+export function useBuyerWalletListTransactions<
+  TData = Awaited<ReturnType<typeof buyerWalletListTransactions>>,
+  TError = CommonErrorResponse,
+>(
+  params?: BuyerWalletListTransactionsParams,
+  options?: {
+    query?: Partial<
+      UseQueryOptions<
+        Awaited<ReturnType<typeof buyerWalletListTransactions>>,
+        TError,
+        TData
+      >
+    >
+    request?: SecondParameter<typeof customAxiosInstance>
+  },
+  queryClient?: QueryClient
+): UseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, TData, TError>
+}
+
+export function useBuyerWalletListTransactions<
+  TData = Awaited<ReturnType<typeof buyerWalletListTransactions>>,
+  TError = CommonErrorResponse,
+>(
+  params?: BuyerWalletListTransactionsParams,
+  options?: {
+    query?: Partial<
+      UseQueryOptions<
+        Awaited<ReturnType<typeof buyerWalletListTransactions>>,
+        TError,
+        TData
+      >
+    >
+    request?: SecondParameter<typeof customAxiosInstance>
+  },
+  queryClient?: QueryClient
+): UseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, TData, TError>
+} {
+  const queryOptions = getBuyerWalletListTransactionsQueryOptions(
+    params,
+    options
+  )
+
+  const query = useQuery(queryOptions, queryClient) as UseQueryResult<
+    TData,
+    TError
+  > & { queryKey: DataTag<QueryKey, TData, TError> }
+
+  return { ...query, queryKey: queryOptions.queryKey }
 }

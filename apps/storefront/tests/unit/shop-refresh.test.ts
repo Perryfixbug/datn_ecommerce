@@ -6,7 +6,14 @@ vi.mock("server-only", () => ({}))
 vi.mock("@/lib/env", () => ({
   env: { BACKEND_URL: "http://localhost:4000", NODE_ENV: "test" },
 }))
+vi.mock("next/headers", () => ({
+  cookies: async () => ({
+    get: (name: string) =>
+      name.startsWith("anha-shop.") ? { value: "revoked" } : undefined,
+  }),
+}))
 import { GET, POST } from "@/app/api/shop-session/refresh/route"
+import { DELETE } from "@/app/api/shop-session/route"
 
 const user = {
   id: "2",
@@ -83,4 +90,57 @@ it("rejects external return URLs after GET refresh", async () => {
   expect(response.headers.get("location")).toBe(
     "http://localhost:3000/?__session_refreshed=1"
   )
+})
+
+it("does not refresh seller sessions on the buyer storefront", async () => {
+  vi.stubGlobal(
+    "fetch",
+    vi.fn().mockResolvedValue(
+      Response.json({
+        user: { ...user, role: "NguoiBan" },
+        accessToken: "new",
+        refreshToken: "next",
+      })
+    )
+  )
+  const response = await POST(request("POST"))
+  expect(response.status).toBe(403)
+  expect(response.headers.get("set-cookie")).toBeNull()
+})
+
+it("sends the browser to the default-locale login when refresh is rejected", async () => {
+  vi.stubGlobal(
+    "fetch",
+    vi.fn().mockResolvedValue(new Response(null, { status: 401 }))
+  )
+  const response = await GET(request("GET"))
+  expect(response.headers.get("location")).toBe(
+    "http://localhost:3000/vi/login"
+  )
+})
+
+it("clears revoked session cookies so the login page does not loop back", async () => {
+  vi.stubGlobal(
+    "fetch",
+    vi.fn().mockResolvedValue(new Response(null, { status: 401 }))
+  )
+  const response = await GET(request("GET"))
+  const cleared = response.headers.get("set-cookie") ?? ""
+  expect(cleared).toContain("anha-shop.session=;")
+  expect(cleared).toContain("anha-shop.refresh=;")
+})
+
+it("still signs out locally when the API already revoked the session", async () => {
+  vi.stubGlobal(
+    "fetch",
+    vi.fn().mockResolvedValue(new Response(null, { status: 401 }))
+  )
+  const response = await DELETE(
+    new Request("http://localhost:3000/api/shop-session", {
+      method: "DELETE",
+      headers: { host: "localhost:3000", origin: "http://localhost:3000" },
+    })
+  )
+  expect(response.status).toBe(204)
+  expect(response.headers.get("set-cookie")).toContain("anha-shop.session=;")
 })

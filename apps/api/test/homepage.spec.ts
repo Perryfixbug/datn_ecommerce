@@ -12,6 +12,7 @@ import { PrismaService } from "../src/infrastructure/database/prisma.service.js"
 import { RedisService } from "../src/infrastructure/redis/redis.service.js"
 import { ApiExceptionFilter } from "../src/common/filters/api-exception.filter.js"
 import type { Config } from "../src/modules/homepage/homepage.service.js"
+import { fakeCloudinary, mediaProviders, tempUrl } from "./media-test.js"
 
 const empty = () => ({
   id: 1,
@@ -30,6 +31,7 @@ const media = {
   endsAt: null,
 }
 describe("Homepage HTTP", () => {
+  const cloud = fakeCloudinary()
   let app: INestApplication
   let token: string
   let customer: string
@@ -93,6 +95,7 @@ describe("Homepage HTTP", () => {
     const module = await Test.createTestingModule({
       controllers: [HomepageController],
       providers: [
+        ...mediaProviders(cloud.fetch, true),
         HomepageService,
         HomepagePermissionsGuard,
         AccessTokenGuard,
@@ -201,6 +204,38 @@ describe("Homepage HTTP", () => {
       await remove("/" + route + "/" + id + "?version=3").expect(404)
     }
   )
+  it("chuyển ảnh tạm của banner/quảng cáo vào anha/trang-chu, hoàn tác khi lưu lỗi", async () => {
+    cloud.calls.length = 0
+    const banner = await post("/banners", {
+      ...media,
+      title: "Sale Hè",
+      imageUrl: tempUrl(1, "homepage-media/h1"),
+      version: 0,
+    }).expect(200)
+    expect(banner.body.draft.items[0].imageUrl).toMatch(
+      /^https:\/\/res\.cloudinary\.com\/anha-test\/image\/upload\/v2\/anha\/trang-chu\/banner-sale-he-[a-z0-9]{6}\.jpg$/
+    )
+    const ad = await post("/ads", {
+      ...media,
+      imageUrl: tempUrl(1, "homepage-media/h2"),
+      version: 1,
+    }).expect(200)
+    expect(ad.body.draft.items[1].imageUrl).toContain(
+      "/anha/trang-chu/quang-cao-banner-"
+    )
+    expect(cloud.calls).toHaveLength(2)
+    // Phiên bản cũ: ghi lỗi 409 nên ảnh được đổi tên ngược về thư mục tạm.
+    await post("/banners", {
+      ...media,
+      imageUrl: tempUrl(1, "homepage-media/h3"),
+      version: 0,
+    }).expect(409)
+    expect(cloud.calls).toHaveLength(4)
+    expect(cloud.calls[3]!.params.to_public_id).toBe(
+      "anha/tam/1/homepage-media/h3"
+    )
+  })
+
   it("validates version, booleans, paths, URLs and schedules", async () => {
     await post("/banners", media).expect(400)
     await post("/banners", { ...media, version: 0.5 }).expect(400)

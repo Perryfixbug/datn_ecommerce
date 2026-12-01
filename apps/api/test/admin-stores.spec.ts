@@ -1,5 +1,6 @@
 import "reflect-metadata"
 import { jest } from "@jest/globals"
+import { createHash } from "node:crypto"
 import { Test } from "@nestjs/testing"
 import { ConfigService } from "@nestjs/config"
 import { Reflector } from "@nestjs/core"
@@ -16,6 +17,18 @@ import { ApiExceptionFilter } from "../src/common/filters/api-exception.filter.j
 
 import { SellerStoreSubmissionController } from "../src/modules/seller-account/seller-account.controller.js"
 import { SellerStoreSubmissionService } from "../src/modules/seller-account/seller-store-submission.service.js"
+import { StoreOrderClosureService } from "../src/modules/seller-orders/store-order-closure.service.js"
+import { NotificationWriter } from "../src/modules/shop-notifications/notification-writer.service.js"
+import { OrderLifecycleService } from "../src/modules/shop-orders/order-lifecycle.service.js"
+import { CloudinaryConfigService } from "../src/modules/media/cloudinary-config.service.js"
+import { FakeDb } from "./shop-fake-db.js"
+
+// Provider R-20 dùng thật trong mọi suite: khóa gian hàng hủy đơn mở cùng giao dịch.
+const closureProviders = [
+  StoreOrderClosureService,
+  OrderLifecycleService,
+  NotificationWriter,
+]
 
 const now = new Date("2026-11-26T00:00:00Z")
 const fixture = () => ({
@@ -41,10 +54,21 @@ const fixture = () => ({
     loaiThue: null,
     tenDoanhNghiep: null,
     maSoThue: null,
-    soCCCD: "sensitive",
+    soCCCD: "001234567890",
+    matTruocCCCD: "/cccd/front.jpg",
+    matSauCCCD: "/cccd/back.jpg",
     nguoiDung: { hoTen: "Người bán", trangThai: "HoatDong" },
   },
 })
+
+// Khóa Cloudinary giả chỉ dùng trong kiểm thử, để ký URL ảnh CCCD riêng tư.
+const cloudinary = {
+  cloudName: "anha-test",
+  apiKey: "test-key",
+  apiSecret: "test-only-cloudinary-secret",
+}
+const privateFront =
+  "https://res.cloudinary.com/anha-test/image/authenticated/v1700000000/anha/identity/20/front.jpg"
 
 describe("Admin stores HTTP", () => {
   let store = fixture()
@@ -72,7 +96,19 @@ describe("Admin stores HTTP", () => {
               : "NhanVien",
       }),
     },
+    // Hồ sơ chủ đủ để gửi duyệt; nhân viên 1 (QuanTriVien) và 3 (KiemDuyetVien) nhận thông báo.
+    nguoiBan: {
+      findFirst: async () => ({
+        loaiThue: "CaNhan",
+        tenDoanhNghiep: null,
+        maSoThue: null,
+        soCCCD: "001234567890",
+        matTruocCCCD: "/cccd/front.jpg",
+        matSauCCCD: "/cccd/back.jpg",
+      }),
+    },
     nhanVienSan: {
+      findMany: async () => [{ idNhanVien: 1n }, { idNhanVien: 3n }],
       findUnique: jest.fn(async () => ({
         chucVu: job,
         nguoiDung: {
@@ -169,6 +205,8 @@ describe("Admin stores HTTP", () => {
         }
       ),
     },
+    // Bộ giả lập cũ không có đơn: khóa gian hàng không hủy đơn nào.
+    donHangRieng: { findMany: async () => [] },
     auditLog: {
       create: jest.fn(async (args: unknown) => {
         audits.push(args)
@@ -190,6 +228,11 @@ describe("Admin stores HTTP", () => {
       providers: [
         AdminStoresService,
         SellerStoreSubmissionService,
+        ...closureProviders,
+        {
+          provide: CloudinaryConfigService,
+          useValue: { get: () => cloudinary },
+        },
         AccessTokenGuard,
         StorePermissionsGuard,
         Reflector,
@@ -300,7 +343,8 @@ describe("Admin stores HTTP", () => {
       items: [{ storeId: "10", sellerId: "20", name: "Nội thất" }],
     })
     expect(response.body.items).toHaveLength(1)
-    expect(JSON.stringify(response.body)).not.toContain("sensitive")
+    expect(JSON.stringify(response.body)).not.toContain("001234567890")
+    expect(JSON.stringify(response.body)).not.toContain("/cccd/")
     expect(db.cuaHang.count).toHaveBeenCalledWith({
       where: expect.objectContaining({
         trangThai: "HoatDong",
@@ -326,14 +370,55 @@ describe("Admin stores HTTP", () => {
   ])("rejects invalid input %s", async (path) => {
     await get(path).expect(400)
   })
-  it("returns detail without identity documents", async () => {
+  it.each(["QuanTriVien", "KiemDuyetVien"])(
+    "returns masked id number and id images to reviewer %s",
+    async (value) => {
+      job = value
+      const response = await get("/10").expect(200)
+      expect(response.body).toMatchObject({
+        storeId: "10",
+        address: "123",
+        verification: {
+          taxType: null,
+          idNumberMasked: "********7890",
+          idFrontUrl: "/cccd/front.jpg",
+          idBackUrl: "/cccd/back.jpg",
+        },
+      })
+      expect(JSON.stringify(response.body)).not.toContain("001234567890")
+    }
+  )
+  it("ký URL ảnh CCCD Cloudinary riêng tư cho người duyệt, giữ nguyên URL khác", async () => {
+    store.nguoiBan.matTruocCCCD = privateFront
+    // Chữ ký URL Cloudinary: base64url(SHA-1("<public_id kèm đuôi>" + secret)), 8 ký tự đầu.
+    const expected = createHash("sha1")
+      .update("anha/identity/20/front.jpg" + cloudinary.apiSecret)
+      .digest("base64")
+      .replace(/\+/g, "-")
+      .replace(/\//g, "_")
+      .slice(0, 8)
     const response = await get("/10").expect(200)
-    expect(response.body).toMatchObject({
-      storeId: "10",
-      address: "123",
-      verification: { taxType: null },
+    expect(response.body.verification).toMatchObject({
+      idFrontUrl: `https://res.cloudinary.com/anha-test/image/authenticated/s--${expected}--/v1700000000/anha/identity/20/front.jpg`,
+      idBackUrl: "/cccd/back.jpg",
     })
-    expect(JSON.stringify(response.body)).not.toContain("sensitive")
+    job = "NhanVienVanHanh"
+    const hidden = await get("/10").expect(200)
+    expect(hidden.body.verification).toMatchObject({
+      idFrontUrl: null,
+      idBackUrl: null,
+    })
+    expect(JSON.stringify(hidden.body)).not.toContain("res.cloudinary.com")
+  })
+  it("hides id images from staff without review permission", async () => {
+    job = "NhanVienVanHanh"
+    const response = await get("/10").expect(200)
+    expect(response.body.verification).toMatchObject({
+      idNumberMasked: "********7890",
+      idFrontUrl: null,
+      idBackUrl: null,
+    })
+    expect(JSON.stringify(response.body)).not.toContain("001234567890")
   })
   it.each(["rejection", "lock"])(
     "requires a nonblank reason for %s",
@@ -404,6 +489,21 @@ describe("Admin stores HTTP", () => {
         })
       })
     await submit("10").expect(409)
+    // Mỗi lần gửi lại báo mọi nhân viên có quyền duyệt, đích mở trang duyệt cửa hàng.
+    expect(notices).toEqual([
+      expect.objectContaining({
+        data: expect.objectContaining({
+          idNguoiDung: 1n,
+          loai: "HeThong",
+          loaiDoiTuong: "store",
+          doiTuongLienQuan: "10",
+          idCuaHang: 10n,
+        }),
+      }),
+      expect.objectContaining({
+        data: expect.objectContaining({ idNguoiDung: 3n }),
+      }),
+    ])
     await submit("9").expect(200)
     await post("approval").expect(200)
     expect((await get("/10").expect(200)).body.verificationStatus).toBe(
@@ -431,5 +531,198 @@ describe("Admin stores HTTP", () => {
     expect((await get("/10").expect(200)).body.verificationStatus).toBe(
       "DaXacMinh"
     )
+  })
+})
+
+describe("Admin store lock cancels open store orders (A-006, R-20)", () => {
+  type Row = Record<string, unknown>
+  let app: INestApplication
+  let token: string
+  const order = (
+    idDonHang: bigint,
+    idCuaHang: bigint,
+    trangThaiDon: string,
+    payment: { phuongThuc: string; trangThai: string }
+  ) => ({
+    donHang: { idDonHang, idNguoiMua: 2n, ...payment, hanThanhToan: null },
+    donHangRieng: {
+      idDonHang,
+      idCuaHang,
+      maDonHangRieng: "DH" + idDonHang,
+      trangThaiDon,
+      phiVanChuyen: "30000",
+      tyLeHoaHong: "10",
+      thoiGianGiao: null,
+      trangThaiHoanTien: "Khong",
+      version: 0,
+    },
+    line: {
+      idDonHang,
+      idCuaHang,
+      idBienThe: idCuaHang * 100n,
+      soLuong: 2,
+      donGia: "100000",
+      giamGiaPhanBo: "0",
+    },
+  })
+  const seed = () => {
+    const orders = [
+      order(1n, 10n, "ChoXacNhan", { phuongThuc: "COD", trangThai: "Cho" }),
+      order(2n, 10n, "DangChuanBi", {
+        phuongThuc: "Vi",
+        trangThai: "ThanhCong",
+      }),
+      order(3n, 10n, "DangGiao", { phuongThuc: "COD", trangThai: "Cho" }),
+      order(4n, 11n, "ChoXacNhan", {
+        phuongThuc: "Vi",
+        trangThai: "ThanhCong",
+      }),
+      // Đơn VNPay chưa thanh toán: người bán không thấy nên không bị hủy theo gian hàng.
+      order(5n, 10n, "ChoXacNhan", { phuongThuc: "QR", trangThai: "Cho" }),
+    ]
+    const store = (idCuaHang: bigint) => ({
+      idCuaHang,
+      idNguoiBan: 20n,
+      tenShop: "Shop " + idCuaHang,
+      trangThai: "HoatDong",
+      trangThaiXacMinh: "DaXacMinh",
+    })
+    const seeded: Record<string, Row[]> = {
+      nguoiDung: [
+        {
+          idNguoiDung: 1n,
+          vaiTro: "NhanVien",
+          trangThai: "HoatDong",
+          authVersion: 0,
+        },
+      ],
+      cuaHang: [store(10n), store(11n)],
+      donHang: orders.map((item) => item.donHang),
+      donHangRieng: orders.map((item) => item.donHangRieng),
+      chiTietDonHang: orders.map((item) => item.line),
+      bienThe: [
+        { idBienThe: 1000n, tonKho: 5, version: 0 },
+        { idBienThe: 1100n, tonKho: 5, version: 0 },
+      ],
+    }
+    return seeded
+  }
+  let fake = new FakeDb(seed())
+  // Client giả bọc FakeDb; nhanVienSan chỉ phục vụ guard quyền nhân viên.
+  const db = new Proxy(
+    {},
+    {
+      get: (_target, property: string) => {
+        if (property === "nhanVienSan")
+          return {
+            findUnique: async () => ({
+              chucVu: "QuanTriVien",
+              nguoiDung: { vaiTro: "NhanVien", trangThai: "HoatDong" },
+            }),
+          }
+        return (fake.client() as Record<string, unknown>)[property]
+      },
+    }
+  )
+
+  beforeAll(async () => {
+    const module = await Test.createTestingModule({
+      controllers: [AdminStoresController],
+      providers: [
+        AdminStoresService,
+        ...closureProviders,
+        CloudinaryConfigService,
+        AccessTokenGuard,
+        StorePermissionsGuard,
+        Reflector,
+        JwtService,
+        {
+          provide: ConfigService,
+          useValue: { get: () => "test-secret-at-least-32-characters-long" },
+        },
+        { provide: PrismaService, useValue: db },
+        {
+          provide: RedisService,
+          useValue: { isBlacklisted: async () => false },
+        },
+      ],
+    }).compile()
+    app = module.createNestApplication()
+    app.setGlobalPrefix("api/v1")
+    app.useGlobalFilters(new ApiExceptionFilter())
+    await app.init()
+    token = await module.get(JwtService).signAccessToken({
+      id: "1",
+      role: "NhanVien",
+      name: "Staff",
+      email: "staff@example.test",
+    })
+  })
+  beforeEach(() => {
+    fake = new FakeDb(seed())
+  })
+  afterAll(async () => {
+    await app?.close()
+  })
+  const lock = (id = "10") =>
+    request(app.getHttpServer())
+      .post("/api/v1/admin/stores/" + id + "/lock")
+      .auth(token, { type: "bearer" })
+      .send({ reason: "Vi phạm chính sách" })
+  const storeOrder = (idDonHang: bigint) =>
+    fake.table("donHangRieng").find((row) => row.idDonHang === idDonHang)!
+  const stockOf = (idBienThe: bigint) =>
+    fake.table("bienThe").find((row) => row.idBienThe === idBienThe)!.tonKho
+
+  it("cancels ChoXacNhan/DangChuanBi orders with refunds, restock and buyer notices; DangGiao continues", async () => {
+    const response = await lock().expect(200)
+    expect(response.body).toMatchObject({ storeId: "10", status: "BiKhoa" })
+    expect(storeOrder(1n).trangThaiDon).toBe("DaHuy")
+    expect(storeOrder(2n)).toMatchObject({
+      trangThaiDon: "DaHuy",
+      nguoiHuy: "HeThong",
+      lyDoHuy: "Gian hàng bị khóa",
+    })
+    expect(storeOrder(3n).trangThaiDon).toBe("DangGiao")
+    expect(storeOrder(4n).trangThaiDon).toBe("ChoXacNhan")
+    expect(storeOrder(5n).trangThaiDon).toBe("ChoXacNhan")
+    expect(stockOf(1000n)).toBe(9)
+    expect(stockOf(1100n)).toBe(5)
+    // Chỉ đơn Ví đã thu được hoàn toàn bộ (gồm phí giao); COD chưa giao chưa thu tiền.
+    expect(fake.table("giaoDichVi")).toEqual([
+      expect.objectContaining({
+        idNguoiDung: 2n,
+        idDonHang: 2n,
+        loai: "HoanTien",
+        soTien: "230000",
+      }),
+    ])
+    const notices = fake.table("thongBao")
+    expect(
+      notices
+        .filter((row) => row.idNguoiDung === 2n)
+        .map((row) => row.doiTuongLienQuan)
+        .sort()
+    ).toEqual(["1:10", "2:10"])
+    expect(notices.filter((row) => row.idNguoiDung === 20n)).toHaveLength(1)
+    expect(fake.table("auditLog")).toHaveLength(1)
+
+    await lock().expect(409)
+    expect(fake.table("giaoDichVi")).toHaveLength(1)
+  })
+
+  it("rolls back order cancellations when the lock transaction fails", async () => {
+    fake.hooks["auditLog.create"] = () => {
+      throw new Error("private SQL")
+    }
+    await lock().expect(500)
+    expect(
+      fake.table("cuaHang").find((row) => row.idCuaHang === 10n)!.trangThai
+    ).toBe("HoatDong")
+    expect(storeOrder(1n).trangThaiDon).toBe("ChoXacNhan")
+    expect(storeOrder(2n).trangThaiDon).toBe("DangChuanBi")
+    expect(stockOf(1000n)).toBe(5)
+    expect(fake.table("giaoDichVi")).toHaveLength(0)
+    expect(fake.table("thongBao")).toHaveLength(0)
   })
 })

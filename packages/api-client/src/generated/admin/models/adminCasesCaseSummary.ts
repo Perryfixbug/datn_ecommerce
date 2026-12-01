@@ -23,4 +23,6 @@ export interface AdminCasesCaseSummary {
   createdAt: string
   /** @nullable */
   closedAt: string | null
+  /** Số lần gửi bằng chứng trong BangChungHoSo của hồ sơ (mọi bên); không tính trường bằng chứng văn bản cũ. */
+  evidenceCount: number
 }

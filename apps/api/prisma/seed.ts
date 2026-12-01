@@ -25,7 +25,7 @@ const categories = [
 const products = [
   {
     idSanPham: 900000000301n,
-    maSanPham: "DEMO-BAN-01",
+    maSanPham: "DEMOBAN01",
     idDanhMuc: 900000000101n,
     tenSanPham: "Bàn ăn gỗ Oak",
     moTa: "Bàn ăn gỗ sồi demo cho màn hình kiểm duyệt sản phẩm.",
@@ -36,7 +36,7 @@ const products = [
   },
   {
     idSanPham: 900000000302n,
-    maSanPham: "DEMO-GHE-01",
+    maSanPham: "DEMOGHE01",
     idDanhMuc: 900000000102n,
     tenSanPham: "Ghế thư giãn Linen",
     moTa: "Ghế thư giãn demo đã được duyệt.",
@@ -235,7 +235,7 @@ export async function seedDemoData(db: SeedDb) {
       data: {
         idCuaHang: storeId,
         idNguoiBan: sellerId,
-        maShop: "DEMO-SHOP",
+        maShop: "DEMOSHOP",
         tenShop: "Nội thất Ánh Dương",
         tinh: "Thành phố Hồ Chí Minh",
         xa: "Phường Sài Gòn",
@@ -282,7 +282,7 @@ export async function seedDemoData(db: SeedDb) {
     await db.baoCao.create({
       data: {
         idBaoCao: 900000000501n,
-        maBaoCao: "DEMO-REPORT-01",
+        maBaoCao: "DEMOREPORT01",
         idNguoiMua: buyerId,
         idSanPham: 900000000301n,
         lyDo: "MoTaSai",

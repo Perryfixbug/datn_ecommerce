@@ -1,158 +1,238 @@
 "use client"
 
+import { useInfiniteQuery, useQueryClient } from "@tanstack/react-query"
 import {
-  useInfiniteQuery,
-  useMutation,
-  useQuery,
-  useQueryClient,
-} from "@tanstack/react-query"
-import { Bell } from "lucide-react"
-import { useState } from "react"
+  getShopNotificationsGetNotificationQueryKey,
+  getShopNotificationsListNotificationsQueryKey,
+  shopNotificationsListNotifications,
+  useShopNotificationsGetNotification,
+  useShopNotificationsMarkAllNotificationsRead,
+  useShopNotificationsMarkNotificationRead,
+  type ShopNotificationsListNotificationsQueryResult,
+} from "@shared/api-client/shop"
 import {
   Dialog,
   DialogContent,
   DialogDescription,
   DialogTitle,
 } from "@shared/ui/components/dialog"
+import {
+  Bell,
+  CreditCard,
+  MessageCircle,
+  Package,
+  RotateCcw,
+  ShieldAlert,
+  type LucideIcon,
+} from "lucide-react"
+import { useTranslations } from "next-intl"
+import { useState } from "react"
+import { toast } from "sonner"
 
 import { Link } from "@/i18n/navigation"
-import {
-  displayTimestamp,
-  notification,
-  notificationPage,
-} from "@/lib/shop-account-projections"
-import { readShop, writeShop } from "@/lib/shop-preview-contract"
+import { displayTimestamp } from "@/lib/shop-account-projections"
 
+import { notificationDay } from "./commerce/commerce-helpers"
+import { BackLink } from "./commerce/commerce-ui"
+import { notificationTargetHref } from "./engage/engage-helpers"
+import {
+  engageOutline,
+  QueryStatus,
+  useEngageErrorText,
+} from "./engage/engage-ui"
+
+type NotificationType =
+  ShopNotificationsListNotificationsQueryResult["items"][number]["type"]
+
+// Record đầy đủ: loại thông báo mới sau codegen sẽ báo lỗi typecheck tại đây.
+const TYPE_ICONS: Record<NotificationType, LucideIcon> = {
+  DonHang: Package,
+  ThanhToan: CreditCard,
+  HoanTien: RotateCcw,
+  TranhChap: ShieldAlert,
+  TinNhan: MessageCircle,
+  HeThong: Bell,
+}
+
+const PAGE_SIZE = 20
+
+function SentAt({ value }: { value: string }) {
+  const t = useTranslations("engage.notifications")
+  const day = notificationDay(value)
+  return (
+    <time dateTime={value}>
+      {day.kind === "other"
+        ? displayTimestamp(value)
+        : t(day.kind, { time: day.time })}
+    </time>
+  )
+}
+
+/**
+ * Trang thông báo người mua theo khung Figma thong-bao: GET chỉ đọc, đánh dấu
+ * đã đọc bằng POST (R-06), phân trang cursor và lọc chưa đọc.
+ */
 export function BuyerNotifications() {
+  const t = useTranslations("engage.notifications")
+  const common = useTranslations("engage.common")
+  const errorText = useEngageErrorText()
   const client = useQueryClient()
   const [unread, setUnread] = useState(false)
   const [selected, setSelected] = useState<string>()
+  const filter = unread ? { read: false } : {}
   const queue = useInfiniteQuery({
-    queryKey: ["buyer-notifications", unread],
-    initialPageParam: "" as string,
-    queryFn: ({ pageParam, signal }) => {
-      const params = new URLSearchParams({ limit: "20" })
-      if (unread) params.set("read", "false")
-      if (pageParam) params.set("cursor", pageParam)
-      return readShop(`/notifications?${params}`, notificationPage, signal)
-    },
+    queryKey: [
+      ...getShopNotificationsListNotificationsQueryKey(filter),
+      "infinite",
+    ],
+    initialPageParam: undefined as string | undefined,
+    queryFn: ({ pageParam, signal }) =>
+      shopNotificationsListNotifications(
+        {
+          limit: PAGE_SIZE,
+          ...filter,
+          ...(pageParam ? { cursor: pageParam } : {}),
+        },
+        undefined,
+        signal
+      ),
     getNextPageParam: (page) => page.nextCursor ?? undefined,
     retry: false,
   })
-  const detail = useQuery({
-    queryKey: ["buyer-notification", selected],
-    queryFn: ({ signal }) =>
-      readShop(
-        `/notifications/${encodeURIComponent(selected ?? "")}`,
-        notification,
-        signal
-      ),
-    enabled: selected !== undefined,
-    retry: false,
+  const detail = useShopNotificationsGetNotification(selected ?? "", {
+    query: { enabled: selected !== undefined, retry: false },
   })
-  const refresh = () =>
-    client.invalidateQueries({ queryKey: ["buyer-notifications"] })
-  const mark = useMutation({
-    mutationFn: (id: string | null) =>
-      writeShop(
-        id
-          ? `/notifications/${encodeURIComponent(id)}/read`
-          : "/notifications/read-all",
-        "POST"
-      ),
-    onSuccess: async (_, id) => {
-      if (id)
-        await client.invalidateQueries({ queryKey: ["buyer-notification", id] })
-      await refresh()
+  const refreshList = () =>
+    client.invalidateQueries({
+      queryKey: getShopNotificationsListNotificationsQueryKey(),
+    })
+  const markOne = useShopNotificationsMarkNotificationRead({
+    mutation: {
+      onSuccess: async (result) => {
+        client.setQueryData(
+          getShopNotificationsGetNotificationQueryKey(result.id),
+          result
+        )
+        await refreshList()
+      },
+      onError: (error) => toast.error(errorText(error, t("markFailed"))),
+    },
+  })
+  const markAll = useShopNotificationsMarkAllNotificationsRead({
+    mutation: {
+      onSuccess: async () => {
+        toast.success(t("markedAll"))
+        await Promise.all([
+          refreshList(),
+          client.invalidateQueries({
+            queryKey: getShopNotificationsGetNotificationQueryKey(
+              selected ?? ""
+            ),
+          }),
+        ])
+      },
+      onError: (error) => toast.error(errorText(error, t("markFailed"))),
     },
   })
   const items = queue.data?.pages.flatMap((page) => page.items) ?? []
+  const unreadCount = queue.data?.pages[0]?.unreadCount ?? 0
+  const target = notificationTargetHref(detail.data?.target)
 
   return (
-    <section className="anha-shop-width min-h-[480px] space-y-5 py-10">
-      <Link href="/" className="text-sm font-semibold text-[#21664e]">
-        ‹ Về trang chủ
-      </Link>
+    <section className="anha-shop-width min-h-[480px] space-y-5 py-8 text-[#252821]">
+      <BackLink href="/">{common("backHome")}</BackLink>
       <div className="flex flex-wrap items-center justify-between gap-3">
         <h1 className="text-3xl font-bold tracking-tight md:text-4xl">
-          Thông báo
+          {t("title")}
+          {unreadCount > 0 && (
+            <span className="ml-3 align-middle text-sm font-medium text-[#247456]">
+              {t("unreadCount", { count: unreadCount })}
+            </span>
+          )}
         </h1>
         <button
-          disabled={mark.isPending || !queue.data?.pages[0]?.unreadCount}
-          className="rounded border border-[#ded3c6] px-3 py-2 text-sm font-semibold text-[#21664e] disabled:opacity-50"
-          onClick={() => mark.mutate(null)}
+          type="button"
+          disabled={markAll.isPending || !unreadCount}
+          className={engageOutline}
+          onClick={() => markAll.mutate()}
         >
-          Đánh dấu tất cả đã đọc
+          {markAll.isPending ? t("marking") : t("markAll")}
         </button>
       </div>
-      <div className="flex gap-4">
+      <div role="group" aria-label={t("tabs")} className="flex gap-4">
         {([false, true] as const).map((value) => (
           <button
             key={String(value)}
+            type="button"
             aria-pressed={unread === value}
-            className="border-b-2 border-transparent px-3 py-2 text-sm font-medium text-[#21664e] aria-pressed:border-[#21664e]"
+            className="border-b-2 border-transparent px-3 py-1.5 text-xs font-medium text-[#247456] aria-pressed:border-[#247456] aria-pressed:font-semibold"
             onClick={() => setUnread(value)}
           >
-            {value ? "Chưa đọc" : "Tất cả"}
+            {value ? t("unread") : t("all")}
           </button>
         ))}
       </div>
-      {mark.isError && <p role="alert">{mark.error.message}</p>}
-      {queue.isPending && <p role="status">Đang tải thông báo…</p>}
-      {queue.isError && (
-        <div role="alert" className="flex gap-3">
-          <span>{queue.error.message}</span>
-          <button className="underline" onClick={() => void queue.refetch()}>
-            Thử lại
+      <QueryStatus
+        isPending={queue.isPending}
+        error={queue.error}
+        loading={t("loading")}
+        retry={() => void queue.refetch()}
+      />
+      {queue.isSuccess && !items.length && (
+        <p className="text-sm text-[#6b6863]">
+          {unread ? t("emptyUnread") : t("emptyAll")}
+        </p>
+      )}
+      {items.length > 0 && (
+        <ul className="divide-y divide-[#ddd5cb] border-b border-[#ddd5cb]">
+          {items.map((item) => {
+            const Icon = TYPE_ICONS[item.type] ?? Bell
+            return (
+              <li key={item.id}>
+                <button
+                  type="button"
+                  className="grid w-full grid-cols-[auto_1fr] items-start gap-3 px-2 py-4 text-left hover:bg-[#f3efe9] sm:grid-cols-[auto_1fr_auto]"
+                  onClick={() => {
+                    markOne.reset()
+                    setSelected(item.id)
+                  }}
+                >
+                  <span className="grid size-9 place-items-center rounded-full bg-[#e3efe8] text-[#247456]">
+                    <Icon size={16} aria-hidden />
+                  </span>
+                  <span>
+                    <strong className="block text-sm">{item.title}</strong>
+                    <span className="mt-1 line-clamp-2 text-xs text-[#6b6863]">
+                      {item.content}
+                    </span>
+                  </span>
+                  <span className="col-start-2 flex items-center gap-2 text-[11px] text-[#6b6863] sm:col-start-auto">
+                    <SentAt value={item.sentAt} />
+                    {!item.read && (
+                      <span
+                        className="size-1.5 rounded-full bg-[#247456]"
+                        role="img"
+                        aria-label={t("unreadDot")}
+                      />
+                    )}
+                  </span>
+                </button>
+              </li>
+            )
+          })}
+        </ul>
+      )}
+      {queue.hasNextPage && (
+        <div className="flex justify-center">
+          <button
+            type="button"
+            className={engageOutline}
+            disabled={queue.isFetchingNextPage}
+            onClick={() => void queue.fetchNextPage()}
+          >
+            {queue.isFetchingNextPage ? common("loadingMore") : t("loadMore")}
           </button>
         </div>
-      )}
-      {queue.isSuccess && !items.length && (
-        <p>{unread ? "Bạn đã đọc hết thông báo." : "Bạn chưa có thông báo."}</p>
-      )}
-      <ul className="divide-y divide-[#ded3c6]">
-        {items.map((item) => (
-          <li key={item.id}>
-            <button
-              className="grid w-full grid-cols-[auto_1fr] items-start gap-3 px-2 py-5 text-left hover:bg-[#f1ede7] sm:grid-cols-[auto_1fr_auto]"
-              onClick={() => {
-                mark.reset()
-                setSelected(item.id)
-              }}
-            >
-              <span className="grid size-10 place-items-center rounded-full bg-[#e3eee7] text-[#21664e]">
-                <Bell size={17} aria-hidden />
-              </span>
-              <span>
-                <strong className="block text-sm">{item.title}</strong>
-                <span className="mt-1 line-clamp-2 text-sm text-[#655f57]">
-                  {item.content}
-                </span>
-              </span>
-              <span className="col-start-2 flex items-center gap-2 text-xs text-[#655f57] sm:col-start-auto">
-                <time dateTime={item.sentAt}>
-                  {displayTimestamp(item.sentAt)}
-                </time>
-                {!item.read && (
-                  <span
-                    className="size-2 rounded-full bg-[#21664e]"
-                    role="img"
-                    aria-label="Chưa đọc"
-                  />
-                )}
-              </span>
-            </button>
-          </li>
-        ))}
-      </ul>
-      {queue.hasNextPage && (
-        <button
-          className="anha-shop-more"
-          disabled={queue.isFetchingNextPage}
-          onClick={() => void queue.fetchNextPage()}
-        >
-          Xem thêm
-        </button>
       )}
       <Dialog
         open={selected !== undefined}
@@ -160,32 +240,45 @@ export function BuyerNotifications() {
           if (!open) setSelected(undefined)
         }}
       >
-        <DialogContent className="bg-[#f9f6f2] text-[#252922]">
-          <DialogTitle>{detail.data?.title ?? "Thông báo"}</DialogTitle>
+        <DialogContent className="bg-[#f9f6f2] text-[#252821]">
+          <DialogTitle>{detail.data?.title ?? t("detailFallback")}</DialogTitle>
           <DialogDescription>
-            {detail.data
-              ? displayTimestamp(detail.data.sentAt)
-              : "Chi tiết thông báo của bạn"}
+            {detail.data ? (
+              <SentAt value={detail.data.sentAt} />
+            ) : (
+              t("detailDescription")
+            )}
           </DialogDescription>
-          {detail.isPending && <p role="status">Đang tải thông báo…</p>}
-          {detail.isError && <p role="alert">{detail.error.message}</p>}
+          <QueryStatus
+            isPending={detail.isPending}
+            error={detail.error}
+            loading={t("loading")}
+          />
           {detail.data && (
             <p className="text-sm whitespace-pre-wrap">{detail.data.content}</p>
           )}
-          {mark.isError && (
-            <p role="alert" className="text-sm">
-              {mark.error.message}
-            </p>
-          )}
-          {detail.data && !detail.data.read && (
-            <button
-              disabled={mark.isPending}
-              className="justify-self-start font-semibold text-[#21664e]"
-              onClick={() => mark.mutate(detail.data.id)}
-            >
-              Đánh dấu đã đọc
-            </button>
-          )}
+          <div className="flex flex-wrap items-center gap-4">
+            {detail.data && !detail.data.read && (
+              <button
+                type="button"
+                disabled={markOne.isPending}
+                className="text-sm font-semibold text-[#247456] disabled:opacity-50"
+                onClick={() =>
+                  markOne.mutate({ notificationId: detail.data.id })
+                }
+              >
+                {t("markRead")}
+              </button>
+            )}
+            {target && (
+              <Link
+                href={target}
+                className="text-sm font-semibold text-[#247456] underline"
+              >
+                {t("openTarget")}
+              </Link>
+            )}
+          </div>
         </DialogContent>
       </Dialog>
     </section>

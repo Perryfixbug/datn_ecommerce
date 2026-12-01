@@ -1,5 +1,6 @@
 import { AnhaCart } from "@/components/anha-cart"
 import { AnhaStorefront } from "@/components/anha-storefront"
+import { searchActionFor } from "@/components/shop/shop-helpers"
 
 export default async function CartPage({
   params,
@@ -8,10 +9,7 @@ export default async function CartPage({
 }) {
   const { locale } = await params
   return (
-    <AnhaStorefront
-      search=""
-      searchAction={locale === "vi" ? "/" : `/${locale}`}
-    >
+    <AnhaStorefront search="" searchAction={searchActionFor(locale)}>
       <AnhaCart />
     </AnhaStorefront>
   )

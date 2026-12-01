@@ -8,7 +8,7 @@ import type { AdminReportsResolutionOutcome } from "./adminReportsResolutionOutc
 
 export interface AdminReportsResolution {
   outcome: AdminReportsResolutionOutcome
-  /** Chọn khóa sản phẩm được báo cáo khi kết luận có vi phạm. */
+  /** Chọn khóa sản phẩm được báo cáo (visibility Khoa) khi kết luận ViPham (R-08); bỏ qua khi KhongViPham. */
   lockProduct?: boolean
   /**
    * @minLength 1

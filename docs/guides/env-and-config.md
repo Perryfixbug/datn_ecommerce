@@ -180,14 +180,16 @@ browse protected pages without a backend — see [auth.md §7](./auth.md).
 
 ## 8. The variables today
 
-| Var                   | Scope        | Type  | Purpose                                                             |
-| --------------------- | ------------ | ----- | ------------------------------------------------------------------- |
-| `NODE_ENV`            | server       | enum  | `development` / `test` / `production`                               |
-| `LOG_LEVEL`           | server       | enum  | Pino level ([logging-and-errors.md](./logging-and-errors.md))       |
-| `BACKEND_URL`         | server       | url   | upstream the `/api/*` proxy forwards to — **secret to the browser** |
-| `NEXT_PUBLIC_APP_URL` | client       | url   | this app's own origin; axios base URL on the server                 |
-| `PREVIEW_AUTH`        | global (opt) | `"1"` | dev auth-bypass flag                                                |
-| `SKIP_ENV_VALIDATION` | global (opt) | `"1"` | skip Zod validation (build stages only)                             |
+| Var                          | Scope               | Type  | Purpose                                                                                  |
+| ---------------------------- | ------------------- | ----- | ---------------------------------------------------------------------------------------- |
+| `NODE_ENV`                   | server              | enum  | `development` / `test` / `production`                                                    |
+| `LOG_LEVEL`                  | server              | enum  | Pino level ([logging-and-errors.md](./logging-and-errors.md))                            |
+| `BACKEND_URL`                | server              | url   | upstream the `/api/*` proxy forwards to — **secret to the browser**                      |
+| `NEXT_PUBLIC_APP_URL`        | client              | url   | this app's own origin; axios base URL on the server                                      |
+| `NEXT_PUBLIC_SELLER_URL`     | client (storefront) | url   | origin của apps/seller cho liên kết "Kênh người bán" (mặc định `http://localhost:3001`)  |
+| `NEXT_PUBLIC_STOREFRONT_URL` | client (seller)     | url   | origin của storefront cho liên kết về trang người mua (mặc định `http://localhost:3000`) |
+| `PREVIEW_AUTH`               | global (opt)        | `"1"` | dev auth-bypass flag                                                                     |
+| `SKIP_ENV_VALIDATION`        | global (opt)        | `"1"` | skip Zod validation (build stages only)                                                  |
 
 ---
 

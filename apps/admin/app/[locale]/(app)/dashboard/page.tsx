@@ -1,5 +1,17 @@
-import { AnhaDashboard } from "@/components/anha-dashboard"
+import { getTranslations } from "next-intl/server"
 
-export default function Page() {
-  return <AnhaDashboard />
+import { DashboardOverview } from "@/components/admin-shell/dashboard-overview"
+
+export async function generateMetadata({
+  params,
+}: {
+  params: Promise<{ locale: string }>
+}) {
+  const { locale } = await params
+  const t = await getTranslations({ locale, namespace: "adminShell.dashboard" })
+  return { title: t("title") }
+}
+
+export default function DashboardPage() {
+  return <DashboardOverview />
 }

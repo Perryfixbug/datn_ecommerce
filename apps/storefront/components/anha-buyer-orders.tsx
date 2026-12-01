@@ -1,114 +1,195 @@
 "use client"
 
 import {
-  useInfiniteQuery,
-  useMutation,
-  useQuery,
-  useQueryClient,
-} from "@tanstack/react-query"
-import { Check, Clock, Package, PackageCheck, Truck } from "lucide-react"
-import { useState } from "react"
-import type { z } from "zod"
-
-import { Link } from "@/i18n/navigation"
+  buyerOrdersListBuyerOrders,
+  getBuyerOrdersGetBuyerOrderByCodeQueryKey,
+  getBuyerOrdersGetBuyerOrderQueryKey,
+  getBuyerOrdersGetBuyerReturnQueryKey,
+  getBuyerOrdersListBuyerOrdersQueryKey,
+  getBuyerWalletGetSummaryQueryKey,
+  useBuyerOrdersCancelBuyerOrder,
+  useBuyerOrdersConfirmBuyerOrderReceipt,
+  useBuyerOrdersGetBuyerOrderByCode,
+  useBuyerOrdersRequestBuyerReturn,
+} from "@shared/api-client/shop"
+import { useInfiniteQuery, useQueryClient } from "@tanstack/react-query"
 import {
-  displayTimestamp,
-  orderStatuses,
-  shopOrderDetail,
-  shopOrders,
-  type shopOrder,
-} from "@/lib/shop-account-projections"
-import { money, readShop, writeShop } from "@/lib/shop-preview-contract"
+  Check,
+  ChevronRight,
+  Clock,
+  Package,
+  PackageCheck,
+  Truck,
+  X,
+} from "lucide-react"
+import { orderPath } from "@shared/ui/lib/public-refs"
+import { useTranslations } from "next-intl"
+import { useState } from "react"
+import { toast } from "sonner"
 
-type Order = z.infer<typeof shopOrder>
-type Status = keyof typeof orderStatuses
-type Action = "cancel" | "confirmReceipt"
-const actions = { cancel: "Hủy đơn", confirmReceipt: "Xác nhận nhận hàng" }
-const paymentLabels = {
-  COD: "Thanh toán khi nhận hàng (COD)",
-  QR: "VNPay QR",
-  Vi: "Ví Anhà",
+import { OrderReviewAction } from "@/components/engage/order-review-action"
+import { Link } from "@/i18n/navigation"
+
+import {
+  ORDER_STAGES,
+  ORDER_STATUSES,
+  failureText,
+  formatDate,
+  formatDateTime,
+  formatMoney,
+  orderProgress,
+  readFailure,
+  returnTone,
+  statusTone,
+  type OrderStatus,
+} from "./commerce/commerce-helpers"
+import type {
+  BuyerOrderAction,
+  BuyerOrderDetail,
+  BuyerOrderSummary,
+} from "./commerce/commerce-types"
+import {
+  BackLink,
+  LineThumb,
+  LoadError,
+  StoreBadge,
+  SummaryRow,
+  outlineButton,
+  pillButton,
+} from "./commerce/commerce-ui"
+import { OrderActionDialog } from "./commerce/order-action-dialog"
+import { newestFirst, timestampRows } from "./commerce/order-helpers"
+import { OrderReturnPanel } from "./commerce/order-return-panel"
+import { RefundNote } from "./commerce/refund-note"
+import { ReturnRequestDialog } from "./commerce/return-request-dialog"
+
+const PAGE_SIZE = 10
+const stageIcons = {
+  ChoXacNhan: Clock,
+  DangChuanBi: Package,
+  DangGiao: Truck,
+  DaGiao: PackageCheck,
+  DaNhan: Check,
+} as const satisfies Record<(typeof ORDER_STAGES)[number], unknown>
+const toneClass = {
+  success: "bg-[#e3efe8] text-[#247456]",
+  danger: "bg-[#fbe9e7] text-[#b42318]",
+  neutral: "bg-[#ece6dd] text-[#6b6863]",
+} as const
+
+function useErrorText() {
+  const t = useTranslations("commerce.common")
+  return (error: unknown) => failureText(readFailure(error), (key) => t(key))
 }
-const stages = [
-  ["ChoXacNhan", Clock],
-  ["DangChuanBi", Package],
-  ["DangGiao", Truck],
-  ["DaGiao", PackageCheck],
-  ["DaNhan", Check],
-] as const
 
-const fee = (value: string) => money.format(BigInt(value))
+function StatusLabel({ order }: { order: BuyerOrderSummary }) {
+  const t = useTranslations("commerce")
+  return (
+    <span className="flex flex-wrap gap-2">
+      {order.paymentMethod === "QR" &&
+        order.paymentStatus === "Cho" &&
+        order.status === "ChoXacNhan" && (
+          <span className="rounded-sm bg-[#fdf6e7] px-3 py-1.5 text-xs font-medium text-[#8a5a00]">
+            {t("orders.awaitingPayment")}
+          </span>
+        )}
+      {order.returnStatus && (
+        <span
+          className={`rounded-sm px-3 py-1.5 text-xs font-medium ${toneClass[returnTone(order.returnStatus)]}`}
+        >
+          {t("orders.returnBadge", {
+            status: t(`returnStatus.${order.returnStatus}`),
+          })}
+        </span>
+      )}
+      <span
+        className={`rounded-sm px-4 py-1.5 text-xs font-medium ${toneClass[statusTone(order.status)]}`}
+      >
+        {t(`status.${order.status}`)}
+      </span>
+    </span>
+  )
+}
 
 function OrderCard({
   order,
   details = false,
 }: {
-  order: Order
+  order: BuyerOrderSummary
   details?: boolean
 }) {
+  const t = useTranslations("commerce")
   return (
-    <article className="space-y-3 rounded-lg bg-[#f1ede7] p-4 text-sm">
+    <article className="rounded-md bg-[#f3efe9] px-5 py-4 text-sm text-[#252821]">
       <div className="flex flex-wrap items-center justify-between gap-2">
         <h2 className="flex items-center gap-2 font-semibold">
-          <span
-            className="grid size-8 place-items-center rounded-full bg-[#dfece5] text-xs text-[#21664e]"
-            aria-hidden
-          >
-            {order.storeName.slice(0, 2).toUpperCase()}
-          </span>
+          <StoreBadge name={order.storeName} />
           {order.storeName}
         </h2>
-        <span className="rounded bg-[#deebe3] px-3 py-1 text-xs font-medium text-[#21664e]">
-          {orderStatuses[order.status]}
+        {!details && <StatusLabel order={order} />}
+      </div>
+      <div className="mt-3 flex flex-wrap gap-x-4 gap-y-1 text-xs text-[#6b6863]">
+        <strong className="text-[#252821]">
+          {t("orders.storeCode", { code: order.storeOrderCode })}
+        </strong>
+        <span>{t("orders.orderCode", { code: order.orderCode })}</span>
+        <span>
+          {t("orders.placedAt", { date: formatDateTime(order.placedAt) })}
         </span>
       </div>
-      <div className="flex flex-wrap gap-x-4 gap-y-1 text-xs">
-        <strong>Mã đơn shop: {order.storeOrderCode}</strong>
-        <span>Đơn chính: {order.orderCode}</span>
-        <span>Ngày đặt: {displayTimestamp(order.placedAt)}</span>
-      </div>
-      <ul className="divide-y divide-[#ded3c6] border-y border-[#ded3c6]">
+      <ul className="mt-3 divide-y divide-[#ddd5cb] border-t border-[#ddd5cb]">
         {order.items.map((item) => (
-          <li key={item.itemId} className="flex items-center gap-3 py-3">
-            {item.imageUrl && /^https?:\/\//i.test(item.imageUrl) && (
-              <div
-                aria-hidden
-                className="size-16 shrink-0 rounded bg-cover bg-center"
-                style={{
-                  backgroundImage: `url(${JSON.stringify(item.imageUrl)})`,
-                }}
-              />
-            )}
+          <li key={item.variantId} className="flex items-center gap-3 py-3">
+            <LineThumb src={item.imageUrl} size="sm" />
             <div className="min-w-0 flex-1">
-              <strong>{item.name}</strong>
-              <p className="mt-1 text-xs text-[#655f57]">
-                {[item.variantName, `Số lượng ${item.quantity}`]
+              <strong className="font-semibold">{item.name}</strong>
+              <p className="mt-1 text-xs text-[#6b6863]">
+                {[
+                  item.variantName &&
+                    t("common.variant", { name: item.variantName }),
+                  t("common.quantity", { count: item.quantity }),
+                  details &&
+                    t("orders.unitPrice", {
+                      price: formatMoney(item.unitPrice),
+                    }),
+                  details &&
+                    item.discount !== "0" &&
+                    t("orders.lineDiscount", {
+                      value: formatMoney(item.discount),
+                    }),
+                ]
                   .filter(Boolean)
                   .join(" · ")}
               </p>
             </div>
-            <strong className="shrink-0 text-[#21664e]">
-              {fee(item.total)}
+            <strong className="shrink-0 font-semibold text-[#247456]">
+              {formatMoney(item.total)}
             </strong>
           </li>
         ))}
       </ul>
       {!details && (
         <>
-          <p className="text-right">
-            Tổng tiền đơn{" "}
-            <strong className="ml-2 text-[#a12520]">{fee(order.total)}</strong>
+          <p className="flex items-baseline justify-end gap-3 border-t border-[#ddd5cb] pt-3 text-xs text-[#6b6863]">
+            {t("orders.total")}
+            <strong className="text-lg font-bold text-[#b42318]">
+              {formatMoney(order.total)}
+            </strong>
           </p>
-          <div className="flex flex-wrap justify-between gap-2 text-xs">
-            <span className="text-[#655f57]">
+          <div className="mt-2 flex flex-wrap items-center justify-between gap-2 text-xs">
+            <span className="text-[#6b6863]">
               {order.latestEvent &&
-                `Cập nhật gần nhất: ${order.latestEvent.title} · ${displayTimestamp(order.latestEvent.occurredAt)}`}
+                t("orders.latest", {
+                  title: order.latestEvent.title,
+                  time: formatDateTime(order.latestEvent.occurredAt),
+                })}
             </span>
             <Link
-              className="ml-auto font-semibold text-[#21664e] hover:underline"
-              href={`/orders/${encodeURIComponent(order.orderId)}/stores/${encodeURIComponent(order.storeId)}`}
+              className="ml-auto inline-flex items-center gap-1 font-semibold text-[#252821] hover:text-[#247456]"
+              href={orderPath(order.storeOrderCode)}
             >
-              Xem chi tiết ›
+              {t("orders.viewDetail")}
+              <ChevronRight size={12} aria-hidden />
             </Link>
           </div>
         </>
@@ -117,320 +198,532 @@ function OrderCard({
   )
 }
 
-function LoadError({ message, retry }: { message: string; retry: () => void }) {
-  return (
-    <div
-      role="alert"
-      className="flex flex-wrap items-center gap-3 rounded border border-[#ded3c6] p-4 text-sm"
-    >
-      <span>{message}</span>
-      <button
-        className="font-semibold text-[#21664e] underline"
-        onClick={retry}
-      >
-        Thử lại
-      </button>
-    </div>
-  )
-}
-
 export function BuyerOrders() {
-  const [filter, setFilter] = useState("")
+  const t = useTranslations("commerce")
+  const errorText = useErrorText()
+  const [filter, setFilter] = useState<OrderStatus | "">("")
+  const params = filter
+    ? { limit: PAGE_SIZE, status: filter }
+    : { limit: PAGE_SIZE }
   const query = useInfiniteQuery({
-    queryKey: ["buyer-orders", filter],
-    initialPageParam: "" as string,
-    queryFn: ({ pageParam, signal }) => {
-      const params = new URLSearchParams({ limit: "10" })
-      if (filter) params.set("status", filter)
-      if (pageParam) params.set("cursor", pageParam)
-      return readShop(`/orders?${params}`, shopOrders, signal)
-    },
+    queryKey: [...getBuyerOrdersListBuyerOrdersQueryKey(params), "infinite"],
+    initialPageParam: "",
+    queryFn: ({ pageParam, signal }) =>
+      buyerOrdersListBuyerOrders(
+        pageParam ? { ...params, cursor: pageParam } : params,
+        undefined,
+        signal
+      ),
     getNextPageParam: (last) => last.nextCursor ?? undefined,
     retry: false,
   })
   const orders = query.data?.pages.flatMap((page) => page.items) ?? []
 
   return (
-    <section className="anha-shop-width space-y-5 py-10">
-      <Link href="/" className="text-sm font-semibold text-[#21664e]">
-        ‹ Về trang chủ
-      </Link>
-      <div className="flex flex-wrap items-end justify-between gap-3">
-        <h1 className="text-3xl font-bold tracking-tight md:text-4xl">
-          Lịch sử đơn hàng
-        </h1>
-        <label className="grid gap-1 text-xs">
-          Trạng thái
-          <select
-            className="rounded border border-[#ded3c6] px-3 py-2 text-sm"
-            value={filter}
-            onChange={(event) => setFilter(event.target.value)}
+    <section className="anha-shop-width space-y-5 py-8 text-[#252821]">
+      <BackLink href="/">{t("common.backHome")}</BackLink>
+      <h1 className="text-3xl font-bold tracking-tight md:text-4xl">
+        {t("orders.title")}
+      </h1>
+      <div
+        role="group"
+        aria-label={t("orders.filterLabel")}
+        className="flex gap-1 overflow-x-auto border-b border-[#ddd5cb]"
+      >
+        {(["", ...ORDER_STATUSES] as const).map((status) => (
+          <button
+            key={status || "all"}
+            type="button"
+            aria-pressed={filter === status}
+            onClick={() => setFilter(status)}
+            className="-mb-px shrink-0 border-b-2 border-transparent px-3 py-2 text-sm font-medium whitespace-nowrap text-[#6b6863] hover:text-[#247456] aria-pressed:border-[#247456] aria-pressed:text-[#247456]"
           >
-            <option value="">Tất cả</option>
-            {Object.entries(orderStatuses).map(([status, title]) => (
-              <option key={status} value={status}>
-                {title}
-              </option>
-            ))}
-          </select>
-        </label>
+            {status ? t(`status.${status}`) : t("orders.all")}
+          </button>
+        ))}
       </div>
-      {query.isPending && <p role="status">Đang tải đơn hàng…</p>}
-      {query.isError && (
+      {query.isPending && <p role="status">{t("orders.loading")}</p>}
+      {query.isError && !orders.length && (
         <LoadError
-          message={query.error.message}
+          message={errorText(query.error)}
           retry={() => void query.refetch()}
         />
       )}
       {query.isSuccess && !orders.length && (
-        <p>Bạn chưa có đơn hàng phù hợp.</p>
+        <p className="rounded-md bg-[#f3efe9] p-6 text-sm">
+          {t("orders.empty")}
+        </p>
       )}
       <div className="space-y-3">
         {orders.map((order) => (
           <OrderCard key={`${order.orderId}:${order.storeId}`} order={order} />
         ))}
       </div>
-      {query.hasNextPage && (
-        <button
-          disabled={query.isFetchingNextPage}
-          className="anha-shop-more"
-          onClick={() => void query.fetchNextPage()}
-        >
-          {query.isFetchingNextPage ? "Đang tải…" : "Xem thêm đơn hàng"}
-        </button>
+      {query.isFetchNextPageError && (
+        <LoadError
+          message={errorText(query.error)}
+          retry={() => void query.fetchNextPage()}
+        />
+      )}
+      {query.hasNextPage && !query.isFetchNextPageError && (
+        <div className="flex justify-center">
+          <button
+            type="button"
+            disabled={query.isFetchingNextPage}
+            className={`${outlineButton} rounded-sm`}
+            onClick={() => void query.fetchNextPage()}
+          >
+            {query.isFetchingNextPage
+              ? t("common.loadingMore")
+              : t("orders.loadMore")}
+          </button>
+        </div>
       )}
     </section>
   )
 }
 
-function Progress({ status }: { status: Status }) {
-  const active = stages.findIndex(([key]) => key === status)
-  if (active === -1)
+function Progress({ status }: { status: OrderStatus }) {
+  const t = useTranslations("commerce")
+  const progress = orderProgress(status)
+  if (!progress)
     return (
       <p
         role="status"
-        className="rounded bg-[#f1ede7] p-3 text-center text-sm font-semibold"
+        className="mx-auto w-fit rounded-sm bg-[#f3efe9] px-6 py-3 text-center text-sm font-semibold"
       >
-        {orderStatuses[status]}
+        {t(`status.${status}`)}
       </p>
     )
+  const { active, cancelled } = progress
   return (
     <ol
-      aria-label="Tiến trình giao hàng"
-      className="mx-auto grid max-w-3xl grid-cols-5 gap-2 py-4"
+      aria-label={t("detail.progress")}
+      className="mx-auto grid max-w-[560px] grid-cols-5"
     >
-      {stages.map(([key, Icon], index) => (
-        <li
-          key={key}
-          aria-current={index === active ? "step" : undefined}
-          className="grid justify-items-center gap-2 text-center text-xs"
-        >
-          <span
-            className={`grid size-10 place-items-center rounded-full border ${index <= active ? "border-[#65b99e] bg-[#dfece5] text-[#21664e]" : "border-[#ded3c6] bg-[#efebe4]"}`}
+      {ORDER_STAGES.map((stage, index) => {
+        const isCancelled = cancelled && index === 0
+        const Icon = isCancelled ? X : stageIcons[stage]
+        const reached = !cancelled && index <= active
+        const current = index === active
+        return (
+          <li
+            key={stage}
+            aria-current={current ? "step" : undefined}
+            className="relative grid justify-items-center gap-2 text-center text-xs text-[#6b6863]"
           >
-            <Icon size={18} aria-hidden />
-          </span>
-          <span
-            className={index === active ? "font-semibold text-[#21664e]" : ""}
-          >
-            {orderStatuses[key]}
-          </span>
-        </li>
-      ))}
+            {index > 0 && (
+              <span
+                aria-hidden
+                className={`absolute top-5 right-1/2 h-0.5 w-full ${!cancelled && index <= active ? "bg-[#247456]" : "bg-[#ddd5cb]"}`}
+              />
+            )}
+            <span
+              className={`relative z-10 grid size-10 place-items-center rounded-full border ${
+                isCancelled
+                  ? "border-2 border-[#b42318] bg-[#fbe9e7] text-[#b42318]"
+                  : current
+                    ? "border-2 border-[#247456] bg-[#dfece5] text-[#247456]"
+                    : reached
+                      ? "border-[#247456] bg-[#dfece5] text-[#247456]"
+                      : "border-[#ddd5cb] bg-[#ece7e0] text-[#6b6863]"
+              }`}
+            >
+              <Icon size={16} aria-hidden />
+            </span>
+            <span
+              className={
+                isCancelled
+                  ? "font-semibold text-[#b42318]"
+                  : current
+                    ? "font-semibold text-[#247456]"
+                    : reached
+                      ? "text-[#247456]"
+                      : ""
+              }
+            >
+              {isCancelled ? t("status.DaHuy") : t(`status.${stage}`)}
+            </span>
+          </li>
+        )
+      })}
     </ol>
   )
 }
 
+/** Thông báo theo trạng thái ở đầu chi tiết đơn (Figma chi-tiet-don-hang-*). */
+function StatusNotice({ order }: { order: BuyerOrderDetail }) {
+  const t = useTranslations("commerce.detail")
+  const box = "rounded-md bg-[#f3efe9] px-5 py-4 text-xs text-[#6b6863]"
+  if (order.status === "DaGiao")
+    return (
+      <div className={box}>
+        <h2 className="mb-2 text-sm font-semibold text-[#252821]">
+          {t("deliveredTitle")}
+        </h2>
+        <p>{t("deliveredBody")}</p>
+        {order.timestamps.returnDeadlineAt && (
+          <p className="mt-1">
+            {t("returnDeadline", {
+              time: formatDateTime(order.timestamps.returnDeadlineAt),
+            })}
+          </p>
+        )}
+      </div>
+    )
+  if (order.status === "DaHuy" && order.cancellation)
+    return (
+      <div className={box}>
+        <h2 className="mb-2 text-sm font-semibold text-[#b42318]">
+          {t("cancelledTitle", {
+            actor: t(`actors.${order.cancellation.cancelledBy}`),
+          })}
+        </h2>
+        <p>{t("cancelledReason", { reason: order.cancellation.reason })}</p>
+        <p className="mt-1">{formatDateTime(order.cancellation.cancelledAt)}</p>
+      </div>
+    )
+  if (
+    order.status === "ChoXacNhan" &&
+    order.paymentMethod === "QR" &&
+    order.paymentStatus === "Cho"
+  )
+    return (
+      <div className={box}>
+        <p>{t("awaitingPayment")}</p>
+      </div>
+    )
+  return null
+}
+
+/**
+ * Chi tiết đơn shop theo mã đơn shop trên URL. Id đơn/gian hàng lấy từ dữ
+ * liệu đã tải để gọi các thao tác; thao tác chỉ hiện khi đơn đã tải xong.
+ */
 export function BuyerOrderDetails({
-  orderId,
-  storeId,
+  storeOrderCode,
 }: {
-  orderId: string
-  storeId: string
+  storeOrderCode: string
 }) {
+  const t = useTranslations("commerce")
+  const errorText = useErrorText()
   const client = useQueryClient()
-  const path = `/orders/${orderId}/stores/${storeId}`
-  const key = ["buyer-order", orderId, storeId]
-  const query = useQuery({
-    queryKey: key,
-    queryFn: ({ signal }) => readShop(path, shopOrderDetail, signal),
-    retry: false,
+  const detailKey = getBuyerOrdersGetBuyerOrderByCodeQueryKey(storeOrderCode)
+  const query = useBuyerOrdersGetBuyerOrderByCode(storeOrderCode, {
+    query: { retry: false },
   })
-  const [action, setAction] = useState<Action>()
-  const [reason, setReason] = useState("")
-  const save = useMutation({
-    mutationFn: (operation: Action) =>
-      writeShop(
-        `${path}/${operation === "cancel" ? "cancellation" : "receipt"}`,
-        "POST",
-        operation === "cancel" ? { reason: reason.trim() } : undefined
-      ),
-    onSuccess: async () => {
-      setAction(undefined)
-      setReason("")
-      await Promise.all([
-        client.invalidateQueries({ queryKey: key }),
-        client.invalidateQueries({ queryKey: ["buyer-orders"] }),
-      ])
+  const [action, setAction] = useState<BuyerOrderAction>()
+  const orderId = query.data?.orderId ?? ""
+  const storeId = query.data?.storeId ?? ""
+
+  async function refreshAfter(detail?: BuyerOrderDetail) {
+    setAction(undefined)
+    if (detail) client.setQueryData(detailKey, detail)
+    await Promise.all([
+      client.invalidateQueries({ queryKey: detailKey }),
+      // Bản đệm theo id (nếu màn hình khác đã tải) cũng làm mới.
+      client.invalidateQueries({
+        queryKey: getBuyerOrdersGetBuyerOrderQueryKey(orderId, storeId),
+      }),
+      client.invalidateQueries({
+        queryKey: getBuyerOrdersListBuyerOrdersQueryKey(),
+      }),
+      client.invalidateQueries({
+        queryKey: getBuyerWalletGetSummaryQueryKey(),
+      }),
+    ])
+  }
+
+  const cancel = useBuyerOrdersCancelBuyerOrder({
+    mutation: {
+      onSuccess: async (detail) => {
+        toast.success(t("detail.cancelled"))
+        await refreshAfter(detail)
+      },
     },
   })
+  const receipt = useBuyerOrdersConfirmBuyerOrderReceipt({
+    mutation: {
+      onSuccess: async (detail) => {
+        toast.success(t("detail.received"))
+        await refreshAfter(detail)
+      },
+    },
+  })
+  const requestReturn = useBuyerOrdersRequestBuyerReturn({
+    mutation: {
+      onSuccess: async (detail) => {
+        client.setQueryData(
+          getBuyerOrdersGetBuyerReturnQueryKey(orderId, storeId),
+          detail
+        )
+        toast.success(t("detail.returnRequested"))
+        await refreshAfter()
+      },
+    },
+  })
+  const pending =
+    cancel.isPending || receipt.isPending || requestReturn.isPending
   const order = query.data
+  const actions = (order?.availableActions ?? []).filter(
+    (item) => item !== "markReturnShipped"
+  )
+  const cancelled = order?.status === "DaHuy"
+
+  function close() {
+    cancel.reset()
+    receipt.reset()
+    requestReturn.reset()
+    setAction(undefined)
+  }
 
   return (
-    <section className="anha-shop-width space-y-6 py-10">
-      <Link href="/orders" className="text-sm font-semibold text-[#21664e]">
-        ‹ Về lịch sử đơn hàng
-      </Link>
+    <section className="anha-shop-width space-y-6 py-8 text-[#252821]">
+      <BackLink href="/orders">{t("detail.back")}</BackLink>
       <h1 className="text-center text-3xl font-bold tracking-tight md:text-4xl">
-        Chi tiết đơn hàng
+        {t("detail.title")}
       </h1>
-      {query.isPending && <p role="status">Đang tải đơn hàng…</p>}
+      {query.isPending && <p role="status">{t("detail.loading")}</p>}
       {query.isError && (
         <LoadError
-          message={query.error.message}
+          message={errorText(query.error)}
           retry={() => void query.refetch()}
         />
       )}
       {order && (
         <>
           <Progress status={order.status} />
-          <div className="grid items-start gap-5 lg:grid-cols-[2fr_1fr]">
-            <div className="space-y-4">
+          <StatusNotice order={order} />
+          <div className="grid items-start gap-5 lg:grid-cols-[minmax(0,1fr)_400px]">
+            <div className="space-y-3">
               <OrderCard order={order} details />
-              <section className="space-y-2 rounded-lg bg-[#f1ede7] p-4 text-sm">
-                <h2 className="font-semibold">Địa chỉ giao hàng</h2>
-                <strong className="block">
-                  {order.shippingAddress.recipient} ·{" "}
+              <section className="space-y-2 rounded-md bg-[#f3efe9] px-5 py-4 text-sm">
+                <h2 className="font-semibold">{t("detail.shippingAddress")}</h2>
+                <strong className="block font-semibold">
+                  {order.shippingAddress.recipientName} ·{" "}
                   {order.shippingAddress.phone}
                 </strong>
-                <p>{order.shippingAddress.address}</p>
+                <p className="text-xs text-[#6b6863]">
+                  {order.shippingAddress.address}
+                </p>
+                {order.trackingCode && (
+                  <p className="text-xs">
+                    {t("detail.trackingCode", { code: order.trackingCode })}
+                  </p>
+                )}
+                {order.note && (
+                  <p className="text-xs text-[#6b6863]">
+                    {t("detail.note", { note: order.note })}
+                  </p>
+                )}
               </section>
+              {order.returnRequest && (
+                <OrderReturnPanel
+                  orderId={orderId}
+                  storeId={storeId}
+                  canShip={order.availableActions.includes("markReturnShipped")}
+                />
+              )}
             </div>
-            <div className="space-y-3">
-              <section className="space-y-3 rounded-lg border border-[#ded3c6] p-4 text-sm">
-                <h2 className="font-semibold">Tóm tắt thanh toán</h2>
-                <dl className="space-y-2">
-                  {(
-                    [
-                      ["Tiền hàng", order.subtotal],
-                      ["Phí vận chuyển", order.shippingFee],
-                      ["Giảm từ voucher", order.discount],
-                    ] as const
-                  ).map(([label, value]) => (
-                    <div key={label} className="flex justify-between gap-2">
-                      <dt>{label}</dt>
-                      <dd className="font-semibold">{fee(value)}</dd>
+            <div className="space-y-4">
+              <section className="space-y-4 rounded-md border border-[#d8ccbe] bg-[#fbf8f3] p-5 text-sm">
+                <h2 className="text-lg font-semibold">
+                  {t("detail.paymentSummary")}
+                </h2>
+                <dl className="space-y-3 text-[#6b6863]">
+                  <SummaryRow
+                    label={t("detail.subtotal")}
+                    value={formatMoney(order.subtotal)}
+                  />
+                  <SummaryRow
+                    label={t("detail.shipping")}
+                    value={formatMoney(order.shippingFee)}
+                  />
+                  <SummaryRow
+                    label={
+                      order.voucherCode
+                        ? t("detail.discountCode", { code: order.voucherCode })
+                        : t("detail.discount")
+                    }
+                    value={formatMoney(order.discount)}
+                  />
+                  <SummaryRow
+                    strong
+                    label={t("detail.total")}
+                    value={formatMoney(order.total)}
+                  />
+                </dl>
+                <p className="text-xs text-[#6b6863]">
+                  {t(`detail.payment.${order.paymentMethod}`)} ·{" "}
+                  {t(`detail.paymentStatus.${order.paymentStatus}`)}
+                </p>
+                {order.refund && <RefundNote refund={order.refund} />}
+              </section>
+              {actions.length > 0 && (
+                <div className="flex flex-wrap justify-end gap-2">
+                  {actions.map((item) => (
+                    <button
+                      key={item}
+                      type="button"
+                      disabled={pending}
+                      onClick={() => {
+                        close()
+                        setAction(item)
+                      }}
+                      className={
+                        item === "requestReturn" || item === "cancel"
+                          ? `${outlineButton} h-9 px-4`
+                          : `${pillButton} h-9 px-4`
+                      }
+                    >
+                      {t(`detail.actions.${item}`)}
+                    </button>
+                  ))}
+                </div>
+              )}
+              {order.status === "DaNhan" && (
+                <OrderReviewAction
+                  orderId={orderId}
+                  orderCode={order.storeOrderCode}
+                  storeId={storeId}
+                />
+              )}
+              <section className="space-y-2 rounded-md bg-[#f3efe9] px-5 py-4 text-xs">
+                <h2 className="text-sm font-semibold">
+                  {t("detail.timestamps")}
+                </h2>
+                <dl className="space-y-1">
+                  {timestampRows(order.timestamps).map(({ key, value }) => (
+                    <div key={key} className="flex justify-between gap-3">
+                      <dt className="text-[#6b6863]">
+                        {t(`detail.moments.${key}`)}
+                      </dt>
+                      <dd>
+                        {key === "expectedDeliveryDate"
+                          ? formatDate(value)
+                          : formatDateTime(value)}
+                        {key === "receivedAt" &&
+                          order.timestamps.receiptConfirmedBy &&
+                          ` · ${t(`detail.actors.${order.timestamps.receiptConfirmedBy}`)}`}
+                      </dd>
                     </div>
                   ))}
-                  <div className="flex justify-between gap-2 border-t border-[#ded3c6] pt-2">
-                    <dt>Tổng tiền đơn</dt>
-                    <dd className="font-semibold text-[#a12520]">
-                      {fee(order.total)}
-                    </dd>
-                  </div>
                 </dl>
-                <p className="text-xs text-[#655f57]">
-                  {paymentLabels[order.paymentMethod]}
-                </p>
               </section>
-              <div className="flex flex-wrap justify-end gap-2">
-                {order.availableActions?.map((item) => (
-                  <button
-                    key={item}
-                    disabled={save.isPending}
-                    onClick={() => {
-                      save.reset()
-                      setReason("")
-                      setAction(item)
-                    }}
-                    className="rounded-full bg-[#65b99e] px-4 py-2 text-sm font-semibold"
-                  >
-                    {actions[item]}
-                  </button>
-                ))}
-              </div>
-              {action && order.availableActions?.includes(action) && (
-                <form
-                  className="grid gap-3 rounded border border-[#ded3c6] p-3 text-sm"
-                  onSubmit={(event) => {
-                    event.preventDefault()
-                    if (action !== "cancel" || reason.trim())
-                      save.mutate(action)
-                  }}
-                >
-                  <h3 className="font-semibold">{actions[action]}?</h3>
-                  {action === "cancel" && (
-                    <label className="grid gap-1">
-                      Lý do hủy
-                      <textarea
-                        required
-                        maxLength={500}
-                        value={reason}
-                        onChange={(event) => setReason(event.target.value)}
-                        className="rounded border border-[#ded3c6] p-2"
-                      />
-                    </label>
-                  )}
-                  <div className="flex gap-3">
-                    <button
-                      disabled={
-                        save.isPending ||
-                        (action === "cancel" && !reason.trim())
-                      }
-                      className="font-semibold text-[#21664e] disabled:opacity-50"
-                    >
-                      Xác nhận
-                    </button>
-                    <button
-                      type="button"
-                      disabled={save.isPending}
-                      onClick={() => {
-                        save.reset()
-                        setAction(undefined)
-                        setReason("")
-                      }}
-                    >
-                      Quay lại
-                    </button>
-                  </div>
-                </form>
-              )}
-              {save.isError && (
-                <p role="alert" className="text-sm">
-                  {save.error.message}
-                </p>
-              )}
             </div>
           </div>
-          <section className="space-y-3 border-t border-[#ded3c6] pt-4">
-            <h2 className="text-lg font-semibold">Nhật ký đơn hàng</h2>
-            <ol className="space-y-3">
-              {order.timeline.map((event) => (
-                <li
-                  key={event.eventId}
-                  className="border-l-2 border-[#65b99e] pl-3 text-sm"
-                >
-                  <div className="flex flex-wrap justify-between gap-2">
-                    <strong>{event.title}</strong>
-                    <time
-                      dateTime={event.occurredAt}
-                      className="text-xs text-[#655f57]"
-                    >
-                      {displayTimestamp(event.occurredAt)}
-                    </time>
-                  </div>
-                  {event.description && (
-                    <p className="mt-1 text-[#655f57]">{event.description}</p>
-                  )}
-                </li>
-              ))}
-            </ol>
-            {!order.timeline.length && (
-              <p className="text-sm">Chưa có cập nhật.</p>
-            )}
+          <section className="space-y-4 border-t border-[#ddd5cb] pt-5">
+            <h2 className="text-lg font-semibold">{t("detail.timeline")}</h2>
+            <Timeline events={order.timeline} cancelled={cancelled} />
           </section>
+          <OrderActionDialog
+            action={
+              action === "cancel" || action === "confirmReceipt"
+                ? action
+                : undefined
+            }
+            storeOrderCode={order.storeOrderCode}
+            storeName={order.storeName}
+            pending={pending}
+            error={
+              cancel.isError
+                ? errorText(cancel.error)
+                : receipt.isError
+                  ? errorText(receipt.error)
+                  : undefined
+            }
+            onClose={close}
+            onConfirm={(reason) => {
+              if (action === "cancel")
+                cancel.mutate({ orderId, storeId, data: { reason } })
+              else if (action === "confirmReceipt")
+                receipt.mutate({ orderId, storeId })
+            }}
+          />
+          <ReturnRequestDialog
+            open={action === "requestReturn"}
+            storeOrderCode={order.storeOrderCode}
+            deadline={formatDateTime(order.timestamps.returnDeadlineAt)}
+            pending={requestReturn.isPending}
+            error={
+              requestReturn.isError ? errorText(requestReturn.error) : undefined
+            }
+            onClose={close}
+            onSubmit={(data) =>
+              requestReturn.mutate({ orderId, storeId, data })
+            }
+          />
         </>
       )}
     </section>
+  )
+}
+
+function Timeline({
+  events,
+  cancelled,
+}: {
+  events: BuyerOrderDetail["timeline"]
+  cancelled: boolean
+}) {
+  const t = useTranslations("commerce.detail")
+  const ordered = newestFirst(events)
+  if (!ordered.length) return <p className="text-sm">{t("timelineEmpty")}</p>
+  return (
+    <ol>
+      {ordered.map((event, index) => {
+        const latest = index === 0
+        const last = index === ordered.length - 1
+        return (
+          <li
+            key={event.eventId}
+            className="relative grid grid-cols-[20px_1fr] gap-x-3 pb-4 text-sm"
+          >
+            {!last && (
+              <span
+                aria-hidden
+                className="absolute top-3 bottom-0 left-[9px] w-px bg-[#ddd5cb]"
+              />
+            )}
+            <span
+              aria-hidden
+              className={`relative mt-1 size-2.5 justify-self-center rounded-full ${
+                latest
+                  ? cancelled
+                    ? "bg-[#b42318]"
+                    : "bg-[#247456]"
+                  : "bg-[#d8ccbe]"
+              }`}
+            />
+            <div>
+              <div className="flex flex-wrap justify-between gap-2">
+                <strong
+                  className={`text-xs font-semibold ${
+                    latest
+                      ? cancelled
+                        ? "text-[#b42318]"
+                        : "text-[#247456]"
+                      : ""
+                  }`}
+                >
+                  {event.title}
+                </strong>
+                <time
+                  dateTime={event.occurredAt}
+                  className="text-xs text-[#6b6863]"
+                >
+                  {formatDateTime(event.occurredAt)}
+                </time>
+              </div>
+              <p className="mt-1 text-xs text-[#6b6863]">
+                {[t(`actors.${event.actor}`), event.description]
+                  .filter(Boolean)
+                  .join(" · ")}
+              </p>
+            </div>
+          </li>
+        )
+      })}
+    </ol>
   )
 }

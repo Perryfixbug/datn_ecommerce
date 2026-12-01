@@ -8,7 +8,7 @@ import { randomBytes } from "node:crypto"
 import type { z } from "zod"
 import type {
   BuyerAccountRegisterBuyerBody,
-  BuyerProfileGetProfileResponse,
+  SellerProfileGetProfileResponse,
 } from "../../../../../packages/api-contract/src/generated/shop.js"
 import { Prisma } from "../../../generated/prisma/client.js"
 import { PrismaService } from "../../infrastructure/database/prisma.service.js"
@@ -16,6 +16,8 @@ import type { AuthUser } from "../auth/auth.types.js"
 import { PasswordService } from "../auth/password.service.js"
 
 export type AccountRole = "NguoiMua" | "NguoiBan"
+/** Hồ sơ cơ bản chung (người bán); hồ sơ người mua thêm ảnh đại diện ở BuyerAccountService. */
+export type AccountProfile = z.infer<typeof SellerProfileGetProfileResponse>
 
 const profileSelect = {
   idNguoiDung: true,
@@ -26,7 +28,7 @@ const profileSelect = {
 
 function profileView(
   row: Prisma.NguoiDungGetPayload<{ select: typeof profileSelect }>
-): z.infer<typeof BuyerProfileGetProfileResponse> {
+): AccountProfile {
   return {
     id: row.idNguoiDung.toString(),
     name: row.hoTen,
@@ -119,7 +121,7 @@ export class AccountService {
   async profile(
     id: bigint,
     role: AccountRole = "NguoiMua"
-  ): Promise<z.infer<typeof BuyerProfileGetProfileResponse>> {
+  ): Promise<AccountProfile> {
     const row = await this.db.nguoiDung.findFirst({
       where: { idNguoiDung: id, vaiTro: role, trangThai: "HoatDong" },
       select: profileSelect,
@@ -136,7 +138,7 @@ export class AccountService {
     id: bigint,
     name: string,
     role: AccountRole = "NguoiMua"
-  ): Promise<z.infer<typeof BuyerProfileGetProfileResponse>> {
+  ): Promise<AccountProfile> {
     try {
       return profileView(
         await this.db.nguoiDung.update({

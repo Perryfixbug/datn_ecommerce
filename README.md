@@ -1,6 +1,6 @@
 # Furniture Ecommerce
 
-Monorepo cho thương mại điện tử nội thất: Next.js storefront/admin và NestJS modular monolith.
+Monorepo cho thương mại điện tử nội thất: Next.js storefront/seller/admin và NestJS modular monolith.
 
 ## Quy ước phát triển
 
@@ -8,7 +8,7 @@ Bộ tài liệu trong `.agent/rules/` là nguồn chuẩn cho quy ước phát 
 
 ## Cấu trúc
 
-Chỉ có 4 package.json: root và apps/storefront, apps/admin, apps/api. Workspace chỉ gồm apps/\*. Mỗi app có scripts dev/build/start/test/typecheck/lint riêng. Root điều phối và quản lý dependency/tooling của source dùng chung.
+Chỉ có 5 package.json: root và apps/storefront, apps/seller, apps/admin, apps/api. Workspace chỉ gồm apps/\*. Mỗi app có scripts dev/build/start/test/typecheck/lint riêng. Root điều phối và quản lý dependency/tooling của source dùng chung.
 
 Thư mục packages/ là source/config thông thường, không phải workspace package:
 
@@ -31,7 +31,7 @@ Cần Node >=22.18, pnpm 10.33.4 và Docker Compose cho PostgreSQL. Thực hiệ
    pnpm codegen
    ```
 
-2. Tạo `apps/api/.env` theo [mẫu](apps/api/.env.example). Đổi `POSTGRES_PASSWORD` và cập nhật mật khẩu tương ứng trong `DATABASE_URL`; giữ `POSTGRES_USER`, `POSTGRES_DB` và cổng local `55432` như mẫu nếu dùng seed demo. Tạo `apps/storefront/.env.local` và `apps/admin/.env.local` theo `.env.example` của từng app: `BACKEND_URL=http://localhost:4000`, `NEXT_PUBLIC_APP_URL` lần lượt là `http://localhost:3000` và `http://localhost:3002`. Không commit các file môi trường.
+2. Tạo `apps/api/.env` theo [mẫu](apps/api/.env.example). Đổi `POSTGRES_PASSWORD` và cập nhật mật khẩu tương ứng trong `DATABASE_URL`; giữ `POSTGRES_USER`, `POSTGRES_DB` và cổng local `55432` như mẫu nếu dùng seed demo. Tạo `apps/storefront/.env.local`, `apps/seller/.env.local` và `apps/admin/.env.local` theo `.env.example` của từng app: `BACKEND_URL=http://localhost:4000`, `NEXT_PUBLIC_APP_URL` lần lượt là `http://localhost:3000`, `http://localhost:3001` và `http://localhost:3002`; storefront đặt thêm `NEXT_PUBLIC_SELLER_URL=http://localhost:3001`, seller đặt `NEXT_PUBLIC_STOREFRONT_URL=http://localhost:3000`. Không commit các file môi trường.
 
 3. Chạy riêng PostgreSQL và kiểm tra trạng thái:
 
@@ -58,10 +58,11 @@ Cần Node >=22.18, pnpm 10.33.4 và Docker Compose cho PostgreSQL. Thực hiệ
    ```sh
    pnpm --filter api dev
    pnpm --filter storefront dev
+   pnpm --filter seller dev
    pnpm --filter admin dev
    ```
 
-Storefront: `http://localhost:3000`; admin: `http://localhost:3002`; API: `http://localhost:4000/api/v1/health`. API cần database hoạt động ngay khi khởi động; endpoint health chỉ xác nhận ứng dụng đang chạy, không kiểm tra DB mỗi request. Dừng riêng PostgreSQL bằng `docker compose stop postgres` sau khi dừng API. Không dùng `docker compose down -v` nếu muốn giữ dữ liệu.
+Storefront: `http://localhost:3000`; kênh người bán: `http://localhost:3001`; admin: `http://localhost:3002`; API: `http://localhost:4000/api/v1/health`. API cần database hoạt động ngay khi khởi động; endpoint health chỉ xác nhận ứng dụng đang chạy, không kiểm tra DB mỗi request. Dừng riêng PostgreSQL bằng `docker compose stop postgres` sau khi dừng API. Không dùng `docker compose down -v` nếu muốn giữ dữ liệu.
 
 Các lệnh kiểm tra từ root:
 
@@ -70,12 +71,17 @@ pnpm typecheck
 pnpm lint
 pnpm test
 pnpm build
+pnpm start                  # Chạy API, storefront, seller và admin đã build trên máy local
 pnpm --filter api test
 pnpm --filter storefront build
 pnpm clean
 ```
 
 Root typecheck/lint bao gồm cả source dùng chung; các app cũng có thể chạy độc lập bằng filter. Turbo theo dõi packages/\*\* như dependency đầu vào toàn cục để tránh cache cũ khi source dùng chung đổi.
+
+## Cloudflare Tunnel (tùy chọn)
+
+Thư mục `cloudflared/` chứa cấu hình local cho Cloudflare Tunnel; repo chỉ giữ `.gitkeep`. Tạo `cloudflared/config.yml` theo mẫu, thay `<TUNNEL_UUID>` bằng ID tunnel **locally-managed** của bạn và đặt file credential `<TUNNEL_UUID>.json` do Cloudflare cấp trong cùng thư mục. Đường dẫn `credentials-file` là đường dẫn **bên trong container**. Giữ `config.yml`, JSON credential và `cert.pem` ngoài Git; không chia sẻ nội dung các file credential.
 
 ## Codegen
 

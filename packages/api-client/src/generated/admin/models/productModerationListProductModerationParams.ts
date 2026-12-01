@@ -31,5 +31,8 @@ export type ProductModerationListProductModerationParams = {
    * @pattern ^[1-9][0-9]{0,18}$
    */
   storeId?: AdminModerationModerationQueryStoreIdParameter
+  /**
+   * Trạng thái kiểm duyệt cũ, giữ để tương thích; theo R-08 sản phẩm mới không qua duyệt nên mặc định ChoDuyet cần rà lại khi sửa handler.
+   */
   status?: AdminModerationModerationQueryStatusParameter
 }

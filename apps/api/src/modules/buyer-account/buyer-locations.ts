@@ -38,3 +38,8 @@ export function addressCodes(provinceName: string, wardName: string) {
   const ward = province?.wards.find(([, name]) => name === wardName)
   return { provinceCode: province?.code, wardCode: ward?.[0] }
 }
+
+/** Mã tỉnh trong danh mục 34 đơn vị theo tên tỉnh đã lưu; null khi tên ngoài danh mục (R-02). */
+export function provinceCode(provinceName: string) {
+  return byName.get(provinceName.trim())?.code ?? null
+}

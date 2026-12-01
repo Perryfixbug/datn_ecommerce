@@ -1,33 +1,37 @@
 # S-033 Phản hồi đánh giá
 
-Trạng thái **CHƯA LÀM**. Xem [tiến độ Seller API](../seller-api.md#tổng-quan-tiến-độ).
+Trạng thái **CÓ HỢP ĐỒNG** — đã có TypeSpec, chưa có handler NestJS. Hợp đồng: [seller-reviews.tsp](../../../packages/api-spec/typespec/seller-reviews.tsp). Xem [tiến độ Seller API](../seller-api.md#tổng-quan-tiến-độ).
 
-| Trường                     | Nội dung                                                                                                          |
-| -------------------------- | ----------------------------------------------------------------------------------------------------------------- |
-| Mã chức năng               | [S-033](../../specs/functions.md#L294)                                                                            |
-| Tham chiếu nghiệp vụ       | U6; 1.104                                                                                                         |
-| Actor                      | Người bán                                                                                                         |
-| Method/path                | `POST /api/v1/seller/reviews/{reviewId}/reply`                                                                    |
-| Xác thực và quyền truy cập | Đề xuất dùng Bearer access token và kiểm tra quyền người bán trên tài khoản, gian hàng hoặc tài nguyên liên quan. |
+| Trường                     | Nội dung                                                                                       |
+| -------------------------- | ---------------------------------------------------------------------------------------------- |
+| Mã chức năng               | [S-033](../../specs/functions.md#L294)                                                         |
+| Tham chiếu nghiệp vụ       | U6; 1.104; R-18                                                                                |
+| Actor                      | Người bán                                                                                      |
+| Method/path                | `POST /api/v1/seller/stores/{storeId}/reviews/{reviewId}/reply`                                |
+| Operation                  | `SellerStoreReviews_replyToReview`                                                             |
+| Xác thực và quyền truy cập | Bearer access token, vai trò người bán; gian hàng thuộc người bán và đánh giá thuộc gian hàng. |
 
 ### Request
 
-- Nội dung phản hồi.
+- Path `storeId`; `reviewId` dạng `product:orderId:storeId:productId` hoặc `store:orderId:storeId`.
+- Body `ReplyInput`: `content` 1–1000 ký tự, có ký tự khác khoảng trắng.
 
 ### Response thành công
 
-- Phản hồi hiển thị dưới đánh giá.
-- Schema và mã HTTP cần chốt trong TypeSpec.
+- `201 SellerReview` với `reply` (`content`, `repliedAt`).
 
 ### Lỗi
 
-- Nội dung trống hoặc đánh giá ngoài phạm vi.
+- `400`: ID hoặc body sai ràng buộc.
+- `401`/`403`: thiếu phiên hoặc không phải người bán.
+- `404`: gian hàng hoặc đánh giá không thuộc người bán.
+- `409`: đánh giá đã có phản hồi (kể cả gửi đồng thời).
 
 ### Quy tắc nghiệp vụ
 
-- Gửi phản hồi không trống, hiển thị dưới đánh giá và báo người mua.
-- Chốt số lượt phản hồi và khả năng cập nhật; thông báo cho người mua.
+- Mỗi đánh giá chỉ phản hồi một lần; không sửa, không xóa (R-18). Phản hồi hiển thị ngay dưới đánh giá công khai (C-021/C-045).
+- Ghi phản hồi có điều kiện "chưa có phản hồi" và tạo thông báo cho người mua trong cùng giao dịch.
 
 ### Liên kết triển khai
 
-- Chưa có operation TypeSpec, handler và kiểm thử HTTP cho chức năng này.
+- TypeSpec: `SellerStoreReviews.replyToReview`. Chưa có handler NestJS và kiểm thử HTTP.

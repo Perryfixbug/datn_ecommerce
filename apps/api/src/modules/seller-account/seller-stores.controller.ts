@@ -3,7 +3,9 @@ import {
   Controller,
   Get,
   Param,
+  HttpCode,
   Patch,
+  Post,
   Req,
   UseGuards,
 } from "@nestjs/common"
@@ -18,7 +20,12 @@ import { ZodValidationPipe } from "../../common/pipes/zod-validation.pipe.js"
 import { storeId } from "../../common/store-id.js"
 import { AccessTokenGuard } from "../auth/access-token.guard.js"
 import type { AuthRequest } from "../auth/auth.types.js"
+import {
+  storeRegistrationBody,
+  type StoreRegistrationInput,
+} from "./owner-profile.js"
 import { sellerId } from "./seller-access.js"
+import { SellerStoreRegistrationService } from "./seller-store-registration.service.js"
 import { SellerStoresService } from "./seller-stores.service.js"
 
 const storeParams = new ZodValidationPipe(SellerStoresGetStoreParams)
@@ -37,11 +44,23 @@ const appearanceBody = SellerStoresUpdateAppearanceBody.strict().extend({
 @Controller("seller/stores")
 @UseGuards(AccessTokenGuard)
 export class SellerStoresController {
-  constructor(private readonly stores: SellerStoresService) {}
+  constructor(
+    private readonly stores: SellerStoresService,
+    private readonly registration: SellerStoreRegistrationService
+  ) {}
 
   @Get()
   list(@Req() request: AuthRequest) {
     return this.stores.list(sellerId(request))
+  }
+
+  @Post()
+  create(
+    @Req() request: AuthRequest,
+    @Body(new ZodValidationPipe(storeRegistrationBody))
+    body: StoreRegistrationInput
+  ) {
+    return this.registration.create(sellerId(request), body)
   }
 
   @Get(":storeId")
@@ -93,5 +112,17 @@ export class SellerStoresController {
       sellerId(request),
       body.categoryIds
     )
+  }
+
+  @Post(":storeId/pause")
+  @HttpCode(200)
+  pause(@Req() request: AuthRequest, @Param(storeParams) params: StoreParams) {
+    return this.stores.pause(storeId(params.storeId), sellerId(request))
+  }
+
+  @Post(":storeId/resume")
+  @HttpCode(200)
+  resume(@Req() request: AuthRequest, @Param(storeParams) params: StoreParams) {
+    return this.stores.resume(storeId(params.storeId), sellerId(request))
   }
 }

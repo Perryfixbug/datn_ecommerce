@@ -16,15 +16,16 @@ import { PrismaService } from "../../infrastructure/database/prisma.service.js"
 
 type Create = z.infer<typeof CatalogCategoriesCreateBody>
 type Update = z.infer<typeof CatalogCategoriesUpdateBody>
-const withProductCount = {
-  _count: {
-    select: {
-      danhSachChiTietDanhMuc: { where: { sanPham: { deletedAt: null } } },
-    },
+// Sản phẩm chưa xóa gắn trực tiếp vào danh mục, thứ tự ổn định theo ID.
+const withProducts = {
+  danhSachChiTietDanhMuc: {
+    where: { sanPham: { deletedAt: null } },
+    select: { idSanPham: true },
+    orderBy: { idSanPham: "asc" },
   },
 } satisfies Prisma.DanhMucShopInclude
 type Category = Prisma.DanhMucShopGetPayload<{
-  include: typeof withProductCount
+  include: typeof withProducts
 }>
 const shopSelect = {
   trangThai: true,
@@ -37,7 +38,10 @@ function summary(row: Category) {
     categoryId: row.idDanhMucShop.toString(),
     parentId: row.idDanhMucShopCha?.toString() ?? null,
     name: row.tenDanhMuc,
-    productCount: row._count.danhSachChiTietDanhMuc,
+    productCount: row.danhSachChiTietDanhMuc.length,
+    productIds: row.danhSachChiTietDanhMuc.map((link) =>
+      link.idSanPham.toString()
+    ),
   }
 }
 
@@ -66,7 +70,7 @@ export class SellerCatalogService {
         { idDanhMucShopCha: { sort: "asc", nulls: "first" } },
         { idDanhMucShop: "asc" },
       ],
-      include: withProductCount,
+      include: withProducts,
     })
     return { items: items.map(summary) }
   }
@@ -88,6 +92,8 @@ export class SellerCatalogService {
         },
       })
       await this.linkProducts(tx, store, id, products)
+      // Bất biến hai cấp: sản phẩm của danh mục con luôn thuộc danh mục cha.
+      if (parent !== null) await this.linkProducts(tx, store, parent, products)
       return summary(await this.category(tx, store, id))
     })
   }
@@ -123,6 +129,41 @@ export class SellerCatalogService {
           where: { idDanhMucShop: id, idCuaHang: store },
         })
         await this.linkProducts(tx, store, id, products)
+        // Bỏ sản phẩm khỏi danh mục cha thì bỏ luôn khỏi các danh mục con.
+        const children =
+          parent === null
+            ? await tx.danhMucShop.findMany({
+                where: { idCuaHang: store, idDanhMucShopCha: id },
+                select: { idDanhMucShop: true },
+              })
+            : []
+        if (children.length)
+          await tx.chiTietDanhMuc.deleteMany({
+            where: {
+              idCuaHang: store,
+              idDanhMucShop: {
+                in: children.map((child) => child.idDanhMucShop),
+              },
+              idSanPham: { notIn: products },
+            },
+          })
+      }
+      // Danh mục con (mới chuyển vào cha hoặc vừa thay sản phẩm) phải có
+      // toàn bộ sản phẩm của nó trong danh mục cha.
+      if (
+        parent !== null &&
+        (products !== undefined || parent !== current.idDanhMucShopCha)
+      ) {
+        const links = await tx.chiTietDanhMuc.findMany({
+          where: { idDanhMucShop: id, idCuaHang: store },
+          select: { idSanPham: true },
+        })
+        await this.linkProducts(
+          tx,
+          store,
+          parent,
+          links.map((link) => link.idSanPham)
+        )
       }
       return summary(await this.category(tx, store, id))
     })
@@ -182,7 +223,7 @@ export class SellerCatalogService {
     return (
       (await tx.danhMucShop.findFirst({
         where: { idDanhMucShop: id, idCuaHang: store },
-        include: withProductCount,
+        include: withProducts,
       })) ?? missing()
     )
   }
@@ -262,6 +303,8 @@ export class SellerCatalogService {
           idCuaHang: store,
           idDanhMucShop: category,
         })),
+        // Khóa chính (idSanPham, idDanhMucShop) bỏ qua liên kết đã có.
+        skipDuplicates: true,
       })
   }
 

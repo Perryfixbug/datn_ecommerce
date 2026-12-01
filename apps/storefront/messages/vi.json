@@ -108,5 +108,29 @@
     "login": "Đăng nhập",
     "register": "Tạo tài khoản",
     "settings": "Cài đặt"
+  },
+  "mediaUpload": {
+    "choose": "Chọn ảnh",
+    "replace": "Thay ảnh",
+    "remove": "Xóa",
+    "cancel": "Hủy",
+    "dropHint": "hoặc kéo thả ảnh vào đây",
+    "limits": "{formats} · tối đa {max} mỗi ảnh",
+    "uploading": "Đang tải lên… {percent}%",
+    "uploaded": "Đã tải lên.",
+    "progressLabel": "Tiến trình tải lên",
+    "previewAlt": "Xem trước ảnh {index}",
+    "moveUp": "Đưa ảnh {index} lên",
+    "moveDown": "Đưa ảnh {index} xuống",
+    "removeItem": "Xóa ảnh {index}",
+    "count": "{count}/{max} ảnh",
+    "limitReached": "Đã đạt tối đa {max} ảnh.",
+    "errorType": "Định dạng ảnh không được hỗ trợ ({formats}).",
+    "errorSize": "Ảnh vượt quá dung lượng cho phép ({max}).",
+    "errorUnavailable": "Chức năng tải ảnh chưa được cấu hình. Vui lòng thử lại sau.",
+    "errorSignature": "Không thể chuẩn bị tải ảnh. Vui lòng thử lại.",
+    "errorNetwork": "Lỗi mạng khi tải ảnh. Vui lòng kiểm tra kết nối và thử lại.",
+    "errorUpload": "Tải ảnh thất bại.",
+    "invalidList": "Có ảnh không hợp lệ. Vui lòng xóa và tải lại."
   }
 }

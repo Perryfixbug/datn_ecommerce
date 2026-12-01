@@ -1,32 +1,36 @@
 # C-046 Xem danh sách trò chuyện
 
-Trạng thái **CHƯA LÀM**. Xem [tiến độ Shop API](../shop-api.md#tổng-quan-tiến-độ).
+Trạng thái **CÓ HỢP ĐỒNG** — đã có TypeSpec, chưa có handler NestJS. Hợp đồng: [shop-messaging.tsp](../../../packages/api-spec/typespec/shop-messaging.tsp). Xem [tiến độ Shop API](../shop-api.md#tổng-quan-tiến-độ).
 
-| Trường                     | Nội dung                                                                                                                   |
-| -------------------------- | -------------------------------------------------------------------------------------------------------------------------- |
-| Mã chức năng               | [C-046](../../specs/functions.md#L195)                                                                                     |
-| Tham chiếu nghiệp vụ       | U8; 1.105                                                                                                                  |
-| Actor                      | Người mua                                                                                                                  |
-| Method/path                | `GET /api/v1/conversations`                                                                                                |
-| Xác thực và quyền truy cập | Đề xuất yêu cầu Bearer access token và quyền người mua. Lấy người mua từ phiên và kiểm tra quyền với tài nguyên liên quan. |
+| Trường                     | Nội dung                                                                |
+| -------------------------- | ----------------------------------------------------------------------- |
+| Mã chức năng               | [C-046](../../specs/functions.md#L195)                                  |
+| Tham chiếu nghiệp vụ       | U8; 1.105                                                               |
+| Actor                      | Người mua                                                               |
+| Method/path                | `GET /api/v1/conversations`                                             |
+| Operation                  | `ShopConversations_listConversations`                                   |
+| Xác thực và quyền truy cập | Bearer access token, vai trò người mua; chỉ hội thoại của người mua đó. |
 
 ### Request
 
-- Cursor đề xuất.
+- Query `cursor` (`ConversationCursor`, `<thời điểm tin cuối UTC>|<conversationId>`), `limit` 1–50 (mặc định 20), `unread=true` chỉ lấy hội thoại còn tin chưa đọc.
 
 ### Response thành công
 
-- Danh sách cuộc trò chuyện và trạng thái chưa đọc.
-- Schema và mã HTTP sẽ được xác định khi chốt hợp đồng TypeSpec.
+- `200 BuyerConversationPage`: `items`, `nextCursor`, `unreadConversationCount` (không phụ thuộc bộ lọc).
+- Mỗi mục: `conversationId` (`buyerId:storeId`), `store` (`storeId`, `name`, `imageUrl`), `lastMessage` (`content`, `sender`, `sentAt`) hoặc `null`, `unreadCount`.
+- Danh sách rỗng trả `items: []`, `nextCursor: null`.
 
 ### Lỗi
 
-- Cursor không hợp lệ.
+- `400`: cursor, limit hoặc bộ lọc sai định dạng.
+- `401`/`403`: thiếu phiên hoặc không phải người mua.
 
 ### Quy tắc nghiệp vụ
 
-- Hiển thị cuộc trò chuyện, phân biệt cuộc có tin chưa đọc.
+- Tin cuối mới nhất trước, cùng thời điểm theo `conversationId` giảm dần. Hội thoại vừa mở chưa có tin xếp theo thời điểm tạo.
+- Chưa có realtime; client làm mới bằng polling hoặc khi điều hướng.
 
 ### Liên kết triển khai
 
-- Chưa có operation TypeSpec, handler và kiểm thử HTTP cho chức năng này.
+- TypeSpec: `ShopConversations.listConversations`. Chưa có handler NestJS và kiểm thử HTTP.

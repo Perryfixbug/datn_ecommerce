@@ -108,5 +108,29 @@
     "login": "Sign in",
     "register": "Create account",
     "settings": "Settings"
+  },
+  "mediaUpload": {
+    "choose": "Choose photo",
+    "replace": "Replace photo",
+    "remove": "Remove",
+    "cancel": "Cancel",
+    "dropHint": "or drag and drop photos here",
+    "limits": "{formats} · up to {max} each",
+    "uploading": "Uploading… {percent}%",
+    "uploaded": "Uploaded.",
+    "progressLabel": "Upload progress",
+    "previewAlt": "Preview of photo {index}",
+    "moveUp": "Move photo {index} up",
+    "moveDown": "Move photo {index} down",
+    "removeItem": "Remove photo {index}",
+    "count": "{count}/{max} photos",
+    "limitReached": "You have reached the maximum of {max} photos.",
+    "errorType": "Unsupported photo format ({formats}).",
+    "errorSize": "The photo exceeds the size limit ({max}).",
+    "errorUnavailable": "Photo uploads are not configured yet. Please try again later.",
+    "errorSignature": "Could not prepare the upload. Please try again.",
+    "errorNetwork": "Network error while uploading. Check your connection and try again.",
+    "errorUpload": "Upload failed.",
+    "invalidList": "Some photos are invalid. Remove them and upload again."
   }
 }

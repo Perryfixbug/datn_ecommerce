@@ -11,18 +11,19 @@ alias Errors = Account.PrivateErrors | Account.Failure<400> | Account.Failure<40
 model CategoryInput {
   name: CategoryName;
   parentId?: Id | null;
-  @maxItems(100) productIds?: Id[];
+  @doc("Danh sách đầy đủ sản phẩm gắn trực tiếp vào danh mục (thay thế khi sửa). Với danh mục con, sản phẩm cũng được gắn vào danh mục cha; bỏ khỏi danh mục cha cũng bỏ khỏi các danh mục con.") @maxItems(100) productIds?: Id[];
 }
 model CategoryUpdate {
   name?: CategoryName;
   parentId?: Id | null;
-  @maxItems(100) productIds?: Id[];
+  @doc("Danh sách đầy đủ sản phẩm gắn trực tiếp vào danh mục (thay thế khi sửa). Với danh mục con, sản phẩm cũng được gắn vào danh mục cha; bỏ khỏi danh mục cha cũng bỏ khỏi các danh mục con.") @maxItems(100) productIds?: Id[];
 }
 model Category {
   categoryId: Id;
   parentId: Id | null;
   name: string;
-  productCount: int32;
+  @doc("Số sản phẩm chưa xóa gắn trực tiếp vào danh mục.") productCount: int32;
+  @doc("ID sản phẩm chưa xóa gắn trực tiếp vào danh mục, sắp tăng dần theo ID.") productIds: Id[];
 }
 model CategoryList { items: Category[]; }
 model CategoryCreated { @statusCode statusCode: 201; @body body: Category; }

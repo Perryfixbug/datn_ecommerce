@@ -15,6 +15,9 @@ Trạng thái **ĐÃ LÀM**. Xem [tiến độ Seller API](../seller-api.md#tổ
 - Yêu cầu Bearer token người bán và mã cửa hàng thuộc tài khoản. API dùng hồ sơ đang lưu gồm tên cửa hàng, số điện thoại và địa chỉ. Chưa cần gửi tệp hoặc body riêng.
 - HTTP 200 trả `storeId`, `verificationStatus` là `ChoDuyet` và `submittedAt`.
 - HTTP 400 nếu mã hoặc hồ sơ thiếu dữ liệu, HTTP 404 nếu cửa hàng không tồn tại hoặc khác chủ và HTTP 409 nếu cửa hàng bị khóa, đang chờ duyệt hoặc đã duyệt.
+- Cần hồ sơ chủ cửa hàng đủ (thuế, CCCD hai mặt), nếu không trả HTTP 400 `OWNER_PROFILE_REQUIRED`. Gửi thành công báo mọi nhân viên có quyền duyệt (QuanTriVien, KiemDuyetVien) trong cùng giao dịch.
 - Chỉ gửi từ `ChuaNop` hoặc `TuChoi`. Gửi lại cập nhật thời điểm nộp và xóa lý do từ chối, thời điểm duyệt cũ. Admin xét duyệt đúng cửa hàng qua A-004 và A-005.
+
+Tạo cửa hàng mới (gửi duyệt ngay) và hồ sơ chủ cửa hàng: [S-003 Đăng ký cửa hàng](S003-register-store.md).
 
 [TypeSpec](../../../packages/api-spec/typespec/seller-account.tsp) và [kiểm thử Seller → Admin](../../../apps/api/test/admin-stores.spec.ts).

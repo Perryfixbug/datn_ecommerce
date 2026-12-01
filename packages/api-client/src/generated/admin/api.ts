@@ -47,11 +47,8 @@ import type {
   AdminHomepageMediaInput,
   AdminHomepageOrder,
   AdminHomepagePreview,
-  AdminModerationApproval,
-  AdminModerationModerationResult,
   AdminModerationProductDetail,
   AdminModerationProductId,
-  AdminModerationRejection,
   AdminNotificationsMarkAllResult,
   AdminNotificationsNotificationId,
   AdminNotificationsNotificationItem,
@@ -66,6 +63,7 @@ import type {
   AdminStoresStoreId,
   AdminStoresStoreMutation,
   AdminStoresStoreReason,
+  AdminUploadsUploadSignatureInput,
   AnalyticsGetFinanceParams,
   AnalyticsGetGrowthParams,
   AnalyticsGetOperationsParams,
@@ -84,6 +82,7 @@ import type {
   CommonLoginResponse,
   CommonLogoutRequest,
   CommonRefreshRequest,
+  CommonUploadSignature,
   GetCommonConventions200,
   HomepageDeleteHomepageAdParams,
   HomepageDeleteHomepageBannerParams,
@@ -4473,198 +4472,8 @@ export function useProductModerationGetProductModeration<
   return { ...query, queryKey: queryOptions.queryKey }
 }
 
-export const productModerationApproveProductModeration = (
-  productId: AdminModerationProductId,
-  adminModerationApproval: AdminModerationApproval,
-  options?: SecondParameter<typeof customAxiosInstance>,
-  signal?: AbortSignal
-) => {
-  return customAxiosInstance<AdminModerationModerationResult>(
-    {
-      url: `/api/v1/admin/product-moderation/${productId}/approval`,
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      data: adminModerationApproval,
-      signal,
-    },
-    options
-  )
-}
-
-export const getProductModerationApproveProductModerationMutationOptions = <
-  TError = CommonErrorResponse,
-  TContext = unknown,
->(options?: {
-  mutation?: UseMutationOptions<
-    Awaited<ReturnType<typeof productModerationApproveProductModeration>>,
-    TError,
-    { productId: AdminModerationProductId; data: AdminModerationApproval },
-    TContext
-  >
-  request?: SecondParameter<typeof customAxiosInstance>
-}): UseMutationOptions<
-  Awaited<ReturnType<typeof productModerationApproveProductModeration>>,
-  TError,
-  { productId: AdminModerationProductId; data: AdminModerationApproval },
-  TContext
-> => {
-  const mutationKey = ["productModerationApproveProductModeration"]
-  const { mutation: mutationOptions, request: requestOptions } = options
-    ? options.mutation &&
-      "mutationKey" in options.mutation &&
-      options.mutation.mutationKey
-      ? options
-      : { ...options, mutation: { ...options.mutation, mutationKey } }
-    : { mutation: { mutationKey }, request: undefined }
-
-  const mutationFn: MutationFunction<
-    Awaited<ReturnType<typeof productModerationApproveProductModeration>>,
-    { productId: AdminModerationProductId; data: AdminModerationApproval }
-  > = (props) => {
-    const { productId, data } = props ?? {}
-
-    return productModerationApproveProductModeration(
-      productId,
-      data,
-      requestOptions
-    )
-  }
-
-  return { mutationFn, ...mutationOptions }
-}
-
-export type ProductModerationApproveProductModerationMutationResult =
-  NonNullable<
-    Awaited<ReturnType<typeof productModerationApproveProductModeration>>
-  >
-export type ProductModerationApproveProductModerationMutationBody =
-  AdminModerationApproval
-export type ProductModerationApproveProductModerationMutationError =
-  CommonErrorResponse
-
-export const useProductModerationApproveProductModeration = <
-  TError = CommonErrorResponse,
-  TContext = unknown,
->(
-  options?: {
-    mutation?: UseMutationOptions<
-      Awaited<ReturnType<typeof productModerationApproveProductModeration>>,
-      TError,
-      { productId: AdminModerationProductId; data: AdminModerationApproval },
-      TContext
-    >
-    request?: SecondParameter<typeof customAxiosInstance>
-  },
-  queryClient?: QueryClient
-): UseMutationResult<
-  Awaited<ReturnType<typeof productModerationApproveProductModeration>>,
-  TError,
-  { productId: AdminModerationProductId; data: AdminModerationApproval },
-  TContext
-> => {
-  return useMutation(
-    getProductModerationApproveProductModerationMutationOptions(options),
-    queryClient
-  )
-}
-
-export const productModerationRejectProductModeration = (
-  productId: AdminModerationProductId,
-  adminModerationRejection: AdminModerationRejection,
-  options?: SecondParameter<typeof customAxiosInstance>,
-  signal?: AbortSignal
-) => {
-  return customAxiosInstance<AdminModerationModerationResult>(
-    {
-      url: `/api/v1/admin/product-moderation/${productId}/rejection`,
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      data: adminModerationRejection,
-      signal,
-    },
-    options
-  )
-}
-
-export const getProductModerationRejectProductModerationMutationOptions = <
-  TError = CommonErrorResponse,
-  TContext = unknown,
->(options?: {
-  mutation?: UseMutationOptions<
-    Awaited<ReturnType<typeof productModerationRejectProductModeration>>,
-    TError,
-    { productId: AdminModerationProductId; data: AdminModerationRejection },
-    TContext
-  >
-  request?: SecondParameter<typeof customAxiosInstance>
-}): UseMutationOptions<
-  Awaited<ReturnType<typeof productModerationRejectProductModeration>>,
-  TError,
-  { productId: AdminModerationProductId; data: AdminModerationRejection },
-  TContext
-> => {
-  const mutationKey = ["productModerationRejectProductModeration"]
-  const { mutation: mutationOptions, request: requestOptions } = options
-    ? options.mutation &&
-      "mutationKey" in options.mutation &&
-      options.mutation.mutationKey
-      ? options
-      : { ...options, mutation: { ...options.mutation, mutationKey } }
-    : { mutation: { mutationKey }, request: undefined }
-
-  const mutationFn: MutationFunction<
-    Awaited<ReturnType<typeof productModerationRejectProductModeration>>,
-    { productId: AdminModerationProductId; data: AdminModerationRejection }
-  > = (props) => {
-    const { productId, data } = props ?? {}
-
-    return productModerationRejectProductModeration(
-      productId,
-      data,
-      requestOptions
-    )
-  }
-
-  return { mutationFn, ...mutationOptions }
-}
-
-export type ProductModerationRejectProductModerationMutationResult =
-  NonNullable<
-    Awaited<ReturnType<typeof productModerationRejectProductModeration>>
-  >
-export type ProductModerationRejectProductModerationMutationBody =
-  AdminModerationRejection
-export type ProductModerationRejectProductModerationMutationError =
-  CommonErrorResponse
-
-export const useProductModerationRejectProductModeration = <
-  TError = CommonErrorResponse,
-  TContext = unknown,
->(
-  options?: {
-    mutation?: UseMutationOptions<
-      Awaited<ReturnType<typeof productModerationRejectProductModeration>>,
-      TError,
-      { productId: AdminModerationProductId; data: AdminModerationRejection },
-      TContext
-    >
-    request?: SecondParameter<typeof customAxiosInstance>
-  },
-  queryClient?: QueryClient
-): UseMutationResult<
-  Awaited<ReturnType<typeof productModerationRejectProductModeration>>,
-  TError,
-  { productId: AdminModerationProductId; data: AdminModerationRejection },
-  TContext
-> => {
-  return useMutation(
-    getProductModerationRejectProductModerationMutationOptions(options),
-    queryClient
-  )
-}
-
 /**
- * Chỉ QuanTriVien/KiemDuyetVien được kết luận báo cáo sản phẩm. Có thể chọn khóa sản phẩm khi kết luận có vi phạm. Ghi lịch sử và thông báo nguyên tử; đã kết luận trả 409.
+ * Báo cáo chỉ nhắm sản phẩm, không có báo cáo gian hàng (R-23). Chỉ QuanTriVien/KiemDuyetVien được kết luận báo cáo sản phẩm. Có thể chọn khóa sản phẩm khi kết luận có vi phạm. Ghi lịch sử và thông báo nguyên tử; đã kết luận trả 409.
  */
 export const reportsResolveAdminReport = (
   reportId: AdminReportsReportId,
@@ -4755,7 +4564,7 @@ export const useReportsResolveAdminReport = <
 }
 
 /**
- * Chỉ QuanTriVien/NhanVienVanHanh phân xử tranh chấp đang chờ xử lý. Ghi lịch sử và thông báo hai bên; không hoàn tiền hay đổi trạng thái hoàn hàng/đơn hàng.
+ * Chỉ QuanTriVien/NhanVienVanHanh phân xử tranh chấp đang chờ xử lý (phiếu DangTranhChap, R-24). Phân xử trước, gửi hàng sau: NguoiMuaThang → phiếu ChoGuiTra, người mua có 7 ngày gửi hàng trả, hoàn toàn bộ vào Ví Anhà khi shop xác nhận đã nhận hàng; NguoiBanThang → phiếu TuChoi, đơn shop DaNhan và giải ngân. Không hoàn một phần (R-04). Cập nhật tranh chấp, phiếu, đơn, lịch sử và thông báo hai bên trong một giao dịch.
  */
 export const returnDisputesDecideReturnDispute = (
   disputeId: AdminReturnDisputesDisputeId,
@@ -5259,6 +5068,9 @@ export const useStoresApproveAdminStore = <
   )
 }
 
+/**
+ * A-006: HoatDong/TamDong → BiKhoa, bắt buộc lý do. Trong cùng giao dịch hủy các đơn shop ChoXacNhan và DangChuanBi của gian hàng, hoàn toàn bộ phần đã thu vào Ví Anhà của người mua (R-15, R-20); đơn DangGiao tiếp tục. Người bán không tự mở lại gian hàng BiKhoa (R-07).
+ */
 export const storesLockAdminStore = (
   storeId: AdminStoresStoreId,
   adminStoresStoreReason: AdminStoresStoreReason,
@@ -5435,6 +5247,9 @@ export const useStoresRejectAdminStore = <
   )
 }
 
+/**
+ * A-007: BiKhoa → TamDong; người bán tự mở lại bằng POST /api/v1/seller/stores/{storeId}/resume (R-07).
+ */
 export const storesUnlockAdminStore = (
   storeId: AdminStoresStoreId,
   options?: SecondParameter<typeof customAxiosInstance>,
@@ -5512,6 +5327,97 @@ export const useStoresUnlockAdminStore = <
 > => {
   return useMutation(
     getStoresUnlockAdminStoreMutationOptions(options),
+    queryClient
+  )
+}
+
+/**
+ * Cấp chữ ký tải ảnh trang chủ lên Cloudinary; cần quyền sửa trang chủ (QuanTriVien, NhanVienVanHanh). 400 khi purpose sai, 403 khi thiếu quyền, 503 UPLOAD_UNAVAILABLE khi máy chủ chưa cấu hình Cloudinary.
+ */
+export const uploadsCreateUploadSignature = (
+  adminUploadsUploadSignatureInput: AdminUploadsUploadSignatureInput,
+  options?: SecondParameter<typeof customAxiosInstance>,
+  signal?: AbortSignal
+) => {
+  return customAxiosInstance<CommonUploadSignature>(
+    {
+      url: `/api/v1/admin/uploads/signature`,
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      data: adminUploadsUploadSignatureInput,
+      signal,
+    },
+    options
+  )
+}
+
+export const getUploadsCreateUploadSignatureMutationOptions = <
+  TError = CommonErrorResponse,
+  TContext = unknown,
+>(options?: {
+  mutation?: UseMutationOptions<
+    Awaited<ReturnType<typeof uploadsCreateUploadSignature>>,
+    TError,
+    { data: AdminUploadsUploadSignatureInput },
+    TContext
+  >
+  request?: SecondParameter<typeof customAxiosInstance>
+}): UseMutationOptions<
+  Awaited<ReturnType<typeof uploadsCreateUploadSignature>>,
+  TError,
+  { data: AdminUploadsUploadSignatureInput },
+  TContext
+> => {
+  const mutationKey = ["uploadsCreateUploadSignature"]
+  const { mutation: mutationOptions, request: requestOptions } = options
+    ? options.mutation &&
+      "mutationKey" in options.mutation &&
+      options.mutation.mutationKey
+      ? options
+      : { ...options, mutation: { ...options.mutation, mutationKey } }
+    : { mutation: { mutationKey }, request: undefined }
+
+  const mutationFn: MutationFunction<
+    Awaited<ReturnType<typeof uploadsCreateUploadSignature>>,
+    { data: AdminUploadsUploadSignatureInput }
+  > = (props) => {
+    const { data } = props ?? {}
+
+    return uploadsCreateUploadSignature(data, requestOptions)
+  }
+
+  return { mutationFn, ...mutationOptions }
+}
+
+export type UploadsCreateUploadSignatureMutationResult = NonNullable<
+  Awaited<ReturnType<typeof uploadsCreateUploadSignature>>
+>
+export type UploadsCreateUploadSignatureMutationBody =
+  AdminUploadsUploadSignatureInput
+export type UploadsCreateUploadSignatureMutationError = CommonErrorResponse
+
+export const useUploadsCreateUploadSignature = <
+  TError = CommonErrorResponse,
+  TContext = unknown,
+>(
+  options?: {
+    mutation?: UseMutationOptions<
+      Awaited<ReturnType<typeof uploadsCreateUploadSignature>>,
+      TError,
+      { data: AdminUploadsUploadSignatureInput },
+      TContext
+    >
+    request?: SecondParameter<typeof customAxiosInstance>
+  },
+  queryClient?: QueryClient
+): UseMutationResult<
+  Awaited<ReturnType<typeof uploadsCreateUploadSignature>>,
+  TError,
+  { data: AdminUploadsUploadSignatureInput },
+  TContext
+> => {
+  return useMutation(
+    getUploadsCreateUploadSignatureMutationOptions(options),
     queryClient
   )
 }

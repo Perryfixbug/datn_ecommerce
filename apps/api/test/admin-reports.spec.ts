@@ -300,4 +300,21 @@ describe("Admin report resolution HTTP", () => {
       }),
     ])
   })
+  it("không khóa sản phẩm khi kết luận vi phạm mà không chọn lockProduct (R-08)", async () => {
+    await resolve("5", {
+      outcome: "ViPham",
+      reason: "Có vi phạm",
+      lockProduct: "true",
+    }).expect(400)
+    expect(state).toBe("ChoXuLy")
+    job = "KiemDuyetVien"
+    await resolve("5", {
+      outcome: "ViPham",
+      reason: "Có vi phạm",
+      lockProduct: false,
+    }).expect(200)
+    expect(state).toBe("DaKetLuan")
+    expect(productStatus).toBe("Hien")
+    expect(audits).toEqual([])
+  })
 })

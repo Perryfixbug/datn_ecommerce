@@ -2,6 +2,7 @@
 paths:
   - "apps/api/**"
   - "apps/storefront/lib/auth*"
+  - "apps/seller/lib/auth*"
   - "apps/admin/lib/auth*"
   - "packages/api-client/src/lib/**"
   - "packages/api-client/src/transport/**"

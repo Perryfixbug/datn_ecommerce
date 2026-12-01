@@ -60,9 +60,10 @@ export class AdminStoresController {
   @Get(":storeId")
   @RequireStorePermission("stores.read")
   detail(
-    @Param(new ZodValidationPipe(StoresGetAdminStoreParams)) params: Params
+    @Param(new ZodValidationPipe(StoresGetAdminStoreParams)) params: Params,
+    @Req() request: AuthRequest
   ) {
-    return this.stores.detail(storeId(params.storeId))
+    return this.stores.detail(storeId(params.storeId), storeId(request.user.id))
   }
 
   @Post(":storeId/approval")

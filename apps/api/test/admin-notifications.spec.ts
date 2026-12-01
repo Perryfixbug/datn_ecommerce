@@ -27,7 +27,9 @@ const fixture = [
     noiDung: "Nội dung A",
     daDoc: false,
     thoiGianGui: sentAt,
-    doiTuongLienQuan: null,
+    // Hồ sơ cửa hàng chờ duyệt: client mở trang duyệt cửa hàng 10.
+    doiTuongLienQuan: "10" as string | null,
+    loaiDoiTuong: "store" as string | null,
   },
   {
     idThongBao: 3n,
@@ -38,6 +40,7 @@ const fixture = [
     daDoc: false,
     thoiGianGui: sentAt,
     doiTuongLienQuan: "order:5",
+    loaiDoiTuong: null,
   },
   {
     idThongBao: 2n,
@@ -48,6 +51,7 @@ const fixture = [
     daDoc: true,
     thoiGianGui: new Date("2026-11-27T09:00:00Z"),
     doiTuongLienQuan: null,
+    loaiDoiTuong: null,
   },
   {
     idThongBao: 1n,
@@ -58,6 +62,7 @@ const fixture = [
     daDoc: false,
     thoiGianGui: sentAt,
     doiTuongLienQuan: null,
+    loaiDoiTuong: null,
   },
 ]
 
@@ -246,7 +251,14 @@ describe("Admin notifications HTTP", () => {
       NotificationsListNotificationsResponse.safeParse(first.body).success
     ).toBe(true)
     expect(first.body).toMatchObject({
-      items: [{ id: "4", title: "A" }],
+      items: [
+        {
+          id: "4",
+          title: "A",
+          relatedObject: "10",
+          target: { kind: "store", id: "10" },
+        },
+      ],
       unreadCount: 2,
       nextCursor: "2026-11-28T09:00:00.000Z|4",
     })
@@ -255,7 +267,7 @@ describe("Admin notifications HTTP", () => {
       cursor: first.body.nextCursor,
     }).expect(200)
     expect(second.body).toMatchObject({
-      items: [{ id: "3", relatedObject: "order:5" }],
+      items: [{ id: "3", relatedObject: "order:5", target: null }],
       unreadCount: 2,
       nextCursor: "2026-11-28T09:00:00.000Z|3",
     })
@@ -276,6 +288,7 @@ describe("Admin notifications HTTP", () => {
       id: "3",
       read: true,
       relatedObject: "order:5",
+      target: null,
     })
     await detail("3").expect(200)
     expect(rows.find((row) => row.idThongBao === 3n)?.daDoc).toBe(true)

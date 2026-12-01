@@ -12,7 +12,7 @@ Bộ tài liệu trong `.agent/rules/` là nguồn chuẩn cho quy ước phát 
 ## Quy ước chung
 
 - Tài liệu, chú thích mới và phần giải thích được sửa viết bằng tiếng Việt; giữ định danh, đường dẫn, lệnh và cú pháp theo công cụ. Không dịch artifact bằng tay.
-- Chỉ root và apps/storefront, apps/admin, apps/api có package.json. packages/\* là source/config, không thêm manifest hoặc node_modules ở đó. Không xóa virtual store hay liên kết pnpm cần dùng ở root/apps.
+- Chỉ root và apps/storefront, apps/seller, apps/admin, apps/api có package.json. packages/\* là source/config, không thêm manifest hoặc node_modules ở đó. Không xóa virtual store hay liên kết pnpm cần dùng ở root/apps.
 - Dependency shared đặt ở root; dependency riêng của app đặt tại app đó. Không tự nâng phiên bản hoặc đổi lockfile ngoài yêu cầu.
 - TypeScript strict, thụt lề hai dấu cách, nháy kép, không chấm phẩy, xuống dòng LF; Prettier và ESLint là cấu hình chuẩn cho mã TypeScript. Giữ cú pháp riêng của TypeSpec và các định dạng khác. Không format toàn repository khi chỉ sửa một vùng.
 - Tên tệp dùng kebab-case, component/class dùng PascalCase, hook theo mẫu `useThing`; giữ tên tệp đặc biệt theo framework.

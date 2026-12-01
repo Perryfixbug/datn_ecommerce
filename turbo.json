@@ -12,12 +12,20 @@
   "tasks": {
     "build": {
       "inputs": ["$TURBO_DEFAULT$", ".env*"],
-      "env": ["NEXT_PUBLIC_APP_URL", "BACKEND_URL", "LOG_LEVEL"],
+      "env": [
+        "NEXT_PUBLIC_APP_URL",
+        "NEXT_PUBLIC_SELLER_URL",
+        "NEXT_PUBLIC_STOREFRONT_URL",
+        "BACKEND_URL",
+        "LOG_LEVEL"
+      ],
       "outputs": [".next/**", "!.next/cache/**", "dist/**"]
     },
     "lint": {
       "env": [
         "NEXT_PUBLIC_APP_URL",
+        "NEXT_PUBLIC_SELLER_URL",
+        "NEXT_PUBLIC_STOREFRONT_URL",
         "BACKEND_URL",
         "LOG_LEVEL",
         "PLAYWRIGHT_BASE_URL",
@@ -26,10 +34,22 @@
     },
     "format": {},
     "typecheck": {
-      "env": ["NEXT_PUBLIC_APP_URL", "BACKEND_URL", "LOG_LEVEL"]
+      "env": [
+        "NEXT_PUBLIC_APP_URL",
+        "NEXT_PUBLIC_SELLER_URL",
+        "NEXT_PUBLIC_STOREFRONT_URL",
+        "BACKEND_URL",
+        "LOG_LEVEL"
+      ]
     },
     "test": {
-      "env": ["NEXT_PUBLIC_APP_URL", "BACKEND_URL", "LOG_LEVEL"]
+      "env": [
+        "NEXT_PUBLIC_APP_URL",
+        "NEXT_PUBLIC_SELLER_URL",
+        "NEXT_PUBLIC_STOREFRONT_URL",
+        "BACKEND_URL",
+        "LOG_LEVEL"
+      ]
     },
     "test:coverage": {
       "outputs": ["coverage/**"]
@@ -38,6 +58,8 @@
       "cache": false,
       "env": [
         "NEXT_PUBLIC_APP_URL",
+        "NEXT_PUBLIC_SELLER_URL",
+        "NEXT_PUBLIC_STOREFRONT_URL",
         "BACKEND_URL",
         "LOG_LEVEL",
         "PLAYWRIGHT_BASE_URL",
@@ -48,7 +70,17 @@
     "dev": {
       "cache": false,
       "persistent": true,
-      "env": ["NEXT_PUBLIC_APP_URL", "BACKEND_URL", "LOG_LEVEL"]
+      "env": [
+        "NEXT_PUBLIC_APP_URL",
+        "NEXT_PUBLIC_SELLER_URL",
+        "NEXT_PUBLIC_STOREFRONT_URL",
+        "BACKEND_URL",
+        "LOG_LEVEL"
+      ]
+    },
+    "start": {
+      "cache": false,
+      "persistent": true
     },
     "clean": {
       "cache": false

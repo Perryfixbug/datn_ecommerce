@@ -22,4 +22,7 @@ module.exports = {
   },
   moduleNameMapper: { "^(\\.{1,2}/.*)\\.js$": "$1" },
   collectCoverageFrom: ["src/**/*.ts", "!src/main.ts"],
+  // Bộ test ESM (experimental-vm-modules) giữ module giữa các suite; chạy một
+  // tiến trình sẽ hết heap. Tái khởi động worker khi vượt ngưỡng bộ nhớ.
+  workerIdleMemoryLimit: "1GB",
 }

@@ -18,6 +18,24 @@ const permissions: Record<string, readonly StorePermission[]> = {
   KiemDuyetVien: ["stores.read", "stores.review"],
   NhanVienVanHanh: ["stores.read", "stores.manage-status"],
 }
+
+/** Chức vụ có quyền permission; dùng khi cần tìm nhân viên nhận thông báo theo quyền. */
+export function storeRolesWith(permission: StorePermission) {
+  return Object.keys(permissions).filter((role) =>
+    permissions[role]!.includes(permission)
+  )
+}
+
+/** Chức vụ chucVu có quyền permission theo bảng quyền gian hàng. */
+export function hasStorePermission(
+  chucVu: string,
+  permission: StorePermission
+) {
+  return (
+    Object.hasOwn(permissions, chucVu) &&
+    permissions[chucVu]!.includes(permission)
+  )
+}
 export const RequireStorePermission = (permission: StorePermission) =>
   SetMetadata("storePermission", permission)
 
@@ -52,8 +70,7 @@ export class StorePermissionsGuard implements CanActivate {
       !staff ||
       staff.nguoiDung.trangThai !== "HoatDong" ||
       staff.nguoiDung.vaiTro !== "NhanVien" ||
-      !Object.hasOwn(permissions, staff.chucVu) ||
-      !permissions[staff.chucVu]?.includes(permission)
+      !hasStorePermission(staff.chucVu, permission)
     )
       this.deny()
     return true

@@ -1,0 +1,227 @@
+import { Controller, Get, Param, Query, UseGuards } from "@nestjs/common"
+import { z } from "zod"
+import {
+  CatalogSearchSearchProductsQueryParams,
+  CatalogSearchSearchStoresQueryParams,
+  CatalogSearchSuggestKeywordsQueryParams,
+  PublicProductsByCodeGetProductDetailByCodeParams,
+  PublicProductsGetProductDetailParams,
+  PublicProductsGetVariantQuoteParams,
+  PublicProductsGetVariantQuoteQueryParams,
+  PublicProductsListProductsQueryParams,
+  PublicProductsListRecommendationsQueryParams,
+  PublicStoresByCodeGetPublicStoreByCodeParams,
+  PublicStoresGetPublicStoreParams,
+  PublicStoresListStoreProductsParams,
+  PublicStoresListStoreProductsQueryParams,
+} from "../../../../../packages/api-contract/src/generated/shop.js"
+import { ZodValidationPipe } from "../../common/pipes/zod-validation.pipe.js"
+import { storeId as checkId } from "../../common/store-id.js"
+import { OptionalAccessTokenGuard } from "./optional-access-token.guard.js"
+import { PublicHomepageService } from "./public-homepage.service.js"
+import { PublicStoreService } from "./public-store.service.js"
+import { ShopCatalogService } from "./shop-catalog.service.js"
+
+/** Query là chuỗi: chỉ đổi chuỗi chữ số sang số, còn lại để schema được sinh từ chối. */
+function integerQuery<T extends z.ZodType<number>>(schema: T) {
+  return z.preprocess(
+    (value) =>
+      typeof value === "string" && /^\d+$/.test(value) ? Number(value) : value,
+    schema.refine((value) => Number.isInteger(value), "Phải là số nguyên")
+  )
+}
+
+const listQuery = PublicProductsListProductsQueryParams.strict().extend({
+  limit: integerQuery(PublicProductsListProductsQueryParams.shape.limit),
+})
+const searchQuery = CatalogSearchSearchProductsQueryParams.strict().extend({
+  limit: integerQuery(CatalogSearchSearchProductsQueryParams.shape.limit),
+})
+// Schema được sinh cho searchStores đang thiếu cursor/limit dù OpenAPI có khai báo;
+// dùng lại kiểu Cursor/PageSize được sinh của cùng hợp đồng cho tới khi sửa codegen.
+const storeSearchQuery = CatalogSearchSearchStoresQueryParams.strict().extend({
+  cursor: CatalogSearchSearchProductsQueryParams.shape.cursor,
+  limit: integerQuery(CatalogSearchSearchProductsQueryParams.shape.limit),
+})
+const suggestQuery = CatalogSearchSuggestKeywordsQueryParams.strict().extend({
+  limit: integerQuery(CatalogSearchSuggestKeywordsQueryParams.shape.limit),
+})
+const recommendationQuery =
+  PublicProductsListRecommendationsQueryParams.strict().extend({
+    limit: integerQuery(
+      PublicProductsListRecommendationsQueryParams.shape.limit
+    ),
+  })
+const quoteQuery = PublicProductsGetVariantQuoteQueryParams.strict().extend({
+  quantity: integerQuery(
+    PublicProductsGetVariantQuoteQueryParams.shape.quantity
+  ),
+})
+const storeProductsQuery =
+  PublicStoresListStoreProductsQueryParams.strict().extend({
+    limit: integerQuery(PublicStoresListStoreProductsQueryParams.shape.limit),
+  })
+
+/** Kiểm tra ID trong miền bigint ngoài regex của hợp đồng. */
+function ids<T extends Record<string, string | undefined>>(value: T) {
+  for (const item of Object.values(value)) if (item) checkId(item)
+  return value
+}
+
+@Controller("homepage")
+export class ShopHomepageController {
+  constructor(private readonly service: PublicHomepageService) {}
+
+  @Get()
+  homepage() {
+    return this.service.homepage()
+  }
+}
+
+@Controller("categories")
+export class PublicCategoriesController {
+  constructor(private readonly service: PublicHomepageService) {}
+
+  @Get()
+  categories() {
+    return this.service.categories()
+  }
+}
+
+@Controller("products")
+export class PublicProductsController {
+  constructor(private readonly service: ShopCatalogService) {}
+
+  @Get()
+  list(
+    @Query(new ZodValidationPipe(listQuery)) query: z.infer<typeof listQuery>
+  ) {
+    ids({ categoryId: query.categoryId })
+    return this.service.listProducts({ ...query, sort: query.sort ?? "newest" })
+  }
+
+  // Khai báo trước /:productId để "recommendations" không bị hiểu là ID.
+  @Get("recommendations")
+  @UseGuards(OptionalAccessTokenGuard)
+  recommendations(
+    @Query(new ZodValidationPipe(recommendationQuery))
+    query: z.infer<typeof recommendationQuery>
+  ) {
+    ids({ productId: query.productId })
+    return this.service.recommendations(query.productId, query.limit)
+  }
+
+  @Get(":productId")
+  detail(
+    @Param(new ZodValidationPipe(PublicProductsGetProductDetailParams))
+    params: z.infer<typeof PublicProductsGetProductDetailParams>
+  ) {
+    return this.service.productDetail(ids(params).productId)
+  }
+
+  @Get(":productId/variants/:variantId")
+  quote(
+    @Param(new ZodValidationPipe(PublicProductsGetVariantQuoteParams))
+    params: z.infer<typeof PublicProductsGetVariantQuoteParams>,
+    @Query(new ZodValidationPipe(quoteQuery)) query: z.infer<typeof quoteQuery>
+  ) {
+    const { productId, variantId } = ids(params)
+    return this.service.variantQuote(productId, variantId, query.quantity)
+  }
+}
+
+// Route hai đoạn by-code/:code không trùng /:productId (một đoạn) hay
+// /:productId/variants/:variantId (ba đoạn).
+@Controller("products/by-code")
+export class PublicProductsByCodeController {
+  constructor(private readonly service: ShopCatalogService) {}
+
+  @Get(":code")
+  detail(
+    @Param(
+      new ZodValidationPipe(PublicProductsByCodeGetProductDetailByCodeParams)
+    )
+    params: z.infer<typeof PublicProductsByCodeGetProductDetailByCodeParams>
+  ) {
+    return this.service.productDetailByCode(params.code)
+  }
+}
+
+@Controller("search")
+export class CatalogSearchController {
+  constructor(
+    private readonly catalog: ShopCatalogService,
+    private readonly stores: PublicStoreService
+  ) {}
+
+  @Get()
+  products(
+    @Query(new ZodValidationPipe(searchQuery))
+    query: z.infer<typeof searchQuery>
+  ) {
+    ids({ categoryId: query.categoryId })
+    return this.catalog.listProducts({
+      ...query,
+      sort: query.sort ?? "relevance",
+    })
+  }
+
+  @Get("stores")
+  searchStores(
+    @Query(new ZodValidationPipe(storeSearchQuery))
+    query: z.infer<typeof storeSearchQuery>
+  ) {
+    return this.stores.search(query)
+  }
+
+  @Get("suggestions")
+  suggestions(
+    @Query(new ZodValidationPipe(suggestQuery))
+    query: z.infer<typeof suggestQuery>
+  ) {
+    return this.catalog.suggestions(query.q, query.limit)
+  }
+}
+
+// stores/by-code/:code là hai đoạn sau stores nên không trùng stores/:storeId;
+// stores/:storeId/products chỉ khớp đoạn cuối "products".
+@Controller("stores/by-code")
+export class PublicStoresByCodeController {
+  constructor(private readonly service: PublicStoreService) {}
+
+  @Get(":code")
+  store(
+    @Param(new ZodValidationPipe(PublicStoresByCodeGetPublicStoreByCodeParams))
+    params: z.infer<typeof PublicStoresByCodeGetPublicStoreByCodeParams>
+  ) {
+    return this.service.storeByCode(params.code)
+  }
+}
+
+@Controller("stores/:storeId")
+export class PublicStoresController {
+  constructor(private readonly service: PublicStoreService) {}
+
+  @Get()
+  store(
+    @Param(new ZodValidationPipe(PublicStoresGetPublicStoreParams))
+    params: z.infer<typeof PublicStoresGetPublicStoreParams>
+  ) {
+    return this.service.store(ids(params).storeId)
+  }
+
+  @Get("products")
+  products(
+    @Param(new ZodValidationPipe(PublicStoresListStoreProductsParams))
+    params: z.infer<typeof PublicStoresListStoreProductsParams>,
+    @Query(new ZodValidationPipe(storeProductsQuery))
+    query: z.infer<typeof storeProductsQuery>
+  ) {
+    const { shopCategoryId, ...filters } = query
+    ids({ shopCategoryId })
+    return this.service.products(ids(params).storeId, shopCategoryId, {
+      ...filters,
+      sort: filters.sort ?? "newest",
+    })
+  }
+}

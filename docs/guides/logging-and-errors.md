@@ -137,7 +137,7 @@ Next.js error handling is layered; each file catches a different scope
 
 | File                     | Scope   | Notes                                                        |
 | ------------------------ | ------- | ------------------------------------------------------------ |
-| `[locale]/loading.tsx`   | segment | skeleton while streaming                                     |
+| `<route>/loading.tsx`    | segment | khung chờ riêng ở từng trang lá, theo bố cục trang đó        |
 | `[locale]/error.tsx`     | segment | client boundary with `reset()`                               |
 | `[locale]/not-found.tsx` | locale  | localized 404                                                |
 | `app/global-error.tsx`   | root    | replaces the layout — **own `<html>/<body>`**, inline styles |

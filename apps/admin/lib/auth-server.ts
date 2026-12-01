@@ -51,10 +51,12 @@ const PREVIEW_SESSION: Session = {
 export const getServerSession = cache(async (): Promise<Session | null> => {
   if (isPreviewAuth()) return PREVIEW_SESSION
 
-  try {
-    const accessToken = await getAnhaAccessToken()
-    if (!accessToken) return null
+  // Đọc cookie ngoài try: lỗi "dynamic server usage" của Next phải được ném ra
+  // để route chuyển sang render động thay vì bị ghi log như lỗi xác thực.
+  const accessToken = await getAnhaAccessToken()
+  if (!accessToken) return null
 
+  try {
     const response = await fetch(new URL("/api/v1/auth/me", env.BACKEND_URL), {
       headers: { Authorization: `Bearer ${accessToken}` },
       cache: "no-store",

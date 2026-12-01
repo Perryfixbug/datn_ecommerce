@@ -1,47 +1,34 @@
+import { ChevronRight, CircleCheck, Headset, Trophy, Truck } from "lucide-react"
+import { Lora } from "next/font/google"
 import Image from "next/image"
+import { getTranslations } from "next-intl/server"
 import type { ReactNode } from "react"
 import { Link } from "@/i18n/navigation"
-import type { CatalogProduct } from "@/lib/catalog"
+import { loadCategoryIndex } from "@/lib/public-ref"
+import { ShopFooter } from "./shop/shop-footer"
+import { ShopHeader } from "./shop/shop-header"
+import {
+  backgroundImage,
+  isRemoteImage,
+  safeInternalPath,
+} from "./shop/shop-helpers"
+import { ShopProductFeed, type FeedSource } from "./shop/shop-product-feed"
+import { shopRooms } from "./shop/shop-rooms"
+import { categoryQuery } from "./shop/shop-search-params"
+import { ShopState, type ShopStateKind } from "./shop/shop-state"
+import { ShopProductCard } from "./shop/shop-product-card"
+import type { HomepageItem, ProductCard, ProductPage } from "./shop/shop-types"
 import "./anha-storefront.css"
 
-const rooms = [
-  { label: "Phòng khách", image: "living" },
-  { label: "Phòng ngủ", image: "bedroom" },
-  { label: "Phòng ăn", image: "dining" },
-  { label: "Phòng làm việc", image: "office" },
-  { label: "Phòng bếp", image: "kitchen" },
-]
+// Font serif cho tiêu đề "Danh mục nổi bật" và nhãn phòng theo Figma.
+const serif = Lora({
+  subsets: ["latin", "vietnamese"],
+  weight: ["500", "600"],
+  variable: "--font-anha-serif",
+})
 
-const benefits = [
-  {
-    title: "Chất liệu chọn lọc",
-    detail: "Nội thất cho từng không gian",
-    icon: "quality",
-  },
-  {
-    title: "Thông tin bảo hành",
-    detail: "Theo từng sản phẩm",
-    icon: "payment",
-  },
-  {
-    title: "Giao hàng tận nơi",
-    detail: "Theo địa chỉ nhận hàng",
-    icon: "shipping",
-  },
-  { title: "Hỗ trợ mua sắm", detail: "Kết nối với gian hàng", icon: "support" },
-]
-
-function CategoryHref({
-  label,
-  children,
-}: {
-  label: string
-  children: ReactNode
-}) {
-  return <Link href={{ pathname: "/", query: { q: label } }}>{children}</Link>
-}
-
-export function AnhaStorefront({
+/** Vỏ chung của khu người mua: đầu trang, nội dung, chân trang. */
+export async function AnhaStorefront({
   children,
   search,
   searchAction,
@@ -51,236 +38,346 @@ export function AnhaStorefront({
   searchAction: string
 }) {
   return (
-    <div className="anha-shop">
-      <header className="anha-shop-header">
-        <div className="anha-shop-width anha-shop-header-inner">
-          <Link href="/" className="text-[28px] font-bold">
-            Anhà
-          </Link>
-          <details className="anha-category-menu">
-            <summary>
-              Danh mục sản phẩm{" "}
-              <Image
-                aria-hidden
-                src="/anha-categories.svg"
-                width={14}
-                height={14}
-                alt=""
-              />
-            </summary>
-            <div>
-              {rooms.map(({ label }) => (
-                <CategoryHref key={label} label={label}>
-                  {label}
-                </CategoryHref>
-              ))}
-            </div>
-          </details>
-          <Link href="/seller">Kênh người bán</Link>
-          <form role="search" action={searchAction}>
-            <Image
-              aria-hidden
-              src="/anha-search.svg"
-              width={16}
-              height={16}
-              alt=""
-            />
-            <input
-              name="q"
-              aria-label="Tìm sản phẩm"
-              placeholder="Tìm ghế phong cách tối giản"
-              defaultValue={search}
-              maxLength={100}
-              required
-            />
-            <button type="submit" className="sr-only">
-              Tìm kiếm
-            </button>
-          </form>
-          <Link href="/cart" aria-label="Giỏ hàng">
-            <Image src="/anha-cart.svg" width={21} height={21} alt="" />
-          </Link>
-          <Link href="/notifications" aria-label="Thông báo">
-            <Image
-              src="/anha-notifications.svg"
-              width={21}
-              height={21}
-              alt=""
-            />
-          </Link>
-          <Link href="/login" aria-label="Đăng nhập">
-            <Image src="/anha-account.svg" width={21} height={21} alt="" />
-          </Link>
-        </div>
-      </header>
+    <div className={`anha-shop ${serif.variable}`}>
+      <ShopHeader search={search} searchAction={searchAction} />
       <main>{children}</main>
-      <footer className="anha-shop-footer">
-        <div className="anha-shop-width">
-          <div>
-            <strong className="text-[24px]">Anhà</strong>
-            <p>Sàn thương mại điện tử nội thất tại Việt Nam.</p>
-          </div>
-          <div>
-            <strong>Khám phá</strong>
-            {rooms.slice(0, 3).map(({ label }) => (
-              <CategoryHref key={label} label={label}>
-                {label}
-              </CategoryHref>
-            ))}
-          </div>
-          <div>
-            <strong>Tài khoản</strong>
-            <Link href="/login">Đăng nhập</Link>
-            <Link href="/register">Đăng ký</Link>
-            <Link href="/cart">Giỏ hàng của tôi</Link>
-            <Link href="/orders">Lịch sử đơn hàng</Link>
-          </div>
-          <div>
-            <strong>Kênh người bán</strong>
-            <Link href="/seller">Cửa hàng của tôi</Link>
-          </div>
-        </div>
-      </footer>
+      <ShopFooter />
     </div>
   )
 }
 
-export function Hero() {
+/** Khung ảnh banner/quảng cáo từ cấu hình trang chủ; có đích thì bấm được. */
+function PromoImage({
+  item,
+  className,
+}: {
+  item: HomepageItem
+  className: string
+}) {
+  const image = isRemoteImage(item.imageUrl) ? item.imageUrl : null
+  const target = safeInternalPath(item.targetUrl)
+  const content = (
+    <div
+      role="img"
+      aria-label={item.title}
+      className={`bg-[#ece5da] bg-cover bg-center ${className}`}
+      style={image ? { backgroundImage: backgroundImage(image) } : undefined}
+    />
+  )
+  return target ? (
+    <Link href={target} className="block">
+      {content}
+    </Link>
+  ) : (
+    content
+  )
+}
+
+/**
+ * Banner đầu trang: dùng banner đầu tiên đã xuất bản (A-018–A-028); chưa có
+ * cấu hình thì dùng ảnh mặc định của Figma.
+ */
+export async function Hero({ banner }: { banner?: HomepageItem | null }) {
+  const t = await getTranslations("shop.home")
+  if (banner && isRemoteImage(banner.imageUrl))
+    return (
+      <PromoImage
+        item={banner}
+        className="aspect-[1440/408] max-h-[520px] min-h-[190px] w-full"
+      />
+    )
   return (
-    <div className="anha-hero">
+    <div className="relative aspect-[1440/408] max-h-[520px] min-h-[190px] w-full">
       <Image
         src="/anha-home-banner.png"
-        alt="Phòng khách với sofa và nội thất gỗ"
+        alt={t("heroAlt")}
         fill
         priority
         sizes="100vw"
+        className="object-cover"
       />
     </div>
   )
 }
 
-export function HighlightedRooms() {
+/**
+ * Các mục trang chủ sau banner chính theo thứ tự quản trị: quảng cáo là ảnh,
+ * mục danh mục là tiêu đề kèm các danh mục sàn dẫn tới trang tìm kiếm.
+ */
+export async function HomepageSections({
+  items,
+}: {
+  items: readonly HomepageItem[]
+}) {
+  if (!items.length) return null
+  const [t, categories] = await Promise.all([
+    getTranslations("shop.home"),
+    items.some((item) => item.kind === "category-section")
+      ? loadCategoryIndex()
+      : null,
+  ])
   return (
-    <section className="anha-shop-width space-y-7">
-      <div className="anha-benefits">
-        {benefits.map(({ title, detail, icon }) => (
-          <div key={title} className="flex items-center gap-3">
-            <Image src={`/anha-${icon}.svg`} width={28} height={28} alt="" />
+    <div className="anha-shop-width mt-12 grid gap-10">
+      {items.map((item) =>
+        item.kind === "category-section" ? (
+          <section key={item.itemId}>
+            <h2 className="text-[28px] font-semibold text-[#252821]">
+              {item.title}
+            </h2>
+            {item.categories.length ? (
+              <ul className="mt-4 flex flex-wrap gap-3">
+                {item.categories.map((category) => (
+                  <li key={category.categoryId}>
+                    <Link
+                      href={{
+                        pathname: "/search",
+                        query: categoryQuery(
+                          categories?.slugById.get(category.categoryId)
+                        ),
+                      }}
+                      className="inline-flex h-10 items-center rounded-full border border-[#d8ccbe] bg-white px-5 text-sm font-medium text-[#252821] hover:border-[#247456] hover:text-[#247456]"
+                    >
+                      {category.name}
+                    </Link>
+                  </li>
+                ))}
+              </ul>
+            ) : (
+              <p className="mt-3 text-sm text-[#6b6863]">{t("emptySection")}</p>
+            )}
+          </section>
+        ) : (
+          <section key={item.itemId} aria-label={item.title}>
+            <PromoImage
+              item={item}
+              className="aspect-[1248/300] w-full rounded-md"
+            />
+          </section>
+        )
+      )}
+    </div>
+  )
+}
+
+const benefits = [
+  { key: "quality", Icon: Trophy },
+  { key: "warranty", Icon: CircleCheck },
+  { key: "shipping", Icon: Truck },
+  { key: "support", Icon: Headset },
+] as const
+
+function RoomTile({
+  label,
+  image,
+  className,
+  sizes,
+}: {
+  label: string
+  image: string
+  className: string
+  sizes: string
+}) {
+  return (
+    <Link
+      href={{ pathname: "/search", query: { q: label } }}
+      className={`group relative block overflow-hidden rounded-md ${className}`}
+    >
+      <Image
+        src={image}
+        alt=""
+        fill
+        sizes={sizes}
+        className="object-cover transition-transform duration-500 group-hover:scale-105"
+      />
+      <span className="absolute inset-x-0 bottom-0 bg-linear-to-t from-black/60 to-transparent px-4 pt-10 pb-3 font-[family-name:var(--font-anha-serif)] text-xl font-medium text-white sm:text-[26px]">
+        {label}
+      </span>
+    </Link>
+  )
+}
+
+/** Khối dịch vụ + "Danh mục nổi bật" theo khung Figma trang-chu. */
+export async function HighlightedRooms() {
+  const t = await getTranslations("shop")
+  const [living, bedroom, dining] = shopRooms
+
+  return (
+    <section className="anha-shop-width relative mt-5">
+      <div
+        aria-hidden
+        className="absolute inset-y-0 right-0 left-[18%] rounded-sm bg-[#f3ebe0] max-lg:left-0"
+      />
+      <div className="relative grid grid-cols-2 gap-x-4 gap-y-4 px-4 pt-6 pb-2 lg:grid-cols-4 lg:px-3">
+        {benefits.map(({ key, Icon }) => (
+          <div key={key} className="flex items-center gap-3 lg:justify-center">
+            <Icon
+              aria-hidden
+              className="size-6 shrink-0 text-[#252821]"
+              strokeWidth={1.5}
+            />
             <div>
-              <strong className="block text-sm">{title}</strong>
-              <small>{detail}</small>
+              <strong className="block text-sm font-semibold text-[#252821]">
+                {t(`benefits.${key}.title`)}
+              </strong>
+              <small className="text-xs text-[#6b6863]">
+                {t(`benefits.${key}.detail`)}
+              </small>
             </div>
           </div>
         ))}
       </div>
-      <div className="anha-featured">
-        <div className="grid gap-3">
-          {rooms.slice(1, 3).map((room) => (
-            <FeaturedRoom key={room.image} {...room} />
-          ))}
+      <div className="relative grid gap-6 pb-12 lg:grid-cols-[350px_1fr] lg:pr-0">
+        <div className="grid grid-cols-2 gap-4 max-lg:order-2 max-lg:px-4 lg:grid-cols-1 lg:gap-5 lg:pt-4">
+          <RoomTile
+            label={t(`rooms.${bedroom.key}`)}
+            image="/anha-feature-bedroom.jpg"
+            className="aspect-[350/220]"
+            sizes="(max-width: 1024px) 45vw, 350px"
+          />
+          <RoomTile
+            label={t(`rooms.${dining.key}`)}
+            image="/anha-feature-dining.jpg"
+            className="aspect-[350/220]"
+            sizes="(max-width: 1024px) 45vw, 350px"
+          />
         </div>
-        <div className="anha-featured-main">
-          <h1>Danh mục nổi bật</h1>
-          <FeaturedRoom {...rooms[0]!} />
+        <div className="grid content-start gap-3 max-lg:px-4">
+          <h2 className="font-[family-name:var(--font-anha-serif)] text-[clamp(1.75rem,3.2vw,2.75rem)] leading-tight font-semibold text-[#252821]">
+            {t("home.featured")}
+          </h2>
+          <RoomTile
+            label={t(`rooms.${living.key}`)}
+            image="/anha-feature-living.jpg"
+            className="aspect-[874/390]"
+            sizes="(max-width: 1024px) 92vw, 874px"
+          />
         </div>
       </div>
     </section>
   )
 }
 
-function FeaturedRoom({ label, image }: { label: string; image: string }) {
+/** Dải vòng tròn "Khám phá danh mục sản phẩm". */
+export async function RoomNavigation() {
+  const t = await getTranslations("shop")
   return (
-    <CategoryHref label={label}>
-      <div className="anha-room">
-        <Image
-          src={`/anha-${image}.png`}
-          alt=""
-          fill
-          sizes="(max-width: 768px) 90vw, 55vw"
+    <section className="anha-shop-width mt-12 border-t border-[#ddd5cb] pt-8">
+      <h2 className="text-[28px] font-semibold text-[#252821]">
+        {t("home.explore")}
+      </h2>
+      <div className="relative mt-5">
+        <ul className="flex snap-x gap-6 overflow-x-auto pb-2 [scrollbar-width:none] lg:justify-between">
+          {shopRooms.map(({ key, image }) => {
+            const label = t(`rooms.${key}`)
+            return (
+              <li key={key} className="shrink-0 snap-start">
+                <Link
+                  href={{ pathname: "/search", query: { q: label } }}
+                  className="group grid w-[clamp(110px,14vw,180px)] justify-items-center gap-3 text-center"
+                >
+                  <span className="relative block aspect-square w-full overflow-hidden rounded-full bg-[#ece5da]">
+                    <Image
+                      src={image}
+                      alt=""
+                      fill
+                      sizes="180px"
+                      className="object-cover transition-transform duration-500 group-hover:scale-105"
+                    />
+                  </span>
+                  <strong className="text-sm font-semibold text-[#252821] group-hover:text-[#247456]">
+                    {label}
+                  </strong>
+                </Link>
+              </li>
+            )
+          })}
+        </ul>
+        <ChevronRight
+          aria-hidden
+          className="pointer-events-none absolute top-[38%] right-0 hidden size-9 rounded-full bg-white p-2 text-[#6b6863] shadow-md max-lg:block"
         />
-        <span>{label}</span>
-      </div>
-    </CategoryHref>
-  )
-}
-
-export function RoomNavigation() {
-  return (
-    <section className="anha-shop-width anha-room-navigation">
-      <h2>Khám phá danh mục sản phẩm</h2>
-      <div>
-        {rooms.map(({ label, image }) => (
-          <CategoryHref key={label} label={label}>
-            <Image src={`/anha-${image}.png`} width={152} height={152} alt="" />
-            <strong>{label}</strong>
-          </CategoryHref>
-        ))}
       </div>
     </section>
   )
 }
 
-const money = new Intl.NumberFormat("vi-VN", {
-  style: "currency",
-  currency: "VND",
-})
-
-export function CatalogSection({
+/**
+ * Mục lưới sản phẩm theo khung Figma. Trang đầu tải ở server; lỗi 404 hiển
+ * thị "API nghiệp vụ chưa được mở", các trang sau tải ở client bằng "Xem thêm".
+ */
+export async function ProductSection({
   title,
-  products,
-  status,
-  next,
+  source,
+  initial,
+  divider = false,
+  emptyMessage,
+  excludeProductId,
 }: {
   title: string
-  products: CatalogProduct[]
-  status: "ready" | "error" | "unavailable"
-  next?: { q?: string; cursor: string }
+  source: FeedSource
+  initial: { status: "ready"; data: ProductPage } | { status: ShopStateKind }
+  divider?: boolean
+  emptyMessage?: string
+  excludeProductId?: string
 }) {
   return (
-    <section className="anha-shop-width anha-catalog-section">
-      <h2>{title}</h2>
-      {status === "unavailable" && (
-        <p role="status">
-          Danh mục trực tuyến sẽ hiển thị khi API sản phẩm được mở.
-        </p>
-      )}
-      {status === "error" && (
-        <p role="alert">Không thể tải sản phẩm. Vui lòng thử lại sau.</p>
-      )}
-      {status === "ready" && !products.length && <p>Chưa tìm thấy sản phẩm.</p>}
-      {products.length > 0 && (
-        <ul className="anha-catalog-grid">
-          {products.map((product) => (
-            <li key={product.productId}>
-              {product.image && /^https?:\/\//i.test(product.image) && (
-                <div
-                  className="anha-product-image"
-                  style={{
-                    backgroundImage: `url(${JSON.stringify(product.image)})`,
-                  }}
-                  role="img"
-                  aria-label={product.name}
-                />
-              )}
-              <div className="p-4">
-                <h3 className="font-semibold">
-                  <Link
-                    href={`/products/${encodeURIComponent(product.productId)}`}
-                  >
-                    {product.name}
-                  </Link>
-                </h3>
-                <p className="mt-1 font-semibold text-[#226e51]">
-                  {money.format(BigInt(product.price))}
-                </p>
-              </div>
-            </li>
-          ))}
-        </ul>
-      )}
-      {next && (
-        <Link className="anha-shop-more" href={{ pathname: "/", query: next }}>
-          Xem thêm
+    <section
+      className={`anha-shop-width mt-12 ${divider ? "border-t border-[#ddd5cb] pt-8" : ""}`}
+    >
+      <h2 className="text-[28px] font-semibold text-[#252821]">{title}</h2>
+      <div className="mt-5">
+        {initial.status === "unavailable" ? (
+          <ShopState kind="unavailable" />
+        ) : (
+          <ShopProductFeed
+            source={source}
+            initialPage={initial.status === "ready" ? initial.data : null}
+            emptyMessage={emptyMessage}
+            excludeProductId={excludeProductId}
+          />
+        )}
+      </div>
+    </section>
+  )
+}
+
+/** Mục lưới sản phẩm cố định (gợi ý, sản phẩm cửa hàng) kèm liên kết xem thêm. */
+export async function ProductListSection({
+  title,
+  result,
+  more,
+  divider = true,
+}: {
+  title: string
+  result:
+    | { status: "ready"; data: { items: ProductCard[] } }
+    | { status: ShopStateKind }
+  more?: { href: string; label: string }
+  divider?: boolean
+}) {
+  return (
+    <section
+      className={`anha-shop-width mt-12 ${divider ? "border-t border-[#ddd5cb] pt-8" : ""}`}
+    >
+      <h2 className="text-[28px] font-semibold text-[#252821]">{title}</h2>
+      <div className="mt-5">
+        {result.status !== "ready" ? (
+          <ShopState kind={result.status} />
+        ) : result.data.items.length ? (
+          <ul className="grid grid-cols-2 gap-4 md:grid-cols-3 lg:grid-cols-4 lg:gap-6">
+            {result.data.items.map((product) => (
+              <li key={product.productId}>
+                <ShopProductCard product={product} />
+              </li>
+            ))}
+          </ul>
+        ) : (
+          <ShopState kind="empty" />
+        )}
+      </div>
+      {more && (
+        <Link className="anha-shop-more" href={more.href}>
+          {more.label}
         </Link>
       )}
     </section>

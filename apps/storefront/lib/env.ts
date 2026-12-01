@@ -13,12 +13,15 @@ export const env = createEnv({
   },
   client: {
     NEXT_PUBLIC_APP_URL: z.string().url(),
+    // Ứng dụng kênh người bán (apps/seller) cho liên kết "Kênh người bán".
+    NEXT_PUBLIC_SELLER_URL: z.string().url().default("http://localhost:3001"),
   },
   runtimeEnv: {
     NODE_ENV: process.env.NODE_ENV,
     LOG_LEVEL: process.env.LOG_LEVEL,
     BACKEND_URL: process.env.BACKEND_URL,
     NEXT_PUBLIC_APP_URL: process.env.NEXT_PUBLIC_APP_URL,
+    NEXT_PUBLIC_SELLER_URL: process.env.NEXT_PUBLIC_SELLER_URL,
   },
   emptyStringAsUndefined: true,
   skipValidation: process.env.SKIP_ENV_VALIDATION === "1",

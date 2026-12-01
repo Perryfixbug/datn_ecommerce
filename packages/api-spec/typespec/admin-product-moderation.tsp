@@ -10,14 +10,8 @@ model ModerationQuery {
   @query @minValue(1) @maxValue(100) limit?: int32 = 20;
   @query @minLength(1) @maxLength(100) @pattern("\\S") search?: string;
   @query storeId?: ProductId;
+  @doc("Trạng thái kiểm duyệt cũ, giữ để tương thích; theo R-08 sản phẩm mới không qua duyệt nên mặc định ChoDuyet cần rà lại khi sửa handler.")
   @query status?: ModerationStatus = "ChoDuyet";
-}
-model Approval {
-  @doc("Phiên bản kiểm duyệt đã đọc; thay đổi nội dung phải tăng phiên bản này.")
-  @minValue(0) @maxValue(2147483646) version: int32;
-}
-model Rejection extends Approval {
-  @minLength(1) @maxLength(500) @pattern("\\S") reason: string;
 }
 model ProductSummary {
   productId: ProductId;
@@ -50,20 +44,13 @@ model ProductDetail extends ProductSummary {
   reviewedAt: utcDateTime | null;
   variants: Variant[];
 }
-model ModerationResult {
-  productId: ProductId;
-  moderationStatus: ModerationStatus;
-  version: int32;
-  reviewedAt: utcDateTime;
-}
 model Failure<Code extends int32> {
   @statusCode statusCode: Code;
   @body body: Common.ErrorResponse;
 }
 alias Failures = Failure<400> | Failure<401> | Failure<403> | Failure<404> | Failure<409> | Failure<500>;
+@doc("R-08: sản phẩm đăng bán không qua duyệt thủ công; chỉ giữ tra cứu chỉ đọc A-013/A-014, vi phạm xử lý qua báo cáo sản phẩm và khóa (A-034).")
 interface ProductModeration {
   @get listProductModeration(...ModerationQuery): Common.ListResponse<ProductSummary> | Failures;
   @get @route("/{productId}") getProductModeration(@path productId: ProductId): ProductDetail | Failures;
-  @post @route("/{productId}/approval") approveProductModeration(@path productId: ProductId, @body body: Approval): ModerationResult | Failures;
-  @post @route("/{productId}/rejection") rejectProductModeration(@path productId: ProductId, @body body: Rejection): ModerationResult | Failures;
 }

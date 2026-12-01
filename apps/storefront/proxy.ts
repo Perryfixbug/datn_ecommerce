@@ -2,7 +2,7 @@ import createMiddleware from "next-intl/middleware"
 import { NextResponse, type NextRequest } from "next/server"
 
 import { routing } from "@/i18n/routing"
-import { splitLocale } from "@/lib/locale-path"
+import { getSafeNext, splitLocale } from "@/lib/locale-path"
 import { hasSessionCookie, isPreviewAuth } from "@/lib/session-cookie"
 
 const PUBLIC_PATHS = [
@@ -12,15 +12,42 @@ const PUBLIC_PATHS = [
   "/reset-password",
 ]
 
+// Trang khách xem được không cần đăng nhập: catalog, tìm kiếm, chi tiết sản
+// phẩm, trang shop. Giỏ hàng, đặt hàng và tài khoản vẫn cần phiên.
+const PUBLIC_PREFIXES = ["/search", "/products/", "/stores/"]
+
 const intlMiddleware = createMiddleware(routing)
 
 function isPublic(path: string): boolean {
-  return PUBLIC_PATHS.includes(path) || path === "/"
+  return (
+    path === "/" ||
+    PUBLIC_PATHS.includes(path) ||
+    PUBLIC_PREFIXES.some((prefix) =>
+      prefix.endsWith("/") ? path.startsWith(prefix) : path === prefix
+    )
+  )
 }
 
 export function proxy(request: NextRequest) {
   const { pathname, search } = request.nextUrl
   const { locale, path } = splitLocale(pathname)
+
+  // Đã đăng nhập thì không ở lại trang đăng nhập/đăng ký/quên mật khẩu: quay
+  // về `next` (nếu an toàn) hoặc trang chủ. Cookie phiên cũ đã bị thu hồi sẽ
+  // được route làm mới phiên xóa rồi đưa về /login, nên không lặp chuyển hướng.
+  if (
+    !isPreviewAuth() &&
+    PUBLIC_PATHS.includes(path) &&
+    hasSessionCookie(request)
+  ) {
+    const next = request.nextUrl.searchParams.get("next")
+    // getSafeNext trả /dashboard (trang mẫu) cho next không hợp lệ; ở đây
+    // next ngoài site thì về trang chủ.
+    const target = next && /^\/(?![/\\])/.test(next) ? getSafeNext(next) : "/"
+    return NextResponse.redirect(
+      new URL(`/${locale ?? "vi"}${target === "/" ? "" : target}`, request.url)
+    )
+  }
 
   if (!isPreviewAuth() && !isPublic(path) && !hasSessionCookie(request)) {
     const url = request.nextUrl.clone()
@@ -56,6 +83,6 @@ export function proxy(request: NextRequest) {
 
 export const config = {
   matcher: [
-    "/((?!api|_next/static|_next/image|anha-[^/]+\\.(?:png|svg)|favicon.ico|manifest.webmanifest|robots.txt|sitemap.xml).*)",
+    "/((?!api|_next/static|_next/image|anha-[^/]+\\.(?:png|jpg|svg)|favicon.ico|robots.txt|sitemap.xml|manifest.webmanifest).*)",
   ],
 }

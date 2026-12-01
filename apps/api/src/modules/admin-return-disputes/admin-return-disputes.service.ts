@@ -12,6 +12,10 @@ import {
 } from "../../../../../packages/api-contract/src/generated/admin.js"
 import { Prisma } from "../../../generated/prisma/client.js"
 import { PrismaService } from "../../infrastructure/database/prisma.service.js"
+import { NotificationWriter } from "../shop-notifications/notification-writer.service.js"
+import { OrderLifecycleService } from "../shop-orders/order-lifecycle.service.js"
+import { BUYER_SHIP_BACK_MS, addMs } from "../shop-orders/order-transitions.js"
+import { toSecond } from "../shop-orders/order-values.js"
 
 export type DecisionInput = z.infer<
   typeof ReturnDisputesDecideReturnDisputeBody
@@ -33,12 +37,22 @@ function parseDisputeId(value: string) {
 
 @Injectable()
 export class AdminReturnDisputesService {
-  constructor(private readonly db: PrismaService) {}
+  constructor(
+    private readonly db: PrismaService,
+    private readonly lifecycle: OrderLifecycleService,
+    private readonly notifications: NotificationWriter
+  ) {}
 
+  /**
+   * A-033 theo R-24: phân xử trước, gửi hàng sau. Tranh chấp, phiếu hoàn, đơn shop,
+   * giải ngân, sự kiện đơn, lịch sử và thông báo hai bên ghi trong cùng giao dịch;
+   * mọi cập nhật có điều kiện theo trạng thái nguồn nên phân xử lặp trả 409.
+   */
   async decide(
     disputeId: string,
     actorId: bigint,
-    input: DecisionInput
+    input: DecisionInput,
+    now = new Date()
   ): Promise<DecisionResult> {
     const ids = parseDisputeId(disputeId)
     const reason = input.reason.trim()
@@ -47,26 +61,25 @@ export class AdminReturnDisputesService {
         async (tx) => {
           const dispute = await tx.tranhChap.findUnique({
             where: { idDonHang_idCuaHang: ids },
-            select: {
-              hoanHang: {
-                select: {
-                  donHangRieng: {
-                    select: {
-                      donHang: { select: { idNguoiMua: true } },
-                      cuaHang: { select: { idNguoiBan: true } },
-                    },
-                  },
-                },
-              },
-            },
+            select: { trangThaiTranhChap: true },
           })
           if (!dispute)
             throw new NotFoundException({
               code: "NOT_FOUND",
               message: "Không tìm thấy tranh chấp",
             })
+          if (dispute.trangThaiTranhChap !== "ChoXuLy") this.conflict()
+          const order = await tx.donHangRieng.findUnique({
+            where: { idDonHang_idCuaHang: ids },
+            select: {
+              maDonHangRieng: true,
+              donHang: { select: { idNguoiMua: true } },
+              cuaHang: { select: { idNguoiBan: true } },
+            },
+          })
+          if (!order) this.conflict()
 
-          const now = new Date()
+          const time = toSecond(now)
           const updated = await tx.tranhChap.updateMany({
             where: { ...ids, trangThaiTranhChap: "ChoXuLy" },
             data: {
@@ -74,11 +87,57 @@ export class AdminReturnDisputesService {
               ketQua: input.outcome,
               lyDoPhanQuyet: reason,
               idNhanVien: actorId,
-              thoiDiemPhanXu: now,
-              updatedAt: now,
+              thoiDiemPhanXu: time,
+              updatedAt: time,
             },
           })
           if (updated.count !== 1) this.conflict()
+
+          const buyerWins = input.outcome === "NguoiMuaThang"
+          const shipDeadline = buyerWins
+            ? addMs(time, BUYER_SHIP_BACK_MS)
+            : null
+          // Chỉ phiếu DangTranhChap mới được phân xử; đơn shop giữ DangHoanHang khi người mua thắng.
+          const ret = await tx.hoanHang.updateMany({
+            where: { ...ids, trangThai: "DangTranhChap" },
+            data: buyerWins
+              ? {
+                  trangThai: "ChoGuiTra",
+                  ketQua: input.outcome,
+                  cachXuLy: "NhanVien",
+                  thoiGianChapNhan: time,
+                  hanGuiTra: shipDeadline,
+                  updatedAt: time,
+                }
+              : {
+                  trangThai: "TuChoi",
+                  ketQua: input.outcome,
+                  cachXuLy: "NhanVien",
+                  thoiGianHoanTat: time,
+                  updatedAt: time,
+                },
+          })
+          if (ret.count !== 1) this.conflict()
+          await this.lifecycle.addEvent(
+            tx,
+            ids,
+            "PhanQuyet",
+            "NhanVienSan",
+            now,
+            {
+              description: buyerWins
+                ? "Sàn phân xử người mua thắng; người mua gửi hàng trả trong 7 ngày"
+                : "Sàn phân xử người bán thắng; từ chối hoàn hàng",
+            }
+          )
+          // NguoiBanThang: đơn shop DangHoanHang → DaNhan và giải ngân một lần (R-09).
+          if (
+            !buyerWins &&
+            !(await this.lifecycle.receive(tx, ids, "HeThong", now, [
+              "DangHoanHang",
+            ]))
+          )
+            this.conflict()
 
           await tx.lichSuXuLy.create({
             data: {
@@ -87,33 +146,52 @@ export class AdminReturnDisputesService {
               idNhanVien: actorId,
               hanhDong: input.outcome,
               ghiChu: reason,
-              thoiGian: now,
+              thoiGian: time,
             },
           })
-          const recipients = new Set([
-            dispute.hoanHang.donHangRieng.donHang.idNguoiMua,
-            dispute.hoanHang.donHangRieng.cuaHang.idNguoiBan,
-          ])
-          for (const idNguoiDung of recipients) {
-            await tx.thongBao.create({
-              data: {
-                idThongBao: nextId(),
-                idNguoiDung,
-                loai: "TranhChap",
-                tieuDe: "Kết quả phân xử tranh chấp hoàn hàng",
-                noiDung: input.outcome + ": " + reason,
-                thoiGianGui: now,
-                doiTuongLienQuan: disputeId,
-              },
-            })
-          }
+          const code = order.maDonHangRieng ?? ids.idDonHang.toString()
+          const target = { kind: "case" as const, id: disputeId }
+          await this.notifications.notify(
+            {
+              userId: order.donHang.idNguoiMua,
+              type: "TranhChap",
+              title: "Kết quả phân xử tranh chấp hoàn hàng",
+              content: buyerWins
+                ? `Sàn chấp nhận yêu cầu hoàn đơn ${code}; vui lòng gửi hàng trả trong 7 ngày. Lý do: ${reason}`
+                : `Sàn từ chối yêu cầu hoàn đơn ${code}. Lý do: ${reason}`,
+              target,
+              sentAt: time,
+            },
+            tx
+          )
+          await this.notifications.notify(
+            {
+              userId: order.cuaHang.idNguoiBan,
+              type: "TranhChap",
+              title: "Kết quả phân xử tranh chấp hoàn hàng",
+              content: buyerWins
+                ? `Sàn phân xử người mua thắng với đơn ${code}; chờ người mua gửi hàng trả. Lý do: ${reason}`
+                : `Sàn phân xử shop thắng với đơn ${code}; đơn chuyển Đã nhận và được giải ngân. Lý do: ${reason}`,
+              target,
+              storeId: ids.idCuaHang,
+              sentAt: time,
+            },
+            tx
+          )
           return {
             disputeId,
-            status: "DaPhanQuyet",
+            status: "DaPhanQuyet" as const,
             outcome: input.outcome,
             reason,
             handlerId: actorId.toString(),
-            decidedAt: now.toISOString(),
+            decidedAt: time.toISOString(),
+            returnStatus: buyerWins
+              ? ("ChoGuiTra" as const)
+              : ("TuChoi" as const),
+            storeOrderStatus: buyerWins
+              ? ("DangHoanHang" as const)
+              : ("DaNhan" as const),
+            buyerShipDeadlineAt: shipDeadline?.toISOString() ?? null,
           }
         },
         { isolationLevel: Prisma.TransactionIsolationLevel.Serializable }

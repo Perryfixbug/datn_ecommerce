@@ -17,8 +17,27 @@ import { AdminCaseHistoryModule } from "./modules/admin-case-history/admin-case-
 import { AdminAnalyticsModule } from "./modules/admin-analytics/admin-analytics.module.js"
 import { AdminNotificationsModule } from "./modules/admin-notifications/admin-notifications.module.js"
 import { BuyerAccountModule } from "./modules/buyer-account/buyer-account.module.js"
+import { ShopCatalogModule } from "./modules/shop-catalog/shop-catalog.module.js"
+import { ShopCartModule } from "./modules/shop-cart/shop-cart.module.js"
+import { ShopNotificationsModule } from "./modules/shop-notifications/shop-notifications.module.js"
+import { ShopMessagingModule } from "./modules/shop-messaging/shop-messaging.module.js"
+import { ShopReviewsModule } from "./modules/shop-reviews/shop-reviews.module.js"
+import { ShopSupportModule } from "./modules/shop-support/shop-support.module.js"
+import { ShopCheckoutModule } from "./modules/shop-checkout/shop-checkout.module.js"
+import { ShopOrdersModule } from "./modules/shop-orders/shop-orders.module.js"
+import { ShopWalletModule } from "./modules/shop-wallet/shop-wallet.module.js"
 
 import { SellerAccountModule } from "./modules/seller-account/seller-account.module.js"
+import { SellerOrdersModule } from "./modules/seller-orders/seller-orders.module.js"
+import { SellerVouchersModule } from "./modules/seller-vouchers/seller-vouchers.module.js"
+import { SellerWalletModule } from "./modules/seller-wallet/seller-wallet.module.js"
+import { SellerAnalyticsModule } from "./modules/seller-analytics/seller-analytics.module.js"
+import { SellerShortVideosModule } from "./modules/seller-short-videos/seller-short-videos.module.js"
+import { SellerReviewsModule } from "./modules/seller-reviews/seller-reviews.module.js"
+import { SellerMessagingModule } from "./modules/seller-messaging/seller-messaging.module.js"
+import { SellerNotificationsModule } from "./modules/seller-notifications/seller-notifications.module.js"
+import { SellerSupportModule } from "./modules/seller-support/seller-support.module.js"
+import { UploadsModule } from "./modules/uploads/uploads.module.js"
 
 @Module({
   imports: [
@@ -39,7 +58,26 @@ import { SellerAccountModule } from "./modules/seller-account/seller-account.mod
     AdminAnalyticsModule,
     AdminNotificationsModule,
     BuyerAccountModule,
+    ShopCatalogModule,
+    ShopCartModule,
+    ShopNotificationsModule,
+    ShopMessagingModule,
+    ShopReviewsModule,
+    ShopSupportModule,
+    ShopCheckoutModule,
+    ShopOrdersModule,
+    ShopWalletModule,
     SellerAccountModule,
+    SellerOrdersModule,
+    SellerVouchersModule,
+    SellerWalletModule,
+    SellerAnalyticsModule,
+    SellerShortVideosModule,
+    SellerReviewsModule,
+    SellerMessagingModule,
+    SellerNotificationsModule,
+    SellerSupportModule,
+    UploadsModule,
   ],
 })
 export class AppModule {}

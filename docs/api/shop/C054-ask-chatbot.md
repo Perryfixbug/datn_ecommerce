@@ -1,33 +1,24 @@
 # C-054 Trao đổi với chatbot
 
-Trạng thái **CẦN XÁC NHẬN**. Xem [tiến độ Shop API](../shop-api.md#tổng-quan-tiến-độ).
+Trạng thái **HOÃN** — không có operation TypeSpec theo quyết định R-18 (chatbot hoãn). Xem [tiến độ Shop API](../shop-api.md#tổng-quan-tiến-độ).
 
-| Trường                     | Nội dung                                                                                                                   |
-| -------------------------- | -------------------------------------------------------------------------------------------------------------------------- |
-| Mã chức năng               | [C-054](../../specs/functions.md#L203)                                                                                     |
-| Tham chiếu nghiệp vụ       | YC chatbot                                                                                                                 |
-| Actor                      | Người mua                                                                                                                  |
-| Method/path                | `POST /api/v1/chatbot/messages`                                                                                            |
-| Xác thực và quyền truy cập | Đề xuất yêu cầu Bearer access token và quyền người mua. Lấy người mua từ phiên và kiểm tra quyền với tài nguyên liên quan. |
+| Trường                     | Nội dung                                                   |
+| -------------------------- | ---------------------------------------------------------- |
+| Mã chức năng               | [C-054](../../specs/functions.md#L203)                     |
+| Tham chiếu nghiệp vụ       | YC chatbot; R-18                                           |
+| Actor                      | Người mua                                                  |
+| Method/path                | Chưa xác định (đề xuất cũ `POST /api/v1/chatbot/messages`) |
+| Xác thực và quyền truy cập | Chưa xác định.                                             |
 
-### Request
+### Lý do hoãn
 
-- Câu hỏi và ngữ cảnh được phép dùng.
+- R-18 (review ngày 29/11/2026) chốt hoãn chatbot. Chưa chốt nguồn kiến thức, dữ liệu riêng tư được dùng, provider, tiêu chí nghiệm thu và xử lý khi không trả lời được (mục 13 trong [quy ước API](../common-conventions.md)).
+- Không thêm operation, schema hay route giữ chỗ cho tới khi có quyết định mới.
 
-### Response thành công
+### Điều kiện mở lại
 
-- Câu trả lời hoặc hướng xử lý khi thiếu thông tin.
-- Schema và mã HTTP sẽ được xác định khi chốt hợp đồng TypeSpec.
-
-### Lỗi
-
-- Câu hỏi không hợp lệ hoặc nguồn tư vấn không khả dụng.
-
-### Quy tắc nghiệp vụ
-
-- **Cần làm rõ:** gửi câu hỏi, nhận tư vấn sản phẩm/thông tin cơ bản; chưa chốt kiến thức, dữ liệu riêng tư và xử lý khi không trả lời được.
-- Chốt nguồn kiến thức, dữ liệu riêng tư, provider và fallback.
+- Chốt provider và nguồn kiến thức, phạm vi dữ liệu người mua được dùng, giới hạn tần suất và hành vi khi provider không khả dụng.
 
 ### Liên kết triển khai
 
-- Chưa có operation TypeSpec, handler và kiểm thử HTTP cho chức năng này.
+- Không có TypeSpec, handler hay kiểm thử HTTP.

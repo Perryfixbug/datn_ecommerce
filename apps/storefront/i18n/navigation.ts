@@ -7,5 +7,11 @@ import { routing } from "./routing"
  * (Link, getPathname) are consumed lazily by feature code.
  * @public
  */
-export const { Link, redirect, usePathname, useRouter, getPathname } =
-  createNavigation(routing)
+export const {
+  Link,
+  redirect,
+  permanentRedirect,
+  usePathname,
+  useRouter,
+  getPathname,
+} = createNavigation(routing)

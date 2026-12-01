@@ -1,16 +1,13 @@
 import {
   BadRequestException,
-  ConflictException,
   Injectable,
   NotFoundException,
 } from "@nestjs/common"
-import { randomBytes, randomUUID } from "node:crypto"
 import type { z } from "zod"
 import {
   ProductModerationListProductModerationQueryParams,
   ProductModerationListProductModerationResponse,
   ProductModerationGetProductModerationResponse,
-  ProductModerationApproveProductModerationResponse,
 } from "../../../../../packages/api-contract/src/generated/admin.js"
 import { Prisma } from "../../../generated/prisma/client.js"
 import { PrismaService } from "../../infrastructure/database/prisma.service.js"
@@ -115,95 +112,10 @@ export class ProductModerationService {
       })),
     })
   }
-  async decide(
-    id: bigint,
-    actorId: bigint,
-    version: number,
-    decision: "DaDuyet" | "TuChoi",
-    reason?: string
-  ) {
-    try {
-      return await this.db.$transaction(
-        async (tx) => {
-          const product = await tx.sanPham.findUnique({
-            where: { idSanPham: id },
-            include,
-          })
-          if (!product) this.notFound()
-          const now = new Date()
-          const changed = await tx.sanPham.updateMany({
-            where: {
-              idSanPham: id,
-              moderationStatus: "ChoDuyet",
-              moderationVersion: version,
-            },
-            data: {
-              moderationStatus: decision,
-              moderationVersion: { increment: 1 },
-              rejectionReason: decision === "TuChoi" ? reason?.trim() : null,
-              reviewedAt: now,
-              updatedAt: now,
-            },
-          })
-          if (changed.count !== 1) this.conflict()
-          await tx.auditLog.create({
-            data: {
-              id: randomUUID(),
-              resourceType: "product",
-              resourceId: id,
-              actorId,
-              previousStatus: "ChoDuyet",
-              nextStatus: decision,
-              action: decision === "DaDuyet" ? "approval" : "rejection",
-              metadata: { version: version + 1 },
-              reason: reason?.trim(),
-              createdAt: now,
-            },
-          })
-          await tx.thongBao.create({
-            data: {
-              idThongBao:
-                randomBytes(8).readBigUInt64BE() & 0x7fffffffffffffffn,
-              idNguoiDung: product.cuaHang.idNguoiBan,
-              loai: "HeThong",
-              tieuDe: "Kết quả kiểm duyệt sản phẩm",
-              noiDung:
-                product.tenSanPham +
-                ": " +
-                decision +
-                (reason ? ": " + reason.trim() : ""),
-              thoiGianGui: now,
-              doiTuongLienQuan: id.toString(),
-            },
-          })
-          return ProductModerationApproveProductModerationResponse.parse({
-            productId: id.toString(),
-            moderationStatus: decision,
-            version: version + 1,
-            reviewedAt: now.toISOString(),
-          })
-        },
-        { isolationLevel: Prisma.TransactionIsolationLevel.Serializable }
-      )
-    } catch (error) {
-      if (
-        error instanceof Prisma.PrismaClientKnownRequestError &&
-        error.code === "P2034"
-      )
-        this.conflict()
-      throw error
-    }
-  }
   private notFound(): never {
     throw new NotFoundException({
       code: "NOT_FOUND",
       message: "Không tìm thấy sản phẩm",
-    })
-  }
-  private conflict(): never {
-    throw new ConflictException({
-      code: "CONFLICT",
-      message: "Sản phẩm đã thay đổi hoặc không còn chờ duyệt",
     })
   }
 }

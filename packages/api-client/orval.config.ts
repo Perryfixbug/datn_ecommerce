@@ -8,6 +8,8 @@ const client = (audience: string) => ({
     client: "react-query" as const,
     httpClient: "axios" as const,
     mode: "single" as const,
+    // Sinh tham số header (vd. Idempotency-Key của POST /orders) thành đối số có kiểu.
+    headers: true,
     prettier: true,
     override: {
       mutator: {

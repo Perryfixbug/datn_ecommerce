@@ -11,7 +11,11 @@ import { env } from "@/lib/env"
 
 type SessionResponse = Awaited<ReturnType<typeof login>>
 
-const shopRoles = new Set(["NguoiMua", "NguoiBan"])
+// Storefront chỉ đặt phiên cho người mua. Tài khoản người bán đăng nhập ở
+// apps/seller (cookie riêng `anha-seller.*`); trả mã SELLER_ACCOUNT để form hiển
+// thị liên kết sang kênh người bán.
+const BUYER_ROLE = "NguoiMua"
+const SELLER_ROLE = "NguoiBan"
 
 export async function POST(request: Request) {
   if (!isSameOrigin(request))
@@ -37,7 +41,15 @@ export async function POST(request: Request) {
       )
 
     const session: SessionResponse = await upstream.json()
-    if (!shopRoles.has(session.user.role))
+    if (session.user.role === SELLER_ROLE)
+      return NextResponse.json(
+        {
+          code: "SELLER_ACCOUNT",
+          message: "Tài khoản người bán đăng nhập tại Kênh Người Bán.",
+        },
+        { status: 403 }
+      )
+    if (session.user.role !== BUYER_ROLE)
       return NextResponse.json(
         { message: "Tài khoản không có quyền truy cập kênh mua bán." },
         { status: 403 }
@@ -86,7 +98,9 @@ export async function DELETE(request: Request) {
           cache: "no-store",
         }
       )
-      if (!upstream.ok)
+      // 401: phiên đã bị thu hồi phía API (vd. sau khi đặt lại mật khẩu), coi
+      // như đã đăng xuất và vẫn xoá cookie.
+      if (!upstream.ok && upstream.status !== 401)
         return NextResponse.json(
           { message: "Không thể thu hồi phiên." },
           { status: upstream.status }

@@ -1,0 +1,223 @@
+{
+  "adminOps": {
+    "common": {
+      "loading": "Loading…",
+      "retry": "Retry",
+      "search": "Search",
+      "pagination": "Pagination",
+      "previous": "Previous",
+      "next": "Next",
+      "cancel": "Cancel",
+      "submitting": "Processing…",
+      "reason": "Reason",
+      "reasonPlaceholder": "Explain the reason; it is saved to the history and sent to the user",
+      "reasonRequired": "Please enter a reason.",
+      "reasonTooLong": "Reason must be at most {max} characters.",
+      "loadError": {
+        "notFound": "This business API is not available yet or the data was not found.",
+        "forbidden": "You do not have permission to view this content.",
+        "conflict": "The data has just changed. Please reload.",
+        "invalid": "The filters are invalid.",
+        "unknown": "Could not load data. Please try again."
+      },
+      "actionError": {
+        "notFound": "This business API is not available yet or the record no longer exists.",
+        "forbidden": "You do not have permission to perform this action.",
+        "conflict": "The status has changed. Please reload and try again.",
+        "invalid": "The submitted data is invalid.",
+        "unknown": "The action could not be completed. Please try again."
+      }
+    },
+    "stores": {
+      "title": "Store management",
+      "description": "Review applications, monitor and lock/unlock stores on the marketplace",
+      "statusFilter": "Filter by status",
+      "tabs": {
+        "all": "All",
+        "pending": "Pending",
+        "active": "Active",
+        "paused": "Paused",
+        "locked": "Locked"
+      },
+      "searchLabel": "Search stores",
+      "searchPlaceholder": "Search by store name or shop code",
+      "loading": "Loading stores…",
+      "columns": {
+        "store": "Store",
+        "owner": "Owner",
+        "region": "Region",
+        "created": "Created",
+        "status": "Status",
+        "action": "Action"
+      },
+      "noCode": "Code pending",
+      "badge": {
+        "pending": "Pending",
+        "rejected": "Rejected",
+        "notSubmitted": "Not submitted",
+        "active": "Active",
+        "paused": "Paused",
+        "locked": "Locked"
+      },
+      "actions": {
+        "review": "Review",
+        "detail": "Details",
+        "unlock": "Unlock"
+      },
+      "empty": "No stores in this status yet.",
+      "emptySearch": "No stores match the keyword.",
+      "summary": "Showing {from}–{to} of {total} stores",
+      "unlockDialog": {
+        "title": "Unlock store",
+        "description": "“{name}” will return to Paused. The seller reopens the store to resume selling; orders cancelled by the lock are not restored."
+      },
+      "toast": {
+        "unlock": "Store unlocked."
+      }
+    },
+    "storeReview": {
+      "loading": "Loading store application…",
+      "back": "Back to stores",
+      "breadcrumb": "Breadcrumb",
+      "submittedAt": "Submitted at {time}",
+      "notSubmitted": "The seller has not submitted verification yet",
+      "actions": {
+        "approve": "Approve",
+        "reject": "Reject application",
+        "lock": "Lock store"
+      },
+      "storeInfo": {
+        "title": "Store information",
+        "name": "Store name",
+        "code": "Shop code",
+        "phone": "Phone",
+        "address": "Pickup address",
+        "openedOn": "Opened on",
+        "createdAt": "Created",
+        "description": "Description"
+      },
+      "taxInfo": {
+        "title": "Tax information",
+        "type": "Business type",
+        "code": "Tax code",
+        "company": "Business name"
+      },
+      "identity": {
+        "title": "Identity document",
+        "subtitle": "Check the owner’s ID card before approving",
+        "number": "ID card number",
+        "front": "Front side",
+        "back": "Back side",
+        "unavailable": "No image",
+        "imagesHidden": "ID card images are shown only to staff who can review stores, or the seller has not provided them.",
+        "enlarge": "Enlarge ID card {side}",
+        "dialogDescription": "ID card image uploaded by the seller, used only to verify the application.",
+        "openNewTab": "Open in new tab",
+        "close": "Close"
+      },
+      "owner": {
+        "title": "Owner",
+        "subtitle": "Sensitive information is partially hidden",
+        "name": "Full name",
+        "sellerId": "Seller ID"
+      },
+      "reject": {
+        "title": "Rejection reason",
+        "subtitle": "Required when rejecting · sent to the seller",
+        "choose": "Choose a reason",
+        "note": "Additional note",
+        "notePlaceholder": "Tell the seller what to add or fix"
+      },
+      "presets": {
+        "address": "Pickup address could not be verified",
+        "taxInfo": "Tax information does not match",
+        "identity": "Identity documents are unclear or do not match",
+        "description": "Store description is not appropriate",
+        "duplicate": "Duplicates a locked store"
+      },
+      "rejectionReason": "Previous rejection reason",
+      "history": {
+        "title": "Application history",
+        "submitted": "Seller submitted the application",
+        "reviewed": "Application reviewed",
+        "updated": "Last updated"
+      },
+      "approveDialog": {
+        "title": "Approve store",
+        "description": "Approve the application of “{name}”. The store will be verified on the marketplace."
+      },
+      "rejectDialog": {
+        "title": "Reject application",
+        "description": "The application will be rejected with reason: {reason}"
+      },
+      "lockDialog": {
+        "title": "Lock store",
+        "description": "“{name}” will stop being visible and selling. The reason is saved to the history.",
+        "notice": "The store's Pending confirmation and Preparing orders will be cancelled and fully refunded to the buyers' Anhà Wallets. Orders already shipping will continue. The seller cannot reopen a locked store themselves."
+      },
+      "toast": {
+        "approve": "Store approved.",
+        "reject": "Store application rejected.",
+        "lock": "Store locked."
+      }
+    },
+    "accounts": {
+      "title": "Account management",
+      "description": "Look up and manage account status by role.",
+      "roleFilter": "Filter by role",
+      "tabs": {
+        "buyer": "Buyers",
+        "seller": "Sellers",
+        "staff": "Platform staff"
+      },
+      "role": {
+        "NguoiMua": "Buyer",
+        "NguoiBan": "Seller",
+        "NhanVien": "Platform staff"
+      },
+      "status": {
+        "HoatDong": "Active",
+        "BiKhoa": "Locked"
+      },
+      "searchLabel": "Search accounts",
+      "searchPlaceholder": "Search by name, email or phone",
+      "statusFilter": "Filter by status",
+      "allStatuses": "All statuses",
+      "loading": "Loading accounts…",
+      "columns": {
+        "account": "Account",
+        "createdAt": "Created",
+        "status": "Status"
+      },
+      "empty": "No accounts yet.",
+      "emptySearch": "No accounts match the filters.",
+      "summary": "Showing {from}–{to} of {total} accounts",
+      "detailLabel": "Account details",
+      "fields": {
+        "email": "Email",
+        "phone": "Phone",
+        "createdAt": "Created",
+        "lastLoginAt": "Last sign-in",
+        "updatedAt": "Last updated"
+      },
+      "lock": "Lock account",
+      "unlock": "Unlock account",
+      "unlockShort": "Unlock",
+      "staffLocked": "Platform staff accounts cannot be locked here.",
+      "addStaff": "Add staff",
+      "addStaffSoon": "Coming soon",
+      "lockDialog": {
+        "title": "Lock account",
+        "description": "“{name}” will be signed out and cannot sign in until unlocked."
+      },
+      "unlockDialog": {
+        "title": "Unlock account",
+        "description": "“{name}” will be able to sign in again."
+      },
+      "toast": {
+        "lock": "Account locked.",
+        "unlock": "Account unlocked."
+      }
+    }
+  }
+}

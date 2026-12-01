@@ -11,6 +11,9 @@ export interface SellerCatalogCategoryUpdate {
   name?: SellerCatalogCategoryName
   /** @nullable */
   parentId?: string | null
-  /** @maxItems 100 */
+  /**
+   * Danh sách đầy đủ sản phẩm gắn trực tiếp vào danh mục (thay thế khi sửa). Với danh mục con, sản phẩm cũng được gắn vào danh mục cha; bỏ khỏi danh mục cha cũng bỏ khỏi các danh mục con.
+   * @maxItems 100
+   */
   productIds?: BuyerAccountAddressId[]
 }

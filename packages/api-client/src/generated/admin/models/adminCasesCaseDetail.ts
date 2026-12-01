@@ -4,16 +4,25 @@
  * Furniture admin API
  * OpenAPI spec version: 0.0.0
  */
+import type { AdminCasesCaseEvidence } from "./adminCasesCaseEvidence.js"
 import type { AdminCasesCaseHistory } from "./adminCasesCaseHistory.js"
+import type { AdminCasesCaseReturnRequest } from "./adminCasesCaseReturnRequest.js"
 import type { AdminCasesCaseSummary } from "./adminCasesCaseSummary.js"
 
 export type AdminCasesCaseDetail = AdminCasesCaseSummary & {
   content: string
   /**
-   * Bằng chứng lưu trong nguồn dữ liệu, không tự tải hoặc diễn giải URL.
+   * Bằng chứng văn bản cũ (cột bangChung), giữ để tương thích; không tự tải hoặc diễn giải URL. Dữ liệu mới nằm ở evidenceEntries.
    * @nullable
    */
   evidence: string | null
+  /** Các lần gửi bằng chứng của mọi bên từ BangChungHoSo, tăng dần theo thời gian/ID. */
+  evidenceEntries: AdminCasesCaseEvidence[]
+  /**
+   * Phiếu hoàn hàng và lời từ chối của shop; chỉ có với kind dispute, null với complaint/report.
+   * @nullable
+   */
+  returnRequest: AdminCasesCaseReturnRequest | null
   /** @nullable */
   outcome: string | null
   /** @nullable */

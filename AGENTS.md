@@ -1,11 +1,12 @@
 # Hướng dẫn dự án thương mại điện tử nội thất
 
-Monorepo gồm storefront và trang quản trị Next.js, dùng chung API NestJS theo kiến trúc modular monolith.
+Monorepo gồm storefront, kênh người bán và trang quản trị Next.js, dùng chung API NestJS theo kiến trúc modular monolith.
 
 ## Cấu trúc
 
 ```text
-apps/storefront              # Next.js: cửa hàng, cổng 3000
+apps/storefront              # Next.js: cửa hàng (người mua), cổng 3000
+apps/seller                  # Next.js: kênh người bán, cổng 3001
 apps/admin                   # Next.js: quản trị, cổng 3002
 apps/api                     # NestJS: nghiệp vụ và API, cổng 4000
 packages/ui                  # Component, CSS và cấu hình PostCSS
@@ -26,16 +27,16 @@ Frontend đặt tuyến trang trong `app/`, component trong `components/`, tài 
 
 Bộ tài liệu trong `.agent/rules/` là nguồn chuẩn cho quy ước phát triển của dự án. Trước khi sửa, đọc quy tắc chung và các quy tắc tương ứng dưới đây; không duy trì hoặc tra cứu bộ rules song song tại vị trí khác. Trường `paths` trong rules mô tả phạm vi áp dụng, không bảo đảm công cụ tự nạp tài liệu. Đây là hướng dẫn làm việc, không đồng nghĩa mọi quy tắc đã được công cụ tự động kiểm soát.
 
-| Phạm vi                               | Tài liệu cần đọc                                                                              |
-| ------------------------------------- | --------------------------------------------------------------------------------------------- |
-| Toàn dự án                            | [Quy tắc chung](.agent/rules/project-rules.md)                                                |
-| Đặc tả và artifact API                | [Codegen](.agent/rules/codegen-rules.md), [TypeSpec](.agent/rules/api-spec/typespec-rules.md) |
-| Backend NestJS                        | [Kiến trúc API](.agent/rules/api/api-rules.md)                                                |
-| Controller, pipe và đầu vào HTTP      | [Controller và validation](.agent/rules/api/controller-rules.md)                              |
-| Service, usecase và ánh xạ response   | [Service, usecase và mapper](.agent/rules/api/usecase-rules.md)                               |
-| Session, quyền và dữ liệu riêng tư    | [Xác thực và phân quyền](.agent/rules/api/auth-rules.md)                                      |
-| Storefront, admin và shared UI/client | [Frontend Next.js](.agent/rules/frontend/frontend-rules.md)                                   |
-| Thay đổi hành vi hoặc kiểm thử        | [Kiểm thử](.agent/rules/testing-rules.md)                                                     |
+| Phạm vi                              | Tài liệu cần đọc                                                                              |
+| ------------------------------------ | --------------------------------------------------------------------------------------------- |
+| Toàn dự án                           | [Quy tắc chung](.agent/rules/project-rules.md)                                                |
+| Đặc tả và artifact API               | [Codegen](.agent/rules/codegen-rules.md), [TypeSpec](.agent/rules/api-spec/typespec-rules.md) |
+| Backend NestJS                       | [Kiến trúc API](.agent/rules/api/api-rules.md)                                                |
+| Controller, pipe và đầu vào HTTP     | [Controller và validation](.agent/rules/api/controller-rules.md)                              |
+| Service, usecase và ánh xạ response  | [Service, usecase và mapper](.agent/rules/api/usecase-rules.md)                               |
+| Session, quyền và dữ liệu riêng tư   | [Xác thực và phân quyền](.agent/rules/api/auth-rules.md)                                      |
+| Storefront, seller, admin, shared UI | [Frontend Next.js](.agent/rules/frontend/frontend-rules.md)                                   |
+| Thay đổi hành vi hoặc kiểm thử       | [Kiểm thử](.agent/rules/testing-rules.md)                                                     |
 
 ### Nguyên tắc áp dụng
 
@@ -73,8 +74,9 @@ Dùng Node >=22.18 và pnpm 10.33.4 theo `packageManager`. Cấu hình biến m�
 ```sh
 pnpm install
 pnpm codegen
-pnpm dev                       # Chạy cả ba ứng dụng
-pnpm --filter storefront dev   # Chỉ chạy storefront
+pnpm dev                       # Chạy mọi ứng dụng
+pnpm --filter storefront dev   # Chỉ chạy storefront (cổng 3000)
+pnpm --filter seller dev       # Kênh người bán (cổng 3001)
 pnpm --filter admin dev
 pnpm --filter api dev
 pnpm typecheck                 # Kiểm tra shared source và apps

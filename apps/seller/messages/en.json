@@ -1,0 +1,10 @@
+{
+  "meta": {
+    "title": "Anhà – Seller Center",
+    "template": "%s · Anhà Seller Center",
+    "description": "Manage your stores, products, orders and marketing on Anhà."
+  },
+  "state": {
+    "loading": "Loading…"
+  }
+}

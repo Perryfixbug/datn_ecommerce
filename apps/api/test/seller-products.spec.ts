@@ -11,6 +11,7 @@ import { AccessTokenGuard } from "../src/modules/auth/access-token.guard.js"
 import { JwtService } from "../src/modules/auth/jwt.service.js"
 import { SellerProductsController } from "../src/modules/seller-account/seller-products.controller.js"
 import { SellerProductsService } from "../src/modules/seller-account/seller-products.service.js"
+import { fakeCloudinary, mediaProviders, tempUrl } from "./media-test.js"
 
 const form = {
   name: "Ghế",
@@ -41,13 +42,29 @@ type Row = {
   details: object
   danhSachBienThe: { create: Variant[] }
   deletedAt?: Date
+  maSanPham?: string | null
+  danhSachChiTietDanhMuc?: {
+    create: {
+      danhMucShop: {
+        connect: { idDanhMucShop_idCuaHang: { idDanhMucShop: bigint } }
+      }
+    }[]
+  }
 }
+// Danh mục shop: 7 là gốc, 8 là con của 7 (gian hàng 10); 9 thuộc gian hàng khác.
+const shopCategories = [
+  { idDanhMucShop: 7n, idCuaHang: 10n, idDanhMucShopCha: null },
+  { idDanhMucShop: 8n, idCuaHang: 10n, idDanhMucShopCha: 7n },
+  { idDanhMucShop: 9n, idCuaHang: 11n, idDanhMucShopCha: null },
+]
 describe("Seller API sản phẩm và biến thể", () => {
+  const cloud = fakeCloudinary()
   let app: INestApplication
   let access: string
   let verified: string
   let openOrder: boolean
   let stored: Row | undefined
+  let shopLinks: bigint[]
   const viewVariant = (item: Variant) => ({
     ...item,
     anh: item.anh ?? null,
@@ -55,9 +72,11 @@ describe("Seller API sản phẩm và biến thể", () => {
     version: item.version ?? 0,
   })
   const view = (row: Row) => ({
-    ...row,
     maSanPham: null,
-    danhSachChiTietDanhMuc: [],
+    ...row,
+    danhSachChiTietDanhMuc: shopLinks.map((idDanhMucShop) => ({
+      idDanhMucShop,
+    })),
     danhSachBienThe: row.danhSachBienThe.create
       .filter((item) => !item.deletedAt)
       .map(viewVariant),
@@ -77,20 +96,47 @@ describe("Seller API sản phẩm và biến thể", () => {
         where: { idCuaHang: bigint; idNguoiBan: bigint }
       }) =>
         where.idCuaHang === 10n && where.idNguoiBan === 20n
-          ? { trangThai: "HoatDong", trangThaiXacMinh: verified }
+          ? {
+              trangThai: "HoatDong",
+              trangThaiXacMinh: verified,
+              maShop: "CH10",
+            }
           : null,
     },
     danhMuc: {
       findUnique: async ({ where }: { where: { idDanhMuc: bigint } }) =>
         where.idDanhMuc === 5n ? {} : null,
     },
-    danhMucShop: { count: async () => 0 },
+    danhMucShop: {
+      findMany: async ({
+        where,
+      }: {
+        where: { idCuaHang: bigint; idDanhMucShop: { in: bigint[] } }
+      }) =>
+        shopCategories.filter(
+          (row) =>
+            row.idCuaHang === where.idCuaHang &&
+            where.idDanhMucShop.in.includes(row.idDanhMucShop)
+        ),
+    },
+    chiTietDanhMuc: {
+      deleteMany: async () => {
+        shopLinks = []
+      },
+      createMany: async ({ data }: { data: { idDanhMucShop: bigint }[] }) => {
+        shopLinks.push(...data.map((row) => row.idDanhMucShop))
+      },
+    },
     chiTietDonHang: {
       findFirst: async () => (openOrder ? { idDonHang: 30n } : null),
     },
     sanPham: {
       create: async ({ data }: { data: Row }) => {
         stored = data
+        shopLinks = (data.danhSachChiTietDanhMuc?.create ?? []).map(
+          (item) =>
+            item.danhMucShop.connect.idDanhMucShop_idCuaHang.idDanhMucShop
+        )
         return view(data)
       },
       findMany: async ({ where }: { where: { idCuaHang: bigint } }) =>
@@ -150,6 +196,7 @@ describe("Seller API sản phẩm và biến thể", () => {
     const module = await Test.createTestingModule({
       controllers: [SellerProductsController],
       providers: [
+        ...mediaProviders(cloud.fetch, true),
         SellerProductsService,
         AccessTokenGuard,
         JwtService,
@@ -182,6 +229,7 @@ describe("Seller API sản phẩm và biến thể", () => {
     verified = "DaXacMinh"
     openOrder = false
     stored = undefined
+    shopLinks = []
   })
   const root = "/api/v1/seller/stores/10/products"
   const get = (path = "") =>
@@ -226,11 +274,43 @@ describe("Seller API sản phẩm và biến thể", () => {
       stock: 3,
       variantCount: 1,
     })
+    // Mã sản phẩm công khai sinh khi tạo: tiền tố SP, chữ in hoa và số, không có "-".
+    expect(created.body.code).toMatch(/^SP[A-Z0-9]{1,18}$/)
+    expect(stored?.maSanPham).toBe(created.body.code)
     expect((await get("?limit=1").expect(200)).body).toMatchObject({
-      items: [{ productId: created.body.productId, price: "2000" }],
+      items: [
+        {
+          productId: created.body.productId,
+          code: created.body.code,
+          price: "2000",
+        },
+      ],
       nextCursor: null,
     })
     await get("?limit=1.5").expect(400)
+  })
+
+  it("chuyển ảnh tạm của sản phẩm và biến thể vào thư mục theo mã khi tạo", async () => {
+    cloud.calls.length = 0
+    const created = await post("", {
+      ...form,
+      imageUrls: ["/media/ghe.png", tempUrl(20, "product-image/p1")],
+      variants: [
+        { ...form.variants[0], imageUrl: tempUrl(20, "variant-image/v1") },
+      ],
+    }).expect(201)
+    const code = created.body.code as string
+    const base = `https://res.cloudinary.com/anha-test/image/upload/v2/anha/cua-hang/CH10/san-pham/${code}`
+    const images = (stored?.details as { imageUrls: string[] }).imageUrls
+    expect(images[0]).toBe("/media/ghe.png")
+    expect(images[1]!.startsWith(base + "/anh-2-")).toBe(true)
+    expect(
+      stored?.danhSachBienThe.create[0]!.anh?.startsWith(base + "/bien-the-go-")
+    ).toBe(true)
+    expect(cloud.calls.map((call) => call.params.from_public_id)).toEqual([
+      "anha/tam/20/product-image/p1",
+      "anha/tam/20/variant-image/v1",
+    ])
   })
 
   it("giữ khóa Admin và xóa mềm sau khi đơn hoàn tất", async () => {
@@ -343,5 +423,25 @@ describe("Seller API sản phẩm và biến thể", () => {
       price: "1000",
       version: 2,
     }).expect(200)
+  })
+
+  it("chọn danh mục shop con tự thêm danh mục cha và chặn danh mục ngoài cửa hàng", async () => {
+    for (const shopCategoryIds of [["9"], ["8", "8"], ["99"]])
+      await post("", { ...form, shopCategoryIds }).expect(400)
+    expect(stored).toBeUndefined()
+    const created = await post("", { ...form, shopCategoryIds: ["8"] }).expect(
+      201
+    )
+    expect(created.body.shopCategoryIds).toEqual(["8", "7"])
+    const id = "/" + created.body.productId
+    // Đã chọn cả cha lẫn con thì không gắn trùng danh mục cha.
+    const both = await patch(id, { shopCategoryIds: ["7", "8"] }).expect(200)
+    expect(both.body.shopCategoryIds).toEqual(["7", "8"])
+    const rootOnly = await patch(id, { shopCategoryIds: ["7"] }).expect(200)
+    expect(rootOnly.body.shopCategoryIds).toEqual(["7"])
+    await patch(id, { shopCategoryIds: ["9"] }).expect(400)
+    expect(shopLinks).toEqual([7n])
+    const cleared = await patch(id, { shopCategoryIds: [] }).expect(200)
+    expect(cleared.body.shopCategoryIds).toEqual([])
   })
 })

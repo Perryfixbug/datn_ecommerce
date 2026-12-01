@@ -31,7 +31,7 @@ const PREVIEW_SESSION: Session = {
     id: "preview-user",
     email: "preview@turbo.local",
     name: "Preview User",
-    role: "NguoiBan",
+    role: "NguoiMua",
   },
   session: {
     id: "preview-session",
@@ -53,10 +53,12 @@ const PREVIEW_SESSION: Session = {
 export const getServerSession = cache(async (): Promise<Session | null> => {
   if (isPreviewAuth()) return PREVIEW_SESSION
 
-  try {
-    const accessToken = await getAnhaAccessToken()
-    if (!accessToken) return null
+  // Đọc cookie ngoài try: lỗi "dynamic server usage" của Next phải được ném ra
+  // để route chuyển sang render động thay vì bị ghi log như lỗi xác thực.
+  const accessToken = await getAnhaAccessToken()
+  if (!accessToken) return null
 
+  try {
     const response = await fetch(new URL("/api/v1/auth/me", env.BACKEND_URL), {
       headers: { Authorization: "Bearer " + accessToken },
       cache: "no-store",
@@ -64,7 +66,8 @@ export const getServerSession = cache(async (): Promise<Session | null> => {
     if (response.status === 401) throw new SessionExpiredError()
     if (!response.ok) throw new Error("Không thể xác minh phiên Shop")
     const user = await response.json()
-    if (user.role !== "NguoiMua" && user.role !== "NguoiBan") return null
+    // Storefront chỉ nhận phiên người mua; người bán dùng apps/seller.
+    if (user.role !== "NguoiMua") return null
     return { user, session: { id: user.id, expiresAt: "" } }
   } catch (error) {
     if (error instanceof SessionExpiredError) throw error

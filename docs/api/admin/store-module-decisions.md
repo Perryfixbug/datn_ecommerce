@@ -21,7 +21,9 @@ Nguồn chuẩn: packages/api-spec/typespec/admin-stores.tsp và interface Store
 Prefix /api/v1/admin/stores. GET danh sách/chi tiết; POST approval/rejection/lock/unlock.
 Danh sách lọc search (tên/mã, không phân biệt hoa thường), status, verificationStatus.
 Cursor là ID giảm dần; limit mặc định 20, tối đa 100. Total theo bộ lọc, không theo cursor.
-Response loại bỏ mật khẩu, token, số CCCD và ảnh CCCD. Chi tiết có thông tin thuế phục vụ xét duyệt.
+Response loại bỏ mật khẩu, token và số CCCD đầy đủ. Chi tiết có thông tin thuế, số CCCD đã che
+(`idNumberMasked`, chỉ 4 số cuối) và ảnh CCCD hai mặt (`idFrontUrl`, `idBackUrl`) phục vụ xét duyệt;
+hai URL ảnh chỉ trả cho chức vụ có `stores.review` (QuanTriVien, KiemDuyetVien), chức vụ khác nhận `null`.
 ID là chuỗi số nguyên dương trong miền PostgreSQL bigint. Lý do 1–500 ký tự, không chỉ khoảng trắng.
 Request sai 400, thiếu/sai token 401, thiếu quyền 403, không có shop 404, sai trạng thái/cạnh tranh 409.
 Thao tác thành công trả 200, lỗi theo error envelope chung.
@@ -36,6 +38,10 @@ Thao tác thành công trả 200, lỗi theo error envelope chung.
 - Retry sai trạng thái trả 409, không ghi thêm audit hoặc thông báo; chưa dùng Idempotency-Key.
 - Ghi trạng thái, AuditLog và ThongBao HeThong trong cùng transaction Serializable.
 - Không gửi email, gọi provider ngoài hoặc tự chuyển trạng thái đơn hàng/sản phẩm.
+- Hồ sơ mới (S-003 `POST /api/v1/seller/stores`) và hồ sơ gửi lại (`POST /api/v1/seller/stores/{storeId}/submission`)
+  ghi `ThongBao` `HeThong` cho mọi nhân viên `HoatDong` có `stores.review` trong cùng giao dịch: `loaiDoiTuong` `store`,
+  `doiTuongLienQuan` và `idCuaHang` là ID cửa hàng. A-042/A-043 trả `target: { kind: "store", id }` để client mở
+  `/stores/{id}`; quyền xem vẫn do A-003 kiểm tra.
 
 ## Vận hành
 

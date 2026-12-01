@@ -1,0 +1,262 @@
+{
+  "sellerOrders": {
+    "common": {
+      "loading": "Đang tải…",
+      "goBack": "Quay lại",
+      "previous": "Trang trước",
+      "first": "Trang đầu",
+      "next": "Trang sau",
+      "none": "—",
+      "actionError": "Không thực hiện được thao tác. Thử lại sau.",
+      "actionsTitle": "Thao tác",
+      "noActions": "Không có thao tác nào ở trạng thái hiện tại."
+    },
+    "status": {
+      "ChoXacNhan": "Chờ xác nhận",
+      "DangChuanBi": "Đang chuẩn bị",
+      "DangGiao": "Đang giao",
+      "DaGiao": "Đã giao",
+      "DaNhan": "Đã nhận",
+      "DaHuy": "Đã hủy",
+      "DangHoanHang": "Đang hoàn hàng",
+      "DaHoanTien": "Đã hoàn tiền"
+    },
+    "returnStatus": {
+      "ChoNguoiBan": "Chờ shop phản hồi",
+      "ChoGuiTra": "Chờ người mua gửi trả",
+      "DangGuiTra": "Đang gửi trả",
+      "DangTranhChap": "Đang tranh chấp",
+      "HoanTat": "Đã hoàn tiền",
+      "TuChoi": "Từ chối hoàn",
+      "DaHuy": "Đã hủy"
+    },
+    "payment": {
+      "COD": "COD",
+      "QR": "VNPay (QR)",
+      "Vi": "Ví Anhà"
+    },
+    "paymentStatus": {
+      "Cho": "Chờ thanh toán",
+      "ThanhCong": "Đã thanh toán",
+      "ThatBai": "Thanh toán thất bại",
+      "Huy": "Đã hủy thanh toán"
+    },
+    "actor": {
+      "NguoiMua": "Người mua",
+      "NguoiBan": "Shop",
+      "HeThong": "Hệ thống",
+      "NhanVienSan": "Nhân viên sàn"
+    },
+    "refundStatus": {
+      "Khong": "Không hoàn tiền",
+      "ChoKichHoatVi": "Chờ người mua kích hoạt ví",
+      "DaHoan": "Đã hoàn vào Ví Anhà",
+      "QuaHan": "Quá hạn nhận hoàn tiền"
+    },
+    "bearer": {
+      "NguoiBan": "Shop chịu (lỗi từ shop)",
+      "NguoiMua": "Người mua chịu (đổi ý)"
+    },
+    "resolution": {
+      "TuDong": "Tự động chấp nhận khi quá hạn",
+      "NguoiBan": "Shop xử lý",
+      "NhanVien": "Sàn phân xử"
+    },
+    "disputeStatus": {
+      "ChoXuLy": "Chờ sàn phân xử",
+      "DaPhanQuyet": "Đã phân xử"
+    },
+    "disputeOutcome": {
+      "NguoiMuaThang": "Người mua thắng: người mua gửi hàng về, shop xác nhận đã nhận rồi hoàn tiền.",
+      "NguoiBanThang": "Shop thắng: không hoàn tiền, đơn chuyển Đã nhận và giải ngân cho shop."
+    },
+    "disputeOutcomeShort": {
+      "NguoiMuaThang": "Sàn xử: người mua thắng",
+      "NguoiBanThang": "Sàn xử: shop thắng"
+    },
+    "issues": {
+      "required": "Vui lòng nhập thông tin này.",
+      "tooLong": "Nội dung vượt quá độ dài cho phép.",
+      "invalid": "Giá trị không hợp lệ.",
+      "tooMany": "Vượt quá số lượng cho phép."
+    },
+    "list": {
+      "title": "Đơn hàng",
+      "export": "Xuất Excel",
+      "comingSoon": "Sắp có",
+      "tabsLabel": "Lọc theo trạng thái đơn",
+      "all": "Tất cả",
+      "searchLabel": "Tìm đơn hàng",
+      "searchPlaceholder": "Tìm theo mã đơn hoặc tên người mua",
+      "from": "Từ ngày",
+      "to": "Đến ngày",
+      "paymentLabel": "Phương thức thanh toán",
+      "paymentAll": "Mọi hình thức",
+      "apply": "Lọc",
+      "clearFilters": "Xóa bộ lọc",
+      "columns": {
+        "code": "Mã đơn",
+        "products": "Sản phẩm",
+        "buyer": "Người mua",
+        "total": "Tổng tiền",
+        "status": "Trạng thái",
+        "actions": "Thao tác"
+      },
+      "moreItems": "+{count} sản phẩm khác",
+      "returnBadge": "Hoàn hàng: {status}",
+      "empty": "Cửa hàng chưa có đơn hàng nào.",
+      "emptyFiltered": "Không có đơn hàng phù hợp bộ lọc.",
+      "showing": "Hiển thị {count} trong {total} đơn hàng",
+      "view": "Xem đơn {code}",
+      "confirm": "Xác nhận đơn {code}",
+      "reject": "Từ chối đơn {code}"
+    },
+    "detail": {
+      "back": "Danh sách đơn hàng",
+      "title": "Đơn {code}",
+      "orderCode": "Mã đơn chính {code}",
+      "placedAt": "Đặt lúc {time}",
+      "items": "Sản phẩm",
+      "quantity": "x{count}",
+      "unitPrice": "Đơn giá {price}",
+      "lineDiscount": "Giảm {amount}",
+      "subtotal": "Tiền hàng",
+      "discount": "Giảm giá",
+      "voucher": "Voucher {code}",
+      "shippingFee": "Phí giao hàng",
+      "total": "Tổng thanh toán",
+      "note": "Ghi chú của người mua",
+      "buyer": "Người mua và địa chỉ giao",
+      "buyerName": "Người mua",
+      "recipient": "Người nhận",
+      "phone": "Số điện thoại",
+      "address": "Địa chỉ",
+      "payment": "Thanh toán",
+      "paymentMethod": "Phương thức",
+      "paymentStatus": "Trạng thái",
+      "trackingCode": "Mã vận đơn",
+      "timestamps": "Mốc thời gian",
+      "time": {
+        "placedAt": "Đặt hàng",
+        "confirmedAt": "Xác nhận",
+        "shippedAt": "Bàn giao vận chuyển",
+        "expectedDeliveryDate": "Dự kiến giao",
+        "deliveredAt": "Đã giao",
+        "returnDeadlineAt": "Hạn yêu cầu hoàn",
+        "autoCompleteAt": "Tự hoàn thành",
+        "receivedAt": "Người mua đã nhận",
+        "cancelledAt": "Hủy đơn"
+      },
+      "timeline": "Lịch sử đơn",
+      "timelineEmpty": "Chưa có sự kiện.",
+      "cancellation": "Đơn đã hủy bởi {actor}",
+      "reason": "Lý do: {reason}",
+      "refund": "Hoàn tiền {amount}",
+      "returnRequest": "Yêu cầu hoàn hàng {code}",
+      "returnDeadline": "Hạn phản hồi của shop: {time}",
+      "viewReturn": "Xem yêu cầu hoàn hàng"
+    },
+    "actions": {
+      "confirm": "Xác nhận đơn",
+      "confirmTitle": "Xác nhận đơn {code}?",
+      "confirmBody": "Đơn chuyển sang Đang chuẩn bị. Người mua sẽ không thể tự hủy đơn sau khi shop xác nhận.",
+      "confirmed": "Đã xác nhận đơn.",
+      "reject": "Từ chối đơn",
+      "rejectTitle": "Từ chối đơn {code}",
+      "rejectBody": "Đơn sẽ bị hủy và khoản đã thu được hoàn vào Ví Anhà của người mua. Lý do được gửi cho người mua.",
+      "rejectReason": "Lý do từ chối",
+      "rejectPlaceholder": "Ví dụ: sản phẩm tạm hết hàng",
+      "rejected": "Đã từ chối đơn.",
+      "ship": "Chuyển sang Đang giao",
+      "shipTitle": "Bàn giao đơn {code} cho vận chuyển",
+      "shipBody": "Đơn chuyển sang Đang giao; hệ thống tự cập nhật Đã giao.",
+      "trackingCode": "Mã vận đơn (tùy chọn)",
+      "trackingHint": "Chữ, số và các ký tự . _ -, tối đa 50 ký tự.",
+      "shipped": "Đã chuyển đơn sang Đang giao.",
+      "submitting": "Đang gửi…"
+    },
+    "returns": {
+      "title": "Hoàn hàng",
+      "description": "Yêu cầu hoàn hàng của người mua. Shop có 3 ngày để chấp nhận hoặc từ chối; quá hạn hệ thống tự chấp nhận.",
+      "tabsLabel": "Lọc theo trạng thái hoàn hàng",
+      "all": "Tất cả",
+      "searchLabel": "Tìm yêu cầu hoàn hàng",
+      "searchPlaceholder": "Tìm theo mã hoàn hàng, mã đơn hoặc tên người mua",
+      "columns": {
+        "code": "Mã hoàn hàng",
+        "order": "Đơn hàng",
+        "buyer": "Người mua",
+        "reason": "Lý do",
+        "amount": "Giá trị hoàn",
+        "deadline": "Hạn xử lý",
+        "status": "Trạng thái",
+        "actions": "Thao tác"
+      },
+      "deadlineRespond": "Phản hồi trước {time}",
+      "deadlineShip": "Người mua gửi trước {time}",
+      "overdue": "Đã quá hạn",
+      "empty": "Chưa có yêu cầu hoàn hàng.",
+      "emptyFiltered": "Không có yêu cầu phù hợp bộ lọc.",
+      "showing": "Hiển thị {count} trong {total} yêu cầu",
+      "view": "Xem yêu cầu {code}",
+      "clearFilters": "Xóa bộ lọc"
+    },
+    "returnDetail": {
+      "back": "Danh sách hoàn hàng",
+      "title": "Hoàn hàng {code}",
+      "subtitle": "Đơn {order} · Yêu cầu lúc {time}",
+      "viewOrder": "Xem đơn hàng",
+      "request": "Yêu cầu của người mua",
+      "reason": "Lý do",
+      "description": "Mô tả",
+      "evidence": "Bằng chứng ({count}/{max} của hồ sơ)",
+      "noEvidence": "Không có bằng chứng.",
+      "evidenceLink": "Bằng chứng {index}",
+      "amount": "Giá trị đề nghị hoàn",
+      "bearer": "Bên chịu phí gửi trả",
+      "bearerNote": "Chỉ ghi nhận, không tính tiền ở phiên bản hiện tại.",
+      "deadlines": "Thời hạn",
+      "time": {
+        "requestedAt": "Gửi yêu cầu",
+        "sellerResponseDeadlineAt": "Hạn shop phản hồi",
+        "respondedAt": "Shop phản hồi",
+        "acceptedAt": "Chấp nhận hoàn",
+        "buyerShipDeadlineAt": "Hạn người mua gửi hàng",
+        "shippedBackAt": "Người mua gửi hàng trả",
+        "receivedBackAt": "Shop nhận hàng trả",
+        "completedAt": "Kết thúc"
+      },
+      "overdue": "quá hạn",
+      "returnTracking": "Mã vận đơn gửi trả",
+      "resolution": "Hình thức xử lý",
+      "refusal": "Shop đã từ chối",
+      "refusalAt": "Từ chối lúc {time}",
+      "dispute": "Tranh chấp",
+      "disputeOpened": "Mở lúc {time}",
+      "disputeDecided": "Phân xử lúc {time}",
+      "disputeReason": "Ghi chú phân xử: {reason}",
+      "refund": "Hoàn tiền",
+      "timeline": "Lịch sử xử lý",
+      "orderMissing": "Không tải được thao tác của đơn hàng; các nút xử lý tạm ẩn."
+    },
+    "returnActions": {
+      "accept": "Chấp nhận hoàn hàng",
+      "acceptTitle": "Chấp nhận yêu cầu {code}?",
+      "acceptBody": "Người mua sẽ gửi hàng về trong 7 ngày. Sau khi shop xác nhận đã nhận hàng trả, toàn bộ khoản đã thu được hoàn vào Ví Anhà của người mua. Chấp nhận thì sàn không phân xử thêm.",
+      "accepted": "Đã chấp nhận yêu cầu hoàn hàng.",
+      "refuse": "Từ chối hoàn hàng",
+      "refuseTitle": "Từ chối yêu cầu {code}",
+      "refuseBody": "Từ chối sẽ tự mở tranh chấp: nhân viên sàn xem bằng chứng của cả hai bên và phân xử. Shop không thể kháng cáo sau quyết định của sàn.",
+      "refuseReason": "Lý do từ chối",
+      "refusePlaceholder": "Mô tả vì sao yêu cầu hoàn không hợp lệ",
+      "evidence": "Ảnh bằng chứng (tùy chọn)",
+      "evidenceHint": "Còn {remaining} ảnh cho hồ sơ này (tối đa {max} bằng chứng, gồm cả của người mua).",
+      "evidenceFull": "Hồ sơ đã đủ {max} bằng chứng; shop không thêm được ảnh.",
+      "refused": "Đã từ chối; tranh chấp đã được chuyển cho sàn.",
+      "receipt": "Xác nhận đã nhận hàng trả",
+      "receiptTitle": "Xác nhận đã nhận hàng trả cho {code}?",
+      "receiptBody": "Sau khi xác nhận, toàn bộ khoản đã thu được hoàn vào Ví Anhà của người mua. Thao tác không thể hoàn tác.",
+      "received": "Đã xác nhận nhận hàng trả."
+    }
+  }
+}

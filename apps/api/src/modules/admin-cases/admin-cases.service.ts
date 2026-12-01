@@ -19,7 +19,10 @@ export type CaseQuery = z.infer<typeof CasesListAdminCasesQueryParams>
 export type Resolution = z.infer<typeof CasesResolveAdminCaseBody>
 type Summary = z.infer<typeof CasesListAdminCasesResponse>["items"][number]
 type Detail = z.infer<typeof CasesGetAdminCaseResponse>
-type Row = Omit<Detail, "createdAt" | "closedAt" | "history"> & {
+type Row = Omit<
+  Detail,
+  "createdAt" | "closedAt" | "history" | "evidenceEntries" | "returnRequest"
+> & {
   createdAt: Date
   closedAt: Date | null
 }
@@ -50,20 +53,23 @@ const casesSql = Prisma.sql`
     k."idDonHang"::text AS "orderId", NULL::text AS "storeId", NULL::text AS "productId",
     k."thoiGianGui" AS "createdAt", k."thoiGianDong" AS "closedAt",
     k."noiDung" AS content, k."bangChung" AS evidence, k."ketQua" AS outcome,
-    k."lyDoXuLy" AS reason, k."idNhanVien"::text AS "handlerId"
+    k."lyDoXuLy" AS reason, k."idNhanVien"::text AS "handlerId",
+    (SELECT count(*)::int FROM "BangChungHoSo" e WHERE e."idKhieuNai" = k."idKhieuNai") AS "evidenceCount"
   FROM "KhieuNai" k JOIN "NguoiDung" u ON u."idNguoiDung" = k."idNguoiGui"
   UNION ALL
   SELECT 'report:' || b."idBaoCao", 'report',
     CASE WHEN b."trangThai" = 'ChoXuLy' THEN 'ChoXuLy' ELSE 'DaXuLy' END,
     b."idNguoiMua"::text, u."hoTen", NULL::text, s."idCuaHang"::text, b."idSanPham"::text,
-    b."thoiGianGui", b."thoiGianDong", concat_ws(E'\n', b."lyDo", b."moTa"), b."bangChung", b."ketQua", NULL::text, b."idNhanVien"::text
+    b."thoiGianGui", b."thoiGianDong", concat_ws(E'\n', b."lyDo", b."moTa"), b."bangChung", b."ketQua", NULL::text, b."idNhanVien"::text,
+    (SELECT count(*)::int FROM "BangChungHoSo" e WHERE e."idBaoCao" = b."idBaoCao")
   FROM "BaoCao" b JOIN "NguoiDung" u ON u."idNguoiDung" = b."idNguoiMua"
   JOIN "SanPham" s ON s."idSanPham" = b."idSanPham"
   UNION ALL
   SELECT 'dispute:' || t."idDonHang" || ':' || t."idCuaHang", 'dispute',
     CASE WHEN t."trangThaiTranhChap" = 'ChoXuLy' THEN 'ChoXuLy' ELSE 'DaXuLy' END,
     d."idNguoiMua"::text, u."hoTen", t."idDonHang"::text, t."idCuaHang"::text, NULL::text,
-    t."thoiGianMo", t."thoiDiemPhanXu", concat_ws(E'\n', h."lyDoHoan", h."moTa"), h."bangChung", t."ketQua", t."lyDoPhanQuyet", t."idNhanVien"::text
+    t."thoiGianMo", t."thoiDiemPhanXu", concat_ws(E'\n', h."lyDoHoan", h."moTa"), h."bangChung", t."ketQua", t."lyDoPhanQuyet", t."idNhanVien"::text,
+    (SELECT count(*)::int FROM "BangChungHoSo" e WHERE e."idDonHang" = t."idDonHang" AND e."idCuaHang" = t."idCuaHang")
   FROM "TranhChap" t JOIN "HoanHang" h ON h."idDonHang" = t."idDonHang" AND h."idCuaHang" = t."idCuaHang"
   JOIN "DonHang" d ON d."idDonHang" = t."idDonHang"
   JOIN "NguoiDung" u ON u."idNguoiDung" = d."idNguoiMua"
@@ -81,6 +87,76 @@ function summary(row: Row): Summary {
     productId: row.productId,
     createdAt: row.createdAt.toISOString(),
     closedAt: row.closedAt?.toISOString() ?? null,
+    evidenceCount: Number(row.evidenceCount),
+  }
+}
+
+type EvidenceRow = {
+  idBangChung: bigint
+  idNguoiGui: bigint
+  benGui: string
+  nguon: string
+  ghiChu: string | null
+  urls: string[]
+  thoiGianGui: Date
+}
+type Evidence = Detail["evidenceEntries"][number]
+
+function evidenceEntry(row: EvidenceRow): Evidence {
+  return {
+    evidenceId: row.idBangChung.toString(),
+    submittedBy: row.benGui as Evidence["submittedBy"],
+    submitterId: row.idNguoiGui.toString(),
+    source: row.nguon as Evidence["source"],
+    note: row.ghiChu,
+    urls: row.urls,
+    submittedAt: row.thoiGianGui.toISOString(),
+  }
+}
+
+const urlsOf = (entries: Evidence[], by: string, source: string) =>
+  entries
+    .filter((entry) => entry.submittedBy === by && entry.source === source)
+    .flatMap((entry) => entry.urls)
+
+const returnSelect = {
+  maHoanHang: true,
+  trangThai: true,
+  lyDoHoan: true,
+  moTa: true,
+  benChiuPhiGuiTra: true,
+  thoiGianGui: true,
+  hanPhanHoi: true,
+  thoiGianPhanHoi: true,
+  hanGuiTra: true,
+  lyDoTuChoi: true,
+  thoiGianTuChoi: true,
+} satisfies Prisma.HoanHangSelect
+type ReturnRow = Prisma.HoanHangGetPayload<{ select: typeof returnSelect }>
+type ReturnRequest = NonNullable<Detail["returnRequest"]>
+
+/** Phiếu hoàn của tranh chấp (A-030, R-24); URL bằng chứng lấy từ BangChungHoSo. */
+function returnRequest(row: ReturnRow, entries: Evidence[]): ReturnRequest {
+  return {
+    returnCode: row.maHoanHang,
+    status: row.trangThai as ReturnRequest["status"],
+    reason: row.lyDoHoan,
+    description: row.moTa,
+    evidenceUrls: urlsOf(entries, "NguoiMua", "TaoHoSo"),
+    returnShippingFeeBearer:
+      row.benChiuPhiGuiTra as ReturnRequest["returnShippingFeeBearer"],
+    requestedAt: row.thoiGianGui.toISOString(),
+    sellerResponseDeadlineAt: row.hanPhanHoi.toISOString(),
+    respondedAt: row.thoiGianPhanHoi?.toISOString() ?? null,
+    buyerShipDeadlineAt: row.hanGuiTra?.toISOString() ?? null,
+    refusal:
+      row.lyDoTuChoi && row.thoiGianTuChoi
+        ? {
+            reason: row.lyDoTuChoi,
+            evidenceUrls: urlsOf(entries, "CuaHang", "TuChoi"),
+            refusedAt: row.thoiGianTuChoi.toISOString(),
+          }
+        : null,
   }
 }
 const newId = () => randomBytes(8).readBigUInt64BE() & 0x7fffffffffffffffn || 1n
@@ -129,13 +205,37 @@ export class AdminCasesService {
         code: "NOT_FOUND",
         message: "Không tìm thấy hồ sơ",
       })
+    const owner =
+      id.kind === "complaint"
+        ? { idKhieuNai: id.id }
+        : id.kind === "report"
+          ? { idBaoCao: id.id }
+          : { idDonHang: id.id, idCuaHang: id.storeId }
+    const evidenceRows = await tx.bangChungHoSo.findMany({
+      where: owner,
+      orderBy: [{ thoiGianGui: "asc" }, { idBangChung: "asc" }],
+      select: {
+        idBangChung: true,
+        idNguoiGui: true,
+        benGui: true,
+        nguon: true,
+        ghiChu: true,
+        urls: true,
+        thoiGianGui: true,
+      },
+    })
+    const evidenceEntries = evidenceRows.map(evidenceEntry)
+    const returnRow =
+      id.kind === "dispute"
+        ? await tx.hoanHang.findUnique({
+            where: {
+              idDonHang_idCuaHang: { idDonHang: id.id, idCuaHang: id.storeId! },
+            },
+            select: returnSelect,
+          })
+        : null
     const history = await tx.lichSuXuLy.findMany({
-      where:
-        id.kind === "complaint"
-          ? { idKhieuNai: id.id }
-          : id.kind === "report"
-            ? { idBaoCao: id.id }
-            : { idDonHang: id.id, idCuaHang: id.storeId },
+      where: owner,
       orderBy: [{ thoiGian: "asc" }, { idLichSuXuLy: "asc" }],
       select: {
         idLichSuXuLy: true,
@@ -149,6 +249,10 @@ export class AdminCasesService {
       ...summary(row),
       content: row.content,
       evidence: row.evidence,
+      evidenceEntries,
+      returnRequest: returnRow
+        ? returnRequest(returnRow, evidenceEntries)
+        : null,
       outcome: row.outcome,
       reason: row.reason,
       handlerId: row.handlerId,

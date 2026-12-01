@@ -1,0 +1,91 @@
+{
+  "account": {
+    "meta": {
+      "login": "Sign in",
+      "sellerRegister": "Seller sign up",
+      "forgotPassword": "Forgot password"
+    },
+    "errors": {
+      "required": "This field is required.",
+      "email": "Invalid email address.",
+      "tooLong": "This value is too long.",
+      "phone": "Phone number must have 10 digits and start with 0.",
+      "passwordMin": "Password must be at least 8 characters.",
+      "passwordMax": "Password must be at most 128 characters.",
+      "otp": "OTP must be 6 digits.",
+      "mismatch": "Passwords do not match."
+    },
+    "api": {
+      "notOpen": "This business API is not available yet.",
+      "unauthorized": "Your session has expired. Please sign in again.",
+      "forbidden": "Your account is not allowed to do this.",
+      "network": "Cannot reach the server. Please try again.",
+      "server": "The server is having trouble. Please try again later.",
+      "request": "The action could not be completed."
+    },
+    "common": {
+      "show": "Show",
+      "hide": "Hide",
+      "showPassword": "Show password",
+      "hidePassword": "Hide password",
+      "backToLogin": "Back to sign in",
+      "backToBuyer": "Back to buyer site"
+    },
+    "login": {
+      "sellerTitle": "Sign in",
+      "email": "Email",
+      "emailPlaceholder": "Enter your email",
+      "password": "Password",
+      "passwordPlaceholder": "Enter your password",
+      "submit": "Sign in",
+      "submitting": "Signing in…",
+      "failed": "Unable to sign in. Check your account details.",
+      "forgot": "Forgot password?",
+      "noAccount": "Don't have an account?",
+      "register": "Sign up",
+      "buyerLogin": "Sign in as a buyer"
+    },
+    "register": {
+      "title": "Create account",
+      "email": "Email",
+      "emailPlaceholder": "Enter your email",
+      "phone": "Phone number",
+      "phonePlaceholder": "Enter your phone number",
+      "password": "Password",
+      "passwordPlaceholder": "Create a password",
+      "confirmPassword": "Confirm password",
+      "confirmPasswordPlaceholder": "Re-enter the password",
+      "submit": "Sign up",
+      "submitting": "Signing up…",
+      "success": "Account created. Please sign in.",
+      "failed": "Unable to sign up.",
+      "haveAccount": "Already have an account?",
+      "login": "Sign in"
+    },
+    "seller": {
+      "invite": "Become a partner of Anhà",
+      "hashtag": "#AnhaSeller",
+      "collageAlt": "Interior spaces from stores on Anhà"
+    },
+    "forgot": {
+      "title": "Forgot password",
+      "subtitle": "Enter your registered email to receive an OTP.",
+      "email": "Email",
+      "emailPlaceholder": "Enter your email",
+      "otp": "OTP code",
+      "otpPlaceholder": "Enter the 6-digit code",
+      "sendOtp": "Send OTP",
+      "sendingOtp": "Sending…",
+      "resendOtp": "Resend code",
+      "otpSent": "If the email is registered, an OTP has been sent to the inbox.",
+      "newPassword": "New password",
+      "newPasswordPlaceholder": "Enter a new password",
+      "confirmPassword": "Confirm password",
+      "confirmPasswordPlaceholder": "Re-enter the new password",
+      "submit": "Reset password",
+      "submitting": "Resetting…",
+      "success": "Password reset. Please sign in with your new password.",
+      "failed": "Unable to reset the password."
+    }
+  }
+}

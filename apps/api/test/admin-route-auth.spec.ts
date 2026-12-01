@@ -71,7 +71,9 @@ it("mọi route quản trị đã đăng ký đều yêu cầu access token trư
         checked.push(RequestMethod[method] + " " + path)
       }
     }
-    expect(checked).toHaveLength(45)
+    // 43 route sau khi gỡ duyệt/từ chối sản phẩm thủ công (R-08, A-015/A-016),
+    // thêm POST /admin/uploads/signature.
+    expect(checked).toHaveLength(44)
   } finally {
     await app.close()
   }
