@@ -2045,13 +2045,13 @@ export const ShopSupportSubmissionsCreateComplaintBody = zod.object({
         .max(shopSupportSubmissionsCreateComplaintBodyEvidenceUrlsItemMax)
         .regex(shopSupportSubmissionsCreateComplaintBodyEvidenceUrlsItemRegExp)
         .describe(
-          "URL ảnh\/video bằng chứng (R-14, R-19): https tuyệt đối hoặc đường dẫn nội bộ bắt đầu bằng '\/'. Mỗi hồ sơ (phiếu hoàn hàng\/tranh chấp, khiếu nại, báo cáo) tối đa 6 URL cho cả hồ sơ, tính gộp mọi lần gửi của mọi bên. Chưa có API upload; backend không tải hay diễn giải URL."
+          "URL ảnh\/video bằng chứng (R-14, R-19): https tuyệt đối hoặc đường dẫn nội bộ bắt đầu bằng '\/'. Mỗi hồ sơ (phiếu hoàn hàng\/tranh chấp, khiếu nại, báo cáo) tối đa 6 URL cho cả hồ sơ, tính gộp mọi lần gửi của mọi bên. Client tải file qua POST \/api\/v1\/uploads\/signature (Cloudinary, purpose evidence) rồi gửi URL; backend không tải hay diễn giải URL."
         )
     )
     .max(shopSupportSubmissionsCreateComplaintBodyEvidenceUrlsMax)
     .optional()
     .describe(
-      "URL ảnh\/video làm bằng chứng; tối đa 6 URL cho cả hồ sơ (R-19). Chưa có API upload."
+      "URL ảnh\/video làm bằng chứng; tối đa 6 URL cho cả hồ sơ (R-19). Tải file qua POST \/api\/v1\/uploads\/signature (purpose evidence)."
     ),
 })
 
@@ -2316,9 +2316,7 @@ export const ShopConversationsSendMessageBody = zod.object({
     .min(1)
     .max(shopConversationsSendMessageBodyContentMax)
     .regex(shopConversationsSendMessageBodyContentRegExp)
-    .describe(
-      "Nội dung tin nhắn văn bản; chưa hỗ trợ tệp đính kèm vì chưa có API upload."
-    ),
+    .describe("Nội dung tin nhắn văn bản; chưa hỗ trợ tệp đính kèm."),
 })
 
 /**
@@ -2429,39 +2427,63 @@ export const BuyerLocationsListWardsResponse = zod.object({
   ),
 })
 
-export const BuyerProfileGetProfileResponse = zod.object({
-  id: zod
-    .string()
-    .describe(
-      "ID truyền qua HTTP là chuỗi thập phân và được backend kiểm tra, chuyển sang bigint."
-    ),
-  name: zod.string(),
-  email: zod.string(),
-  phone: zod.string(),
-})
+export const BuyerProfileGetProfileResponse = zod
+  .object({
+    id: zod
+      .string()
+      .describe(
+        "ID truyền qua HTTP là chuỗi thập phân và được backend kiểm tra, chuyển sang bigint."
+      ),
+    name: zod.string(),
+    email: zod.string(),
+    phone: zod.string(),
+    avatarUrl: zod.string().nullable(),
+  })
+  .describe("Hồ sơ người mua: thêm ảnh đại diện (null khi chưa có).")
 
 export const buyerProfileUpdateProfileBodyNameMax = 100
 
 export const buyerProfileUpdateProfileBodyNameRegExp = new RegExp("\\S")
+export const buyerProfileUpdateProfileBodyAvatarUrlOneMax = 255
 
-export const BuyerProfileUpdateProfileBody = zod.object({
-  name: zod
-    .string()
-    .min(1)
-    .max(buyerProfileUpdateProfileBodyNameMax)
-    .regex(buyerProfileUpdateProfileBodyNameRegExp),
-})
+export const buyerProfileUpdateProfileBodyAvatarUrlOneRegExp = new RegExp(
+  "^(?!.\*\\x5c)(https:\/\/[^\/\\s]+\/|\/(?!\/))[^\\s]\*$"
+)
 
-export const BuyerProfileUpdateProfileResponse = zod.object({
-  id: zod
-    .string()
-    .describe(
-      "ID truyền qua HTTP là chuỗi thập phân và được backend kiểm tra, chuyển sang bigint."
-    ),
-  name: zod.string(),
-  email: zod.string(),
-  phone: zod.string(),
-})
+export const BuyerProfileUpdateProfileBody = zod
+  .object({
+    name: zod
+      .string()
+      .min(1)
+      .max(buyerProfileUpdateProfileBodyNameMax)
+      .regex(buyerProfileUpdateProfileBodyNameRegExp)
+      .optional(),
+    avatarUrl: zod
+      .string()
+      .max(buyerProfileUpdateProfileBodyAvatarUrlOneMax)
+      .regex(buyerProfileUpdateProfileBodyAvatarUrlOneRegExp)
+      .describe(
+        "URL ảnh đại diện: https tuyệt đối hoặc đường dẫn nội bộ, tối đa 255 ký tự (cùng quy tắc ảnh cửa hàng)."
+      )
+      .nullish(),
+  })
+  .describe(
+    "Sửa hồ sơ người mua; trường không gửi giữ nguyên. avatarUrl là secure_url sau khi tải với purpose avatar; URL tạm anha\/tam\/<id người dùng>\/… được chuyển vào thư mục ảnh đại diện anha\/nguoi-mua\/<chuỗi ổn định theo tài khoản>\/ khi lưu. null xóa ảnh đại diện."
+  )
+
+export const BuyerProfileUpdateProfileResponse = zod
+  .object({
+    id: zod
+      .string()
+      .describe(
+        "ID truyền qua HTTP là chuỗi thập phân và được backend kiểm tra, chuyển sang bigint."
+      ),
+    name: zod.string(),
+    email: zod.string(),
+    phone: zod.string(),
+    avatarUrl: zod.string().nullable(),
+  })
+  .describe("Hồ sơ người mua: thêm ảnh đại diện (null khi chưa có).")
 
 export const buyerProfileCreateAddressBodyRecipientNameMax = 100
 
@@ -4908,7 +4930,7 @@ export const BuyerOrdersRequestBuyerReturnBody = zod.object({
         .max(buyerOrdersRequestBuyerReturnBodyEvidenceUrlsItemMax)
         .regex(buyerOrdersRequestBuyerReturnBodyEvidenceUrlsItemRegExp)
         .describe(
-          "URL ảnh\/video bằng chứng (R-14, R-19): https tuyệt đối hoặc đường dẫn nội bộ bắt đầu bằng '\/'. Mỗi hồ sơ (phiếu hoàn hàng\/tranh chấp, khiếu nại, báo cáo) tối đa 6 URL cho cả hồ sơ, tính gộp mọi lần gửi của mọi bên. Chưa có API upload; backend không tải hay diễn giải URL."
+          "URL ảnh\/video bằng chứng (R-14, R-19): https tuyệt đối hoặc đường dẫn nội bộ bắt đầu bằng '\/'. Mỗi hồ sơ (phiếu hoàn hàng\/tranh chấp, khiếu nại, báo cáo) tối đa 6 URL cho cả hồ sơ, tính gộp mọi lần gửi của mọi bên. Client tải file qua POST \/api\/v1\/uploads\/signature (Cloudinary, purpose evidence) rồi gửi URL; backend không tải hay diễn giải URL."
         )
     )
     .min(1)
@@ -4995,7 +5017,7 @@ export const BuyerOrdersGetBuyerReturnResponse = zod
           .max(buyerOrdersGetBuyerReturnResponseEvidenceUrlsItemMax)
           .regex(buyerOrdersGetBuyerReturnResponseEvidenceUrlsItemRegExp)
           .describe(
-            "URL ảnh\/video bằng chứng (R-14, R-19): https tuyệt đối hoặc đường dẫn nội bộ bắt đầu bằng '\/'. Mỗi hồ sơ (phiếu hoàn hàng\/tranh chấp, khiếu nại, báo cáo) tối đa 6 URL cho cả hồ sơ, tính gộp mọi lần gửi của mọi bên. Chưa có API upload; backend không tải hay diễn giải URL."
+            "URL ảnh\/video bằng chứng (R-14, R-19): https tuyệt đối hoặc đường dẫn nội bộ bắt đầu bằng '\/'. Mỗi hồ sơ (phiếu hoàn hàng\/tranh chấp, khiếu nại, báo cáo) tối đa 6 URL cho cả hồ sơ, tính gộp mọi lần gửi của mọi bên. Client tải file qua POST \/api\/v1\/uploads\/signature (Cloudinary, purpose evidence) rồi gửi URL; backend không tải hay diễn giải URL."
           )
       )
       .describe("Bằng chứng người mua gửi kèm yêu cầu."),
@@ -5068,7 +5090,7 @@ export const BuyerOrdersGetBuyerReturnResponse = zod
                 buyerOrdersGetBuyerReturnResponseRefusalOneEvidenceUrlsItemRegExp
               )
               .describe(
-                "URL ảnh\/video bằng chứng (R-14, R-19): https tuyệt đối hoặc đường dẫn nội bộ bắt đầu bằng '\/'. Mỗi hồ sơ (phiếu hoàn hàng\/tranh chấp, khiếu nại, báo cáo) tối đa 6 URL cho cả hồ sơ, tính gộp mọi lần gửi của mọi bên. Chưa có API upload; backend không tải hay diễn giải URL."
+                "URL ảnh\/video bằng chứng (R-14, R-19): https tuyệt đối hoặc đường dẫn nội bộ bắt đầu bằng '\/'. Mỗi hồ sơ (phiếu hoàn hàng\/tranh chấp, khiếu nại, báo cáo) tối đa 6 URL cho cả hồ sơ, tính gộp mọi lần gửi của mọi bên. Client tải file qua POST \/api\/v1\/uploads\/signature (Cloudinary, purpose evidence) rồi gửi URL; backend không tải hay diễn giải URL."
               )
           )
           .describe("Bằng chứng của shop; có thể rỗng."),
@@ -5273,7 +5295,7 @@ export const BuyerOrdersMarkBuyerReturnShippedResponse = zod
             buyerOrdersMarkBuyerReturnShippedResponseEvidenceUrlsItemRegExp
           )
           .describe(
-            "URL ảnh\/video bằng chứng (R-14, R-19): https tuyệt đối hoặc đường dẫn nội bộ bắt đầu bằng '\/'. Mỗi hồ sơ (phiếu hoàn hàng\/tranh chấp, khiếu nại, báo cáo) tối đa 6 URL cho cả hồ sơ, tính gộp mọi lần gửi của mọi bên. Chưa có API upload; backend không tải hay diễn giải URL."
+            "URL ảnh\/video bằng chứng (R-14, R-19): https tuyệt đối hoặc đường dẫn nội bộ bắt đầu bằng '\/'. Mỗi hồ sơ (phiếu hoàn hàng\/tranh chấp, khiếu nại, báo cáo) tối đa 6 URL cho cả hồ sơ, tính gộp mọi lần gửi của mọi bên. Client tải file qua POST \/api\/v1\/uploads\/signature (Cloudinary, purpose evidence) rồi gửi URL; backend không tải hay diễn giải URL."
           )
       )
       .describe("Bằng chứng người mua gửi kèm yêu cầu."),
@@ -5346,7 +5368,7 @@ export const BuyerOrdersMarkBuyerReturnShippedResponse = zod
                 buyerOrdersMarkBuyerReturnShippedResponseRefusalOneEvidenceUrlsItemRegExp
               )
               .describe(
-                "URL ảnh\/video bằng chứng (R-14, R-19): https tuyệt đối hoặc đường dẫn nội bộ bắt đầu bằng '\/'. Mỗi hồ sơ (phiếu hoàn hàng\/tranh chấp, khiếu nại, báo cáo) tối đa 6 URL cho cả hồ sơ, tính gộp mọi lần gửi của mọi bên. Chưa có API upload; backend không tải hay diễn giải URL."
+                "URL ảnh\/video bằng chứng (R-14, R-19): https tuyệt đối hoặc đường dẫn nội bộ bắt đầu bằng '\/'. Mỗi hồ sơ (phiếu hoàn hàng\/tranh chấp, khiếu nại, báo cáo) tối đa 6 URL cho cả hồ sơ, tính gộp mọi lần gửi của mọi bên. Client tải file qua POST \/api\/v1\/uploads\/signature (Cloudinary, purpose evidence) rồi gửi URL; backend không tải hay diễn giải URL."
               )
           )
           .describe("Bằng chứng của shop; có thể rỗng."),
@@ -5656,7 +5678,7 @@ export const ShopOrderReviewsCreateProductReviewBody = zod
       .max(shopOrderReviewsCreateProductReviewBodyImageUrlsMax)
       .optional()
       .describe(
-        "Tối đa 6 URL ảnh; chưa có API upload nên client gửi URL đã có."
+        "Tối đa 6 URL ảnh; client tải ảnh qua POST \/api\/v1\/uploads\/signature (purpose review-image) rồi gửi URL."
       ),
   })
   .describe(
@@ -5716,7 +5738,9 @@ export const ShopOrderReviewsCreateStoreReviewBody = zod.object({
     )
     .max(shopOrderReviewsCreateStoreReviewBodyImageUrlsMax)
     .optional()
-    .describe("Tối đa 6 URL ảnh; chưa có API upload nên client gửi URL đã có."),
+    .describe(
+      "Tối đa 6 URL ảnh; client tải ảnh qua POST \/api\/v1\/uploads\/signature (purpose review-image) rồi gửi URL."
+    ),
 })
 
 /**
@@ -6595,13 +6619,13 @@ export const ShopSupportSubmissionsCreateReportBody = zod
           .max(shopSupportSubmissionsCreateReportBodyEvidenceUrlsItemMax)
           .regex(shopSupportSubmissionsCreateReportBodyEvidenceUrlsItemRegExp)
           .describe(
-            "URL ảnh\/video bằng chứng (R-14, R-19): https tuyệt đối hoặc đường dẫn nội bộ bắt đầu bằng '\/'. Mỗi hồ sơ (phiếu hoàn hàng\/tranh chấp, khiếu nại, báo cáo) tối đa 6 URL cho cả hồ sơ, tính gộp mọi lần gửi của mọi bên. Chưa có API upload; backend không tải hay diễn giải URL."
+            "URL ảnh\/video bằng chứng (R-14, R-19): https tuyệt đối hoặc đường dẫn nội bộ bắt đầu bằng '\/'. Mỗi hồ sơ (phiếu hoàn hàng\/tranh chấp, khiếu nại, báo cáo) tối đa 6 URL cho cả hồ sơ, tính gộp mọi lần gửi của mọi bên. Client tải file qua POST \/api\/v1\/uploads\/signature (Cloudinary, purpose evidence) rồi gửi URL; backend không tải hay diễn giải URL."
           )
       )
       .max(shopSupportSubmissionsCreateReportBodyEvidenceUrlsMax)
       .optional()
       .describe(
-        "URL ảnh\/video làm bằng chứng; tối đa 6 URL cho cả hồ sơ (R-19). Chưa có API upload."
+        "URL ảnh\/video làm bằng chứng; tối đa 6 URL cho cả hồ sơ (R-19). Tải file qua POST \/api\/v1\/uploads\/signature (purpose evidence)."
       ),
   })
   .describe(
@@ -7279,6 +7303,129 @@ export const SellerNotificationsMarkSellerNotificationReadResponse = zod
     })
   )
 
+export const SellerOwnerProfileGetOwnerProfileResponse = zod
+  .object({
+    completed: zod
+      .boolean()
+      .describe(
+        "Đã có đủ loại thuế, số CCCD và ảnh hai mặt; cửa hàng mới có thể dùng hồ sơ đã lưu."
+      ),
+    locked: zod
+      .boolean()
+      .describe(
+        "Hồ sơ đã đủ và người bán có cửa hàng DaXacMinh: không được sửa (409 OWNER_PROFILE_LOCKED)."
+      ),
+    taxType: zod.enum(["CaNhan", "HoKinhDoanh", "DoanhNghiep"]).nullable(),
+    companyName: zod.string().nullable(),
+    taxCode: zod.string().nullable(),
+    idNumberMasked: zod
+      .string()
+      .nullable()
+      .describe(
+        "Số CCCD che, chỉ hiện 4 số cuối, ví dụ \*\*\*\*\*\*\*\*7890; null khi chưa lưu."
+      ),
+    idFrontUrl: zod
+      .string()
+      .nullable()
+      .describe(
+        "Ảnh mặt trước CCCD. Ảnh Cloudinary riêng tư (authenticated) được trả kèm chữ ký URL để chính người bán xem; gửi lại URL có chữ ký vẫn hợp lệ, API lưu URL gốc không chữ ký."
+      ),
+    idBackUrl: zod
+      .string()
+      .nullable()
+      .describe("Ảnh mặt sau CCCD; cùng quy tắc với idFrontUrl."),
+  })
+  .describe(
+    "Hồ sơ chủ cửa hàng của chính người bán. Số CCCD chỉ trả dạng che, không bao giờ trả số đầy đủ."
+  )
+
+/**
+ * Ghi đè hồ sơ chủ, dùng khi cập nhật sau khi bị từ chối. 409 OWNER_PROFILE_LOCKED khi hồ sơ đã khóa; 409 OWNER_ID_TAKEN/TAX_CODE_TAKEN khi số CCCD/mã số thuế thuộc người bán khác.
+ */
+export const sellerOwnerProfileUpdateOwnerProfileBodyCompanyNameMax = 255
+
+export const sellerOwnerProfileUpdateOwnerProfileBodyCompanyNameRegExp =
+  new RegExp("\\S")
+export const sellerOwnerProfileUpdateOwnerProfileBodyTaxCodeOneRegExp =
+  new RegExp("^[0-9]{10}([0-9]{3})?$")
+export const sellerOwnerProfileUpdateOwnerProfileBodyIdNumberRegExp =
+  new RegExp("^[0-9]{12}$")
+export const sellerOwnerProfileUpdateOwnerProfileBodyIdFrontUrlMax = 255
+
+export const sellerOwnerProfileUpdateOwnerProfileBodyIdFrontUrlRegExp =
+  new RegExp("^(?!.\*\\x5c)(https:\/\/[^\/\\s]+\/|\/(?!\/))[^\\s]\*$")
+export const sellerOwnerProfileUpdateOwnerProfileBodyIdBackUrlMax = 255
+
+export const sellerOwnerProfileUpdateOwnerProfileBodyIdBackUrlRegExp =
+  new RegExp("^(?!.\*\\x5c)(https:\/\/[^\/\\s]+\/|\/(?!\/))[^\\s]\*$")
+
+export const SellerOwnerProfileUpdateOwnerProfileBody = zod
+  .object({
+    taxType: zod.enum(["CaNhan", "HoKinhDoanh", "DoanhNghiep"]),
+    companyName: zod
+      .string()
+      .min(1)
+      .max(sellerOwnerProfileUpdateOwnerProfileBodyCompanyNameMax)
+      .regex(sellerOwnerProfileUpdateOwnerProfileBodyCompanyNameRegExp)
+      .nullish(),
+    taxCode: zod
+      .string()
+      .regex(sellerOwnerProfileUpdateOwnerProfileBodyTaxCodeOneRegExp)
+      .describe("Mã số thuế 10 hoặc 13 chữ số, không có dấu gạch.")
+      .nullish(),
+    idNumber: zod
+      .string()
+      .regex(sellerOwnerProfileUpdateOwnerProfileBodyIdNumberRegExp)
+      .describe("Số căn cước công dân 12 chữ số."),
+    idFrontUrl: zod
+      .string()
+      .max(sellerOwnerProfileUpdateOwnerProfileBodyIdFrontUrlMax)
+      .regex(sellerOwnerProfileUpdateOwnerProfileBodyIdFrontUrlRegExp),
+    idBackUrl: zod
+      .string()
+      .max(sellerOwnerProfileUpdateOwnerProfileBodyIdBackUrlMax)
+      .regex(sellerOwnerProfileUpdateOwnerProfileBodyIdBackUrlRegExp),
+  })
+  .describe(
+    "Hồ sơ chủ cửa hàng (thuế, CCCD hai mặt) lưu ở cấp người bán, dùng chung mọi cửa hàng. companyName bắt buộc khi taxType là DoanhNghiep; taxCode bắt buộc trừ CaNhan. Sai ràng buộc liên trường trả 400 VALIDATION_ERROR. Ảnh CCCD tải qua POST \/api\/v1\/uploads\/signature với purpose identity (Cloudinary authenticated); phần chữ ký s--…-- trong URL Cloudinary được bỏ trước khi lưu."
+  )
+
+export const SellerOwnerProfileUpdateOwnerProfileResponse = zod
+  .object({
+    completed: zod
+      .boolean()
+      .describe(
+        "Đã có đủ loại thuế, số CCCD và ảnh hai mặt; cửa hàng mới có thể dùng hồ sơ đã lưu."
+      ),
+    locked: zod
+      .boolean()
+      .describe(
+        "Hồ sơ đã đủ và người bán có cửa hàng DaXacMinh: không được sửa (409 OWNER_PROFILE_LOCKED)."
+      ),
+    taxType: zod.enum(["CaNhan", "HoKinhDoanh", "DoanhNghiep"]).nullable(),
+    companyName: zod.string().nullable(),
+    taxCode: zod.string().nullable(),
+    idNumberMasked: zod
+      .string()
+      .nullable()
+      .describe(
+        "Số CCCD che, chỉ hiện 4 số cuối, ví dụ \*\*\*\*\*\*\*\*7890; null khi chưa lưu."
+      ),
+    idFrontUrl: zod
+      .string()
+      .nullable()
+      .describe(
+        "Ảnh mặt trước CCCD. Ảnh Cloudinary riêng tư (authenticated) được trả kèm chữ ký URL để chính người bán xem; gửi lại URL có chữ ký vẫn hợp lệ, API lưu URL gốc không chữ ký."
+      ),
+    idBackUrl: zod
+      .string()
+      .nullable()
+      .describe("Ảnh mặt sau CCCD; cùng quy tắc với idFrontUrl."),
+  })
+  .describe(
+    "Hồ sơ chủ cửa hàng của chính người bán. Số CCCD chỉ trả dạng che, không bao giờ trả số đầy đủ."
+  )
+
 export const SellerStoresListResponse = zod.object({
   items: zod.array(
     zod.object({
@@ -7301,6 +7448,125 @@ export const SellerStoresListResponse = zod.object({
   ),
   total: zod.number(),
 })
+
+/**
+ * S-003, đặc tả 1.75: người bán tạo cửa hàng và gửi duyệt ngay (verificationStatus ChoDuyet, trangThai HoatDong). Tối đa 3 cửa hàng mỗi người bán, tính mọi trạng thái (409 STORE_LIMIT_REACHED). Hồ sơ chủ: 400 OWNER_PROFILE_REQUIRED, 409 OWNER_PROFILE_LOCKED/OWNER_ID_TAKEN/TAX_CODE_TAKEN. Nhân viên có quyền duyệt nhận thông báo trong cùng giao dịch. Cửa hàng chưa công khai và chưa bán được tới khi DaXacMinh.
+ */
+export const sellerStoresCreateBodyStoreNameMax = 100
+
+export const sellerStoresCreateBodyStoreNameRegExp = new RegExp("\\S")
+export const sellerStoresCreateBodyStoreDescriptionMax = 2000
+
+export const sellerStoresCreateBodyStoreImageUrlOneMax = 255
+
+export const sellerStoresCreateBodyStoreImageUrlOneRegExp = new RegExp(
+  "^(?!.\*\\x5c)(https:\/\/[^\/\\s]+\/|\/(?!\/))[^\\s]\*$"
+)
+export const sellerStoresCreateBodyStorePhoneRegExp = new RegExp("^0[0-9]{9}$")
+export const sellerStoresCreateBodyStoreAddressProvinceCodeRegExp = new RegExp(
+  "^[0-9]{2}$"
+)
+export const sellerStoresCreateBodyStoreAddressWardCodeOneRegExp = new RegExp(
+  "^[0-9]{5}$"
+)
+export const sellerStoresCreateBodyStoreAddressDetailMax = 255
+
+export const sellerStoresCreateBodyStoreAddressDetailRegExp = new RegExp("\\S")
+export const sellerStoresCreateBodyOwnerCompanyNameMax = 255
+
+export const sellerStoresCreateBodyOwnerCompanyNameRegExp = new RegExp("\\S")
+export const sellerStoresCreateBodyOwnerTaxCodeOneRegExp = new RegExp(
+  "^[0-9]{10}([0-9]{3})?$"
+)
+export const sellerStoresCreateBodyOwnerIdNumberRegExp = new RegExp(
+  "^[0-9]{12}$"
+)
+export const sellerStoresCreateBodyOwnerIdFrontUrlMax = 255
+
+export const sellerStoresCreateBodyOwnerIdFrontUrlRegExp = new RegExp(
+  "^(?!.\*\\x5c)(https:\/\/[^\/\\s]+\/|\/(?!\/))[^\\s]\*$"
+)
+export const sellerStoresCreateBodyOwnerIdBackUrlMax = 255
+
+export const sellerStoresCreateBodyOwnerIdBackUrlRegExp = new RegExp(
+  "^(?!.\*\\x5c)(https:\/\/[^\/\\s]+\/|\/(?!\/))[^\\s]\*$"
+)
+
+export const SellerStoresCreateBody = zod
+  .object({
+    store: zod.object({
+      name: zod
+        .string()
+        .min(1)
+        .max(sellerStoresCreateBodyStoreNameMax)
+        .regex(sellerStoresCreateBodyStoreNameRegExp),
+      description: zod
+        .string()
+        .max(sellerStoresCreateBodyStoreDescriptionMax)
+        .nullish(),
+      imageUrl: zod
+        .string()
+        .max(sellerStoresCreateBodyStoreImageUrlOneMax)
+        .regex(sellerStoresCreateBodyStoreImageUrlOneRegExp)
+        .nullish(),
+      phone: zod
+        .string()
+        .regex(sellerStoresCreateBodyStorePhoneRegExp)
+        .describe(
+          "Số điện thoại Việt Nam 10 số bắt đầu bằng 0, cùng định dạng đăng ký tài khoản."
+        ),
+      address: zod.object({
+        provinceCode: zod
+          .string()
+          .regex(sellerStoresCreateBodyStoreAddressProvinceCodeRegExp),
+        wardCode: zod
+          .string()
+          .regex(sellerStoresCreateBodyStoreAddressWardCodeOneRegExp)
+          .describe(
+            "Xã\/phường\/đặc khu phải thuộc tỉnh đã chọn; sai trả 400 INVALID_ADDRESS_LOCATION."
+          ),
+        detail: zod
+          .string()
+          .min(1)
+          .max(sellerStoresCreateBodyStoreAddressDetailMax)
+          .regex(sellerStoresCreateBodyStoreAddressDetailRegExp),
+      }),
+    }),
+    owner: zod
+      .object({
+        taxType: zod.enum(["CaNhan", "HoKinhDoanh", "DoanhNghiep"]),
+        companyName: zod
+          .string()
+          .min(1)
+          .max(sellerStoresCreateBodyOwnerCompanyNameMax)
+          .regex(sellerStoresCreateBodyOwnerCompanyNameRegExp)
+          .nullish(),
+        taxCode: zod
+          .string()
+          .regex(sellerStoresCreateBodyOwnerTaxCodeOneRegExp)
+          .describe("Mã số thuế 10 hoặc 13 chữ số, không có dấu gạch.")
+          .nullish(),
+        idNumber: zod
+          .string()
+          .regex(sellerStoresCreateBodyOwnerIdNumberRegExp)
+          .describe("Số căn cước công dân 12 chữ số."),
+        idFrontUrl: zod
+          .string()
+          .max(sellerStoresCreateBodyOwnerIdFrontUrlMax)
+          .regex(sellerStoresCreateBodyOwnerIdFrontUrlRegExp),
+        idBackUrl: zod
+          .string()
+          .max(sellerStoresCreateBodyOwnerIdBackUrlMax)
+          .regex(sellerStoresCreateBodyOwnerIdBackUrlRegExp),
+      })
+      .optional()
+      .describe(
+        "Hồ sơ chủ cửa hàng (thuế, CCCD hai mặt) lưu ở cấp người bán, dùng chung mọi cửa hàng. companyName bắt buộc khi taxType là DoanhNghiep; taxCode bắt buộc trừ CaNhan. Sai ràng buộc liên trường trả 400 VALIDATION_ERROR. Ảnh CCCD tải qua POST \/api\/v1\/uploads\/signature với purpose identity (Cloudinary authenticated); phần chữ ký s--…-- trong URL Cloudinary được bỏ trước khi lưu."
+      ),
+  })
+  .describe(
+    "S-003, đặc tả 1.75: đăng ký cửa hàng mới. owner bắt buộc khi người bán chưa lưu hồ sơ chủ (400 OWNER_PROFILE_REQUIRED); gửi kèm owner thì ghi đè hồ sơ chủ đã lưu."
+  )
 
 export const sellerStoresGetStorePathStoreIdRegExp = new RegExp(
   "^[1-9][0-9]{0,18}$"
@@ -8732,13 +8998,13 @@ export const SellerSupportCasesAddSellerCaseEvidenceBody = zod
             sellerSupportCasesAddSellerCaseEvidenceBodyEvidenceUrlsItemRegExp
           )
           .describe(
-            "URL ảnh\/video bằng chứng (R-14, R-19): https tuyệt đối hoặc đường dẫn nội bộ bắt đầu bằng '\/'. Mỗi hồ sơ (phiếu hoàn hàng\/tranh chấp, khiếu nại, báo cáo) tối đa 6 URL cho cả hồ sơ, tính gộp mọi lần gửi của mọi bên. Chưa có API upload; backend không tải hay diễn giải URL."
+            "URL ảnh\/video bằng chứng (R-14, R-19): https tuyệt đối hoặc đường dẫn nội bộ bắt đầu bằng '\/'. Mỗi hồ sơ (phiếu hoàn hàng\/tranh chấp, khiếu nại, báo cáo) tối đa 6 URL cho cả hồ sơ, tính gộp mọi lần gửi của mọi bên. Client tải file qua POST \/api\/v1\/uploads\/signature (Cloudinary, purpose evidence) rồi gửi URL; backend không tải hay diễn giải URL."
           )
       )
       .max(sellerSupportCasesAddSellerCaseEvidenceBodyEvidenceUrlsMax)
       .optional()
       .describe(
-        "URL ảnh\/video bổ sung. Tổng URL của cả hồ sơ (mọi lần gửi của mọi bên, gồm bằng chứng yêu cầu hoàn\/từ chối của shop với tranh chấp) không vượt 6 (R-19); vượt trả 409 EVIDENCE_LIMIT_EXCEEDED. Chưa có API upload."
+        "URL ảnh\/video bổ sung. Tổng URL của cả hồ sơ (mọi lần gửi của mọi bên, gồm bằng chứng yêu cầu hoàn\/từ chối của shop với tranh chấp) không vượt 6 (R-19); vượt trả 409 EVIDENCE_LIMIT_EXCEEDED. Tải file qua POST \/api\/v1\/uploads\/signature (purpose evidence)."
       ),
   })
   .describe(
@@ -8757,6 +9023,8 @@ export const catalogCategoriesListResponseItemsItemCategoryIdRegExp =
   new RegExp("^[1-9][0-9]{0,18}$")
 export const catalogCategoriesListResponseItemsItemParentIdOneRegExp =
   new RegExp("^[1-9][0-9]{0,18}$")
+export const catalogCategoriesListResponseItemsItemProductIdsItemRegExp =
+  new RegExp("^[1-9][0-9]{0,18}$")
 
 export const CatalogCategoriesListResponse = zod.object({
   items: zod.array(
@@ -8769,7 +9037,18 @@ export const CatalogCategoriesListResponse = zod.object({
         .regex(catalogCategoriesListResponseItemsItemParentIdOneRegExp)
         .nullable(),
       name: zod.string(),
-      productCount: zod.number(),
+      productCount: zod
+        .number()
+        .describe("Số sản phẩm chưa xóa gắn trực tiếp vào danh mục."),
+      productIds: zod
+        .array(
+          zod
+            .string()
+            .regex(catalogCategoriesListResponseItemsItemProductIdsItemRegExp)
+        )
+        .describe(
+          "ID sản phẩm chưa xóa gắn trực tiếp vào danh mục, sắp tăng dần theo ID."
+        ),
     })
   ),
 })
@@ -8806,7 +9085,10 @@ export const CatalogCategoriesCreateBody = zod.object({
   productIds: zod
     .array(zod.string().regex(catalogCategoriesCreateBodyProductIdsItemRegExp))
     .max(catalogCategoriesCreateBodyProductIdsMax)
-    .optional(),
+    .optional()
+    .describe(
+      "Danh sách đầy đủ sản phẩm gắn trực tiếp vào danh mục (thay thế khi sửa). Với danh mục con, sản phẩm cũng được gắn vào danh mục cha; bỏ khỏi danh mục cha cũng bỏ khỏi các danh mục con."
+    ),
 })
 
 export const catalogCategoriesUpdatePathStoreIdRegExp = new RegExp(
@@ -8846,13 +9128,19 @@ export const CatalogCategoriesUpdateBody = zod.object({
   productIds: zod
     .array(zod.string().regex(catalogCategoriesUpdateBodyProductIdsItemRegExp))
     .max(catalogCategoriesUpdateBodyProductIdsMax)
-    .optional(),
+    .optional()
+    .describe(
+      "Danh sách đầy đủ sản phẩm gắn trực tiếp vào danh mục (thay thế khi sửa). Với danh mục con, sản phẩm cũng được gắn vào danh mục cha; bỏ khỏi danh mục cha cũng bỏ khỏi các danh mục con."
+    ),
 })
 
 export const catalogCategoriesUpdateResponseCategoryIdRegExp = new RegExp(
   "^[1-9][0-9]{0,18}$"
 )
 export const catalogCategoriesUpdateResponseParentIdOneRegExp = new RegExp(
+  "^[1-9][0-9]{0,18}$"
+)
+export const catalogCategoriesUpdateResponseProductIdsItemRegExp = new RegExp(
   "^[1-9][0-9]{0,18}$"
 )
 
@@ -8865,7 +9153,16 @@ export const CatalogCategoriesUpdateResponse = zod.object({
     .regex(catalogCategoriesUpdateResponseParentIdOneRegExp)
     .nullable(),
   name: zod.string(),
-  productCount: zod.number(),
+  productCount: zod
+    .number()
+    .describe("Số sản phẩm chưa xóa gắn trực tiếp vào danh mục."),
+  productIds: zod
+    .array(
+      zod.string().regex(catalogCategoriesUpdateResponseProductIdsItemRegExp)
+    )
+    .describe(
+      "ID sản phẩm chưa xóa gắn trực tiếp vào danh mục, sắp tăng dần theo ID."
+    ),
 })
 
 export const catalogCategoriesRemovePathStoreIdRegExp = new RegExp(
@@ -8941,6 +9238,10 @@ export const SellerConversationsListSellerConversationsResponse = zod.object({
           .describe(
             "Tên hiển thị của người mua; không trả email hoặc số điện thoại."
           ),
+        avatarUrl: zod
+          .string()
+          .nullable()
+          .describe("Ảnh đại diện của người mua; null khi chưa có."),
       }),
       lastMessage: zod
         .object({
@@ -9075,9 +9376,7 @@ export const SellerConversationsSendSellerMessageBody = zod.object({
     .min(1)
     .max(sellerConversationsSendSellerMessageBodyContentMax)
     .regex(sellerConversationsSendSellerMessageBodyContentRegExp)
-    .describe(
-      "Nội dung tin nhắn văn bản; chưa hỗ trợ tệp đính kèm vì chưa có API upload."
-    ),
+    .describe("Nội dung tin nhắn văn bản; chưa hỗ trợ tệp đính kèm."),
 })
 
 /**
@@ -10652,7 +10951,7 @@ export const SellerOrdersGetSellerReturnResponse = zod
           .max(sellerOrdersGetSellerReturnResponseEvidenceUrlsItemMax)
           .regex(sellerOrdersGetSellerReturnResponseEvidenceUrlsItemRegExp)
           .describe(
-            "URL ảnh\/video bằng chứng (R-14, R-19): https tuyệt đối hoặc đường dẫn nội bộ bắt đầu bằng '\/'. Mỗi hồ sơ (phiếu hoàn hàng\/tranh chấp, khiếu nại, báo cáo) tối đa 6 URL cho cả hồ sơ, tính gộp mọi lần gửi của mọi bên. Chưa có API upload; backend không tải hay diễn giải URL."
+            "URL ảnh\/video bằng chứng (R-14, R-19): https tuyệt đối hoặc đường dẫn nội bộ bắt đầu bằng '\/'. Mỗi hồ sơ (phiếu hoàn hàng\/tranh chấp, khiếu nại, báo cáo) tối đa 6 URL cho cả hồ sơ, tính gộp mọi lần gửi của mọi bên. Client tải file qua POST \/api\/v1\/uploads\/signature (Cloudinary, purpose evidence) rồi gửi URL; backend không tải hay diễn giải URL."
           )
       )
       .describe("Bằng chứng người mua gửi kèm yêu cầu."),
@@ -10725,7 +11024,7 @@ export const SellerOrdersGetSellerReturnResponse = zod
                 sellerOrdersGetSellerReturnResponseRefusalOneEvidenceUrlsItemRegExp
               )
               .describe(
-                "URL ảnh\/video bằng chứng (R-14, R-19): https tuyệt đối hoặc đường dẫn nội bộ bắt đầu bằng '\/'. Mỗi hồ sơ (phiếu hoàn hàng\/tranh chấp, khiếu nại, báo cáo) tối đa 6 URL cho cả hồ sơ, tính gộp mọi lần gửi của mọi bên. Chưa có API upload; backend không tải hay diễn giải URL."
+                "URL ảnh\/video bằng chứng (R-14, R-19): https tuyệt đối hoặc đường dẫn nội bộ bắt đầu bằng '\/'. Mỗi hồ sơ (phiếu hoàn hàng\/tranh chấp, khiếu nại, báo cáo) tối đa 6 URL cho cả hồ sơ, tính gộp mọi lần gửi của mọi bên. Client tải file qua POST \/api\/v1\/uploads\/signature (Cloudinary, purpose evidence) rồi gửi URL; backend không tải hay diễn giải URL."
               )
           )
           .describe("Bằng chứng của shop; có thể rỗng."),
@@ -10911,7 +11210,7 @@ export const SellerOrdersAcceptSellerReturnResponse = zod
           .max(sellerOrdersAcceptSellerReturnResponseEvidenceUrlsItemMax)
           .regex(sellerOrdersAcceptSellerReturnResponseEvidenceUrlsItemRegExp)
           .describe(
-            "URL ảnh\/video bằng chứng (R-14, R-19): https tuyệt đối hoặc đường dẫn nội bộ bắt đầu bằng '\/'. Mỗi hồ sơ (phiếu hoàn hàng\/tranh chấp, khiếu nại, báo cáo) tối đa 6 URL cho cả hồ sơ, tính gộp mọi lần gửi của mọi bên. Chưa có API upload; backend không tải hay diễn giải URL."
+            "URL ảnh\/video bằng chứng (R-14, R-19): https tuyệt đối hoặc đường dẫn nội bộ bắt đầu bằng '\/'. Mỗi hồ sơ (phiếu hoàn hàng\/tranh chấp, khiếu nại, báo cáo) tối đa 6 URL cho cả hồ sơ, tính gộp mọi lần gửi của mọi bên. Client tải file qua POST \/api\/v1\/uploads\/signature (Cloudinary, purpose evidence) rồi gửi URL; backend không tải hay diễn giải URL."
           )
       )
       .describe("Bằng chứng người mua gửi kèm yêu cầu."),
@@ -10984,7 +11283,7 @@ export const SellerOrdersAcceptSellerReturnResponse = zod
                 sellerOrdersAcceptSellerReturnResponseRefusalOneEvidenceUrlsItemRegExp
               )
               .describe(
-                "URL ảnh\/video bằng chứng (R-14, R-19): https tuyệt đối hoặc đường dẫn nội bộ bắt đầu bằng '\/'. Mỗi hồ sơ (phiếu hoàn hàng\/tranh chấp, khiếu nại, báo cáo) tối đa 6 URL cho cả hồ sơ, tính gộp mọi lần gửi của mọi bên. Chưa có API upload; backend không tải hay diễn giải URL."
+                "URL ảnh\/video bằng chứng (R-14, R-19): https tuyệt đối hoặc đường dẫn nội bộ bắt đầu bằng '\/'. Mỗi hồ sơ (phiếu hoàn hàng\/tranh chấp, khiếu nại, báo cáo) tối đa 6 URL cho cả hồ sơ, tính gộp mọi lần gửi của mọi bên. Client tải file qua POST \/api\/v1\/uploads\/signature (Cloudinary, purpose evidence) rồi gửi URL; backend không tải hay diễn giải URL."
               )
           )
           .describe("Bằng chứng của shop; có thể rỗng."),
@@ -11178,7 +11477,7 @@ export const SellerOrdersConfirmSellerReturnReceiptResponse = zod
             sellerOrdersConfirmSellerReturnReceiptResponseEvidenceUrlsItemRegExp
           )
           .describe(
-            "URL ảnh\/video bằng chứng (R-14, R-19): https tuyệt đối hoặc đường dẫn nội bộ bắt đầu bằng '\/'. Mỗi hồ sơ (phiếu hoàn hàng\/tranh chấp, khiếu nại, báo cáo) tối đa 6 URL cho cả hồ sơ, tính gộp mọi lần gửi của mọi bên. Chưa có API upload; backend không tải hay diễn giải URL."
+            "URL ảnh\/video bằng chứng (R-14, R-19): https tuyệt đối hoặc đường dẫn nội bộ bắt đầu bằng '\/'. Mỗi hồ sơ (phiếu hoàn hàng\/tranh chấp, khiếu nại, báo cáo) tối đa 6 URL cho cả hồ sơ, tính gộp mọi lần gửi của mọi bên. Client tải file qua POST \/api\/v1\/uploads\/signature (Cloudinary, purpose evidence) rồi gửi URL; backend không tải hay diễn giải URL."
           )
       )
       .describe("Bằng chứng người mua gửi kèm yêu cầu."),
@@ -11253,7 +11552,7 @@ export const SellerOrdersConfirmSellerReturnReceiptResponse = zod
                 sellerOrdersConfirmSellerReturnReceiptResponseRefusalOneEvidenceUrlsItemRegExp
               )
               .describe(
-                "URL ảnh\/video bằng chứng (R-14, R-19): https tuyệt đối hoặc đường dẫn nội bộ bắt đầu bằng '\/'. Mỗi hồ sơ (phiếu hoàn hàng\/tranh chấp, khiếu nại, báo cáo) tối đa 6 URL cho cả hồ sơ, tính gộp mọi lần gửi của mọi bên. Chưa có API upload; backend không tải hay diễn giải URL."
+                "URL ảnh\/video bằng chứng (R-14, R-19): https tuyệt đối hoặc đường dẫn nội bộ bắt đầu bằng '\/'. Mỗi hồ sơ (phiếu hoàn hàng\/tranh chấp, khiếu nại, báo cáo) tối đa 6 URL cho cả hồ sơ, tính gộp mọi lần gửi của mọi bên. Client tải file qua POST \/api\/v1\/uploads\/signature (Cloudinary, purpose evidence) rồi gửi URL; backend không tải hay diễn giải URL."
               )
           )
           .describe("Bằng chứng của shop; có thể rỗng."),
@@ -11406,7 +11705,7 @@ export const SellerOrdersRefuseSellerReturnBody = zod
           .max(sellerOrdersRefuseSellerReturnBodyEvidenceUrlsItemMax)
           .regex(sellerOrdersRefuseSellerReturnBodyEvidenceUrlsItemRegExp)
           .describe(
-            "URL ảnh\/video bằng chứng (R-14, R-19): https tuyệt đối hoặc đường dẫn nội bộ bắt đầu bằng '\/'. Mỗi hồ sơ (phiếu hoàn hàng\/tranh chấp, khiếu nại, báo cáo) tối đa 6 URL cho cả hồ sơ, tính gộp mọi lần gửi của mọi bên. Chưa có API upload; backend không tải hay diễn giải URL."
+            "URL ảnh\/video bằng chứng (R-14, R-19): https tuyệt đối hoặc đường dẫn nội bộ bắt đầu bằng '\/'. Mỗi hồ sơ (phiếu hoàn hàng\/tranh chấp, khiếu nại, báo cáo) tối đa 6 URL cho cả hồ sơ, tính gộp mọi lần gửi của mọi bên. Client tải file qua POST \/api\/v1\/uploads\/signature (Cloudinary, purpose evidence) rồi gửi URL; backend không tải hay diễn giải URL."
           )
       )
       .max(sellerOrdersRefuseSellerReturnBodyEvidenceUrlsMax)
@@ -11481,7 +11780,7 @@ export const SellerOrdersRefuseSellerReturnResponse = zod
           .max(sellerOrdersRefuseSellerReturnResponseEvidenceUrlsItemMax)
           .regex(sellerOrdersRefuseSellerReturnResponseEvidenceUrlsItemRegExp)
           .describe(
-            "URL ảnh\/video bằng chứng (R-14, R-19): https tuyệt đối hoặc đường dẫn nội bộ bắt đầu bằng '\/'. Mỗi hồ sơ (phiếu hoàn hàng\/tranh chấp, khiếu nại, báo cáo) tối đa 6 URL cho cả hồ sơ, tính gộp mọi lần gửi của mọi bên. Chưa có API upload; backend không tải hay diễn giải URL."
+            "URL ảnh\/video bằng chứng (R-14, R-19): https tuyệt đối hoặc đường dẫn nội bộ bắt đầu bằng '\/'. Mỗi hồ sơ (phiếu hoàn hàng\/tranh chấp, khiếu nại, báo cáo) tối đa 6 URL cho cả hồ sơ, tính gộp mọi lần gửi của mọi bên. Client tải file qua POST \/api\/v1\/uploads\/signature (Cloudinary, purpose evidence) rồi gửi URL; backend không tải hay diễn giải URL."
           )
       )
       .describe("Bằng chứng người mua gửi kèm yêu cầu."),
@@ -11554,7 +11853,7 @@ export const SellerOrdersRefuseSellerReturnResponse = zod
                 sellerOrdersRefuseSellerReturnResponseRefusalOneEvidenceUrlsItemRegExp
               )
               .describe(
-                "URL ảnh\/video bằng chứng (R-14, R-19): https tuyệt đối hoặc đường dẫn nội bộ bắt đầu bằng '\/'. Mỗi hồ sơ (phiếu hoàn hàng\/tranh chấp, khiếu nại, báo cáo) tối đa 6 URL cho cả hồ sơ, tính gộp mọi lần gửi của mọi bên. Chưa có API upload; backend không tải hay diễn giải URL."
+                "URL ảnh\/video bằng chứng (R-14, R-19): https tuyệt đối hoặc đường dẫn nội bộ bắt đầu bằng '\/'. Mỗi hồ sơ (phiếu hoàn hàng\/tranh chấp, khiếu nại, báo cáo) tối đa 6 URL cho cả hồ sơ, tính gộp mọi lần gửi của mọi bên. Client tải file qua POST \/api\/v1\/uploads\/signature (Cloudinary, purpose evidence) rồi gửi URL; backend không tải hay diễn giải URL."
               )
           )
           .describe("Bằng chứng của shop; có thể rỗng."),
@@ -12227,7 +12526,10 @@ export const ProductsCreateBody = zod.object({
   shopCategoryIds: zod
     .array(zod.string().regex(productsCreateBodyShopCategoryIdsItemRegExp))
     .max(productsCreateBodyShopCategoryIdsMax)
-    .optional(),
+    .optional()
+    .describe(
+      "Danh mục shop không trùng; chọn danh mục con thì danh mục cha được tự thêm."
+    ),
   imageUrls: zod
     .array(
       zod
@@ -12364,11 +12666,15 @@ export const ProductsGetProductResponse = zod
           .max(productsGetProductResponseTwoImageUrlsItemMax)
           .regex(productsGetProductResponseTwoImageUrlsItemRegExp)
       ),
-      shopCategoryIds: zod.array(
-        zod
-          .string()
-          .regex(productsGetProductResponseTwoShopCategoryIdsItemRegExp)
-      ),
+      shopCategoryIds: zod
+        .array(
+          zod
+            .string()
+            .regex(productsGetProductResponseTwoShopCategoryIdsItemRegExp)
+        )
+        .describe(
+          "Danh mục shop hiệu lực của sản phẩm; danh mục cha của mọi danh mục con được chọn luôn có mặt."
+        ),
       tags: zod.array(zod.string()),
       specifications: zod.array(
         zod.object({
@@ -12503,7 +12809,10 @@ export const ProductsUpdateBody = zod.object({
   shopCategoryIds: zod
     .array(zod.string().regex(productsUpdateBodyShopCategoryIdsItemRegExp))
     .max(productsUpdateBodyShopCategoryIdsMax)
-    .optional(),
+    .optional()
+    .describe(
+      "Thay toàn bộ danh mục shop; chọn danh mục con thì danh mục cha được tự thêm."
+    ),
   imageUrls: zod
     .array(
       zod
@@ -12610,9 +12919,13 @@ export const ProductsUpdateResponse = zod
           .max(productsUpdateResponseTwoImageUrlsItemMax)
           .regex(productsUpdateResponseTwoImageUrlsItemRegExp)
       ),
-      shopCategoryIds: zod.array(
-        zod.string().regex(productsUpdateResponseTwoShopCategoryIdsItemRegExp)
-      ),
+      shopCategoryIds: zod
+        .array(
+          zod.string().regex(productsUpdateResponseTwoShopCategoryIdsItemRegExp)
+        )
+        .describe(
+          "Danh mục shop hiệu lực của sản phẩm; danh mục cha của mọi danh mục con được chọn luôn có mặt."
+        ),
       tags: zod.array(zod.string()),
       specifications: zod.array(
         zod.object({
@@ -13253,6 +13566,10 @@ export const SellerStoreReviewsListSellerReviewsResponse = zod.object({
         .describe(
           "Tên hiển thị của người mua trong phạm vi đơn hàng của gian hàng."
         ),
+      buyerAvatarUrl: zod
+        .string()
+        .nullable()
+        .describe("Ảnh đại diện của người mua; null khi chưa có."),
       createdAt: zod.iso.datetime({ offset: true }),
       reply: zod
         .object({
@@ -13460,7 +13777,10 @@ export const SellerShortVideosCreateBody = zod.object({
     .string()
     .max(sellerShortVideosCreateBodyCoverImageUrlOneMax)
     .regex(sellerShortVideosCreateBodyCoverImageUrlOneRegExp)
-    .describe("URL ảnh bìa."),
+    .nullish()
+    .describe(
+      "URL ảnh bìa; bỏ trống hoặc null khi video là Cloudinary của hệ thống thì API lấy khung hình giây 1 (...\/video\/upload\/so_1\/<public_id>.jpg). Video ngoài hệ thống bắt buộc có ảnh bìa, thiếu trả 400 COVER_IMAGE_REQUIRED."
+    ),
   productIds: zod
     .array(zod.string().regex(sellerShortVideosCreateBodyProductIdsItemRegExp))
     .max(sellerShortVideosCreateBodyProductIdsMax)
@@ -13546,9 +13866,9 @@ export const sellerShortVideosUpdateBodyVideoUrlMax = 255
 export const sellerShortVideosUpdateBodyVideoUrlRegExp = new RegExp(
   "^(?!.\*\\x5c)(https:\/\/[^\/\\s]+\/|\/(?!\/))[^\\s]\*$"
 )
-export const sellerShortVideosUpdateBodyCoverImageUrlMax = 255
+export const sellerShortVideosUpdateBodyCoverImageUrlOneMax = 255
 
-export const sellerShortVideosUpdateBodyCoverImageUrlRegExp = new RegExp(
+export const sellerShortVideosUpdateBodyCoverImageUrlOneRegExp = new RegExp(
   "^(?!.\*\\x5c)(https:\/\/[^\/\\s]+\/|\/(?!\/))[^\\s]\*$"
 )
 export const sellerShortVideosUpdateBodyProductIdsItemRegExp = new RegExp(
@@ -13571,9 +13891,12 @@ export const SellerShortVideosUpdateBody = zod.object({
     .optional(),
   coverImageUrl: zod
     .string()
-    .max(sellerShortVideosUpdateBodyCoverImageUrlMax)
-    .regex(sellerShortVideosUpdateBodyCoverImageUrlRegExp)
-    .optional(),
+    .max(sellerShortVideosUpdateBodyCoverImageUrlOneMax)
+    .regex(sellerShortVideosUpdateBodyCoverImageUrlOneRegExp)
+    .nullish()
+    .describe(
+      "Không gửi: giữ ảnh bìa hiện tại, trừ khi ảnh bìa đang là khung hình tự lấy của video cũ và videoUrl đổi thì lấy lại từ video mới. null: lấy khung hình từ video (mới hoặc hiện tại) nếu là Cloudinary của hệ thống, ngược lại 400 COVER_IMAGE_REQUIRED."
+    ),
   productIds: zod
     .array(zod.string().regex(sellerShortVideosUpdateBodyProductIdsItemRegExp))
     .max(sellerShortVideosUpdateBodyProductIdsMax)
@@ -13633,6 +13956,9 @@ export const SellerShortVideosRemoveParams = zod.object({
   videoId: zod.string().regex(sellerShortVideosRemovePathVideoIdRegExp),
 })
 
+/**
+ * Gửi lại hồ sơ cửa hàng ChuaNop/TuChoi để duyệt. Cần đã lưu hồ sơ chủ (400 OWNER_PROFILE_REQUIRED); nhân viên có quyền duyệt nhận thông báo trong cùng giao dịch.
+ */
 export const sellerStoreSubmissionSubmitPathStoreIdRegExp = new RegExp(
   "^[1-9][0-9]{0,18}$"
 )
@@ -15205,17 +15531,146 @@ export const ShopSupportCasesAddCaseEvidenceBody = zod
           .max(shopSupportCasesAddCaseEvidenceBodyEvidenceUrlsItemMax)
           .regex(shopSupportCasesAddCaseEvidenceBodyEvidenceUrlsItemRegExp)
           .describe(
-            "URL ảnh\/video bằng chứng (R-14, R-19): https tuyệt đối hoặc đường dẫn nội bộ bắt đầu bằng '\/'. Mỗi hồ sơ (phiếu hoàn hàng\/tranh chấp, khiếu nại, báo cáo) tối đa 6 URL cho cả hồ sơ, tính gộp mọi lần gửi của mọi bên. Chưa có API upload; backend không tải hay diễn giải URL."
+            "URL ảnh\/video bằng chứng (R-14, R-19): https tuyệt đối hoặc đường dẫn nội bộ bắt đầu bằng '\/'. Mỗi hồ sơ (phiếu hoàn hàng\/tranh chấp, khiếu nại, báo cáo) tối đa 6 URL cho cả hồ sơ, tính gộp mọi lần gửi của mọi bên. Client tải file qua POST \/api\/v1\/uploads\/signature (Cloudinary, purpose evidence) rồi gửi URL; backend không tải hay diễn giải URL."
           )
       )
       .max(shopSupportCasesAddCaseEvidenceBodyEvidenceUrlsMax)
       .optional()
       .describe(
-        "URL ảnh\/video bổ sung. Tổng URL của cả hồ sơ (mọi lần gửi của mọi bên, gồm bằng chứng yêu cầu hoàn\/từ chối của shop với tranh chấp) không vượt 6 (R-19); vượt trả 409 EVIDENCE_LIMIT_EXCEEDED. Chưa có API upload."
+        "URL ảnh\/video bổ sung. Tổng URL của cả hồ sơ (mọi lần gửi của mọi bên, gồm bằng chứng yêu cầu hoàn\/từ chối của shop với tranh chấp) không vượt 6 (R-19); vượt trả 409 EVIDENCE_LIMIT_EXCEEDED. Tải file qua POST \/api\/v1\/uploads\/signature (purpose evidence)."
       ),
   })
   .describe(
     "Cần ít nhất một trong note hoặc evidenceUrls không rỗng; thiếu cả hai trả 400."
+  )
+
+/**
+ * Cấp chữ ký tải lên Cloudinary theo mục đích và vai trò. 400 khi purpose hoặc ngữ cảnh sai, 403 khi vai trò không được dùng purpose, 404 khi mã ngữ cảnh không thuộc người gọi, 503 UPLOAD_UNAVAILABLE khi máy chủ chưa cấu hình Cloudinary.
+ */
+export const shopUploadsCreateUploadSignatureBodyStoreCodeOneRegExp =
+  new RegExp("^[A-Za-z0-9]{1,20}$")
+export const shopUploadsCreateUploadSignatureBodyProductCodeOneRegExp =
+  new RegExp("^[A-Za-z0-9]{1,20}$")
+export const shopUploadsCreateUploadSignatureBodyCaseCodeOneRegExp = new RegExp(
+  "^[A-Za-z0-9]{1,20}(-[1-9][0-9]{0,3})?$"
+)
+export const shopUploadsCreateUploadSignatureBodyOrderCodeOneRegExp =
+  new RegExp("^[A-Za-z0-9]{1,20}$")
+export const shopUploadsCreateUploadSignatureBodyVideoIdOneRegExp = new RegExp(
+  "^[1-9][0-9]{0,18}$"
+)
+export const shopUploadsCreateUploadSignatureBodyNameMax = 60
+
+export const ShopUploadsCreateUploadSignatureBody = zod
+  .object({
+    purpose: zod.enum([
+      "store-image",
+      "store-banner",
+      "product-image",
+      "variant-image",
+      "video",
+      "video-cover",
+      "identity",
+      "evidence",
+      "review-image",
+      "avatar",
+    ]),
+    storeCode: zod
+      .string()
+      .regex(shopUploadsCreateUploadSignatureBodyStoreCodeOneRegExp)
+      .describe(
+        "Mã nghiệp vụ công khai dùng trên URL trình duyệt (sản phẩm SP…, gian hàng CH…, đơn shop DS…): chỉ gồm chữ và số, tối đa 20 ký tự. Backend lưu chữ in hoa và tra cứu không phân biệt hoa thường."
+      )
+      .optional()
+      .describe("Mã gian hàng (CH…) thuộc người bán."),
+    productCode: zod
+      .string()
+      .regex(shopUploadsCreateUploadSignatureBodyProductCodeOneRegExp)
+      .describe(
+        "Mã nghiệp vụ công khai dùng trên URL trình duyệt (sản phẩm SP…, gian hàng CH…, đơn shop DS…): chỉ gồm chữ và số, tối đa 20 ký tự. Backend lưu chữ in hoa và tra cứu không phân biệt hoa thường."
+      )
+      .optional()
+      .describe("Mã sản phẩm (SP…) thuộc gian hàng của người bán."),
+    caseCode: zod
+      .string()
+      .regex(shopUploadsCreateUploadSignatureBodyCaseCodeOneRegExp)
+      .describe(
+        "Mã hồ sơ công khai cho URL trình duyệt: báo cáo dùng mã báo cáo (BC…), tranh chấp dùng mã tranh chấp (TC…); khiếu nại dùng <mã đơn>-<n> với mã đơn shop (DS…) khi khiếu nại nhắm một đơn shop, ngược lại mã đơn chính (DH…), hoặc KN khi khiếu nại không gắn đơn, và n là thứ tự (từ 1) của khiếu nại trong các khiếu nại của cùng người mua cho cùng đơn đó theo thời điểm gửi rồi ID. Tra cứu không phân biệt hoa thường."
+      )
+      .optional()
+      .describe(
+        "Mã hồ sơ: hoàn hàng (HH…), tranh chấp (TC…), báo cáo (BC…) hoặc khiếu nại (<mã đơn>-<n>). Người mua cần là chủ hồ sơ; người bán chỉ dùng hoàn hàng\/tranh chấp của gian hàng mình."
+      ),
+    orderCode: zod
+      .string()
+      .regex(shopUploadsCreateUploadSignatureBodyOrderCodeOneRegExp)
+      .describe(
+        "Mã nghiệp vụ công khai dùng trên URL trình duyệt (sản phẩm SP…, gian hàng CH…, đơn shop DS…): chỉ gồm chữ và số, tối đa 20 ký tự. Backend lưu chữ in hoa và tra cứu không phân biệt hoa thường."
+      )
+      .optional()
+      .describe("Mã đơn shop (DS…) của người mua, cho ảnh đánh giá."),
+    videoId: zod
+      .string()
+      .regex(shopUploadsCreateUploadSignatureBodyVideoIdOneRegExp)
+      .describe(
+        "ID bigint dương PostgreSQL truyền qua HTTP dạng chuỗi thập phân."
+      )
+      .optional()
+      .describe("ID video ngắn thuộc gian hàng của người bán."),
+    name: zod
+      .string()
+      .min(1)
+      .max(shopUploadsCreateUploadSignatureBodyNameMax)
+      .optional()
+      .describe(
+        "Nhãn ngắn để đặt tên file (ví dụ tên biến thể, mat-truoc\/mat-sau cho CCCD); được chuyển thành chữ thường không dấu."
+      ),
+  })
+  .describe(
+    "Mục đích tải lên quyết định thư mục, loại tài nguyên và quyền: người bán dùng store-image, store-banner, product-image, variant-image, video (video ngắn), video-cover, identity (ảnh CCCD, riêng tư) và evidence; người mua dùng evidence, review-image và avatar (ảnh đại diện, luôn vào thư mục anha\/nguoi-mua\/<chuỗi ổn định theo tài khoản>\/, không nhận ngữ cảnh). Mục đích ngoài vai trò trả 403.\n\nNgữ cảnh tùy chọn đặt file thẳng vào thư mục cuối theo mã nghiệp vụ: store-image\/store-banner dùng storeCode; product-image\/variant-image dùng productCode (storeCode nếu gửi phải khớp); video\/video-cover dùng videoId (storeCode nếu gửi phải khớp); evidence dùng caseCode; review-image dùng orderCode; identity luôn vào thư mục riêng của người bán. Trường ngữ cảnh không thuộc purpose trả 400 UPLOAD_CONTEXT_MISMATCH; mã không tồn tại hoặc không thuộc người gọi trả 404. Thiếu ngữ cảnh thì file vào thư mục tạm anha\/tam\/<id người dùng>\/… và được chuyển vào thư mục cuối khi lưu bản ghi."
+  )
+
+export const ShopUploadsCreateUploadSignatureResponse = zod
+  .object({
+    uploadUrl: zod
+      .string()
+      .describe(
+        "Địa chỉ tải lên https:\/\/api.cloudinary.com\/v1_1\/<cloudName>\/<resourceType>\/upload."
+      ),
+    cloudName: zod.string(),
+    apiKey: zod
+      .string()
+      .describe(
+        "API key công khai của tài khoản Cloudinary, gửi trong trường api_key; không phải secret."
+      ),
+    timestamp: zod.number().describe("Giây Unix (UTC) lúc ký."),
+    signature: zod
+      .string()
+      .describe("SHA-1 hex theo thuật toán chữ ký tải lên của Cloudinary."),
+    publicId: zod
+      .string()
+      .describe(
+        "public_id đầy đủ (gồm thư mục, không có đuôi) client gửi trong trường public_id: thư mục cuối theo mã nghiệp vụ khi có ngữ cảnh, ngược lại anha\/tam\/<id người dùng>\/<purpose>\/<ngẫu nhiên>."
+      ),
+    resourceType: zod.enum(["image", "video"]),
+    deliveryType: zod
+      .enum(["upload", "authenticated"])
+      .describe(
+        "authenticated cho ảnh CCCD (không xem được qua URL công khai; API trả URL có chữ ký cho người được phép xem), upload cho các mục đích còn lại."
+      ),
+    allowedFormats: zod
+      .array(zod.string())
+      .describe(
+        "Định dạng được nhận: ảnh jpg, jpeg, png, webp; video mp4, webm. Cloudinary từ chối định dạng khác."
+      ),
+    maxBytes: zod
+      .number()
+      .describe(
+        "Dung lượng tối đa client cần kiểm tra trước khi tải: ảnh 5 MB, video 50 MB. Cloudinary không thực thi giới hạn này qua chữ ký."
+      ),
+  })
+  .describe(
+    "Chữ ký tải trực tiếp lên Cloudinary (signed direct upload): trình duyệt POST multipart tới uploadUrl với các trường file, api_key = apiKey, timestamp, signature, public_id = publicId, allowed_formats = allowedFormats nối bằng dấu phẩy và type = deliveryType, giữ nguyên giá trị đã ký. API chỉ ký, không nhận file; chữ ký hết hạn khoảng 1 giờ sau timestamp. Sau khi tải xong, client gửi secure_url Cloudinary trả về vào trường URL của API nghiệp vụ như trước."
   )
 
 /**

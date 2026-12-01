@@ -9,8 +9,11 @@ import { RedisService } from "../src/infrastructure/redis/redis.service.js"
 import { AccessTokenGuard } from "../src/modules/auth/access-token.guard.js"
 import { JwtService } from "../src/modules/auth/jwt.service.js"
 import { SellerStoresController } from "../src/modules/seller-account/seller-stores.controller.js"
+import { SellerStoreRegistrationService } from "../src/modules/seller-account/seller-store-registration.service.js"
 import { SellerStoresService } from "../src/modules/seller-account/seller-stores.service.js"
+import { NotificationWriter } from "../src/modules/shop-notifications/notification-writer.service.js"
 import { StoreOrderClosureService } from "../src/modules/seller-orders/store-order-closure.service.js"
+import { mediaProviders } from "./media-test.js"
 
 const fixture = (id: bigint, owner: bigint) => ({
   idCuaHang: id,
@@ -94,7 +97,11 @@ describe("API thông tin và giao diện cửa hàng Seller", () => {
     const module = await Test.createTestingModule({
       controllers: [SellerStoresController],
       providers: [
+        ...mediaProviders(),
         SellerStoresService,
+        // Tạo cửa hàng được kiểm thử ở seller-store-registration.spec.ts.
+        SellerStoreRegistrationService,
+        NotificationWriter,
         // Tạm đóng/mở lại được kiểm thử với dịch vụ thật ở seller-store-status.spec.ts.
         {
           provide: StoreOrderClosureService,

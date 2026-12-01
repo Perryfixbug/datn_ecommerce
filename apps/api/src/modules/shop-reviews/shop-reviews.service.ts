@@ -12,6 +12,8 @@ import type {
 } from "../../../../../packages/api-contract/src/generated/shop.js"
 import { Prisma } from "../../../generated/prisma/client.js"
 import { PrismaService } from "../../infrastructure/database/prisma.service.js"
+import { mediaPaths } from "../../common/media-path.js"
+import { MediaService } from "../media/media.service.js"
 import { NotificationWriter } from "../shop-notifications/notification-writer.service.js"
 import {
   maskName,
@@ -206,8 +208,40 @@ function alreadyReviewed(): never {
 export class ShopReviewsService {
   constructor(
     private readonly db: PrismaService,
-    private readonly notifications: NotificationWriter
+    private readonly notifications: NotificationWriter,
+    private readonly media: MediaService
   ) {}
+
+  /**
+   * Ảnh đánh giá tải tạm chuyển vào anha/danh-gia/<mã đơn shop>/anh-<n>; mã đơn
+   * đọc ngoài giao dịch, đơn không thuộc người mua thì không chuyển (giao dịch trả 404).
+   */
+  private async withReviewImages<T>(
+    buyerId: bigint,
+    key: { idDonHang: bigint; idCuaHang: bigint },
+    input: ReviewInput,
+    write: (input: ReviewInput) => Promise<T>
+  ) {
+    const order = await this.db.donHangRieng.findFirst({
+      where: { ...key, donHang: { idNguoiMua: buyerId } },
+      select: { maDonHangRieng: true },
+    })
+    const code = order?.maDonHangRieng
+    const moves = code
+      ? (input.imageUrls ?? []).map((url, index) => ({
+          url,
+          to: `${mediaPaths.review(code)}/anh-${index + 1}`,
+        }))
+      : []
+    return this.media.commit(buyerId, moves, (resolve) =>
+      write({
+        ...input,
+        ...(input.imageUrls
+          ? { imageUrls: input.imageUrls.map((url) => resolve(url)) }
+          : {}),
+      })
+    )
+  }
 
   async listProductReviews(
     rawProductId: string,
@@ -411,36 +445,44 @@ export class ShopReviewsService {
   ): Promise<OwnReview> {
     const key = this.key(rawOrderId, rawStoreId)
     const idBienThe = bigintId(input.variantId, "variantId")
-    return this.unique(() =>
-      this.db.$transaction(async (tx) => {
-        const order = await this.order(tx, buyerId, key)
-        this.requireOpen(order)
-        const line = order.danhSachChiTietDonHang.find(
-          (item) => item.idBienThe === idBienThe
-        )
-        if (!line)
-          throw new BadRequestException({
-            code: "VARIANT_NOT_IN_ORDER",
-            message: "Biến thể không thuộc đơn shop này",
+    return this.withReviewImages(buyerId, key, input, (input) =>
+      this.unique(() =>
+        this.db.$transaction(async (tx) => {
+          const order = await this.order(tx, buyerId, key)
+          this.requireOpen(order)
+          const line = order.danhSachChiTietDonHang.find(
+            (item) => item.idBienThe === idBienThe
+          )
+          if (!line)
+            throw new BadRequestException({
+              code: "VARIANT_NOT_IN_ORDER",
+              message: "Biến thể không thuộc đơn shop này",
+            })
+          if (line.danhGia) alreadyReviewed()
+          const now = new Date()
+          const row = await tx.danhGia.create({
+            data: {
+              ...key,
+              idBienThe,
+              soSao: input.rating,
+              noiDung: input.content.trim(),
+              anh: input.imageUrls ?? [],
+              thoiGianDanhGia: now,
+              updatedAt: now,
+            },
+            select: ownProductSelect,
           })
-        if (line.danhGia) alreadyReviewed()
-        const now = new Date()
-        const row = await tx.danhGia.create({
-          data: {
-            ...key,
-            idBienThe,
-            soSao: input.rating,
-            noiDung: input.content.trim(),
-            anh: input.imageUrls ?? [],
-            thoiGianDanhGia: now,
-            updatedAt: now,
-          },
-          select: ownProductSelect,
+          const review = ownProductReview(row)
+          await this.notifySeller(
+            tx,
+            order,
+            key.idCuaHang,
+            review.reviewId,
+            now
+          )
+          return review
         })
-        const review = ownProductReview(row)
-        await this.notifySeller(tx, order, key.idCuaHang, review.reviewId, now)
-        return review
-      })
+      )
     )
   }
 
@@ -451,27 +493,35 @@ export class ShopReviewsService {
     input: ReviewInput
   ): Promise<OwnReview> {
     const key = this.key(rawOrderId, rawStoreId)
-    return this.unique(() =>
-      this.db.$transaction(async (tx) => {
-        const order = await this.order(tx, buyerId, key)
-        this.requireOpen(order)
-        if (order.danhGiaCuaHang) alreadyReviewed()
-        const now = new Date()
-        const row = await tx.danhGiaCuaHang.create({
-          data: {
-            ...key,
-            soSao: input.rating,
-            noiDung: input.content.trim(),
-            anh: input.imageUrls ?? [],
-            thoiGianDanhGia: now,
-            updatedAt: now,
-          },
-          select: ownStoreSelect,
+    return this.withReviewImages(buyerId, key, input, (input) =>
+      this.unique(() =>
+        this.db.$transaction(async (tx) => {
+          const order = await this.order(tx, buyerId, key)
+          this.requireOpen(order)
+          if (order.danhGiaCuaHang) alreadyReviewed()
+          const now = new Date()
+          const row = await tx.danhGiaCuaHang.create({
+            data: {
+              ...key,
+              soSao: input.rating,
+              noiDung: input.content.trim(),
+              anh: input.imageUrls ?? [],
+              thoiGianDanhGia: now,
+              updatedAt: now,
+            },
+            select: ownStoreSelect,
+          })
+          const review = ownStoreReview(row)
+          await this.notifySeller(
+            tx,
+            order,
+            key.idCuaHang,
+            review.reviewId,
+            now
+          )
+          return review
         })
-        const review = ownStoreReview(row)
-        await this.notifySeller(tx, order, key.idCuaHang, review.reviewId, now)
-        return review
-      })
+      )
     )
   }
 

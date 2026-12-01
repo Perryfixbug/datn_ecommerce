@@ -22,7 +22,10 @@ export interface SellerProductsProductUpdate {
    */
   description?: string
   categoryId?: BuyerAccountAddressId
-  /** @maxItems 100 */
+  /**
+   * Thay toàn bộ danh mục shop; chọn danh mục con thì danh mục cha được tự thêm.
+   * @maxItems 100
+   */
   shopCategoryIds?: BuyerAccountAddressId[]
   /**
    * @minItems 1

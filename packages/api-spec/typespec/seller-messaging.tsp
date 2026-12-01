@@ -9,6 +9,7 @@ alias Id = Account.AddressId;
 
 model BuyerParty {
   @doc("Tên hiển thị của người mua; không trả email hoặc số điện thoại.") name: string;
+  @doc("Ảnh đại diện của người mua; null khi chưa có.") avatarUrl: string | null;
 }
 
 model SellerConversation {

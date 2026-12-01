@@ -768,6 +768,14 @@ describe("API đơn hàng và hoàn hàng người bán (S-024–S-031)", () => 
       xa: "Phường Ba Đình",
       diaChiChiTiet: "Số 1",
     })
+    // Hồ sơ chủ đủ thuế và CCCD là điều kiện gửi duyệt.
+    fake.table("nguoiBan").push({
+      idNguoiBan: SELLER,
+      loaiThue: "CaNhan",
+      soCCCD: "001234567890",
+      matTruocCCCD: "/cccd/truoc.jpg",
+      matSauCCCD: "/cccd/sau.jpg",
+    })
     await http()
       .post("/api/v1/seller/stores/10/submission")
       .set("Authorization", tokens.get(SELLER)!)

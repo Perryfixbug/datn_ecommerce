@@ -14,8 +14,12 @@ import {
 import { Prisma } from "../../../generated/prisma/client.js"
 import { PrismaService } from "../../infrastructure/database/prisma.service.js"
 import { StoreOrderClosureService } from "../seller-orders/store-order-closure.service.js"
+import { CloudinaryConfigService } from "../media/cloudinary-config.service.js"
 
+import { signNullableDeliveryUrl } from "../../common/cloudinary-url.js"
 import { storeId } from "../../common/store-id.js"
+import { maskIdNumber } from "../seller-account/owner-profile.js"
+import { hasStorePermission } from "./store-permissions.guard.js"
 
 export type StoreQuery = z.infer<typeof StoresListAdminStoresQueryParams>
 export type StoreAction = "approval" | "rejection" | "lock" | "unlock"
@@ -46,7 +50,8 @@ function summary(store: Store) {
 export class AdminStoresService {
   constructor(
     private readonly db: PrismaService,
-    private readonly closure: StoreOrderClosureService
+    private readonly closure: StoreOrderClosureService,
+    private readonly cloudinary: CloudinaryConfigService
   ) {}
 
   async list(query: StoreQuery) {
@@ -83,13 +88,21 @@ export class AdminStoresService {
     )
   }
 
-  async detail(id: bigint) {
-    const store = await this.db.cuaHang.findUnique({
-      where: { idCuaHang: id },
-      include,
-    })
+  async detail(id: bigint, viewerId: bigint) {
+    const [store, viewer] = await Promise.all([
+      this.db.cuaHang.findUnique({ where: { idCuaHang: id }, include }),
+      this.db.nhanVienSan.findUnique({
+        where: { idNhanVien: viewerId },
+        select: { chucVu: true },
+      }),
+    ])
     if (!store) this.notFound()
     const seller = store.nguoiBan
+    // Ảnh CCCD chỉ cho nhân viên có quyền duyệt; số CCCD luôn che (A-002).
+    const reviewer =
+      !!viewer && hasStorePermission(viewer.chucVu, "stores.review")
+    // Ảnh CCCD Cloudinary riêng tư được ký URL chỉ cho người duyệt.
+    const cloudinary = reviewer ? this.cloudinary.get() : null
     return StoresGetAdminStoreResponse.parse({
       ...summary(store),
       description: store.moTa,
@@ -101,6 +114,13 @@ export class AdminStoresService {
         taxType: seller.loaiThue,
         companyName: seller.tenDoanhNghiep,
         taxCode: seller.maSoThue,
+        idNumberMasked: maskIdNumber(seller.soCCCD),
+        idFrontUrl: reviewer
+          ? signNullableDeliveryUrl(seller.matTruocCCCD, cloudinary)
+          : null,
+        idBackUrl: reviewer
+          ? signNullableDeliveryUrl(seller.matSauCCCD, cloudinary)
+          : null,
         rejectionReason: store.lyDoTuChoi,
         submittedAt: store.thoiGianNop?.toISOString() ?? null,
         reviewedAt: store.thoiGianDuyet?.toISOString() ?? null,

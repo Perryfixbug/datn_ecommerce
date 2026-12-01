@@ -14,7 +14,7 @@ Trạng thái **CÓ HỢP ĐỒNG** — đã có TypeSpec, chưa có handler Nes
 ### Request
 
 - Path `orderId`, `storeId`: bigint dương dạng chuỗi.
-- Body POST `ProductReviewInput`: `productId` (sản phẩm có dòng hàng trong đơn shop), `rating` 1–5, `content` 1–2000 ký tự có ký tự khác khoảng trắng, `imageUrls` tối đa 6 URL (`https://…` hoặc đường dẫn tương đối, tối đa 255 ký tự; chưa có API upload).
+- Body POST `ProductReviewInput`: `productId` (sản phẩm có dòng hàng trong đơn shop), `rating` 1–5, `content` 1–2000 ký tự có ký tự khác khoảng trắng, `imageUrls` tối đa 6 URL (`https://…` hoặc đường dẫn tương đối, tối đa 255 ký tự; tải ảnh qua `POST /api/v1/uploads/signature` với purpose `review-image`, xem [hướng dẫn](../../guides/media-uploads.md)).
 
 ### Response thành công
 

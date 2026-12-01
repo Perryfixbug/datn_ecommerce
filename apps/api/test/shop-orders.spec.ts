@@ -28,6 +28,7 @@ import {
   createShopApp,
   seed,
 } from "./shop-test-app.js"
+import { cloudinaryEnv, fakeCloudinary, tempUrl } from "./media-test.js"
 
 type Row = Record<string, unknown>
 
@@ -131,13 +132,16 @@ describe("API đơn hàng người mua (C-038–C-043)", () => {
   let app: INestApplication
   let fake: FakeDb
   const tokens = new Map<bigint, string>()
+  const cloud = fakeCloudinary()
 
   beforeAll(async () => {
     fake = new FakeDb()
     const created = await createShopApp(
       fake,
       [ShopOrdersController],
-      [ShopOrdersService, OrderLifecycleService]
+      [ShopOrdersService, OrderLifecycleService],
+      cloudinaryEnv,
+      cloud.fetch
     )
     app = created.app
     tokens.set(BUYER_A, await created.token(BUYER_A))
@@ -458,6 +462,28 @@ describe("API đơn hàng người mua (C-038–C-043)", () => {
     expect(
       fake.table("giaoDichVi").filter((row) => row.loai === "NhanTien")
     ).toHaveLength(1)
+  })
+
+  it("chuyển bằng chứng tạm vào thư mục hồ sơ hoàn hàng khi gửi yêu cầu", async () => {
+    cloud.calls.length = 0
+    addOrder({ id: 900n, status: "DaGiao", deliveredAt: at(-1) })
+    const created = await post("/900/stores/10/return", {
+      ...returnBody,
+      evidenceUrls: [evidence[0], tempUrl(BUYER_A, "evidence/e1")],
+    }).expect(201)
+    const code = fake.table("hoanHang")[0]!.maHoanHang as string
+    const urls = created.body.evidenceUrls as string[]
+    expect(urls[0]).toBe(evidence[0])
+    expect(urls[1]).toMatch(
+      new RegExp(
+        "^https://res\\.cloudinary\\.com/anha-test/image/upload/v2/anha/ho-so/" +
+          code +
+          "/bang-chung-2-[a-z0-9]{6}\\.jpg$"
+      )
+    )
+    expect(fake.table("bangChungHoSo")[0]!.urls).toEqual(urls)
+    // Chỉ ảnh tạm được đổi tên; URL khác giữ nguyên.
+    expect(cloud.calls).toHaveLength(1)
   })
 
   it("yêu cầu hoàn, tự chấp nhận sau 3 ngày, gửi hàng trả và gọi lặp", async () => {

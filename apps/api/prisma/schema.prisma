@@ -74,6 +74,7 @@ model NguoiMua {
   idNguoiMua    BigInt   @id(map: "pk_nguoimua") @db.BigInt
   hangThanhVien String   @default("Dong") @db.VarChar(30)
   diemTichLuy   Int      @default(0) @db.Integer
+  anhDaiDien    String?  @db.VarChar(255)
   updatedAt     DateTime @default(now()) @db.Timestamp(0)
 
   nguoiDung               NguoiDung         @relation("NguoiMua_NguoiDung_idNguoiMua", fields: [idNguoiMua], references: [idNguoiDung], onDelete: Restrict, onUpdate: NoAction, map: "NguoiMua_idNguoiMua_fkey")
@@ -183,6 +184,7 @@ model GiaoDichVi {
 
 model CuaHang {
   // CHECK ck_cuahang_trangthai: trangThai IN ('HoatDong','TamDong','BiKhoa')
+  // CHECK ck_cuahang_xacminh: trangThaiXacMinh IN ('ChuaNop','ChoDuyet','DaXacMinh','TuChoi')
   // CHECK ck_cuahang_matinh: maTinh IS NULL OR maTinh ~ '^[0-9]{2}$'
 
   idCuaHang        BigInt    @id(map: "pk_cuahang") @db.BigInt

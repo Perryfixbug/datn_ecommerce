@@ -62,17 +62,27 @@ describe("HTTP danh mục riêng của cửa hàng", () => {
   function withCount(row: Category) {
     return {
       ...row,
-      _count: {
-        danhSachChiTietDanhMuc: links.filter(
+      danhSachChiTietDanhMuc: links
+        .filter(
           (link) =>
             link.idDanhMucShop === row.idDanhMucShop &&
             products.some(
               (product) =>
                 product.idSanPham === link.idSanPham && !product.deletedAt
             )
-        ).length,
-      },
+        )
+        .map((link) => ({ idSanPham: link.idSanPham }))
+        .sort((a, b) => Number(a.idSanPham - b.idSanPham)),
     }
+  }
+  const inCategory = (link: Link, where: CategoryWhere) => {
+    const id = where.idDanhMucShop
+    return (
+      link.idCuaHang === where.idCuaHang &&
+      (typeof id === "bigint"
+        ? link.idDanhMucShop === id
+        : !!id?.in?.includes(link.idDanhMucShop))
+    )
   }
 
   const db = {
@@ -145,17 +155,35 @@ describe("HTTP danh mục riêng của cửa hàng", () => {
         ).length,
     },
     chiTietDanhMuc: {
-      createMany: async ({ data }: { data: Link[] }) => {
-        links.push(...data)
+      findMany: async ({ where }: { where: CategoryWhere }) =>
+        links.filter((link) => inCategory(link, where)),
+      createMany: async ({
+        data,
+        skipDuplicates,
+      }: {
+        data: Link[]
+        skipDuplicates?: boolean
+      }) => {
+        for (const row of data) {
+          const exists = links.some(
+            (link) =>
+              link.idSanPham === row.idSanPham &&
+              link.idDanhMucShop === row.idDanhMucShop
+          )
+          if (exists && !skipDuplicates) throw new Error("Trùng khóa chính")
+          if (!exists) links.push(row)
+        }
       },
-      deleteMany: async ({ where }: { where: CategoryWhere }) => {
-        const id = where.idDanhMucShop
+      deleteMany: async ({
+        where,
+      }: {
+        where: CategoryWhere & { idSanPham?: { notIn: bigint[] } }
+      }) => {
         links = links.filter(
           (link) =>
-            link.idCuaHang !== where.idCuaHang ||
-            !(typeof id === "bigint"
-              ? link.idDanhMucShop === id
-              : id?.in?.includes(link.idDanhMucShop))
+            !inCategory(link, where) ||
+            (where.idSanPham !== undefined &&
+              where.idSanPham.notIn.includes(link.idSanPham))
         )
       },
     },
@@ -262,8 +290,20 @@ describe("HTTP danh mục riêng của cửa hàng", () => {
     expect(response.body.items).toHaveLength(3)
     expect(response.body.items).toEqual(
       expect.arrayContaining([
-        { categoryId: "11", name: "Ghế", parentId: null, productCount: 1 },
-        { categoryId: "12", name: "Ghế gỗ", parentId: "11", productCount: 1 },
+        {
+          categoryId: "11",
+          name: "Ghế",
+          parentId: null,
+          productCount: 1,
+          productIds: ["91"],
+        },
+        {
+          categoryId: "12",
+          name: "Ghế gỗ",
+          parentId: "11",
+          productCount: 1,
+          productIds: ["91"],
+        },
       ])
     )
   })
@@ -285,7 +325,12 @@ describe("HTTP danh mục riêng của cửa hàng", () => {
       name: "Ngoài trời",
       parentId: "11",
       productCount: 1,
+      productIds: ["92"],
     })
+    // Sản phẩm của danh mục con mới cũng được gắn vào danh mục cha 11.
+    expect(
+      links.filter((link) => link.idDanhMucShop === 11n).map((l) => l.idSanPham)
+    ).toEqual([91n, 94n, 92n])
   })
 
   it("sửa tên, chuyển cấp và thay liên kết trong đúng phạm vi", async () => {
@@ -308,6 +353,7 @@ describe("HTTP danh mục riêng của cửa hàng", () => {
       parentId: null,
       name: "Ghế mới",
       productCount: 1,
+      productIds: ["92"],
     })
     expect(links.filter((link) => link.idDanhMucShop === 12n)).toEqual([
       { idCuaHang: 10n, idDanhMucShop: 12n, idSanPham: 92n },
@@ -328,7 +374,13 @@ describe("HTTP danh mục riêng của cửa hàng", () => {
     await remove("21").expect(404)
     await remove("11").expect(204)
     expect((await get().expect(200)).body.items).toEqual([
-      { categoryId: "13", parentId: null, name: "Bàn", productCount: 1 },
+      {
+        categoryId: "13",
+        parentId: null,
+        name: "Bàn",
+        productCount: 1,
+        productIds: ["92"],
+      },
     ])
     expect(featured).toEqual(["13"])
     expect(products.map((item) => item.idSanPham)).toEqual([91n, 92n, 93n, 94n])

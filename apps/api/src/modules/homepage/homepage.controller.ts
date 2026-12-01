@@ -76,27 +76,33 @@ export class HomepageController {
   @Post("banners")
   @HttpCode(200)
   @RequireHomepagePermission("edit")
-  createBanner(@Body(new ZodValidationPipe(mediaSchema)) body: MediaInput) {
-    return this.homepage.mutate(body.version, {
-      action: "save",
-      kind: "banner",
-      input: body,
-    })
+  createBanner(
+    @Req() request: AuthRequest,
+    @Body(new ZodValidationPipe(mediaSchema)) body: MediaInput
+  ) {
+    return this.homepage.saveMedia(
+      request.user.id,
+      body.version,
+      "banner",
+      body
+    )
   }
   @Patch("banners/:itemId")
   @RequireHomepagePermission("edit")
   updateBanner(
+    @Req() request: AuthRequest,
     @Param(new ZodValidationPipe(contract.HomepageUpdateHomepageBannerParams))
     params: Params,
     @Body(new ZodValidationPipe(mediaSchema)) body: MediaInput
   ) {
     validateHomepageId(params.itemId)
-    return this.homepage.mutate(body.version, {
-      action: "save",
-      kind: "banner",
-      id: params.itemId,
-      input: body,
-    })
+    return this.homepage.saveMedia(
+      request.user.id,
+      body.version,
+      "banner",
+      body,
+      params.itemId
+    )
   }
   @Delete("banners/:itemId")
   @RequireHomepagePermission("edit")
@@ -116,27 +122,28 @@ export class HomepageController {
   @Post("ads")
   @HttpCode(200)
   @RequireHomepagePermission("edit")
-  createAd(@Body(new ZodValidationPipe(mediaSchema)) body: MediaInput) {
-    return this.homepage.mutate(body.version, {
-      action: "save",
-      kind: "ad",
-      input: body,
-    })
+  createAd(
+    @Req() request: AuthRequest,
+    @Body(new ZodValidationPipe(mediaSchema)) body: MediaInput
+  ) {
+    return this.homepage.saveMedia(request.user.id, body.version, "ad", body)
   }
   @Patch("ads/:itemId")
   @RequireHomepagePermission("edit")
   updateAd(
+    @Req() request: AuthRequest,
     @Param(new ZodValidationPipe(contract.HomepageUpdateHomepageBannerParams))
     params: Params,
     @Body(new ZodValidationPipe(mediaSchema)) body: MediaInput
   ) {
     validateHomepageId(params.itemId)
-    return this.homepage.mutate(body.version, {
-      action: "save",
-      kind: "ad",
-      id: params.itemId,
-      input: body,
-    })
+    return this.homepage.saveMedia(
+      request.user.id,
+      body.version,
+      "ad",
+      body,
+      params.itemId
+    )
   }
   @Delete("ads/:itemId")
   @RequireHomepagePermission("edit")

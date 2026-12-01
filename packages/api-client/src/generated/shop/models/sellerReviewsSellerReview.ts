@@ -38,6 +38,11 @@ export interface SellerReviewsSellerReview {
   imageUrls: string[]
   /** Tên hiển thị của người mua trong phạm vi đơn hàng của gian hàng. */
   buyerName: string
+  /**
+   * Ảnh đại diện của người mua; null khi chưa có.
+   * @nullable
+   */
+  buyerAvatarUrl: string | null
   createdAt: string
   /** @nullable */
   reply: ShopReviewsSellerReply | null

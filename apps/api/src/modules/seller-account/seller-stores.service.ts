@@ -15,6 +15,12 @@ import {
 import { Prisma } from "../../../generated/prisma/client.js"
 import { storeId } from "../../common/store-id.js"
 import { PrismaService } from "../../infrastructure/database/prisma.service.js"
+import { mediaPaths } from "../../common/media-path.js"
+import {
+  type MediaMove,
+  type MediaResolver,
+  MediaService,
+} from "../media/media.service.js"
 import { StoreOrderClosureService } from "../seller-orders/store-order-closure.service.js"
 
 type StoreUpdate = z.infer<typeof SellerStoresUpdateStoreBody>
@@ -27,7 +33,7 @@ const summarySelect = {
   trangThai: true,
   trangThaiXacMinh: true,
 } satisfies Prisma.CuaHangSelect
-const detailSelect = {
+export const detailSelect = {
   ...summarySelect,
   anh: true,
   moTa: true,
@@ -55,7 +61,7 @@ function summary(
   }
 }
 
-function detail(
+export function detail(
   row: Prisma.CuaHangGetPayload<{ select: typeof detailSelect }>
 ) {
   return SellerStoresGetStoreResponse.parse({
@@ -112,11 +118,28 @@ function unverified(): never {
 
 type BusinessStatus = "HoatDong" | "TamDong"
 
+function resolveLayout<L extends AppearanceUpdate["desktop"]>(
+  layout: L,
+  resolve: MediaResolver
+): L {
+  if (!layout) return layout
+  return {
+    ...layout,
+    ...(layout.coverImageUrl !== undefined
+      ? { coverImageUrl: resolve(layout.coverImageUrl) }
+      : {}),
+    ...(layout.bannerUrls
+      ? { bannerUrls: layout.bannerUrls.map((url) => resolve(url)) }
+      : {}),
+  }
+}
+
 @Injectable()
 export class SellerStoresService {
   constructor(
     private readonly db: PrismaService,
-    private readonly closure: StoreOrderClosureService
+    private readonly closure: StoreOrderClosureService,
+    private readonly media: MediaService
   ) {}
 
   async list(sellerId: bigint) {
@@ -140,6 +163,19 @@ export class SellerStoresService {
   }
 
   async update(store: bigint, seller: bigint, input: StoreUpdate) {
+    const code = await this.storeCode(store, seller)
+    const moves = code
+      ? [{ url: input.imageUrl, to: `${mediaPaths.storeImage(code)}/anh` }]
+      : []
+    return this.media.commit(seller, moves, (resolve) =>
+      this.saveStore(store, seller, {
+        ...input,
+        imageUrl: resolve(input.imageUrl),
+      })
+    )
+  }
+
+  private saveStore(store: bigint, seller: bigint, input: StoreUpdate) {
     return this.mutate(store, seller, async (tx, where) =>
       detail(
         await tx.cuaHang.update({
@@ -164,7 +200,42 @@ export class SellerStoresService {
     return appearance(row ?? notFound())
   }
 
-  async updateAppearance(
+  /** Ảnh bìa/banner tải tạm chuyển vào anha/cua-hang/<mã>/anh-cua-hang|banner. */
+  async updateAppearance(store: bigint, seller: bigint, raw: AppearanceUpdate) {
+    const code = await this.storeCode(store, seller)
+    const moves: MediaMove[] = []
+    if (code)
+      for (const layout of [raw.desktop, raw.mobile]) {
+        moves.push({
+          url: layout?.coverImageUrl,
+          to: `${mediaPaths.storeImage(code)}/anh-bia`,
+        })
+        layout?.bannerUrls?.forEach((url, index) =>
+          moves.push({
+            url,
+            to: `${mediaPaths.storeBanner(code)}/banner-${index + 1}`,
+          })
+        )
+      }
+    return this.media.commit(seller, moves, (resolve) =>
+      this.saveAppearance(store, seller, {
+        ...raw,
+        desktop: resolveLayout(raw.desktop, resolve),
+        mobile: resolveLayout(raw.mobile, resolve),
+      })
+    )
+  }
+
+  /** Mã gian hàng của người bán (đọc ngoài giao dịch để đặt tên ảnh); null khi không thuộc. */
+  private async storeCode(store: bigint, seller: bigint) {
+    const row = await this.db.cuaHang.findFirst({
+      where: { idCuaHang: store, idNguoiBan: seller },
+      select: { maShop: true },
+    })
+    return row?.maShop ?? null
+  }
+
+  private saveAppearance(
     store: bigint,
     seller: bigint,
     input: AppearanceUpdate

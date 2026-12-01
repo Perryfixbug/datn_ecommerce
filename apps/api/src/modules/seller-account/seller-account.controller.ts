@@ -6,6 +6,7 @@ import {
   Patch,
   Param,
   Post,
+  Put,
   Req,
   UseGuards,
 } from "@nestjs/common"
@@ -27,7 +28,9 @@ import type { AuthRequest } from "../auth/auth.types.js"
 import { storeId } from "../../common/store-id.js"
 import { SellerStoreSubmissionService } from "./seller-store-submission.service.js"
 
+import { ownerProfileBody, type OwnerProfileInput } from "./owner-profile.js"
 import { sellerId, sellerRole } from "./seller-access.js"
+import { SellerStoreRegistrationService } from "./seller-store-registration.service.js"
 
 @Controller("seller/auth")
 export class SellerAuthController {
@@ -111,5 +114,24 @@ export class SellerStoreSubmissionController {
     params: z.infer<typeof SellerStoreSubmissionSubmitParams>
   ) {
     return this.submission.submit(storeId(params.storeId), sellerId(request))
+  }
+}
+
+@Controller("seller/owner-profile")
+@UseGuards(AccessTokenGuard)
+export class SellerOwnerProfileController {
+  constructor(private readonly registration: SellerStoreRegistrationService) {}
+
+  @Get()
+  get(@Req() request: AuthRequest) {
+    return this.registration.getOwnerProfile(sellerId(request))
+  }
+
+  @Put()
+  update(
+    @Req() request: AuthRequest,
+    @Body(new ZodValidationPipe(ownerProfileBody)) body: OwnerProfileInput
+  ) {
+    return this.registration.updateOwnerProfile(sellerId(request), body)
   }
 }

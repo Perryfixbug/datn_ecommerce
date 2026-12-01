@@ -3,10 +3,12 @@ import type { INestApplication } from "@nestjs/common"
 import request from "supertest"
 import { SellerStoresGetStoreResponse } from "../../../packages/api-contract/src/generated/shop.js"
 import { SellerStoresController } from "../src/modules/seller-account/seller-stores.controller.js"
+import { SellerStoreRegistrationService } from "../src/modules/seller-account/seller-store-registration.service.js"
 import { SellerStoresService } from "../src/modules/seller-account/seller-stores.service.js"
 import { StoreOrderClosureService } from "../src/modules/seller-orders/store-order-closure.service.js"
 import { NotificationWriter } from "../src/modules/shop-notifications/notification-writer.service.js"
 import { OrderLifecycleService } from "../src/modules/shop-orders/order-lifecycle.service.js"
+import { CloudinaryConfigService } from "../src/modules/media/cloudinary-config.service.js"
 import { FakeDb } from "./shop-fake-db.js"
 import {
   BUYER_A,
@@ -33,6 +35,8 @@ describe("API tạm đóng / mở lại gian hàng người bán (S-009)", () =>
       [SellerStoresController],
       [
         SellerStoresService,
+        SellerStoreRegistrationService,
+        CloudinaryConfigService,
         StoreOrderClosureService,
         OrderLifecycleService,
         NotificationWriter,

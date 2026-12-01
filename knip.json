@@ -52,7 +52,7 @@
         "tests/e2e/**/*.spec.ts"
       ],
       "project": ["**/*.{ts,tsx}"],
-      "ignoreDependencies": ["pino-pretty", "@testing-library/user-event"]
+      "ignoreDependencies": ["pino-pretty"]
     },
     "apps/seller": {
       "entry": [

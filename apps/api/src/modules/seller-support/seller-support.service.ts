@@ -13,6 +13,8 @@ import type {
 } from "../../../../../packages/api-contract/src/generated/shop.js"
 import { Prisma } from "../../../generated/prisma/client.js"
 import { PrismaService } from "../../infrastructure/database/prisma.service.js"
+import { evidenceMoves } from "../../common/media-path.js"
+import { MediaService } from "../media/media.service.js"
 import { findOwnedStore } from "../seller-account/seller-store-access.js"
 import {
   exceedsEvidenceLimit,
@@ -144,7 +146,10 @@ function evidenceView(row: {
 
 @Injectable()
 export class SellerSupportService {
-  constructor(private readonly db: PrismaService) {}
+  constructor(
+    private readonly db: PrismaService,
+    private readonly media: MediaService
+  ) {}
 
   async list(
     seller: bigint,
@@ -284,7 +289,35 @@ export class SellerSupportService {
     input: SellerEvidenceInput
   ): Promise<Evidence> {
     const key = storeDispute(store, caseId)
-    const urls = input.evidenceUrls ?? []
+    // Mã tranh chấp đọc ngoài giao dịch để chuyển bằng chứng tạm vào anha/ho-so/<TC…>.
+    const dispute = await this.db.tranhChap.findFirst({
+      where: {
+        ...key,
+        hoanHang: { donHangRieng: { cuaHang: { idNguoiBan: seller } } },
+      },
+      select: { maTranhChap: true },
+    })
+    const moves = dispute?.maTranhChap
+      ? evidenceMoves(dispute.maTranhChap, input.evidenceUrls)
+      : []
+    return this.media.commit(seller, moves, (resolve) =>
+      this.appendEvidence(
+        seller,
+        store,
+        key,
+        input,
+        (input.evidenceUrls ?? []).map((url) => resolve(url))
+      )
+    )
+  }
+
+  private appendEvidence(
+    seller: bigint,
+    store: bigint,
+    key: ReturnType<typeof storeDispute>,
+    input: SellerEvidenceInput,
+    urls: string[]
+  ): Promise<Evidence> {
     return this.db.$transaction(async (tx) => {
       await findOwnedStore(tx, store, seller)
       const exists = await tx.tranhChap.count({ where: key })

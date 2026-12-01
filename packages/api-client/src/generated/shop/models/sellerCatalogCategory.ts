@@ -11,5 +11,8 @@ export interface SellerCatalogCategory {
   /** @nullable */
   parentId: string | null
   name: string
+  /** Số sản phẩm chưa xóa gắn trực tiếp vào danh mục. */
   productCount: number
+  /** ID sản phẩm chưa xóa gắn trực tiếp vào danh mục, sắp tăng dần theo ID. */
+  productIds: BuyerAccountAddressId[]
 }

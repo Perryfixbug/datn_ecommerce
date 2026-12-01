@@ -15,6 +15,10 @@ import type {
 import { Prisma } from "../../../generated/prisma/client.js"
 import { storeId as parseId } from "../../common/store-id.js"
 import { PrismaService } from "../../infrastructure/database/prisma.service.js"
+import { mediaPaths } from "../../common/media-path.js"
+import { MediaService } from "../media/media.service.js"
+import { CloudinaryConfigService } from "../media/cloudinary-config.service.js"
+import { videoStillUrl } from "../../common/cloudinary-url.js"
 import {
   canSell,
   findOwnedStore,
@@ -82,7 +86,41 @@ function caption(value: string | null | undefined) {
  */
 @Injectable()
 export class SellerShortVideosService {
-  constructor(private readonly db: PrismaService) {}
+  constructor(
+    private readonly db: PrismaService,
+    private readonly media: MediaService,
+    private readonly cloudinary: CloudinaryConfigService
+  ) {}
+
+  /** Khung hình giây 1 của video Cloudinary hệ thống; video ngoài thì 400. */
+  private derivedCover(videoUrl: string) {
+    const still = videoStillUrl(videoUrl, this.cloudinary.get())
+    if (!still)
+      throw new BadRequestException({
+        code: "COVER_IMAGE_REQUIRED",
+        message: "Video ngoài hệ thống cần ảnh bìa",
+      })
+    return still
+  }
+
+  /** Video/ảnh bìa tải tạm chuyển vào anha/cua-hang/<mã shop>/video/<id>/video|anh-bia. */
+  private async videoMoves(
+    store: bigint,
+    seller: bigint,
+    id: bigint,
+    input: { videoUrl?: string; coverImageUrl?: string | null }
+  ) {
+    const shop = await this.db.cuaHang.findFirst({
+      where: { idCuaHang: store, idNguoiBan: seller },
+      select: { maShop: true },
+    })
+    if (!shop?.maShop) return []
+    const base = mediaPaths.video(shop.maShop, id.toString())
+    return [
+      { url: input.videoUrl, to: `${base}/video` },
+      { url: input.coverImageUrl, to: `${base}/anh-bia` },
+    ]
+  }
 
   async list(
     store: bigint,
@@ -134,31 +172,42 @@ export class SellerShortVideosService {
   async create(
     store: bigint,
     seller: bigint,
-    input: ShortVideoInput,
+    raw: ShortVideoInput,
     now = new Date()
   ) {
-    return this.write(store, seller, async (tx) => {
-      const products = await this.checkProducts(
-        tx,
-        store,
-        input.productIds ?? [],
-        []
-      )
-      const id = nextId()
-      await tx.videoNgan.create({
-        data: {
-          idVideo: id,
-          idCuaHang: store,
-          tieuDe: input.title,
-          moTa: caption(input.caption) ?? null,
-          videoUrl: input.videoUrl,
-          anhBia: input.coverImageUrl,
-          createdAt: now,
-          updatedAt: now,
-        },
+    // ID sinh trước giao dịch để đặt thư mục video trước khi ghi.
+    const id = nextId()
+    const moves = await this.videoMoves(store, seller, id, raw)
+    return this.media.commit(seller, moves, (resolve) => {
+      const input = {
+        ...raw,
+        videoUrl: resolve(raw.videoUrl),
+        coverImageUrl: resolve(raw.coverImageUrl),
+      }
+      return this.write(store, seller, async (tx) => {
+        // Ảnh bìa lấy từ URL video cuối cùng (sau khi chuyển khỏi thư mục tạm).
+        const cover = input.coverImageUrl ?? this.derivedCover(input.videoUrl)
+        const products = await this.checkProducts(
+          tx,
+          store,
+          input.productIds ?? [],
+          []
+        )
+        await tx.videoNgan.create({
+          data: {
+            idVideo: id,
+            idCuaHang: store,
+            tieuDe: input.title,
+            moTa: caption(input.caption) ?? null,
+            videoUrl: input.videoUrl,
+            anhBia: cover,
+            createdAt: now,
+            updatedAt: now,
+          },
+        })
+        await this.link(tx, store, id, products)
+        return this.read(tx, store, id)
       })
-      await this.link(tx, store, id, products)
-      return this.read(tx, store, id)
     })
   }
 
@@ -166,41 +215,70 @@ export class SellerShortVideosService {
     store: bigint,
     seller: bigint,
     id: bigint,
-    input: ShortVideoUpdate,
+    raw: ShortVideoUpdate,
     now = new Date()
   ) {
-    return this.write(store, seller, async (tx) => {
-      const current = await tx.videoNgan.findFirst({
-        where: { idVideo: id, idCuaHang: store },
-        select: { idVideo: true },
-      })
-      if (!current) notFound()
-      if (input.productIds !== undefined) {
-        const tagged = await tx.sanPhamVideo.findMany({
-          where: { idVideo: id },
-          select: { idSanPham: true },
-        })
-        const products = await this.checkProducts(
-          tx,
-          store,
-          input.productIds,
-          tagged.map((row) => row.idSanPham)
-        )
-        await tx.sanPhamVideo.deleteMany({ where: { idVideo: id } })
-        await this.link(tx, store, id, products)
+    const moves = await this.videoMoves(store, seller, id, raw)
+    return this.media.commit(seller, moves, (resolve) => {
+      const input = {
+        ...raw,
+        videoUrl: resolve(raw.videoUrl),
+        coverImageUrl: resolve(raw.coverImageUrl),
       }
-      await tx.videoNgan.update({
-        where: { idVideo: id },
-        data: {
-          tieuDe: input.title,
-          moTa: caption(input.caption),
-          videoUrl: input.videoUrl,
-          anhBia: input.coverImageUrl,
-          updatedAt: now,
-        },
+      return this.write(store, seller, async (tx) => {
+        const current = await tx.videoNgan.findFirst({
+          where: { idVideo: id, idCuaHang: store },
+          select: { idVideo: true, videoUrl: true, anhBia: true },
+        })
+        if (!current) notFound()
+        const cover = this.nextCover(current, input)
+        if (input.productIds !== undefined) {
+          const tagged = await tx.sanPhamVideo.findMany({
+            where: { idVideo: id },
+            select: { idSanPham: true },
+          })
+          const products = await this.checkProducts(
+            tx,
+            store,
+            input.productIds,
+            tagged.map((row) => row.idSanPham)
+          )
+          await tx.sanPhamVideo.deleteMany({ where: { idVideo: id } })
+          await this.link(tx, store, id, products)
+        }
+        await tx.videoNgan.update({
+          where: { idVideo: id },
+          data: {
+            tieuDe: input.title,
+            moTa: caption(input.caption),
+            videoUrl: input.videoUrl,
+            anhBia: cover,
+            updatedAt: now,
+          },
+        })
+        return this.read(tx, store, id)
       })
-      return this.read(tx, store, id)
     })
+  }
+
+  /**
+   * Ảnh bìa khi sửa: null thì lấy khung hình từ video mới/hiện tại; không gửi thì
+   * giữ nguyên, trừ khi ảnh bìa đang là khung hình tự lấy của video cũ và video đổi.
+   */
+  private nextCover(
+    current: { videoUrl: string; anhBia: string },
+    input: { videoUrl?: string; coverImageUrl?: string | null }
+  ) {
+    const video = input.videoUrl ?? current.videoUrl
+    if (input.coverImageUrl === null) return this.derivedCover(video)
+    if (input.coverImageUrl !== undefined) return input.coverImageUrl
+    const config = this.cloudinary.get()
+    if (
+      input.videoUrl !== undefined &&
+      current.anhBia === videoStillUrl(current.videoUrl, config)
+    )
+      return videoStillUrl(video, config) ?? undefined
+    return undefined
   }
 
   /** S-061: xóa cứng video và liên kết sản phẩm (R-23); gọi lặp trả 404. */

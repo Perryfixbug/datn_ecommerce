@@ -88,6 +88,31 @@ const RELATIONS: Record<string, Record<string, Relation>> = {
   hoanHang: {
     tranhChap: { model: "tranhChap", many: false, on: pair },
     danhSachBangChung: { model: "bangChungHoSo", many: true, on: pair },
+    donHangRieng: { model: "donHangRieng", many: false, on: pair },
+  },
+  tranhChap: {
+    hoanHang: { model: "hoanHang", many: false, on: pair },
+  },
+  videoNgan: {
+    cuaHang: {
+      model: "cuaHang",
+      many: false,
+      on: [["idCuaHang", "idCuaHang"]],
+    },
+  },
+  nguoiBan: {
+    nguoiDung: {
+      model: "nguoiDung",
+      many: false,
+      on: [["idNguoiBan", "idNguoiDung"]],
+    },
+  },
+  nhanVienSan: {
+    nguoiDung: {
+      model: "nguoiDung",
+      many: false,
+      on: [["idNhanVien", "idNguoiDung"]],
+    },
   },
   giaoDichVi: {
     donHang: {
@@ -113,6 +138,7 @@ const UNIQUE: Record<string, string[][]> = {
   donHang: [["idDonHang"]],
   giaoDichVi: [["idDonHang", "idCuaHang", "loai"]],
   phienThanhToan: [["idPhien"]],
+  nguoiBan: [["soCCCD"], ["maSoThue"]],
 }
 
 const DEFAULTS: Record<string, Row> = {

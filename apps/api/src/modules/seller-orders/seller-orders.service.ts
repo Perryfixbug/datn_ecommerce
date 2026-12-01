@@ -13,6 +13,8 @@ import type {
 } from "../../../../../packages/api-contract/src/generated/shop.js"
 import { Prisma } from "../../../generated/prisma/client.js"
 import { PrismaService } from "../../infrastructure/database/prisma.service.js"
+import { evidenceMoves } from "../../common/media-path.js"
+import { MediaService } from "../media/media.service.js"
 import {
   NotificationWriter,
   type NotificationType,
@@ -88,7 +90,8 @@ export class SellerOrdersService {
   constructor(
     private readonly db: PrismaService,
     private readonly lifecycle: OrderLifecycleService,
-    private readonly notifications: NotificationWriter
+    private readonly notifications: NotificationWriter,
+    private readonly media: MediaService
   ) {}
 
   /** Gian hàng phải thuộc người bán; không thuộc trả 404 để tránh dò ID. */
@@ -528,8 +531,33 @@ export class SellerOrdersService {
     input: RefusalInput,
     now = new Date()
   ) {
+    // Mã phiếu hoàn đọc ngoài giao dịch để chuyển bằng chứng tạm vào anha/ho-so/<HH…>.
+    const ret = await this.db.hoanHang.findFirst({
+      where: { ...key, donHangRieng: { cuaHang: { idNguoiBan: seller } } },
+      select: { maHoanHang: true },
+    })
+    const moves = ret?.maHoanHang
+      ? evidenceMoves(ret.maHoanHang, input.evidenceUrls)
+      : []
+    return this.media.commit(seller, moves, (resolve) =>
+      this.refuse(
+        seller,
+        key,
+        input,
+        (input.evidenceUrls ?? []).map((url) => resolve(url)),
+        now
+      )
+    )
+  }
+
+  private async refuse(
+    seller: bigint,
+    key: StoreOrderKey,
+    input: RefusalInput,
+    urls: string[],
+    now: Date
+  ) {
     const reason = input.reason.trim()
-    const urls = input.evidenceUrls ?? []
     const row = await this.write(async (tx) => {
       const { current, ret } = await this.forResponse(tx, seller, key, now)
       if (ret.trangThai !== "ChoNguoiBan")

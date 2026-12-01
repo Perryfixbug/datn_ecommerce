@@ -37,6 +37,7 @@ import { SellerReviewsModule } from "./modules/seller-reviews/seller-reviews.mod
 import { SellerMessagingModule } from "./modules/seller-messaging/seller-messaging.module.js"
 import { SellerNotificationsModule } from "./modules/seller-notifications/seller-notifications.module.js"
 import { SellerSupportModule } from "./modules/seller-support/seller-support.module.js"
+import { UploadsModule } from "./modules/uploads/uploads.module.js"
 
 @Module({
   imports: [
@@ -76,6 +77,7 @@ import { SellerSupportModule } from "./modules/seller-support/seller-support.mod
     SellerMessagingModule,
     SellerNotificationsModule,
     SellerSupportModule,
+    UploadsModule,
   ],
 })
 export class AppModule {}

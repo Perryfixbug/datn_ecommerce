@@ -50,15 +50,15 @@ Các quyết định mới nhất nằm trong [biên bản review 29/11/2026](sh
 
 ## 1. Tài khoản và hồ sơ
 
-| Mã và chức năng                                                 | Method/path                                                                               | Trạng thái |
-| --------------------------------------------------------------- | ----------------------------------------------------------------------------------------- | ---------- |
-| [S-001 Đăng ký người bán](seller/S001-register-seller.md)       | `POST /api/v1/seller/auth/register`                                                       | **ĐÃ LÀM** |
-| [S-002 Đăng nhập](seller/S002-login.md)                         | `POST /api/v1/auth/login`                                                                 | **ĐÃ LÀM** |
-| [S-003 Gửi hồ sơ cửa hàng](seller/S003-submit-store-profile.md) | `POST /api/v1/seller/stores/{storeId}/submission`                                         | **ĐÃ LÀM** |
-| [S-004 Cập nhật tài khoản](seller/S004-update-account.md)       | `GET /api/v1/seller/me`<br>`PATCH /api/v1/seller/me`                                      | **ĐÃ LÀM** |
-| [S-005 Đổi mật khẩu](seller/S005-change-password.md)            | `POST /api/v1/seller/me/password`                                                         | **ĐÃ LÀM** |
-| [S-006 Khôi phục mật khẩu](seller/S006-recover-password.md)     | `POST /api/v1/seller/auth/password-recovery`<br>`POST /api/v1/seller/auth/password-reset` | **ĐÃ LÀM** |
-| [S-007 Đăng xuất](seller/S007-logout.md)                        | `POST /api/v1/auth/logout`                                                                | **ĐÃ LÀM** |
+| Mã và chức năng                                                                                                    | Method/path                                                                                                                                                   | Trạng thái |
+| ------------------------------------------------------------------------------------------------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------- | ---------- |
+| [S-001 Đăng ký người bán](seller/S001-register-seller.md)                                                          | `POST /api/v1/seller/auth/register`                                                                                                                           | **ĐÃ LÀM** |
+| [S-002 Đăng nhập](seller/S002-login.md)                                                                            | `POST /api/v1/auth/login`                                                                                                                                     | **ĐÃ LÀM** |
+| [S-003 Gửi hồ sơ cửa hàng](seller/S003-submit-store-profile.md), [đăng ký cửa hàng](seller/S003-register-store.md) | `POST /api/v1/seller/stores`<br>`GET /api/v1/seller/owner-profile`<br>`PUT /api/v1/seller/owner-profile`<br>`POST /api/v1/seller/stores/{storeId}/submission` | **ĐÃ LÀM** |
+| [S-004 Cập nhật tài khoản](seller/S004-update-account.md)                                                          | `GET /api/v1/seller/me`<br>`PATCH /api/v1/seller/me`                                                                                                          | **ĐÃ LÀM** |
+| [S-005 Đổi mật khẩu](seller/S005-change-password.md)                                                               | `POST /api/v1/seller/me/password`                                                                                                                             | **ĐÃ LÀM** |
+| [S-006 Khôi phục mật khẩu](seller/S006-recover-password.md)                                                        | `POST /api/v1/seller/auth/password-recovery`<br>`POST /api/v1/seller/auth/password-reset`                                                                     | **ĐÃ LÀM** |
+| [S-007 Đăng xuất](seller/S007-logout.md)                                                                           | `POST /api/v1/auth/logout`                                                                                                                                    | **ĐÃ LÀM** |
 
 ## 2. Thông tin và giao diện cửa hàng
 

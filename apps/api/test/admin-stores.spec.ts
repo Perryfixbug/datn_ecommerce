@@ -1,5 +1,6 @@
 import "reflect-metadata"
 import { jest } from "@jest/globals"
+import { createHash } from "node:crypto"
 import { Test } from "@nestjs/testing"
 import { ConfigService } from "@nestjs/config"
 import { Reflector } from "@nestjs/core"
@@ -19,6 +20,7 @@ import { SellerStoreSubmissionService } from "../src/modules/seller-account/sell
 import { StoreOrderClosureService } from "../src/modules/seller-orders/store-order-closure.service.js"
 import { NotificationWriter } from "../src/modules/shop-notifications/notification-writer.service.js"
 import { OrderLifecycleService } from "../src/modules/shop-orders/order-lifecycle.service.js"
+import { CloudinaryConfigService } from "../src/modules/media/cloudinary-config.service.js"
 import { FakeDb } from "./shop-fake-db.js"
 
 // Provider R-20 dùng thật trong mọi suite: khóa gian hàng hủy đơn mở cùng giao dịch.
@@ -52,10 +54,21 @@ const fixture = () => ({
     loaiThue: null,
     tenDoanhNghiep: null,
     maSoThue: null,
-    soCCCD: "sensitive",
+    soCCCD: "001234567890",
+    matTruocCCCD: "/cccd/front.jpg",
+    matSauCCCD: "/cccd/back.jpg",
     nguoiDung: { hoTen: "Người bán", trangThai: "HoatDong" },
   },
 })
+
+// Khóa Cloudinary giả chỉ dùng trong kiểm thử, để ký URL ảnh CCCD riêng tư.
+const cloudinary = {
+  cloudName: "anha-test",
+  apiKey: "test-key",
+  apiSecret: "test-only-cloudinary-secret",
+}
+const privateFront =
+  "https://res.cloudinary.com/anha-test/image/authenticated/v1700000000/anha/identity/20/front.jpg"
 
 describe("Admin stores HTTP", () => {
   let store = fixture()
@@ -83,7 +96,19 @@ describe("Admin stores HTTP", () => {
               : "NhanVien",
       }),
     },
+    // Hồ sơ chủ đủ để gửi duyệt; nhân viên 1 (QuanTriVien) và 3 (KiemDuyetVien) nhận thông báo.
+    nguoiBan: {
+      findFirst: async () => ({
+        loaiThue: "CaNhan",
+        tenDoanhNghiep: null,
+        maSoThue: null,
+        soCCCD: "001234567890",
+        matTruocCCCD: "/cccd/front.jpg",
+        matSauCCCD: "/cccd/back.jpg",
+      }),
+    },
     nhanVienSan: {
+      findMany: async () => [{ idNhanVien: 1n }, { idNhanVien: 3n }],
       findUnique: jest.fn(async () => ({
         chucVu: job,
         nguoiDung: {
@@ -204,6 +229,10 @@ describe("Admin stores HTTP", () => {
         AdminStoresService,
         SellerStoreSubmissionService,
         ...closureProviders,
+        {
+          provide: CloudinaryConfigService,
+          useValue: { get: () => cloudinary },
+        },
         AccessTokenGuard,
         StorePermissionsGuard,
         Reflector,
@@ -314,7 +343,8 @@ describe("Admin stores HTTP", () => {
       items: [{ storeId: "10", sellerId: "20", name: "Nội thất" }],
     })
     expect(response.body.items).toHaveLength(1)
-    expect(JSON.stringify(response.body)).not.toContain("sensitive")
+    expect(JSON.stringify(response.body)).not.toContain("001234567890")
+    expect(JSON.stringify(response.body)).not.toContain("/cccd/")
     expect(db.cuaHang.count).toHaveBeenCalledWith({
       where: expect.objectContaining({
         trangThai: "HoatDong",
@@ -340,14 +370,55 @@ describe("Admin stores HTTP", () => {
   ])("rejects invalid input %s", async (path) => {
     await get(path).expect(400)
   })
-  it("returns detail without identity documents", async () => {
+  it.each(["QuanTriVien", "KiemDuyetVien"])(
+    "returns masked id number and id images to reviewer %s",
+    async (value) => {
+      job = value
+      const response = await get("/10").expect(200)
+      expect(response.body).toMatchObject({
+        storeId: "10",
+        address: "123",
+        verification: {
+          taxType: null,
+          idNumberMasked: "********7890",
+          idFrontUrl: "/cccd/front.jpg",
+          idBackUrl: "/cccd/back.jpg",
+        },
+      })
+      expect(JSON.stringify(response.body)).not.toContain("001234567890")
+    }
+  )
+  it("ký URL ảnh CCCD Cloudinary riêng tư cho người duyệt, giữ nguyên URL khác", async () => {
+    store.nguoiBan.matTruocCCCD = privateFront
+    // Chữ ký URL Cloudinary: base64url(SHA-1("<public_id kèm đuôi>" + secret)), 8 ký tự đầu.
+    const expected = createHash("sha1")
+      .update("anha/identity/20/front.jpg" + cloudinary.apiSecret)
+      .digest("base64")
+      .replace(/\+/g, "-")
+      .replace(/\//g, "_")
+      .slice(0, 8)
     const response = await get("/10").expect(200)
-    expect(response.body).toMatchObject({
-      storeId: "10",
-      address: "123",
-      verification: { taxType: null },
+    expect(response.body.verification).toMatchObject({
+      idFrontUrl: `https://res.cloudinary.com/anha-test/image/authenticated/s--${expected}--/v1700000000/anha/identity/20/front.jpg`,
+      idBackUrl: "/cccd/back.jpg",
     })
-    expect(JSON.stringify(response.body)).not.toContain("sensitive")
+    job = "NhanVienVanHanh"
+    const hidden = await get("/10").expect(200)
+    expect(hidden.body.verification).toMatchObject({
+      idFrontUrl: null,
+      idBackUrl: null,
+    })
+    expect(JSON.stringify(hidden.body)).not.toContain("res.cloudinary.com")
+  })
+  it("hides id images from staff without review permission", async () => {
+    job = "NhanVienVanHanh"
+    const response = await get("/10").expect(200)
+    expect(response.body.verification).toMatchObject({
+      idNumberMasked: "********7890",
+      idFrontUrl: null,
+      idBackUrl: null,
+    })
+    expect(JSON.stringify(response.body)).not.toContain("001234567890")
   })
   it.each(["rejection", "lock"])(
     "requires a nonblank reason for %s",
@@ -418,6 +489,21 @@ describe("Admin stores HTTP", () => {
         })
       })
     await submit("10").expect(409)
+    // Mỗi lần gửi lại báo mọi nhân viên có quyền duyệt, đích mở trang duyệt cửa hàng.
+    expect(notices).toEqual([
+      expect.objectContaining({
+        data: expect.objectContaining({
+          idNguoiDung: 1n,
+          loai: "HeThong",
+          loaiDoiTuong: "store",
+          doiTuongLienQuan: "10",
+          idCuaHang: 10n,
+        }),
+      }),
+      expect.objectContaining({
+        data: expect.objectContaining({ idNguoiDung: 3n }),
+      }),
+    ])
     await submit("9").expect(200)
     await post("approval").expect(200)
     expect((await get("/10").expect(200)).body.verificationStatus).toBe(
@@ -545,6 +631,7 @@ describe("Admin store lock cancels open store orders (A-006, R-20)", () => {
       providers: [
         AdminStoresService,
         ...closureProviders,
+        CloudinaryConfigService,
         AccessTokenGuard,
         StorePermissionsGuard,
         Reflector,

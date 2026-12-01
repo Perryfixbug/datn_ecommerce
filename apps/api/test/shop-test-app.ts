@@ -8,6 +8,8 @@ import { RedisService } from "../src/infrastructure/redis/redis.service.js"
 import { AccessTokenGuard } from "../src/modules/auth/access-token.guard.js"
 import { JwtService } from "../src/modules/auth/jwt.service.js"
 import { FakeDb } from "./shop-fake-db.js"
+import { mediaProviders } from "./media-test.js"
+import type { CloudinaryFetch } from "../src/modules/media/media.service.js"
 
 // Ứng dụng Nest kiểm thử dùng chung cho checkout, đơn hàng và ví người mua.
 
@@ -253,11 +255,14 @@ export async function createShopApp(
   fake: FakeDb,
   controllers: Type<unknown>[],
   providers: Provider[],
-  env: Record<string, string> = {}
+  env: Record<string, string> = {},
+  cloudinaryFetch?: CloudinaryFetch
 ) {
   const module = await Test.createTestingModule({
     controllers,
     providers: [
+      // Cloudinary giả: không có khóa thì ảnh giữ nguyên URL, không gọi mạng.
+      ...mediaProviders(cloudinaryFetch),
       ...providers,
       AccessTokenGuard,
       JwtService,

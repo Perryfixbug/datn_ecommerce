@@ -22,6 +22,7 @@ import {
 } from "../src/modules/shop-support/shop-support.controller.js"
 import { ShopSupportService } from "../src/modules/shop-support/shop-support.service.js"
 import { Table, type Row } from "./in-memory-prisma.js"
+import { mediaProviders } from "./media-test.js"
 
 const T1 = new Date("2026-11-20T08:00:00.000Z")
 const T2 = new Date("2026-11-25T08:00:00.000Z")
@@ -273,6 +274,7 @@ describe("Shop support HTTP (C-055–C-058)", () => {
         ShopSupportCasesController,
       ],
       providers: [
+        ...mediaProviders(),
         ShopSupportService,
         AccessTokenGuard,
         JwtService,

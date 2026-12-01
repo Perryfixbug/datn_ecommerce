@@ -28,7 +28,7 @@ model ProductFields {
   @maxLength(200) @pattern("\\S") name: string;
   @maxLength(5000) @pattern("\\S") description: string;
   categoryId: Id;
-  @maxItems(100) shopCategoryIds?: Id[];
+  @doc("Danh mục shop không trùng; chọn danh mục con thì danh mục cha được tự thêm.") @maxItems(100) shopCategoryIds?: Id[];
   @minItems(1) @maxItems(10) imageUrls: Media[];
   @maxItems(30) tags?: ProductTag[];
   @maxItems(30) specifications?: Specification[];
@@ -42,7 +42,7 @@ model ProductUpdate {
   @maxLength(200) @pattern("\\S") name?: string;
   @maxLength(5000) @pattern("\\S") description?: string;
   categoryId?: Id;
-  @maxItems(100) shopCategoryIds?: Id[];
+  @doc("Thay toàn bộ danh mục shop; chọn danh mục con thì danh mục cha được tự thêm.") @maxItems(100) shopCategoryIds?: Id[];
   @minItems(1) @maxItems(10) imageUrls?: Media[];
   @maxItems(30) tags?: ProductTag[];
   @maxItems(30) specifications?: Specification[];
@@ -62,7 +62,7 @@ model ProductSummary {
 model Product extends ProductSummary {
   description: string | null;
   imageUrls: Media[];
-  shopCategoryIds: Id[];
+  @doc("Danh mục shop hiệu lực của sản phẩm; danh mục cha của mọi danh mục con được chọn luôn có mặt.") shopCategoryIds: Id[];
   tags: string[];
   specifications: Specification[];
   variants: Variant[];

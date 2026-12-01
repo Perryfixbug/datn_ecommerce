@@ -25,6 +25,15 @@ import { BuyerAccountService } from "../src/modules/buyer-account/buyer-account.
 import { AccountRecoveryService } from "../src/modules/account/account-recovery.service.js"
 import { AccountService } from "../src/modules/account/account.service.js"
 
+import { buyerMediaToken } from "../src/common/media-path.js"
+import {
+  fakeCloudinary,
+  mediaProviders,
+  TEST_CLOUD,
+  TEST_CLOUD_SECRET,
+  tempUrl,
+} from "./media-test.js"
+
 import {
   SellerAuthController,
   SellerProfileController,
@@ -39,6 +48,7 @@ type Account = {
   vaiTro: string
   trangThai: string
   authVersion: number
+  nguoiMua?: { anhDaiDien: string | null }
 }
 
 describe("API nhóm tài khoản và địa chỉ người mua", () => {
@@ -47,6 +57,8 @@ describe("API nhóm tài khoản và địa chỉ người mua", () => {
   let accounts: Account[]
   const recoveryCodes = new Map<string, string>()
   const mail: MailMessage[] = []
+  const cloud = fakeCloudinary()
+  let failUpdate = false
   const addresses = [
     {
       idDiaChi: 20n,
@@ -130,14 +142,20 @@ describe("API nhóm tài khoản và địa chỉ người mua", () => {
         data,
       }: {
         where: { idNguoiDung: bigint; vaiTro: string }
-        data: { hoTen: string }
+        data: {
+          hoTen?: string
+          nguoiMua?: { update: { anhDaiDien: string | null } }
+        }
       }) => {
+        if (failUpdate) throw new Error("DB lỗi")
         const row = accounts.find(
           (item) =>
             item.idNguoiDung === where.idNguoiDung &&
             item.vaiTro === where.vaiTro
         )!
-        row.hoTen = data.hoTen
+        if (data.hoTen !== undefined) row.hoTen = data.hoTen
+        if (data.nguoiMua)
+          row.nguoiMua = { anhDaiDien: data.nguoiMua.update.anhDaiDien }
         return row
       },
       updateMany: async ({
@@ -257,6 +275,7 @@ describe("API nhóm tài khoản và địa chỉ người mua", () => {
         AccessTokenGuard,
         JwtService,
         PasswordService,
+        ...mediaProviders(cloud.fetch, true),
         {
           provide: PrismaService,
           useValue: { ...db, $transaction: transaction },
@@ -300,6 +319,8 @@ describe("API nhóm tài khoản và địa chỉ người mua", () => {
     await app?.close()
   })
   beforeEach(() => {
+    cloud.calls.length = 0
+    failUpdate = false
     accounts = ["NguoiMua", "NguoiMua", "NguoiBan", "NguoiMua"].map(
       (role, index) => ({
         idNguoiDung: BigInt(index + 1),
@@ -532,6 +553,7 @@ describe("API nhóm tài khoản và địa chỉ người mua", () => {
       name: "Tên mới",
       email: "account0@example.test",
       phone: "0900000000",
+      avatarUrl: null,
     })
     const mine = await http
       .get("/api/v1/me")
@@ -543,6 +565,104 @@ describe("API nhóm tài khoản và địa chỉ người mua", () => {
       .expect(200)
     expect(mine.body).toEqual(changed.body)
     expect(theirs.body).toMatchObject({ id: "2", name: "Tên 1" })
+  })
+
+  it("ảnh đại diện mặc định null, đặt rồi xóa bằng null, không đổi tên và không ảnh hưởng người khác", async () => {
+    const http = request(app.getHttpServer())
+    const buyer = await token(0)
+    const initial = await http
+      .get("/api/v1/me")
+      .auth(buyer, { type: "bearer" })
+      .expect(200)
+    expect(initial.body.avatarUrl).toBeNull()
+    const url = `https://res.cloudinary.com/${TEST_CLOUD}/image/upload/v1/anha/nguoi-mua/abc/avatar-x1.jpg`
+    const set = await http
+      .patch("/api/v1/me")
+      .auth(buyer, { type: "bearer" })
+      .send({ avatarUrl: url })
+      .expect(200)
+    expect(set.body).toMatchObject({ name: "Tên 0", avatarUrl: url })
+    // URL không phải ảnh tạm thì lưu nguyên văn, không gọi Cloudinary.
+    expect(cloud.calls).toHaveLength(0)
+    await http
+      .get("/api/v1/me")
+      .auth(buyer, { type: "bearer" })
+      .expect(200)
+      .expect(({ body }) => expect(body.avatarUrl).toBe(url))
+    await http
+      .get("/api/v1/me")
+      .auth(await token(1), { type: "bearer" })
+      .expect(200)
+      .expect(({ body }) => expect(body.avatarUrl).toBeNull())
+    // Đổi tên không gửi avatarUrl thì giữ ảnh.
+    await http
+      .patch("/api/v1/me")
+      .auth(buyer, { type: "bearer" })
+      .send({ name: "Tên mới" })
+      .expect(200)
+      .expect(({ body }) =>
+        expect(body).toMatchObject({ name: "Tên mới", avatarUrl: url })
+      )
+    const removed = await http
+      .patch("/api/v1/me")
+      .auth(buyer, { type: "bearer" })
+      .send({ avatarUrl: null })
+      .expect(200)
+    expect(removed.body).toMatchObject({ name: "Tên mới", avatarUrl: null })
+    for (const avatarUrl of ["http://x.test/a.jpg", "a b", 1])
+      await http
+        .patch("/api/v1/me")
+        .auth(buyer, { type: "bearer" })
+        .send({ avatarUrl })
+        .expect(400)
+    await http
+      .patch("/api/v1/me")
+      .auth(await token(2), { type: "bearer" })
+      .send({ avatarUrl: url })
+      .expect(403)
+    expect(accounts[0]!.nguoiMua?.anhDaiDien).toBeNull()
+  })
+
+  it("lưu ảnh đại diện tạm thì chuyển vào thư mục ổn định của người mua", async () => {
+    const http = request(app.getHttpServer())
+    const temp = tempUrl(1n, "avatar/abc123")
+    const folder = `anha/nguoi-mua/${buyerMediaToken(TEST_CLOUD_SECRET, 1n)}`
+    const saved = await http
+      .patch("/api/v1/me")
+      .auth(await token(0), { type: "bearer" })
+      .send({ avatarUrl: temp })
+      .expect(200)
+    expect(cloud.calls).toHaveLength(1)
+    expect(cloud.calls[0]!.params).toMatchObject({
+      from_public_id: "anha/tam/1/avatar/abc123",
+    })
+    expect(cloud.calls[0]!.params.to_public_id).toMatch(
+      new RegExp(`^${folder}/avatar-[a-z0-9]{6}$`)
+    )
+    expect(saved.body.avatarUrl).toBe(
+      `https://res.cloudinary.com/${TEST_CLOUD}/image/upload/v2/${cloud.calls[0]!.params.to_public_id}.jpg`
+    )
+    expect(saved.body.avatarUrl).not.toContain("/tam/")
+    expect(accounts[0]!.nguoiMua?.anhDaiDien).toBe(saved.body.avatarUrl)
+    // URL tạm của người mua khác không được chuyển.
+    const foreign = tempUrl(2n, "avatar/zzz999")
+    await http
+      .patch("/api/v1/me")
+      .auth(await token(0), { type: "bearer" })
+      .send({ avatarUrl: foreign })
+      .expect(200)
+      .expect(({ body }) => expect(body.avatarUrl).toBe(foreign))
+    expect(cloud.calls).toHaveLength(1)
+    // Ghi DB lỗi: đổi tên ngược lại, ảnh cũ giữ nguyên.
+    failUpdate = true
+    await http
+      .patch("/api/v1/me")
+      .auth(await token(0), { type: "bearer" })
+      .send({ avatarUrl: tempUrl(1n, "avatar/def456") })
+      .expect(500)
+    expect(cloud.calls).toHaveLength(3)
+    expect(cloud.calls[2]!.params.to_public_id).toBe("anha/tam/1/avatar/def456")
+    expect(accounts[0]!.nguoiMua?.anhDaiDien).toBe(foreign)
   })
 
   it("chỉ lưu cặp mã tỉnh và xã/phường hợp lệ, sửa địa chỉ trong phạm vi sở hữu", async () => {

@@ -14,7 +14,7 @@ scalar ConversationId extends string;
 @pattern("^[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}:[0-9]{2}\\.[0-9]{3}Z\\|[1-9][0-9]{0,18}:[1-9][0-9]{0,18}$")
 scalar ConversationCursor extends string;
 
-@doc("Nội dung tin nhắn văn bản; chưa hỗ trợ tệp đính kèm vì chưa có API upload.")
+@doc("Nội dung tin nhắn văn bản; chưa hỗ trợ tệp đính kèm.")
 @minLength(1) @maxLength(2000) @pattern("\\S") scalar MessageContent extends string;
 
 model ConversationQuery {

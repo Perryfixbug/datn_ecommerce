@@ -6,7 +6,7 @@
  */
 
 /**
- * Nội dung tin nhắn văn bản; chưa hỗ trợ tệp đính kèm vì chưa có API upload.
+ * Nội dung tin nhắn văn bản; chưa hỗ trợ tệp đính kèm.
  * @minLength 1
  * @maxLength 2000
  * @pattern \S

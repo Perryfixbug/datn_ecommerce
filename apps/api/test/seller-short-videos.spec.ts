@@ -8,6 +8,7 @@ import {
 import { SellerShortVideosController } from "../src/modules/seller-short-videos/seller-short-videos.controller.js"
 import { SellerShortVideosService } from "../src/modules/seller-short-videos/seller-short-videos.service.js"
 import { FakeDb } from "./shop-fake-db.js"
+import { cloudinaryEnv, fakeCloudinary } from "./media-test.js"
 import { BUYER_A, DAY, SELLER, createShopApp, seed } from "./shop-test-app.js"
 
 type Row = Record<string, unknown>
@@ -19,13 +20,16 @@ describe("API video ngắn người bán (S-059–S-061)", () => {
   let fake: FakeDb
   const tokens = new Map<bigint, string>()
   const now = Date.now()
+  const cloud = fakeCloudinary()
 
   beforeAll(async () => {
     fake = new FakeDb()
     const created = await createShopApp(
       fake,
       [SellerShortVideosController],
-      [SellerShortVideosService]
+      [SellerShortVideosService],
+      cloudinaryEnv,
+      cloud.fetch
     )
     app = created.app
     tokens.set(SELLER, await created.token(SELLER, "NguoiBan"))
@@ -251,6 +255,64 @@ describe("API video ngắn người bán (S-059–S-061)", () => {
     expect(closed.body.error.code).toBe("STORE_NOT_SELLING")
     expect(fake.tables.videoNgan).toHaveLength(4)
     expect(fake.tables.sanPhamVideo).toHaveLength(4)
+  })
+
+  it("ảnh bìa tùy chọn: lấy khung hình video Cloudinary, video ngoài bắt buộc có ảnh bìa", async () => {
+    const send = (method: "post" | "patch", path: string, body: unknown) =>
+      server()
+        [method](base() + path)
+        .set("Authorization", auth(SELLER))
+        .send(body as object)
+    const cdn = "https://res.cloudinary.com/anha-test/video/upload"
+    const still = "https://res.cloudinary.com/anha-test/video/upload/so_1/"
+    const before = fake.tables.videoNgan!.length
+
+    const external = await send("post", "", {
+      ...input(),
+      coverImageUrl: undefined,
+    }).expect(400)
+    expect(external.body.error.code).toBe("COVER_IMAGE_REQUIRED")
+    expect(fake.tables.videoNgan).toHaveLength(before)
+
+    // Video tải tạm được chuyển vào thư mục video rồi lấy khung hình từ URL cuối.
+    const created = await send("post", "", {
+      ...input(),
+      videoUrl: `${cdn}/v1/anha/tam/${SELLER}/video/x1.mp4`,
+      coverImageUrl: null,
+    }).expect(201)
+    const id = created.body.videoId as string
+    const finalId = cloud.calls.at(-1)!.params.to_public_id!
+    expect(finalId).toMatch(
+      new RegExp(`^anha/cua-hang/CH10/video/${id}/video-[a-z0-9]{6}$`)
+    )
+    expect(created.body.coverImageUrl).toBe(`${still}${finalId}.jpg`)
+
+    // Đổi video khi ảnh bìa đang tự lấy: lấy lại khung hình từ video mới.
+    const moved = await send("patch", "/" + id, {
+      videoUrl: `${cdn}/v3/anha/cua-hang/CH10/video/${id}/video-moi.mp4`,
+    }).expect(200)
+    expect(moved.body.coverImageUrl).toBe(
+      `${still}anha/cua-hang/CH10/video/${id}/video-moi.jpg`
+    )
+    // Ảnh bìa tự chọn được giữ khi đổi video.
+    await send("patch", "/" + id, {
+      coverImageUrl: "/covers/tu-chon.jpg",
+    }).expect(200)
+    const kept = await send("patch", "/" + id, {
+      videoUrl: `${cdn}/v4/anha/cua-hang/CH10/video/${id}/video-khac.mp4`,
+    }).expect(200)
+    expect(kept.body.coverImageUrl).toBe("/covers/tu-chon.jpg")
+    // null lấy lại khung hình; video ngoài thì 400.
+    const reset = await send("patch", "/" + id, { coverImageUrl: null }).expect(
+      200
+    )
+    expect(reset.body.coverImageUrl).toBe(
+      `${still}anha/cua-hang/CH10/video/${id}/video-khac.jpg`
+    )
+    const refused = await send("patch", "/701", { coverImageUrl: null }).expect(
+      400
+    )
+    expect(refused.body.error.code).toBe("COVER_IMAGE_REQUIRED")
   })
 
   it("cập nhật một phần; sản phẩm đã gắn rồi bị khóa vẫn giữ được, gắn mới sản phẩm khóa bị chặn", async () => {

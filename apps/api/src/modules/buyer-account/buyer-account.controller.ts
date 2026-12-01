@@ -106,7 +106,7 @@ export class BuyerAccountController {
 
   @Get()
   profile(@Req() request: AuthRequest) {
-    return this.accounts.profile(buyerId(request))
+    return this.service.profile(buyerId(request))
   }
 
   @Patch()
@@ -115,7 +115,7 @@ export class BuyerAccountController {
     @Body(new ZodValidationPipe(BuyerProfileUpdateProfileBody.strict()))
     body: z.infer<typeof BuyerProfileUpdateProfileBody>
   ) {
-    return this.accounts.updateProfile(buyerId(request), body.name)
+    return this.service.updateProfile(buyerId(request), body)
   }
 
   @Post("addresses")

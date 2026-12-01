@@ -13,7 +13,11 @@ export interface SellerShortVideosShortVideoUpdate {
   /** @nullable */
   caption?: string | null
   videoUrl?: SellerAccountStoreMediaUrl
-  coverImageUrl?: SellerAccountStoreMediaUrl
+  /**
+   * Không gửi: giữ ảnh bìa hiện tại, trừ khi ảnh bìa đang là khung hình tự lấy của video cũ và videoUrl đổi thì lấy lại từ video mới. null: lấy khung hình từ video (mới hoặc hiện tại) nếu là Cloudinary của hệ thống, ngược lại 400 COVER_IMAGE_REQUIRED.
+   * @nullable
+   */
+  coverImageUrl?: string | null
   /**
    * Khi truyền thì thay toàn bộ danh sách gắn kèm; mảng rỗng là bỏ hết.
    * @maxItems 6

@@ -22,6 +22,8 @@ import {
   requireCode,
 } from "../../common/public-code.js"
 import { PrismaService } from "../../infrastructure/database/prisma.service.js"
+import { evidenceMoves } from "../../common/media-path.js"
+import { MediaService } from "../media/media.service.js"
 import {
   exceedsEvidenceLimit,
   isOutcome,
@@ -335,7 +337,10 @@ function caseWhere(key: CaseKey) {
 
 @Injectable()
 export class ShopSupportService {
-  constructor(private readonly db: PrismaService) {}
+  constructor(
+    private readonly db: PrismaService,
+    private readonly media: MediaService
+  ) {}
 
   async list(buyerId: bigint, query: CaseQuery): Promise<CasePage> {
     let cursor: Cursor | null = null
@@ -585,7 +590,25 @@ export class ShopSupportService {
     return this.detail(buyerId, `complaint:${complaint.idKhieuNai}`)
   }
 
-  async createReport(buyerId: bigint, input: ReportInput): Promise<Detail> {
+  async createReport(buyerId: bigint, raw: ReportInput): Promise<Detail> {
+    // Mã báo cáo sinh trước để chuyển bằng chứng tạm vào anha/ho-so/<BC…>.
+    const code = displayCode("BC", new Date())
+    return this.media.commit(
+      buyerId,
+      evidenceMoves(code, raw.evidenceUrls),
+      (resolve) =>
+        this.insertReport(buyerId, code, {
+          ...raw,
+          evidenceUrls: raw.evidenceUrls?.map((url) => resolve(url)),
+        })
+    )
+  }
+
+  private async insertReport(
+    buyerId: bigint,
+    code: string,
+    input: ReportInput
+  ): Promise<Detail> {
     const idSanPham = bigintId(input.productId, "productId")
     try {
       return await this.db.$transaction(async (tx) => {
@@ -614,7 +637,7 @@ export class ShopSupportService {
         await tx.baoCao.create({
           data: {
             idBaoCao: id,
-            maBaoCao: displayCode("BC", now),
+            maBaoCao: code,
             idNguoiMua: buyerId,
             idSanPham,
             lyDo: input.reason,
@@ -644,12 +667,59 @@ export class ShopSupportService {
     }
   }
 
-  async createComplaint(
+  async createComplaint(buyerId: bigint, raw: ComplaintInput): Promise<Detail> {
+    const idDonHang = bigintId(raw.orderId, "orderId")
+    const idCuaHang = raw.storeId ? bigintId(raw.storeId, "storeId") : null
+    const code = await this.nextComplaintCode(buyerId, idDonHang, idCuaHang)
+    return this.media.commit(
+      buyerId,
+      code ? evidenceMoves(code, raw.evidenceUrls) : [],
+      (resolve) =>
+        this.insertComplaint(buyerId, idDonHang, idCuaHang, {
+          ...raw,
+          evidenceUrls: raw.evidenceUrls?.map((url) => resolve(url)),
+        })
+    )
+  }
+
+  /**
+   * Mã hồ sơ dự kiến của khiếu nại sắp tạo (<mã đơn>-<n>) để đặt thư mục bằng
+   * chứng; null khi đơn không thuộc người mua (giao dịch sẽ trả 404). Gửi đồng
+   * thời có thể lệch thứ tự n nhưng chỉ ảnh hưởng tên thư mục.
+   */
+  private async nextComplaintCode(
     buyerId: bigint,
+    idDonHang: bigint,
+    idCuaHang: bigint | null
+  ) {
+    const own = { idNguoiMua: buyerId }
+    const base =
+      idCuaHang === null
+        ? (
+            await this.db.donHang.findFirst({
+              where: { idDonHang, ...own },
+              select: { maDonHang: true },
+            })
+          )?.maDonHang
+        : (
+            await this.db.donHangRieng.findFirst({
+              where: { idDonHang, idCuaHang, donHang: own },
+              select: { maDonHangRieng: true },
+            })
+          )?.maDonHangRieng
+    if (!base) return null
+    const count = await this.db.khieuNai.count({
+      where: { idNguoiGui: buyerId, idDonHang, idCuaHang },
+    })
+    return `${base}-${count + 1}`
+  }
+
+  private insertComplaint(
+    buyerId: bigint,
+    idDonHang: bigint,
+    idCuaHang: bigint | null,
     input: ComplaintInput
   ): Promise<Detail> {
-    const idDonHang = bigintId(input.orderId, "orderId")
-    const idCuaHang = input.storeId ? bigintId(input.storeId, "storeId") : null
     return this.db.$transaction(async (tx) => {
       const order = await tx.donHang.findFirst({
         where: { idDonHang, idNguoiMua: buyerId },
@@ -698,7 +768,27 @@ export class ShopSupportService {
     input: EvidenceInput
   ): Promise<Evidence> {
     const key = parseCaseId(caseId)
-    const urls = input.evidenceUrls ?? []
+    // Đọc mã hồ sơ ngoài giao dịch để đặt thư mục; hồ sơ không thuộc người mua trả 404.
+    const { summary: current } = await this.record(this.db, buyerId, key)
+    return this.media.commit(
+      buyerId,
+      evidenceMoves(current.caseCode, input.evidenceUrls),
+      (resolve) =>
+        this.appendEvidence(
+          buyerId,
+          key,
+          input,
+          (input.evidenceUrls ?? []).map((url) => resolve(url))
+        )
+    )
+  }
+
+  private appendEvidence(
+    buyerId: bigint,
+    key: CaseKey,
+    input: EvidenceInput,
+    urls: string[]
+  ): Promise<Evidence> {
     return this.db.$transaction(async (tx) => {
       await this.record(tx, buyerId, key)
       const now = new Date()

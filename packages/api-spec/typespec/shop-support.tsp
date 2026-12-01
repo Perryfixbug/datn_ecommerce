@@ -27,20 +27,20 @@ model ReportInput {
   @doc("Sản phẩm bị báo cáo; phải đang công khai.") productId: Id;
   reason: "HangGia" | "HangCam" | "MoTaSai" | "Khac";
   description: CaseText;
-  @doc("URL ảnh/video làm bằng chứng; tối đa 6 URL cho cả hồ sơ (R-19). Chưa có API upload.") @maxItems(6) evidenceUrls?: Media[];
+  @doc("URL ảnh/video làm bằng chứng; tối đa 6 URL cho cả hồ sơ (R-19). Tải file qua POST /api/v1/uploads/signature (purpose evidence).") @maxItems(6) evidenceUrls?: Media[];
 }
 
 model ComplaintInput {
   @doc("Đơn chính thuộc người mua.") orderId: Id;
   @doc("Đơn shop cụ thể trong đơn chính nếu khiếu nại chỉ liên quan một gian hàng.") storeId?: Id;
   content: CaseText;
-  @doc("URL ảnh/video làm bằng chứng; tối đa 6 URL cho cả hồ sơ (R-19). Chưa có API upload.") @maxItems(6) evidenceUrls?: Media[];
+  @doc("URL ảnh/video làm bằng chứng; tối đa 6 URL cho cả hồ sơ (R-19). Tải file qua POST /api/v1/uploads/signature (purpose evidence).") @maxItems(6) evidenceUrls?: Media[];
 }
 
 @doc("Cần ít nhất một trong note hoặc evidenceUrls không rỗng; thiếu cả hai trả 400.")
 model EvidenceInput {
   note?: CaseText;
-  @doc("URL ảnh/video bổ sung. Tổng URL của cả hồ sơ (mọi lần gửi của mọi bên, gồm bằng chứng yêu cầu hoàn/từ chối của shop với tranh chấp) không vượt 6 (R-19); vượt trả 409 EVIDENCE_LIMIT_EXCEEDED. Chưa có API upload.") @maxItems(6) evidenceUrls?: Media[];
+  @doc("URL ảnh/video bổ sung. Tổng URL của cả hồ sơ (mọi lần gửi của mọi bên, gồm bằng chứng yêu cầu hoàn/từ chối của shop với tranh chấp) không vượt 6 (R-19); vượt trả 409 EVIDENCE_LIMIT_EXCEEDED. Tải file qua POST /api/v1/uploads/signature (purpose evidence).") @maxItems(6) evidenceUrls?: Media[];
 }
 
 model EvidenceEntry {

@@ -8,14 +8,55 @@ import { randomBytes } from "node:crypto"
 import type { z } from "zod"
 import type {
   BuyerProfileCreateAddressBody,
+  BuyerProfileGetProfileResponse,
   BuyerProfileListAddressesResponse,
+  BuyerProfileUpdateProfileBody,
 } from "../../../../../packages/api-contract/src/generated/shop.js"
 import { Prisma } from "../../../generated/prisma/client.js"
+import { buyerMediaToken, mediaPaths } from "../../common/media-path.js"
 import { PrismaService } from "../../infrastructure/database/prisma.service.js"
+import { CloudinaryConfigService } from "../media/cloudinary-config.service.js"
+import { MediaService } from "../media/media.service.js"
 
 import { addressCodes, resolveLocation } from "./buyer-locations.js"
 
 type AddressInput = z.infer<typeof BuyerProfileCreateAddressBody>
+type ProfileUpdate = z.infer<typeof BuyerProfileUpdateProfileBody>
+type BuyerProfile = z.infer<typeof BuyerProfileGetProfileResponse>
+
+const profileSelect = {
+  idNguoiDung: true,
+  hoTen: true,
+  email: true,
+  soDienThoai: true,
+  nguoiMua: { select: { anhDaiDien: true } },
+} satisfies Prisma.NguoiDungSelect
+
+function profileView(
+  row: Prisma.NguoiDungGetPayload<{ select: typeof profileSelect }>
+): BuyerProfile {
+  return {
+    id: row.idNguoiDung.toString(),
+    name: row.hoTen,
+    email: row.email,
+    phone: row.soDienThoai,
+    avatarUrl: row.nguoiMua?.anhDaiDien ?? null,
+  }
+}
+
+function profileMissing() {
+  return new NotFoundException({
+    code: "NOT_FOUND",
+    message: "Không tìm thấy hồ sơ",
+  })
+}
+
+/** Điều kiện tài khoản người mua còn hoạt động. */
+const activeBuyer = (id: bigint) => ({
+  idNguoiDung: id,
+  vaiTro: "NguoiMua",
+  trangThai: "HoatDong",
+})
 
 const addressSelect = {
   idDiaChi: true,
@@ -55,7 +96,64 @@ function addressData(input: AddressInput) {
 
 @Injectable()
 export class BuyerAccountService {
-  constructor(private readonly db: PrismaService) {}
+  constructor(
+    private readonly db: PrismaService,
+    private readonly cloudinary: CloudinaryConfigService,
+    private readonly media: MediaService
+  ) {}
+
+  async profile(id: bigint) {
+    const row = await this.db.nguoiDung.findFirst({
+      where: activeBuyer(id),
+      select: profileSelect,
+    })
+    if (!row) throw profileMissing()
+    return profileView(row)
+  }
+
+  /**
+   * Sửa tên và/hoặc ảnh đại diện; trường không gửi giữ nguyên, avatarUrl null
+   * xóa ảnh. URL tạm của chính người mua được chuyển vào thư mục ảnh đại diện
+   * anha/nguoi-mua/<buyerMediaToken>/ trước khi ghi DB.
+   */
+  async updateProfile(id: bigint, input: ProfileUpdate) {
+    const config = this.cloudinary.get()
+    const moves =
+      config && input.avatarUrl
+        ? [
+            {
+              url: input.avatarUrl,
+              to: `${mediaPaths.buyerAvatar(buyerMediaToken(config.apiSecret, id))}/avatar`,
+            },
+          ]
+        : []
+    return this.media.commit(id, moves, async (resolve) => {
+      const avatar = resolve(input.avatarUrl)
+      const now = new Date()
+      try {
+        return profileView(
+          await this.db.nguoiDung.update({
+            where: activeBuyer(id),
+            data: {
+              hoTen: input.name?.trim(),
+              updatedAt: now,
+              ...(avatar !== undefined && {
+                nguoiMua: { update: { anhDaiDien: avatar, updatedAt: now } },
+              }),
+            },
+            select: profileSelect,
+          })
+        )
+      } catch (error) {
+        if (
+          error instanceof Prisma.PrismaClientKnownRequestError &&
+          error.code === "P2025"
+        )
+          throw profileMissing()
+        throw error
+      }
+    })
+  }
 
   async createAddress(id: bigint, input: AddressInput) {
     const data = addressData(input)

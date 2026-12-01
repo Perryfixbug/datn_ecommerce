@@ -8,6 +8,7 @@ import { PrismaService } from "../src/infrastructure/database/prisma.service.js"
 import { RedisService } from "../src/infrastructure/redis/redis.service.js"
 import { AccessTokenGuard } from "../src/modules/auth/access-token.guard.js"
 import { JwtService } from "../src/modules/auth/jwt.service.js"
+import { mediaProviders } from "./media-test.js"
 
 // Ứng dụng Nest kiểm thử cho các module tương tác của người bán (S-032–S-044).
 // Người bán A (7) sở hữu gian hàng 10 và 11, người bán B (8) sở hữu 20; 2 là người mua.
@@ -65,6 +66,7 @@ export async function createSellerApp(
   const module = await Test.createTestingModule({
     controllers,
     providers: [
+      ...mediaProviders(),
       ...providers,
       AccessTokenGuard,
       JwtService,

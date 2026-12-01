@@ -83,7 +83,9 @@ const orderSelect = {
     select: {
       idNguoiMua: true,
       maDonHang: true,
-      nguoiMua: { select: { nguoiDung: { select: { hoTen: true } } } },
+      nguoiMua: {
+        select: { anhDaiDien: true, nguoiDung: { select: { hoTen: true } } },
+      },
     },
   },
 } satisfies Prisma.DonHangRiengSelect
@@ -157,6 +159,7 @@ function base(
     imageUrls: row.anh,
     // Người bán thấy tên người mua trong phạm vi đơn của gian hàng; không trả liên hệ.
     buyerName: order.donHang.nguoiMua.nguoiDung.hoTen,
+    buyerAvatarUrl: order.donHang.nguoiMua.anhDaiDien ?? null,
     createdAt: row.thoiGianDanhGia.toISOString(),
     reply:
       row.phanHoiShop !== null && row.thoiGianPhanHoi

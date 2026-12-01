@@ -14,7 +14,7 @@ Trạng thái **CÓ HỢP ĐỒNG** — đã có TypeSpec, chưa có handler Nes
 ### Request
 
 - Path `conversationId`: `buyerId:storeId`.
-- Body `SendMessageInput`: `content` 1–2000 ký tự, có ký tự khác khoảng trắng. Chỉ hỗ trợ văn bản; chưa có tệp đính kèm vì chưa có API upload.
+- Body `SendMessageInput`: `content` 1–2000 ký tự, có ký tự khác khoảng trắng. Chỉ hỗ trợ văn bản; chưa hỗ trợ tệp đính kèm.
 
 ### Response thành công
 

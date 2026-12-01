@@ -17,7 +17,7 @@ Trạng thái **CÓ HỢP ĐỒNG** — đã có TypeSpec, chưa có handler Nes
   - `productId`: sản phẩm bị báo cáo, phải đang công khai. Không còn `targetType`/`targetId`; không có báo cáo gian hàng (R-23).
   - `reason`: `HangGia`, `HangCam`, `MoTaSai`, `Khac` (theo miền `BaoCao.lyDo`).
   - `description`: 1–2000 ký tự, có ký tự khác khoảng trắng.
-  - `evidenceUrls`: tối đa 6 `EvidenceUrl` (https hoặc `/path`, ≤500 ký tự; chưa có API upload). Giới hạn 6 URL tính cho cả hồ sơ, gồm bổ sung sau qua C-057 (R-19).
+  - `evidenceUrls`: tối đa 6 `EvidenceUrl` (https hoặc `/path`, ≤500 ký tự; tải file qua `POST /api/v1/uploads/signature` với purpose `evidence`). Giới hạn 6 URL tính cho cả hồ sơ, gồm bổ sung sau qua C-057 (R-19).
 
 ### Response thành công
 

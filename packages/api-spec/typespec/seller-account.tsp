@@ -27,6 +27,7 @@ model SubmittedStore {
 @route("/api/v1/seller/stores/{storeId}/submission")
 @useAuth(BearerAuth)
 interface SellerStoreSubmission {
+  @doc("Gửi lại hồ sơ cửa hàng ChuaNop/TuChoi để duyệt. Cần đã lưu hồ sơ chủ (400 OWNER_PROFILE_REQUIRED); nhân viên có quyền duyệt nhận thông báo trong cùng giao dịch.")
   @post submit(@path storeId: Account.AddressId): SubmittedStore | Account.Failure<400> | Account.Failure<409> | Account.PrivateErrors;
 }
 @maxLength(255) @pattern("^(?!.*\\x5c)(https://[^/\\s]+/|/(?!/))[^\\s]*$") scalar StoreMediaUrl extends string;
@@ -65,11 +66,62 @@ model StoreAppearance {
   mobile: DeviceAppearance;
   categoryIds: Account.AddressId[];
 }
+@pattern("^0[0-9]{9}$") @doc("Số điện thoại Việt Nam 10 số bắt đầu bằng 0, cùng định dạng đăng ký tài khoản.") scalar StorePhone extends string;
+@pattern("^[0-9]{12}$") @doc("Số căn cước công dân 12 chữ số.") scalar CitizenIdNumber extends string;
+@pattern("^[0-9]{10}([0-9]{3})?$") @doc("Mã số thuế 10 hoặc 13 chữ số, không có dấu gạch.") scalar TaxCode extends string;
+alias TaxType = "CaNhan" | "HoKinhDoanh" | "DoanhNghiep";
+model StoreAddressInput {
+  provinceCode: Account.ProvinceCode;
+  @doc("Xã/phường/đặc khu phải thuộc tỉnh đã chọn; sai trả 400 INVALID_ADDRESS_LOCATION.") wardCode: Account.WardCode;
+  @minLength(1) @maxLength(255) @pattern("\\S") detail: string;
+}
+model StoreProfileInput {
+  @minLength(1) @maxLength(100) @pattern("\\S") name: string;
+  @maxLength(2000) description?: string | null;
+  imageUrl?: StoreMediaUrl | null;
+  phone: StorePhone;
+  address: StoreAddressInput;
+}
+@doc("Hồ sơ chủ cửa hàng (thuế, CCCD hai mặt) lưu ở cấp người bán, dùng chung mọi cửa hàng. companyName bắt buộc khi taxType là DoanhNghiep; taxCode bắt buộc trừ CaNhan. Sai ràng buộc liên trường trả 400 VALIDATION_ERROR. Ảnh CCCD tải qua POST /api/v1/uploads/signature với purpose identity (Cloudinary authenticated); phần chữ ký s--…-- trong URL Cloudinary được bỏ trước khi lưu.")
+model OwnerProfileInput {
+  taxType: TaxType;
+  @minLength(1) @maxLength(255) @pattern("\\S") companyName?: string | null;
+  taxCode?: TaxCode | null;
+  idNumber: CitizenIdNumber;
+  idFrontUrl: StoreMediaUrl;
+  idBackUrl: StoreMediaUrl;
+}
+@doc("S-003, đặc tả 1.75: đăng ký cửa hàng mới. owner bắt buộc khi người bán chưa lưu hồ sơ chủ (400 OWNER_PROFILE_REQUIRED); gửi kèm owner thì ghi đè hồ sơ chủ đã lưu.")
+model StoreRegistration {
+  store: StoreProfileInput;
+  owner?: OwnerProfileInput;
+}
+model StoreCreated { @statusCode statusCode: 201; @body body: StoreDetails; }
+@doc("Hồ sơ chủ cửa hàng của chính người bán. Số CCCD chỉ trả dạng che, không bao giờ trả số đầy đủ.")
+model OwnerProfile {
+  @doc("Đã có đủ loại thuế, số CCCD và ảnh hai mặt; cửa hàng mới có thể dùng hồ sơ đã lưu.") completed: boolean;
+  @doc("Hồ sơ đã đủ và người bán có cửa hàng DaXacMinh: không được sửa (409 OWNER_PROFILE_LOCKED).") locked: boolean;
+  taxType: TaxType | null;
+  companyName: string | null;
+  taxCode: string | null;
+  @doc("Số CCCD che, chỉ hiện 4 số cuối, ví dụ ********7890; null khi chưa lưu.") idNumberMasked: string | null;
+  @doc("Ảnh mặt trước CCCD. Ảnh Cloudinary riêng tư (authenticated) được trả kèm chữ ký URL để chính người bán xem; gửi lại URL có chữ ký vẫn hợp lệ, API lưu URL gốc không chữ ký.") idFrontUrl: string | null;
+  @doc("Ảnh mặt sau CCCD; cùng quy tắc với idFrontUrl.") idBackUrl: string | null;
+}
+@route("/api/v1/seller/owner-profile")
+@useAuth(BearerAuth)
+interface SellerOwnerProfile {
+  @get getOwnerProfile(): OwnerProfile | Account.PrivateErrors;
+  @doc("Ghi đè hồ sơ chủ, dùng khi cập nhật sau khi bị từ chối. 409 OWNER_PROFILE_LOCKED khi hồ sơ đã khóa; 409 OWNER_ID_TAKEN/TAX_CODE_TAKEN khi số CCCD/mã số thuế thuộc người bán khác.")
+  @put updateOwnerProfile(@body body: OwnerProfileInput): OwnerProfile | Account.Failure<400> | Account.Failure<409> | Account.PrivateErrors;
+}
 alias StoreMutationErrors = Account.Failure<400> | Account.Failure<409> | Account.PrivateErrors;
 @route("/api/v1/seller/stores")
 @useAuth(BearerAuth)
 interface SellerStores {
   @get list(): StoreList | Account.PrivateErrors;
+  @doc("S-003, đặc tả 1.75: người bán tạo cửa hàng và gửi duyệt ngay (verificationStatus ChoDuyet, trangThai HoatDong). Tối đa 3 cửa hàng mỗi người bán, tính mọi trạng thái (409 STORE_LIMIT_REACHED). Hồ sơ chủ: 400 OWNER_PROFILE_REQUIRED, 409 OWNER_PROFILE_LOCKED/OWNER_ID_TAKEN/TAX_CODE_TAKEN. Nhân viên có quyền duyệt nhận thông báo trong cùng giao dịch. Cửa hàng chưa công khai và chưa bán được tới khi DaXacMinh.")
+  @post create(@body body: StoreRegistration): StoreCreated | StoreMutationErrors;
   @get @route("/{storeId}") getStore(@path storeId: Account.AddressId): StoreDetails | Account.Failure<400> | Account.PrivateErrors;
   @patch @route("/{storeId}") updateStore(@path storeId: Account.AddressId, @body body: StoreUpdate): StoreDetails | StoreMutationErrors;
   @get @route("/{storeId}/appearance") getAppearance(@path storeId: Account.AddressId): StoreAppearance | Account.Failure<400> | Account.PrivateErrors;

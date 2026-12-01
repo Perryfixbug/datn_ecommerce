@@ -18,7 +18,7 @@ export interface ShopSupportReportInput {
   reason: ShopSupportReportInputReason
   description: ShopSupportCaseText
   /**
-   * URL ảnh/video làm bằng chứng; tối đa 6 URL cho cả hồ sơ (R-19). Chưa có API upload.
+   * URL ảnh/video làm bằng chứng; tối đa 6 URL cho cả hồ sơ (R-19). Tải file qua POST /api/v1/uploads/signature (purpose evidence).
    * @maxItems 6
    */
   evidenceUrls?: OrderCommonEvidenceUrl[]

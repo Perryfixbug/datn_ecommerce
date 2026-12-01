@@ -39,6 +39,9 @@ model StoreDetail extends StoreSummary {
     taxType: string | null;
     companyName: string | null;
     taxCode: string | null;
+    @doc("Số CCCD của người bán đã che, chỉ hiện 4 số cuối; null khi chưa lưu. API không bao giờ trả số đầy đủ.") idNumberMasked: string | null;
+    @doc("Ảnh mặt trước CCCD; chỉ trả cho nhân viên có quyền stores.review (QuanTriVien, KiemDuyetVien), người khác nhận null. Ảnh Cloudinary riêng tư (authenticated) được trả kèm chữ ký URL.") idFrontUrl: string | null;
+    @doc("Ảnh mặt sau CCCD; cùng quy tắc với idFrontUrl.") idBackUrl: string | null;
     rejectionReason: string | null;
     submittedAt: utcDateTime | null;
     reviewedAt: utcDateTime | null;

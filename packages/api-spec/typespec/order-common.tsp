@@ -21,7 +21,7 @@ scalar Vnd extends string;
 @pattern("^[A-Za-z0-9_-]+$")
 scalar OrderCursor extends string;
 
-@doc("URL ảnh/video bằng chứng (R-14, R-19): https tuyệt đối hoặc đường dẫn nội bộ bắt đầu bằng '/'. Mỗi hồ sơ (phiếu hoàn hàng/tranh chấp, khiếu nại, báo cáo) tối đa 6 URL cho cả hồ sơ, tính gộp mọi lần gửi của mọi bên. Chưa có API upload; backend không tải hay diễn giải URL.")
+@doc("URL ảnh/video bằng chứng (R-14, R-19): https tuyệt đối hoặc đường dẫn nội bộ bắt đầu bằng '/'. Mỗi hồ sơ (phiếu hoàn hàng/tranh chấp, khiếu nại, báo cáo) tối đa 6 URL cho cả hồ sơ, tính gộp mọi lần gửi của mọi bên. Client tải file qua POST /api/v1/uploads/signature (Cloudinary, purpose evidence) rồi gửi URL; backend không tải hay diễn giải URL.")
 @maxLength(500)
 @pattern("^(?!.*\\x5c)(https://[^/\\s]+/|/(?!/))[^\\s]*$")
 scalar EvidenceUrl extends string;

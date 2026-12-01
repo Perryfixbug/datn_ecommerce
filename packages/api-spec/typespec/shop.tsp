@@ -25,6 +25,7 @@ import "./seller-vouchers.tsp";
 import "./seller-wallet.tsp";
 import "./seller-analytics.tsp";
 import "./seller-short-videos.tsp";
+import "./shop-uploads.tsp";
 using TypeSpec.Http;
 using TypeSpec.OpenAPI;
 

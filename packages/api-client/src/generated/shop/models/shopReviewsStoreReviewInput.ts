@@ -12,7 +12,7 @@ export interface ShopReviewsStoreReviewInput {
   rating: ShopReviewsRating
   content: ShopReviewsReviewContent
   /**
-   * Tối đa 6 URL ảnh; chưa có API upload nên client gửi URL đã có.
+   * Tối đa 6 URL ảnh; client tải ảnh qua POST /api/v1/uploads/signature (purpose review-image) rồi gửi URL.
    * @maxItems 6
    */
   imageUrls?: SellerAccountStoreMediaUrl[]

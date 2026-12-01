@@ -63,6 +63,7 @@ import type {
   AdminStoresStoreId,
   AdminStoresStoreMutation,
   AdminStoresStoreReason,
+  AdminUploadsUploadSignatureInput,
   AnalyticsGetFinanceParams,
   AnalyticsGetGrowthParams,
   AnalyticsGetOperationsParams,
@@ -81,6 +82,7 @@ import type {
   CommonLoginResponse,
   CommonLogoutRequest,
   CommonRefreshRequest,
+  CommonUploadSignature,
   GetCommonConventions200,
   HomepageDeleteHomepageAdParams,
   HomepageDeleteHomepageBannerParams,
@@ -5325,6 +5327,97 @@ export const useStoresUnlockAdminStore = <
 > => {
   return useMutation(
     getStoresUnlockAdminStoreMutationOptions(options),
+    queryClient
+  )
+}
+
+/**
+ * Cấp chữ ký tải ảnh trang chủ lên Cloudinary; cần quyền sửa trang chủ (QuanTriVien, NhanVienVanHanh). 400 khi purpose sai, 403 khi thiếu quyền, 503 UPLOAD_UNAVAILABLE khi máy chủ chưa cấu hình Cloudinary.
+ */
+export const uploadsCreateUploadSignature = (
+  adminUploadsUploadSignatureInput: AdminUploadsUploadSignatureInput,
+  options?: SecondParameter<typeof customAxiosInstance>,
+  signal?: AbortSignal
+) => {
+  return customAxiosInstance<CommonUploadSignature>(
+    {
+      url: `/api/v1/admin/uploads/signature`,
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      data: adminUploadsUploadSignatureInput,
+      signal,
+    },
+    options
+  )
+}
+
+export const getUploadsCreateUploadSignatureMutationOptions = <
+  TError = CommonErrorResponse,
+  TContext = unknown,
+>(options?: {
+  mutation?: UseMutationOptions<
+    Awaited<ReturnType<typeof uploadsCreateUploadSignature>>,
+    TError,
+    { data: AdminUploadsUploadSignatureInput },
+    TContext
+  >
+  request?: SecondParameter<typeof customAxiosInstance>
+}): UseMutationOptions<
+  Awaited<ReturnType<typeof uploadsCreateUploadSignature>>,
+  TError,
+  { data: AdminUploadsUploadSignatureInput },
+  TContext
+> => {
+  const mutationKey = ["uploadsCreateUploadSignature"]
+  const { mutation: mutationOptions, request: requestOptions } = options
+    ? options.mutation &&
+      "mutationKey" in options.mutation &&
+      options.mutation.mutationKey
+      ? options
+      : { ...options, mutation: { ...options.mutation, mutationKey } }
+    : { mutation: { mutationKey }, request: undefined }
+
+  const mutationFn: MutationFunction<
+    Awaited<ReturnType<typeof uploadsCreateUploadSignature>>,
+    { data: AdminUploadsUploadSignatureInput }
+  > = (props) => {
+    const { data } = props ?? {}
+
+    return uploadsCreateUploadSignature(data, requestOptions)
+  }
+
+  return { mutationFn, ...mutationOptions }
+}
+
+export type UploadsCreateUploadSignatureMutationResult = NonNullable<
+  Awaited<ReturnType<typeof uploadsCreateUploadSignature>>
+>
+export type UploadsCreateUploadSignatureMutationBody =
+  AdminUploadsUploadSignatureInput
+export type UploadsCreateUploadSignatureMutationError = CommonErrorResponse
+
+export const useUploadsCreateUploadSignature = <
+  TError = CommonErrorResponse,
+  TContext = unknown,
+>(
+  options?: {
+    mutation?: UseMutationOptions<
+      Awaited<ReturnType<typeof uploadsCreateUploadSignature>>,
+      TError,
+      { data: AdminUploadsUploadSignatureInput },
+      TContext
+    >
+    request?: SecondParameter<typeof customAxiosInstance>
+  },
+  queryClient?: QueryClient
+): UseMutationResult<
+  Awaited<ReturnType<typeof uploadsCreateUploadSignature>>,
+  TError,
+  { data: AdminUploadsUploadSignatureInput },
+  TContext
+> => {
+  return useMutation(
+    getUploadsCreateUploadSignatureMutationOptions(options),
     queryClient
   )
 }

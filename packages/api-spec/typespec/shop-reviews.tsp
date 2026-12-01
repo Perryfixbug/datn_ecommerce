@@ -25,7 +25,7 @@ scalar ReviewCursor extends string;
 model ReviewFields {
   rating: Rating;
   content: ReviewContent;
-  @doc("Tối đa 6 URL ảnh; chưa có API upload nên client gửi URL đã có.")
+  @doc("Tối đa 6 URL ảnh; client tải ảnh qua POST /api/v1/uploads/signature (purpose review-image) rồi gửi URL.")
   @maxItems(6) imageUrls?: Media[];
 }
 

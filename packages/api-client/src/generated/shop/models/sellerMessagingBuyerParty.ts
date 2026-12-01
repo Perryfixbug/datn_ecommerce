@@ -8,4 +8,9 @@
 export interface SellerMessagingBuyerParty {
   /** Tên hiển thị của người mua; không trả email hoặc số điện thoại. */
   name: string
+  /**
+   * Ảnh đại diện của người mua; null khi chưa có.
+   * @nullable
+   */
+  avatarUrl: string | null
 }

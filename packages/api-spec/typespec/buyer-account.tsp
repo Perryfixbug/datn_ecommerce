@@ -19,6 +19,17 @@ model Profile { id: Common.ApiId; name: string; email: string; phone: string; }
 model ProfileUpdate {
   @minLength(1) @maxLength(100) @pattern("\\S") name: string;
 }
+@doc("URL ảnh đại diện: https tuyệt đối hoặc đường dẫn nội bộ, tối đa 255 ký tự (cùng quy tắc ảnh cửa hàng).")
+@maxLength(255) @pattern("^(?!.*\\x5c)(https://[^/\\s]+/|/(?!/))[^\\s]*$") scalar AvatarUrl extends string;
+@doc("Hồ sơ người mua: thêm ảnh đại diện (null khi chưa có).")
+model BuyerProfileView { ...Profile; avatarUrl: string | null; }
+@doc("""
+Sửa hồ sơ người mua; trường không gửi giữ nguyên. avatarUrl là secure_url sau khi tải với purpose avatar; URL tạm anha/tam/<id người dùng>/… được chuyển vào thư mục ảnh đại diện anha/nguoi-mua/<chuỗi ổn định theo tài khoản>/ khi lưu. null xóa ảnh đại diện.
+""")
+model BuyerProfileUpdate {
+  @minLength(1) @maxLength(100) @pattern("\\S") name?: string;
+  avatarUrl?: AvatarUrl | null;
+}
 model Address { addressId: Common.ApiId; recipientName: string; address: string; phone: string; isDefault: boolean; provinceCode?: ProvinceCode; wardCode?: WardCode; detail?: string; type?: string; }
 model AddressBook { items: Address[]; }
 model PasswordChange {
@@ -32,8 +43,8 @@ scalar AddressId extends string;
 @route("/api/v1/me")
 @useAuth(BearerAuth)
 interface BuyerProfile {
-  @get getProfile(): Profile | PrivateErrors;
-  @patch updateProfile(@body body: ProfileUpdate): Profile | Failure<400> | PrivateErrors;
+  @get getProfile(): BuyerProfileView | PrivateErrors;
+  @patch updateProfile(@body body: BuyerProfileUpdate): BuyerProfileView | Failure<400> | PrivateErrors;
   @post @route("/addresses") createAddress(@body body: AddressInput): AddressCreated | Failure<400> | Failure<409> | PrivateErrors;
   @patch @route("/addresses/{addressId}") updateAddress(@path addressId: AddressId, @body body: AddressInput): Address | Failure<400> | PrivateErrors;
   @get @route("/addresses") listAddresses(): AddressBook | PrivateErrors;

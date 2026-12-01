@@ -18,8 +18,11 @@ export interface SellerShortVideosShortVideoInput {
   caption?: string | null
   /** URL tệp video (https hoặc đường dẫn tương đối). */
   videoUrl: SellerAccountStoreMediaUrl
-  /** URL ảnh bìa. */
-  coverImageUrl: SellerAccountStoreMediaUrl
+  /**
+   * URL ảnh bìa; bỏ trống hoặc null khi video là Cloudinary của hệ thống thì API lấy khung hình giây 1 (.../video/upload/so_1/<public_id>.jpg). Video ngoài hệ thống bắt buộc có ảnh bìa, thiếu trả 400 COVER_IMAGE_REQUIRED.
+   * @nullable
+   */
+  coverImageUrl?: string | null
   /**
    * Sản phẩm gắn kèm: không trùng, thuộc chính cửa hàng, chưa xóa và không bị khóa; thứ tự là thứ tự hiển thị.
    * @maxItems 6

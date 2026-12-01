@@ -17,6 +17,12 @@ model ListQuery {
   @query @doc("Không truyền thì lấy tất cả.") read?: boolean;
 }
 
+@doc("Đích điều hướng đã biết của thông báo nhân viên. store: hồ sơ cửa hàng chờ duyệt, client mở trang duyệt cửa hàng theo id; quyền xem vẫn do API đích kiểm tra.")
+model NotificationTarget {
+  kind: "store";
+  @pattern("^[1-9][0-9]{0,18}$") id: string;
+}
+
 model NotificationItem {
   id: NotificationId;
   type: string;
@@ -25,6 +31,7 @@ model NotificationItem {
   read: boolean;
   sentAt: utcDateTime;
   @doc("Định danh liên quan chưa được xác nhận quyền truy cập; client không tự mở đích.") relatedObject: string | null;
+  @doc("Đích điều hướng khi thông báo gắn loại đối tượng client hỗ trợ; null với thông báo khác.") target: NotificationTarget | null;
 }
 
 model NotificationPage {

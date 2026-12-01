@@ -26,6 +26,8 @@ import type {
   BuyerAccountAddressId,
   BuyerAccountAddressInput,
   BuyerAccountAdministrativeUnits,
+  BuyerAccountBuyerProfileUpdate,
+  BuyerAccountBuyerProfileView,
   BuyerAccountPasswordChange,
   BuyerAccountProfile,
   BuyerAccountProfileUpdate,
@@ -50,6 +52,7 @@ import type {
   CommonLogoutRequest,
   CommonPublicCode,
   CommonRefreshRequest,
+  CommonUploadSignature,
   GetCommonConventions200,
   Logout200,
   OrderCommonDisputeId,
@@ -63,11 +66,14 @@ import type {
   PublicProductsListProductsParams,
   PublicProductsListRecommendationsParams,
   PublicStoresListStoreProductsParams,
+  SellerAccountOwnerProfile,
+  SellerAccountOwnerProfileInput,
   SellerAccountStoreAppearance,
   SellerAccountStoreAppearanceUpdate,
   SellerAccountStoreCategories,
   SellerAccountStoreDetails,
   SellerAccountStoreList,
+  SellerAccountStoreRegistration,
   SellerAccountStoreUpdate,
   SellerAccountSubmittedStore,
   SellerAnalyticsExportWorkbookParams,
@@ -185,6 +191,7 @@ import type {
   ShopSupportReportInput,
   ShopSupportSupportCaseDetail,
   ShopSupportSupportCasePage,
+  ShopUploadsUploadSignatureInput,
   ShopWalletBuyerWalletSummary,
   StoreVouchersList200,
   StoreVouchersListParams,
@@ -3562,7 +3569,7 @@ export const buyerProfileGetProfile = (
   options?: SecondParameter<typeof customAxiosInstance>,
   signal?: AbortSignal
 ) => {
-  return customAxiosInstance<BuyerAccountProfile>(
+  return customAxiosInstance<BuyerAccountBuyerProfileView>(
     { url: `/api/v1/me`, method: "GET", signal },
     options
   )
@@ -3705,16 +3712,16 @@ export function useBuyerProfileGetProfile<
 }
 
 export const buyerProfileUpdateProfile = (
-  buyerAccountProfileUpdate: BuyerAccountProfileUpdate,
+  buyerAccountBuyerProfileUpdate: BuyerAccountBuyerProfileUpdate,
   options?: SecondParameter<typeof customAxiosInstance>,
   signal?: AbortSignal
 ) => {
-  return customAxiosInstance<BuyerAccountProfile>(
+  return customAxiosInstance<BuyerAccountBuyerProfileView>(
     {
       url: `/api/v1/me`,
       method: "PATCH",
       headers: { "Content-Type": "application/json" },
-      data: buyerAccountProfileUpdate,
+      data: buyerAccountBuyerProfileUpdate,
       signal,
     },
     options
@@ -3728,14 +3735,14 @@ export const getBuyerProfileUpdateProfileMutationOptions = <
   mutation?: UseMutationOptions<
     Awaited<ReturnType<typeof buyerProfileUpdateProfile>>,
     TError,
-    { data: BuyerAccountProfileUpdate },
+    { data: BuyerAccountBuyerProfileUpdate },
     TContext
   >
   request?: SecondParameter<typeof customAxiosInstance>
 }): UseMutationOptions<
   Awaited<ReturnType<typeof buyerProfileUpdateProfile>>,
   TError,
-  { data: BuyerAccountProfileUpdate },
+  { data: BuyerAccountBuyerProfileUpdate },
   TContext
 > => {
   const mutationKey = ["buyerProfileUpdateProfile"]
@@ -3749,7 +3756,7 @@ export const getBuyerProfileUpdateProfileMutationOptions = <
 
   const mutationFn: MutationFunction<
     Awaited<ReturnType<typeof buyerProfileUpdateProfile>>,
-    { data: BuyerAccountProfileUpdate }
+    { data: BuyerAccountBuyerProfileUpdate }
   > = (props) => {
     const { data } = props ?? {}
 
@@ -3762,7 +3769,8 @@ export const getBuyerProfileUpdateProfileMutationOptions = <
 export type BuyerProfileUpdateProfileMutationResult = NonNullable<
   Awaited<ReturnType<typeof buyerProfileUpdateProfile>>
 >
-export type BuyerProfileUpdateProfileMutationBody = BuyerAccountProfileUpdate
+export type BuyerProfileUpdateProfileMutationBody =
+  BuyerAccountBuyerProfileUpdate
 export type BuyerProfileUpdateProfileMutationError = CommonErrorResponse
 
 export const useBuyerProfileUpdateProfile = <
@@ -3773,7 +3781,7 @@ export const useBuyerProfileUpdateProfile = <
     mutation?: UseMutationOptions<
       Awaited<ReturnType<typeof buyerProfileUpdateProfile>>,
       TError,
-      { data: BuyerAccountProfileUpdate },
+      { data: BuyerAccountBuyerProfileUpdate },
       TContext
     >
     request?: SecondParameter<typeof customAxiosInstance>
@@ -3782,7 +3790,7 @@ export const useBuyerProfileUpdateProfile = <
 ): UseMutationResult<
   Awaited<ReturnType<typeof buyerProfileUpdateProfile>>,
   TError,
-  { data: BuyerAccountProfileUpdate },
+  { data: BuyerAccountBuyerProfileUpdate },
   TContext
 > => {
   return useMutation(
@@ -9467,6 +9475,245 @@ export const useSellerNotificationsMarkSellerNotificationRead = <
   )
 }
 
+export const sellerOwnerProfileGetOwnerProfile = (
+  options?: SecondParameter<typeof customAxiosInstance>,
+  signal?: AbortSignal
+) => {
+  return customAxiosInstance<SellerAccountOwnerProfile>(
+    { url: `/api/v1/seller/owner-profile`, method: "GET", signal },
+    options
+  )
+}
+
+export const getSellerOwnerProfileGetOwnerProfileQueryKey = () => {
+  return [`/api/v1/seller/owner-profile`] as const
+}
+
+export const getSellerOwnerProfileGetOwnerProfileQueryOptions = <
+  TData = Awaited<ReturnType<typeof sellerOwnerProfileGetOwnerProfile>>,
+  TError = CommonErrorResponse,
+>(options?: {
+  query?: Partial<
+    UseQueryOptions<
+      Awaited<ReturnType<typeof sellerOwnerProfileGetOwnerProfile>>,
+      TError,
+      TData
+    >
+  >
+  request?: SecondParameter<typeof customAxiosInstance>
+}) => {
+  const { query: queryOptions, request: requestOptions } = options ?? {}
+
+  const queryKey =
+    queryOptions?.queryKey ?? getSellerOwnerProfileGetOwnerProfileQueryKey()
+
+  const queryFn: QueryFunction<
+    Awaited<ReturnType<typeof sellerOwnerProfileGetOwnerProfile>>
+  > = ({ signal }) => sellerOwnerProfileGetOwnerProfile(requestOptions, signal)
+
+  return { queryKey, queryFn, ...queryOptions } as UseQueryOptions<
+    Awaited<ReturnType<typeof sellerOwnerProfileGetOwnerProfile>>,
+    TError,
+    TData
+  > & { queryKey: DataTag<QueryKey, TData, TError> }
+}
+
+export type SellerOwnerProfileGetOwnerProfileQueryResult = NonNullable<
+  Awaited<ReturnType<typeof sellerOwnerProfileGetOwnerProfile>>
+>
+export type SellerOwnerProfileGetOwnerProfileQueryError = CommonErrorResponse
+
+export function useSellerOwnerProfileGetOwnerProfile<
+  TData = Awaited<ReturnType<typeof sellerOwnerProfileGetOwnerProfile>>,
+  TError = CommonErrorResponse,
+>(
+  options: {
+    query: Partial<
+      UseQueryOptions<
+        Awaited<ReturnType<typeof sellerOwnerProfileGetOwnerProfile>>,
+        TError,
+        TData
+      >
+    > &
+      Pick<
+        DefinedInitialDataOptions<
+          Awaited<ReturnType<typeof sellerOwnerProfileGetOwnerProfile>>,
+          TError,
+          Awaited<ReturnType<typeof sellerOwnerProfileGetOwnerProfile>>
+        >,
+        "initialData"
+      >
+    request?: SecondParameter<typeof customAxiosInstance>
+  },
+  queryClient?: QueryClient
+): DefinedUseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, TData, TError>
+}
+export function useSellerOwnerProfileGetOwnerProfile<
+  TData = Awaited<ReturnType<typeof sellerOwnerProfileGetOwnerProfile>>,
+  TError = CommonErrorResponse,
+>(
+  options?: {
+    query?: Partial<
+      UseQueryOptions<
+        Awaited<ReturnType<typeof sellerOwnerProfileGetOwnerProfile>>,
+        TError,
+        TData
+      >
+    > &
+      Pick<
+        UndefinedInitialDataOptions<
+          Awaited<ReturnType<typeof sellerOwnerProfileGetOwnerProfile>>,
+          TError,
+          Awaited<ReturnType<typeof sellerOwnerProfileGetOwnerProfile>>
+        >,
+        "initialData"
+      >
+    request?: SecondParameter<typeof customAxiosInstance>
+  },
+  queryClient?: QueryClient
+): UseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, TData, TError>
+}
+export function useSellerOwnerProfileGetOwnerProfile<
+  TData = Awaited<ReturnType<typeof sellerOwnerProfileGetOwnerProfile>>,
+  TError = CommonErrorResponse,
+>(
+  options?: {
+    query?: Partial<
+      UseQueryOptions<
+        Awaited<ReturnType<typeof sellerOwnerProfileGetOwnerProfile>>,
+        TError,
+        TData
+      >
+    >
+    request?: SecondParameter<typeof customAxiosInstance>
+  },
+  queryClient?: QueryClient
+): UseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, TData, TError>
+}
+
+export function useSellerOwnerProfileGetOwnerProfile<
+  TData = Awaited<ReturnType<typeof sellerOwnerProfileGetOwnerProfile>>,
+  TError = CommonErrorResponse,
+>(
+  options?: {
+    query?: Partial<
+      UseQueryOptions<
+        Awaited<ReturnType<typeof sellerOwnerProfileGetOwnerProfile>>,
+        TError,
+        TData
+      >
+    >
+    request?: SecondParameter<typeof customAxiosInstance>
+  },
+  queryClient?: QueryClient
+): UseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, TData, TError>
+} {
+  const queryOptions = getSellerOwnerProfileGetOwnerProfileQueryOptions(options)
+
+  const query = useQuery(queryOptions, queryClient) as UseQueryResult<
+    TData,
+    TError
+  > & { queryKey: DataTag<QueryKey, TData, TError> }
+
+  return { ...query, queryKey: queryOptions.queryKey }
+}
+
+/**
+ * Ghi đè hồ sơ chủ, dùng khi cập nhật sau khi bị từ chối. 409 OWNER_PROFILE_LOCKED khi hồ sơ đã khóa; 409 OWNER_ID_TAKEN/TAX_CODE_TAKEN khi số CCCD/mã số thuế thuộc người bán khác.
+ */
+export const sellerOwnerProfileUpdateOwnerProfile = (
+  sellerAccountOwnerProfileInput: SellerAccountOwnerProfileInput,
+  options?: SecondParameter<typeof customAxiosInstance>,
+  signal?: AbortSignal
+) => {
+  return customAxiosInstance<SellerAccountOwnerProfile>(
+    {
+      url: `/api/v1/seller/owner-profile`,
+      method: "PUT",
+      headers: { "Content-Type": "application/json" },
+      data: sellerAccountOwnerProfileInput,
+      signal,
+    },
+    options
+  )
+}
+
+export const getSellerOwnerProfileUpdateOwnerProfileMutationOptions = <
+  TError = CommonErrorResponse,
+  TContext = unknown,
+>(options?: {
+  mutation?: UseMutationOptions<
+    Awaited<ReturnType<typeof sellerOwnerProfileUpdateOwnerProfile>>,
+    TError,
+    { data: SellerAccountOwnerProfileInput },
+    TContext
+  >
+  request?: SecondParameter<typeof customAxiosInstance>
+}): UseMutationOptions<
+  Awaited<ReturnType<typeof sellerOwnerProfileUpdateOwnerProfile>>,
+  TError,
+  { data: SellerAccountOwnerProfileInput },
+  TContext
+> => {
+  const mutationKey = ["sellerOwnerProfileUpdateOwnerProfile"]
+  const { mutation: mutationOptions, request: requestOptions } = options
+    ? options.mutation &&
+      "mutationKey" in options.mutation &&
+      options.mutation.mutationKey
+      ? options
+      : { ...options, mutation: { ...options.mutation, mutationKey } }
+    : { mutation: { mutationKey }, request: undefined }
+
+  const mutationFn: MutationFunction<
+    Awaited<ReturnType<typeof sellerOwnerProfileUpdateOwnerProfile>>,
+    { data: SellerAccountOwnerProfileInput }
+  > = (props) => {
+    const { data } = props ?? {}
+
+    return sellerOwnerProfileUpdateOwnerProfile(data, requestOptions)
+  }
+
+  return { mutationFn, ...mutationOptions }
+}
+
+export type SellerOwnerProfileUpdateOwnerProfileMutationResult = NonNullable<
+  Awaited<ReturnType<typeof sellerOwnerProfileUpdateOwnerProfile>>
+>
+export type SellerOwnerProfileUpdateOwnerProfileMutationBody =
+  SellerAccountOwnerProfileInput
+export type SellerOwnerProfileUpdateOwnerProfileMutationError =
+  CommonErrorResponse
+
+export const useSellerOwnerProfileUpdateOwnerProfile = <
+  TError = CommonErrorResponse,
+  TContext = unknown,
+>(
+  options?: {
+    mutation?: UseMutationOptions<
+      Awaited<ReturnType<typeof sellerOwnerProfileUpdateOwnerProfile>>,
+      TError,
+      { data: SellerAccountOwnerProfileInput },
+      TContext
+    >
+    request?: SecondParameter<typeof customAxiosInstance>
+  },
+  queryClient?: QueryClient
+): UseMutationResult<
+  Awaited<ReturnType<typeof sellerOwnerProfileUpdateOwnerProfile>>,
+  TError,
+  { data: SellerAccountOwnerProfileInput },
+  TContext
+> => {
+  return useMutation(
+    getSellerOwnerProfileUpdateOwnerProfileMutationOptions(options),
+    queryClient
+  )
+}
+
 export const sellerStoresList = (
   options?: SecondParameter<typeof customAxiosInstance>,
   signal?: AbortSignal
@@ -9607,6 +9854,93 @@ export function useSellerStoresList<
   > & { queryKey: DataTag<QueryKey, TData, TError> }
 
   return { ...query, queryKey: queryOptions.queryKey }
+}
+
+/**
+ * S-003, đặc tả 1.75: người bán tạo cửa hàng và gửi duyệt ngay (verificationStatus ChoDuyet, trangThai HoatDong). Tối đa 3 cửa hàng mỗi người bán, tính mọi trạng thái (409 STORE_LIMIT_REACHED). Hồ sơ chủ: 400 OWNER_PROFILE_REQUIRED, 409 OWNER_PROFILE_LOCKED/OWNER_ID_TAKEN/TAX_CODE_TAKEN. Nhân viên có quyền duyệt nhận thông báo trong cùng giao dịch. Cửa hàng chưa công khai và chưa bán được tới khi DaXacMinh.
+ */
+export const sellerStoresCreate = (
+  sellerAccountStoreRegistration: SellerAccountStoreRegistration,
+  options?: SecondParameter<typeof customAxiosInstance>,
+  signal?: AbortSignal
+) => {
+  return customAxiosInstance<SellerAccountStoreDetails>(
+    {
+      url: `/api/v1/seller/stores`,
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      data: sellerAccountStoreRegistration,
+      signal,
+    },
+    options
+  )
+}
+
+export const getSellerStoresCreateMutationOptions = <
+  TError = CommonErrorResponse,
+  TContext = unknown,
+>(options?: {
+  mutation?: UseMutationOptions<
+    Awaited<ReturnType<typeof sellerStoresCreate>>,
+    TError,
+    { data: SellerAccountStoreRegistration },
+    TContext
+  >
+  request?: SecondParameter<typeof customAxiosInstance>
+}): UseMutationOptions<
+  Awaited<ReturnType<typeof sellerStoresCreate>>,
+  TError,
+  { data: SellerAccountStoreRegistration },
+  TContext
+> => {
+  const mutationKey = ["sellerStoresCreate"]
+  const { mutation: mutationOptions, request: requestOptions } = options
+    ? options.mutation &&
+      "mutationKey" in options.mutation &&
+      options.mutation.mutationKey
+      ? options
+      : { ...options, mutation: { ...options.mutation, mutationKey } }
+    : { mutation: { mutationKey }, request: undefined }
+
+  const mutationFn: MutationFunction<
+    Awaited<ReturnType<typeof sellerStoresCreate>>,
+    { data: SellerAccountStoreRegistration }
+  > = (props) => {
+    const { data } = props ?? {}
+
+    return sellerStoresCreate(data, requestOptions)
+  }
+
+  return { mutationFn, ...mutationOptions }
+}
+
+export type SellerStoresCreateMutationResult = NonNullable<
+  Awaited<ReturnType<typeof sellerStoresCreate>>
+>
+export type SellerStoresCreateMutationBody = SellerAccountStoreRegistration
+export type SellerStoresCreateMutationError = CommonErrorResponse
+
+export const useSellerStoresCreate = <
+  TError = CommonErrorResponse,
+  TContext = unknown,
+>(
+  options?: {
+    mutation?: UseMutationOptions<
+      Awaited<ReturnType<typeof sellerStoresCreate>>,
+      TError,
+      { data: SellerAccountStoreRegistration },
+      TContext
+    >
+    request?: SecondParameter<typeof customAxiosInstance>
+  },
+  queryClient?: QueryClient
+): UseMutationResult<
+  Awaited<ReturnType<typeof sellerStoresCreate>>,
+  TError,
+  { data: SellerAccountStoreRegistration },
+  TContext
+> => {
+  return useMutation(getSellerStoresCreateMutationOptions(options), queryClient)
 }
 
 export const sellerStoresGetStore = (
@@ -16930,6 +17264,9 @@ export const useSellerShortVideosRemove = <
   )
 }
 
+/**
+ * Gửi lại hồ sơ cửa hàng ChuaNop/TuChoi để duyệt. Cần đã lưu hồ sơ chủ (400 OWNER_PROFILE_REQUIRED); nhân viên có quyền duyệt nhận thông báo trong cùng giao dịch.
+ */
 export const sellerStoreSubmissionSubmit = (
   storeId: BuyerAccountAddressId,
   options?: SecondParameter<typeof customAxiosInstance>,
@@ -19182,6 +19519,97 @@ export const useShopSupportCasesAddCaseEvidence = <
 > => {
   return useMutation(
     getShopSupportCasesAddCaseEvidenceMutationOptions(options),
+    queryClient
+  )
+}
+
+/**
+ * Cấp chữ ký tải lên Cloudinary theo mục đích và vai trò. 400 khi purpose hoặc ngữ cảnh sai, 403 khi vai trò không được dùng purpose, 404 khi mã ngữ cảnh không thuộc người gọi, 503 UPLOAD_UNAVAILABLE khi máy chủ chưa cấu hình Cloudinary.
+ */
+export const shopUploadsCreateUploadSignature = (
+  shopUploadsUploadSignatureInput: ShopUploadsUploadSignatureInput,
+  options?: SecondParameter<typeof customAxiosInstance>,
+  signal?: AbortSignal
+) => {
+  return customAxiosInstance<CommonUploadSignature>(
+    {
+      url: `/api/v1/uploads/signature`,
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      data: shopUploadsUploadSignatureInput,
+      signal,
+    },
+    options
+  )
+}
+
+export const getShopUploadsCreateUploadSignatureMutationOptions = <
+  TError = CommonErrorResponse,
+  TContext = unknown,
+>(options?: {
+  mutation?: UseMutationOptions<
+    Awaited<ReturnType<typeof shopUploadsCreateUploadSignature>>,
+    TError,
+    { data: ShopUploadsUploadSignatureInput },
+    TContext
+  >
+  request?: SecondParameter<typeof customAxiosInstance>
+}): UseMutationOptions<
+  Awaited<ReturnType<typeof shopUploadsCreateUploadSignature>>,
+  TError,
+  { data: ShopUploadsUploadSignatureInput },
+  TContext
+> => {
+  const mutationKey = ["shopUploadsCreateUploadSignature"]
+  const { mutation: mutationOptions, request: requestOptions } = options
+    ? options.mutation &&
+      "mutationKey" in options.mutation &&
+      options.mutation.mutationKey
+      ? options
+      : { ...options, mutation: { ...options.mutation, mutationKey } }
+    : { mutation: { mutationKey }, request: undefined }
+
+  const mutationFn: MutationFunction<
+    Awaited<ReturnType<typeof shopUploadsCreateUploadSignature>>,
+    { data: ShopUploadsUploadSignatureInput }
+  > = (props) => {
+    const { data } = props ?? {}
+
+    return shopUploadsCreateUploadSignature(data, requestOptions)
+  }
+
+  return { mutationFn, ...mutationOptions }
+}
+
+export type ShopUploadsCreateUploadSignatureMutationResult = NonNullable<
+  Awaited<ReturnType<typeof shopUploadsCreateUploadSignature>>
+>
+export type ShopUploadsCreateUploadSignatureMutationBody =
+  ShopUploadsUploadSignatureInput
+export type ShopUploadsCreateUploadSignatureMutationError = CommonErrorResponse
+
+export const useShopUploadsCreateUploadSignature = <
+  TError = CommonErrorResponse,
+  TContext = unknown,
+>(
+  options?: {
+    mutation?: UseMutationOptions<
+      Awaited<ReturnType<typeof shopUploadsCreateUploadSignature>>,
+      TError,
+      { data: ShopUploadsUploadSignatureInput },
+      TContext
+    >
+    request?: SecondParameter<typeof customAxiosInstance>
+  },
+  queryClient?: QueryClient
+): UseMutationResult<
+  Awaited<ReturnType<typeof shopUploadsCreateUploadSignature>>,
+  TError,
+  { data: ShopUploadsUploadSignatureInput },
+  TContext
+> => {
+  return useMutation(
+    getShopUploadsCreateUploadSignatureMutationOptions(options),
     queryClient
   )
 }

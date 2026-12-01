@@ -24,6 +24,17 @@ type Row = {
   daDoc: boolean
   thoiGianGui: Date
   doiTuongLienQuan: string | null
+  loaiDoiTuong: string | null
+}
+
+const ID = /^[1-9][0-9]{0,18}$/
+
+/** Đích điều hướng client hỗ trợ: hồ sơ cửa hàng chờ duyệt mở trang duyệt theo ID. */
+function target(row: Row) {
+  const id = row.doiTuongLienQuan
+  return row.loaiDoiTuong === "store" && id && ID.test(id)
+    ? { kind: "store" as const, id }
+    : null
 }
 
 function item(row: Row) {
@@ -35,6 +46,7 @@ function item(row: Row) {
     read: row.daDoc,
     sentAt: row.thoiGianGui.toISOString(),
     relatedObject: row.doiTuongLienQuan,
+    target: target(row),
   }
 }
 
@@ -81,6 +93,7 @@ export class AdminNotificationsService {
               daDoc: true,
               thoiGianGui: true,
               doiTuongLienQuan: true,
+              loaiDoiTuong: true,
             },
           }),
           tx.thongBao.count({ where: { idNguoiDung: userId, daDoc: false } }),
@@ -120,6 +133,7 @@ export class AdminNotificationsService {
           daDoc: true,
           thoiGianGui: true,
           doiTuongLienQuan: true,
+          loaiDoiTuong: true,
         },
       })
       if (!row)

@@ -86,7 +86,11 @@ describe("Seller messaging HTTP (S-034–S-037)", () => {
             )
             .sort((a, b) => Number(b.idTinNhan - a.idTinNhan))
           return {
-            nguoiMua: { nguoiDung: { hoTen: `Người mua ${row.idNguoiMua}` } },
+            nguoiMua: {
+              anhDaiDien:
+                row.idNguoiMua === 2n ? "https://cdn.test/avatar-2.jpg" : null,
+              nguoiDung: { hoTen: `Người mua ${row.idNguoiMua}` },
+            },
             danhSachTinNhan: own,
             _count: {
               danhSachTinNhan: own.filter(
@@ -183,7 +187,10 @@ describe("Seller messaging HTTP (S-034–S-037)", () => {
     })
     expect(rateCalls).toEqual([10n])
     expect(res.body.items[1]).toMatchObject({
-      buyer: { name: "Người mua 2" },
+      buyer: {
+        name: "Người mua 2",
+        avatarUrl: "https://cdn.test/avatar-2.jpg",
+      },
       lastMessage: { content: "Tin 1001", sender: "CuaHang" },
       unreadCount: 0,
     })

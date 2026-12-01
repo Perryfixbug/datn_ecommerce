@@ -28,6 +28,7 @@ model SellerReview {
   content: string;
   imageUrls: string[];
   @doc("Tên hiển thị của người mua trong phạm vi đơn hàng của gian hàng.") buyerName: string;
+  @doc("Ảnh đại diện của người mua; null khi chưa có.") buyerAvatarUrl: string | null;
   createdAt: utcDateTime;
   reply: Reviews.SellerReply | null;
 }

@@ -3331,6 +3331,8 @@ export const NotificationsListNotificationsQueryParams = zod.object({
 
 export const notificationsListNotificationsResponseItemsItemIdRegExp =
   new RegExp("^[1-9][0-9]{0,18}$")
+export const notificationsListNotificationsResponseItemsItemTargetOneIdRegExp =
+  new RegExp("^[1-9][0-9]{0,18}$")
 export const notificationsListNotificationsResponseNextCursorOneRegExp =
   new RegExp(
     "^[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}:[0-9]{2}\\.[0-9]{3}Z\\|[1-9][0-9]{0,18}$"
@@ -3353,6 +3355,22 @@ export const NotificationsListNotificationsResponse = zod.object({
         .nullable()
         .describe(
           "Định danh liên quan chưa được xác nhận quyền truy cập; client không tự mở đích."
+        ),
+      target: zod
+        .object({
+          kind: zod.enum(["store"]),
+          id: zod
+            .string()
+            .regex(
+              notificationsListNotificationsResponseItemsItemTargetOneIdRegExp
+            ),
+        })
+        .describe(
+          "Đích điều hướng đã biết của thông báo nhân viên. store: hồ sơ cửa hàng chờ duyệt, client mở trang duyệt cửa hàng theo id; quyền xem vẫn do API đích kiểm tra."
+        )
+        .nullable()
+        .describe(
+          "Đích điều hướng khi thông báo gắn loại đối tượng client hỗ trợ; null với thông báo khác."
         ),
     })
   ),
@@ -3393,6 +3411,9 @@ export const NotificationsGetNotificationParams = zod.object({
 export const notificationsGetNotificationResponseIdRegExp = new RegExp(
   "^[1-9][0-9]{0,18}$"
 )
+export const notificationsGetNotificationResponseTargetOneIdRegExp = new RegExp(
+  "^[1-9][0-9]{0,18}$"
+)
 
 export const NotificationsGetNotificationResponse = zod.object({
   id: zod
@@ -3409,6 +3430,20 @@ export const NotificationsGetNotificationResponse = zod.object({
     .nullable()
     .describe(
       "Định danh liên quan chưa được xác nhận quyền truy cập; client không tự mở đích."
+    ),
+  target: zod
+    .object({
+      kind: zod.enum(["store"]),
+      id: zod
+        .string()
+        .regex(notificationsGetNotificationResponseTargetOneIdRegExp),
+    })
+    .describe(
+      "Đích điều hướng đã biết của thông báo nhân viên. store: hồ sơ cửa hàng chờ duyệt, client mở trang duyệt cửa hàng theo id; quyền xem vẫn do API đích kiểm tra."
+    )
+    .nullable()
+    .describe(
+      "Đích điều hướng khi thông báo gắn loại đối tượng client hỗ trợ; null với thông báo khác."
     ),
 })
 
@@ -3779,6 +3814,22 @@ export const StoresGetAdminStoreResponse = zod
         taxType: zod.string().nullable(),
         companyName: zod.string().nullable(),
         taxCode: zod.string().nullable(),
+        idNumberMasked: zod
+          .string()
+          .nullable()
+          .describe(
+            "Số CCCD của người bán đã che, chỉ hiện 4 số cuối; null khi chưa lưu. API không bao giờ trả số đầy đủ."
+          ),
+        idFrontUrl: zod
+          .string()
+          .nullable()
+          .describe(
+            "Ảnh mặt trước CCCD; chỉ trả cho nhân viên có quyền stores.review (QuanTriVien, KiemDuyetVien), người khác nhận null. Ảnh Cloudinary riêng tư (authenticated) được trả kèm chữ ký URL."
+          ),
+        idBackUrl: zod
+          .string()
+          .nullable()
+          .describe("Ảnh mặt sau CCCD; cùng quy tắc với idFrontUrl."),
         rejectionReason: zod.string().nullable(),
         submittedAt: zod.iso.datetime({ offset: true }).nullable(),
         reviewedAt: zod.iso.datetime({ offset: true }).nullable(),
@@ -3907,6 +3958,70 @@ export const StoresUnlockAdminStoreResponse = zod.object({
   verificationStatus: zod.enum(["ChuaNop", "ChoDuyet", "DaXacMinh", "TuChoi"]),
   updatedAt: zod.iso.datetime({ offset: true }),
 })
+
+/**
+ * Cấp chữ ký tải ảnh trang chủ lên Cloudinary; cần quyền sửa trang chủ (QuanTriVien, NhanVienVanHanh). 400 khi purpose sai, 403 khi thiếu quyền, 503 UPLOAD_UNAVAILABLE khi máy chủ chưa cấu hình Cloudinary.
+ */
+export const uploadsCreateUploadSignatureBodyNameMax = 60
+
+export const UploadsCreateUploadSignatureBody = zod
+  .object({
+    purpose: zod.enum(["homepage-media"]),
+    name: zod
+      .string()
+      .min(1)
+      .max(uploadsCreateUploadSignatureBodyNameMax)
+      .optional()
+      .describe(
+        "Nhãn ngắn để đặt tên file (ví dụ tiêu đề banner); được chuyển thành chữ thường không dấu."
+      ),
+  })
+  .describe(
+    "Mục đích tải lên của quản trị: homepage-media là ảnh banner\/quảng cáo trang chủ."
+  )
+
+export const UploadsCreateUploadSignatureResponse = zod
+  .object({
+    uploadUrl: zod
+      .string()
+      .describe(
+        "Địa chỉ tải lên https:\/\/api.cloudinary.com\/v1_1\/<cloudName>\/<resourceType>\/upload."
+      ),
+    cloudName: zod.string(),
+    apiKey: zod
+      .string()
+      .describe(
+        "API key công khai của tài khoản Cloudinary, gửi trong trường api_key; không phải secret."
+      ),
+    timestamp: zod.number().describe("Giây Unix (UTC) lúc ký."),
+    signature: zod
+      .string()
+      .describe("SHA-1 hex theo thuật toán chữ ký tải lên của Cloudinary."),
+    publicId: zod
+      .string()
+      .describe(
+        "public_id đầy đủ (gồm thư mục, không có đuôi) client gửi trong trường public_id: thư mục cuối theo mã nghiệp vụ khi có ngữ cảnh, ngược lại anha\/tam\/<id người dùng>\/<purpose>\/<ngẫu nhiên>."
+      ),
+    resourceType: zod.enum(["image", "video"]),
+    deliveryType: zod
+      .enum(["upload", "authenticated"])
+      .describe(
+        "authenticated cho ảnh CCCD (không xem được qua URL công khai; API trả URL có chữ ký cho người được phép xem), upload cho các mục đích còn lại."
+      ),
+    allowedFormats: zod
+      .array(zod.string())
+      .describe(
+        "Định dạng được nhận: ảnh jpg, jpeg, png, webp; video mp4, webm. Cloudinary từ chối định dạng khác."
+      ),
+    maxBytes: zod
+      .number()
+      .describe(
+        "Dung lượng tối đa client cần kiểm tra trước khi tải: ảnh 5 MB, video 50 MB. Cloudinary không thực thi giới hạn này qua chữ ký."
+      ),
+  })
+  .describe(
+    "Chữ ký tải trực tiếp lên Cloudinary (signed direct upload): trình duyệt POST multipart tới uploadUrl với các trường file, api_key = apiKey, timestamp, signature, public_id = publicId, allowed_formats = allowedFormats nối bằng dấu phẩy và type = deliveryType, giữ nguyên giá trị đã ký. API chỉ ký, không nhận file; chữ ký hết hạn khoảng 1 giờ sau timestamp. Sau khi tải xong, client gửi secure_url Cloudinary trả về vào trường URL của API nghiệp vụ như trước."
+  )
 
 export const LoginBody = zod.object({
   email: zod.string(),

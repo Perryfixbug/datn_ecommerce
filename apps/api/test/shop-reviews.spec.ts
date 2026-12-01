@@ -26,6 +26,7 @@ import {
 } from "../src/modules/shop-reviews/shop-reviews.controller.js"
 import { ShopReviewsService } from "../src/modules/shop-reviews/shop-reviews.service.js"
 import { Table, type Row } from "./in-memory-prisma.js"
+import { mediaProviders } from "./media-test.js"
 
 const DAY = 24 * 60 * 60 * 1000
 const daysAgo = (days: number) => new Date(Date.now() - days * DAY)
@@ -262,6 +263,7 @@ describe("Shop reviews HTTP (C-021, C-044, C-045)", () => {
         ShopOrderReviewsController,
       ],
       providers: [
+        ...mediaProviders(),
         ShopReviewsService,
         NotificationWriter,
         AccessTokenGuard,

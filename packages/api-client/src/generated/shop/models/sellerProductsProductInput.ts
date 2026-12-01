@@ -22,7 +22,10 @@ export interface SellerProductsProductInput {
    */
   description: string
   categoryId: BuyerAccountAddressId
-  /** @maxItems 100 */
+  /**
+   * Danh mục shop không trùng; chọn danh mục con thì danh mục cha được tự thêm.
+   * @maxItems 100
+   */
   shopCategoryIds?: BuyerAccountAddressId[]
   /**
    * @minItems 1

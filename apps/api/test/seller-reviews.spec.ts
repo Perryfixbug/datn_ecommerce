@@ -19,7 +19,7 @@ const order = (store: bigint, code: string) => ({
   donHang: {
     idNguoiMua: BUYER,
     maDonHang: null,
-    nguoiMua: { nguoiDung: { hoTen: "Nguyễn Văn An" } },
+    nguoiMua: { anhDaiDien: null, nguoiDung: { hoTen: "Nguyễn Văn An" } },
   },
 })
 
@@ -152,6 +152,7 @@ describe("Seller reviews HTTP (S-032, S-033)", () => {
       productName: "Ghế gỗ",
       variantName: "Màu 502",
       buyerName: "Nguyễn Văn An",
+      buyerAvatarUrl: null,
       reply: null,
     })
     expect(res.body.items[0]).toMatchObject({

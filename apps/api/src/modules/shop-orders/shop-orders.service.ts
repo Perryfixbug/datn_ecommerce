@@ -37,6 +37,8 @@ import {
   toBuyerOrderSummary,
   toReturnDetail,
 } from "./shop-orders.mapper.js"
+import { evidenceMoves } from "../../common/media-path.js"
+import { MediaService } from "../media/media.service.js"
 
 type Tx = Prisma.TransactionClient
 export type BuyerOrderQuery = z.infer<
@@ -66,7 +68,8 @@ function invalid(message: string): never {
 export class ShopOrdersService {
   constructor(
     private readonly db: PrismaService,
-    private readonly lifecycle: OrderLifecycleService
+    private readonly lifecycle: OrderLifecycleService,
+    private readonly media: MediaService
   ) {}
 
   private load(tx: Tx | PrismaService, buyerId: bigint, key: StoreOrderKey) {
@@ -271,8 +274,31 @@ export class ShopOrdersService {
   async requestReturn(
     buyerId: bigint,
     key: StoreOrderKey,
-    input: ReturnInput,
+    raw: ReturnInput,
     now = new Date()
+  ) {
+    // Mã phiếu hoàn sinh trước để chuyển bằng chứng tạm trước giao dịch.
+    const code = displayCode("HH", now)
+    return this.media.commit(
+      buyerId,
+      evidenceMoves(code, raw.evidenceUrls),
+      (resolve) =>
+        this.createReturn(
+          buyerId,
+          key,
+          { ...raw, evidenceUrls: raw.evidenceUrls.map((url) => resolve(url)) },
+          code,
+          now
+        )
+    )
+  }
+
+  private async createReturn(
+    buyerId: bigint,
+    key: StoreOrderKey,
+    input: ReturnInput,
+    code: string,
+    now: Date
   ) {
     const row = await this.write(async (tx) => {
       await this.owned(tx, buyerId, key)
@@ -301,7 +327,7 @@ export class ShopOrdersService {
       await tx.hoanHang.create({
         data: {
           ...key,
-          maHoanHang: displayCode("HH", now),
+          maHoanHang: code,
           lyDoHoan: input.reason.trim(),
           moTa: input.description.trim(),
           trangThai: "ChoNguoiBan",

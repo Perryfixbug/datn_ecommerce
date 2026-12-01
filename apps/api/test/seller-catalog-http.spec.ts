@@ -121,15 +121,21 @@ describe("Seller catalog categories HTTP (S-020–S-023)", () => {
 
   const withCount = (row: Category) => ({
     ...row,
-    _count: {
-      danhSachChiTietDanhMuc: links.filter(
+    danhSachChiTietDanhMuc: links
+      .filter(
         (link) =>
           link.idDanhMucShop === row.idDanhMucShop &&
           products.find((p) => p.idSanPham === link.idSanPham)?.deletedAt ===
             null
-      ).length,
-    },
+      )
+      .map((link) => ({ idSanPham: link.idSanPham }))
+      .sort((a, b) => Number(a.idSanPham - b.idSanPham)),
   })
+  const productsOf = (category: bigint) =>
+    links
+      .filter((link) => link.idDanhMucShop === category)
+      .map((link) => link.idSanPham)
+      .sort((a, b) => Number(a - b))
   const snapshot = () =>
     JSON.stringify({ stores, categories, links, products }, (_, value) =>
       typeof value === "bigint" ? value.toString() : value
@@ -217,24 +223,60 @@ describe("Seller catalog categories HTTP (S-020–S-023)", () => {
       },
     },
     chiTietDanhMuc: {
-      deleteMany: async ({
+      findMany: async ({
         where,
       }: {
         where: { idCuaHang: bigint; idDanhMucShop: IdFilter }
+      }) =>
+        links.filter(
+          (link) =>
+            link.idCuaHang === where.idCuaHang &&
+            idMatches(link.idDanhMucShop, where.idDanhMucShop)
+        ),
+      deleteMany: async ({
+        where,
+      }: {
+        where: {
+          idCuaHang: bigint
+          idDanhMucShop: IdFilter
+          idSanPham?: { notIn: bigint[] }
+        }
       }) => {
         const before = links.length
         links = links.filter(
           (link) =>
             !(
               link.idCuaHang === where.idCuaHang &&
-              idMatches(link.idDanhMucShop, where.idDanhMucShop)
+              idMatches(link.idDanhMucShop, where.idDanhMucShop) &&
+              (where.idSanPham === undefined ||
+                !where.idSanPham.notIn.includes(link.idSanPham))
             )
         )
         return { count: before - links.length }
       },
-      createMany: async ({ data }: { data: Link[] }) => {
-        links.push(...data)
-        return { count: data.length }
+      createMany: async ({
+        data,
+        skipDuplicates,
+      }: {
+        data: Link[]
+        skipDuplicates?: boolean
+      }) => {
+        // Mô phỏng khóa chính (idSanPham, idDanhMucShop).
+        const fresh = data.filter(
+          (row) =>
+            !links.some(
+              (link) =>
+                link.idSanPham === row.idSanPham &&
+                link.idDanhMucShop === row.idDanhMucShop
+            )
+        )
+        if (!skipDuplicates && fresh.length !== data.length)
+          throw new Prisma.PrismaClientKnownRequestError("duplicate", {
+            code: "P2002",
+            clientVersion: "test",
+          })
+        links.push(...fresh)
+        return { count: fresh.length }
       },
     },
     sanPham: {
@@ -295,9 +337,22 @@ describe("Seller catalog categories HTTP (S-020–S-023)", () => {
           parentId: null,
           name: "Phòng khách",
           productCount: 1,
+          productIds: ["100"],
         },
-        { categoryId: "3", parentId: null, name: "Phòng ngủ", productCount: 0 },
-        { categoryId: "2", parentId: "1", name: "Sofa", productCount: 1 },
+        {
+          categoryId: "3",
+          parentId: null,
+          name: "Phòng ngủ",
+          productCount: 0,
+          productIds: [],
+        },
+        {
+          categoryId: "2",
+          parentId: "1",
+          name: "Sofa",
+          productCount: 1,
+          productIds: ["101"],
+        },
       ])
       const other = await t.as("b").get(path(20n)).expect(200)
       expect(
@@ -505,6 +560,7 @@ describe("Seller catalog categories HTTP (S-020–S-023)", () => {
         parentId: null,
         name: "Phòng ngủ chính",
         productCount: 2,
+        productIds: ["100", "101"],
       })
       const replaced = await t
         .as("a")
@@ -529,6 +585,7 @@ describe("Seller catalog categories HTTP (S-020–S-023)", () => {
         parentId: "1",
         name: "Sofa",
         productCount: 1,
+        productIds: ["101"],
       })
       const res = await t
         .as("a")
@@ -612,6 +669,83 @@ describe("Seller catalog categories HTTP (S-020–S-023)", () => {
       const before = snapshot()
       await t.as("a").patch(path(11n, 7n), { name: "Đèn" }).expect(409)
       expect(snapshot()).toBe(before)
+    })
+  })
+
+  describe("Bất biến sản phẩm danh mục con thuộc danh mục cha", () => {
+    it("tạo danh mục con có sản phẩm thì gắn thêm sản phẩm vào danh mục cha", async () => {
+      const res = await t
+        .as("a")
+        .post(path(10n), {
+          name: "Giường",
+          parentId: "3",
+          productIds: ["101", "100"],
+        })
+        .expect(201)
+      const body = CatalogCategoriesUpdateResponse.parse(res.body)
+      expect(body.productIds).toEqual(["100", "101"])
+      expect(productsOf(3n)).toEqual([100n, 101n])
+      // Sản phẩm đã có ở cha không bị gắn trùng.
+      await t
+        .as("a")
+        .post(path(10n), { name: "Ghế", parentId: "1", productIds: ["100"] })
+        .expect(201)
+      expect(productsOf(1n)).toEqual([100n, 102n])
+    })
+
+    it("thay sản phẩm của danh mục con bổ sung sản phẩm còn thiếu ở cha", async () => {
+      const res = await t
+        .as("a")
+        .patch(path(10n, 2n), { productIds: ["100", "101"] })
+        .expect(200)
+      expect(CatalogCategoriesUpdateResponse.parse(res.body)).toMatchObject({
+        productCount: 2,
+        productIds: ["100", "101"],
+      })
+      expect(productsOf(1n)).toEqual([100n, 101n, 102n])
+      // Bỏ sản phẩm khỏi danh mục con không bỏ khỏi danh mục cha.
+      await t.as("a").patch(path(10n, 2n), { productIds: [] }).expect(200)
+      expect(productsOf(1n)).toEqual([100n, 101n, 102n])
+    })
+
+    it("chuyển danh mục gốc vào dưới cha gắn mọi sản phẩm của nó vào cha", async () => {
+      links.push({ idSanPham: 101n, idCuaHang: 10n, idDanhMucShop: 3n })
+      const res = await t
+        .as("a")
+        .patch(path(10n, 3n), { parentId: "1" })
+        .expect(200)
+      expect(CatalogCategoriesUpdateResponse.parse(res.body)).toMatchObject({
+        parentId: "1",
+        productIds: ["101"],
+      })
+      expect(productsOf(1n)).toEqual([100n, 101n, 102n])
+      expect(productsOf(3n)).toEqual([101n])
+    })
+
+    it("bỏ sản phẩm khỏi danh mục cha thì bỏ khỏi các danh mục con, giữ gian hàng khác", async () => {
+      categories.push(cat(6n, 10n, 1n, "Kệ tivi"))
+      links.push(
+        { idSanPham: 101n, idCuaHang: 10n, idDanhMucShop: 1n },
+        { idSanPham: 100n, idCuaHang: 10n, idDanhMucShop: 2n },
+        { idSanPham: 100n, idCuaHang: 10n, idDanhMucShop: 6n },
+        { idSanPham: 200n, idCuaHang: 20n, idDanhMucShop: 5n }
+      )
+      const res = await t
+        .as("a")
+        .patch(path(10n, 1n), { productIds: ["101"] })
+        .expect(200)
+      expect(
+        CatalogCategoriesUpdateResponse.parse(res.body).productIds
+      ).toEqual(["101"])
+      expect(productsOf(1n)).toEqual([101n])
+      expect(productsOf(2n)).toEqual([101n])
+      expect(productsOf(6n)).toEqual([])
+      expect(productsOf(3n)).toEqual([])
+      expect(productsOf(4n)).toEqual([200n])
+      expect(productsOf(5n)).toEqual([200n])
+      // Đổi tên danh mục cha mà không gửi productIds thì không đụng danh mục con.
+      await t.as("a").patch(path(10n, 1n), { name: "Khách" }).expect(200)
+      expect(productsOf(2n)).toEqual([101n])
     })
   })
 

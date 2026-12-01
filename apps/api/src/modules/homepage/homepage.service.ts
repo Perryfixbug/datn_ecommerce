@@ -13,6 +13,8 @@ import {
 } from "../../../../../packages/api-contract/src/generated/admin.js"
 import { Prisma } from "../../../generated/prisma/client.js"
 import { PrismaService } from "../../infrastructure/database/prisma.service.js"
+import { labelled, mediaPaths } from "../../common/media-path.js"
+import { MediaService } from "../media/media.service.js"
 
 export type Config = z.infer<typeof HomepageGetHomepageResponse>
 type Item = Config["draft"]["items"][number]
@@ -39,7 +41,38 @@ export function validateHomepageId(value: string) {
 }
 @Injectable()
 export class HomepageService {
-  constructor(private readonly db: PrismaService) {}
+  constructor(
+    private readonly db: PrismaService,
+    private readonly media: MediaService
+  ) {}
+
+  /**
+   * Lưu banner/quảng cáo: ảnh tải tạm của nhân viên chuyển vào
+   * anha/trang-chu/banner-<tiêu đề> hoặc quang-cao-<tiêu đề> trước giao dịch.
+   */
+  saveMedia(
+    staffId: string,
+    version: number,
+    kind: "banner" | "ad",
+    input: MediaInput,
+    id?: string
+  ) {
+    const name = labelled(
+      kind === "banner" ? "banner" : "quang-cao",
+      input.title
+    )
+    return this.media.commit(
+      staffId,
+      [{ url: input.imageUrl, to: `${mediaPaths.homepage()}/${name}` }],
+      (resolve) =>
+        this.mutate(version, {
+          action: "save",
+          kind,
+          ...(id ? { id } : {}),
+          input: { ...input, imageUrl: resolve(input.imageUrl) },
+        })
+    )
+  }
   async get() {
     const row = await this.db.homepageConfig.findUnique({ where: { id: 1 } })
     if (!row)

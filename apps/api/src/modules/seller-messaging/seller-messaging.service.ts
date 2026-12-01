@@ -70,7 +70,9 @@ const unreadFromBuyer = {
 } satisfies Prisma.CuocTroChuyenWhereInput
 
 const conversationInclude = {
-  nguoiMua: { select: { nguoiDung: { select: { hoTen: true } } } },
+  nguoiMua: {
+    select: { anhDaiDien: true, nguoiDung: { select: { hoTen: true } } },
+  },
   danhSachTinNhan: {
     orderBy: [{ thoiGian: "desc" }, { idTinNhan: "desc" }],
     take: 1,
@@ -90,7 +92,10 @@ function conversationView(row: ConversationRow): Conversation {
   const last = row.danhSachTinNhan[0]
   return {
     conversationId: `${row.idNguoiMua}:${row.idCuaHang}`,
-    buyer: { name: row.nguoiMua.nguoiDung.hoTen },
+    buyer: {
+      name: row.nguoiMua.nguoiDung.hoTen,
+      avatarUrl: row.nguoiMua.anhDaiDien ?? null,
+    },
     lastMessage: last
       ? {
           content: last.noiDung,

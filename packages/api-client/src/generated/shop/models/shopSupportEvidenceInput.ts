@@ -13,7 +13,7 @@ import type { ShopSupportCaseText } from "./shopSupportCaseText.js"
 export interface ShopSupportEvidenceInput {
   note?: ShopSupportCaseText
   /**
-   * URL ảnh/video bổ sung. Tổng URL của cả hồ sơ (mọi lần gửi của mọi bên, gồm bằng chứng yêu cầu hoàn/từ chối của shop với tranh chấp) không vượt 6 (R-19); vượt trả 409 EVIDENCE_LIMIT_EXCEEDED. Chưa có API upload.
+   * URL ảnh/video bổ sung. Tổng URL của cả hồ sơ (mọi lần gửi của mọi bên, gồm bằng chứng yêu cầu hoàn/từ chối của shop với tranh chấp) không vượt 6 (R-19); vượt trả 409 EVIDENCE_LIMIT_EXCEEDED. Tải file qua POST /api/v1/uploads/signature (purpose evidence).
    * @maxItems 6
    */
   evidenceUrls?: OrderCommonEvidenceUrl[]

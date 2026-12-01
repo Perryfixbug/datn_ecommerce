@@ -18,7 +18,7 @@ Trạng thái **CÓ HỢP ĐỒNG** — đã có TypeSpec, chưa có handler Nes
 - Body `ReturnRequestInput`:
   - `reason` 1–200 ký tự; `description` 1–2000 ký tự.
   - `returnShippingFeeBearer`: `NguoiBan` (lỗi của shop: hàng lỗi, sai mô tả) hoặc `NguoiMua` (đổi ý). Chỉ ghi nhận bên chịu phí gửi trả, không có số tiền.
-  - `evidenceUrls` 1–6 `EvidenceUrl` (https tuyệt đối hoặc đường dẫn nội bộ `/...`, ≤ 500 ký tự). Chưa có API upload.
+  - `evidenceUrls` 1–6 `EvidenceUrl` (https tuyệt đối hoặc đường dẫn nội bộ `/...`, ≤ 500 ký tự). File tải lên Cloudinary qua `POST /api/v1/uploads/signature` (purpose `evidence`), xem [hướng dẫn](../../guides/media-uploads.md).
 
 ### Response thành công
 

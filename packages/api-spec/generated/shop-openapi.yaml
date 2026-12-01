@@ -1057,7 +1057,7 @@ paths:
           content:
             application/json:
               schema:
-                $ref: "#/components/schemas/BuyerAccount.Profile"
+                $ref: "#/components/schemas/BuyerAccount.BuyerProfileView"
         "401":
           description: Access is unauthorized.
           content:
@@ -1087,7 +1087,7 @@ paths:
           content:
             application/json:
               schema:
-                $ref: "#/components/schemas/BuyerAccount.Profile"
+                $ref: "#/components/schemas/BuyerAccount.BuyerProfileView"
         "400":
           description: The server could not understand the request due to invalid syntax.
           content:
@@ -1117,7 +1117,7 @@ paths:
         content:
           application/json:
             schema:
-              $ref: "#/components/schemas/BuyerAccount.ProfileUpdate"
+              $ref: "#/components/schemas/BuyerAccount.BuyerProfileUpdate"
       security:
         - BearerAuth: []
   /api/v1/me/addresses:
@@ -2951,6 +2951,86 @@ paths:
                 $ref: "#/components/schemas/Common.ErrorResponse"
       security:
         - BearerAuth: []
+  /api/v1/seller/owner-profile:
+    get:
+      operationId: SellerOwnerProfile_getOwnerProfile
+      parameters: []
+      responses:
+        "200":
+          description: The request has succeeded.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/SellerAccount.OwnerProfile"
+        "401":
+          description: Access is unauthorized.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Common.ErrorResponse"
+        "403":
+          description: Access is forbidden.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Common.ErrorResponse"
+        "404":
+          description: The server cannot find the requested resource.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Common.ErrorResponse"
+      security:
+        - BearerAuth: []
+    put:
+      operationId: SellerOwnerProfile_updateOwnerProfile
+      description: Ghi đè hồ sơ chủ, dùng khi cập nhật sau khi bị từ chối. 409 OWNER_PROFILE_LOCKED khi hồ sơ đã khóa; 409 OWNER_ID_TAKEN/TAX_CODE_TAKEN khi số CCCD/mã số thuế thuộc người bán khác.
+      parameters: []
+      responses:
+        "200":
+          description: The request has succeeded.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/SellerAccount.OwnerProfile"
+        "400":
+          description: The server could not understand the request due to invalid syntax.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Common.ErrorResponse"
+        "401":
+          description: Access is unauthorized.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Common.ErrorResponse"
+        "403":
+          description: Access is forbidden.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Common.ErrorResponse"
+        "404":
+          description: The server cannot find the requested resource.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Common.ErrorResponse"
+        "409":
+          description: The request conflicts with the current state of the server.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Common.ErrorResponse"
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/SellerAccount.OwnerProfileInput"
+      security:
+        - BearerAuth: []
   /api/v1/seller/stores:
     get:
       operationId: SellerStores_list
@@ -2980,6 +3060,55 @@ paths:
             application/json:
               schema:
                 $ref: "#/components/schemas/Common.ErrorResponse"
+      security:
+        - BearerAuth: []
+    post:
+      operationId: SellerStores_create
+      description: "S-003, đặc tả 1.75: người bán tạo cửa hàng và gửi duyệt ngay (verificationStatus ChoDuyet, trangThai HoatDong). Tối đa 3 cửa hàng mỗi người bán, tính mọi trạng thái (409 STORE_LIMIT_REACHED). Hồ sơ chủ: 400 OWNER_PROFILE_REQUIRED, 409 OWNER_PROFILE_LOCKED/OWNER_ID_TAKEN/TAX_CODE_TAKEN. Nhân viên có quyền duyệt nhận thông báo trong cùng giao dịch. Cửa hàng chưa công khai và chưa bán được tới khi DaXacMinh."
+      parameters: []
+      responses:
+        "201":
+          description: The request has succeeded and a new resource has been created as a result.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/SellerAccount.StoreDetails"
+        "400":
+          description: The server could not understand the request due to invalid syntax.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Common.ErrorResponse"
+        "401":
+          description: Access is unauthorized.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Common.ErrorResponse"
+        "403":
+          description: Access is forbidden.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Common.ErrorResponse"
+        "404":
+          description: The server cannot find the requested resource.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Common.ErrorResponse"
+        "409":
+          description: The request conflicts with the current state of the server.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Common.ErrorResponse"
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/SellerAccount.StoreRegistration"
       security:
         - BearerAuth: []
   /api/v1/seller/stores/{storeId}:
@@ -5804,6 +5933,7 @@ paths:
   /api/v1/seller/stores/{storeId}/submission:
     post:
       operationId: SellerStoreSubmission_submit
+      description: Gửi lại hồ sơ cửa hàng ChuaNop/TuChoi để duyệt. Cần đã lưu hồ sơ chủ (400 OWNER_PROFILE_REQUIRED); nhân viên có quyền duyệt nhận thông báo trong cùng giao dịch.
       parameters:
         - name: storeId
           in: path
@@ -6587,6 +6717,56 @@ paths:
               $ref: "#/components/schemas/ShopSupport.EvidenceInput"
       security:
         - BearerAuth: []
+  /api/v1/uploads/signature:
+    post:
+      operationId: ShopUploads_createUploadSignature
+      description: Cấp chữ ký tải lên Cloudinary theo mục đích và vai trò. 400 khi purpose hoặc ngữ cảnh sai, 403 khi vai trò không được dùng purpose, 404 khi mã ngữ cảnh không thuộc người gọi, 503 UPLOAD_UNAVAILABLE khi máy chủ chưa cấu hình Cloudinary.
+      parameters: []
+      responses:
+        "200":
+          description: The request has succeeded.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Common.UploadSignature"
+        "400":
+          description: The server could not understand the request due to invalid syntax.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Common.ErrorResponse"
+        "401":
+          description: Access is unauthorized.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Common.ErrorResponse"
+        "403":
+          description: Access is forbidden.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Common.ErrorResponse"
+        "404":
+          description: The server cannot find the requested resource.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Common.ErrorResponse"
+        "503":
+          description: Service unavailable.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Common.ErrorResponse"
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/ShopUploads.UploadSignatureInput"
+      security:
+        - BearerAuth: []
   /api/v1/wallet:
     get:
       operationId: BuyerWallet_getSummary
@@ -7349,6 +7529,46 @@ components:
           type: array
           items:
             $ref: "#/components/schemas/BuyerAccount.AdministrativeUnit"
+    BuyerAccount.AvatarUrl:
+      type: string
+      maxLength: 255
+      pattern: ^(?!.*\x5c)(https://[^/\s]+/|/(?!/))[^\s]*$
+      description: "URL ảnh đại diện: https tuyệt đối hoặc đường dẫn nội bộ, tối đa 255 ký tự (cùng quy tắc ảnh cửa hàng)."
+    BuyerAccount.BuyerProfileUpdate:
+      type: object
+      properties:
+        name:
+          type: string
+          minLength: 1
+          maxLength: 100
+          pattern: \S
+        avatarUrl:
+          type: string
+          allOf:
+            - $ref: "#/components/schemas/BuyerAccount.AvatarUrl"
+          nullable: true
+      description: Sửa hồ sơ người mua; trường không gửi giữ nguyên. avatarUrl là secure_url sau khi tải với purpose avatar; URL tạm anha/tam/<id người dùng>/… được chuyển vào thư mục ảnh đại diện anha/nguoi-mua/<chuỗi ổn định theo tài khoản>/ khi lưu. null xóa ảnh đại diện.
+    BuyerAccount.BuyerProfileView:
+      type: object
+      required:
+        - id
+        - name
+        - email
+        - phone
+        - avatarUrl
+      properties:
+        id:
+          $ref: "#/components/schemas/Common.ApiId"
+        name:
+          type: string
+        email:
+          type: string
+        phone:
+          type: string
+        avatarUrl:
+          type: string
+          nullable: true
+      description: "Hồ sơ người mua: thêm ảnh đại diện (null khi chưa có)."
     BuyerAccount.PasswordChange:
       type: object
       required:
@@ -7580,6 +7800,59 @@ components:
           type: string
         refreshToken:
           type: string
+    Common.UploadSignature:
+      type: object
+      required:
+        - uploadUrl
+        - cloudName
+        - apiKey
+        - timestamp
+        - signature
+        - publicId
+        - resourceType
+        - deliveryType
+        - allowedFormats
+        - maxBytes
+      properties:
+        uploadUrl:
+          type: string
+          description: Địa chỉ tải lên https://api.cloudinary.com/v1_1/<cloudName>/<resourceType>/upload.
+        cloudName:
+          type: string
+        apiKey:
+          type: string
+          description: API key công khai của tài khoản Cloudinary, gửi trong trường api_key; không phải secret.
+        timestamp:
+          type: integer
+          format: int64
+          description: Giây Unix (UTC) lúc ký.
+        signature:
+          type: string
+          description: SHA-1 hex theo thuật toán chữ ký tải lên của Cloudinary.
+        publicId:
+          type: string
+          description: "public_id đầy đủ (gồm thư mục, không có đuôi) client gửi trong trường public_id: thư mục cuối theo mã nghiệp vụ khi có ngữ cảnh, ngược lại anha/tam/<id người dùng>/<purpose>/<ngẫu nhiên>."
+        resourceType:
+          type: string
+          enum:
+            - image
+            - video
+        deliveryType:
+          type: string
+          enum:
+            - upload
+            - authenticated
+          description: authenticated cho ảnh CCCD (không xem được qua URL công khai; API trả URL có chữ ký cho người được phép xem), upload cho các mục đích còn lại.
+        allowedFormats:
+          type: array
+          items:
+            type: string
+          description: "Định dạng được nhận: ảnh jpg, jpeg, png, webp; video mp4, webm. Cloudinary từ chối định dạng khác."
+        maxBytes:
+          type: integer
+          format: int32
+          description: "Dung lượng tối đa client cần kiểm tra trước khi tải: ảnh 5 MB, video 50 MB. Cloudinary không thực thi giới hạn này qua chữ ký."
+      description: "Chữ ký tải trực tiếp lên Cloudinary (signed direct upload): trình duyệt POST multipart tới uploadUrl với các trường file, api_key = apiKey, timestamp, signature, public_id = publicId, allowed_formats = allowedFormats nối bằng dấu phẩy và type = deliveryType, giữ nguyên giá trị đã ký. API chỉ ký, không nhận file; chữ ký hết hạn khoảng 1 giờ sau timestamp. Sau khi tải xong, client gửi secure_url Cloudinary trả về vào trường URL của API nghiệp vụ như trước."
     Common.VietnamDate:
       type: string
       description: Ngày thuần theo múi giờ nghiệp vụ Việt Nam.
@@ -7608,7 +7881,7 @@ components:
       type: string
       maxLength: 500
       pattern: ^(?!.*\x5c)(https://[^/\s]+/|/(?!/))[^\s]*$
-      description: "URL ảnh/video bằng chứng (R-14, R-19): https tuyệt đối hoặc đường dẫn nội bộ bắt đầu bằng '/'. Mỗi hồ sơ (phiếu hoàn hàng/tranh chấp, khiếu nại, báo cáo) tối đa 6 URL cho cả hồ sơ, tính gộp mọi lần gửi của mọi bên. Chưa có API upload; backend không tải hay diễn giải URL."
+      description: "URL ảnh/video bằng chứng (R-14, R-19): https tuyệt đối hoặc đường dẫn nội bộ bắt đầu bằng '/'. Mỗi hồ sơ (phiếu hoàn hàng/tranh chấp, khiếu nại, báo cáo) tối đa 6 URL cho cả hồ sơ, tính gộp mọi lần gửi của mọi bên. Client tải file qua POST /api/v1/uploads/signature (Cloudinary, purpose evidence) rồi gửi URL; backend không tải hay diễn giải URL."
     OrderCommon.OrderActor:
       type: string
       enum:
@@ -8180,6 +8453,10 @@ components:
       type: string
       pattern: ^(0|[1-9][0-9]{0,14})$
       description: Số tiền VND nguyên, không âm, dạng chuỗi thập phân.
+    SellerAccount.CitizenIdNumber:
+      type: string
+      pattern: ^[0-9]{12}$
+      description: Số căn cước công dân 12 chữ số.
     SellerAccount.DeviceAppearance:
       type: object
       properties:
@@ -8204,6 +8481,100 @@ components:
           items:
             $ref: "#/components/schemas/BuyerAccount.AddressId"
           maxItems: 4
+    SellerAccount.OwnerProfile:
+      type: object
+      required:
+        - completed
+        - locked
+        - taxType
+        - companyName
+        - taxCode
+        - idNumberMasked
+        - idFrontUrl
+        - idBackUrl
+      properties:
+        completed:
+          type: boolean
+          description: Đã có đủ loại thuế, số CCCD và ảnh hai mặt; cửa hàng mới có thể dùng hồ sơ đã lưu.
+        locked:
+          type: boolean
+          description: "Hồ sơ đã đủ và người bán có cửa hàng DaXacMinh: không được sửa (409 OWNER_PROFILE_LOCKED)."
+        taxType:
+          type: string
+          enum:
+            - CaNhan
+            - HoKinhDoanh
+            - DoanhNghiep
+          nullable: true
+        companyName:
+          type: string
+          nullable: true
+        taxCode:
+          type: string
+          nullable: true
+        idNumberMasked:
+          type: string
+          nullable: true
+          description: Số CCCD che, chỉ hiện 4 số cuối, ví dụ ********7890; null khi chưa lưu.
+        idFrontUrl:
+          type: string
+          nullable: true
+          description: Ảnh mặt trước CCCD. Ảnh Cloudinary riêng tư (authenticated) được trả kèm chữ ký URL để chính người bán xem; gửi lại URL có chữ ký vẫn hợp lệ, API lưu URL gốc không chữ ký.
+        idBackUrl:
+          type: string
+          nullable: true
+          description: Ảnh mặt sau CCCD; cùng quy tắc với idFrontUrl.
+      description: Hồ sơ chủ cửa hàng của chính người bán. Số CCCD chỉ trả dạng che, không bao giờ trả số đầy đủ.
+    SellerAccount.OwnerProfileInput:
+      type: object
+      required:
+        - taxType
+        - idNumber
+        - idFrontUrl
+        - idBackUrl
+      properties:
+        taxType:
+          type: string
+          enum:
+            - CaNhan
+            - HoKinhDoanh
+            - DoanhNghiep
+        companyName:
+          type: string
+          nullable: true
+          minLength: 1
+          maxLength: 255
+          pattern: \S
+        taxCode:
+          type: string
+          allOf:
+            - $ref: "#/components/schemas/SellerAccount.TaxCode"
+          nullable: true
+        idNumber:
+          $ref: "#/components/schemas/SellerAccount.CitizenIdNumber"
+        idFrontUrl:
+          $ref: "#/components/schemas/SellerAccount.StoreMediaUrl"
+        idBackUrl:
+          $ref: "#/components/schemas/SellerAccount.StoreMediaUrl"
+      description: Hồ sơ chủ cửa hàng (thuế, CCCD hai mặt) lưu ở cấp người bán, dùng chung mọi cửa hàng. companyName bắt buộc khi taxType là DoanhNghiep; taxCode bắt buộc trừ CaNhan. Sai ràng buộc liên trường trả 400 VALIDATION_ERROR. Ảnh CCCD tải qua POST /api/v1/uploads/signature với purpose identity (Cloudinary authenticated); phần chữ ký s--…-- trong URL Cloudinary được bỏ trước khi lưu.
+    SellerAccount.StoreAddressInput:
+      type: object
+      required:
+        - provinceCode
+        - wardCode
+        - detail
+      properties:
+        provinceCode:
+          $ref: "#/components/schemas/BuyerAccount.ProvinceCode"
+        wardCode:
+          allOf:
+            - $ref: "#/components/schemas/BuyerAccount.WardCode"
+          description: Xã/phường/đặc khu phải thuộc tỉnh đã chọn; sai trả 400 INVALID_ADDRESS_LOCATION.
+        detail:
+          type: string
+          minLength: 1
+          maxLength: 255
+          pattern: \S
     SellerAccount.StoreAppearance:
       type: object
       required:
@@ -8280,6 +8651,45 @@ components:
       type: string
       maxLength: 255
       pattern: ^(?!.*\x5c)(https://[^/\s]+/|/(?!/))[^\s]*$
+    SellerAccount.StorePhone:
+      type: string
+      pattern: ^0[0-9]{9}$
+      description: Số điện thoại Việt Nam 10 số bắt đầu bằng 0, cùng định dạng đăng ký tài khoản.
+    SellerAccount.StoreProfileInput:
+      type: object
+      required:
+        - name
+        - phone
+        - address
+      properties:
+        name:
+          type: string
+          minLength: 1
+          maxLength: 100
+          pattern: \S
+        description:
+          type: string
+          nullable: true
+          maxLength: 2000
+        imageUrl:
+          type: string
+          allOf:
+            - $ref: "#/components/schemas/SellerAccount.StoreMediaUrl"
+          nullable: true
+        phone:
+          $ref: "#/components/schemas/SellerAccount.StorePhone"
+        address:
+          $ref: "#/components/schemas/SellerAccount.StoreAddressInput"
+    SellerAccount.StoreRegistration:
+      type: object
+      required:
+        - store
+      properties:
+        store:
+          $ref: "#/components/schemas/SellerAccount.StoreProfileInput"
+        owner:
+          $ref: "#/components/schemas/SellerAccount.OwnerProfileInput"
+      description: "S-003, đặc tả 1.75: đăng ký cửa hàng mới. owner bắt buộc khi người bán chưa lưu hồ sơ chủ (400 OWNER_PROFILE_REQUIRED); gửi kèm owner thì ghi đè hồ sơ chủ đã lưu."
     SellerAccount.StoreSummary:
       type: object
       required:
@@ -8345,6 +8755,10 @@ components:
         submittedAt:
           type: string
           format: date-time
+    SellerAccount.TaxCode:
+      type: string
+      pattern: ^[0-9]{10}([0-9]{3})?$
+      description: Mã số thuế 10 hoặc 13 chữ số, không có dấu gạch.
     SellerAnalytics.Finance:
       type: object
       required:
@@ -8873,6 +9287,7 @@ components:
         - parentId
         - name
         - productCount
+        - productIds
       properties:
         categoryId:
           $ref: "#/components/schemas/BuyerAccount.AddressId"
@@ -8886,6 +9301,12 @@ components:
         productCount:
           type: integer
           format: int32
+          description: Số sản phẩm chưa xóa gắn trực tiếp vào danh mục.
+        productIds:
+          type: array
+          items:
+            $ref: "#/components/schemas/BuyerAccount.AddressId"
+          description: ID sản phẩm chưa xóa gắn trực tiếp vào danh mục, sắp tăng dần theo ID.
     SellerCatalog.CategoryInput:
       type: object
       required:
@@ -8903,6 +9324,7 @@ components:
           items:
             $ref: "#/components/schemas/BuyerAccount.AddressId"
           maxItems: 100
+          description: Danh sách đầy đủ sản phẩm gắn trực tiếp vào danh mục (thay thế khi sửa). Với danh mục con, sản phẩm cũng được gắn vào danh mục cha; bỏ khỏi danh mục cha cũng bỏ khỏi các danh mục con.
     SellerCatalog.CategoryList:
       type: object
       required:
@@ -8932,6 +9354,7 @@ components:
           items:
             $ref: "#/components/schemas/BuyerAccount.AddressId"
           maxItems: 100
+          description: Danh sách đầy đủ sản phẩm gắn trực tiếp vào danh mục (thay thế khi sửa). Với danh mục con, sản phẩm cũng được gắn vào danh mục cha; bỏ khỏi danh mục cha cũng bỏ khỏi các danh mục con.
     SellerMessaging.AutoReply:
       type: object
       required:
@@ -8971,10 +9394,15 @@ components:
       type: object
       required:
         - name
+        - avatarUrl
       properties:
         name:
           type: string
           description: Tên hiển thị của người mua; không trả email hoặc số điện thoại.
+        avatarUrl:
+          type: string
+          nullable: true
+          description: Ảnh đại diện của người mua; null khi chưa có.
     SellerMessaging.SellerConversation:
       type: object
       required:
@@ -9299,6 +9727,7 @@ components:
           type: array
           items:
             $ref: "#/components/schemas/BuyerAccount.AddressId"
+          description: Danh mục shop hiệu lực của sản phẩm; danh mục cha của mọi danh mục con được chọn luôn có mặt.
         tags:
           type: array
           items:
@@ -9337,6 +9766,7 @@ components:
           items:
             $ref: "#/components/schemas/BuyerAccount.AddressId"
           maxItems: 100
+          description: Danh mục shop không trùng; chọn danh mục con thì danh mục cha được tự thêm.
         imageUrls:
           type: array
           items:
@@ -9436,6 +9866,7 @@ components:
           items:
             $ref: "#/components/schemas/BuyerAccount.AddressId"
           maxItems: 100
+          description: Thay toàn bộ danh mục shop; chọn danh mục con thì danh mục cha được tự thêm.
         imageUrls:
           type: array
           items:
@@ -9608,6 +10039,7 @@ components:
         - content
         - imageUrls
         - buyerName
+        - buyerAvatarUrl
         - createdAt
         - reply
       properties:
@@ -9650,6 +10082,10 @@ components:
         buyerName:
           type: string
           description: Tên hiển thị của người mua trong phạm vi đơn hàng của gian hàng.
+        buyerAvatarUrl:
+          type: string
+          nullable: true
+          description: Ảnh đại diện của người mua; null khi chưa có.
         createdAt:
           type: string
           format: date-time
@@ -9727,7 +10163,6 @@ components:
       required:
         - title
         - videoUrl
-        - coverImageUrl
       properties:
         title:
           allOf:
@@ -9744,9 +10179,11 @@ components:
             - $ref: "#/components/schemas/SellerAccount.StoreMediaUrl"
           description: URL tệp video (https hoặc đường dẫn tương đối).
         coverImageUrl:
+          type: string
           allOf:
             - $ref: "#/components/schemas/SellerAccount.StoreMediaUrl"
-          description: URL ảnh bìa.
+          nullable: true
+          description: URL ảnh bìa; bỏ trống hoặc null khi video là Cloudinary của hệ thống thì API lấy khung hình giây 1 (.../video/upload/so_1/<public_id>.jpg). Video ngoài hệ thống bắt buộc có ảnh bìa, thiếu trả 400 COVER_IMAGE_REQUIRED.
         productIds:
           type: array
           items:
@@ -9785,7 +10222,11 @@ components:
         videoUrl:
           $ref: "#/components/schemas/SellerAccount.StoreMediaUrl"
         coverImageUrl:
-          $ref: "#/components/schemas/SellerAccount.StoreMediaUrl"
+          type: string
+          allOf:
+            - $ref: "#/components/schemas/SellerAccount.StoreMediaUrl"
+          nullable: true
+          description: "Không gửi: giữ ảnh bìa hiện tại, trừ khi ảnh bìa đang là khung hình tự lấy của video cũ và videoUrl đổi thì lấy lại từ video mới. null: lấy khung hình từ video (mới hoặc hiện tại) nếu là Cloudinary của hệ thống, ngược lại 400 COVER_IMAGE_REQUIRED."
         productIds:
           type: array
           items:
@@ -11492,7 +11933,7 @@ components:
       minLength: 1
       maxLength: 2000
       pattern: \S
-      description: Nội dung tin nhắn văn bản; chưa hỗ trợ tệp đính kèm vì chưa có API upload.
+      description: Nội dung tin nhắn văn bản; chưa hỗ trợ tệp đính kèm.
     ShopMessaging.MessagePage:
       type: object
       required:
@@ -11927,7 +12368,7 @@ components:
           items:
             $ref: "#/components/schemas/SellerAccount.StoreMediaUrl"
           maxItems: 6
-          description: Tối đa 6 URL ảnh; chưa có API upload nên client gửi URL đã có.
+          description: Tối đa 6 URL ảnh; client tải ảnh qua POST /api/v1/uploads/signature (purpose review-image) rồi gửi URL.
       description: "Đánh giá lưu theo biến thể (R-25): mỗi dòng biến thể của đơn shop một đánh giá, khóa DanhGia (idDonHang, idCuaHang, idBienThe)."
     ShopReviews.PublicReview:
       type: object
@@ -12112,7 +12553,7 @@ components:
           items:
             $ref: "#/components/schemas/SellerAccount.StoreMediaUrl"
           maxItems: 6
-          description: Tối đa 6 URL ảnh; chưa có API upload nên client gửi URL đã có.
+          description: Tối đa 6 URL ảnh; client tải ảnh qua POST /api/v1/uploads/signature (purpose review-image) rồi gửi URL.
     ShopSupport.CaseCode:
       type: string
       pattern: ^[A-Za-z0-9]{1,20}(-[1-9][0-9]{0,3})?$
@@ -12196,7 +12637,7 @@ components:
           items:
             $ref: "#/components/schemas/OrderCommon.EvidenceUrl"
           maxItems: 6
-          description: URL ảnh/video làm bằng chứng; tối đa 6 URL cho cả hồ sơ (R-19). Chưa có API upload.
+          description: URL ảnh/video làm bằng chứng; tối đa 6 URL cho cả hồ sơ (R-19). Tải file qua POST /api/v1/uploads/signature (purpose evidence).
     ShopSupport.EvidenceEntry:
       type: object
       required:
@@ -12232,7 +12673,7 @@ components:
           items:
             $ref: "#/components/schemas/OrderCommon.EvidenceUrl"
           maxItems: 6
-          description: URL ảnh/video bổ sung. Tổng URL của cả hồ sơ (mọi lần gửi của mọi bên, gồm bằng chứng yêu cầu hoàn/từ chối của shop với tranh chấp) không vượt 6 (R-19); vượt trả 409 EVIDENCE_LIMIT_EXCEEDED. Chưa có API upload.
+          description: URL ảnh/video bổ sung. Tổng URL của cả hồ sơ (mọi lần gửi của mọi bên, gồm bằng chứng yêu cầu hoàn/từ chối của shop với tranh chấp) không vượt 6 (R-19); vượt trả 409 EVIDENCE_LIMIT_EXCEEDED. Tải file qua POST /api/v1/uploads/signature (purpose evidence).
       description: Cần ít nhất một trong note hoặc evidenceUrls không rỗng; thiếu cả hai trả 400.
     ShopSupport.ParticipantHistoryItem:
       type: object
@@ -12283,7 +12724,7 @@ components:
           items:
             $ref: "#/components/schemas/OrderCommon.EvidenceUrl"
           maxItems: 6
-          description: URL ảnh/video làm bằng chứng; tối đa 6 URL cho cả hồ sơ (R-19). Chưa có API upload.
+          description: URL ảnh/video làm bằng chứng; tối đa 6 URL cho cả hồ sơ (R-19). Tải file qua POST /api/v1/uploads/signature (purpose evidence).
       description: Báo cáo vi phạm chỉ nhắm vào sản phẩm; không có báo cáo gian hàng (R-23).
     ShopSupport.SupportCaseDetail:
       type: object
@@ -12393,6 +12834,53 @@ components:
           type: string
           format: date-time
           nullable: true
+    ShopUploads.UploadSignatureInput:
+      type: object
+      required:
+        - purpose
+      properties:
+        purpose:
+          type: string
+          enum:
+            - store-image
+            - store-banner
+            - product-image
+            - variant-image
+            - video
+            - video-cover
+            - identity
+            - evidence
+            - review-image
+            - avatar
+        storeCode:
+          allOf:
+            - $ref: "#/components/schemas/Common.PublicCode"
+          description: Mã gian hàng (CH…) thuộc người bán.
+        productCode:
+          allOf:
+            - $ref: "#/components/schemas/Common.PublicCode"
+          description: Mã sản phẩm (SP…) thuộc gian hàng của người bán.
+        caseCode:
+          allOf:
+            - $ref: "#/components/schemas/ShopSupport.CaseCode"
+          description: "Mã hồ sơ: hoàn hàng (HH…), tranh chấp (TC…), báo cáo (BC…) hoặc khiếu nại (<mã đơn>-<n>). Người mua cần là chủ hồ sơ; người bán chỉ dùng hoàn hàng/tranh chấp của gian hàng mình."
+        orderCode:
+          allOf:
+            - $ref: "#/components/schemas/Common.PublicCode"
+          description: Mã đơn shop (DS…) của người mua, cho ảnh đánh giá.
+        videoId:
+          allOf:
+            - $ref: "#/components/schemas/OrderCommon.EntityId"
+          description: ID video ngắn thuộc gian hàng của người bán.
+        name:
+          type: string
+          minLength: 1
+          maxLength: 60
+          description: Nhãn ngắn để đặt tên file (ví dụ tên biến thể, mat-truoc/mat-sau cho CCCD); được chuyển thành chữ thường không dấu.
+      description: |-
+        Mục đích tải lên quyết định thư mục, loại tài nguyên và quyền: người bán dùng store-image, store-banner, product-image, variant-image, video (video ngắn), video-cover, identity (ảnh CCCD, riêng tư) và evidence; người mua dùng evidence, review-image và avatar (ảnh đại diện, luôn vào thư mục anha/nguoi-mua/<chuỗi ổn định theo tài khoản>/, không nhận ngữ cảnh). Mục đích ngoài vai trò trả 403.
+
+        Ngữ cảnh tùy chọn đặt file thẳng vào thư mục cuối theo mã nghiệp vụ: store-image/store-banner dùng storeCode; product-image/variant-image dùng productCode (storeCode nếu gửi phải khớp); video/video-cover dùng videoId (storeCode nếu gửi phải khớp); evidence dùng caseCode; review-image dùng orderCode; identity luôn vào thư mục riêng của người bán. Trường ngữ cảnh không thuộc purpose trả 400 UPLOAD_CONTEXT_MISMATCH; mã không tồn tại hoặc không thuộc người gọi trả 404. Thiếu ngữ cảnh thì file vào thư mục tạm anha/tam/<id người dùng>/… và được chuyển vào thư mục cuối khi lưu bản ghi.
     ShopWallet.BuyerTransactionType:
       type: string
       enum:
