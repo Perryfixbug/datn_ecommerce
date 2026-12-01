@@ -11,12 +11,6 @@
       "network": "Không kết nối được máy chủ. Vui lòng thử lại.",
       "generic": "Không thực hiện được yêu cầu."
     },
-    "urls": {
-      "placeholder": "Mỗi dòng một URL (https://… hoặc /…)",
-      "hint": "{count}/{max} URL. Chưa hỗ trợ tải tệp, vui lòng dán URL ảnh đã có.",
-      "tooMany": "Tối đa {max} URL.",
-      "invalid": "URL phải bắt đầu bằng https:// hoặc / và không chứa khoảng trắng."
-    },
     "reviews": {
       "productTitle": "Đánh giá sản phẩm",
       "storeTitle": "Đánh giá cửa hàng",
@@ -55,7 +49,7 @@
       "imageCount": "{count} ảnh đính kèm",
       "sellerReply": "Phản hồi của cửa hàng",
       "content": "Nội dung đánh giá",
-      "images": "URL ảnh (không bắt buộc)",
+      "images": "Ảnh đánh giá (không bắt buộc)",
       "submit": "Gửi đánh giá",
       "submitting": "Đang gửi…",
       "success": "Đã gửi đánh giá.",
@@ -69,7 +63,7 @@
       "reasonPlaceholder": "Chọn lý do",
       "detail": "Mô tả",
       "counter": "{count}/{max} ký tự",
-      "evidence": "URL bằng chứng (không bắt buộc)",
+      "evidence": "Ảnh bằng chứng (không bắt buộc)",
       "cancel": "Hủy",
       "submit": "Gửi báo cáo",
       "submitting": "Đang gửi…",
@@ -203,12 +197,12 @@
         "Dong": "Đã đóng hồ sơ"
       },
       "addEvidence": "Bổ sung bằng chứng",
-      "evidenceRemaining": "Hồ sơ còn có thể nhận {count} URL bằng chứng (tối đa 6 cho cả hồ sơ).",
+      "evidenceRemaining": "Hồ sơ còn có thể nhận {count} ảnh bằng chứng (tối đa 6 cho cả hồ sơ).",
       "evidenceLocked": "Hồ sơ đã khóa, không thể bổ sung bằng chứng.",
       "note": "Ghi chú",
-      "evidenceUrls": "URL bằng chứng",
+      "evidenceUrls": "Ảnh bằng chứng",
       "evidenceAdded": "Đã bổ sung bằng chứng.",
-      "evidenceLimit": "Hồ sơ đã đạt tối đa {max} URL bằng chứng.",
+      "evidenceLimit": "Hồ sơ đã đạt tối đa {max} ảnh bằng chứng.",
       "submitting": "Đang gửi…"
     },
     "complaint": {
@@ -221,7 +215,7 @@
       "invalidId": "Mã phải là số nguyên dương.",
       "content": "Nội dung khiếu nại",
       "counter": "{count}/{max} ký tự",
-      "evidence": "URL bằng chứng (không bắt buộc)",
+      "evidence": "Ảnh bằng chứng (không bắt buộc)",
       "submit": "Gửi khiếu nại",
       "submitting": "Đang gửi…",
       "success": "Đã gửi khiếu nại.",

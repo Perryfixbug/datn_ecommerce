@@ -18,11 +18,18 @@ import { cn } from "@shared/ui/lib/utils"
 import { Link } from "@/i18n/navigation"
 
 import {
+  OwnerProfileLink,
+  OwnerProfileRequiredNotice,
+} from "./owner-profile-fields"
+import {
+  MAX_STORES_PER_SELLER,
   canSubmitVerification,
   countStoresByStatus,
   filterStores,
+  getSellerErrorInfo,
   parseStoreId,
   resolveCurrentStore,
+  storeLimitReached,
   storeStatusTone,
   verificationTone,
   type SellerAccountStoreSummary,
@@ -54,6 +61,9 @@ export function SellerStores() {
   const counts = countStoresByStatus(items)
   const visible = filterStores(items, filter, search)
   const current = resolveCurrentStore(items, selectedId)
+  // Đủ 3 cửa hàng (mọi trạng thái) thì khóa tạo mới; backend vẫn chặn 409.
+  const limitReached = storeLimitReached(items.length)
+  const limitText = t("stores.createLimit", { max: MAX_STORES_PER_SELLER })
 
   return (
     <section className="space-y-6">
@@ -61,15 +71,23 @@ export function SellerStores() {
         title={t("stores.title")}
         description={t("stores.description")}
         actions={
-          <button
-            type="button"
-            disabled
-            title={t("stores.createUnavailable")}
-            className={sellerButton.primary}
-          >
-            <Plus size={16} aria-hidden />
-            {t("stores.create")}
-          </button>
+          limitReached ? (
+            <button
+              type="button"
+              disabled
+              title={limitText}
+              aria-describedby="seller-store-limit"
+              className={sellerButton.primary}
+            >
+              <Plus size={16} aria-hidden />
+              {t("stores.createShort")}
+            </button>
+          ) : (
+            <Link href="/stores/new" className={sellerButton.primary}>
+              <Plus size={16} aria-hidden />
+              {t("stores.createShort")}
+            </Link>
+          )
         }
       />
 
@@ -164,16 +182,31 @@ export function SellerStores() {
         </ul>
       )}
 
-      <div className="flex flex-col items-center gap-2 rounded-lg border border-dashed border-[#d8ccbe] px-6 py-10 text-center">
-        <span className="grid size-11 place-items-center rounded-full bg-[#e8f3ee] text-[#247456]">
-          <Plus size={20} aria-hidden />
-        </span>
-        <p className="font-semibold">{t("stores.create")}</p>
-        <p className="text-sm text-[#6b6863]">{t("stores.createHint")}</p>
-        <p className="text-xs text-[#8a847c]">
-          {t("stores.createUnavailable")}
-        </p>
-      </div>
+      {limitReached ? (
+        <div className="flex flex-col items-center gap-2 rounded-lg border border-dashed border-[#d8ccbe] px-6 py-10 text-center opacity-80">
+          <span className="grid size-11 place-items-center rounded-full bg-[#ece6dd] text-[#8a847c]">
+            <Plus size={20} aria-hidden />
+          </span>
+          <p className="font-semibold">{t("stores.create")}</p>
+          <p id="seller-store-limit" className="text-xs text-[#8a847c]">
+            {limitText}
+          </p>
+        </div>
+      ) : (
+        <Link
+          href="/stores/new"
+          className="flex flex-col items-center gap-2 rounded-lg border border-dashed border-[#d8ccbe] px-6 py-10 text-center transition-colors hover:border-[#65be9c] hover:bg-[#f3efe9]"
+        >
+          <span className="grid size-11 place-items-center rounded-full bg-[#e8f3ee] text-[#247456]">
+            <Plus size={20} aria-hidden />
+          </span>
+          <span className="font-semibold">{t("stores.create")}</span>
+          <span className="text-sm text-[#6b6863]">
+            {t("stores.createHint")}
+          </span>
+          <span className="text-xs text-[#8a847c]">{limitText}</span>
+        </Link>
+      )}
     </section>
   )
 }
@@ -188,8 +221,10 @@ function StoreCard({
   const t = useTranslations("seller")
   const queryClient = useQueryClient()
   const errorMessage = useSellerMutationErrorMessage()
+  const [ownerRequired, setOwnerRequired] = useState(false)
   const submission = useSellerStoreSubmissionSubmit({
     mutation: {
+      onMutate: () => setOwnerRequired(false),
       onSuccess: async () => {
         toast.success(t("stores.submitted"))
         await Promise.all([
@@ -201,8 +236,15 @@ function StoreCard({
           }),
         ])
       },
-      onError: (error) =>
-        toast.error(errorMessage(error, t("stores.submitFailed"))),
+      onError: (error) => {
+        // Hồ sơ chủ chưa đủ: chỉ dẫn sang trang hồ sơ chủ thay vì báo lỗi chung.
+        if (getSellerErrorInfo(error).code === "OWNER_PROFILE_REQUIRED") {
+          setOwnerRequired(true)
+          toast.error(t("ownerProfile.required"))
+          return
+        }
+        toast.error(errorMessage(error, t("stores.submitFailed")))
+      },
     },
   })
   const allowSubmit = canSubmitVerification(store.verificationStatus)
@@ -267,6 +309,7 @@ function StoreCard({
         {store.verificationStatus === "TuChoi" && (
           <RejectionReason storeId={store.storeId} />
         )}
+        {ownerRequired && <OwnerProfileRequiredNotice />}
       </div>
 
       <div className="mt-4 flex flex-wrap items-center gap-3">
@@ -295,6 +338,9 @@ function StoreCard({
                 ? t("stores.resubmit")
                 : t("stores.submit")}
           </button>
+        )}
+        {store.verificationStatus === "TuChoi" && (
+          <OwnerProfileLink className={sellerButton.outline} />
         )}
       </div>
     </li>

@@ -582,7 +582,11 @@ export function BuyerOrderDetails({
                 </div>
               )}
               {order.status === "DaNhan" && (
-                <OrderReviewAction orderId={orderId} storeId={storeId} />
+                <OrderReviewAction
+                  orderId={orderId}
+                  orderCode={order.storeOrderCode}
+                  storeId={storeId}
+                />
               )}
               <section className="space-y-2 rounded-md bg-[#f3efe9] px-5 py-4 text-xs">
                 <h2 className="text-sm font-semibold">

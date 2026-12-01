@@ -3,6 +3,7 @@
 import { zodResolver } from "@hookform/resolvers/zod"
 import {
   getSellerProfileGetProfileQueryKey,
+  useSellerOwnerProfileGetOwnerProfile,
   useSellerProfileChangePassword,
   useSellerProfileGetProfile,
   useSellerProfileUpdateProfile,
@@ -15,6 +16,7 @@ import { toast } from "sonner"
 
 import { Link, useRouter } from "@/i18n/navigation"
 
+import { OwnerProfileLink } from "./owner-profile-fields"
 import {
   passwordFormSchema,
   profileFormSchema,
@@ -29,6 +31,7 @@ import {
   useSellerMutationErrorMessage,
 } from "./seller-query-state"
 import {
+  SellerBadge,
   SellerCard,
   SellerPageHeader,
   SellerSkeleton,
@@ -61,6 +64,7 @@ function applyFieldErrors<T extends Record<string, unknown>>(
 export function SellerAccount() {
   const t = useTranslations("seller.account")
   const router = useRouter()
+  const queryClient = useQueryClient()
   const [loggingOut, startLogout] = useTransition()
 
   function logout() {
@@ -72,6 +76,8 @@ export function SellerAccount() {
       }
       router.replace("/login")
       router.refresh()
+      // Bỏ dữ liệu của phiên vừa đăng xuất để tài khoản sau không thấy lại.
+      queryClient.clear()
     })
   }
 
@@ -315,8 +321,10 @@ function PasswordCard() {
           ))}
         </div>
         <div className="flex flex-wrap items-center justify-between gap-3">
+          {/* Đang đăng nhập nên dùng trang đặt lại trong khu Tài khoản;
+              /forgot-password chỉ dành cho người chưa đăng nhập. */}
           <Link
-            href="/forgot-password"
+            href="/account/password-reset"
             className="text-sm font-semibold text-[#247456]"
           >
             {t("account.forgot")}
@@ -353,6 +361,7 @@ function AccountStatus() {
           </div>
         </dl>
       </SellerCard>
+      <OwnerProfileCard />
       <SellerCard title={t("account.sessions")}>
         <p className="text-sm text-[#6b6863]">{t("account.sessionsPending")}</p>
       </SellerCard>
@@ -362,5 +371,43 @@ function AccountStatus() {
         </p>
       </SellerCard>
     </aside>
+  )
+}
+
+/** Trạng thái hồ sơ chủ cửa hàng (thuế, CCCD) kèm liên kết sang trang hồ sơ. */
+function OwnerProfileCard() {
+  const t = useTranslations("seller.ownerProfile")
+  const owner = useSellerOwnerProfileGetOwnerProfile()
+  const status = owner.data
+    ? owner.data.locked
+      ? "locked"
+      : owner.data.completed
+        ? "completed"
+        : "incomplete"
+    : undefined
+  return (
+    <SellerCard
+      title={t("title")}
+      action={
+        status && (
+          <SellerBadge
+            tone={
+              status === "incomplete"
+                ? "amber"
+                : status === "locked"
+                  ? "neutral"
+                  : "green"
+            }
+          >
+            {t(`status.${status}`)}
+          </SellerBadge>
+        )
+      }
+    >
+      <div className="space-y-3">
+        <p className="text-sm text-[#6b6863]">{t("accountHint")}</p>
+        <OwnerProfileLink />
+      </div>
+    </SellerCard>
   )
 }

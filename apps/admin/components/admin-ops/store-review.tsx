@@ -45,6 +45,7 @@ import {
   pillDanger,
   pillPrimary,
 } from "./ops-ui"
+import { StoreIdentity } from "./store-identity"
 
 // Lý do từ chối chọn nhanh; khóa i18n trong `adminOps.storeReview.presets`.
 const REJECT_PRESETS = [
@@ -372,6 +373,13 @@ export function StoreReview({ storeId }: { storeId: string }) {
                 [t("taxInfo.company"), verification.companyName ?? "—"],
               ]}
             />
+          </InfoCard>
+
+          <InfoCard
+            title={t("identity.title")}
+            subtitle={t("identity.subtitle")}
+          >
+            <StoreIdentity verification={verification} />
           </InfoCard>
 
           <InfoCard title={t("owner.title")} subtitle={t("owner.subtitle")}>

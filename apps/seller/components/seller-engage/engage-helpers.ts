@@ -47,27 +47,20 @@ function readErrorCode(error: unknown) {
   return typeof code === "string" ? code : undefined
 }
 
-/** Kết quả phân tích danh sách URL người dùng nhập mỗi dòng một URL. */
+/** Kết quả kiểm tra danh sách URL bằng chứng đã tải lên. */
 type UrlListResult =
   | { ok: true; urls: string[] }
   | { ok: false; reason: "tooMany" | "invalid"; urls: string[] }
 
 /**
- * Tách URL theo dòng/dấu phẩy, bỏ dòng trống và trùng, rồi kiểm tra theo giới
- * hạn của hợp đồng (số lượng, độ dài, mẫu https hoặc đường dẫn nội bộ).
+ * Bỏ URL trống và trùng, rồi kiểm tra theo giới hạn của hợp đồng (số lượng,
+ * độ dài, mẫu https hoặc đường dẫn nội bộ).
  */
-export function parseUrlList(
-  text: string,
+export function checkUrlList(
+  values: readonly string[],
   limits: { max: number; itemMax: number; pattern: RegExp }
 ): UrlListResult {
-  const urls = [
-    ...new Set(
-      text
-        .split(/[\n,]/)
-        .map((value) => value.trim())
-        .filter(Boolean)
-    ),
-  ]
+  const urls = [...new Set(values.map((value) => value.trim()).filter(Boolean))]
   if (urls.length > limits.max) return { ok: false, reason: "tooMany", urls }
   const invalid = urls.some(
     (url) => url.length > limits.itemMax || !limits.pattern.test(url)

@@ -7,6 +7,7 @@ import {
   useSellerSupportCasesGetSellerCase,
 } from "@shared/api-client/shop"
 import * as shop from "@shared/api-contract/shop"
+import { MediaUploadList } from "@shared/ui/components/media-upload"
 import { useQueryClient } from "@tanstack/react-query"
 import { ArrowLeft } from "lucide-react"
 import { useLocale, useTranslations } from "next-intl"
@@ -14,8 +15,8 @@ import { useId, useState } from "react"
 import { toast } from "sonner"
 
 import {
+  checkUrlList,
   evidenceInput,
-  parseUrlList,
   readEngageError,
   remainingEvidenceSlots,
 } from "@/components/seller-engage/engage-helpers"
@@ -31,6 +32,7 @@ import {
   sellerButton,
   sellerField,
 } from "@/components/seller/seller-ui"
+import { useSellerUpload } from "@/components/seller/use-seller-upload"
 import { Link } from "@/i18n/navigation"
 
 import { DisputeStatusBadge } from "./seller-disputes"
@@ -267,10 +269,12 @@ function EvidenceForm({
   const client = useQueryClient()
   const id = useId()
   const [note, setNote] = useState("")
-  const [urlText, setUrlText] = useState("")
+  const [uploaded, setUploaded] = useState<string[]>([])
   const [error, setError] = useState<string>()
+  // Phản hồi không có mã tranh chấp: ảnh vào thư mục tạm, API chuyển vào hồ sơ khi gửi.
+  const upload = useSellerUpload()
   const remaining = remainingEvidenceSlots(detail.evidence, URL_MAX)
-  const urls = parseUrlList(urlText, {
+  const urls = checkUrlList(uploaded, {
     max: remaining,
     itemMax: URL_ITEM_MAX,
     pattern: URL_PATTERN,
@@ -279,7 +283,7 @@ function EvidenceForm({
     mutation: {
       onSuccess: async () => {
         setNote("")
-        setUrlText("")
+        setUploaded([])
         toast.success(t("added"))
         await Promise.all([
           client.invalidateQueries({
@@ -361,19 +365,17 @@ function EvidenceForm({
           />
         </div>
         <div className="space-y-1.5">
-          <label htmlFor={`${id}-urls`} className={sellerField.label}>
-            {t("urls")}
-          </label>
-          <textarea
+          <MediaUploadList
+            {...upload}
             id={`${id}-urls`}
-            value={urlText}
-            rows={3}
+            label={t("urls")}
+            purpose="evidence"
+            max={remaining}
+            value={uploaded}
+            onChange={setUploaded}
             disabled={add.isPending || remaining === 0}
-            placeholder={t("urlsPlaceholder")}
             aria-invalid={!urls.ok}
             aria-describedby={`${id}-urls-hint`}
-            className={sellerField.textarea}
-            onChange={(event) => setUrlText(event.target.value)}
           />
           <p
             id={`${id}-urls-hint`}

@@ -42,4 +42,26 @@ describe("forwardsAccessToken", () => {
     }
     expect(forwardsAccessToken(["seller"])).toBe(false)
   })
+
+  it("danh mục địa chính cho form tạo cửa hàng: cần phiên, không gắn token", () => {
+    // Người bán đã đăng nhập qua cổng cookie; API địa chính công khai nên
+    // không cần (và không được nhận) access token của người bán.
+    const provinces = seg("v1/locations/provinces")
+    const wards = seg("v1/locations/provinces/01/wards")
+    expect(isPublicPath(provinces, "GET")).toBe(false)
+    expect(forwardsAccessToken(provinces)).toBe(false)
+    expect(forwardsAccessToken(wards)).toBe(false)
+  })
+})
+
+describe("xin chữ ký tải ảnh/video", () => {
+  it("cần phiên người bán và gắn access token", () => {
+    const signature = seg("v1/uploads/signature")
+    expect(isPublicPath(signature, "POST")).toBe(false)
+    expect(forwardsAccessToken(signature)).toBe(true)
+  })
+
+  it("không gắn token cho đường dẫn upload thiếu tiền tố v1", () => {
+    expect(forwardsAccessToken(seg("uploads/signature"))).toBe(false)
+  })
 })

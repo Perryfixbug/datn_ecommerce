@@ -17,18 +17,6 @@ export const RETURN_DESCRIPTION_MAX =
 export const TRACKING_CODE_MAX =
   shop.buyerOrdersMarkBuyerReturnShippedBodyTrackingCodeMax
 
-/** Tách danh sách URL bằng chứng, mỗi dòng một URL, bỏ dòng trống và trùng. */
-export function evidenceList(text: string) {
-  return [
-    ...new Set(
-      text
-        .split(/\r?\n/)
-        .map((line) => line.trim())
-        .filter(Boolean)
-    ),
-  ]
-}
-
 export type ReturnFormField =
   | "reason"
   | "description"
@@ -43,13 +31,14 @@ export type ReturnFormResult =
 export function returnRequestBody(form: {
   reason: string
   description: string
-  evidence: string
+  /** URL ảnh bằng chứng đã tải lên (trùng lặp bị bỏ). */
+  evidence: readonly string[]
   bearer: ReturnFeeBearer | ""
 }): ReturnFormResult {
   const parsed = shop.BuyerOrdersRequestBuyerReturnBody.safeParse({
     reason: form.reason.trim(),
     description: form.description.trim(),
-    evidenceUrls: evidenceList(form.evidence),
+    evidenceUrls: [...new Set(form.evidence)],
     returnShippingFeeBearer: form.bearer || undefined,
   })
   if (parsed.success) return { ok: true, data: parsed.data }

@@ -2,7 +2,7 @@ import createMiddleware from "next-intl/middleware"
 import { NextResponse, type NextRequest } from "next/server"
 
 import { routing } from "@/i18n/routing"
-import { splitLocale } from "@/lib/locale-path"
+import { getSafeNext, splitLocale } from "@/lib/locale-path"
 import { hasSessionCookie, isPreviewAuth } from "@/lib/session-cookie"
 
 const PUBLIC_PATHS = [
@@ -31,6 +31,23 @@ function isPublic(path: string): boolean {
 export function proxy(request: NextRequest) {
   const { pathname, search } = request.nextUrl
   const { locale, path } = splitLocale(pathname)
+
+  // Đã đăng nhập thì không ở lại trang đăng nhập/đăng ký/quên mật khẩu: quay
+  // về `next` (nếu an toàn) hoặc trang chủ. Cookie phiên cũ đã bị thu hồi sẽ
+  // được route làm mới phiên xóa rồi đưa về /login, nên không lặp chuyển hướng.
+  if (
+    !isPreviewAuth() &&
+    PUBLIC_PATHS.includes(path) &&
+    hasSessionCookie(request)
+  ) {
+    const next = request.nextUrl.searchParams.get("next")
+    // getSafeNext trả /dashboard (trang mẫu) cho next không hợp lệ; ở đây
+    // next ngoài site thì về trang chủ.
+    const target = next && /^\/(?![/\\])/.test(next) ? getSafeNext(next) : "/"
+    return NextResponse.redirect(
+      new URL(`/${locale ?? "vi"}${target === "/" ? "" : target}`, request.url)
+    )
+  }
 
   if (!isPreviewAuth() && !isPublic(path) && !hasSessionCookie(request)) {
     const url = request.nextUrl.clone()

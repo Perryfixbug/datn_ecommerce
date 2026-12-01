@@ -1,7 +1,6 @@
 import { describe, expect, it } from "vitest"
 
 import {
-  evidenceList,
   newestFirst,
   returnRequestBody,
   returnShipmentBody,
@@ -12,20 +11,16 @@ import {
 const valid = {
   reason: " Hàng lỗi ",
   description: " Chân ghế bị nứt ",
-  evidence:
-    "https://cdn.example/a.jpg\n\n/uploads/b.mp4\nhttps://cdn.example/a.jpg",
+  evidence: [
+    "https://cdn.example/a.jpg",
+    "/uploads/b.mp4",
+    "https://cdn.example/a.jpg",
+  ],
   bearer: "NguoiBan" as const,
 }
 
 describe("yêu cầu hoàn hàng", () => {
-  it("tách URL bằng chứng theo dòng, bỏ trống và trùng", () => {
-    expect(evidenceList(valid.evidence)).toEqual([
-      "https://cdn.example/a.jpg",
-      "/uploads/b.mp4",
-    ])
-  })
-
-  it("chuyển form hợp lệ sang body theo hợp đồng", () => {
+  it("chuyển form hợp lệ sang body theo hợp đồng, bỏ URL trùng", () => {
     expect(returnRequestBody(valid)).toEqual({
       ok: true,
       data: {
@@ -41,7 +36,7 @@ describe("yêu cầu hoàn hàng", () => {
     const result = returnRequestBody({
       reason: "  ",
       description: "x",
-      evidence: "http://insecure.example/a.jpg",
+      evidence: ["http://insecure.example/a.jpg"],
       bearer: "",
     })
     expect(result.ok).toBe(false)
@@ -54,17 +49,17 @@ describe("yêu cầu hoàn hàng", () => {
     const many = Array.from(
       { length: 7 },
       (_, index) => `https://cdn.example/${index}.jpg`
-    ).join("\n")
+    )
     expect(returnRequestBody({ ...valid, evidence: many })).toEqual({
       ok: false,
       fields: ["evidenceUrls"],
     })
-    expect(returnRequestBody({ ...valid, evidence: "" })).toEqual({
+    expect(returnRequestBody({ ...valid, evidence: [] })).toEqual({
       ok: false,
       fields: ["evidenceUrls"],
     })
     expect(
-      returnRequestBody({ ...valid, evidence: "//cdn.example/a.jpg" }).ok
+      returnRequestBody({ ...valid, evidence: ["//cdn.example/a.jpg"] }).ok
     ).toBe(false)
   })
 

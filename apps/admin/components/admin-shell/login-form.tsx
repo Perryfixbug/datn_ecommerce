@@ -4,6 +4,7 @@ import { zodResolver } from "@hookform/resolvers/zod"
 import { useTranslations } from "next-intl"
 import { useSearchParams } from "next/navigation"
 import { useMemo, useState } from "react"
+import { useQueryClient } from "@tanstack/react-query"
 import { useForm } from "react-hook-form"
 
 import { Link, useRouter } from "@/i18n/navigation"
@@ -20,6 +21,7 @@ import { createLoginSchema, type LoginValues } from "./auth-schemas"
 export function LoginForm() {
   const t = useTranslations("adminShell.login")
   const router = useRouter()
+  const queryClient = useQueryClient()
   const params = useSearchParams()
   const messages = useAuthMessages()
   const schema = useMemo(() => createLoginSchema(messages), [messages])
@@ -46,6 +48,8 @@ export function LoginForm() {
         setFailure(body?.message ?? t("failed"))
         return
       }
+      // Phiên mới: bỏ cache của phiên trước để không hiện dữ liệu cũ.
+      queryClient.clear()
       router.replace(getSafeNext(params.get("next")))
       router.refresh()
     } catch {

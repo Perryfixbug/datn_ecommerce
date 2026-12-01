@@ -33,7 +33,12 @@ import {
 // Quên mật khẩu người bán bằng OTP: "Gửi mã OTP" gọi
 // /api/v1/seller/auth/password-recovery với email, sau đó gửi email + OTP + mật
 // khẩu mới tới /api/v1/seller/auth/password-reset.
-export function PasswordResetForm() {
+export function PasswordResetForm({
+  lockedEmail,
+}: {
+  /** Email của tài khoản đang đăng nhập (trang trong khu Tài khoản), chỉ đọc. */
+  lockedEmail?: string
+} = {}) {
   const t = useTranslations("account")
   const fieldError = useFieldErrorText()
   const apiError = useApiErrorText()
@@ -52,7 +57,7 @@ export function PasswordResetForm() {
   } = useForm<ResetFormValues>({
     resolver: zodResolver(resetFormSchema),
     defaultValues: {
-      email: "",
+      email: lockedEmail ?? "",
       otp: "",
       newPassword: "",
       confirmPassword: "",
@@ -114,6 +119,8 @@ export function PasswordResetForm() {
           id="reset-email"
           type="email"
           autoComplete="email"
+          readOnly={Boolean(lockedEmail)}
+          className={lockedEmail ? "bg-[#f3efe9] text-[#6b6863]" : undefined}
           placeholder={t("forgot.emailPlaceholder")}
           invalid={Boolean(errors.email)}
           {...register("email")}
@@ -182,9 +189,14 @@ export function PasswordResetForm() {
       >
         {reset.isPending ? t("forgot.submitting") : t("forgot.submit")}
       </button>
-      <Link href="/login" className={cn(linkClass, "mt-1 text-center text-xs")}>
-        ‹ {t("common.backToLogin")}
-      </Link>
+      {!lockedEmail && (
+        <Link
+          href="/login"
+          className={cn(linkClass, "mt-1 text-center text-xs")}
+        >
+          ‹ {t("common.backToLogin")}
+        </Link>
+      )}
     </form>
   )
 }

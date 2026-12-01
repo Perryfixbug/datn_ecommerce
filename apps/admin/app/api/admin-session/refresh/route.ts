@@ -90,10 +90,16 @@ export async function GET(request: NextRequest) {
       NextResponse.redirect(destination(request)),
       result.session
     )
-  if (result.status === 401 || result.status === 403)
-    return NextResponse.redirect(
+  if (result.status === 401 || result.status === 403) {
+    // Phiên đã bị thu hồi: xóa cookie cũ, nếu không proxy sẽ thấy cookie ở
+    // /login và đưa về dashboard, tạo vòng lặp chuyển hướng.
+    const response = NextResponse.redirect(
       new URL(`/${request.nextUrl.locale || "vi"}/login`, request.url)
     )
+    response.cookies.delete(anhaAccessCookie)
+    response.cookies.delete(anhaRefreshCookie)
+    return response
+  }
   return new NextResponse(
     "Không thể kết nối máy chủ xác thực. Vui lòng thử lại.",
     { status: 503 }

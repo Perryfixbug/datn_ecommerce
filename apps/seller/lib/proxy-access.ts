@@ -10,8 +10,11 @@ const PUBLIC_POSTS = new Set([
   "v1/seller/auth/password-reset",
 ])
 
-/** Nhóm cần access token của phiên người bán. */
-const ACCOUNT_SCOPES = new Set(["seller"])
+/**
+ * Nhóm cần access token của phiên người bán: kênh người bán (`v1/seller/*`) và
+ * xin chữ ký tải ảnh/video (`v1/uploads/*`).
+ */
+const ACCOUNT_SCOPES = new Set(["seller", "uploads"])
 
 export function isPublicPath(segments: string[], method: string): boolean {
   if (segments[0] !== "v1") return false
@@ -19,7 +22,7 @@ export function isPublicPath(segments: string[], method: string): boolean {
   return false
 }
 
-/** Chỉ gắn access token cho các endpoint kênh người bán (`v1/seller/*`). */
+/** Chỉ gắn access token cho các endpoint thuộc `ACCOUNT_SCOPES`. */
 export function forwardsAccessToken(segments: string[]): boolean {
   return segments[0] === "v1" && ACCOUNT_SCOPES.has(segments[1] ?? "")
 }

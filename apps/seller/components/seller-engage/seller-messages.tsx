@@ -104,6 +104,7 @@ export function SellerMessages({
   return (
     <section className="space-y-6">
       <SellerPageHeader
+        storeFilter
         title={t("title")}
         description={t("description")}
         actions={

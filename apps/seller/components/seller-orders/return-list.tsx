@@ -82,6 +82,7 @@ export function ReturnList({
   return (
     <section className="space-y-6">
       <SellerPageHeader
+        storeFilter
         title={t("returns.title")}
         description={t("returns.description")}
       />

@@ -7,11 +7,12 @@ import {
   DialogTitle,
 } from "@shared/ui/components/dialog"
 import * as shop from "@shared/api-contract/shop"
+import { MediaUploadList } from "@shared/ui/components/media-upload"
 import { useTranslations } from "next-intl"
 import { useState, type ReactNode } from "react"
 
-import { parseUrlLines } from "@/components/seller/seller-helpers"
 import { sellerButton, sellerField } from "@/components/seller/seller-ui"
+import { useSellerUpload } from "@/components/seller/use-seller-upload"
 
 import {
   CASE_EVIDENCE_LIMIT,
@@ -299,7 +300,7 @@ function ShipForm({
   )
 }
 
-/** Từ chối hoàn hàng: lý do + URL bằng chứng; mở tranh chấp cho sàn (R-24). */
+/** Từ chối hoàn hàng: lý do + ảnh bằng chứng; mở tranh chấp cho sàn (R-24). */
 export function RefuseReturnDialog({
   maxUrls,
   onSubmit,
@@ -323,6 +324,7 @@ export function RefuseReturnDialog({
 }
 
 function RefuseForm({
+  code,
   pending,
   error,
   maxUrls,
@@ -334,9 +336,10 @@ function RefuseForm({
 }) {
   const t = useTranslations("sellerOrders")
   const [reason, setReason] = useState("")
-  const [evidence, setEvidence] = useState("")
+  const [urls, setUrls] = useState<string[]>([])
   const [submitted, setSubmitted] = useState(false)
-  const urls = parseUrlLines(evidence)
+  // Ảnh vào thư mục hồ sơ theo mã phiếu hoàn hàng.
+  const upload = useSellerUpload({ caseCode: code })
   const issues = validateRefusal(reason, urls, maxUrls)
   const reasonIssue = submitted ? issues.reason : undefined
   const evidenceIssue =
@@ -376,19 +379,17 @@ function RefuseForm({
       </div>
       {maxUrls > 0 ? (
         <div className="grid gap-2">
-          <label htmlFor="refuse-evidence" className={sellerField.label}>
-            {t("returnActions.evidence")}
-          </label>
-          <textarea
+          <MediaUploadList
+            {...upload}
             id="refuse-evidence"
-            rows={3}
-            value={evidence}
+            label={t("returnActions.evidence")}
+            purpose="evidence"
+            max={maxUrls}
+            value={urls}
+            onChange={setUrls}
             disabled={pending}
-            placeholder="https://"
-            aria-invalid={evidenceIssue ? true : undefined}
+            aria-invalid={Boolean(evidenceIssue)}
             aria-describedby="refuse-evidence-hint"
-            onChange={(event) => setEvidence(event.target.value)}
-            className={sellerField.textarea}
           />
           <span
             id="refuse-evidence-hint"

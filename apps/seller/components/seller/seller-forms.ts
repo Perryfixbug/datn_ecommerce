@@ -1,14 +1,15 @@
 import * as shop from "@shared/api-contract/shop"
 import type {
+  SellerOwnerProfileGetOwnerProfileQueryResult,
+  SellerOwnerProfileUpdateOwnerProfileMutationBody,
   SellerProfileChangePasswordMutationBody,
   SellerProfileUpdateProfileMutationBody,
   SellerStoresGetAppearanceQueryResult,
+  SellerStoresCreateMutationBody,
   SellerStoresGetStoreQueryResult,
   SellerStoresUpdateStoreMutationBody,
 } from "@shared/api-client/shop"
 import { z } from "zod"
-
-import { parseUrlLines } from "./seller-helpers"
 
 // Schema form của kênh người bán. Giới hạn và regex lấy từ hằng số được sinh
 // trong `@shared/api-contract` để không lặp lại nguồn hợp đồng HTTP; thông báo
@@ -22,6 +23,9 @@ export type SellerFormErrorKey =
   | "passwordMax"
   | "mismatch"
   | "tooMany"
+  | "phone"
+  | "taxCode"
+  | "idNumber"
 
 const err = (key: SellerFormErrorKey) => ({ message: key })
 
@@ -135,7 +139,8 @@ export interface DeviceDraft {
   coverTemplate: CoverTemplate
   coverImageUrl: string
   showBanner: boolean
-  bannerText: string
+  /** URL ảnh banner đã tải lên, theo thứ tự hiển thị. */
+  bannerUrls: string[]
   showFeatured: boolean
   featuredProductIds: string[]
 }
@@ -147,7 +152,7 @@ export function toDeviceDraft(device: SellerDeviceAppearance): DeviceDraft {
     coverTemplate: device.coverTemplate === "wide" ? "wide" : "minimal",
     coverImageUrl: device.coverImageUrl ?? "",
     showBanner: banners.length > 0,
-    bannerText: banners.join("\n"),
+    bannerUrls: [...banners],
     showFeatured: featured.length > 0,
     featuredProductIds: [...featured],
   }
@@ -157,7 +162,7 @@ export type DeviceDraftResult =
   | { ok: true; value: SellerDeviceAppearance }
   | {
       ok: false
-      field: "coverImageUrl" | "bannerText"
+      field: "coverImageUrl" | "bannerUrls"
       error: SellerFormErrorKey
     }
 
@@ -174,11 +179,13 @@ export function toDeviceAppearance(draft: DeviceDraft): DeviceDraftResult {
   const coverImageUrl = draft.coverImageUrl.trim()
   if (coverImageUrl && !isMediaUrl(coverImageUrl))
     return { ok: false, field: "coverImageUrl", error: "url" }
-  const bannerUrls = draft.showBanner ? parseUrlLines(draft.bannerText) : []
+  const bannerUrls = draft.showBanner
+    ? draft.bannerUrls.map((url) => url.trim()).filter(Boolean)
+    : []
   if (bannerUrls.length > MAX_BANNERS)
-    return { ok: false, field: "bannerText", error: "tooMany" }
+    return { ok: false, field: "bannerUrls", error: "tooMany" }
   if (bannerUrls.some((url) => !isMediaUrl(url)))
-    return { ok: false, field: "bannerText", error: "url" }
+    return { ok: false, field: "bannerUrls", error: "url" }
   return {
     ok: true,
     value: {
@@ -189,5 +196,201 @@ export function toDeviceAppearance(draft: DeviceDraft): DeviceDraftResult {
         ? draft.featuredProductIds.slice(0, MAX_FEATURED)
         : [],
     },
+  }
+}
+
+// Đăng ký cửa hàng (S-003) và hồ sơ chủ cửa hàng (thuế, CCCD hai mặt).
+// Ràng buộc liên trường của hồ sơ chủ theo mô tả hợp đồng: companyName bắt
+// buộc với DoanhNghiep, taxCode bắt buộc trừ CaNhan.
+
+export const OWNER_TAX_TYPES = ["CaNhan", "HoKinhDoanh", "DoanhNghiep"] as const
+type OwnerTaxType = (typeof OWNER_TAX_TYPES)[number]
+export type SellerOwnerProfile = SellerOwnerProfileGetOwnerProfileQueryResult
+
+/** Hồ sơ chủ dạng chuỗi trong form; chuyển sang request ở `toOwnerProfileRequest`. */
+export interface OwnerFormValues {
+  taxType: OwnerTaxType
+  companyName: string
+  taxCode: string
+  idNumber: string
+  idFrontUrl: string
+  idBackUrl: string
+}
+
+export const emptyOwnerForm: OwnerFormValues = {
+  taxType: "CaNhan",
+  companyName: "",
+  taxCode: "",
+  idNumber: "",
+  idFrontUrl: "",
+  idBackUrl: "",
+}
+
+/** Điền sẵn hồ sơ đã lưu; số CCCD chỉ có dạng che nên phải nhập lại. */
+export function toOwnerFormValues(
+  profile: SellerOwnerProfile | undefined
+): OwnerFormValues {
+  if (!profile) return { ...emptyOwnerForm }
+  return {
+    taxType: profile.taxType ?? "CaNhan",
+    companyName: profile.companyName ?? "",
+    taxCode: profile.taxCode ?? "",
+    idNumber: "",
+    idFrontUrl: profile.idFrontUrl ?? "",
+    idBackUrl: profile.idBackUrl ?? "",
+  }
+}
+
+const ownerFieldSchema = z.object({
+  taxType: z.enum(OWNER_TAX_TYPES),
+  companyName: z.string(),
+  taxCode: z.string(),
+  idNumber: z.string(),
+  idFrontUrl: z.string(),
+  idBackUrl: z.string(),
+})
+
+type IssueSink = {
+  addIssue: (issue: {
+    code: "custom"
+    message: SellerFormErrorKey
+    path: (string | number)[]
+  }) => void
+}
+
+function requiredMediaUrl(value: string): SellerFormErrorKey | undefined {
+  const url = value.trim()
+  if (!url) return "required"
+  if (url.length > shop.sellerStoresCreateBodyOwnerIdFrontUrlMax)
+    return "tooLong"
+  if (!shop.sellerStoresCreateBodyOwnerIdFrontUrlRegExp.test(url)) return "url"
+  return undefined
+}
+
+/** Kiểm tra hồ sơ chủ, gắn lỗi vào `path` (vd. ["owner"]). */
+function checkOwner(
+  owner: OwnerFormValues,
+  ctx: IssueSink,
+  path: string[]
+): void {
+  const add = (field: keyof OwnerFormValues, message: SellerFormErrorKey) =>
+    ctx.addIssue({ code: "custom", message, path: [...path, field] })
+  const companyName = owner.companyName.trim()
+  if (owner.taxType === "DoanhNghiep" && !companyName)
+    add("companyName", "required")
+  else if (companyName.length > shop.sellerStoresCreateBodyOwnerCompanyNameMax)
+    add("companyName", "tooLong")
+  const taxCode = owner.taxCode.trim()
+  if (owner.taxType !== "CaNhan" && !taxCode) add("taxCode", "required")
+  else if (
+    taxCode &&
+    !shop.sellerStoresCreateBodyOwnerTaxCodeOneRegExp.test(taxCode)
+  )
+    add("taxCode", "taxCode")
+  const idNumber = owner.idNumber.trim()
+  if (!idNumber) add("idNumber", "required")
+  else if (!shop.sellerStoresCreateBodyOwnerIdNumberRegExp.test(idNumber))
+    add("idNumber", "idNumber")
+  const front = requiredMediaUrl(owner.idFrontUrl)
+  if (front) add("idFrontUrl", front)
+  const back = requiredMediaUrl(owner.idBackUrl)
+  if (back) add("idBackUrl", back)
+}
+
+export const ownerProfileFormSchema = z
+  .object({ owner: ownerFieldSchema })
+  .superRefine((value, ctx) => checkOwner(value.owner, ctx, ["owner"]))
+export type OwnerProfileFormValues = z.input<typeof ownerProfileFormSchema>
+
+/** Chuỗi rỗng gửi null; người nộp thuế cá nhân không có tên doanh nghiệp. */
+export function toOwnerProfileRequest(
+  owner: OwnerFormValues
+): SellerOwnerProfileUpdateOwnerProfileMutationBody {
+  const companyName = owner.companyName.trim()
+  const taxCode = owner.taxCode.trim()
+  return {
+    taxType: owner.taxType,
+    companyName: owner.taxType === "CaNhan" ? null : companyName || null,
+    taxCode: taxCode || null,
+    idNumber: owner.idNumber.trim(),
+    idFrontUrl: owner.idFrontUrl.trim(),
+    idBackUrl: owner.idBackUrl.trim(),
+  }
+}
+
+export const storeRegistrationFormSchema = z
+  .object({
+    name: z
+      .string()
+      .trim()
+      .min(1, err("required"))
+      .max(shop.sellerStoresCreateBodyStoreNameMax, err("tooLong")),
+    description: z
+      .string()
+      .max(shop.sellerStoresCreateBodyStoreDescriptionMax, err("tooLong")),
+    imageUrl: z
+      .string()
+      .trim()
+      .max(shop.sellerStoresCreateBodyStoreImageUrlOneMax, err("tooLong"))
+      .refine(
+        (value) =>
+          !value ||
+          shop.sellerStoresCreateBodyStoreImageUrlOneRegExp.test(value),
+        err("url")
+      ),
+    phone: z
+      .string()
+      .trim()
+      .min(1, err("required"))
+      .regex(shop.sellerStoresCreateBodyStorePhoneRegExp, err("phone")),
+    provinceCode: z.string().min(1, err("required")),
+    wardCode: z.string().min(1, err("required")),
+    detail: z
+      .string()
+      .trim()
+      .min(1, err("required"))
+      .max(shop.sellerStoresCreateBodyStoreAddressDetailMax, err("tooLong")),
+    /** true khi gửi kèm hồ sơ chủ (chưa lưu hoặc người bán chọn cập nhật). */
+    withOwner: z.boolean(),
+    owner: ownerFieldSchema,
+  })
+  .superRefine((value, ctx) => {
+    if (value.withOwner) checkOwner(value.owner, ctx, ["owner"])
+  })
+export type StoreRegistrationFormValues = z.input<
+  typeof storeRegistrationFormSchema
+>
+
+export const emptyStoreRegistrationForm: StoreRegistrationFormValues = {
+  name: "",
+  description: "",
+  imageUrl: "",
+  phone: "",
+  provinceCode: "",
+  wardCode: "",
+  detail: "",
+  withOwner: false,
+  owner: { ...emptyOwnerForm },
+}
+
+/** Không gửi `owner` khi dùng hồ sơ chủ đã lưu. */
+export function toStoreRegistrationRequest(
+  values: StoreRegistrationFormValues
+): SellerStoresCreateMutationBody {
+  const description = values.description.trim()
+  const imageUrl = values.imageUrl.trim()
+  return {
+    store: {
+      name: values.name.trim(),
+      description: description || null,
+      imageUrl: imageUrl || null,
+      phone: values.phone.trim(),
+      address: {
+        provinceCode: values.provinceCode,
+        wardCode: values.wardCode,
+        detail: values.detail.trim(),
+      },
+    },
+    ...(values.withOwner ? { owner: toOwnerProfileRequest(values.owner) } : {}),
   }
 }

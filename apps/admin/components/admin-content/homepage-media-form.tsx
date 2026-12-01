@@ -1,10 +1,9 @@
 "use client"
 
 import { zodResolver } from "@hookform/resolvers/zod"
-import { ImageIcon } from "lucide-react"
 import { useTranslations } from "next-intl"
 import { useState } from "react"
-import { Controller, useForm, useWatch } from "react-hook-form"
+import { Controller, useForm } from "react-hook-form"
 import { toast } from "sonner"
 import { z } from "zod"
 import * as admin from "@shared/api-contract/admin"
@@ -12,6 +11,7 @@ import { cn } from "@shared/ui/lib/utils"
 
 import { normalizeFieldName, readApiError } from "./api-error"
 import { ToggleSwitch, ui, useApiErrorMessage } from "./content-ui"
+import { HomepageImageUpload } from "./homepage-image-upload"
 import {
   fromLocalInput,
   isScheduleOrdered,
@@ -78,7 +78,6 @@ export function HomepageMediaForm({
   const errorMessage = useApiErrorMessage()
   const [submitting, setSubmitting] = useState(false)
   const [formError, setFormError] = useState<string | null>(null)
-  const [imageFailed, setImageFailed] = useState(false)
   const form = useForm<MediaFormInput, unknown, MediaFormOutput>({
     resolver: zodResolver(mediaFormSchema),
     defaultValues: {
@@ -91,9 +90,6 @@ export function HomepageMediaForm({
     },
   })
   const { errors } = form.formState
-  const imageUrl = useWatch({ control: form.control, name: "imageUrl" }).trim()
-  const previewable =
-    admin.homepageCreateHomepageBannerBodyTwoImageUrlRegExp.test(imageUrl)
   const prefix = kind === "banner" ? "banner" : "ad"
   const idPrefix = `${prefix}-${item?.itemId ?? "new"}`
 
@@ -227,50 +223,30 @@ export function HomepageMediaForm({
 
       <div className="grid gap-1.5">
         {field("imageUrl", t("fields.imageUrl"), true)}
-        <input
-          id={`${idPrefix}-imageUrl`}
-          className={ui.input}
-          placeholder="https://.../banner.webp"
-          maxLength={admin.homepageCreateHomepageBannerBodyTwoImageUrlMax}
-          aria-invalid={Boolean(errors.imageUrl)}
-          disabled={submitting}
-          {...form.register("imageUrl", {
-            onChange: () => setImageFailed(false),
-          })}
+        <Controller
+          control={form.control}
+          name="imageUrl"
+          render={({ field: { value, onChange } }) => (
+            <HomepageImageUpload
+              id={`${idPrefix}-imageUrl`}
+              label={t("fields.imageUrl")}
+              hint={t(`${prefix}.imageHint`)}
+              value={value}
+              onChange={onChange}
+              getName={() => form.getValues("title")}
+              disabled={submitting}
+              invalid={Boolean(errors.imageUrl)}
+              describedBy={
+                errors.imageUrl ? `${idPrefix}-imageUrl-error` : undefined
+              }
+            />
+          )}
         />
-        {message("imageUrl") ? (
-          <span className={ui.fieldError}>{message("imageUrl")}</span>
-        ) : (
-          <span className={cn(ui.muted, "text-[11px]")}>
-            {t(`${prefix}.imageHint`)}
+        {message("imageUrl") && (
+          <span id={`${idPrefix}-imageUrl-error`} className={ui.fieldError}>
+            {message("imageUrl")}
           </span>
         )}
-        <div
-          className={cn(
-            "grid min-h-28 place-items-center overflow-hidden rounded-lg border border-dashed border-[#d8ccbe] bg-[#fbf8f3]",
-            kind === "banner" ? "aspect-[3/1]" : "aspect-[17/6]",
-            "max-h-48 w-full"
-          )}
-        >
-          {previewable && !imageFailed ? (
-            // Ảnh do người dùng nhập URL, không qua next/image vì không có
-            // domain cấu hình sẵn; CSP có thể chặn ảnh khác nguồn.
-            // eslint-disable-next-line @next/next/no-img-element
-            <img
-              src={imageUrl}
-              alt={t("fields.imagePreview")}
-              className="h-full w-full object-cover"
-              onError={() => setImageFailed(true)}
-            />
-          ) : (
-            <span
-              className={cn(ui.muted, "flex items-center gap-2 px-4 text-xs")}
-            >
-              <ImageIcon className="size-4" aria-hidden />
-              {imageFailed ? t("fields.imageFailed") : t("fields.imageEmpty")}
-            </span>
-          )}
-        </div>
       </div>
 
       <label className="flex items-center justify-between gap-3 text-sm">

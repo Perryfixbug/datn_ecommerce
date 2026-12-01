@@ -13,11 +13,11 @@ import {
   isBigintId,
   nextCursorStack,
   notificationTargetHref,
-  parseUrlList,
   previousCursorStack,
   ratingRows,
   readEngageError,
   remainingEvidenceSlots,
+  urlListValid,
   validRating,
   validText,
 } from "@/components/engage/engage-helpers"
@@ -57,22 +57,24 @@ describe("readEngageError", () => {
   })
 })
 
-describe("parseUrlList", () => {
-  it("splits lines and commas, trims and removes duplicates", () => {
+describe("urlListValid", () => {
+  it("accepts uploaded https URLs, internal paths and an empty list", () => {
     expect(
-      parseUrlList(
-        " https://a.vn/1.jpg \n\n/media/2.png, https://a.vn/1.jpg",
+      urlListValid(
+        [
+          "https://res.cloudinary.com/demo/image/upload/v1/anha/a.jpg",
+          "/media/2.png",
+        ],
         limits
       )
-    ).toEqual({ ok: true, urls: ["https://a.vn/1.jpg", "/media/2.png"] })
+    ).toBe(true)
+    expect(urlListValid([], limits)).toBe(true)
   })
 
   it("rejects too many URLs", () => {
-    const text = Array.from({ length: 7 }, (_, i) => `/img/${i}.jpg`).join("\n")
-    expect(parseUrlList(text, limits)).toMatchObject({
-      ok: false,
-      reason: "tooMany",
-    })
+    const urls = Array.from({ length: 7 }, (_, i) => `/img/${i}.jpg`)
+    expect(urlListValid(urls, limits)).toBe(false)
+    expect(urlListValid(urls.slice(0, 2), { ...limits, max: 1 })).toBe(false)
   })
 
   it("rejects http, protocol-relative and overlong URLs", () => {
@@ -81,14 +83,7 @@ describe("parseUrlList", () => {
       "//a.vn/x.jpg",
       `/${"a".repeat(300)}`,
     ])
-      expect(parseUrlList(url, limits)).toMatchObject({
-        ok: false,
-        reason: "invalid",
-      })
-  })
-
-  it("accepts an empty list", () => {
-    expect(parseUrlList("  \n ", limits)).toEqual({ ok: true, urls: [] })
+      expect(urlListValid([url], limits)).toBe(false)
   })
 })
 

@@ -64,7 +64,11 @@ export function SellerDisputes({
 
   return (
     <section className="space-y-6">
-      <SellerPageHeader title={t("title")} description={t("description")} />
+      <SellerPageHeader
+        storeFilter
+        title={t("title")}
+        description={t("description")}
+      />
       <FilterPills
         label={t("statusFilter")}
         value={status ?? "all"}

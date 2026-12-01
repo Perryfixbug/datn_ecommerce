@@ -10,6 +10,7 @@ import seller from "../../messages/vi/seller.json"
 import sellerOrders from "../../messages/vi/sellerOrders.json"
 import { server } from "../mocks/server"
 import { fireEvent, renderWithProviders, screen, waitFor } from "../test-utils"
+import { mockUploads, uploadedUrl } from "../upload-mocks"
 
 vi.mock("@/i18n/navigation", () => ({
   Link: ({
@@ -222,7 +223,8 @@ const returnDetail = {
   timeline: [],
 }
 
-it("từ chối hoàn hàng giới hạn URL theo bằng chứng còn lại của hồ sơ", async () => {
+it("từ chối hoàn hàng giới hạn ảnh theo bằng chứng còn lại của hồ sơ", async () => {
+  const { signatureBodies } = mockUploads()
   let body: unknown
   let current: Record<string, unknown> = returnDetail
   server.use(
@@ -261,18 +263,31 @@ it("từ chối hoàn hàng giới hạn URL theo bằng chứng còn lại củ
   fireEvent.click(
     await screen.findByRole("button", { name: "Từ chối hoàn hàng" })
   )
-  expect(await screen.findByText(/Còn 2 URL cho hồ sơ này/)).toBeInTheDocument()
+  expect(await screen.findByText(/Còn 2 ảnh cho hồ sơ này/)).toBeInTheDocument()
 
-  const evidence = screen.getByLabelText(/URL bằng chứng/)
   fireEvent.change(screen.getByLabelText("Lý do từ chối"), {
     target: { value: "Hàng đúng mô tả" },
   })
-  fireEvent.change(evidence, { target: { value: "/x.jpg\n/y.jpg\n/z.jpg" } })
-  expect(
-    await screen.findByText("Vượt quá số lượng cho phép.")
-  ).toBeInTheDocument()
+  // Chọn 3 tệp: chỉ 2 tệp đầu được tải vì hồ sơ còn 2 chỗ.
+  fireEvent.change(
+    screen.getByLabelText("Ảnh bằng chứng (tùy chọn)", {
+      selector: 'input[type="file"]',
+    }),
+    {
+      target: {
+        files: ["x", "y", "z"].map(
+          (name) =>
+            new File([new Uint8Array(64)], `${name}.png`, { type: "image/png" })
+        ),
+      },
+    }
+  )
+  expect(await screen.findByText("Đã đạt tối đa 2 tệp.")).toBeInTheDocument()
+  expect(signatureBodies).toEqual([
+    { purpose: "evidence", caseCode: "HH0001" },
+    { purpose: "evidence", caseCode: "HH0001" },
+  ])
 
-  fireEvent.change(evidence, { target: { value: "/x.jpg\n/y.jpg" } })
   const dialog = screen.getByRole("dialog")
   fireEvent.click(
     Array.from(dialog.querySelectorAll("button")).find(
@@ -282,7 +297,7 @@ it("từ chối hoàn hàng giới hạn URL theo bằng chứng còn lại củ
   await waitFor(() =>
     expect(body).toEqual({
       reason: "Hàng đúng mô tả",
-      evidenceUrls: ["/x.jpg", "/y.jpg"],
+      evidenceUrls: [uploadedUrl(1), uploadedUrl(2)],
     })
   )
   expect(await screen.findByText("Chờ sàn phân xử")).toBeInTheDocument()

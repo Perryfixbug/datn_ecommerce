@@ -102,6 +102,19 @@
         "code": "Tax code",
         "company": "Business name"
       },
+      "identity": {
+        "title": "Identity document",
+        "subtitle": "Check the owner’s ID card before approving",
+        "number": "ID card number",
+        "front": "Front side",
+        "back": "Back side",
+        "unavailable": "No image",
+        "imagesHidden": "ID card images are shown only to staff who can review stores, or the seller has not provided them.",
+        "enlarge": "Enlarge ID card {side}",
+        "dialogDescription": "ID card image uploaded by the seller, used only to verify the application.",
+        "openNewTab": "Open in new tab",
+        "close": "Close"
+      },
       "owner": {
         "title": "Owner",
         "subtitle": "Sensitive information is partially hidden",

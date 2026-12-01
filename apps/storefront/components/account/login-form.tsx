@@ -4,11 +4,13 @@ import { zodResolver } from "@hookform/resolvers/zod"
 import { useSearchParams } from "next/navigation"
 import { useLocale, useTranslations } from "next-intl"
 import { useState } from "react"
+import { useQueryClient } from "@tanstack/react-query"
 import { useForm } from "react-hook-form"
 
 import { Link, useRouter } from "@/i18n/navigation"
 import { getSafeNext } from "@/lib/locale-path"
 import { sellerAppHref } from "@/lib/seller-link"
+import { useCheckoutStore } from "@/lib/stores/checkout-store"
 import { loginFormSchema, type LoginFormValues } from "@/lib/validation/account"
 import {
   FormField,
@@ -38,6 +40,7 @@ export function LoginForm() {
   const locale = useLocale()
   const fieldError = useFieldErrorText()
   const router = useRouter()
+  const queryClient = useQueryClient()
   const params = useSearchParams()
   const next = params.get("next")
   const [message, setMessage] = useState("")
@@ -69,6 +72,9 @@ export function LoginForm() {
         setMessage(body.message ?? t("failed"))
         return
       }
+      // Phiên mới: bỏ cache của phiên/khách trước để không hiện dữ liệu cũ.
+      queryClient.clear()
+      useCheckoutStore.getState().clearSource()
       router.replace(next ? getSafeNext(next) : "/")
       router.refresh()
     } catch {

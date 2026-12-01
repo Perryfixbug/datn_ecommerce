@@ -23,6 +23,7 @@ import {
 import {
   groupByDay,
   notificationIconKey,
+  notificationTargetHref,
 } from "@/components/admin-shell/notification-helpers"
 
 const messages = {
@@ -174,6 +175,13 @@ describe("notification-helpers", () => {
     expect(notificationIconKey("TranhChap")).toBe("case")
     expect(notificationIconKey("BaoCao")).toBe("report")
     expect(notificationIconKey("HeThong")).toBe("bell")
+  })
+
+  it("dẫn thông báo có đích cửa hàng tới trang duyệt", () => {
+    expect(notificationTargetHref({ kind: "store", id: "42" })).toBe(
+      "/stores/42"
+    )
+    expect(notificationTargetHref(null)).toBeNull()
   })
 })
 

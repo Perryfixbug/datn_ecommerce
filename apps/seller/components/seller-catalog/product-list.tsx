@@ -12,6 +12,7 @@ import { useTranslations } from "next-intl"
 import { useState } from "react"
 import { toast } from "sonner"
 
+import { StoreFilter } from "@/components/seller/store-filter"
 import { Link, useRouter } from "@/i18n/navigation"
 
 import {
@@ -117,10 +118,17 @@ export function ProductList({
     <section className="space-y-6">
       <div className="flex flex-wrap items-center justify-between gap-4">
         <h1 className={ui.pageTitle}>{t("title")}</h1>
-        <Link href={storeHref("/products/new", storeId)} className={ui.primary}>
-          <Plus className="size-4" aria-hidden />
-          {t("add")}
-        </Link>
+        <div className="flex flex-wrap gap-3">
+          {/* Đổi cửa hàng ngay tại trang, không phải sang Cửa hàng của tôi. */}
+          <StoreFilter />
+          <Link
+            href={storeHref("/products/new", storeId)}
+            className={ui.primary}
+          >
+            <Plus className="size-4" aria-hidden />
+            {t("add")}
+          </Link>
+        </div>
       </div>
 
       <nav aria-label={t("tabsLabel")} className="flex flex-wrap gap-2">

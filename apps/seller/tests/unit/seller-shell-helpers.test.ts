@@ -6,7 +6,6 @@ import {
   filterStores,
   getSellerErrorInfo,
   parseStoreId,
-  parseUrlLines,
   resolveCurrentStore,
   sellerHref,
   storeStatusTone,
@@ -127,6 +126,7 @@ describe("getSellerErrorInfo", () => {
     expect(info).toEqual({
       kind: "generic",
       status: 422,
+      code: "VALIDATION",
       message: "Dữ liệu không hợp lệ",
       fieldErrors: { name: "Tên quá dài" },
     })
@@ -141,14 +141,7 @@ describe("getSellerErrorInfo", () => {
   })
 })
 
-describe("parseUrlLines và toggleLimited", () => {
-  it("bỏ dòng trống và khoảng trắng", () => {
-    expect(parseUrlLines(" https://a.vn/1 \n\r\n/b\n")).toEqual([
-      "https://a.vn/1",
-      "/b",
-    ])
-  })
-
+describe("toggleLimited", () => {
   it("bật/tắt ID trong giới hạn", () => {
     expect(toggleLimited(["1"], "1", 2)).toEqual([])
     expect(toggleLimited(["1"], "2", 2)).toEqual(["1", "2"])

@@ -22,7 +22,7 @@ const validForm = (): ProductFormValues => ({
   description: "Lau ghế bằng khăn mềm.",
   categoryId: "12",
   shopCategoryIds: ["3", "3", "4"],
-  imageUrls: [{ url: "https://cdn.example.com/a.jpg" }, { url: "  " }],
+  imageUrls: ["https://cdn.example.com/a.jpg", "  "],
   tags: "ghế, Ghế , phòng khách,",
   specifications: [
     { name: "Chất liệu", value: "Gỗ sồi" },
@@ -93,15 +93,18 @@ describe("productFormSchema", () => {
     const values = validForm()
     values.name = " "
     values.categoryId = "abc"
-    values.imageUrls = [{ url: "http://insecure.example.com/a.jpg" }]
+    values.imageUrls = ["http://insecure.example.com/a.jpg"]
     values.variants[0] = { ...values.variants[0]!, price: "12a", stock: "-1" }
     const errors = issues(values)
     expect(errors.name).toBe("required")
     expect(errors.categoryId).toBe("idInvalid")
-    expect(errors["imageUrls.0.url"]).toBe("urlInvalid")
-    expect(
-      issues({ ...validForm(), imageUrls: [{ url: " " }] }).imageUrls
-    ).toBe("imagesMin")
+    expect(errors["imageUrls.0"]).toBe("urlInvalid")
+    expect(issues({ ...validForm(), imageUrls: [" "] }).imageUrls).toBe(
+      "imagesMin"
+    )
+    expect(issues({ ...validForm(), imageUrls: [] }).imageUrls).toBe(
+      "imagesMin"
+    )
     expect(errors["variants.0.price"]).toBe("priceInvalid")
     expect(errors["variants.0.stock"]).toBe("stockInvalid")
     expect(errors["specifications.1.value"]).toBe("required")
@@ -184,14 +187,12 @@ describe("ánh xạ form ↔ API", () => {
     const values = productToFormValues(product)
     expect(values).toMatchObject({
       description: "",
-      imageUrls: [{ url: "" }],
+      imageUrls: [],
       tags: "a, b",
       variantCriterion: "Màu",
       variants: [],
     })
-    expect(
-      toProductUpdate({ ...values, imageUrls: [{ url: "/a.jpg" }] })
-    ).toEqual({
+    expect(toProductUpdate({ ...values, imageUrls: ["/a.jpg", " "] })).toEqual({
       name: "Ghế",
       description: "",
       categoryId: "5",

@@ -128,10 +128,7 @@
         "targetHint": "Internal path starting with “/”",
         "startsAt": "Starts",
         "endsAt": "Ends",
-        "imageUrl": "Image URL",
-        "imagePreview": "Image preview",
-        "imageFailed": "Cannot display the image from this URL (it may be blocked by the security policy)",
-        "imageEmpty": "Enter an image URL to preview",
+        "imageUrl": "Image",
         "enabled": "Show on homepage",
         "categories": "Categories"
       },
@@ -140,8 +137,8 @@
         "titleTooLong": "Title must be at most 200 characters",
         "targetRequired": "Enter a link",
         "targetInvalid": "The link must be an internal path starting with “/” without spaces",
-        "imageRequired": "Enter an image URL",
-        "imageInvalid": "The image URL must start with https:// or “/” and contain no spaces",
+        "imageRequired": "Upload an image",
+        "imageInvalid": "The image address is invalid; please upload another image",
         "urlTooLong": "URL must be at most 2048 characters",
         "scheduleOrder": "End time must be after start time",
         "categoriesRequired": "Select at least one category",
@@ -160,7 +157,7 @@
         "save": "Save banner",
         "created": "Banner added to the draft",
         "updated": "Banner updated in the draft",
-        "imageHint": "Uploads are not supported yet; enter an https:// image URL or internal path (1440 × 480 px recommended)"
+        "imageHint": "1440 × 480 px recommended"
       },
       "ad": {
         "sectionTitle": "Mid-page ads",
@@ -174,7 +171,7 @@
         "save": "Save ad",
         "created": "Ad added to the draft",
         "updated": "Ad updated in the draft",
-        "imageHint": "Uploads are not supported yet; enter an https:// image URL or internal path (680 × 240 px recommended)"
+        "imageHint": "680 × 240 px recommended"
       },
       "section": {
         "sectionTitle": "Featured categories",
@@ -198,6 +195,29 @@
         "description": "“{title}” will be removed from the draft. The public homepage changes only after publishing.",
         "done": "Removed “{title}” from the draft"
       }
+    },
+    "mediaUpload": {
+      "choose": "Choose image",
+      "replace": "Replace image",
+      "remove": "Remove image",
+      "cancel": "Cancel",
+      "dropHint": "or drag and drop an image here",
+      "limits": "{formats} · up to {max}",
+      "uploading": "Uploading… {percent}%",
+      "uploaded": "Uploaded.",
+      "progressLabel": "Upload progress",
+      "previewAlt": "Image preview",
+      "moveUp": "Move image {index} up",
+      "moveDown": "Move image {index} down",
+      "removeItem": "Remove image {index}",
+      "count": "{count}/{max} images",
+      "limitReached": "You have reached the maximum of {max} images.",
+      "errorType": "Unsupported image format ({formats}).",
+      "errorSize": "The image exceeds the size limit ({max}).",
+      "errorUnavailable": "Image uploads are not configured yet. Please try again later.",
+      "errorSignature": "Could not prepare the upload. Please try again.",
+      "errorNetwork": "Network error while uploading. Check your connection and try again.",
+      "errorUpload": "Upload failed."
     }
   }
 }

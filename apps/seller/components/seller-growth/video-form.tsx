@@ -9,6 +9,7 @@ import {
   useSellerShortVideosGetShortVideo,
   useSellerShortVideosUpdate,
 } from "@shared/api-client/shop"
+import { MediaUpload } from "@shared/ui/components/media-upload"
 import { cn } from "@shared/ui/lib/utils"
 import { keepPreviousData, useQueryClient } from "@tanstack/react-query"
 import { ChevronLeft, Loader2, Search, Trash2, X } from "lucide-react"
@@ -34,6 +35,7 @@ import {
   sellerButton,
   sellerField,
 } from "../seller/seller-ui"
+import { useSellerUpload } from "../seller/use-seller-upload"
 import {
   MAX_VIDEO_PRODUCTS,
   buildVideoInput,
@@ -58,7 +60,7 @@ export function SellerVideoCreate() {
   const t = useTranslations("sellerGrowth.videoForm")
   return (
     <StoreGate title={t("createTitle")}>
-      {(store) => <VideoForm storeId={store.storeId} />}
+      {(store) => <VideoForm storeId={store.storeId} storeCode={store.code} />}
     </StoreGate>
   )
 }
@@ -67,16 +69,24 @@ export function SellerVideoEdit({ videoId }: { videoId: string }) {
   const t = useTranslations("sellerGrowth.videoForm")
   return (
     <StoreGate title={t("editTitle")}>
-      {(store) => <VideoEditLoader storeId={store.storeId} videoId={videoId} />}
+      {(store) => (
+        <VideoEditLoader
+          storeId={store.storeId}
+          storeCode={store.code}
+          videoId={videoId}
+        />
+      )}
     </StoreGate>
   )
 }
 
 function VideoEditLoader({
   storeId,
+  storeCode,
   videoId,
 }: {
   storeId: string
+  storeCode: string | null
   videoId: string
 }) {
   const query = useSellerShortVideosGetShortVideo(storeId, videoId)
@@ -85,7 +95,9 @@ function VideoEditLoader({
     return (
       <SellerQueryError error={query.error} onRetry={() => query.refetch()} />
     )
-  return <VideoForm storeId={storeId} video={query.data} />
+  return (
+    <VideoForm storeId={storeId} storeCode={storeCode} video={query.data} />
+  )
 }
 
 type ProductLabel = { name: string; imageUrl: string | null }
@@ -117,12 +129,14 @@ function Field({
   )
 }
 
-/** Đăng/sửa video ngắn: URL video, ảnh bìa (xem trước), tối đa 6 sản phẩm của cửa hàng. */
+/** Đăng/sửa video ngắn: tải video, ảnh bìa tùy chọn (xem trước), tối đa 6 sản phẩm của cửa hàng. */
 function VideoForm({
   storeId,
+  storeCode,
   video,
 }: {
   storeId: string
+  storeCode: string | null
   video?: ShortVideo
 }) {
   const t = useTranslations("sellerGrowth.videoForm")
@@ -146,6 +160,8 @@ function VideoForm({
   const [serverErrors, setServerErrors] = useState<Record<string, string>>({})
   const [formError, setFormError] = useState<string>()
   const [confirmDelete, setConfirmDelete] = useState(false)
+  // Sửa video: tệp vào thẳng thư mục video; đăng mới thì API chuyển khi lưu.
+  const upload = useSellerUpload({ storeCode, videoId: video?.videoId })
 
   const onSaved = async (saved: ShortVideo) => {
     queryClient.setQueryData(
@@ -165,6 +181,11 @@ function VideoForm({
   }
   const onError = (error: unknown) => {
     const info = getSellerErrorInfo(error)
+    // Video ngoài hệ thống (không phải Cloudinary) vẫn cần ảnh bìa.
+    if (info.code === "COVER_IMAGE_REQUIRED") {
+      setServerErrors({ coverImageUrl: t("coverRequired") })
+      return
+    }
     setServerErrors(info.fieldErrors)
     if (Object.keys(info.fieldErrors).length === 0)
       setFormError(mutationError(error, t("failed")))
@@ -197,6 +218,15 @@ function VideoForm({
     id: `video-${key}`,
     "aria-invalid": Boolean(errors[key] || serverErrors[key]) || undefined,
     "aria-describedby": `video-${key}-error`,
+  })
+  const mediaProps = (key: "videoUrl" | "coverImageUrl") => ({
+    ...upload,
+    ...fieldProps(key),
+    "aria-invalid": Boolean(errors[key] || serverErrors[key]),
+    hideLabel: true,
+    disabled: saving,
+    value: form[key].trim() || null,
+    onChange: (next: string | null) => set(key, next ?? ""),
   })
   const toggleProduct = (productId: string, label: ProductLabel) => {
     setLabels((prev) => ({ ...prev, [productId]: label }))
@@ -286,35 +316,28 @@ function VideoForm({
               <Field
                 id="video-videoUrl"
                 label={t("videoUrl")}
-                hint={t("urlHint")}
                 error={errors.videoUrl}
                 serverError={serverErrors.videoUrl}
               >
-                <input
-                  {...fieldProps("videoUrl")}
-                  type="url"
-                  value={form.videoUrl}
-                  maxLength={255}
-                  placeholder="https://"
-                  onChange={(event) => set("videoUrl", event.target.value)}
-                  className={sellerField.input}
+                <MediaUpload
+                  {...mediaProps("videoUrl")}
+                  kind="video"
+                  label={t("videoUrl")}
+                  hint={t("videoHint")}
+                  purpose="video"
                 />
               </Field>
               <Field
                 id="video-coverImageUrl"
                 label={t("coverUrl")}
-                hint={t("urlHint")}
                 error={errors.coverImageUrl}
                 serverError={serverErrors.coverImageUrl}
               >
-                <input
-                  {...fieldProps("coverImageUrl")}
-                  type="url"
-                  value={form.coverImageUrl}
-                  maxLength={255}
-                  placeholder="https://"
-                  onChange={(event) => set("coverImageUrl", event.target.value)}
-                  className={sellerField.input}
+                <MediaUpload
+                  {...mediaProps("coverImageUrl")}
+                  label={t("coverUrl")}
+                  hint={t("coverHint")}
+                  purpose="video-cover"
                 />
               </Field>
             </div>

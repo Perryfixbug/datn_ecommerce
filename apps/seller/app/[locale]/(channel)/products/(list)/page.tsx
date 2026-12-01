@@ -18,7 +18,7 @@ export default async function Page({
   const storeId = parseId(params.store)
   if (!storeId) {
     const t = await getTranslations("sellerCatalog.products")
-    return <StoreRequired title={t("title")} />
+    return <StoreRequired title={t("title")} auto />
   }
   const q = typeof params.q === "string" ? params.q.trim().slice(0, 200) : ""
   return (

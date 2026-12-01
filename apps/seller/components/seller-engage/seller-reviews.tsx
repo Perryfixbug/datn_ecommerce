@@ -95,7 +95,11 @@ export function SellerReviews({
 
   return (
     <section className="space-y-6">
-      <SellerPageHeader title={t("title")} description={t("description")} />
+      <SellerPageHeader
+        storeFilter
+        title={t("title")}
+        description={t("description")}
+      />
       {query.isPending ? (
         <EngageLoading />
       ) : query.isError && !data ? (

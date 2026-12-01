@@ -13,11 +13,21 @@ import {
 import { AnhaSelect } from "@shared/ui/components/anha-select"
 import { cn } from "@shared/ui/lib/utils"
 import { keepPreviousData, useQueryClient } from "@tanstack/react-query"
-import { ChevronDown, ChevronRight, Dot, Plus, Search } from "lucide-react"
+import {
+  ChevronDown,
+  ChevronRight,
+  Dot,
+  Info,
+  Plus,
+  Search,
+  X,
+} from "lucide-react"
 import { useTranslations } from "next-intl"
 import { useDeferredValue, useState } from "react"
 import { Controller, useForm, useWatch, type Path } from "react-hook-form"
 import { toast } from "sonner"
+
+import { StoreFilter } from "@/components/seller/store-filter"
 
 import { formatPrice } from "./catalog-format"
 import {
@@ -43,7 +53,10 @@ import {
   toCategoryUpdate,
   type CategoryFormValues,
 } from "./category-tree"
-import type { SellerCatalogCategory } from "./catalog-types"
+import type {
+  SellerCatalogCategory,
+  SellerProductsProductSummary,
+} from "./catalog-types"
 
 type Selection =
   | { mode: "create"; parentId: string }
@@ -78,15 +91,18 @@ export function CategoryManager({ storeId }: { storeId: string }) {
     <section className="space-y-6">
       <div className="flex flex-wrap items-center justify-between gap-4">
         <h1 className={ui.pageTitle}>{t("title")}</h1>
-        <button
-          type="button"
-          className={ui.primary}
-          disabled={query.isPending || query.isError}
-          onClick={() => setSelection({ mode: "create", parentId: "" })}
-        >
-          <Plus className="size-4" aria-hidden />
-          {t("add")}
-        </button>
+        <div className="flex flex-wrap gap-3">
+          <StoreFilter />
+          <button
+            type="button"
+            className={ui.primary}
+            disabled={query.isPending || query.isError}
+            onClick={() => setSelection({ mode: "create", parentId: "" })}
+          >
+            <Plus className="size-4" aria-hidden />
+            {t("add")}
+          </button>
+        </div>
       </div>
 
       {query.isPending ? (
@@ -94,7 +110,7 @@ export function CategoryManager({ storeId }: { storeId: string }) {
       ) : query.isError ? (
         <ErrorPanel error={query.error} onRetry={() => query.refetch()} />
       ) : (
-        <div className="grid items-start gap-6 lg:grid-cols-[minmax(0,1fr)_380px]">
+        <div className="grid items-start gap-6 xl:grid-cols-[minmax(0,1fr)_380px]">
           <Card title={t("treeTitle")} description={t("treeHint")}>
             {tree.length === 0 ? (
               <EmptyPanel
@@ -260,12 +276,16 @@ function TreeRow({
           <Dot className="size-5" aria-hidden />
         </span>
       )}
+      {/* Số sản phẩm nằm dưới tên để cột cây hẹp vẫn luôn thấy tên danh mục. */}
       <button
         type="button"
-        className="min-w-0 flex-1 truncate py-2.5 text-left"
+        className="min-w-0 flex-1 py-2 text-left"
         onClick={onSelect}
       >
-        {category.name}
+        <span className="block truncate">{category.name}</span>
+        <span className="block text-xs font-normal text-[#6b6863] tabular-nums">
+          {t("productCount", { count: category.productCount })}
+        </span>
       </button>
       {onAddChild && (
         <button
@@ -281,9 +301,6 @@ function TreeRow({
           <Plus className="size-4" aria-hidden />
         </button>
       )}
-      <span className="w-10 text-right text-[#6b6863] tabular-nums">
-        {category.productCount}
-      </span>
     </div>
   )
 }
@@ -322,8 +339,11 @@ function CategoryEditor({
     formState: { errors },
   } = form
   const name = useWatch({ control, name: "name" })
-  const replaceProducts = useWatch({ control, name: "replaceProducts" })
+  const parentId = useWatch({ control, name: "parentId" })
   const productIds = useWatch({ control, name: "productIds" })
+  const parentName = parentId
+    ? categories.find((item) => item.categoryId === parentId)?.name
+    : undefined
   const options = parentOptions(categories, category?.categoryId ?? null)
   const childCount = category
     ? categories.filter((item) => item.parentId === category.categoryId).length
@@ -386,7 +406,7 @@ function CategoryEditor({
       update.mutate({
         storeId,
         categoryId: category.categoryId,
-        data: toCategoryUpdate(values),
+        data: toCategoryUpdate(values, category),
       })
     else create.mutate({ storeId, data: toCategoryInput(values) })
   })
@@ -456,40 +476,29 @@ function CategoryEditor({
 
           <div className="space-y-2">
             <p className={ui.label}>{t("products")}</p>
-            {category && (
-              <label className="flex items-start gap-2 text-sm">
-                <input
-                  type="checkbox"
-                  className="mt-0.5 size-4 accent-[#247456]"
-                  {...register("replaceProducts")}
+            {(parentName || childCount > 0) && (
+              <p className="flex items-start gap-1.5 rounded-lg bg-[#fbf8f3] px-3 py-2 text-xs text-[#6b6863]">
+                <Info className="mt-px size-3.5 shrink-0" aria-hidden />
+                {parentName
+                  ? t("childProductsHint", { parent: parentName })
+                  : t("parentProductsHint")}
+              </p>
+            )}
+            <Controller
+              control={control}
+              name="productIds"
+              render={({ field }) => (
+                <ProductPicker
+                  storeId={storeId}
+                  value={field.value}
+                  onChange={field.onChange}
                 />
-                <span>
-                  {t("replaceProducts")}
-                  <span className="block text-xs text-[#6b6863]">
-                    {t("replaceProductsHint", { count: category.productCount })}
-                  </span>
-                </span>
-              </label>
-            )}
-            {replaceProducts && (
-              <Controller
-                control={control}
-                name="productIds"
-                render={({ field }) => (
-                  <ProductPicker
-                    storeId={storeId}
-                    value={field.value}
-                    onChange={field.onChange}
-                  />
-                )}
-              />
-            )}
+              )}
+            />
             <FieldError message={errors.productIds?.message} />
             <p className="text-xs text-[#6b6863]">
-              {replaceProducts
-                ? t("selectedCount", { count: productIds.length })
-                : t("keepProducts")}{" "}
-              · {t("deleteKeepsProducts")}
+              {t("selectedCount", { count: productIds.length })} ·{" "}
+              {t("deleteKeepsProducts")}
             </p>
           </div>
         </fieldset>
@@ -556,11 +565,23 @@ function ProductPicker({
   const t = useTranslations("sellerCatalog.categories")
   const [search, setSearch] = useState("")
   const deferred = useDeferredValue(search.trim())
-  const query = useProductsList(
+  // Trang 100 sản phẩm mới nhất vừa là danh sách chọn mặc định vừa dùng để tra
+  // tên các sản phẩm đang có trong danh mục.
+  const recent = useProductsList(storeId, { limit: 100 })
+  const found = useProductsList(
     storeId,
-    { limit: 20, ...(deferred ? { search: deferred } : {}) },
-    { query: { placeholderData: keepPreviousData } }
+    { limit: 20, search: deferred },
+    { query: { enabled: deferred !== "", placeholderData: keepPreviousData } }
   )
+  const query = deferred ? found : recent
+  const known = new Map<string, SellerProductsProductSummary>()
+  for (const product of [
+    ...(recent.data?.items ?? []),
+    ...(found.data?.items ?? []),
+  ])
+    known.set(product.productId, product)
+  const listed = value.flatMap((id) => known.get(id) ?? [])
+  const hidden = value.length - listed.length
   const selected = new Set(value)
   const toggle = (id: string) => {
     const next = new Set(selected)
@@ -571,6 +592,46 @@ function ProductPicker({
 
   return (
     <div className="space-y-2">
+      <div className="space-y-1.5 rounded-lg border border-[#d8ccbe] bg-[#fbf8f3] p-2.5">
+        <p className="text-xs font-semibold text-[#2d2a26]">
+          {t("inCategory", { count: value.length })}
+        </p>
+        {value.length === 0 ? (
+          <p className="text-xs text-[#6b6863]">{t("noneInCategory")}</p>
+        ) : recent.isPending ? (
+          <p className="flex items-center gap-2 text-xs text-[#6b6863]">
+            <Spinner />
+            {t("loadingProducts")}
+          </p>
+        ) : (
+          <ul
+            className="flex flex-wrap gap-1.5"
+            aria-label={t("inCategory", { count: value.length })}
+          >
+            {listed.map((product) => (
+              <li
+                key={product.productId}
+                className="inline-flex max-w-full items-center gap-1 rounded-full border border-[#d8ccbe] bg-white py-0.5 pr-1 pl-2.5 text-xs"
+              >
+                <span className="truncate">{product.name}</span>
+                <button
+                  type="button"
+                  className="inline-flex size-5 shrink-0 items-center justify-center rounded-full text-[#6b6863] hover:bg-[#f3ede5]"
+                  aria-label={t("removeProduct", { name: product.name })}
+                  onClick={() => toggle(product.productId)}
+                >
+                  <X className="size-3" aria-hidden />
+                </button>
+              </li>
+            ))}
+            {hidden > 0 && (
+              <li className="px-1 py-0.5 text-xs text-[#6b6863]">
+                {t("otherProducts", { count: hidden })}
+              </li>
+            )}
+          </ul>
+        )}
+      </div>
       <div className="relative">
         <Search
           className="pointer-events-none absolute top-1/2 left-3 size-4 -translate-y-1/2 text-[#9a948c]"

@@ -15,6 +15,7 @@ import { useTranslations } from "next-intl"
 import type { ComponentProps, ReactNode } from "react"
 import { toast } from "sonner"
 
+import { SellerSelectStore } from "@/components/seller/seller-query-state"
 import { Link } from "@/i18n/navigation"
 
 import { getApiError, type BadgeTone } from "./catalog-format"
@@ -205,20 +206,21 @@ export function ErrorPanel({
 }
 
 /** Thiếu hoặc sai `?store=`: yêu cầu chọn cửa hàng trước. */
-export function StoreRequired({ title }: { title: string }) {
-  const t = useTranslations("sellerCatalog.common")
+/**
+ * URL chưa có `?store=`: trang danh sách (`auto`) tự dùng cửa hàng đang hiện
+ * trên header; trang tạo/sửa/chi tiết chỉ hiện ô chọn cửa hàng tại chỗ.
+ */
+export function StoreRequired({
+  title,
+  auto = false,
+}: {
+  title: string
+  auto?: boolean
+}) {
   return (
     <section className="space-y-6">
       <h1 className={ui.pageTitle}>{title}</h1>
-      <EmptyPanel
-        title={t("storeRequiredTitle")}
-        description={t("storeRequiredBody")}
-        action={
-          <Link href="/stores" className={ui.primary}>
-            {t("chooseStore")}
-          </Link>
-        }
-      />
+      <SellerSelectStore auto={auto} />
     </section>
   )
 }

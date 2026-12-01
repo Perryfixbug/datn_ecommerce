@@ -166,7 +166,8 @@
         "loading": "Opening notification…",
         "notFound": "This notification was not found.",
         "type": "Type",
-        "related": "Related object"
+        "related": "Related object",
+        "openStore": "Open store review"
       }
     }
   }

@@ -4,6 +4,7 @@ import { zodResolver } from "@hookform/resolvers/zod"
 import { useSearchParams } from "next/navigation"
 import { useLocale, useTranslations } from "next-intl"
 import { useState } from "react"
+import { useQueryClient } from "@tanstack/react-query"
 import { useForm } from "react-hook-form"
 
 import { Link, useRouter } from "@/i18n/navigation"
@@ -40,6 +41,7 @@ export function LoginForm() {
   const locale = useLocale()
   const fieldError = useFieldErrorText()
   const router = useRouter()
+  const queryClient = useQueryClient()
   const next = useSearchParams().get("next")
   const [message, setMessage] = useState("")
   const [notSeller, setNotSeller] = useState(false)
@@ -70,6 +72,8 @@ export function LoginForm() {
         setMessage(body.message ?? t("failed"))
         return
       }
+      // Phiên mới: bỏ cache của phiên trước để không hiện cửa hàng/dữ liệu cũ.
+      queryClient.clear()
       router.replace(getSafeNext(next))
       router.refresh()
     } catch {

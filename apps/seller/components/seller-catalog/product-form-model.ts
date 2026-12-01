@@ -87,7 +87,6 @@ const text = (max: number, pattern: RegExp) =>
     .max(max, err("tooLong"))
     .regex(pattern, err("required"))
 
-const imageRow = z.object({ url: z.string() })
 const specRow = z.object({ name: z.string(), value: z.string() })
 
 export const variantRowSchema = z.object({
@@ -134,7 +133,8 @@ const productBase = z.object({
   shopCategoryIds: z
     .array(z.string())
     .max(shop.productsCreateBodyShopCategoryIdsMax, err("tooLong")),
-  imageUrls: z.array(imageRow),
+  /** URL ảnh đã tải lên; ảnh đầu tiên là ảnh bìa. */
+  imageUrls: z.array(z.string()),
   tags: z.string(),
   specifications: z.array(specRow),
 })
@@ -144,7 +144,7 @@ function refineCommon(
   value: z.infer<typeof productBase>,
   ctx: z.RefinementCtx
 ) {
-  const urls = value.imageUrls.map((row) => row.url.trim())
+  const urls = value.imageUrls.map((url) => url.trim())
   urls.forEach((url, index) => {
     if (
       url &&
@@ -154,7 +154,7 @@ function refineCommon(
       ctx.addIssue({
         code: "custom",
         ...err("urlInvalid"),
-        path: ["imageUrls", index, "url"],
+        path: ["imageUrls", index],
       })
   })
   const filled = urls.filter(Boolean).length
@@ -277,7 +277,7 @@ export function emptyProductForm(): ProductFormValues {
     description: "",
     categoryId: "",
     shopCategoryIds: [],
-    imageUrls: [{ url: "" }],
+    imageUrls: [],
     tags: "",
     specifications: DEFAULT_SPEC_NAMES.map((name) => ({ name, value: "" })),
     variantCriterion: "",
@@ -304,9 +304,7 @@ export function productToFormValues(
     description: product.description ?? "",
     categoryId: product.categoryId,
     shopCategoryIds: [...product.shopCategoryIds],
-    imageUrls: product.imageUrls.length
-      ? product.imageUrls.map((url) => ({ url }))
-      : [{ url: "" }],
+    imageUrls: [...product.imageUrls],
     tags: product.tags.join(", "),
     specifications: product.specifications.map((spec) => ({ ...spec })),
     variantCriterion: variantCriterion(product.variants),
@@ -320,7 +318,7 @@ function commonPayload(values: ProductFormValues) {
     description: values.description.trim(),
     categoryId: values.categoryId.trim(),
     shopCategoryIds: [...new Set(values.shopCategoryIds)],
-    imageUrls: values.imageUrls.map((row) => row.url.trim()).filter(Boolean),
+    imageUrls: values.imageUrls.map((url) => url.trim()).filter(Boolean),
     tags: parseTags(values.tags),
     specifications: values.specifications
       .map((row) => ({ name: row.name.trim(), value: row.value.trim() }))

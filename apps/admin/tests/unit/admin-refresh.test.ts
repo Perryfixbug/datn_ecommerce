@@ -98,3 +98,17 @@ it("rejects cross-origin POST before contacting backend", async () => {
   expect((await POST(req)).status).toBe(403)
   expect(upstream).not.toHaveBeenCalled()
 })
+
+it("GET clears revoked cookies before sending the browser to login", async () => {
+  vi.stubGlobal(
+    "fetch",
+    vi.fn().mockResolvedValue(new Response(null, { status: 401 }))
+  )
+  const response = await GET(request("GET"))
+  expect(response.headers.get("location")).toBe(
+    "http://localhost:3002/vi/login"
+  )
+  const cleared = response.headers.get("set-cookie") ?? ""
+  expect(cleared).toContain("anha-admin.session=;")
+  expect(cleared).toContain("anha-admin.refresh=;")
+})

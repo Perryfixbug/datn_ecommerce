@@ -58,6 +58,17 @@ export function verificationTone(
   return verificationTones[status]
 }
 
+/**
+ * Giới hạn số cửa hàng của một người bán (tính mọi trạng thái), khớp quy tắc
+ * backend trả 409 STORE_LIMIT_REACHED; frontend chỉ dùng để khóa nút sớm.
+ */
+export const MAX_STORES_PER_SELLER = 3
+
+/** Đã đủ số cửa hàng tối đa thì không mở form tạo mới. */
+export function storeLimitReached(total: number) {
+  return total >= MAX_STORES_PER_SELLER
+}
+
 /** Chỉ cửa hàng chưa nộp hoặc bị từ chối mới được gửi (lại) hồ sơ xét duyệt. */
 export function canSubmitVerification(
   status: SellerAccountStoreSummaryVerificationStatus
@@ -115,6 +126,8 @@ type SellerErrorKind = "notOpen" | "forbidden" | "network" | "generic"
 export interface SellerErrorInfo {
   kind: SellerErrorKind
   status?: number
+  /** Mã lỗi nghiệp vụ trong `error.code` (vd. STORE_LIMIT_REACHED). */
+  code?: string
   message?: string
   fieldErrors: Record<string, string>
 }
@@ -141,6 +154,8 @@ export function getSellerErrorInfo(error: unknown): SellerErrorInfo {
     isRecord(body) && typeof body.message === "string"
       ? body.message
       : undefined
+  const code =
+    isRecord(body) && typeof body.code === "string" ? body.code : undefined
   const fieldErrors: Record<string, string> = {}
   const details =
     isRecord(body) && Array.isArray(body.details) ? body.details : []
@@ -163,15 +178,7 @@ export function getSellerErrorInfo(error: unknown): SellerErrorInfo {
         : status === 403
           ? "forbidden"
           : "generic"
-  return { kind, status, message, fieldErrors }
-}
-
-/** Tách danh sách URL nhập mỗi dòng một giá trị, bỏ dòng trống. */
-export function parseUrlLines(text: string) {
-  return text
-    .split(/\r?\n/)
-    .map((line) => line.trim())
-    .filter(Boolean)
+  return { kind, status, code, message, fieldErrors }
 }
 
 /** Bật/tắt một ID trong danh sách có giới hạn số phần tử. */

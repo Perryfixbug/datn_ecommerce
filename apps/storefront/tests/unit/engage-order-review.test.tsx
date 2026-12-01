@@ -5,8 +5,10 @@ import { expect, it, vi } from "vitest"
 
 import { OrderReviewAction } from "@/components/engage/order-review-action"
 
+import base from "../../messages/vi.json"
 import engage from "../../messages/vi/engage.json"
 import { server } from "../mocks/server"
+import { chooseImage, mockImageUploads, uploadedUrl } from "../mocks/uploads"
 import {
   fireEvent,
   renderWithProviders,
@@ -28,7 +30,7 @@ function WithMessages({ children }: { children: ReactNode }) {
   return (
     <NextIntlClientProvider
       locale="vi"
-      messages={engage}
+      messages={{ ...base, ...engage }}
       timeZone="Asia/Ho_Chi_Minh"
     >
       {children}
@@ -93,7 +95,7 @@ it("hiện một form đánh giá cho mỗi dòng biến thể và gửi variant
   )
   renderWithProviders(
     <WithMessages>
-      <OrderReviewAction orderId="500" storeId="10" />
+      <OrderReviewAction orderId="500" orderCode="DS0500" storeId="10" />
     </WithMessages>
   )
 
@@ -116,4 +118,50 @@ it("hiện một form đánh giá cho mỗi dòng biến thể và gửi variant
     expect(body).toEqual({ variantId: "1002", rating: 4, content: "Đẹp" })
   )
   expect(await screen.findByText("Đẹp")).toBeInTheDocument()
+})
+
+it("tải ảnh đánh giá vào thư mục theo mã đơn và gửi imageUrls", async () => {
+  const { signatureBodies } = mockImageUploads("danh-gia")
+  let body: unknown
+  server.use(
+    http.get(STATUS, () => HttpResponse.json(status(false))),
+    http.post(STATUS, async ({ request }) => {
+      body = await request.json()
+      return HttpResponse.json(
+        { ...ownReview, reviewId: "product:500:10:1002", content: "Đẹp" },
+        { status: 201 }
+      )
+    })
+  )
+  renderWithProviders(
+    <WithMessages>
+      <OrderReviewAction orderId="500" orderCode="DS0500" storeId="10" />
+    </WithMessages>
+  )
+
+  fireEvent.click(await screen.findByRole("button", { name: "Đánh giá" }))
+  const black = (await screen.findByText("Phân loại: Màu đen")).closest(
+    "section"
+  )!
+  fireEvent.click(within(black).getAllByRole("radio")[4]!)
+  fireEvent.change(within(black).getByLabelText("Nội dung đánh giá"), {
+    target: { value: "Đẹp" },
+  })
+  chooseImage("Ảnh đánh giá (không bắt buộc)", black)
+  expect(
+    await within(black).findByRole("img", { name: "Xem trước ảnh 1" })
+  ).toHaveAttribute("src", uploadedUrl("danh-gia", 1))
+  fireEvent.click(within(black).getByRole("button", { name: "Gửi đánh giá" }))
+
+  await waitFor(() =>
+    expect(body).toEqual({
+      variantId: "1002",
+      rating: 5,
+      content: "Đẹp",
+      imageUrls: [uploadedUrl("danh-gia", 1)],
+    })
+  )
+  expect(signatureBodies).toEqual([
+    { purpose: "review-image", orderCode: "DS0500" },
+  ])
 })

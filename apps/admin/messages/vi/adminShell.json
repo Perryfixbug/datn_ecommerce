@@ -166,7 +166,8 @@
         "loading": "Đang mở thông báo…",
         "notFound": "Không tìm thấy thông báo này.",
         "type": "Loại thông báo",
-        "related": "Đối tượng liên quan"
+        "related": "Đối tượng liên quan",
+        "openStore": "Mở trang duyệt cửa hàng"
       }
     }
   }

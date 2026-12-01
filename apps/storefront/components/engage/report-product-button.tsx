@@ -19,7 +19,9 @@ import { useTranslations } from "next-intl"
 import { useId, useState } from "react"
 import { toast } from "sonner"
 
-import { parseUrlList, readEngageError, validText } from "./engage-helpers"
+import { BuyerMediaUploadList } from "@/components/media/buyer-media-upload"
+
+import { readEngageError, urlListValid, validText } from "./engage-helpers"
 import {
   engageField,
   engageOutline,
@@ -27,7 +29,6 @@ import {
   FieldHint,
   useEngageErrorText,
 } from "./engage-ui"
-import { UrlListField } from "./url-list-field"
 
 type Reason = ShopSupportSubmissionsCreateReportMutationBody["reason"]
 
@@ -93,9 +94,9 @@ function ReportForm({
   const id = useId()
   const [reason, setReason] = useState<Reason | "">("")
   const [description, setDescription] = useState("")
-  const [urlText, setUrlText] = useState("")
+  const [urls, setUrls] = useState<string[]>([])
   const [formError, setFormError] = useState<string>()
-  const urls = parseUrlList(urlText, URL_LIMITS)
+  const urlsOk = urlListValid(urls, URL_LIMITS)
   const report = useShopSupportSubmissionsCreateReport({
     mutation: {
       onSuccess: async () => {
@@ -115,7 +116,7 @@ function ReportForm({
     },
   })
   const valid =
-    reason !== "" && validText(description, DESCRIPTION_MAX) && urls.ok
+    reason !== "" && validText(description, DESCRIPTION_MAX) && urlsOk
 
   return (
     <form
@@ -130,7 +131,7 @@ function ReportForm({
             productId,
             reason,
             description: description.trim(),
-            ...(urls.urls.length ? { evidenceUrls: urls.urls } : {}),
+            ...(urls.length ? { evidenceUrls: urls } : {}),
           },
         })
       }}
@@ -172,12 +173,15 @@ function ReportForm({
             })}
           </FieldHint>
         </div>
-        <UrlListField
+        {/* Báo cáo chưa có mã: ảnh vào thư mục tạm, API chuyển khi tạo báo cáo. */}
+        <BuyerMediaUploadList
+          purpose="evidence"
           label={t("evidence")}
-          value={urlText}
-          onChange={setUrlText}
+          value={urls}
+          onChange={setUrls}
           max={URL_LIMITS.max}
-          result={urls}
+          disabled={report.isPending}
+          invalid={!urlsOk}
         />
       </fieldset>
       {formError && <FieldHint error>{formError}</FieldHint>}

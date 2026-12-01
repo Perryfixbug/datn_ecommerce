@@ -470,7 +470,7 @@ export function buildVoucherInput(form: VoucherFormState): {
 }
 
 // ---------------------------------------------------------------------------
-// Form video ngắn (URL video, ảnh bìa, tối đa 6 sản phẩm của cửa hàng).
+// Form video ngắn (video, ảnh bìa tùy chọn, tối đa 6 sản phẩm của cửa hàng).
 
 export const MAX_VIDEO_PRODUCTS = shop.sellerShortVideosCreateBodyProductIdsMax
 
@@ -509,7 +509,10 @@ export function videoFormFrom(video: ShortVideo): VideoFormState {
   }
 }
 
-/** Payload tạo/sửa video; sửa gửi đủ trường (productIds thay toàn bộ danh sách). */
+/**
+ * Payload tạo/sửa video; sửa gửi đủ trường (productIds thay toàn bộ danh sách).
+ * Ảnh bìa để trống gửi null: API lấy khung hình từ video Cloudinary của hệ thống.
+ */
 export function buildVideoInput(form: VideoFormState): {
   data?: ShortVideoInput
   errors: Partial<Record<VideoField, FormErrorCode>>
@@ -529,8 +532,8 @@ export function buildVideoInput(form: VideoFormState): {
   if (!videoUrl) errors.videoUrl = "required"
   else if (!shop.sellerShortVideosCreateBodyVideoUrlOneRegExp.test(videoUrl))
     errors.videoUrl = "urlFormat"
-  if (!coverImageUrl) errors.coverImageUrl = "required"
-  else if (
+  if (
+    coverImageUrl &&
     !shop.sellerShortVideosCreateBodyCoverImageUrlOneRegExp.test(coverImageUrl)
   )
     errors.coverImageUrl = "urlFormat"
@@ -540,7 +543,7 @@ export function buildVideoInput(form: VideoFormState): {
     title,
     caption: caption || null,
     videoUrl,
-    coverImageUrl,
+    coverImageUrl: coverImageUrl || null,
     productIds,
   }
   const parsed = shop.SellerShortVideosCreateBody.safeParse(payload)

@@ -94,7 +94,13 @@
     },
     "cover": {
       "changePhoto": "Đổi ảnh",
-      "changePhotoUnavailable": "Chưa hỗ trợ đổi ảnh đại diện.",
+      "choosePhoto": "Chọn ảnh đại diện",
+      "removePhoto": "Xóa ảnh",
+      "avatarAlt": "Ảnh đại diện của {name}",
+      "uploading": "Đang tải {percent}%",
+      "photoSaved": "Đã cập nhật ảnh đại diện.",
+      "photoRemoved": "Đã xóa ảnh đại diện.",
+      "photoFailed": "Chưa lưu được ảnh đại diện.",
       "editProfile": "Chỉnh sửa hồ sơ",
       "coverAlt": "Ảnh bìa phòng khách"
     },

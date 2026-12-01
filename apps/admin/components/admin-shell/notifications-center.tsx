@@ -12,9 +12,15 @@ import { useLocale, useTranslations } from "next-intl"
 import { useCallback, useEffect, useState } from "react"
 import { toast } from "sonner"
 
+import { Link } from "@/i18n/navigation"
+
 import { getApiErrorKind } from "./api-error"
 import { ApiErrorNotice } from "./api-state"
-import { groupByDay, notificationIconKey } from "./notification-helpers"
+import {
+  groupByDay,
+  notificationIconKey,
+  notificationTargetHref,
+} from "./notification-helpers"
 
 type NotificationPage = Awaited<
   ReturnType<typeof notificationsListNotifications>
@@ -148,6 +154,7 @@ function NotificationDetail({
     )
 
   const item = detail.data
+  const targetHref = notificationTargetHref(item.target)
   return (
     <article>
       <h2 className="text-lg leading-snug font-semibold">{item.title}</h2>
@@ -167,6 +174,14 @@ function NotificationDetail({
           </div>
         )}
       </dl>
+      {targetHref && (
+        <Link
+          href={targetHref}
+          className="mt-4 inline-flex h-10 items-center rounded-full bg-[#247456] px-5 text-sm font-semibold text-white hover:bg-[#1d5f46] focus-visible:ring-2 focus-visible:ring-[#247456] focus-visible:ring-offset-2 focus-visible:outline-none"
+        >
+          {t("detail.openStore")}
+        </Link>
+      )}
     </article>
   )
 }

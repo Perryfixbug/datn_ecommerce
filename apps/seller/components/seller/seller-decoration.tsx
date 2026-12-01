@@ -9,6 +9,10 @@ import {
   useSellerStoresUpdateAppearance,
   useSellerStoresUpdateCategories,
 } from "@shared/api-client/shop"
+import {
+  MediaUpload,
+  MediaUploadList,
+} from "@shared/ui/components/media-upload"
 import { useQueryClient } from "@tanstack/react-query"
 import { ChevronLeft, ImageOff, Monitor, Smartphone, Store } from "lucide-react"
 import { useTranslations } from "next-intl"
@@ -28,7 +32,7 @@ import {
   type SellerFormErrorKey,
   type SellerStoreAppearance,
 } from "./seller-forms"
-import { parseStoreId, parseUrlLines, toggleLimited } from "./seller-helpers"
+import { parseStoreId, toggleLimited } from "./seller-helpers"
 import {
   SellerQueryError,
   SellerSelectStore,
@@ -42,12 +46,13 @@ import {
   sellerButton,
   sellerField,
 } from "./seller-ui"
+import { useSellerUpload } from "./use-seller-upload"
 
 type Device = "desktop" | "mobile"
 type DraftErrors = Partial<
   Record<
     Device,
-    Partial<Record<"coverImageUrl" | "bannerText", SellerFormErrorKey>>
+    Partial<Record<"coverImageUrl" | "bannerUrls", SellerFormErrorKey>>
   >
 >
 
@@ -117,6 +122,8 @@ function DecorationEditor({
   )
   const [errors, setErrors] = useState<DraftErrors>({})
   const store = useSellerStoresGetStore(storeId)
+  // Có mã shop thì ảnh vào thẳng thư mục cửa hàng; chưa có thì API chuyển khi lưu.
+  const upload = useSellerUpload({ storeCode: store.data?.code })
   const categories = useCatalogCategoriesList(storeId)
   const products = useProductsList(storeId, { limit: 50 })
   const updateAppearance = useSellerStoresUpdateAppearance()
@@ -256,23 +263,19 @@ function DecorationEditor({
                 </label>
               ))}
             </fieldset>
-            <label
-              htmlFor="cover-image"
-              className="mt-3 block text-xs font-semibold"
-            >
-              {t("decoration.coverImage")}
-            </label>
-            <input
+            {/* Đổi thiết bị thì gắn lại ô tải để hủy lượt tải đang chạy của thiết bị trước. */}
+            <MediaUpload
+              key={`cover-${device}`}
+              {...upload}
               id="cover-image"
-              type="url"
-              placeholder="https://"
-              value={draft.coverImageUrl}
-              onChange={(event) =>
-                setDraft({ coverImageUrl: event.target.value })
-              }
+              className="mt-3"
+              label={t("decoration.coverImage")}
+              purpose="store-banner"
+              value={draft.coverImageUrl.trim() || null}
+              onChange={(next) => setDraft({ coverImageUrl: next ?? "" })}
+              disabled={saving}
               aria-invalid={Boolean(deviceErrors.coverImageUrl)}
               aria-describedby="cover-image-error"
-              className={cn(sellerField.input, "mt-1 h-9")}
             />
             <p id="cover-image-error" className={sellerField.error}>
               {errorText(deviceErrors.coverImageUrl)}
@@ -302,26 +305,22 @@ function DecorationEditor({
             </label>
             {draft.showBanner && (
               <>
-                <label
-                  htmlFor="banner-urls"
-                  className="mt-3 block text-xs font-semibold"
-                >
-                  {t("decoration.bannerUrls", { max: MAX_BANNERS })}
-                </label>
-                <textarea
+                <MediaUploadList
+                  key={`banner-${device}`}
+                  {...upload}
                   id="banner-urls"
-                  rows={3}
-                  value={draft.bannerText}
-                  onChange={(event) =>
-                    setDraft({ bannerText: event.target.value })
-                  }
-                  aria-invalid={Boolean(deviceErrors.bannerText)}
+                  className="mt-3"
+                  label={t("decoration.bannerUrls", { max: MAX_BANNERS })}
+                  purpose="store-banner"
+                  max={MAX_BANNERS}
+                  value={draft.bannerUrls}
+                  onChange={(next) => setDraft({ bannerUrls: next })}
+                  disabled={saving}
+                  aria-invalid={Boolean(deviceErrors.bannerUrls)}
                   aria-describedby="banner-urls-error"
-                  placeholder="https://"
-                  className={cn(sellerField.textarea, "mt-1 min-h-20")}
                 />
                 <p id="banner-urls-error" className={sellerField.error}>
-                  {errorText(deviceErrors.bannerText)}
+                  {errorText(deviceErrors.bannerUrls)}
                 </p>
               </>
             )}
@@ -517,7 +516,7 @@ function Preview({
   products: { productId: string; name: string }[]
 }) {
   const t = useTranslations("seller.decoration")
-  const banners = draft.showBanner ? parseUrlLines(draft.bannerText) : []
+  const banners = draft.showBanner ? draft.bannerUrls : []
   const mobile = device === "mobile"
 
   return (

@@ -82,6 +82,7 @@ export function OrderList({
   return (
     <section className="space-y-6">
       <SellerPageHeader
+        storeFilter
         title={t("list.title")}
         actions={
           <button

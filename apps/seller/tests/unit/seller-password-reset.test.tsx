@@ -58,3 +58,20 @@ it("xoá phiên cũ rồi về trang đăng nhập sau khi đặt lại mật kh
   await waitFor(() => expect(replace).toHaveBeenCalledWith("/login"))
   expect(signOut).toHaveBeenCalledOnce()
 })
+
+// Hồi quy: người bán đang đăng nhập bấm "Quên mật khẩu hiện tại" không được
+// bị đưa về trang chủ (proxy chặn /forgot-password khi đã đăng nhập), nên
+// dùng form ngay trong khu Tài khoản với email của tài khoản, khóa không sửa.
+it("trong khu Tài khoản: email khóa sẵn và không có link về trang đăng nhập", () => {
+  renderWithProviders(
+    <NextIntlClientProvider locale="vi" messages={account}>
+      <PasswordResetForm lockedEmail="seller@example.test" />
+    </NextIntlClientProvider>
+  )
+  const email = screen.getByLabelText("Email")
+  expect(email).toHaveValue("seller@example.test")
+  expect(email).toHaveAttribute("readonly")
+  expect(
+    screen.queryByRole("link", { name: /Quay lại đăng nhập/ })
+  ).not.toBeInTheDocument()
+})

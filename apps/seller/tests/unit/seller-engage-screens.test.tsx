@@ -18,7 +18,11 @@ import {
   waitFor,
   within,
 } from "../test-utils"
+import { mockUploads, uploadedUrl } from "../upload-mocks"
 
+vi.mock("next/navigation", () => ({
+  useSearchParams: () => new URLSearchParams(),
+}))
 vi.mock("@/i18n/navigation", () => ({
   Link: ({
     href,
@@ -40,6 +44,7 @@ vi.mock("@/i18n/navigation", () => ({
     </a>
   ),
   useRouter: () => ({ push: vi.fn(), replace: vi.fn() }),
+  usePathname: () => "/",
 }))
 
 // Đường dẫn có dấu ":" (ID tổng hợp) dùng RegExp vì MSW coi ":x" là tham số.
@@ -301,7 +306,8 @@ it("thông báo: lọc theo cửa hàng và đánh dấu tất cả đã đọc"
   ).toBeDisabled()
 })
 
-it("khiếu nại hoàn hàng: bằng chứng hai bên, giới hạn URL và lỗi vượt giới hạn", async () => {
+it("khiếu nại hoàn hàng: bằng chứng hai bên, giới hạn ảnh và lỗi vượt giới hạn", async () => {
+  const { signatureBodies } = mockUploads()
   let posted: unknown
   server.use(
     http.get(/\/stores\/7\/cases\/dispute:41:7$/, () =>
@@ -368,20 +374,32 @@ it("khiếu nại hoàn hàng: bằng chứng hai bên, giới hạn URL và l�
     screen.getByText("Sàn đang xem xét bằng chứng của hai bên.")
   ).toBeInTheDocument()
 
-  const urls = screen.getByLabelText("URL bằng chứng (mỗi dòng một URL)")
-  fireEvent.change(urls, {
-    target: {
-      value: "https://c.vn/1\nhttps://c.vn/2\nhttps://c.vn/3",
-    },
-  })
-  expect(screen.getByText("Chỉ còn được gửi 2 URL.")).toBeInTheDocument()
-  fireEvent.click(screen.getByRole("button", { name: "Gửi bằng chứng" }))
-  expect(posted).toBeUndefined()
+  // Hồ sơ còn 2 chỗ: chọn 3 tệp thì chỉ 2 tệp đầu được tải lên.
+  fireEvent.change(
+    screen.getByLabelText("Ảnh bằng chứng", {
+      selector: 'input[type="file"]',
+    }),
+    {
+      target: {
+        files: ["a", "b", "c"].map(
+          (name) =>
+            new File([new Uint8Array(64)], `${name}.png`, { type: "image/png" })
+        ),
+      },
+    }
+  )
+  expect(await screen.findByText("Đã đạt tối đa 2 tệp.")).toBeInTheDocument()
+  expect(screen.getByText("Đã chọn 2/2 ảnh còn được gửi.")).toBeInTheDocument()
+  // Phản hồi không có mã tranh chấp nên không gửi ngữ cảnh hồ sơ.
+  expect(signatureBodies).toEqual([
+    { purpose: "evidence" },
+    { purpose: "evidence" },
+  ])
 
-  fireEvent.change(urls, { target: { value: "https://c.vn/1" } })
+  fireEvent.click(screen.getByRole("button", { name: "Xóa tệp 2" }))
   fireEvent.click(screen.getByRole("button", { name: "Gửi bằng chứng" }))
   expect(
-    await screen.findByText("Hồ sơ đã đủ 6 URL bằng chứng.")
+    await screen.findByText("Hồ sơ đã đủ 6 bằng chứng.")
   ).toBeInTheDocument()
-  expect(posted).toEqual({ evidenceUrls: ["https://c.vn/1"] })
+  expect(posted).toEqual({ evidenceUrls: [uploadedUrl(1)] })
 })

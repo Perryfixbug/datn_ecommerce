@@ -14,6 +14,7 @@ import { cn } from "@shared/ui/lib/utils"
 import { Bell, ChevronDown, LogOut } from "lucide-react"
 import { useTranslations } from "next-intl"
 import { useState } from "react"
+import { useQueryClient } from "@tanstack/react-query"
 import { toast } from "sonner"
 
 import { Link, useRouter } from "@/i18n/navigation"
@@ -24,6 +25,7 @@ import { formatBadgeCount } from "./nav-config"
 export function AdminAccountMenu({ name }: { name: string }) {
   const t = useTranslations("adminShell.account")
   const router = useRouter()
+  const queryClient = useQueryClient()
   const [pending, setPending] = useState(false)
   // Chỉ cần unreadCount nên lấy trang nhỏ nhất; query key trùng với badge menu.
   const notifications = useNotificationsListNotifications({ limit: 1 })
@@ -37,6 +39,8 @@ export function AdminAccountMenu({ name }: { name: string }) {
       if (!response.ok) throw new Error("logout failed")
       router.replace("/login")
       router.refresh()
+      // Bỏ dữ liệu của phiên vừa đăng xuất để tài khoản sau không thấy lại.
+      queryClient.clear()
     } catch {
       toast.error(t("logoutFailed"))
       setPending(false)

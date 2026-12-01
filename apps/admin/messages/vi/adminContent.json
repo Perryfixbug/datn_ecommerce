@@ -128,10 +128,7 @@
         "targetHint": "Đường dẫn nội bộ, bắt đầu bằng “/”",
         "startsAt": "Bắt đầu",
         "endsAt": "Kết thúc",
-        "imageUrl": "URL ảnh",
-        "imagePreview": "Ảnh xem trước",
-        "imageFailed": "Không hiển thị được ảnh từ URL này (có thể bị chặn bởi chính sách bảo mật)",
-        "imageEmpty": "Nhập URL ảnh để xem trước",
+        "imageUrl": "Ảnh",
         "enabled": "Hiển thị trên trang chủ",
         "categories": "Danh mục"
       },
@@ -140,8 +137,8 @@
         "titleTooLong": "Tiêu đề tối đa 200 ký tự",
         "targetRequired": "Nhập liên kết",
         "targetInvalid": "Liên kết phải là đường dẫn nội bộ bắt đầu bằng “/”, không chứa khoảng trắng",
-        "imageRequired": "Nhập URL ảnh",
-        "imageInvalid": "URL ảnh phải bắt đầu bằng https:// hoặc “/”, không chứa khoảng trắng",
+        "imageRequired": "Tải ảnh lên",
+        "imageInvalid": "Địa chỉ ảnh không hợp lệ, vui lòng tải ảnh khác",
         "urlTooLong": "Đường dẫn tối đa 2048 ký tự",
         "scheduleOrder": "Thời gian kết thúc phải sau thời gian bắt đầu",
         "categoriesRequired": "Chọn ít nhất một danh mục",
@@ -160,7 +157,7 @@
         "save": "Lưu banner",
         "created": "Đã thêm banner vào bản nháp",
         "updated": "Đã cập nhật banner trong bản nháp",
-        "imageHint": "Chưa hỗ trợ tải ảnh lên; nhập URL ảnh https:// hoặc đường dẫn nội bộ (gợi ý 1440 × 480 px)"
+        "imageHint": "Gợi ý 1440 × 480 px"
       },
       "ad": {
         "sectionTitle": "Quảng cáo giữa trang",
@@ -174,7 +171,7 @@
         "save": "Lưu quảng cáo",
         "created": "Đã thêm quảng cáo vào bản nháp",
         "updated": "Đã cập nhật quảng cáo trong bản nháp",
-        "imageHint": "Chưa hỗ trợ tải ảnh lên; nhập URL ảnh https:// hoặc đường dẫn nội bộ (gợi ý 680 × 240 px)"
+        "imageHint": "Gợi ý 680 × 240 px"
       },
       "section": {
         "sectionTitle": "Danh mục nổi bật",
@@ -198,6 +195,29 @@
         "description": "“{title}” sẽ bị xóa khỏi bản nháp. Trang chủ công khai chỉ thay đổi sau khi xuất bản.",
         "done": "Đã xóa “{title}” khỏi bản nháp"
       }
+    },
+    "mediaUpload": {
+      "choose": "Chọn ảnh",
+      "replace": "Thay ảnh",
+      "remove": "Xóa ảnh",
+      "cancel": "Hủy",
+      "dropHint": "hoặc kéo thả ảnh vào đây",
+      "limits": "{formats} · tối đa {max}",
+      "uploading": "Đang tải lên… {percent}%",
+      "uploaded": "Đã tải lên.",
+      "progressLabel": "Tiến trình tải lên",
+      "previewAlt": "Ảnh xem trước",
+      "moveUp": "Đưa ảnh {index} lên",
+      "moveDown": "Đưa ảnh {index} xuống",
+      "removeItem": "Xóa ảnh {index}",
+      "count": "{count}/{max} ảnh",
+      "limitReached": "Đã đạt tối đa {max} ảnh.",
+      "errorType": "Định dạng ảnh không được hỗ trợ ({formats}).",
+      "errorSize": "Ảnh vượt quá dung lượng cho phép ({max}).",
+      "errorUnavailable": "Chức năng tải ảnh chưa được cấu hình. Vui lòng thử lại sau.",
+      "errorSignature": "Không thể chuẩn bị tải ảnh. Vui lòng thử lại.",
+      "errorNetwork": "Lỗi mạng khi tải ảnh. Vui lòng kiểm tra kết nối và thử lại.",
+      "errorUpload": "Tải ảnh thất bại."
     }
   }
 }

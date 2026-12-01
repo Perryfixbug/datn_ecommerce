@@ -94,7 +94,13 @@
     },
     "cover": {
       "changePhoto": "Change photo",
-      "changePhotoUnavailable": "Changing the avatar is not supported yet.",
+      "choosePhoto": "Choose a profile photo",
+      "removePhoto": "Remove photo",
+      "avatarAlt": "Profile photo of {name}",
+      "uploading": "Uploading {percent}%",
+      "photoSaved": "Profile photo updated.",
+      "photoRemoved": "Profile photo removed.",
+      "photoFailed": "Could not save the profile photo.",
       "editProfile": "Edit profile",
       "coverAlt": "Living room cover photo"
     },

@@ -14,7 +14,7 @@ export default async function Page({
   const storeId = parseId((await searchParams).store)
   if (!storeId) {
     const t = await getTranslations("sellerCatalog.categories")
-    return <StoreRequired title={t("title")} />
+    return <StoreRequired title={t("title")} auto />
   }
   return <CategoryManager key={storeId} storeId={storeId} />
 }

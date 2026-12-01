@@ -9,12 +9,15 @@ import {
   useProductsSetWholesalePrices,
   useProductsUpdateVariant,
 } from "@shared/api-client/shop"
+import { MediaUpload } from "@shared/ui/components/media-upload"
 import { cn } from "@shared/ui/lib/utils"
 import { useQueryClient } from "@tanstack/react-query"
 import { Plus, X } from "lucide-react"
 import { useTranslations } from "next-intl"
 import { Fragment, useState } from "react"
 import { toast } from "sonner"
+
+import { useSellerUpload } from "@/components/seller/use-seller-upload"
 
 import { formatPrice } from "./catalog-format"
 import {
@@ -451,6 +454,8 @@ function AddVariantForm({
     },
   })
   const atLimit = product.variants.length >= shop.productsCreateBodyVariantsMax
+  // Sản phẩm đã có mã: ảnh biến thể vào thẳng thư mục sản phẩm.
+  const upload = useSellerUpload({ productCode: product.code })
 
   if (!open)
     return (
@@ -490,12 +495,12 @@ function AddVariantForm({
     })
   }
 
-  const fields = ["value", "name", "imageUrl", "price", "stock"] as const
+  const fields = ["value", "name", "price", "stock"] as const
 
   return (
     <div className={cn(ui.tile, "space-y-3 p-4")}>
       <p className="text-sm font-semibold">{t("addTitle")}</p>
-      <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-5">
+      <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
         {fields.map((field) => (
           <div key={field} className="space-y-1">
             <label
@@ -523,6 +528,21 @@ function AddVariantForm({
             <FieldError message={errors[field]} />
           </div>
         ))}
+      </div>
+      <div className="max-w-md space-y-1">
+        <MediaUpload
+          {...upload}
+          id="new-variant-imageUrl"
+          label={t("image")}
+          purpose="variant-image"
+          value={row.imageUrl.trim() || null}
+          onChange={(next) =>
+            setRow((current) => ({ ...current, imageUrl: next ?? "" }))
+          }
+          disabled={add.isPending}
+          aria-invalid={!!errors.imageUrl}
+        />
+        <FieldError message={errors.imageUrl} />
       </div>
       <div className="flex gap-2">
         <button

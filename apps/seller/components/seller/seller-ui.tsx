@@ -2,6 +2,7 @@ import type { ReactNode } from "react"
 import { cn } from "@shared/ui/lib/utils"
 
 import type { SellerTone } from "./seller-helpers"
+import { StoreFilter } from "./store-filter"
 
 // Các khối giao diện dùng chung của kênh người bán theo token Figma
 // (nền thẻ #f3efe9, ô bên trong #fbf8f3, nút chính #65be9c).
@@ -60,11 +61,21 @@ export function SellerPageHeader({
   title,
   description,
   actions,
+  storeFilter = false,
 }: {
   title: ReactNode
   description?: ReactNode
   actions?: ReactNode
+  /** Trang theo cửa hàng: hiện ô chọn cửa hàng ở đầu trang để đổi tại chỗ. */
+  storeFilter?: boolean
 }) {
+  if (storeFilter)
+    actions = (
+      <>
+        <StoreFilter />
+        {actions}
+      </>
+    )
   return (
     <div className="flex flex-wrap items-start justify-between gap-4">
       <div className="min-w-0">

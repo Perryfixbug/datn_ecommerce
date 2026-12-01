@@ -72,7 +72,7 @@ describe("bản nháp giao diện cửa hàng", () => {
     coverTemplate: "wide",
     coverImageUrl: "",
     showBanner: true,
-    bannerText: "https://cdn.anha.vn/1.jpg\n/uploads/2.jpg",
+    bannerUrls: ["https://cdn.anha.vn/1.jpg", " /uploads/2.jpg ", ""],
     showFeatured: false,
     featuredProductIds: ["7"],
   }
@@ -89,7 +89,7 @@ describe("bản nháp giao diện cửa hàng", () => {
       coverTemplate: "minimal",
       coverImageUrl: "",
       showBanner: false,
-      bannerText: "",
+      bannerUrls: [],
       showFeatured: true,
       featuredProductIds: ["1"],
     })
@@ -112,13 +112,13 @@ describe("bản nháp giao diện cửa hàng", () => {
       toDeviceAppearance({ ...draft, coverImageUrl: "ftp://x" })
     ).toMatchObject({ ok: false, field: "coverImageUrl", error: "url" })
     expect(
-      toDeviceAppearance({ ...draft, bannerText: "khong-phai-url" })
-    ).toMatchObject({ ok: false, field: "bannerText", error: "url" })
+      toDeviceAppearance({ ...draft, bannerUrls: ["khong-phai-url"] })
+    ).toMatchObject({ ok: false, field: "bannerUrls", error: "url" })
     expect(
       toDeviceAppearance({
         ...draft,
-        bannerText: Array.from({ length: 11 }, (_, i) => `/b/${i}`).join("\n"),
+        bannerUrls: Array.from({ length: 11 }, (_, i) => `/b/${i}`),
       })
-    ).toMatchObject({ ok: false, field: "bannerText", error: "tooMany" })
+    ).toMatchObject({ ok: false, field: "bannerUrls", error: "tooMany" })
   })
 })

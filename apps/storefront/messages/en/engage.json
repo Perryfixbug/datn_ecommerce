@@ -11,12 +11,6 @@
       "network": "Cannot reach the server. Please try again.",
       "generic": "The request could not be completed."
     },
-    "urls": {
-      "placeholder": "One URL per line (https://… or /…)",
-      "hint": "{count}/{max} URLs. Uploads are not supported yet; paste existing image URLs.",
-      "tooMany": "At most {max} URLs.",
-      "invalid": "URLs must start with https:// or / and contain no spaces."
-    },
     "reviews": {
       "productTitle": "Product reviews",
       "storeTitle": "Store reviews",
@@ -55,7 +49,7 @@
       "imageCount": "{count} photos attached",
       "sellerReply": "Store reply",
       "content": "Review",
-      "images": "Photo URLs (optional)",
+      "images": "Review photos (optional)",
       "submit": "Submit review",
       "submitting": "Submitting…",
       "success": "Review submitted.",
@@ -69,7 +63,7 @@
       "reasonPlaceholder": "Choose a reason",
       "detail": "Description",
       "counter": "{count}/{max} characters",
-      "evidence": "Evidence URLs (optional)",
+      "evidence": "Evidence photos (optional)",
       "cancel": "Cancel",
       "submit": "Send report",
       "submitting": "Sending…",
@@ -203,12 +197,12 @@
         "Dong": "Closed"
       },
       "addEvidence": "Add evidence",
-      "evidenceRemaining": "This case can accept {count} more evidence URLs (6 per case).",
+      "evidenceRemaining": "This case can accept {count} more evidence photos (6 per case).",
       "evidenceLocked": "This case is locked; evidence can no longer be added.",
       "note": "Note",
-      "evidenceUrls": "Evidence URLs",
+      "evidenceUrls": "Evidence photos",
       "evidenceAdded": "Evidence added.",
-      "evidenceLimit": "This case already has the maximum of {max} evidence URLs.",
+      "evidenceLimit": "This case already has the maximum of {max} evidence photos.",
       "submitting": "Sending…"
     },
     "complaint": {
@@ -221,7 +215,7 @@
       "invalidId": "The ID must be a positive integer.",
       "content": "Complaint",
       "counter": "{count}/{max} characters",
-      "evidence": "Evidence URLs (optional)",
+      "evidence": "Evidence photos (optional)",
       "submit": "Send complaint",
       "submitting": "Sending…",
       "success": "Complaint sent.",

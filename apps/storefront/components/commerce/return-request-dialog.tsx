@@ -9,19 +9,20 @@ import {
 import { useTranslations } from "next-intl"
 import { useState, type FormEvent } from "react"
 
+import { BuyerMediaUploadList } from "@/components/media/buyer-media-upload"
+
 import type { ReturnFeeBearer } from "./commerce-types"
 import { outlineButton, pillButton } from "./commerce-ui"
 import {
   MAX_EVIDENCE,
   RETURN_DESCRIPTION_MAX,
   RETURN_REASON_MAX,
-  evidenceList,
   returnRequestBody,
   type ReturnFormField,
 } from "./order-helpers"
 
-// Hộp thoại gửi yêu cầu hoàn hàng (C-042, R-19, R-24): lý do, mô tả, tối đa
-// 6 URL bằng chứng và bên chịu phí gửi trả do người mua khai.
+// Hộp thoại gửi yêu cầu hoàn hàng (C-042, R-19, R-24): lý do, mô tả, 1–6 ảnh
+// bằng chứng tải lên và bên chịu phí gửi trả do người mua khai.
 
 type ReturnBody = Extract<
   ReturnType<typeof returnRequestBody>,
@@ -93,10 +94,9 @@ function ReturnForm({
   const t = useTranslations("commerce.returnForm")
   const [reason, setReason] = useState("")
   const [description, setDescription] = useState("")
-  const [evidence, setEvidence] = useState("")
+  const [evidence, setEvidence] = useState<string[]>([])
   const [bearer, setBearer] = useState<ReturnFeeBearer | "">("")
   const [invalid, setInvalid] = useState<ReturnFormField[]>([])
-  const count = evidenceList(evidence).length
   const bad = (name: ReturnFormField) => invalid.includes(name) || undefined
 
   function submit(event: FormEvent<HTMLFormElement>) {
@@ -137,30 +137,18 @@ function ReturnForm({
           className={`${field} resize-none`}
         />
       </label>
-      <label className="grid gap-2 font-semibold">
-        <span>
-          {t("evidence")}{" "}
-          <span className="font-normal text-[#6b6863]">
-            {t("evidenceCount", { count, max: MAX_EVIDENCE })}
-          </span>
-        </span>
-        <textarea
-          rows={3}
-          value={evidence}
-          disabled={pending}
-          aria-invalid={bad("evidenceUrls")}
-          aria-describedby="return-evidence-hint"
-          placeholder={t("evidencePlaceholder")}
-          onChange={(event) => setEvidence(event.target.value)}
-          className={`${field} resize-none font-mono text-xs`}
-        />
-        <span
-          id="return-evidence-hint"
-          className="text-xs font-normal text-[#6b6863]"
-        >
-          {t("evidenceHint", { max: MAX_EVIDENCE })}
-        </span>
-      </label>
+      {/* Phiếu hoàn chưa có mã: ảnh vào thư mục tạm, API chuyển khi tạo phiếu. */}
+      <BuyerMediaUploadList
+        purpose="evidence"
+        label={t("evidence")}
+        hint={t("evidenceHint", { max: MAX_EVIDENCE })}
+        value={evidence}
+        onChange={setEvidence}
+        max={MAX_EVIDENCE}
+        disabled={pending}
+        invalid={bad("evidenceUrls")}
+        errorMessage={false}
+      />
       <fieldset className="grid gap-2" disabled={pending}>
         <legend className="mb-2 font-semibold">{t("bearer")}</legend>
         {(["NguoiBan", "NguoiMua"] as const).map((value) => (

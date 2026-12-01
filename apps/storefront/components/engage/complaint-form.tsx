@@ -13,13 +13,14 @@ import { useId, useState } from "react"
 import { toast } from "sonner"
 
 import { BackLink } from "@/components/commerce/commerce-ui"
+import { BuyerMediaUploadList } from "@/components/media/buyer-media-upload"
 import { useRouter } from "@/i18n/navigation"
 
 import {
   complaintInput,
   isBigintId,
-  parseUrlList,
   readEngageError,
+  urlListValid,
   validText,
 } from "./engage-helpers"
 import {
@@ -28,7 +29,6 @@ import {
   FieldHint,
   useEngageErrorText,
 } from "./engage-ui"
-import { UrlListField } from "./url-list-field"
 
 const CONTENT_MAX = shop.shopSupportSubmissionsCreateComplaintBodyContentMax
 const URL_LIMITS = {
@@ -79,9 +79,9 @@ function ComplaintFields({
   const [orderId, setOrderId] = useState(initialOrderId)
   const [storeId, setStoreId] = useState(initialStoreId)
   const [content, setContent] = useState("")
-  const [urlText, setUrlText] = useState("")
+  const [urls, setUrls] = useState<string[]>([])
   const [formError, setFormError] = useState<string>()
-  const urls = parseUrlList(urlText, URL_LIMITS)
+  const urlsOk = urlListValid(urls, URL_LIMITS)
   const create = useShopSupportSubmissionsCreateComplaint({
     mutation: {
       onSuccess: async (result) => {
@@ -102,7 +102,7 @@ function ComplaintFields({
   })
   const orderOk = isBigintId(orderId)
   const storeOk = !storeId.trim() || isBigintId(storeId)
-  const valid = orderOk && storeOk && validText(content, CONTENT_MAX) && urls.ok
+  const valid = orderOk && storeOk && validText(content, CONTENT_MAX) && urlsOk
 
   return (
     <section className="anha-shop-width min-h-[480px] space-y-5 py-8 text-[#252821]">
@@ -123,7 +123,7 @@ function ComplaintFields({
               orderId,
               storeId,
               content,
-              evidenceUrls: urls.urls,
+              evidenceUrls: urls,
             }),
           })
         }}
@@ -190,12 +190,15 @@ function ComplaintFields({
               {t("counter", { count: content.trim().length, max: CONTENT_MAX })}
             </FieldHint>
           </div>
-          <UrlListField
+          {/* Hồ sơ chưa có mã: ảnh vào thư mục tạm, API chuyển khi tạo hồ sơ. */}
+          <BuyerMediaUploadList
+            purpose="evidence"
             label={t("evidence")}
-            value={urlText}
-            onChange={setUrlText}
+            value={urls}
+            onChange={setUrls}
             max={URL_LIMITS.max}
-            result={urls}
+            disabled={create.isPending}
+            invalid={!urlsOk}
           />
         </fieldset>
         {formError && <FieldHint error>{formError}</FieldHint>}

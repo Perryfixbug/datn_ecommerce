@@ -262,10 +262,8 @@
       "reasonPlaceholder": "E.g. damaged item, not as described",
       "detail": "Details",
       "detailPlaceholder": "Describe the condition of the item",
-      "evidence": "Evidence photo/video URLs",
-      "evidenceCount": "({count}/{max})",
-      "evidencePlaceholder": "https://…",
-      "evidenceHint": "One https URL or path starting with / per line, up to {max} URLs.",
+      "evidence": "Evidence photos",
+      "evidenceHint": "Upload 1–{max} photos showing the product's condition.",
       "bearer": "Return shipping paid by",
       "bearers": {
         "NguoiBan": "Store",
@@ -276,7 +274,7 @@
       "invalid": {
         "reason": "Enter a reason (up to 200 characters).",
         "description": "Enter details (up to 2000 characters).",
-        "evidenceUrls": "Provide 1–6 valid URLs.",
+        "evidenceUrls": "Provide 1–6 evidence photos.",
         "returnShippingFeeBearer": "Choose who pays return shipping."
       },
       "cancel": "Back",

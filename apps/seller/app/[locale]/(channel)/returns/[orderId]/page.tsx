@@ -30,7 +30,7 @@ export default async function Page({
     return (
       <section className="space-y-6">
         <SellerPageHeader title={t("title")} />
-        <SellerSelectStore />
+        <SellerSelectStore auto={false} />
       </section>
     )
   }

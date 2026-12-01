@@ -1,3 +1,5 @@
+import type { NotificationsGetNotificationQueryResult } from "@shared/api-client/admin"
+
 // Nhóm thông báo theo "Hôm nay" và "Trước đó" dựa trên ngày địa phương.
 export function groupByDay<T extends { sentAt: string }>(
   items: T[],
@@ -30,4 +32,20 @@ const TYPE_ICONS: Record<string, NotificationIconKey> = {
 
 export function notificationIconKey(type: string): NotificationIconKey {
   return TYPE_ICONS[type] ?? "bell"
+}
+
+type NotificationTarget = NonNullable<
+  NotificationsGetNotificationQueryResult["target"]
+>
+
+// Đường dẫn trang đích của thông báo; null khi thông báo không gắn đối tượng
+// client hỗ trợ. Quyền xem trang đích vẫn do API đích kiểm tra.
+export function notificationTargetHref(
+  target: NotificationTarget | null | undefined
+): string | null {
+  if (!target) return null
+  switch (target.kind) {
+    case "store":
+      return `/stores/${encodeURIComponent(target.id)}`
+  }
 }

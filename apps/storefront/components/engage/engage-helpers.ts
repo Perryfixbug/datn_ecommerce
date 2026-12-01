@@ -52,33 +52,20 @@ function readErrorCode(error: unknown) {
   return typeof code === "string" ? code : undefined
 }
 
-/** Kết quả phân tích danh sách URL người dùng nhập mỗi dòng một URL. */
-export type UrlListResult =
-  | { ok: true; urls: string[] }
-  | { ok: false; reason: "tooMany" | "invalid"; urls: string[] }
-
 /**
- * Tách URL theo dòng/dấu phẩy, bỏ dòng trống và trùng, rồi kiểm tra theo giới
- * hạn của hợp đồng (số lượng, độ dài, mẫu https hoặc đường dẫn nội bộ).
+ * Danh sách URL ảnh đã tải lên còn hợp lệ theo hợp đồng: không vượt số lượng,
+ * mỗi URL không quá dài và khớp mẫu https hoặc đường dẫn nội bộ.
  */
-export function parseUrlList(
-  text: string,
+export function urlListValid(
+  urls: readonly string[],
   limits: { max: number; itemMax: number; pattern: RegExp }
-): UrlListResult {
-  const urls = [
-    ...new Set(
-      text
-        .split(/[\n,]/)
-        .map((value) => value.trim())
-        .filter(Boolean)
-    ),
-  ]
-  if (urls.length > limits.max) return { ok: false, reason: "tooMany", urls }
-  const invalid = urls.some(
-    (url) => url.length > limits.itemMax || !limits.pattern.test(url)
+) {
+  return (
+    urls.length <= limits.max &&
+    urls.every(
+      (url) => url.length <= limits.itemMax && limits.pattern.test(url)
+    )
   )
-  if (invalid) return { ok: false, reason: "invalid", urls }
-  return { ok: true, urls }
 }
 
 /** Nội dung văn bản hợp lệ: có ký tự khác khoảng trắng và không vượt giới hạn. */

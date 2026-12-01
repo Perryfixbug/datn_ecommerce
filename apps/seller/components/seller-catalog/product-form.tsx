@@ -9,6 +9,10 @@ import {
   useProductsCreate,
   useProductsUpdate,
 } from "@shared/api-client/shop"
+import {
+  MediaUpload,
+  MediaUploadList,
+} from "@shared/ui/components/media-upload"
 import { cn } from "@shared/ui/lib/utils"
 import { useQueryClient } from "@tanstack/react-query"
 import { CheckCircle2, Circle, Plus, X } from "lucide-react"
@@ -25,6 +29,7 @@ import {
 } from "react-hook-form"
 import { toast } from "sonner"
 
+import { useSellerUpload } from "@/components/seller/use-seller-upload"
 import { useRouter } from "@/i18n/navigation"
 
 import { formatPrice } from "./catalog-format"
@@ -38,7 +43,8 @@ import {
   storeHref,
   ui,
 } from "./catalog-ui"
-import { buildCategoryTree } from "./category-tree"
+import { buildCategoryTree, toggleShopCategory } from "./category-tree"
+import { PlatformCategoryPicker } from "./platform-category-picker"
 import {
   emptyProductForm,
   emptyVariantRow,
@@ -195,7 +201,7 @@ export function ProductForm({
           >
             <fieldset disabled={pending} className="min-w-0 space-y-6">
               <BasicInfoSection form={form} storeId={storeId} />
-              <ImagesSection form={form} />
+              <ImagesSection form={form} productCode={product?.code} />
               <SpecificationsSection form={form} />
               {mode === "create" && <VariantsSection form={form} />}
             </fieldset>
@@ -250,14 +256,19 @@ function BasicInfoSection({ form, storeId }: { form: Form; storeId: string }) {
             <label htmlFor="product-category" className={ui.label}>
               {t("platformCategory")} <span className="text-[#b42318]">*</span>
             </label>
-            <input
-              id="product-category"
-              inputMode="numeric"
-              className={ui.input}
-              placeholder={t("platformCategoryPlaceholder")}
-              aria-invalid={!!errors.categoryId}
-              aria-describedby="product-category-hint"
-              {...register("categoryId")}
+            <Controller
+              control={control}
+              name="categoryId"
+              render={({ field }) => (
+                <PlatformCategoryPicker
+                  id="product-category"
+                  value={field.value ?? ""}
+                  onChange={field.onChange}
+                  onBlur={field.onBlur}
+                  invalid={!!errors.categoryId}
+                  describedBy="product-category-hint"
+                />
+              )}
             />
             <p id="product-category-hint" className="text-xs text-[#6b6863]">
               {t("platformCategoryHint")}
@@ -272,12 +283,15 @@ function BasicInfoSection({ form, storeId }: { form: Form; storeId: string }) {
               name="shopCategoryIds"
               render={({ field }) => {
                 const selected = new Set(field.value)
-                const toggle = (id: string) => {
-                  const next = new Set(selected)
-                  if (next.has(id)) next.delete(id)
-                  else next.add(id)
-                  field.onChange([...next])
-                }
+                // Giống API: chọn danh mục con kéo theo danh mục cha, bỏ cha bỏ luôn con.
+                const toggle = (id: string) =>
+                  field.onChange(
+                    toggleShopCategory(
+                      categories.data?.items ?? [],
+                      field.value ?? [],
+                      id
+                    )
+                  )
                 if (categories.isPending)
                   return (
                     <p className={cn(ui.muted, "flex items-center gap-2")}>
@@ -354,73 +368,61 @@ function BasicInfoSection({ form, storeId }: { form: Form; storeId: string }) {
   )
 }
 
-function ImagesSection({ form }: { form: Form }) {
+function ImagesSection({
+  form,
+  productCode,
+}: {
+  form: Form
+  productCode?: string | null
+}) {
   const t = useTranslations("sellerCatalog.form")
   const {
-    register,
     control,
     formState: { errors },
   } = form
-  const images = useFieldArray({ control, name: "imageUrls" })
-  const urls = useWatch({ control, name: "imageUrls" })
+  // Sản phẩm đã có mã: ảnh vào thẳng thư mục sản phẩm; tạo mới thì API chuyển khi lưu.
+  const upload = useSellerUpload({ productCode })
   const max = shop.productsCreateBodyImageUrlsMax
+  const listError = errors.imageUrls?.root?.message ?? errors.imageUrls?.message
 
   return (
     <Card title={t("images")} description={t("imagesHint")}>
-      <div className="space-y-3">
-        {images.fields.map((field, index) => {
-          const message = errorAt(errors, `imageUrls.${index}.url`)
-          const url = urls[index]?.url.trim() ?? ""
+      <Controller
+        control={control}
+        name="imageUrls"
+        render={({ field }) => {
+          // Lỗi từng ảnh (URL sai mẫu hợp đồng), gộp các thông báo trùng.
+          const itemErrors = [
+            ...new Set(
+              field.value
+                .map((_, index) => errorAt(errors, `imageUrls.${index}`))
+                .filter((message) => message !== undefined)
+            ),
+          ]
           return (
-            <div key={field.id} className="flex items-start gap-3">
-              <div className="relative">
-                <ImagePreview
-                  src={url && !message ? url : null}
-                  alt={t("imageAlt", { index: index + 1 })}
-                  className="size-14"
-                />
-                {index === 0 && (
-                  <span className="absolute inset-x-0 bottom-0 bg-black/55 py-0.5 text-center text-[10px] font-semibold text-white">
-                    {t("cover")}
-                  </span>
-                )}
+            <div className="space-y-2">
+              <MediaUploadList
+                {...upload}
+                id="product-images"
+                label={t("images")}
+                hideLabel
+                purpose="product-image"
+                max={max}
+                value={field.value}
+                onChange={field.onChange}
+                aria-invalid={Boolean(listError || itemErrors.length)}
+                aria-describedby="product-images-error"
+              />
+              <div id="product-images-error">
+                {itemErrors.map((message) => (
+                  <FieldError key={message} message={message} />
+                ))}
+                <FieldError message={listError} />
               </div>
-              <div className="min-w-0 flex-1 space-y-1">
-                <input
-                  className={ui.input}
-                  inputMode="url"
-                  placeholder={t("imagePlaceholder")}
-                  aria-label={t("imageAlt", { index: index + 1 })}
-                  aria-invalid={!!message}
-                  {...register(`imageUrls.${index}.url`)}
-                />
-                <FieldError message={message} />
-              </div>
-              <button
-                type="button"
-                className={cn(ui.iconButton, "mt-1.5")}
-                aria-label={t("removeImage", { index: index + 1 })}
-                disabled={images.fields.length <= 1}
-                onClick={() => images.remove(index)}
-              >
-                <X className="size-4" aria-hidden />
-              </button>
             </div>
           )
-        })}
-        <FieldError
-          message={errors.imageUrls?.root?.message ?? errors.imageUrls?.message}
-        />
-        <button
-          type="button"
-          className={ui.small}
-          disabled={images.fields.length >= max}
-          onClick={() => images.append({ url: "" })}
-        >
-          <Plus className="size-3.5" aria-hidden />
-          {t("addImage", { remaining: max - images.fields.length })}
-        </button>
-      </div>
+        }}
+      />
     </Card>
   )
 }
@@ -506,7 +508,8 @@ function VariantsSection({ form }: { form: Form }) {
     formState: { errors },
   } = form
   const variants = useFieldArray({ control, name: "variants" })
-  const rows = useWatch({ control, name: "variants" })
+  // Tạo mới: sản phẩm chưa có mã nên ảnh biến thể vào thư mục tạm, API chuyển khi lưu.
+  const upload = useSellerUpload()
 
   return (
     <Card
@@ -540,7 +543,7 @@ function VariantsSection({ form }: { form: Form }) {
           <FieldError message={errors.variantCriterion?.message} />
         </div>
         <div className="overflow-x-auto">
-          <table className="w-full min-w-[680px] border-collapse">
+          <table className="w-full min-w-[900px] border-collapse">
             <thead>
               <tr>
                 <th className={ui.th}>{tv("value")}</th>
@@ -556,7 +559,6 @@ function VariantsSection({ form }: { form: Form }) {
             <tbody>
               {variants.fields.map((field, index) => {
                 const path = `variants.${index}` as const
-                const image = rows[index]?.imageUrl.trim() ?? ""
                 const imageError = errorAt(errors, `${path}.imageUrl`)
                 return (
                   <tr
@@ -582,21 +584,22 @@ function VariantsSection({ form }: { form: Form }) {
                       <FieldError message={errorAt(errors, `${path}.name`)} />
                     </td>
                     <td className="px-2 py-2">
-                      <div className="flex items-center gap-2">
-                        <ImagePreview
-                          src={image && !imageError ? image : null}
-                          alt={tv("imageLabel", { index: index + 1 })}
-                          className="size-10"
-                        />
-                        <input
-                          className={cn(ui.input, "h-10 w-36")}
-                          inputMode="url"
-                          placeholder={tv("imagePlaceholder")}
-                          aria-label={tv("imageLabel", { index: index + 1 })}
-                          aria-invalid={!!imageError}
-                          {...register(`${path}.imageUrl`)}
-                        />
-                      </div>
+                      <Controller
+                        control={control}
+                        name={`${path}.imageUrl`}
+                        render={({ field: image }) => (
+                          <MediaUpload
+                            {...upload}
+                            className="w-56"
+                            label={tv("imageLabel", { index: index + 1 })}
+                            hideLabel
+                            purpose="variant-image"
+                            value={image.value.trim() || null}
+                            onChange={(next) => image.onChange(next ?? "")}
+                            aria-invalid={!!imageError}
+                          />
+                        )}
+                      />
                       <FieldError message={imageError} />
                     </td>
                     <td className="px-2 py-2">
@@ -675,7 +678,7 @@ function CompletionCard({
     { key: "checkDescription", done: !!values.description?.trim() },
     {
       key: "checkImage",
-      done: (values.imageUrls ?? []).some((row) => row.url?.trim()),
+      done: (values.imageUrls ?? []).some((url) => url?.trim()),
     },
     { key: "checkVariant", done: validVariants > 0 },
   ] as const
@@ -729,7 +732,7 @@ function PreviewCard({
   const values = useWatch({ control: form.control })
   const cover =
     (values.imageUrls ?? [])
-      .map((row) => row.url?.trim() ?? "")
+      .map((url) => url?.trim() ?? "")
       .find((url) => shop.productsCreateBodyImageUrlsItemRegExp.test(url)) ??
     null
   const prices = product

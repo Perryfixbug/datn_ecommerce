@@ -34,6 +34,7 @@ const ACCOUNT_SCOPES = new Set([
   "support",
   "reports",
   "complaints",
+  "uploads",
 ])
 
 export function isPublicPath(segments: string[], method: string): boolean {

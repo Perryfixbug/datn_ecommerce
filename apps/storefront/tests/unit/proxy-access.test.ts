@@ -64,6 +64,7 @@ describe("forwardsAccessToken", () => {
       "support",
       "reports",
       "complaints",
+      "uploads",
     ]) {
       expect(forwardsAccessToken(["v1", scope])).toBe(true)
     }
@@ -76,5 +77,13 @@ describe("forwardsAccessToken", () => {
 
   it("không gắn token phiên người mua cho endpoint kênh người bán", () => {
     expect(forwardsAccessToken(seg("v1/seller/stores"))).toBe(false)
+  })
+})
+
+describe("xin chữ ký tải ảnh", () => {
+  it("cần phiên người mua và gắn access token", () => {
+    const signature = seg("v1/uploads/signature")
+    expect(isPublicPath(signature, "POST")).toBe(false)
+    expect(forwardsAccessToken(signature)).toBe(true)
   })
 })

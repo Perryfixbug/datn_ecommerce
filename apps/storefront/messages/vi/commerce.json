@@ -262,10 +262,8 @@
       "reasonPlaceholder": "Ví dụ: Sản phẩm bị lỗi, sai mô tả",
       "detail": "Mô tả chi tiết",
       "detailPlaceholder": "Mô tả tình trạng sản phẩm",
-      "evidence": "URL ảnh/video bằng chứng",
-      "evidenceCount": "({count}/{max})",
-      "evidencePlaceholder": "https://…",
-      "evidenceHint": "Mỗi dòng một URL https hoặc đường dẫn bắt đầu bằng /, tối đa {max} URL.",
+      "evidence": "Ảnh bằng chứng",
+      "evidenceHint": "Tải lên 1–{max} ảnh rõ tình trạng sản phẩm.",
       "bearer": "Bên chịu phí gửi trả",
       "bearers": {
         "NguoiBan": "Cửa hàng",
@@ -276,7 +274,7 @@
       "invalid": {
         "reason": "Nhập lý do (tối đa 200 ký tự).",
         "description": "Nhập mô tả (tối đa 2000 ký tự).",
-        "evidenceUrls": "Cần 1–6 URL hợp lệ.",
+        "evidenceUrls": "Cần 1–6 ảnh bằng chứng.",
         "returnShippingFeeBearer": "Chọn bên chịu phí gửi trả."
       },
       "cancel": "Quay lại",

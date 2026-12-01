@@ -7,7 +7,8 @@ import type {
 } from "./catalog-types"
 
 // Cây danh mục cửa hàng tối đa hai cấp (quyết định R-02). Xóa danh mục cha sẽ
-// xóa danh mục con và liên kết sản phẩm, sản phẩm vẫn được giữ.
+// xóa danh mục con và liên kết sản phẩm, sản phẩm vẫn được giữ. Sản phẩm của
+// danh mục con luôn thuộc danh mục cha (API tự gắn/gỡ theo quy tắc này).
 
 export type CategoryNode = {
   category: SellerCatalogCategory
@@ -38,12 +39,14 @@ export function buildCategoryTree(
   }))
 }
 
-/** Số sản phẩm của nhánh: danh mục cha cộng thêm các danh mục con. */
+/**
+ * Số sản phẩm khác nhau của nhánh. Sản phẩm của danh mục con cũng thuộc danh mục
+ * cha nên không cộng dồn số đếm mà lấy hợp các ID sản phẩm.
+ */
 export function branchProductCount(node: CategoryNode): number {
-  return node.children.reduce(
-    (sum, child) => sum + child.productCount,
-    node.category.productCount
-  )
+  return new Set(
+    [node.category, ...node.children].flatMap((item) => item.productIds)
+  ).size
 }
 
 function hasChildren(
@@ -94,7 +97,6 @@ export const categoryFormSchema = z.object({
     .min(1, err("required"))
     .max(shop.catalogCategoriesCreateBodyNameMax, err("tooLong")),
   parentId: z.string(),
-  replaceProducts: z.boolean(),
   productIds: z
     .array(z.string())
     .max(shop.catalogCategoriesCreateBodyProductIdsMax, err("productsMax")),
@@ -104,18 +106,17 @@ export type CategoryFormValues = z.input<typeof categoryFormSchema>
 export const CATEGORY_NAME_MAX = shop.catalogCategoriesCreateBodyNameMax
 
 export function emptyCategoryForm(parentId = ""): CategoryFormValues {
-  return { name: "", parentId, replaceProducts: true, productIds: [] }
+  return { name: "", parentId, productIds: [] }
 }
 
+/** Form sửa khởi tạo với đúng các sản phẩm đang gắn trực tiếp vào danh mục. */
 export function categoryToFormValues(
   category: SellerCatalogCategory
 ): CategoryFormValues {
   return {
     name: category.name,
     parentId: category.parentId ?? "",
-    // API không trả danh sách sản phẩm của danh mục nên mặc định giữ nguyên liên kết.
-    replaceProducts: false,
-    productIds: [],
+    productIds: [...category.productIds],
   }
 }
 
@@ -129,15 +130,49 @@ export function toCategoryInput(
   }
 }
 
-/** `productIds` thay thế toàn bộ liên kết nên chỉ gửi khi người bán chọn thay. */
+function sameIds(a: string[], b: string[]): boolean {
+  const left = new Set(a)
+  const right = new Set(b)
+  return left.size === right.size && [...left].every((id) => right.has(id))
+}
+
+/**
+ * `productIds` là danh sách đầy đủ thay thế liên kết hiện tại; chỉ gửi khi người
+ * bán đổi lựa chọn để việc đổi tên không ghi lại liên kết sản phẩm.
+ */
 export function toCategoryUpdate(
-  values: CategoryFormValues
+  values: CategoryFormValues,
+  current: SellerCatalogCategory
 ): SellerCatalogCategoryUpdate {
+  const productIds = [...new Set(values.productIds)]
   return {
     name: values.name.trim(),
     parentId: values.parentId || null,
-    ...(values.replaceProducts
-      ? { productIds: [...new Set(values.productIds)] }
-      : {}),
+    ...(sameIds(productIds, current.productIds) ? {} : { productIds }),
   }
+}
+
+/**
+ * Bật/tắt danh mục shop của sản phẩm theo đúng quy tắc API: chọn danh mục con thì
+ * chọn luôn danh mục cha; bỏ danh mục cha thì bỏ luôn các danh mục con.
+ */
+export function toggleShopCategory(
+  items: SellerCatalogCategory[],
+  selected: string[],
+  categoryId: string
+): string[] {
+  const next = new Set(selected)
+  if (next.has(categoryId)) {
+    next.delete(categoryId)
+    for (const item of items)
+      if (item.parentId === categoryId) next.delete(item.categoryId)
+  } else {
+    next.add(categoryId)
+    const parentId = items.find(
+      (item) => item.categoryId === categoryId
+    )?.parentId
+    if (parentId && items.some((item) => item.categoryId === parentId))
+      next.add(parentId)
+  }
+  return [...next]
 }

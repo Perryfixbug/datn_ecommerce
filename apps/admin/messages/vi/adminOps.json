@@ -102,6 +102,19 @@
         "code": "Mã số thuế",
         "company": "Tên hộ/doanh nghiệp"
       },
+      "identity": {
+        "title": "Giấy tờ định danh",
+        "subtitle": "Đối chiếu CCCD của chủ cửa hàng trước khi duyệt",
+        "number": "Số CCCD",
+        "front": "Mặt trước",
+        "back": "Mặt sau",
+        "unavailable": "Không có ảnh",
+        "imagesHidden": "Ảnh CCCD chỉ hiển thị cho nhân viên có quyền duyệt cửa hàng, hoặc người bán chưa cung cấp.",
+        "enlarge": "Phóng to ảnh CCCD {side}",
+        "dialogDescription": "Ảnh CCCD do người bán tải lên, chỉ dùng để đối chiếu hồ sơ.",
+        "openNewTab": "Mở trong tab mới",
+        "close": "Đóng"
+      },
       "owner": {
         "title": "Chủ sở hữu",
         "subtitle": "Thông tin nhạy cảm đã được che một phần",

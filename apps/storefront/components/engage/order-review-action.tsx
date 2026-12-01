@@ -21,10 +21,11 @@ import { useId, useState } from "react"
 import { toast } from "sonner"
 
 import { LineThumb } from "@/components/commerce/commerce-ui"
+import { BuyerMediaUploadList } from "@/components/media/buyer-media-upload"
 
 import {
-  parseUrlList,
   readEngageError,
+  urlListValid,
   validRating,
   validText,
 } from "./engage-helpers"
@@ -39,7 +40,6 @@ import {
   Stars,
   useEngageErrorText,
 } from "./engage-ui"
-import { UrlListField } from "./url-list-field"
 
 type Status = ShopOrderReviewsGetOrderReviewStatusQueryResult
 type OwnReview = NonNullable<Status["storeReview"]>
@@ -59,9 +59,12 @@ const URL_LIMITS = {
  */
 export function OrderReviewAction({
   orderId,
+  orderCode,
   storeId,
 }: {
   orderId: string
+  /** Mã đơn shop (DS…), dùng làm thư mục ảnh đánh giá khi tải lên. */
+  orderCode: string
   storeId: string
 }) {
   const t = useTranslations("engage.orderReview")
@@ -121,6 +124,7 @@ export function OrderReviewAction({
                 ) : data.canReview ? (
                   <ReviewForm
                     orderId={orderId}
+                    orderCode={orderCode}
                     storeId={storeId}
                     variantId={line.variantId}
                   />
@@ -136,7 +140,11 @@ export function OrderReviewAction({
               {data.storeReview ? (
                 <SubmittedReview review={data.storeReview} />
               ) : data.canReview ? (
-                <ReviewForm orderId={orderId} storeId={storeId} />
+                <ReviewForm
+                  orderId={orderId}
+                  orderCode={orderCode}
+                  storeId={storeId}
+                />
               ) : (
                 <p className="text-xs text-[#6b6863]">{t("closed")}</p>
               )}
@@ -187,10 +195,12 @@ function SubmittedReview({ review }: { review: OwnReview }) {
 /** Form đánh giá một dòng biến thể (có variantId) hoặc cửa hàng (không có). */
 function ReviewForm({
   orderId,
+  orderCode,
   storeId,
   variantId,
 }: {
   orderId: string
+  orderCode: string
   storeId: string
   variantId?: string
 }) {
@@ -200,9 +210,9 @@ function ReviewForm({
   const id = useId()
   const [rating, setRating] = useState(0)
   const [content, setContent] = useState("")
-  const [urlText, setUrlText] = useState("")
+  const [urls, setUrls] = useState<string[]>([])
   const [formError, setFormError] = useState<string>()
-  const urls = parseUrlList(urlText, URL_LIMITS)
+  const urlsOk = urlListValid(urls, URL_LIMITS)
   const callbacks = {
     onSuccess: async () => {
       toast.success(t("success"))
@@ -230,8 +240,7 @@ function ReviewForm({
     mutation: callbacks,
   })
   const pending = productReview.isPending || storeReview.isPending
-  const valid =
-    validRating(rating) && validText(content, CONTENT_MAX) && urls.ok
+  const valid = validRating(rating) && validText(content, CONTENT_MAX) && urlsOk
 
   return (
     <form
@@ -244,7 +253,7 @@ function ReviewForm({
         const body = {
           rating,
           content: content.trim(),
-          ...(urls.urls.length ? { imageUrls: urls.urls } : {}),
+          ...(urls.length ? { imageUrls: urls } : {}),
         }
         if (variantId)
           productReview.mutate({
@@ -273,12 +282,15 @@ function ReviewForm({
             onChange={(event) => setContent(event.target.value)}
           />
         </div>
-        <UrlListField
+        <BuyerMediaUploadList
+          purpose="review-image"
+          context={{ orderCode }}
           label={t("images")}
-          value={urlText}
-          onChange={setUrlText}
+          value={urls}
+          onChange={setUrls}
           max={URL_LIMITS.max}
-          result={urls}
+          disabled={pending}
+          invalid={!urlsOk}
         />
       </fieldset>
       {formError && <FieldHint error>{formError}</FieldHint>}

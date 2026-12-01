@@ -8,14 +8,19 @@ import {
   useSellerStoresGetStore,
   useSellerStoresUpdateStore,
 } from "@shared/api-client/shop"
+import { MediaUpload } from "@shared/ui/components/media-upload"
 import { useQueryClient } from "@tanstack/react-query"
 import { Store } from "lucide-react"
 import { useTranslations } from "next-intl"
 import { useSearchParams } from "next/navigation"
-import { useEffect } from "react"
-import { useForm, useWatch } from "react-hook-form"
+import { useEffect, useState } from "react"
+import { Controller, useForm, useWatch } from "react-hook-form"
 import { toast } from "sonner"
 
+import {
+  OwnerProfileLink,
+  OwnerProfileRequiredNotice,
+} from "./owner-profile-fields"
 import {
   storeInfoFormSchema,
   toStoreInfoFormValues,
@@ -45,6 +50,7 @@ import {
   sellerButton,
   sellerField,
 } from "./seller-ui"
+import { useSellerUpload } from "./use-seller-upload"
 
 const FORM_ID = "seller-store-info-form"
 
@@ -94,6 +100,7 @@ function StoreInfoContent({
     defaultValues: toStoreInfoFormValues(store),
   })
   const { register, handleSubmit, formState, reset, setError, control } = form
+  const upload = useSellerUpload({ storeCode: store.code })
 
   // Đồng bộ lại form khi dữ liệu máy chủ đổi (sau lưu hoặc đổi cửa hàng).
   useEffect(() => {
@@ -126,14 +133,23 @@ function StoreInfoContent({
       },
     },
   })
+  const [ownerRequired, setOwnerRequired] = useState(false)
   const submission = useSellerStoreSubmissionSubmit({
     mutation: {
+      onMutate: () => setOwnerRequired(false),
       onSuccess: async () => {
         toast.success(t("stores.submitted"))
         await invalidate()
       },
-      onError: (error) =>
-        toast.error(errorMessage(error, t("stores.submitFailed"))),
+      onError: (error) => {
+        // Thiếu hồ sơ chủ (thuế, CCCD): dẫn sang trang hồ sơ chủ.
+        if (getSellerErrorInfo(error).code === "OWNER_PROFILE_REQUIRED") {
+          setOwnerRequired(true)
+          toast.error(t("ownerProfile.required"))
+          return
+        }
+        toast.error(errorMessage(error, t("stores.submitFailed")))
+      },
     },
   })
 
@@ -257,18 +273,25 @@ function StoreInfoContent({
                 <label htmlFor="store-image" className={sellerField.label}>
                   {t("storeInfo.imageUrl")}
                 </label>
-                <input
-                  id="store-image"
-                  type="url"
-                  placeholder="https://"
-                  className={sellerField.input}
-                  aria-invalid={Boolean(formState.errors.imageUrl)}
-                  aria-describedby="store-image-hint store-image-error"
-                  {...register("imageUrl")}
+                <Controller
+                  control={control}
+                  name="imageUrl"
+                  render={({ field }) => (
+                    <MediaUpload
+                      {...upload}
+                      id="store-image"
+                      label={t("storeInfo.imageUrl")}
+                      hideLabel
+                      hint={t("storeInfo.imageHint")}
+                      purpose="store-image"
+                      value={field.value || null}
+                      onChange={(next) => field.onChange(next ?? "")}
+                      disabled={update.isPending}
+                      aria-invalid={Boolean(formState.errors.imageUrl)}
+                      aria-describedby="store-image-error"
+                    />
+                  )}
                 />
-                <p id="store-image-hint" className={sellerField.hint}>
-                  {t("storeInfo.imageHint")}
-                </p>
                 <p id="store-image-error" className={sellerField.error}>
                   {errorText(formState.errors.imageUrl?.message)}
                 </p>
@@ -350,6 +373,12 @@ function StoreInfoContent({
                       ? t("stores.resubmit")
                       : t("stores.submit")}
                 </button>
+              )}
+              {ownerRequired && <OwnerProfileRequiredNotice />}
+              {store.verificationStatus !== "DaXacMinh" && (
+                <div>
+                  <OwnerProfileLink />
+                </div>
               )}
             </div>
           </SellerCard>

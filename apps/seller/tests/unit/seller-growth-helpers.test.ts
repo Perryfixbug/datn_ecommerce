@@ -353,6 +353,25 @@ describe("form video ngắn", () => {
     ).toMatchObject({ title: "tooLong", caption: "tooLong" })
   })
 
+  it("ảnh bìa tùy chọn: để trống gửi null", () => {
+    const result = buildVideoInput({
+      ...emptyVideoForm(),
+      title: "Ghế",
+      videoUrl: "https://res.cloudinary.com/demo/video/upload/v1/a.mp4",
+      coverImageUrl: "  ",
+    })
+    expect(result).toEqual({
+      errors: {},
+      data: {
+        title: "Ghế",
+        caption: null,
+        videoUrl: "https://res.cloudinary.com/demo/video/upload/v1/a.mp4",
+        coverImageUrl: null,
+        productIds: [],
+      },
+    })
+  })
+
   it("dựng form từ video và kiểm tra URL xem trước", () => {
     expect(
       videoFormFrom({

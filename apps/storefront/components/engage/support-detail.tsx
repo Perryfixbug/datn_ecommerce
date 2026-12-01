@@ -16,13 +16,14 @@ import { useId, useState, type ReactNode } from "react"
 import { toast } from "sonner"
 
 import { BackLink } from "@/components/commerce/commerce-ui"
+import { BuyerMediaUploadList } from "@/components/media/buyer-media-upload"
 import { Link } from "@/i18n/navigation"
 
 import {
   evidenceInput,
-  parseUrlList,
   readEngageError,
   remainingEvidenceSlots,
+  urlListValid,
 } from "./engage-helpers"
 import {
   engageField,
@@ -33,7 +34,6 @@ import {
   useEngageErrorText,
 } from "./engage-ui"
 import { StatusBadge } from "./support-list"
-import { UrlListField } from "./url-list-field"
 
 type Detail = ShopSupportCasesGetSupportCaseByCodeQueryResult
 
@@ -258,10 +258,10 @@ function EvidenceForm({ detail }: { detail: Detail }) {
   const client = useQueryClient()
   const id = useId()
   const [note, setNote] = useState("")
-  const [urlText, setUrlText] = useState("")
+  const [urls, setUrls] = useState<string[]>([])
   const [formError, setFormError] = useState<string>()
   const remaining = remainingEvidenceSlots(detail.evidence, EVIDENCE_MAX)
-  const urls = parseUrlList(urlText, {
+  const urlsOk = urlListValid(urls, {
     max: remaining,
     itemMax: shop.shopSupportCasesAddCaseEvidenceBodyEvidenceUrlsItemMax,
     pattern: shop.shopSupportCasesAddCaseEvidenceBodyEvidenceUrlsItemRegExp,
@@ -270,7 +270,7 @@ function EvidenceForm({ detail }: { detail: Detail }) {
     mutation: {
       onSuccess: async () => {
         setNote("")
-        setUrlText("")
+        setUrls([])
         toast.success(t("evidenceAdded"))
         await Promise.all([
           client.invalidateQueries({
@@ -297,7 +297,7 @@ function EvidenceForm({ detail }: { detail: Detail }) {
       },
     },
   })
-  const body = urls.ok ? evidenceInput({ note, evidenceUrls: urls.urls }) : null
+  const body = urlsOk ? evidenceInput({ note, evidenceUrls: urls }) : null
   const noteOk = note.trim().length <= NOTE_MAX
 
   return (
@@ -327,13 +327,17 @@ function EvidenceForm({ detail }: { detail: Detail }) {
             onChange={(event) => setNote(event.target.value)}
           />
         </div>
+        {/* Hồ sơ đã có mã: ảnh vào thẳng thư mục bằng chứng của hồ sơ. */}
         {remaining > 0 && (
-          <UrlListField
+          <BuyerMediaUploadList
+            purpose="evidence"
+            context={{ caseCode: detail.caseCode }}
             label={t("evidenceUrls")}
-            value={urlText}
-            onChange={setUrlText}
+            value={urls}
+            onChange={setUrls}
             max={remaining}
-            result={urls}
+            disabled={add.isPending}
+            invalid={!urlsOk}
           />
         )}
       </fieldset>

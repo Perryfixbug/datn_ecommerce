@@ -2,6 +2,8 @@ import { fireEvent, render, screen, waitFor } from "@testing-library/react"
 import { NextIntlClientProvider } from "next-intl"
 import type { ReactNode } from "react"
 import { afterEach, expect, it, vi } from "vitest"
+import { QueryClient, QueryClientProvider } from "@tanstack/react-query"
+import type { ReactElement } from "react"
 
 import { LoginForm } from "@/components/account/login-form"
 
@@ -28,8 +30,20 @@ afterEach(() => {
   replace.mockReset()
 })
 
+// Cache dùng chung giữa các lần render trong file; xoá sau mỗi test.
+const client = new QueryClient()
+afterEach(() => client.clear())
+
+function renderWithClient(ui: ReactElement) {
+  return render(ui, {
+    wrapper: ({ children }) => (
+      <QueryClientProvider client={client}>{children}</QueryClientProvider>
+    ),
+  })
+}
+
 function renderForm() {
-  render(
+  renderWithClient(
     <NextIntlClientProvider locale="vi" messages={account}>
       <LoginForm />
     </NextIntlClientProvider>
@@ -68,9 +82,12 @@ it("người mua đăng nhập thành công thì về trang chủ", async () => 
     "fetch",
     vi.fn(async () => Response.json({ user: { role: "NguoiMua" } }))
   )
+  // Hồi quy: dữ liệu của phiên trước không được còn lại sau khi đăng nhập.
+  client.setQueryData(["/api/v1/me"], { name: "Tài khoản trước" })
   renderForm()
 
   await waitFor(() => expect(replace).toHaveBeenCalledWith("/"))
+  expect(client.getQueryData(["/api/v1/me"])).toBeUndefined()
   expect(
     screen.queryByRole("link", { name: "Đi tới Kênh Người Bán" })
   ).not.toBeInTheDocument()
@@ -78,7 +95,7 @@ it("người mua đăng nhập thành công thì về trang chủ", async () => 
 
 // Hồi quy: khung lỗi rỗng từng hiện sẵn phía trên nút đăng nhập.
 it("không hiện khung lỗi khi chưa có thông báo", () => {
-  render(
+  renderWithClient(
     <NextIntlClientProvider locale="vi" messages={account}>
       <LoginForm />
     </NextIntlClientProvider>

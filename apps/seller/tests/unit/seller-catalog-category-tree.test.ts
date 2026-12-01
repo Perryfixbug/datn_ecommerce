@@ -11,20 +11,27 @@ import {
   parentOptions,
   toCategoryInput,
   toCategoryUpdate,
+  toggleShopCategory,
 } from "@/components/seller-catalog/category-tree"
 
 const category = (
   categoryId: string,
   name: string,
   parentId: string | null = null,
-  productCount = 0
-): SellerCatalogCategory => ({ categoryId, name, parentId, productCount })
+  productIds: string[] = []
+): SellerCatalogCategory => ({
+  categoryId,
+  name,
+  parentId,
+  productCount: productIds.length,
+  productIds,
+})
 
 const items = [
-  category("1", "Phòng khách", null, 2),
-  category("2", "Ghế", "1", 14),
-  category("3", "Phòng ngủ", null, 16),
-  category("4", "Mồ côi", "99", 1),
+  category("1", "Phòng khách", null, ["10", "11", "12"]),
+  category("2", "Ghế", "1", ["11", "12"]),
+  category("3", "Phòng ngủ", null, ["13"]),
+  category("4", "Mồ côi", "99", ["14"]),
 ]
 
 describe("cây danh mục hai cấp", () => {
@@ -36,7 +43,8 @@ describe("cây danh mục hai cấp", () => {
       "4",
     ])
     expect(tree[0]!.children.map((child) => child.categoryId)).toEqual(["2"])
-    expect(branchProductCount(tree[0]!)).toBe(16)
+    // Sản phẩm của danh mục con đã thuộc danh mục cha nên không bị đếm hai lần.
+    expect(branchProductCount(tree[0]!)).toBe(3)
   })
 
   it("chỉ cho chọn danh mục gốc khác chính nó làm cha", () => {
@@ -82,23 +90,48 @@ describe("form danh mục", () => {
       toCategoryInput({
         name: " Ghế thư giãn ",
         parentId: "",
-        replaceProducts: true,
         productIds: ["5", "5", "6"],
       })
     ).toEqual({ name: "Ghế thư giãn", parentId: null, productIds: ["5", "6"] })
   })
 
-  it("chỉ gửi productIds khi người bán chọn thay danh sách", () => {
+  it("form sửa chọn sẵn sản phẩm hiện có và chỉ gửi productIds khi đổi lựa chọn", () => {
     const values = categoryToFormValues(items[1]!)
     expect(values).toEqual({
       name: "Ghế",
       parentId: "1",
-      replaceProducts: false,
+      productIds: ["11", "12"],
+    })
+    expect(toCategoryUpdate(values, items[1]!)).toEqual({
+      name: "Ghế",
+      parentId: "1",
+    })
+    // Cùng tập sản phẩm theo thứ tự khác vẫn là không đổi.
+    expect(
+      toCategoryUpdate({ ...values, productIds: ["12", "11"] }, items[1]!)
+    ).toEqual({ name: "Ghế", parentId: "1" })
+    expect(
+      toCategoryUpdate({ ...values, productIds: ["12", "7", "7"] }, items[1]!)
+    ).toEqual({ name: "Ghế", parentId: "1", productIds: ["12", "7"] })
+    expect(toCategoryUpdate({ ...values, productIds: [] }, items[1]!)).toEqual({
+      name: "Ghế",
+      parentId: "1",
       productIds: [],
     })
-    expect(toCategoryUpdate(values)).toEqual({ name: "Ghế", parentId: "1" })
-    expect(
-      toCategoryUpdate({ ...values, replaceProducts: true, productIds: ["7"] })
-    ).toEqual({ name: "Ghế", parentId: "1", productIds: ["7"] })
+  })
+})
+
+describe("chọn danh mục shop cho sản phẩm", () => {
+  it("chọn danh mục con thì chọn luôn danh mục cha", () => {
+    expect(toggleShopCategory(items, [], "2")).toEqual(["2", "1"])
+    expect(toggleShopCategory(items, ["1"], "2")).toEqual(["1", "2"])
+    expect(toggleShopCategory(items, ["3"], "1")).toEqual(["3", "1"])
+    // Danh mục mồ côi (cha không còn) chỉ chọn chính nó.
+    expect(toggleShopCategory(items, [], "4")).toEqual(["4"])
+  })
+
+  it("bỏ danh mục cha thì bỏ luôn danh mục con; bỏ con giữ cha", () => {
+    expect(toggleShopCategory(items, ["1", "2", "3"], "1")).toEqual(["3"])
+    expect(toggleShopCategory(items, ["1", "2"], "2")).toEqual(["1"])
   })
 })
