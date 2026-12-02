@@ -88,79 +88,95 @@ const two = [
   { storeId: "8", name: "Gỗ Mộc Hà Nội" },
 ]
 
+// Hook pre-push chạy nhiều bộ test song song trên máy ít RAM: chờ lâu hơn mặc
+// định 1 giây để tránh lỗi chập chờn.
+const WAIT = { timeout: 4000 }
+
 const cookieStore = () => readSelectedStoreCookie(document.cookie)
 
-describe("cửa hàng đang chọn lưu trong cookie phiên", () => {
-  it("đổi cửa hàng: ghi cookie, giữ bộ lọc, bỏ con trỏ và không gắn ?store", async () => {
-    stores(two)
-    nav.search.value = "status=ChoXacNhan&cursor=abc"
-    render(<StoreFilter />, "7")
+describe(
+  "cửa hàng đang chọn lưu trong cookie phiên",
+  { timeout: 15_000 },
+  () => {
+    it("đổi cửa hàng: ghi cookie, giữ bộ lọc, bỏ con trỏ và không gắn ?store", async () => {
+      stores(two)
+      nav.search.value = "status=ChoXacNhan&cursor=abc"
+      render(<StoreFilter />, "7")
 
-    const trigger = await screen.findByRole("combobox", { name: "Cửa hàng" })
-    expect(trigger).toHaveTextContent("Nội thất Ánh Dương")
-    fireEvent.keyDown(trigger, { key: "Enter" })
-    fireEvent.click(
-      await screen.findByRole("option", { name: "Gỗ Mộc Hà Nội" })
-    )
+      const trigger = await screen.findByRole(
+        "combobox",
+        { name: "Cửa hàng" },
+        WAIT
+      )
+      expect(trigger).toHaveTextContent("Nội thất Ánh Dương")
+      fireEvent.keyDown(trigger, { key: "Enter" })
+      fireEvent.click(
+        await screen.findByRole("option", { name: "Gỗ Mộc Hà Nội" }, WAIT)
+      )
 
-    expect(cookieStore()).toBe("8")
-    expect(screen.getByLabelText("current")).toHaveTextContent("8")
-    expect(nav.replace).toHaveBeenCalledWith({
-      pathname: "/orders",
-      query: { status: "ChoXacNhan" },
+      expect(cookieStore()).toBe("8")
+      expect(screen.getByLabelText("current")).toHaveTextContent("8")
+      expect(nav.replace).toHaveBeenCalledWith({
+        pathname: "/orders",
+        query: { status: "ChoXacNhan" },
+      })
+      expect(nav.refresh).toHaveBeenCalled()
     })
-    expect(nav.refresh).toHaveBeenCalled()
-  })
 
-  it("đổi cửa hàng ở trang chi tiết thì về trang danh sách của khu vực", async () => {
-    stores(two)
-    nav.pathname.value = "/orders/55"
-    render(<StoreFilter />, "7")
+    it("đổi cửa hàng ở trang chi tiết thì về trang danh sách của khu vực", async () => {
+      stores(two)
+      nav.pathname.value = "/orders/55"
+      render(<StoreFilter />, "7")
 
-    const trigger = await screen.findByRole("combobox", { name: "Cửa hàng" })
-    fireEvent.keyDown(trigger, { key: "Enter" })
-    fireEvent.click(
-      await screen.findByRole("option", { name: "Gỗ Mộc Hà Nội" })
-    )
+      const trigger = await screen.findByRole(
+        "combobox",
+        { name: "Cửa hàng" },
+        WAIT
+      )
+      fireEvent.keyDown(trigger, { key: "Enter" })
+      fireEvent.click(
+        await screen.findByRole("option", { name: "Gỗ Mộc Hà Nội" }, WAIT)
+      )
 
-    expect(nav.push).toHaveBeenCalledWith("/orders")
-    expect(nav.replace).not.toHaveBeenCalled()
-  })
+      expect(nav.push).toHaveBeenCalledWith("/orders")
+      expect(nav.replace).not.toHaveBeenCalled()
+    })
 
-  it("chưa chọn cửa hàng thì tự chọn cửa hàng đầu tiên và tải lại trang", async () => {
-    stores(two)
-    render(<SellerSelectStore />)
+    it("chưa chọn cửa hàng thì tự chọn cửa hàng đầu tiên và tải lại trang", async () => {
+      stores(two)
+      render(<SellerSelectStore />)
 
-    await waitFor(() => expect(cookieStore()).toBe("7"))
-    expect(nav.refresh).toHaveBeenCalled()
-    expect(nav.replace).not.toHaveBeenCalled()
-  })
+      await waitFor(() => expect(cookieStore()).toBe("7"), WAIT)
+      expect(nav.refresh).toHaveBeenCalled()
+      expect(nav.replace).not.toHaveBeenCalled()
+    })
 
-  it("cookie trỏ tới cửa hàng không còn thuộc tài khoản thì chọn lại", async () => {
-    stores(two)
-    render(<SellerSelectStore />, "99")
+    it("cookie trỏ tới cửa hàng không còn thuộc tài khoản thì chọn lại", async () => {
+      stores(two)
+      render(<SellerSelectStore />, "99")
 
-    await waitFor(() => expect(cookieStore()).toBe("7"))
-    expect(screen.getByLabelText("current")).toHaveTextContent("7")
-  })
+      await waitFor(() => expect(cookieStore()).toBe("7"), WAIT)
+      expect(screen.getByLabelText("current")).toHaveTextContent("7")
+    })
 
-  it("chưa có cửa hàng nào thì dẫn sang Cửa hàng của tôi", async () => {
-    stores([])
-    render(<SellerSelectStore />)
+    it("chưa có cửa hàng nào thì dẫn sang Cửa hàng của tôi", async () => {
+      stores([])
+      render(<SellerSelectStore />)
 
-    expect(
-      await screen.findByRole("link", { name: "Cửa hàng của tôi" })
-    ).toHaveAttribute("href", "/stores")
-    expect(nav.refresh).not.toHaveBeenCalled()
-    expect(cookieStore()).toBeUndefined()
-  })
+      expect(
+        await screen.findByRole("link", { name: "Cửa hàng của tôi" }, WAIT)
+      ).toHaveAttribute("href", "/stores")
+      expect(nav.refresh).not.toHaveBeenCalled()
+      expect(cookieStore()).toBeUndefined()
+    })
 
-  it("đọc và ghi cookie chỉ nhận ID hợp lệ", () => {
-    expect(readSelectedStoreCookie("a=1; anha-seller.store=12")).toBe("12")
-    expect(readSelectedStoreCookie("anha-seller.store=abc")).toBeUndefined()
-    expect(selectedStoreCookieString("5")).toBe(
-      "anha-seller.store=5; Path=/; SameSite=Lax"
-    )
-    expect(selectedStoreCookieString(undefined)).toContain("Max-Age=0")
-  })
-})
+    it("đọc và ghi cookie chỉ nhận ID hợp lệ", () => {
+      expect(readSelectedStoreCookie("a=1; anha-seller.store=12")).toBe("12")
+      expect(readSelectedStoreCookie("anha-seller.store=abc")).toBeUndefined()
+      expect(selectedStoreCookieString("5")).toBe(
+        "anha-seller.store=5; Path=/; SameSite=Lax"
+      )
+      expect(selectedStoreCookieString(undefined)).toContain("Max-Age=0")
+    })
+  }
+)
