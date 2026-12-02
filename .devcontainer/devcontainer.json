@@ -1,0 +1,19 @@
+{
+  "name": "Anhà",
+  "image": "mcr.microsoft.com/devcontainers/javascript-node:1-24-bookworm",
+  "features": {
+    "ghcr.io/devcontainers/features/docker-in-docker:2": {
+      "dockerDashComposeVersion": "v2"
+    }
+  },
+  "postCreateCommand": "npx --yes pnpm@10.33.4 install --frozen-lockfile",
+  "forwardPorts": [3000, 3001, 3002],
+  "portsAttributes": {
+    "3000": { "label": "Anhà Người mua" },
+    "3001": { "label": "Anhà Người bán" },
+    "3002": { "label": "Anhà Admin" },
+    "4000": { "onAutoForward": "ignore" },
+    "55432": { "onAutoForward": "ignore" },
+    "6379": { "onAutoForward": "ignore" }
+  }
+}
