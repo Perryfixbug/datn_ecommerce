@@ -151,11 +151,6 @@ export function isExpired(failure: CommerceFailure) {
   return failure.kind === "conflict" && failure.code === "CHECKOUT_EXPIRED"
 }
 
-/** Phí giao 0 nghĩa là công thức phí giao chưa chốt (R-21). */
-export function shippingPending(fee: string) {
-  return fee === "0"
-}
-
 /** Số dòng sản phẩm của toàn báo giá. */
 export function quoteLineCount(quote: Pick<CheckoutQuote, "groups">) {
   return quote.groups.reduce((count, group) => count + group.items.length, 0)

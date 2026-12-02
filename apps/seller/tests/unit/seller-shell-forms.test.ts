@@ -2,46 +2,78 @@ import { describe, expect, it } from "vitest"
 
 import {
   passwordFormSchema,
+  storeInfoChangeFormSchema,
   storeInfoFormSchema,
   toDeviceAppearance,
   toDeviceDraft,
+  toStoreInfoChangeRequest,
   toStoreUpdateRequest,
   type DeviceDraft,
 } from "@/components/seller/seller-forms"
 
 describe("form thông tin cửa hàng", () => {
-  it("kiểm tra tên bắt buộc và URL ảnh", () => {
-    expect(
-      storeInfoFormSchema.safeParse({
-        name: "  ",
-        description: "",
-        imageUrl: "",
-      }).success
-    ).toBe(false)
+  it("kiểm tra URL ảnh và không còn trường tên", () => {
     const badUrl = storeInfoFormSchema.safeParse({
-      name: "Gỗ Việt",
       description: "",
       imageUrl: "http://a.vn/x.png",
     })
     expect(badUrl.success).toBe(false)
     expect(badUrl.error?.issues[0]?.message).toBe("url")
-    expect(
-      storeInfoFormSchema.safeParse({
-        name: "Gỗ Việt",
-        description: "",
-        imageUrl: "https://cdn.anha.vn/a.png",
-      }).success
-    ).toBe(true)
+    const ok = storeInfoFormSchema.safeParse({
+      name: "Gỗ Việt",
+      description: "",
+      imageUrl: "https://cdn.anha.vn/a.png",
+    })
+    expect(ok.success).toBe(true)
+    expect(ok.data).not.toHaveProperty("name")
   })
 
   it("gửi null khi xóa mô tả hoặc ảnh", () => {
     expect(
       toStoreUpdateRequest({
-        name: " Gỗ Việt ",
         description: "  ",
         imageUrl: "",
       })
-    ).toEqual({ name: "Gỗ Việt", description: null, imageUrl: null })
+    ).toEqual({ description: null, imageUrl: null })
+  })
+})
+
+describe("form yêu cầu đổi thông tin cửa hàng", () => {
+  const initial = {
+    name: "Gỗ Việt",
+    phone: "0901234567",
+    provinceCode: "01",
+    wardCode: "00004",
+    detail: "12 Kim Mã",
+  }
+
+  it("kiểm tra số điện thoại và trường bắt buộc", () => {
+    const result = storeInfoChangeFormSchema.safeParse({
+      ...initial,
+      phone: "123",
+      wardCode: "",
+    })
+    expect(result.success).toBe(false)
+    expect(result.error?.issues.map((issue) => issue.message)).toEqual([
+      "phone",
+      "required",
+    ])
+  })
+
+  it("chỉ gửi trường đã đổi, địa chỉ gửi đủ ba phần", () => {
+    expect(toStoreInfoChangeRequest({ ...initial }, initial)).toBeNull()
+    expect(
+      toStoreInfoChangeRequest({ ...initial, name: " Gỗ Mới " }, initial)
+    ).toEqual({ name: "Gỗ Mới" })
+    expect(
+      toStoreInfoChangeRequest(
+        { ...initial, phone: "0912345678", detail: " 5 Láng Hạ " },
+        initial
+      )
+    ).toEqual({
+      phone: "0912345678",
+      address: { provinceCode: "01", wardCode: "00004", detail: "5 Láng Hạ" },
+    })
   })
 })
 

@@ -8,6 +8,7 @@ import {
   getStoresGetAdminStoreQueryKey,
   getStoresListAdminStoresQueryKey,
   useStoresListAdminStores,
+  useStoresListStoreInfoChanges,
   useStoresUnlockAdminStore,
 } from "@shared/api-client/admin"
 import * as admin from "@shared/api-contract/admin"
@@ -41,16 +42,23 @@ import {
   fieldClass,
   pillOutline,
 } from "./ops-ui"
+import { InfoChangeList } from "./store-info-changes"
 
 const PAGE_SIZE = 10
 
 /** Số lượng gian hàng của một tab, lấy từ `total` của API (limit 1). */
 function TabCount({ tab }: { tab: StoreTab }) {
   const locale = useLocale()
-  const { data } = useStoresListAdminStores({
-    ...STORE_TAB_QUERY[tab],
-    limit: 1,
-  })
+  const stores = useStoresListAdminStores(
+    { ...STORE_TAB_QUERY[tab], limit: 1 },
+    { query: { enabled: tab !== "changes" } }
+  )
+  // Tab "Đổi thông tin" đếm yêu cầu đang chờ, không phải gian hàng.
+  const changes = useStoresListStoreInfoChanges(
+    { limit: 1 },
+    { query: { enabled: tab === "changes", retry: false } }
+  )
+  const data = tab === "changes" ? changes.data : stores.data
   if (!data) return null
   return (
     <span className="text-xs text-[#6b6863]">
@@ -74,7 +82,9 @@ export function StoreList({ tab, search }: { tab: StoreTab; search?: string }) {
     search,
     cursor: cursors.at(-1),
   }
-  const list = useStoresListAdminStores(params)
+  const list = useStoresListAdminStores(params, {
+    query: { enabled: tab !== "changes" },
+  })
 
   const unlock = useStoresUnlockAdminStore({
     mutation: {
@@ -141,30 +151,34 @@ export function StoreList({ tab, search }: { tab: StoreTab; search?: string }) {
         ))}
       </div>
 
-      <form role="search" className="flex flex-wrap gap-3" onSubmit={submit}>
-        <input
-          type="search"
-          aria-label={t("searchLabel")}
-          className={cn(fieldClass, "min-w-56 flex-1")}
-          placeholder={t("searchPlaceholder")}
-          value={input}
-          maxLength={admin.storesListAdminStoresQuerySearchMax}
-          onChange={(event) => setInput(event.target.value)}
-        />
-        <button type="submit" className={pillOutline}>
-          {tc("search")}
-        </button>
-      </form>
+      {tab === "changes" && <InfoChangeList />}
 
-      {list.isPending && (
+      {tab !== "changes" && (
+        <form role="search" className="flex flex-wrap gap-3" onSubmit={submit}>
+          <input
+            type="search"
+            aria-label={t("searchLabel")}
+            className={cn(fieldClass, "min-w-56 flex-1")}
+            placeholder={t("searchPlaceholder")}
+            value={input}
+            maxLength={admin.storesListAdminStoresQuerySearchMax}
+            onChange={(event) => setInput(event.target.value)}
+          />
+          <button type="submit" className={pillOutline}>
+            {tc("search")}
+          </button>
+        </form>
+      )}
+
+      {tab !== "changes" && list.isPending && (
         <div className={cardClass}>
           <OpsLoading label={t("loading")} />
         </div>
       )}
-      {list.isError && (
+      {tab !== "changes" && list.isError && (
         <OpsError error={list.error} onRetry={() => void list.refetch()} />
       )}
-      {data && range && (
+      {tab !== "changes" && data && range && (
         <>
           <div className={cn(cardClass, "overflow-x-auto")}>
             <table className="w-full min-w-[760px] text-left text-sm">

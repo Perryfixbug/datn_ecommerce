@@ -26,8 +26,7 @@
       "shipping": "Shipping fee",
       "discount": "Store voucher discount",
       "total": "Total",
-      "shippingPending": "₫0 (not final)",
-      "shippingPendingHint": "The shipping fee formula is not final yet; it is currently ₫0."
+      "shippingFree": "Free"
     },
     "checkout": {
       "addressTitle": "Shipping address",

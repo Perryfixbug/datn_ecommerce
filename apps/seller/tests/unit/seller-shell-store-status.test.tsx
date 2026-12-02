@@ -31,6 +31,7 @@ const store: SellerStoreDetails = {
   address: "Số 1",
   phone: "0900000000",
   rejectionReason: null,
+  infoChange: null,
 }
 
 function renderControl(value: SellerStoreDetails) {

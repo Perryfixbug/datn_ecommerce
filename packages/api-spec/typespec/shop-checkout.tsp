@@ -10,6 +10,9 @@ namespace Furniture.Shop.ShopCheckout;
 alias Account = Furniture.Shop.BuyerAccount;
 alias Id = Account.AddressId;
 alias Errors = Account.PrivateErrors | Account.Failure<400> | Account.Failure<409>;
+// 503 SHIPPING_UNAVAILABLE: chưa tính được phí giao GHN (chưa cấu hình, GHN lỗi hoặc
+// không khớp được địa chỉ); không có báo giá nên không đặt được, client báo thử lại.
+alias QuoteErrors = Errors | Account.Failure<503>;
 
 // Số tiền VND nguyên không âm, dùng chung với hợp đồng đơn hàng.
 alias Amount = Furniture.Shop.OrderCommon.Vnd;
@@ -122,7 +125,7 @@ model QuoteStoreGroup {
   items: QuoteLine[];
   @doc("Tổng tiền hàng sau giá sỉ.")
   subtotal: Amount;
-  @doc("Phí giao của đơn shop. Không bị voucher trừ. Công thức tính phí giao còn mở (R-21); hợp đồng giữ trường, backend trả giá trị đã tính.")
+  @doc("Phí giao GHN của đơn shop (từ địa chỉ cửa hàng tới địa chỉ nhận, theo khối lượng/kích thước các biến thể). Không bị voucher trừ.")
   shippingFee: Amount;
   voucher: AppliedVoucher | null;
   @doc("Giảm giá của voucher shop, tính trên subtotal, không vượt subtotal và maxDiscount.")
@@ -140,7 +143,7 @@ model CheckoutQuote {
   @minItems(1) groups: QuoteStoreGroup[];
   @doc("Tổng tiền hàng của mọi nhóm.")
   subtotal: Amount;
-  @doc("Tổng phí giao của mọi nhóm; công thức phí giao còn mở (R-21).")
+  @doc("Tổng phí giao GHN của mọi nhóm.")
   shippingFee: Amount;
   @doc("Tổng giảm giá voucher của mọi nhóm.")
   discount: Amount;
@@ -265,19 +268,19 @@ model VnpayIpnAck {
 @useAuth(BearerAuth)
 interface Checkout {
   @doc("C-030/C-024/C-029: tạo báo giá từ các dòng giỏ đã chọn hoặc từ một biến thể mua ngay, kèm địa chỉ. Không giữ tồn.")
-  @post @route("/preview") preview(@body body: PreviewInput): CheckoutQuote | Errors;
+  @post @route("/preview") preview(@body body: PreviewInput): CheckoutQuote | QuoteErrors;
 
   @doc("C-031/C-032: đổi địa chỉ giao và tính lại phí giao, tổng tiền.")
-  @patch @route("/{checkoutId}/address") selectAddress(@path checkoutId: CheckoutId, @body body: AddressSelection): CheckoutQuote | Errors;
+  @patch @route("/{checkoutId}/address") selectAddress(@path checkoutId: CheckoutId, @body body: AddressSelection): CheckoutQuote | QuoteErrors;
 
   @doc("C-033: liệt kê voucher của một gian hàng trong báo giá kèm điều kiện áp dụng.")
   @get @route("/{checkoutId}/stores/{storeId}/vouchers") listStoreVouchers(@path checkoutId: CheckoutId, @path storeId: Id): CheckoutVoucherOptions | Errors;
 
   @doc("C-033: áp hoặc thay voucher cho đơn shop của gian hàng và tính lại báo giá.")
-  @post @route("/{checkoutId}/vouchers") applyVoucher(@path checkoutId: CheckoutId, @body body: VoucherApplication): CheckoutQuote | Errors;
+  @post @route("/{checkoutId}/vouchers") applyVoucher(@path checkoutId: CheckoutId, @body body: VoucherApplication): CheckoutQuote | QuoteErrors;
 
   @doc("C-033: gỡ voucher khỏi đơn shop của gian hàng.")
-  @delete @route("/{checkoutId}/vouchers/{storeId}") removeVoucher(@path checkoutId: CheckoutId, @path storeId: Id): CheckoutQuote | Errors;
+  @delete @route("/{checkoutId}/vouchers/{storeId}") removeVoucher(@path checkoutId: CheckoutId, @path storeId: Id): CheckoutQuote | QuoteErrors;
 
   @doc("C-035: storefront gửi lại tham số Return URL để đọc kết quả thanh toán của đơn thuộc người mua.")
   @get @route("/vnpay/return") verifyVnpayReturn(...VnpayParams): VnpayReturnResult | Errors;
@@ -295,7 +298,7 @@ interface CheckoutOrders {
     @pattern("^[A-Za-z0-9_-]+$")
     idempotencyKey: string,
     @body body: PlaceOrderInput,
-  ): OrderPlaced | QuoteConflict | Account.PrivateErrors | Account.Failure<400>;
+  ): OrderPlaced | QuoteConflict | Account.PrivateErrors | Account.Failure<400> | Account.Failure<503>;
 }
 
 @route("/api/v1/payments/vnpay/ipn")

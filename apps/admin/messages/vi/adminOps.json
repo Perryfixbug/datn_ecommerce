@@ -37,7 +37,8 @@
         "pending": "Chờ duyệt",
         "active": "Đang hoạt động",
         "paused": "Tạm đóng",
-        "locked": "Bị khóa"
+        "locked": "Bị khóa",
+        "changes": "Đổi thông tin"
       },
       "searchLabel": "Tìm gian hàng",
       "searchPlaceholder": "Tìm theo tên gian hàng hoặc mã shop",
@@ -158,6 +159,36 @@
         "approve": "Đã phê duyệt gian hàng.",
         "reject": "Đã từ chối hồ sơ gian hàng.",
         "lock": "Đã khóa gian hàng."
+      },
+      "infoChange": {
+        "title": "Yêu cầu đổi thông tin",
+        "subtitle": "Cửa hàng vẫn bán với thông tin hiện tại cho tới khi duyệt",
+        "field": "Thông tin",
+        "current": "Hiện tại",
+        "requested": "Đề nghị",
+        "fields": {
+          "name": "Tên gian hàng",
+          "phone": "Số điện thoại",
+          "address": "Địa chỉ"
+        },
+        "submittedAt": "Gửi lúc {time}",
+        "approve": "Duyệt thay đổi",
+        "reject": "Từ chối",
+        "approveTitle": "Duyệt đổi thông tin gian hàng",
+        "approveDescription": "Áp dụng thông tin mới cho “{name}”. Phí giao sẽ tính theo địa chỉ mới.",
+        "rejectTitle": "Từ chối yêu cầu đổi thông tin",
+        "rejectDescription": "“{name}” giữ nguyên thông tin hiện tại. Lý do được gửi cho người bán.",
+        "approved": "Đã duyệt thay đổi thông tin.",
+        "rejected": "Đã từ chối yêu cầu đổi thông tin.",
+        "listColumns": {
+          "store": "Gian hàng",
+          "changes": "Thay đổi",
+          "submitted": "Thời gian gửi",
+          "action": "Thao tác"
+        },
+        "review": "Xem & duyệt",
+        "empty": "Không có yêu cầu đổi thông tin nào đang chờ.",
+        "loading": "Đang tải yêu cầu đổi thông tin…"
       }
     },
     "accounts": {

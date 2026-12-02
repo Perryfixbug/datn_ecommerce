@@ -18,7 +18,7 @@ export interface ShopCheckoutQuoteStoreGroup {
   items: ShopCheckoutQuoteLine[]
   /** Tổng tiền hàng sau giá sỉ. */
   subtotal: OrderCommonVnd
-  /** Phí giao của đơn shop. Không bị voucher trừ. Công thức tính phí giao còn mở (R-21); hợp đồng giữ trường, backend trả giá trị đã tính. */
+  /** Phí giao GHN của đơn shop (từ địa chỉ cửa hàng tới địa chỉ nhận, theo khối lượng/kích thước các biến thể). Không bị voucher trừ. */
   shippingFee: OrderCommonVnd
   /** @nullable */
   voucher: ShopCheckoutAppliedVoucher | null

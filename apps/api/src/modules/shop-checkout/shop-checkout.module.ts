@@ -12,9 +12,16 @@ import {
 } from "./shop-checkout.controller.js"
 import { VnpayConfigService } from "./vnpay-config.service.js"
 import { VnpayPaymentService } from "./vnpay-payment.service.js"
+import { ShippingModule } from "../shipping/shipping.module.js"
 
 @Module({
-  imports: [DatabaseModule, AuthModule, ConfigModule, ShopOrdersModule],
+  imports: [
+    DatabaseModule,
+    AuthModule,
+    ConfigModule,
+    ShopOrdersModule,
+    ShippingModule,
+  ],
   controllers: [
     CheckoutController,
     CheckoutOrdersController,

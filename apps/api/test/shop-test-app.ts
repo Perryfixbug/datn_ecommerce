@@ -10,6 +10,8 @@ import { JwtService } from "../src/modules/auth/jwt.service.js"
 import { FakeDb } from "./shop-fake-db.js"
 import { mediaProviders } from "./media-test.js"
 import type { CloudinaryFetch } from "../src/modules/media/media.service.js"
+import type { GhnFetch } from "../src/modules/shipping/ghn-client.service.js"
+import { ghnProviders } from "./ghn-test.js"
 
 // Ứng dụng Nest kiểm thử dùng chung cho checkout, đơn hàng và ví người mua.
 
@@ -52,6 +54,9 @@ export function seed(now = new Date()): Record<string, Row[]> {
       {
         idCuaHang: 10n,
         idNguoiBan: SELLER,
+        tinh: "Thành phố Hà Nội",
+        xa: "Phường Hoàn Kiếm",
+        diaChiChiTiet: "Kho 10",
         maShop: "CH10",
         tenShop: "Shop Gỗ",
         trangThai: "HoatDong",
@@ -60,6 +65,9 @@ export function seed(now = new Date()): Record<string, Row[]> {
       {
         idCuaHang: 11n,
         idNguoiBan: SELLER,
+        tinh: "Thành phố Hà Nội",
+        xa: "Phường Ba Đình",
+        diaChiChiTiet: "Kho 11",
         maShop: "CH11",
         tenShop: "Shop Đèn",
         trangThai: "HoatDong",
@@ -68,6 +76,9 @@ export function seed(now = new Date()): Record<string, Row[]> {
       {
         idCuaHang: 12n,
         idNguoiBan: SELLER,
+        tinh: "Thành phố Hà Nội",
+        xa: "Phường Hoàn Kiếm",
+        diaChiChiTiet: "Kho 12",
         maShop: "CH12",
         tenShop: "Shop Đóng",
         trangThai: "TamDong",
@@ -117,6 +128,10 @@ export function seed(now = new Date()): Record<string, Row[]> {
         wholesaleTiers: [{ minQuantity: 3, unitPrice: "90000" }],
         deletedAt: null,
         version: 0,
+        khoiLuong: 5000,
+        chieuDai: 60,
+        chieuRong: 40,
+        chieuCao: 30,
       },
       {
         idBienThe: 1001n,
@@ -128,6 +143,10 @@ export function seed(now = new Date()): Record<string, Row[]> {
         wholesaleTiers: [],
         deletedAt: null,
         version: 0,
+        khoiLuong: 5000,
+        chieuDai: 60,
+        chieuRong: 40,
+        chieuCao: 30,
       },
       {
         idBienThe: 1002n,
@@ -139,6 +158,10 @@ export function seed(now = new Date()): Record<string, Row[]> {
         wholesaleTiers: [],
         deletedAt: null,
         version: 0,
+        khoiLuong: 5000,
+        chieuDai: 60,
+        chieuRong: 40,
+        chieuCao: 30,
       },
     ],
     diaChi: [
@@ -256,13 +279,16 @@ export async function createShopApp(
   controllers: Type<unknown>[],
   providers: Provider[],
   env: Record<string, string> = {},
-  cloudinaryFetch?: CloudinaryFetch
+  cloudinaryFetch?: CloudinaryFetch,
+  ghnFetch?: GhnFetch
 ) {
   const module = await Test.createTestingModule({
     controllers,
     providers: [
       // Cloudinary giả: không có khóa thì ảnh giữ nguyên URL, không gọi mạng.
       ...mediaProviders(cloudinaryFetch),
+      // GHN giả đã cấu hình: báo giá checkout tính phí không ra mạng.
+      ...ghnProviders(ghnFetch),
       ...providers,
       AccessTokenGuard,
       JwtService,

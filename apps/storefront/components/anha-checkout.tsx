@@ -33,7 +33,6 @@ import {
   placeFingerprint,
   previewBody,
   quoteLineCount,
-  shippingPending,
   storeNotesPayload,
   trustedPaymentUrl,
   type CheckoutSource,
@@ -402,7 +401,11 @@ function CheckoutFlow({ source }: { source: CheckoutSource | null }) {
               {preview.isError && (
                 <LoadError
                   message={failureText(readFailure(preview.error), text)}
-                  retry={() => preview.reset()}
+                  retry={() => {
+                    // Gọi lại báo giá với cùng địa chỉ (vd. GHN tạm lỗi).
+                    const variables = preview.variables
+                    if (variables) preview.mutate(variables)
+                  }}
                 />
               )}
               <BackLink href="/cart">{t("checkout.backCart")}</BackLink>
@@ -680,11 +683,9 @@ function QuoteRows({
       <SummaryRow
         label={t("shipping")}
         value={
-          shippingPending(quote.shippingFee) ? (
-            <span title={t("shippingPendingHint")}>{t("shippingPending")}</span>
-          ) : (
-            formatMoney(quote.shippingFee)
-          )
+          quote.shippingFee === "0"
+            ? t("shippingFree")
+            : formatMoney(quote.shippingFee)
         }
       />
       <SummaryRow label={t("discount")} value={formatMoney(quote.discount)} />

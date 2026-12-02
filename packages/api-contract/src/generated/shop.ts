@@ -895,7 +895,7 @@ export const CheckoutPreviewResponse = zod
               .regex(checkoutPreviewResponseGroupsItemShippingFeeOneRegExp)
               .describe("Số tiền VND nguyên, không âm, dạng chuỗi thập phân.")
               .describe(
-                "Phí giao của đơn shop. Không bị voucher trừ. Công thức tính phí giao còn mở (R-21); hợp đồng giữ trường, backend trả giá trị đã tính."
+                "Phí giao GHN của đơn shop (từ địa chỉ cửa hàng tới địa chỉ nhận, theo khối lượng\/kích thước các biến thể). Không bị voucher trừ."
               ),
             voucher: zod
               .object({
@@ -957,9 +957,7 @@ export const CheckoutPreviewResponse = zod
       .string()
       .regex(checkoutPreviewResponseShippingFeeOneRegExp)
       .describe("Số tiền VND nguyên, không âm, dạng chuỗi thập phân.")
-      .describe(
-        "Tổng phí giao của mọi nhóm; công thức phí giao còn mở (R-21)."
-      ),
+      .describe("Tổng phí giao GHN của mọi nhóm."),
     discount: zod
       .string()
       .regex(checkoutPreviewResponseDiscountOneRegExp)
@@ -1230,7 +1228,7 @@ export const CheckoutSelectAddressResponse = zod
               )
               .describe("Số tiền VND nguyên, không âm, dạng chuỗi thập phân.")
               .describe(
-                "Phí giao của đơn shop. Không bị voucher trừ. Công thức tính phí giao còn mở (R-21); hợp đồng giữ trường, backend trả giá trị đã tính."
+                "Phí giao GHN của đơn shop (từ địa chỉ cửa hàng tới địa chỉ nhận, theo khối lượng\/kích thước các biến thể). Không bị voucher trừ."
               ),
             voucher: zod
               .object({
@@ -1292,9 +1290,7 @@ export const CheckoutSelectAddressResponse = zod
       .string()
       .regex(checkoutSelectAddressResponseShippingFeeOneRegExp)
       .describe("Số tiền VND nguyên, không âm, dạng chuỗi thập phân.")
-      .describe(
-        "Tổng phí giao của mọi nhóm; công thức phí giao còn mở (R-21)."
-      ),
+      .describe("Tổng phí giao GHN của mọi nhóm."),
     discount: zod
       .string()
       .regex(checkoutSelectAddressResponseDiscountOneRegExp)
@@ -1598,7 +1594,7 @@ export const CheckoutApplyVoucherResponse = zod
               .regex(checkoutApplyVoucherResponseGroupsItemShippingFeeOneRegExp)
               .describe("Số tiền VND nguyên, không âm, dạng chuỗi thập phân.")
               .describe(
-                "Phí giao của đơn shop. Không bị voucher trừ. Công thức tính phí giao còn mở (R-21); hợp đồng giữ trường, backend trả giá trị đã tính."
+                "Phí giao GHN của đơn shop (từ địa chỉ cửa hàng tới địa chỉ nhận, theo khối lượng\/kích thước các biến thể). Không bị voucher trừ."
               ),
             voucher: zod
               .object({
@@ -1660,9 +1656,7 @@ export const CheckoutApplyVoucherResponse = zod
       .string()
       .regex(checkoutApplyVoucherResponseShippingFeeOneRegExp)
       .describe("Số tiền VND nguyên, không âm, dạng chuỗi thập phân.")
-      .describe(
-        "Tổng phí giao của mọi nhóm; công thức phí giao còn mở (R-21)."
-      ),
+      .describe("Tổng phí giao GHN của mọi nhóm."),
     discount: zod
       .string()
       .regex(checkoutApplyVoucherResponseDiscountOneRegExp)
@@ -1877,7 +1871,7 @@ export const CheckoutRemoveVoucherResponse = zod
               )
               .describe("Số tiền VND nguyên, không âm, dạng chuỗi thập phân.")
               .describe(
-                "Phí giao của đơn shop. Không bị voucher trừ. Công thức tính phí giao còn mở (R-21); hợp đồng giữ trường, backend trả giá trị đã tính."
+                "Phí giao GHN của đơn shop (từ địa chỉ cửa hàng tới địa chỉ nhận, theo khối lượng\/kích thước các biến thể). Không bị voucher trừ."
               ),
             voucher: zod
               .object({
@@ -1939,9 +1933,7 @@ export const CheckoutRemoveVoucherResponse = zod
       .string()
       .regex(checkoutRemoveVoucherResponseShippingFeeOneRegExp)
       .describe("Số tiền VND nguyên, không âm, dạng chuỗi thập phân.")
-      .describe(
-        "Tổng phí giao của mọi nhóm; công thức phí giao còn mở (R-21)."
-      ),
+      .describe("Tổng phí giao GHN của mọi nhóm."),
     discount: zod
       .string()
       .regex(checkoutRemoveVoucherResponseDiscountOneRegExp)
@@ -7602,6 +7594,33 @@ export const SellerStoresGetStoreResponse = zod
       address: zod.string(),
       phone: zod.string(),
       rejectionReason: zod.string().nullable(),
+      infoChange: zod
+        .object({
+          changeId: zod
+            .string()
+            .describe(
+              "ID truyền qua HTTP là chuỗi thập phân và được backend kiểm tra, chuyển sang bigint."
+            ),
+          status: zod.enum(["ChoDuyet", "TuChoi"]),
+          requested: zod
+            .object({
+              name: zod.string().nullable(),
+              phone: zod.string().nullable(),
+              province: zod.string().nullable(),
+              ward: zod.string().nullable(),
+              address: zod.string().nullable(),
+            })
+            .describe(
+              "Giá trị đề nghị trong yêu cầu đổi thông tin; trường không đổi là null. Địa chỉ trả bằng tên tỉnh\/xã như hồ sơ cửa hàng."
+            ),
+          rejectionReason: zod.string().nullable(),
+          submittedAt: zod.iso.datetime({ offset: true }),
+          reviewedAt: zod.iso.datetime({ offset: true }).nullable(),
+        })
+        .nullable()
+        .describe(
+          "Yêu cầu đổi tên\/SĐT\/địa chỉ gần nhất còn cần người bán chú ý: đang chờ sàn duyệt hoặc bị từ chối; null khi không có hoặc yêu cầu gần nhất đã được duyệt\/hủy."
+        ),
     })
   )
 
@@ -7613,9 +7632,6 @@ export const SellerStoresUpdateStoreParams = zod.object({
   storeId: zod.string().regex(sellerStoresUpdateStorePathStoreIdRegExp),
 })
 
-export const sellerStoresUpdateStoreBodyNameMax = 100
-
-export const sellerStoresUpdateStoreBodyNameRegExp = new RegExp("\\S")
 export const sellerStoresUpdateStoreBodyDescriptionMax = 2000
 
 export const sellerStoresUpdateStoreBodyImageUrlOneMax = 255
@@ -7624,23 +7640,21 @@ export const sellerStoresUpdateStoreBodyImageUrlOneRegExp = new RegExp(
   "^(?!.\*\\x5c)(https:\/\/[^\/\\s]+\/|\/(?!\/))[^\\s]\*$"
 )
 
-export const SellerStoresUpdateStoreBody = zod.object({
-  name: zod
-    .string()
-    .min(1)
-    .max(sellerStoresUpdateStoreBodyNameMax)
-    .regex(sellerStoresUpdateStoreBodyNameRegExp)
-    .optional(),
-  description: zod
-    .string()
-    .max(sellerStoresUpdateStoreBodyDescriptionMax)
-    .nullish(),
-  imageUrl: zod
-    .string()
-    .max(sellerStoresUpdateStoreBodyImageUrlOneMax)
-    .regex(sellerStoresUpdateStoreBodyImageUrlOneRegExp)
-    .nullish(),
-})
+export const SellerStoresUpdateStoreBody = zod
+  .object({
+    description: zod
+      .string()
+      .max(sellerStoresUpdateStoreBodyDescriptionMax)
+      .nullish(),
+    imageUrl: zod
+      .string()
+      .max(sellerStoresUpdateStoreBodyImageUrlOneMax)
+      .regex(sellerStoresUpdateStoreBodyImageUrlOneRegExp)
+      .nullish(),
+  })
+  .describe(
+    "Mô tả và ảnh đại diện có hiệu lực ngay; tên, SĐT, địa chỉ đổi qua POST \/{storeId}\/info-change."
+  )
 
 export const SellerStoresUpdateStoreResponse = zod
   .object({
@@ -7668,6 +7682,33 @@ export const SellerStoresUpdateStoreResponse = zod
       address: zod.string(),
       phone: zod.string(),
       rejectionReason: zod.string().nullable(),
+      infoChange: zod
+        .object({
+          changeId: zod
+            .string()
+            .describe(
+              "ID truyền qua HTTP là chuỗi thập phân và được backend kiểm tra, chuyển sang bigint."
+            ),
+          status: zod.enum(["ChoDuyet", "TuChoi"]),
+          requested: zod
+            .object({
+              name: zod.string().nullable(),
+              phone: zod.string().nullable(),
+              province: zod.string().nullable(),
+              ward: zod.string().nullable(),
+              address: zod.string().nullable(),
+            })
+            .describe(
+              "Giá trị đề nghị trong yêu cầu đổi thông tin; trường không đổi là null. Địa chỉ trả bằng tên tỉnh\/xã như hồ sơ cửa hàng."
+            ),
+          rejectionReason: zod.string().nullable(),
+          submittedAt: zod.iso.datetime({ offset: true }),
+          reviewedAt: zod.iso.datetime({ offset: true }).nullable(),
+        })
+        .nullable()
+        .describe(
+          "Yêu cầu đổi tên\/SĐT\/địa chỉ gần nhất còn cần người bán chú ý: đang chờ sàn duyệt hoặc bị từ chối; null khi không có hoặc yêu cầu gần nhất đã được duyệt\/hủy."
+        ),
     })
   )
 
@@ -9407,6 +9448,194 @@ export const SellerConversationsMarkSellerConversationReadResponse = zod.object(
       ),
   }
 )
+
+/**
+ * Đổi tên/SĐT/địa chỉ. Cửa hàng DaXacMinh: tạo yêu cầu chờ sàn duyệt (thay yêu cầu đang chờ trước đó), cửa hàng vẫn bán với thông tin cũ, nhân viên có quyền duyệt nhận thông báo. Cửa hàng ChuaNop/TuChoi: áp dụng ngay (cả hồ sơ được duyệt khi gửi). ChoDuyet hoặc BiKhoa: 409.
+ */
+export const sellerStoresRequestInfoChangePathStoreIdRegExp = new RegExp(
+  "^[1-9][0-9]{0,18}$"
+)
+
+export const SellerStoresRequestInfoChangeParams = zod.object({
+  storeId: zod.string().regex(sellerStoresRequestInfoChangePathStoreIdRegExp),
+})
+
+export const sellerStoresRequestInfoChangeBodyNameMax = 100
+
+export const sellerStoresRequestInfoChangeBodyNameRegExp = new RegExp("\\S")
+export const sellerStoresRequestInfoChangeBodyPhoneRegExp = new RegExp(
+  "^0[0-9]{9}$"
+)
+export const sellerStoresRequestInfoChangeBodyAddressProvinceCodeRegExp =
+  new RegExp("^[0-9]{2}$")
+export const sellerStoresRequestInfoChangeBodyAddressWardCodeOneRegExp =
+  new RegExp("^[0-9]{5}$")
+export const sellerStoresRequestInfoChangeBodyAddressDetailMax = 255
+
+export const sellerStoresRequestInfoChangeBodyAddressDetailRegExp = new RegExp(
+  "\\S"
+)
+
+export const SellerStoresRequestInfoChangeBody = zod
+  .object({
+    name: zod
+      .string()
+      .min(1)
+      .max(sellerStoresRequestInfoChangeBodyNameMax)
+      .regex(sellerStoresRequestInfoChangeBodyNameRegExp)
+      .optional(),
+    phone: zod
+      .string()
+      .regex(sellerStoresRequestInfoChangeBodyPhoneRegExp)
+      .optional()
+      .describe(
+        "Số điện thoại Việt Nam 10 số bắt đầu bằng 0, cùng định dạng đăng ký tài khoản."
+      ),
+    address: zod
+      .object({
+        provinceCode: zod
+          .string()
+          .regex(sellerStoresRequestInfoChangeBodyAddressProvinceCodeRegExp),
+        wardCode: zod
+          .string()
+          .regex(sellerStoresRequestInfoChangeBodyAddressWardCodeOneRegExp)
+          .describe(
+            "Xã\/phường\/đặc khu phải thuộc tỉnh đã chọn; sai trả 400 INVALID_ADDRESS_LOCATION."
+          ),
+        detail: zod
+          .string()
+          .min(1)
+          .max(sellerStoresRequestInfoChangeBodyAddressDetailMax)
+          .regex(sellerStoresRequestInfoChangeBodyAddressDetailRegExp),
+      })
+      .optional(),
+  })
+  .describe(
+    "Đổi tên, SĐT hoặc địa chỉ cửa hàng; cần ít nhất một trường khác giá trị hiện tại (400 NOTHING_TO_CHANGE)."
+  )
+
+export const SellerStoresRequestInfoChangeResponse = zod
+  .object({
+    storeId: zod
+      .string()
+      .describe(
+        "ID truyền qua HTTP là chuỗi thập phân và được backend kiểm tra, chuyển sang bigint."
+      ),
+    name: zod.string(),
+    code: zod.string().nullable(),
+    province: zod.string(),
+    status: zod.enum(["HoatDong", "TamDong", "BiKhoa"]),
+    verificationStatus: zod.enum([
+      "ChuaNop",
+      "ChoDuyet",
+      "DaXacMinh",
+      "TuChoi",
+    ]),
+  })
+  .and(
+    zod.object({
+      imageUrl: zod.string().nullable(),
+      description: zod.string().nullable(),
+      ward: zod.string(),
+      address: zod.string(),
+      phone: zod.string(),
+      rejectionReason: zod.string().nullable(),
+      infoChange: zod
+        .object({
+          changeId: zod
+            .string()
+            .describe(
+              "ID truyền qua HTTP là chuỗi thập phân và được backend kiểm tra, chuyển sang bigint."
+            ),
+          status: zod.enum(["ChoDuyet", "TuChoi"]),
+          requested: zod
+            .object({
+              name: zod.string().nullable(),
+              phone: zod.string().nullable(),
+              province: zod.string().nullable(),
+              ward: zod.string().nullable(),
+              address: zod.string().nullable(),
+            })
+            .describe(
+              "Giá trị đề nghị trong yêu cầu đổi thông tin; trường không đổi là null. Địa chỉ trả bằng tên tỉnh\/xã như hồ sơ cửa hàng."
+            ),
+          rejectionReason: zod.string().nullable(),
+          submittedAt: zod.iso.datetime({ offset: true }),
+          reviewedAt: zod.iso.datetime({ offset: true }).nullable(),
+        })
+        .nullable()
+        .describe(
+          "Yêu cầu đổi tên\/SĐT\/địa chỉ gần nhất còn cần người bán chú ý: đang chờ sàn duyệt hoặc bị từ chối; null khi không có hoặc yêu cầu gần nhất đã được duyệt\/hủy."
+        ),
+    })
+  )
+
+/**
+ * Hủy yêu cầu đổi thông tin đang chờ duyệt; không có yêu cầu đang chờ thì 409.
+ */
+export const sellerStoresCancelInfoChangePathStoreIdRegExp = new RegExp(
+  "^[1-9][0-9]{0,18}$"
+)
+
+export const SellerStoresCancelInfoChangeParams = zod.object({
+  storeId: zod.string().regex(sellerStoresCancelInfoChangePathStoreIdRegExp),
+})
+
+export const SellerStoresCancelInfoChangeResponse = zod
+  .object({
+    storeId: zod
+      .string()
+      .describe(
+        "ID truyền qua HTTP là chuỗi thập phân và được backend kiểm tra, chuyển sang bigint."
+      ),
+    name: zod.string(),
+    code: zod.string().nullable(),
+    province: zod.string(),
+    status: zod.enum(["HoatDong", "TamDong", "BiKhoa"]),
+    verificationStatus: zod.enum([
+      "ChuaNop",
+      "ChoDuyet",
+      "DaXacMinh",
+      "TuChoi",
+    ]),
+  })
+  .and(
+    zod.object({
+      imageUrl: zod.string().nullable(),
+      description: zod.string().nullable(),
+      ward: zod.string(),
+      address: zod.string(),
+      phone: zod.string(),
+      rejectionReason: zod.string().nullable(),
+      infoChange: zod
+        .object({
+          changeId: zod
+            .string()
+            .describe(
+              "ID truyền qua HTTP là chuỗi thập phân và được backend kiểm tra, chuyển sang bigint."
+            ),
+          status: zod.enum(["ChoDuyet", "TuChoi"]),
+          requested: zod
+            .object({
+              name: zod.string().nullable(),
+              phone: zod.string().nullable(),
+              province: zod.string().nullable(),
+              ward: zod.string().nullable(),
+              address: zod.string().nullable(),
+            })
+            .describe(
+              "Giá trị đề nghị trong yêu cầu đổi thông tin; trường không đổi là null. Địa chỉ trả bằng tên tỉnh\/xã như hồ sơ cửa hàng."
+            ),
+          rejectionReason: zod.string().nullable(),
+          submittedAt: zod.iso.datetime({ offset: true }),
+          reviewedAt: zod.iso.datetime({ offset: true }).nullable(),
+        })
+        .nullable()
+        .describe(
+          "Yêu cầu đổi tên\/SĐT\/địa chỉ gần nhất còn cần người bán chú ý: đang chờ sàn duyệt hoặc bị từ chối; null khi không có hoặc yêu cầu gần nhất đã được duyệt\/hủy."
+        ),
+    })
+  )
 
 /**
  * S-062 hiệu quả voucher theo kỳ và số video ngắn hiện có; không có chỉ số lượt xem (R-23), livestream hoãn theo R-18.
@@ -12392,6 +12621,33 @@ export const SellerStoresPauseStoreResponse = zod
       address: zod.string(),
       phone: zod.string(),
       rejectionReason: zod.string().nullable(),
+      infoChange: zod
+        .object({
+          changeId: zod
+            .string()
+            .describe(
+              "ID truyền qua HTTP là chuỗi thập phân và được backend kiểm tra, chuyển sang bigint."
+            ),
+          status: zod.enum(["ChoDuyet", "TuChoi"]),
+          requested: zod
+            .object({
+              name: zod.string().nullable(),
+              phone: zod.string().nullable(),
+              province: zod.string().nullable(),
+              ward: zod.string().nullable(),
+              address: zod.string().nullable(),
+            })
+            .describe(
+              "Giá trị đề nghị trong yêu cầu đổi thông tin; trường không đổi là null. Địa chỉ trả bằng tên tỉnh\/xã như hồ sơ cửa hàng."
+            ),
+          rejectionReason: zod.string().nullable(),
+          submittedAt: zod.iso.datetime({ offset: true }),
+          reviewedAt: zod.iso.datetime({ offset: true }).nullable(),
+        })
+        .nullable()
+        .describe(
+          "Yêu cầu đổi tên\/SĐT\/địa chỉ gần nhất còn cần người bán chú ý: đang chờ sàn duyệt hoặc bị từ chối; null khi không có hoặc yêu cầu gần nhất đã được duyệt\/hủy."
+        ),
     })
   )
 
@@ -12511,6 +12767,14 @@ export const productsCreateBodyVariantsItemImageUrlOneMax = 255
 export const productsCreateBodyVariantsItemImageUrlOneRegExp = new RegExp(
   "^(?!.\*\\x5c)(https:\/\/[^\/\\s]+\/|\/(?!\/))[^\\s]\*$"
 )
+export const productsCreateBodyVariantsItemWeightGramsMax = 50000
+
+export const productsCreateBodyVariantsItemLengthCmMax = 200
+
+export const productsCreateBodyVariantsItemWidthCmMax = 200
+
+export const productsCreateBodyVariantsItemHeightCmMax = 200
+
 export const productsCreateBodyVariantsMax = 100
 
 export const ProductsCreateBody = zod.object({
@@ -12576,6 +12840,34 @@ export const ProductsCreateBody = zod.object({
           .max(productsCreateBodyVariantsItemImageUrlOneMax)
           .regex(productsCreateBodyVariantsItemImageUrlOneRegExp)
           .nullish(),
+        weightGrams: zod
+          .number()
+          .min(1)
+          .max(productsCreateBodyVariantsItemWeightGramsMax)
+          .describe(
+            "Khối lượng một sản phẩm đã đóng gói (gram) để tính phí GHN; tối đa 50 kg theo API tạo đơn GHN."
+          ),
+        lengthCm: zod
+          .number()
+          .min(1)
+          .max(productsCreateBodyVariantsItemLengthCmMax)
+          .describe(
+            "Một cạnh kiện hàng đã đóng gói (cm); tối đa 200 cm theo API tạo đơn GHN."
+          ),
+        widthCm: zod
+          .number()
+          .min(1)
+          .max(productsCreateBodyVariantsItemWidthCmMax)
+          .describe(
+            "Một cạnh kiện hàng đã đóng gói (cm); tối đa 200 cm theo API tạo đơn GHN."
+          ),
+        heightCm: zod
+          .number()
+          .min(1)
+          .max(productsCreateBodyVariantsItemHeightCmMax)
+          .describe(
+            "Một cạnh kiện hàng đã đóng gói (cm); tối đa 200 cm theo API tạo đơn GHN."
+          ),
       })
     )
     .min(1)
@@ -12634,6 +12926,14 @@ export const productsGetProductResponseTwoVariantsItemOneImageUrlOneMax = 255
 
 export const productsGetProductResponseTwoVariantsItemOneImageUrlOneRegExp =
   new RegExp("^(?!.\*\\x5c)(https:\/\/[^\/\\s]+\/|\/(?!\/))[^\\s]\*$")
+export const productsGetProductResponseTwoVariantsItemOneWeightGramsMax = 50000
+
+export const productsGetProductResponseTwoVariantsItemOneLengthCmMax = 200
+
+export const productsGetProductResponseTwoVariantsItemOneWidthCmMax = 200
+
+export const productsGetProductResponseTwoVariantsItemOneHeightCmMax = 200
+
 export const productsGetProductResponseTwoVariantsItemTwoVariantIdRegExp =
   new RegExp("^[1-9][0-9]{0,18}$")
 export const productsGetProductResponseTwoVariantsItemTwoWholesaleTiersItemMinQuantityMax = 2147483647
@@ -12714,6 +13014,34 @@ export const ProductsGetProductResponse = zod
                 productsGetProductResponseTwoVariantsItemOneImageUrlOneRegExp
               )
               .nullish(),
+            weightGrams: zod
+              .number()
+              .min(1)
+              .max(productsGetProductResponseTwoVariantsItemOneWeightGramsMax)
+              .describe(
+                "Khối lượng một sản phẩm đã đóng gói (gram) để tính phí GHN; tối đa 50 kg theo API tạo đơn GHN."
+              ),
+            lengthCm: zod
+              .number()
+              .min(1)
+              .max(productsGetProductResponseTwoVariantsItemOneLengthCmMax)
+              .describe(
+                "Một cạnh kiện hàng đã đóng gói (cm); tối đa 200 cm theo API tạo đơn GHN."
+              ),
+            widthCm: zod
+              .number()
+              .min(1)
+              .max(productsGetProductResponseTwoVariantsItemOneWidthCmMax)
+              .describe(
+                "Một cạnh kiện hàng đã đóng gói (cm); tối đa 200 cm theo API tạo đơn GHN."
+              ),
+            heightCm: zod
+              .number()
+              .min(1)
+              .max(productsGetProductResponseTwoVariantsItemOneHeightCmMax)
+              .describe(
+                "Một cạnh kiện hàng đã đóng gói (cm); tối đa 200 cm theo API tạo đơn GHN."
+              ),
           })
           .and(
             zod.object({
@@ -12889,6 +13217,14 @@ export const productsUpdateResponseTwoVariantsItemOneImageUrlOneMax = 255
 
 export const productsUpdateResponseTwoVariantsItemOneImageUrlOneRegExp =
   new RegExp("^(?!.\*\\x5c)(https:\/\/[^\/\\s]+\/|\/(?!\/))[^\\s]\*$")
+export const productsUpdateResponseTwoVariantsItemOneWeightGramsMax = 50000
+
+export const productsUpdateResponseTwoVariantsItemOneLengthCmMax = 200
+
+export const productsUpdateResponseTwoVariantsItemOneWidthCmMax = 200
+
+export const productsUpdateResponseTwoVariantsItemOneHeightCmMax = 200
+
 export const productsUpdateResponseTwoVariantsItemTwoVariantIdRegExp =
   new RegExp("^[1-9][0-9]{0,18}$")
 export const productsUpdateResponseTwoVariantsItemTwoWholesaleTiersItemMinQuantityMax = 2147483647
@@ -12961,6 +13297,34 @@ export const ProductsUpdateResponse = zod
               .max(productsUpdateResponseTwoVariantsItemOneImageUrlOneMax)
               .regex(productsUpdateResponseTwoVariantsItemOneImageUrlOneRegExp)
               .nullish(),
+            weightGrams: zod
+              .number()
+              .min(1)
+              .max(productsUpdateResponseTwoVariantsItemOneWeightGramsMax)
+              .describe(
+                "Khối lượng một sản phẩm đã đóng gói (gram) để tính phí GHN; tối đa 50 kg theo API tạo đơn GHN."
+              ),
+            lengthCm: zod
+              .number()
+              .min(1)
+              .max(productsUpdateResponseTwoVariantsItemOneLengthCmMax)
+              .describe(
+                "Một cạnh kiện hàng đã đóng gói (cm); tối đa 200 cm theo API tạo đơn GHN."
+              ),
+            widthCm: zod
+              .number()
+              .min(1)
+              .max(productsUpdateResponseTwoVariantsItemOneWidthCmMax)
+              .describe(
+                "Một cạnh kiện hàng đã đóng gói (cm); tối đa 200 cm theo API tạo đơn GHN."
+              ),
+            heightCm: zod
+              .number()
+              .min(1)
+              .max(productsUpdateResponseTwoVariantsItemOneHeightCmMax)
+              .describe(
+                "Một cạnh kiện hàng đã đóng gói (cm); tối đa 200 cm theo API tạo đơn GHN."
+              ),
           })
           .and(
             zod.object({
@@ -13034,6 +13398,13 @@ export const productsAddVariantBodyImageUrlOneMax = 255
 export const productsAddVariantBodyImageUrlOneRegExp = new RegExp(
   "^(?!.\*\\x5c)(https:\/\/[^\/\\s]+\/|\/(?!\/))[^\\s]\*$"
 )
+export const productsAddVariantBodyWeightGramsMax = 50000
+
+export const productsAddVariantBodyLengthCmMax = 200
+
+export const productsAddVariantBodyWidthCmMax = 200
+
+export const productsAddVariantBodyHeightCmMax = 200
 
 export const ProductsAddVariantBody = zod.object({
   name: zod
@@ -13051,6 +13422,34 @@ export const ProductsAddVariantBody = zod.object({
     .max(productsAddVariantBodyImageUrlOneMax)
     .regex(productsAddVariantBodyImageUrlOneRegExp)
     .nullish(),
+  weightGrams: zod
+    .number()
+    .min(1)
+    .max(productsAddVariantBodyWeightGramsMax)
+    .describe(
+      "Khối lượng một sản phẩm đã đóng gói (gram) để tính phí GHN; tối đa 50 kg theo API tạo đơn GHN."
+    ),
+  lengthCm: zod
+    .number()
+    .min(1)
+    .max(productsAddVariantBodyLengthCmMax)
+    .describe(
+      "Một cạnh kiện hàng đã đóng gói (cm); tối đa 200 cm theo API tạo đơn GHN."
+    ),
+  widthCm: zod
+    .number()
+    .min(1)
+    .max(productsAddVariantBodyWidthCmMax)
+    .describe(
+      "Một cạnh kiện hàng đã đóng gói (cm); tối đa 200 cm theo API tạo đơn GHN."
+    ),
+  heightCm: zod
+    .number()
+    .min(1)
+    .max(productsAddVariantBodyHeightCmMax)
+    .describe(
+      "Một cạnh kiện hàng đã đóng gói (cm); tối đa 200 cm theo API tạo đơn GHN."
+    ),
 })
 
 export const productsUpdateVariantPathStoreIdRegExp = new RegExp(
@@ -13074,11 +13473,51 @@ export const productsUpdateVariantBodyPriceRegExp = new RegExp(
 )
 export const productsUpdateVariantBodyStockMin = 0
 
+export const productsUpdateVariantBodyWeightGramsMax = 50000
+
+export const productsUpdateVariantBodyLengthCmMax = 200
+
+export const productsUpdateVariantBodyWidthCmMax = 200
+
+export const productsUpdateVariantBodyHeightCmMax = 200
+
 export const productsUpdateVariantBodyVersionMin = 0
 
 export const ProductsUpdateVariantBody = zod.object({
   price: zod.string().regex(productsUpdateVariantBodyPriceRegExp).optional(),
   stock: zod.number().min(productsUpdateVariantBodyStockMin).optional(),
+  weightGrams: zod
+    .number()
+    .min(1)
+    .max(productsUpdateVariantBodyWeightGramsMax)
+    .optional()
+    .describe(
+      "Khối lượng một sản phẩm đã đóng gói (gram) để tính phí GHN; tối đa 50 kg theo API tạo đơn GHN."
+    ),
+  lengthCm: zod
+    .number()
+    .min(1)
+    .max(productsUpdateVariantBodyLengthCmMax)
+    .optional()
+    .describe(
+      "Một cạnh kiện hàng đã đóng gói (cm); tối đa 200 cm theo API tạo đơn GHN."
+    ),
+  widthCm: zod
+    .number()
+    .min(1)
+    .max(productsUpdateVariantBodyWidthCmMax)
+    .optional()
+    .describe(
+      "Một cạnh kiện hàng đã đóng gói (cm); tối đa 200 cm theo API tạo đơn GHN."
+    ),
+  heightCm: zod
+    .number()
+    .min(1)
+    .max(productsUpdateVariantBodyHeightCmMax)
+    .optional()
+    .describe(
+      "Một cạnh kiện hàng đã đóng gói (cm); tối đa 200 cm theo API tạo đơn GHN."
+    ),
   version: zod.number().min(productsUpdateVariantBodyVersionMin),
 })
 
@@ -13100,6 +13539,14 @@ export const productsUpdateVariantResponseOneImageUrlOneMax = 255
 export const productsUpdateVariantResponseOneImageUrlOneRegExp = new RegExp(
   "^(?!.\*\\x5c)(https:\/\/[^\/\\s]+\/|\/(?!\/))[^\\s]\*$"
 )
+export const productsUpdateVariantResponseOneWeightGramsMax = 50000
+
+export const productsUpdateVariantResponseOneLengthCmMax = 200
+
+export const productsUpdateVariantResponseOneWidthCmMax = 200
+
+export const productsUpdateVariantResponseOneHeightCmMax = 200
+
 export const productsUpdateVariantResponseTwoVariantIdRegExp = new RegExp(
   "^[1-9][0-9]{0,18}$"
 )
@@ -13127,6 +13574,34 @@ export const ProductsUpdateVariantResponse = zod
       .max(productsUpdateVariantResponseOneImageUrlOneMax)
       .regex(productsUpdateVariantResponseOneImageUrlOneRegExp)
       .nullish(),
+    weightGrams: zod
+      .number()
+      .min(1)
+      .max(productsUpdateVariantResponseOneWeightGramsMax)
+      .describe(
+        "Khối lượng một sản phẩm đã đóng gói (gram) để tính phí GHN; tối đa 50 kg theo API tạo đơn GHN."
+      ),
+    lengthCm: zod
+      .number()
+      .min(1)
+      .max(productsUpdateVariantResponseOneLengthCmMax)
+      .describe(
+        "Một cạnh kiện hàng đã đóng gói (cm); tối đa 200 cm theo API tạo đơn GHN."
+      ),
+    widthCm: zod
+      .number()
+      .min(1)
+      .max(productsUpdateVariantResponseOneWidthCmMax)
+      .describe(
+        "Một cạnh kiện hàng đã đóng gói (cm); tối đa 200 cm theo API tạo đơn GHN."
+      ),
+    heightCm: zod
+      .number()
+      .min(1)
+      .max(productsUpdateVariantResponseOneHeightCmMax)
+      .describe(
+        "Một cạnh kiện hàng đã đóng gói (cm); tối đa 200 cm theo API tạo đơn GHN."
+      ),
   })
   .and(
     zod.object({
@@ -13297,6 +13772,33 @@ export const SellerStoresResumeStoreResponse = zod
       address: zod.string(),
       phone: zod.string(),
       rejectionReason: zod.string().nullable(),
+      infoChange: zod
+        .object({
+          changeId: zod
+            .string()
+            .describe(
+              "ID truyền qua HTTP là chuỗi thập phân và được backend kiểm tra, chuyển sang bigint."
+            ),
+          status: zod.enum(["ChoDuyet", "TuChoi"]),
+          requested: zod
+            .object({
+              name: zod.string().nullable(),
+              phone: zod.string().nullable(),
+              province: zod.string().nullable(),
+              ward: zod.string().nullable(),
+              address: zod.string().nullable(),
+            })
+            .describe(
+              "Giá trị đề nghị trong yêu cầu đổi thông tin; trường không đổi là null. Địa chỉ trả bằng tên tỉnh\/xã như hồ sơ cửa hàng."
+            ),
+          rejectionReason: zod.string().nullable(),
+          submittedAt: zod.iso.datetime({ offset: true }),
+          reviewedAt: zod.iso.datetime({ offset: true }).nullable(),
+        })
+        .nullable()
+        .describe(
+          "Yêu cầu đổi tên\/SĐT\/địa chỉ gần nhất còn cần người bán chú ý: đang chờ sàn duyệt hoặc bị từ chối; null khi không có hoặc yêu cầu gần nhất đã được duyệt\/hủy."
+        ),
     })
   )
 

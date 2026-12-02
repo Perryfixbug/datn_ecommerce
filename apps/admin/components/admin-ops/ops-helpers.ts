@@ -8,6 +8,42 @@ import type {
 // Kiểu dữ liệu suy ra từ client được sinh, không viết lại hợp đồng bằng tay.
 export type StoreSummary = StoresListAdminStoresQueryResult["items"][number]
 export type StoreDetail = StoresGetAdminStoreQueryResult
+export type StoreInfoChange = NonNullable<StoreDetail["infoChange"]>
+
+export type InfoChangeField = "name" | "phone" | "address"
+
+/**
+ * Các trường đổi trong yêu cầu (bỏ trường null = không đổi), kèm giá trị hiện
+ * tại và đề nghị; địa chỉ ghép "chi tiết, xã, tỉnh".
+ */
+export function infoChangeRows(change: StoreInfoChange) {
+  const address = (value: {
+    address: string | null
+    ward: string | null
+    province: string | null
+  }) => [value.address, value.ward, value.province].filter(Boolean).join(", ")
+  const rows: { field: InfoChangeField; current: string; requested: string }[] =
+    []
+  if (change.requested.name !== null)
+    rows.push({
+      field: "name",
+      current: change.current.name,
+      requested: change.requested.name,
+    })
+  if (change.requested.phone !== null)
+    rows.push({
+      field: "phone",
+      current: change.current.phone,
+      requested: change.requested.phone,
+    })
+  if (change.requested.address !== null)
+    rows.push({
+      field: "address",
+      current: address(change.current),
+      requested: address(change.requested),
+    })
+  return rows
+}
 export type StoreListParams = NonNullable<
   Parameters<typeof storesListAdminStores>[0]
 >
@@ -45,6 +81,7 @@ export function getApiErrorKind(error: unknown): ApiErrorKind {
 export const STORE_TABS = [
   "all",
   "pending",
+  "changes",
   "active",
   "paused",
   "locked",
@@ -55,6 +92,8 @@ export type StoreTab = (typeof STORE_TABS)[number]
 export const STORE_TAB_QUERY: Record<StoreTab, StoreListParams> = {
   all: {},
   pending: { verificationStatus: "ChoDuyet" },
+  // Tab yêu cầu đổi thông tin dùng API riêng (listStoreInfoChanges).
+  changes: {},
   active: { status: "HoatDong", verificationStatus: "DaXacMinh" },
   paused: { status: "TamDong" },
   locked: { status: "BiKhoa" },

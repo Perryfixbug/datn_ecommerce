@@ -94,6 +94,8 @@ import type {
   ProductModerationListProductModerationParams,
   StoresListAdminStores200,
   StoresListAdminStoresParams,
+  StoresListStoreInfoChanges200,
+  StoresListStoreInfoChangesParams,
 } from "./models"
 
 import { customAxiosInstance } from "../../lib/axios-instance"
@@ -4827,6 +4829,172 @@ export function useStoresListAdminStores<
   return { ...query, queryKey: queryOptions.queryKey }
 }
 
+/**
+ * Yêu cầu đổi tên/SĐT/địa chỉ đang chờ duyệt, mới nhất trước.
+ */
+export const storesListStoreInfoChanges = (
+  params?: StoresListStoreInfoChangesParams,
+  options?: SecondParameter<typeof customAxiosInstance>,
+  signal?: AbortSignal
+) => {
+  return customAxiosInstance<StoresListStoreInfoChanges200>(
+    { url: `/api/v1/admin/stores/info-changes`, method: "GET", params, signal },
+    options
+  )
+}
+
+export const getStoresListStoreInfoChangesQueryKey = (
+  params?: StoresListStoreInfoChangesParams
+) => {
+  return [
+    `/api/v1/admin/stores/info-changes`,
+    ...(params ? [params] : []),
+  ] as const
+}
+
+export const getStoresListStoreInfoChangesQueryOptions = <
+  TData = Awaited<ReturnType<typeof storesListStoreInfoChanges>>,
+  TError = CommonErrorResponse,
+>(
+  params?: StoresListStoreInfoChangesParams,
+  options?: {
+    query?: Partial<
+      UseQueryOptions<
+        Awaited<ReturnType<typeof storesListStoreInfoChanges>>,
+        TError,
+        TData
+      >
+    >
+    request?: SecondParameter<typeof customAxiosInstance>
+  }
+) => {
+  const { query: queryOptions, request: requestOptions } = options ?? {}
+
+  const queryKey =
+    queryOptions?.queryKey ?? getStoresListStoreInfoChangesQueryKey(params)
+
+  const queryFn: QueryFunction<
+    Awaited<ReturnType<typeof storesListStoreInfoChanges>>
+  > = ({ signal }) => storesListStoreInfoChanges(params, requestOptions, signal)
+
+  return { queryKey, queryFn, ...queryOptions } as UseQueryOptions<
+    Awaited<ReturnType<typeof storesListStoreInfoChanges>>,
+    TError,
+    TData
+  > & { queryKey: DataTag<QueryKey, TData, TError> }
+}
+
+export type StoresListStoreInfoChangesQueryResult = NonNullable<
+  Awaited<ReturnType<typeof storesListStoreInfoChanges>>
+>
+export type StoresListStoreInfoChangesQueryError = CommonErrorResponse
+
+export function useStoresListStoreInfoChanges<
+  TData = Awaited<ReturnType<typeof storesListStoreInfoChanges>>,
+  TError = CommonErrorResponse,
+>(
+  params: undefined | StoresListStoreInfoChangesParams,
+  options: {
+    query: Partial<
+      UseQueryOptions<
+        Awaited<ReturnType<typeof storesListStoreInfoChanges>>,
+        TError,
+        TData
+      >
+    > &
+      Pick<
+        DefinedInitialDataOptions<
+          Awaited<ReturnType<typeof storesListStoreInfoChanges>>,
+          TError,
+          Awaited<ReturnType<typeof storesListStoreInfoChanges>>
+        >,
+        "initialData"
+      >
+    request?: SecondParameter<typeof customAxiosInstance>
+  },
+  queryClient?: QueryClient
+): DefinedUseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, TData, TError>
+}
+export function useStoresListStoreInfoChanges<
+  TData = Awaited<ReturnType<typeof storesListStoreInfoChanges>>,
+  TError = CommonErrorResponse,
+>(
+  params?: StoresListStoreInfoChangesParams,
+  options?: {
+    query?: Partial<
+      UseQueryOptions<
+        Awaited<ReturnType<typeof storesListStoreInfoChanges>>,
+        TError,
+        TData
+      >
+    > &
+      Pick<
+        UndefinedInitialDataOptions<
+          Awaited<ReturnType<typeof storesListStoreInfoChanges>>,
+          TError,
+          Awaited<ReturnType<typeof storesListStoreInfoChanges>>
+        >,
+        "initialData"
+      >
+    request?: SecondParameter<typeof customAxiosInstance>
+  },
+  queryClient?: QueryClient
+): UseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, TData, TError>
+}
+export function useStoresListStoreInfoChanges<
+  TData = Awaited<ReturnType<typeof storesListStoreInfoChanges>>,
+  TError = CommonErrorResponse,
+>(
+  params?: StoresListStoreInfoChangesParams,
+  options?: {
+    query?: Partial<
+      UseQueryOptions<
+        Awaited<ReturnType<typeof storesListStoreInfoChanges>>,
+        TError,
+        TData
+      >
+    >
+    request?: SecondParameter<typeof customAxiosInstance>
+  },
+  queryClient?: QueryClient
+): UseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, TData, TError>
+}
+
+export function useStoresListStoreInfoChanges<
+  TData = Awaited<ReturnType<typeof storesListStoreInfoChanges>>,
+  TError = CommonErrorResponse,
+>(
+  params?: StoresListStoreInfoChangesParams,
+  options?: {
+    query?: Partial<
+      UseQueryOptions<
+        Awaited<ReturnType<typeof storesListStoreInfoChanges>>,
+        TError,
+        TData
+      >
+    >
+    request?: SecondParameter<typeof customAxiosInstance>
+  },
+  queryClient?: QueryClient
+): UseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, TData, TError>
+} {
+  const queryOptions = getStoresListStoreInfoChangesQueryOptions(
+    params,
+    options
+  )
+
+  const query = useQuery(queryOptions, queryClient) as UseQueryResult<
+    TData,
+    TError
+  > & { queryKey: DataTag<QueryKey, TData, TError> }
+
+  return { ...query, queryKey: queryOptions.queryKey }
+}
+
 export const storesGetAdminStore = (
   storeId: AdminStoresStoreId,
   options?: SecondParameter<typeof customAxiosInstance>,
@@ -5064,6 +5232,185 @@ export const useStoresApproveAdminStore = <
 > => {
   return useMutation(
     getStoresApproveAdminStoreMutationOptions(options),
+    queryClient
+  )
+}
+
+/**
+ * Duyệt yêu cầu đổi thông tin đang chờ: chép giá trị đề nghị vào cửa hàng (phí giao tính theo địa chỉ mới), báo người bán. Không có yêu cầu đang chờ: 409.
+ */
+export const storesApproveStoreInfoChange = (
+  storeId: AdminStoresStoreId,
+  options?: SecondParameter<typeof customAxiosInstance>,
+  signal?: AbortSignal
+) => {
+  return customAxiosInstance<AdminStoresStoreMutation>(
+    {
+      url: `/api/v1/admin/stores/${storeId}/info-change/approval`,
+      method: "POST",
+      signal,
+    },
+    options
+  )
+}
+
+export const getStoresApproveStoreInfoChangeMutationOptions = <
+  TError = CommonErrorResponse,
+  TContext = unknown,
+>(options?: {
+  mutation?: UseMutationOptions<
+    Awaited<ReturnType<typeof storesApproveStoreInfoChange>>,
+    TError,
+    { storeId: AdminStoresStoreId },
+    TContext
+  >
+  request?: SecondParameter<typeof customAxiosInstance>
+}): UseMutationOptions<
+  Awaited<ReturnType<typeof storesApproveStoreInfoChange>>,
+  TError,
+  { storeId: AdminStoresStoreId },
+  TContext
+> => {
+  const mutationKey = ["storesApproveStoreInfoChange"]
+  const { mutation: mutationOptions, request: requestOptions } = options
+    ? options.mutation &&
+      "mutationKey" in options.mutation &&
+      options.mutation.mutationKey
+      ? options
+      : { ...options, mutation: { ...options.mutation, mutationKey } }
+    : { mutation: { mutationKey }, request: undefined }
+
+  const mutationFn: MutationFunction<
+    Awaited<ReturnType<typeof storesApproveStoreInfoChange>>,
+    { storeId: AdminStoresStoreId }
+  > = (props) => {
+    const { storeId } = props ?? {}
+
+    return storesApproveStoreInfoChange(storeId, requestOptions)
+  }
+
+  return { mutationFn, ...mutationOptions }
+}
+
+export type StoresApproveStoreInfoChangeMutationResult = NonNullable<
+  Awaited<ReturnType<typeof storesApproveStoreInfoChange>>
+>
+
+export type StoresApproveStoreInfoChangeMutationError = CommonErrorResponse
+
+export const useStoresApproveStoreInfoChange = <
+  TError = CommonErrorResponse,
+  TContext = unknown,
+>(
+  options?: {
+    mutation?: UseMutationOptions<
+      Awaited<ReturnType<typeof storesApproveStoreInfoChange>>,
+      TError,
+      { storeId: AdminStoresStoreId },
+      TContext
+    >
+    request?: SecondParameter<typeof customAxiosInstance>
+  },
+  queryClient?: QueryClient
+): UseMutationResult<
+  Awaited<ReturnType<typeof storesApproveStoreInfoChange>>,
+  TError,
+  { storeId: AdminStoresStoreId },
+  TContext
+> => {
+  return useMutation(
+    getStoresApproveStoreInfoChangeMutationOptions(options),
+    queryClient
+  )
+}
+
+/**
+ * Từ chối yêu cầu đổi thông tin đang chờ, bắt buộc lý do; cửa hàng giữ nguyên thông tin, báo người bán.
+ */
+export const storesRejectStoreInfoChange = (
+  storeId: AdminStoresStoreId,
+  adminStoresStoreReason: AdminStoresStoreReason,
+  options?: SecondParameter<typeof customAxiosInstance>,
+  signal?: AbortSignal
+) => {
+  return customAxiosInstance<AdminStoresStoreMutation>(
+    {
+      url: `/api/v1/admin/stores/${storeId}/info-change/rejection`,
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      data: adminStoresStoreReason,
+      signal,
+    },
+    options
+  )
+}
+
+export const getStoresRejectStoreInfoChangeMutationOptions = <
+  TError = CommonErrorResponse,
+  TContext = unknown,
+>(options?: {
+  mutation?: UseMutationOptions<
+    Awaited<ReturnType<typeof storesRejectStoreInfoChange>>,
+    TError,
+    { storeId: AdminStoresStoreId; data: AdminStoresStoreReason },
+    TContext
+  >
+  request?: SecondParameter<typeof customAxiosInstance>
+}): UseMutationOptions<
+  Awaited<ReturnType<typeof storesRejectStoreInfoChange>>,
+  TError,
+  { storeId: AdminStoresStoreId; data: AdminStoresStoreReason },
+  TContext
+> => {
+  const mutationKey = ["storesRejectStoreInfoChange"]
+  const { mutation: mutationOptions, request: requestOptions } = options
+    ? options.mutation &&
+      "mutationKey" in options.mutation &&
+      options.mutation.mutationKey
+      ? options
+      : { ...options, mutation: { ...options.mutation, mutationKey } }
+    : { mutation: { mutationKey }, request: undefined }
+
+  const mutationFn: MutationFunction<
+    Awaited<ReturnType<typeof storesRejectStoreInfoChange>>,
+    { storeId: AdminStoresStoreId; data: AdminStoresStoreReason }
+  > = (props) => {
+    const { storeId, data } = props ?? {}
+
+    return storesRejectStoreInfoChange(storeId, data, requestOptions)
+  }
+
+  return { mutationFn, ...mutationOptions }
+}
+
+export type StoresRejectStoreInfoChangeMutationResult = NonNullable<
+  Awaited<ReturnType<typeof storesRejectStoreInfoChange>>
+>
+export type StoresRejectStoreInfoChangeMutationBody = AdminStoresStoreReason
+export type StoresRejectStoreInfoChangeMutationError = CommonErrorResponse
+
+export const useStoresRejectStoreInfoChange = <
+  TError = CommonErrorResponse,
+  TContext = unknown,
+>(
+  options?: {
+    mutation?: UseMutationOptions<
+      Awaited<ReturnType<typeof storesRejectStoreInfoChange>>,
+      TError,
+      { storeId: AdminStoresStoreId; data: AdminStoresStoreReason },
+      TContext
+    >
+    request?: SecondParameter<typeof customAxiosInstance>
+  },
+  queryClient?: QueryClient
+): UseMutationResult<
+  Awaited<ReturnType<typeof storesRejectStoreInfoChange>>,
+  TError,
+  { storeId: AdminStoresStoreId; data: AdminStoresStoreReason },
+  TContext
+> => {
+  return useMutation(
+    getStoresRejectStoreInfoChangeMutationOptions(options),
     queryClient
   )
 }

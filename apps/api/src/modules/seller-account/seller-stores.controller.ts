@@ -1,6 +1,7 @@
 import {
   Body,
   Controller,
+  Delete,
   Get,
   Param,
   HttpCode,
@@ -13,6 +14,7 @@ import type { z } from "zod"
 import {
   SellerStoresGetStoreParams,
   SellerStoresUpdateStoreBody,
+  SellerStoresRequestInfoChangeBody,
   SellerStoresUpdateAppearanceBody,
   SellerStoresUpdateCategoriesBody,
 } from "../../../../../packages/api-contract/src/generated/shop.js"
@@ -76,6 +78,41 @@ export class SellerStoresController {
     body: z.infer<typeof SellerStoresUpdateStoreBody>
   ) {
     return this.stores.update(storeId(params.storeId), sellerId(request), body)
+  }
+
+  @Post(":storeId/info-change")
+  @HttpCode(200)
+  requestInfoChange(
+    @Req() request: AuthRequest,
+    @Param(storeParams) params: StoreParams,
+    @Body(
+      new ZodValidationPipe(
+        SellerStoresRequestInfoChangeBody.strict().extend({
+          address: SellerStoresRequestInfoChangeBody.shape.address
+            .unwrap()
+            .strict()
+            .optional(),
+        })
+      )
+    )
+    body: z.infer<typeof SellerStoresRequestInfoChangeBody>
+  ) {
+    return this.stores.requestInfoChange(
+      storeId(params.storeId),
+      sellerId(request),
+      body
+    )
+  }
+
+  @Delete(":storeId/info-change")
+  cancelInfoChange(
+    @Req() request: AuthRequest,
+    @Param(storeParams) params: StoreParams
+  ) {
+    return this.stores.cancelInfoChange(
+      storeId(params.storeId),
+      sellerId(request)
+    )
   }
 
   @Get(":storeId/appearance")

@@ -3,7 +3,10 @@ import { NextIntlClientProvider } from "next-intl"
 import type { ReactNode } from "react"
 import { describe, expect, it, vi } from "vitest"
 
-import { ProductForm } from "@/components/seller-catalog/product-form"
+import {
+  ProductForm,
+  toFormPath,
+} from "@/components/seller-catalog/product-form"
 import { VariantManager } from "@/components/seller-catalog/variant-manager"
 import type { SellerProductsProduct } from "@/components/seller-catalog/catalog-types"
 import {
@@ -73,6 +76,7 @@ const storeDetails = {
   address: "12 Kim Mã",
   phone: "0901234567",
   rejectionReason: null,
+  infoChange: null,
 }
 
 /** Gửi PATCH/POST tới `url` và ghi lại body; trả `reply` hoặc chính body. */
@@ -126,7 +130,6 @@ describe("thông tin cửa hàng", () => {
     fireEvent.click(screen.getByRole("button", { name: "Lưu thay đổi" }))
     await waitFor(() => expect(bodies).toHaveLength(1))
     expect(bodies[0]).toEqual({
-      name: "Nội thất Mộc",
       description: null,
       imageUrl: uploadedUrl(1),
     })
@@ -231,6 +234,10 @@ const product = {
       price: "4290000",
       stock: 3,
       imageUrl: null,
+      weightGrams: 32500,
+      lengthCm: 90,
+      widthCm: 85,
+      heightCm: 80,
       wholesaleTiers: [],
     },
   ],
@@ -295,6 +302,14 @@ describe("sản phẩm", () => {
     fireEvent.change(screen.getByLabelText("Tồn kho"), {
       target: { value: "2" },
     })
+    const packaging = {
+      "Khối lượng (kg)": "8,5",
+      "Dài (cm)": "120",
+      "Rộng (cm)": "60",
+      "Cao (cm)": "45",
+    }
+    for (const [label, value] of Object.entries(packaging))
+      fireEvent.change(screen.getByLabelText(label), { target: { value } })
     chooseFile("Ảnh")
     await screen.findByRole("img", { name: "Xem trước tệp 1" })
     expect(signatureBodies).toEqual([
@@ -308,8 +323,134 @@ describe("sản phẩm", () => {
       attributes: "Màu: Xanh",
       price: "4390000",
       stock: 2,
+      weightGrams: 8500,
+      lengthCm: 120,
+      widthCm: 60,
+      heightCm: 45,
       imageUrl: uploadedUrl(1),
     })
+  })
+
+  it("thêm biến thể: báo lỗi thông số đóng gói, không gửi request", async () => {
+    const bodies = capture("post", `${API}/5/products/9/variants`)
+    render(<VariantManager storeId="5" product={product} />)
+
+    fireEvent.click(screen.getByRole("button", { name: "Thêm biến thể" }))
+    fireEvent.change(screen.getByLabelText("Khối lượng (kg)"), {
+      target: { value: "60" },
+    })
+    fireEvent.change(screen.getByLabelText("Cao (cm)"), {
+      target: { value: "250" },
+    })
+    fireEvent.click(screen.getByRole("button", { name: "Thêm" }))
+    expect(
+      await screen.findByText("Khối lượng 0,001–50 kg.")
+    ).toBeInTheDocument()
+    expect(screen.getByText("Mỗi cạnh 1–200 cm.")).toBeInTheDocument()
+    expect(screen.getByLabelText("Cao (cm)")).toHaveAttribute(
+      "aria-invalid",
+      "true"
+    )
+    expect(bodies).toHaveLength(0)
+  })
+
+  it("sửa nhanh biến thể: điền sẵn đóng gói và chỉ PATCH trường thay đổi", async () => {
+    const bodies = capture(
+      "patch",
+      `${API}/5/products/9/variants/91`,
+      () => product.variants[0]
+    )
+    render(<VariantManager storeId="5" product={product} />)
+
+    const weight = screen.getByLabelText("Khối lượng (kg) của Vải bố kem")
+    expect(weight).toHaveValue("32,5")
+    expect(screen.getByLabelText("Chiều dài (cm) của Vải bố kem")).toHaveValue(
+      "90"
+    )
+    const save = screen.getByRole("button", { name: "Lưu" })
+    expect(save).toBeDisabled()
+
+    fireEvent.change(weight, { target: { value: "201" } })
+    fireEvent.click(save)
+    expect(
+      await screen.findByText("Khối lượng 0,001–50 kg.")
+    ).toBeInTheDocument()
+    expect(bodies).toHaveLength(0)
+
+    fireEvent.change(weight, { target: { value: "33.2" } })
+    fireEvent.change(screen.getByLabelText("Chiều cao (cm) của Vải bố kem"), {
+      target: { value: "75" },
+    })
+    fireEvent.click(save)
+    await waitFor(() => expect(bodies).toHaveLength(1))
+    expect(bodies[0]).toEqual({ version: 1, weightGrams: 33200, heightCm: 75 })
+  })
+
+  it("tạo sản phẩm: gửi thông số đóng gói của biến thể", async () => {
+    mockUploads()
+    server.use(
+      http.get("http://localhost:3000/api/v1/categories", () =>
+        HttpResponse.json({
+          items: [{ categoryId: "11", parentId: null, name: "Sofa" }],
+        })
+      ),
+      http.get(`${API}/5/catalog/categories`, () =>
+        HttpResponse.json({ items: [] })
+      )
+    )
+    const bodies = capture("post", `${API}/5/products`, () => product)
+    render(<ProductForm storeId="5" mode="create" />)
+
+    fireEvent.change(screen.getByLabelText(/Tên sản phẩm/), {
+      target: { value: "Ghế bành Ôm" },
+    })
+    fireEvent.change(screen.getByLabelText(/Mô tả sản phẩm/), {
+      target: { value: "Ghế gỗ sồi." },
+    })
+    const category = screen.getByRole("combobox")
+    fireEvent.focus(category)
+    fireEvent.click(await screen.findByRole("option", { name: "Sofa" }))
+    chooseFile("Ảnh sản phẩm")
+    expect(await screen.findByText("1/10 tệp")).toBeInTheDocument()
+
+    // Bỏ các dòng thông số gợi ý (để trống sẽ bị báo thiếu giá trị).
+    for (let index = 5; index >= 1; index -= 1)
+      fireEvent.click(
+        screen.getByRole("button", { name: `Bỏ thông số ${index}` })
+      )
+    const fill = (label: string, value: string) =>
+      fireEvent.change(screen.getByLabelText(label), { target: { value } })
+    fill("Giá trị biến thể 1", "Kem")
+    fill("Tên biến thể 1", "Vải bố kem")
+    fill("Giá bán biến thể 1", "4290000")
+    fill("Tồn kho biến thể 1", "3")
+    fill("Khối lượng (kg) biến thể 1", "32,5")
+    fill("Chiều dài (cm) biến thể 1", "90")
+    fill("Chiều rộng (cm) biến thể 1", "85")
+    fill("Chiều cao (cm) biến thể 1", "80")
+
+    fireEvent.click(screen.getByRole("button", { name: "Đăng sản phẩm" }))
+    await waitFor(() => expect(bodies).toHaveLength(1))
+    expect(bodies[0]!.variants).toEqual([
+      {
+        name: "Vải bố kem",
+        attributes: "Kem",
+        price: "4290000",
+        stock: 3,
+        weightGrams: 32500,
+        lengthCm: 90,
+        widthCm: 85,
+        heightCm: 80,
+      },
+    ])
+  })
+
+  it("ánh xạ lỗi API khối lượng (gram) sang ô nhập kg", () => {
+    expect(toFormPath("body.variants[0].weightGrams")).toBe(
+      "variants.0.weightKg"
+    )
+    expect(toFormPath("body.variants[2].heightCm")).toBe("variants.2.heightCm")
+    expect(toFormPath("body.name")).toBe("name")
   })
 })
 

@@ -8,7 +8,6 @@ import {
 } from "../../../packages/api-contract/src/generated/shop.js"
 import {
   allocateDiscount,
-  tinhPhiGiaoHang,
   unitPriceFor,
   voucherDiscount,
   voucherProblem,
@@ -39,6 +38,7 @@ import {
   createShopApp,
   seed,
 } from "./shop-test-app.js"
+import { fakeGhn } from "./ghn-test.js"
 
 type Row = Record<string, unknown>
 
@@ -107,13 +107,10 @@ describe("checkout: phép tính thuần và VNPay", () => {
     )
   })
 
-  it("phân bổ giảm giá đủ tổng và phí giao còn mở trả 0", () => {
+  it("phân bổ giảm giá đủ tổng", () => {
     const shares = allocateDiscount([270000n, 30000n], 20000n)
     expect(shares.reduce((a, b) => a + b, 0n)).toBe(20000n)
     expect(allocateDiscount([1000n], 0n)).toEqual([0n])
-    expect(
-      tinhPhiGiaoHang({ storeId: 1n, provinceCode: "01", subtotal: 1n })
-    ).toBe(0n)
   })
 
   it("ký HMAC-SHA512 theo thứ tự khóa và phát hiện tham số bị sửa", () => {
@@ -162,6 +159,8 @@ describe("checkout: phép tính thuần và VNPay", () => {
 describe("API checkout người mua (C-030–C-037)", () => {
   let app: INestApplication
   let fake: FakeDb
+  // GHN giả: phí mặc định 0 để các tổng tiền cũ giữ nguyên; test phí đặt riêng.
+  const ghn = fakeGhn()
   const tokens = new Map<bigint, string>()
   const token = async (id: bigint, role?: string) => {
     void role
@@ -185,7 +184,9 @@ describe("API checkout người mua (C-030–C-037)", () => {
         VNPAY_HASH_SECRET: VNPAY_SECRET,
         VNPAY_PAYMENT_URL: VNPAY_URL,
         VNPAY_RETURN_URL: "https://shop.test/checkout/vnpay",
-      }
+      },
+      undefined,
+      ghn.fetch
     )
     app = created.app
     tokens.set(BUYER_A, await created.token(BUYER_A))
@@ -198,6 +199,8 @@ describe("API checkout người mua (C-030–C-037)", () => {
   beforeEach(() => {
     fake.tables = seed()
     fake.hooks = {}
+    ghn.state.fee = 0
+    ghn.state.fail = 0
   })
 
   const http = () => request(app.getHttpServer())
@@ -214,6 +217,100 @@ describe("API checkout người mua (C-030–C-037)", () => {
       .send(body)
   const variant = (id: bigint) =>
     fake.table("bienThe").find((row) => row.idBienThe === id)!
+
+  it("phí giao GHN theo từng đơn shop: địa chỉ mới 2 cấp, kiện ghép từ biến thể, ghi vào đơn", async () => {
+    ghn.state.fee = 32000
+    // Địa chỉ nhận riêng của test này để không dùng lại phí đã cache.
+    fake.table("diaChi").push({
+      idDiaChi: 23n,
+      idNguoiMua: BUYER_A,
+      nguoiNhan: "Người A",
+      soDienThoai: "0900000001",
+      tinh: "Thành phố Hà Nội",
+      xa: "Phường Hoàn Kiếm",
+      diaChiChiTiet: "Số 9",
+    })
+    const before = ghn.calls.length
+    const response = await preview({
+      cartItemIds: ["1000", "1001"],
+      addressId: "23",
+    }).expect(200)
+    const quote = CheckoutPreviewResponse.parse(response.body)
+    expect(
+      quote.groups.map((group) => [
+        group.storeId,
+        group.shippingFee,
+        group.total,
+      ])
+    ).toEqual([
+      ["10", "32000", "302000"],
+      ["11", "32000", "82000"],
+    ])
+    expect(quote).toMatchObject({ shippingFee: "64000", total: "384000" })
+    const fees = ghn.calls
+      .slice(before)
+      .filter((call) => call.path.endsWith("/shipping-order/fee"))
+    expect(fees).toHaveLength(2)
+    expect(fees[0]!.headers).toMatchObject({
+      Token: "test-ghn-token",
+      ShopId: "885",
+    })
+    // Shop 10 ở Phường Hoàn Kiếm (2003) giao trong cùng phường; 3 sản phẩm 5 kg
+    // chồng theo chiều cao → 15 kg, dịch vụ hàng nhẹ (2).
+    expect(fees[0]!.body).toMatchObject({
+      service_type_id: 2,
+      is_new_from_address: true,
+      from_ward_id_v2: 2003,
+      from_address_v2: "Kho 10, Phường Hoàn Kiếm, Thành phố Hà Nội",
+      is_new_to_address: true,
+      to_ward_id_v2: 2003,
+      to_address_v2: "Số 9, Phường Hoàn Kiếm, Thành phố Hà Nội",
+      weight: 15000,
+      length: 60,
+      width: 40,
+      height: 90,
+      insurance_value: 270000,
+    })
+
+    const created = await place({
+      checkoutId: quote.checkoutId,
+      paymentMethod: "COD",
+    }).expect(201)
+    expect(created.body.total).toBe("384000")
+    expect(
+      fake
+        .table("donHangRieng")
+        .map((row) => [row.idCuaHang, String(row.phiVanChuyen)])
+    ).toEqual([
+      [10n, "32000"],
+      [11n, "32000"],
+    ])
+  })
+
+  it("GHN lỗi hoặc không khớp địa chỉ: 503 SHIPPING_UNAVAILABLE, không có báo giá", async () => {
+    ghn.state.fail = 500
+    const failed = await preview(
+      {
+        buyNow: { productId: "100", variantId: "1000", quantity: 2 },
+        addressId: "21",
+      },
+      BUYER_B
+    ).expect(503)
+    expect(failed.body.error.code).toBe("SHIPPING_UNAVAILABLE")
+    expect(fake.table("phienThanhToan")).toHaveLength(0)
+
+    ghn.state.fail = 0
+    const address = fake.table("diaChi").find((row) => row.idDiaChi === 21n)!
+    address.xa = "Phường Không Có"
+    const unknown = await preview(
+      {
+        buyNow: { productId: "100", variantId: "1000", quantity: 2 },
+        addressId: "21",
+      },
+      BUYER_B
+    ).expect(503)
+    expect(unknown.body.error.code).toBe("SHIPPING_UNAVAILABLE")
+  })
 
   it("yêu cầu phiên người mua", async () => {
     await http().post("/api/v1/checkout/preview").send({}).expect(401)

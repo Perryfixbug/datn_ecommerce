@@ -4,18 +4,14 @@ import { zodResolver } from "@hookform/resolvers/zod"
 import {
   getSellerOwnerProfileGetOwnerProfileQueryKey,
   getSellerStoresListQueryKey,
-  useBuyerLocationsListProvinces,
-  useBuyerLocationsListWards,
   useSellerOwnerProfileGetOwnerProfile,
   useSellerStoresCreate,
   useSellerStoresList,
 } from "@shared/api-client/shop"
-import { AnhaSelect } from "@shared/ui/components/anha-select"
 import { MediaUpload } from "@shared/ui/components/media-upload"
-import { cn } from "@shared/ui/lib/utils"
 import { useQueryClient } from "@tanstack/react-query"
 import { useTranslations } from "next-intl"
-import { useEffect, useId, useState, type ReactNode } from "react"
+import { useEffect, useId, useState } from "react"
 import {
   Controller,
   FormProvider,
@@ -57,10 +53,11 @@ import {
   sellerButton,
   sellerField,
 } from "./seller-ui"
+import {
+  StoreFormField as Field,
+  StoreLocationFields,
+} from "./store-location-fields"
 import { useSellerUpload } from "./use-seller-upload"
-
-// Danh sách tỉnh/phường ít đổi: không thử lại tự động và giữ trong phiên.
-const locationQuery = { retry: false, staleTime: Infinity } as const
 
 const STORE_FIELDS = [
   "name",
@@ -71,37 +68,6 @@ const STORE_FIELDS = [
   "wardCode",
   "detail",
 ] as const satisfies readonly FieldPath<StoreRegistrationFormValues>[]
-
-function Field({
-  id,
-  label,
-  required,
-  hint,
-  error,
-  className,
-  children,
-}: {
-  id: string
-  label: ReactNode
-  required?: boolean
-  hint?: ReactNode
-  error?: string
-  className?: string
-  children: ReactNode
-}) {
-  return (
-    <div className={cn("grid gap-1.5", className)}>
-      <label htmlFor={id} className={sellerField.label}>
-        {label} {required && <span className="text-[#b42318]">*</span>}
-      </label>
-      {children}
-      {hint && <p className={sellerField.hint}>{hint}</p>}
-      <p id={`${id}-error`} className={sellerField.error}>
-        {error}
-      </p>
-    </div>
-  )
-}
 
 /**
  * S-003 (đặc tả 1.75): người bán đăng ký cửa hàng mới gồm thông tin cửa hàng,
@@ -139,10 +105,6 @@ export function StoreRegistrationForm() {
   const [provinceCode, wardCode, withOwner] = useWatch({
     control,
     name: ["provinceCode", "wardCode", "withOwner"],
-  })
-  const provinces = useBuyerLocationsListProvinces({ query: locationQuery })
-  const wards = useBuyerLocationsListWards(provinceCode, {
-    query: { ...locationQuery, enabled: provinceCode !== "" },
   })
   const selectOptions = { shouldDirty: true, shouldValidate: isSubmitted }
 
@@ -223,7 +185,6 @@ export function StoreRegistrationForm() {
     form.clearErrors("owner")
   }
 
-  const locationsFailed = provinces.isError || wards.isError
   const ownerReady = Boolean(saved)
 
   return (
@@ -335,83 +296,20 @@ export function StoreRegistrationForm() {
             description={t("addressHint")}
           >
             <div className="grid gap-4 sm:grid-cols-2">
-              <Field
-                id={id("province")}
-                label={t("province")}
-                required
-                error={errorText(errors.provinceCode?.message)}
-              >
-                <AnhaSelect
-                  id={id("province")}
-                  aria-invalid={Boolean(errors.provinceCode) || undefined}
-                  aria-describedby={`${id("province")}-error`}
-                  disabled={provinces.isPending || provinces.isError}
-                  className={cn(sellerField.input, "bg-[#fbf8f3]")}
-                  value={provinceCode}
-                  placeholder={
-                    provinces.isPending
-                      ? t("loading")
-                      : t("provincePlaceholder")
-                  }
-                  options={(provinces.data?.items ?? []).map((item) => ({
-                    value: item.code,
-                    label: item.name,
-                  }))}
-                  onValueChange={(next) => {
-                    setValue("provinceCode", next, selectOptions)
-                    setValue("wardCode", "", selectOptions)
-                  }}
-                />
-              </Field>
-              <Field
-                id={id("ward")}
-                label={t("ward")}
-                required
-                error={errorText(errors.wardCode?.message)}
-              >
-                <AnhaSelect
-                  id={id("ward")}
-                  aria-invalid={Boolean(errors.wardCode) || undefined}
-                  aria-describedby={`${id("ward")}-error`}
-                  disabled={
-                    provinceCode === "" || wards.isPending || wards.isError
-                  }
-                  className={cn(sellerField.input, "bg-[#fbf8f3]")}
-                  value={wardCode}
-                  placeholder={
-                    provinceCode === ""
-                      ? t("wardNeedsProvince")
-                      : wards.isPending
-                        ? t("loading")
-                        : t("wardPlaceholder")
-                  }
-                  options={(wards.data?.items ?? []).map((item) => ({
-                    value: item.code,
-                    label: item.name,
-                  }))}
-                  onValueChange={(next) =>
-                    setValue("wardCode", next, selectOptions)
-                  }
-                />
-              </Field>
-              {locationsFailed && (
-                <p
-                  role="alert"
-                  className="text-xs text-[#b42318] sm:col-span-2"
-                >
-                  {t("locationsFailed")}{" "}
-                  <button
-                    type="button"
-                    className="font-semibold underline"
-                    onClick={() => {
-                      if (provinces.isError) void provinces.refetch()
-                      if (wards.isError) void wards.refetch()
-                    }}
-                  >
-                    {t("retry")}
-                  </button>
-                </p>
-              )}
+              <StoreLocationFields
+                idPrefix={uid}
+                provinceCode={provinceCode}
+                wardCode={wardCode}
+                provinceError={errorText(errors.provinceCode?.message)}
+                wardError={errorText(errors.wardCode?.message)}
+                onProvinceChange={(next) => {
+                  setValue("provinceCode", next, selectOptions)
+                  setValue("wardCode", "", selectOptions)
+                }}
+                onWardChange={(next) =>
+                  setValue("wardCode", next, selectOptions)
+                }
+              />
               <Field
                 id={id("detail")}
                 label={t("detail")}

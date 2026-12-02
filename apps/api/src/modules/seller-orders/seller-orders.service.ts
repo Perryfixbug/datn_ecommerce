@@ -23,7 +23,12 @@ import {
   OrderLifecycleService,
   type StoreOrderKey,
 } from "../shop-orders/order-lifecycle.service.js"
-import { DAY_MS, addMs } from "../shop-orders/order-transitions.js"
+import {
+  DAY_MS,
+  addMs,
+  simulatedDeliveryAt,
+  vietnamDate,
+} from "../shop-orders/order-transitions.js"
 import {
   decodeCursor,
   displayCode,
@@ -330,7 +335,8 @@ export class SellerOrdersService {
 
   /**
    * S-028: DangChuanBi → DangGiao, mã vận đơn tùy chọn (R-13). Gọi lặp khi đã DangGiao
-   * chỉ ghi mã vận đơn nếu trước đó trống. DaGiao do hệ thống giả lập, chưa kích hoạt.
+   * chỉ ghi mã vận đơn nếu trước đó trống. Giả lập giao: bốc mốc giao xong ngẫu nhiên
+   * 2–5 ngày sau bàn giao; tới mốc đơn tự chuyển DaGiao (xem dueTimers).
    */
   async ship(
     seller: bigint,
@@ -356,11 +362,14 @@ export class SellerOrdersService {
         )
       if (!current.store.active)
         conflict("STORE_NOT_ACTIVE", "Gian hàng không ở trạng thái hoạt động")
+      const deliveryDueAt = simulatedDeliveryAt(now)
       const updated = await tx.donHangRieng.updateMany({
         where: { ...key, trangThaiDon: "DangChuanBi" },
         data: {
           trangThaiDon: "DangGiao",
           thoiGianBanGiao: now,
+          hanGiaoGiaLap: deliveryDueAt,
+          ngayGiaoDuKien: vietnamDate(deliveryDueAt),
           maVanDon: input.trackingCode ?? null,
           version: { increment: 1 },
           updatedAt: time,

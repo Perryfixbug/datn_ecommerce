@@ -17,7 +17,11 @@ import { addressCodes } from "../buyer-account/buyer-locations.js"
 import { QUOTE_TTL_MS, addMs } from "../shop-orders/order-transitions.js"
 import { money, vnd } from "../shop-orders/order-values.js"
 import {
-  tinhPhiGiaoHang,
+  ShippingFeeService,
+  type ShippingAddress,
+  type ShippingLine,
+} from "../shipping/shipping-fee.service.js"
+import {
   unitPriceFor,
   voucherDiscount,
   voucherProblem,
@@ -107,6 +111,9 @@ const variantInclude = {
           tenShop: true,
           trangThai: true,
           trangThaiXacMinh: true,
+          tinh: true,
+          xa: true,
+          diaChiChiTiet: true,
         },
       },
     },
@@ -180,7 +187,8 @@ export function quoteFingerprint(quote: CheckoutQuote) {
 export class CheckoutQuoteService {
   constructor(
     private readonly db: PrismaService,
-    private readonly vnpay: VnpayConfigService
+    private readonly vnpay: VnpayConfigService,
+    private readonly shipping: ShippingFeeService
   ) {}
 
   /** Báo giá hiện tại; voucher không còn áp được bị gỡ khỏi nhóm (dropped). */
@@ -213,6 +221,11 @@ export class CheckoutQuoteService {
     })
     const byId = new Map(variants.map((row) => [row.idBienThe.toString(), row]))
     const groups = new Map<string, CheckoutQuote["groups"][number]>()
+    // Đầu vào tính phí GHN theo đơn shop: địa chỉ cửa hàng và kiện hàng.
+    const parcels = new Map<
+      string,
+      { from: ShippingAddress; lines: ShippingLine[] }
+    >()
     for (const [index, line] of source.entries()) {
       const variant = byId.get(line.variantId)
       if (!variant || variant.idSanPham.toString() !== line.productId)
@@ -267,7 +280,44 @@ export class CheckoutQuoteService {
         lineTotal: money(price.unitPrice * BigInt(line.quantity)),
       })
       groups.set(storeKey, group)
+      const parcel = parcels.get(storeKey) ?? {
+        from: {
+          province: store.tinh,
+          ward: store.xa,
+          detail: store.diaChiChiTiet,
+        },
+        lines: [],
+      }
+      parcel.lines.push({
+        name: variant.sanPham.tenSanPham,
+        quantity: line.quantity,
+        weightGrams: variant.khoiLuong,
+        lengthCm: variant.chieuDai,
+        widthCm: variant.chieuRong,
+        heightCm: variant.chieuCao,
+        value: price.unitPrice * BigInt(line.quantity),
+      })
+      parcels.set(storeKey, parcel)
     }
+
+    // Phí GHN từng đơn shop (song song); GHN lỗi → 503 SHIPPING_UNAVAILABLE,
+    // không có báo giá nên không đặt được (client báo thử lại).
+    const destination: ShippingAddress = {
+      province: address.tinh,
+      ward: address.xa,
+      detail: address.diaChiChiTiet,
+    }
+    const fees = new Map(
+      await Promise.all(
+        [...parcels].map(
+          async ([storeKey, parcel]) =>
+            [
+              storeKey,
+              await this.shipping.quote(parcel.from, destination, parcel.lines),
+            ] as const
+        )
+      )
+    )
 
     const kept: Record<string, string> = {}
     const dropped: string[] = []
@@ -279,11 +329,7 @@ export class CheckoutQuoteService {
         (sum, item) => sum + BigInt(item.lineTotal),
         0n
       )
-      const fee = tinhPhiGiaoHang({
-        storeId: BigInt(group.storeId),
-        provinceCode: codes.provinceCode,
-        subtotal: groupSubtotal,
-      })
+      const fee = fees.get(group.storeId) ?? 0n
       let groupDiscount = 0n
       const voucherId = vouchers[group.storeId]
       if (voucherId) {

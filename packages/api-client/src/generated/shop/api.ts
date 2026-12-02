@@ -72,6 +72,7 @@ import type {
   SellerAccountStoreAppearanceUpdate,
   SellerAccountStoreCategories,
   SellerAccountStoreDetails,
+  SellerAccountStoreInfoChangeInput,
   SellerAccountStoreList,
   SellerAccountStoreRegistration,
   SellerAccountStoreUpdate,
@@ -13509,6 +13510,189 @@ export const useSellerConversationsMarkSellerConversationRead = <
 > => {
   return useMutation(
     getSellerConversationsMarkSellerConversationReadMutationOptions(options),
+    queryClient
+  )
+}
+
+/**
+ * Đổi tên/SĐT/địa chỉ. Cửa hàng DaXacMinh: tạo yêu cầu chờ sàn duyệt (thay yêu cầu đang chờ trước đó), cửa hàng vẫn bán với thông tin cũ, nhân viên có quyền duyệt nhận thông báo. Cửa hàng ChuaNop/TuChoi: áp dụng ngay (cả hồ sơ được duyệt khi gửi). ChoDuyet hoặc BiKhoa: 409.
+ */
+export const sellerStoresRequestInfoChange = (
+  storeId: BuyerAccountAddressId,
+  sellerAccountStoreInfoChangeInput: SellerAccountStoreInfoChangeInput,
+  options?: SecondParameter<typeof customAxiosInstance>,
+  signal?: AbortSignal
+) => {
+  return customAxiosInstance<SellerAccountStoreDetails>(
+    {
+      url: `/api/v1/seller/stores/${storeId}/info-change`,
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      data: sellerAccountStoreInfoChangeInput,
+      signal,
+    },
+    options
+  )
+}
+
+export const getSellerStoresRequestInfoChangeMutationOptions = <
+  TError = CommonErrorResponse,
+  TContext = unknown,
+>(options?: {
+  mutation?: UseMutationOptions<
+    Awaited<ReturnType<typeof sellerStoresRequestInfoChange>>,
+    TError,
+    { storeId: BuyerAccountAddressId; data: SellerAccountStoreInfoChangeInput },
+    TContext
+  >
+  request?: SecondParameter<typeof customAxiosInstance>
+}): UseMutationOptions<
+  Awaited<ReturnType<typeof sellerStoresRequestInfoChange>>,
+  TError,
+  { storeId: BuyerAccountAddressId; data: SellerAccountStoreInfoChangeInput },
+  TContext
+> => {
+  const mutationKey = ["sellerStoresRequestInfoChange"]
+  const { mutation: mutationOptions, request: requestOptions } = options
+    ? options.mutation &&
+      "mutationKey" in options.mutation &&
+      options.mutation.mutationKey
+      ? options
+      : { ...options, mutation: { ...options.mutation, mutationKey } }
+    : { mutation: { mutationKey }, request: undefined }
+
+  const mutationFn: MutationFunction<
+    Awaited<ReturnType<typeof sellerStoresRequestInfoChange>>,
+    { storeId: BuyerAccountAddressId; data: SellerAccountStoreInfoChangeInput }
+  > = (props) => {
+    const { storeId, data } = props ?? {}
+
+    return sellerStoresRequestInfoChange(storeId, data, requestOptions)
+  }
+
+  return { mutationFn, ...mutationOptions }
+}
+
+export type SellerStoresRequestInfoChangeMutationResult = NonNullable<
+  Awaited<ReturnType<typeof sellerStoresRequestInfoChange>>
+>
+export type SellerStoresRequestInfoChangeMutationBody =
+  SellerAccountStoreInfoChangeInput
+export type SellerStoresRequestInfoChangeMutationError = CommonErrorResponse
+
+export const useSellerStoresRequestInfoChange = <
+  TError = CommonErrorResponse,
+  TContext = unknown,
+>(
+  options?: {
+    mutation?: UseMutationOptions<
+      Awaited<ReturnType<typeof sellerStoresRequestInfoChange>>,
+      TError,
+      {
+        storeId: BuyerAccountAddressId
+        data: SellerAccountStoreInfoChangeInput
+      },
+      TContext
+    >
+    request?: SecondParameter<typeof customAxiosInstance>
+  },
+  queryClient?: QueryClient
+): UseMutationResult<
+  Awaited<ReturnType<typeof sellerStoresRequestInfoChange>>,
+  TError,
+  { storeId: BuyerAccountAddressId; data: SellerAccountStoreInfoChangeInput },
+  TContext
+> => {
+  return useMutation(
+    getSellerStoresRequestInfoChangeMutationOptions(options),
+    queryClient
+  )
+}
+
+/**
+ * Hủy yêu cầu đổi thông tin đang chờ duyệt; không có yêu cầu đang chờ thì 409.
+ */
+export const sellerStoresCancelInfoChange = (
+  storeId: BuyerAccountAddressId,
+  options?: SecondParameter<typeof customAxiosInstance>,
+  signal?: AbortSignal
+) => {
+  return customAxiosInstance<SellerAccountStoreDetails>(
+    {
+      url: `/api/v1/seller/stores/${storeId}/info-change`,
+      method: "DELETE",
+      signal,
+    },
+    options
+  )
+}
+
+export const getSellerStoresCancelInfoChangeMutationOptions = <
+  TError = CommonErrorResponse,
+  TContext = unknown,
+>(options?: {
+  mutation?: UseMutationOptions<
+    Awaited<ReturnType<typeof sellerStoresCancelInfoChange>>,
+    TError,
+    { storeId: BuyerAccountAddressId },
+    TContext
+  >
+  request?: SecondParameter<typeof customAxiosInstance>
+}): UseMutationOptions<
+  Awaited<ReturnType<typeof sellerStoresCancelInfoChange>>,
+  TError,
+  { storeId: BuyerAccountAddressId },
+  TContext
+> => {
+  const mutationKey = ["sellerStoresCancelInfoChange"]
+  const { mutation: mutationOptions, request: requestOptions } = options
+    ? options.mutation &&
+      "mutationKey" in options.mutation &&
+      options.mutation.mutationKey
+      ? options
+      : { ...options, mutation: { ...options.mutation, mutationKey } }
+    : { mutation: { mutationKey }, request: undefined }
+
+  const mutationFn: MutationFunction<
+    Awaited<ReturnType<typeof sellerStoresCancelInfoChange>>,
+    { storeId: BuyerAccountAddressId }
+  > = (props) => {
+    const { storeId } = props ?? {}
+
+    return sellerStoresCancelInfoChange(storeId, requestOptions)
+  }
+
+  return { mutationFn, ...mutationOptions }
+}
+
+export type SellerStoresCancelInfoChangeMutationResult = NonNullable<
+  Awaited<ReturnType<typeof sellerStoresCancelInfoChange>>
+>
+
+export type SellerStoresCancelInfoChangeMutationError = CommonErrorResponse
+
+export const useSellerStoresCancelInfoChange = <
+  TError = CommonErrorResponse,
+  TContext = unknown,
+>(
+  options?: {
+    mutation?: UseMutationOptions<
+      Awaited<ReturnType<typeof sellerStoresCancelInfoChange>>,
+      TError,
+      { storeId: BuyerAccountAddressId },
+      TContext
+    >
+    request?: SecondParameter<typeof customAxiosInstance>
+  },
+  queryClient?: QueryClient
+): UseMutationResult<
+  Awaited<ReturnType<typeof sellerStoresCancelInfoChange>>,
+  TError,
+  { storeId: BuyerAccountAddressId },
+  TContext
+> => {
+  return useMutation(
+    getSellerStoresCancelInfoChangeMutationOptions(options),
     queryClient
   )
 }

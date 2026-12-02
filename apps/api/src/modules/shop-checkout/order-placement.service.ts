@@ -31,6 +31,7 @@ import {
 } from "./checkout-quote.service.js"
 import { VnpayConfigService } from "./vnpay-config.service.js"
 import { buildVnpayUrl } from "./vnpay.js"
+import { isShippingUnavailable } from "../shipping/shipping-errors.js"
 
 type Tx = Prisma.TransactionClient
 export type PlaceOrderInput = z.infer<typeof CheckoutOrdersPlaceBody>
@@ -250,6 +251,8 @@ export class OrderPlacementService {
         this.quotes.fieldFor(session)
       )
     } catch (error) {
+      // GHN không tính được phí: báo 503 để client thử lại, không coi là hết hàng.
+      if (isShippingUnavailable(error)) throw error
       if (error instanceof HttpException) {
         const body = errorCode(error)
         if (

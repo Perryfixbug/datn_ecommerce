@@ -384,6 +384,12 @@ paths:
             application/json:
               schema:
                 $ref: "#/components/schemas/Common.ErrorResponse"
+        "503":
+          description: Service unavailable.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Common.ErrorResponse"
       requestBody:
         required: true
         content:
@@ -492,6 +498,12 @@ paths:
                 $ref: "#/components/schemas/Common.ErrorResponse"
         "409":
           description: The request conflicts with the current state of the server.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Common.ErrorResponse"
+        "503":
+          description: Service unavailable.
           content:
             application/json:
               schema:
@@ -605,6 +617,12 @@ paths:
             application/json:
               schema:
                 $ref: "#/components/schemas/Common.ErrorResponse"
+        "503":
+          description: Service unavailable.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Common.ErrorResponse"
       requestBody:
         required: true
         content:
@@ -661,6 +679,12 @@ paths:
                 $ref: "#/components/schemas/Common.ErrorResponse"
         "409":
           description: The request conflicts with the current state of the server.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Common.ErrorResponse"
+        "503":
+          description: Service unavailable.
           content:
             application/json:
               schema:
@@ -1593,6 +1617,12 @@ paths:
             application/json:
               schema:
                 $ref: "#/components/schemas/ShopCheckout.QuoteConflictBody"
+        "503":
+          description: Service unavailable.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Common.ErrorResponse"
       requestBody:
         required: true
         content:
@@ -4288,6 +4318,109 @@ paths:
                 $ref: "#/components/schemas/Common.ErrorResponse"
         "404":
           description: The server cannot find the requested resource.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Common.ErrorResponse"
+      security:
+        - BearerAuth: []
+  /api/v1/seller/stores/{storeId}/info-change:
+    post:
+      operationId: SellerStores_requestInfoChange
+      description: "Đổi tên/SĐT/địa chỉ. Cửa hàng DaXacMinh: tạo yêu cầu chờ sàn duyệt (thay yêu cầu đang chờ trước đó), cửa hàng vẫn bán với thông tin cũ, nhân viên có quyền duyệt nhận thông báo. Cửa hàng ChuaNop/TuChoi: áp dụng ngay (cả hồ sơ được duyệt khi gửi). ChoDuyet hoặc BiKhoa: 409."
+      parameters:
+        - name: storeId
+          in: path
+          required: true
+          schema:
+            $ref: "#/components/schemas/BuyerAccount.AddressId"
+      responses:
+        "200":
+          description: The request has succeeded.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/SellerAccount.StoreDetails"
+        "400":
+          description: The server could not understand the request due to invalid syntax.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Common.ErrorResponse"
+        "401":
+          description: Access is unauthorized.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Common.ErrorResponse"
+        "403":
+          description: Access is forbidden.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Common.ErrorResponse"
+        "404":
+          description: The server cannot find the requested resource.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Common.ErrorResponse"
+        "409":
+          description: The request conflicts with the current state of the server.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Common.ErrorResponse"
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/SellerAccount.StoreInfoChangeInput"
+      security:
+        - BearerAuth: []
+    delete:
+      operationId: SellerStores_cancelInfoChange
+      description: Hủy yêu cầu đổi thông tin đang chờ duyệt; không có yêu cầu đang chờ thì 409.
+      parameters:
+        - name: storeId
+          in: path
+          required: true
+          schema:
+            $ref: "#/components/schemas/BuyerAccount.AddressId"
+      responses:
+        "200":
+          description: The request has succeeded.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/SellerAccount.StoreDetails"
+        "400":
+          description: The server could not understand the request due to invalid syntax.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Common.ErrorResponse"
+        "401":
+          description: Access is unauthorized.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Common.ErrorResponse"
+        "403":
+          description: Access is forbidden.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Common.ErrorResponse"
+        "404":
+          description: The server cannot find the requested resource.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Common.ErrorResponse"
+        "409":
+          description: The request conflicts with the current state of the server.
           content:
             application/json:
               schema:
@@ -8616,6 +8749,7 @@ components:
         - address
         - phone
         - rejectionReason
+        - infoChange
       properties:
         imageUrl:
           type: string
@@ -8632,8 +8766,81 @@ components:
         rejectionReason:
           type: string
           nullable: true
+        infoChange:
+          type: object
+          allOf:
+            - $ref: "#/components/schemas/SellerAccount.StoreInfoChange"
+          nullable: true
+          description: "Yêu cầu đổi tên/SĐT/địa chỉ gần nhất còn cần người bán chú ý: đang chờ sàn duyệt hoặc bị từ chối; null khi không có hoặc yêu cầu gần nhất đã được duyệt/hủy."
       allOf:
         - $ref: "#/components/schemas/SellerAccount.StoreSummary"
+    SellerAccount.StoreInfoChange:
+      type: object
+      required:
+        - changeId
+        - status
+        - requested
+        - rejectionReason
+        - submittedAt
+        - reviewedAt
+      properties:
+        changeId:
+          $ref: "#/components/schemas/Common.ApiId"
+        status:
+          type: string
+          enum:
+            - ChoDuyet
+            - TuChoi
+        requested:
+          $ref: "#/components/schemas/SellerAccount.StoreInfoChangeValues"
+        rejectionReason:
+          type: string
+          nullable: true
+        submittedAt:
+          type: string
+          format: date-time
+        reviewedAt:
+          type: string
+          format: date-time
+          nullable: true
+    SellerAccount.StoreInfoChangeInput:
+      type: object
+      properties:
+        name:
+          type: string
+          minLength: 1
+          maxLength: 100
+          pattern: \S
+        phone:
+          $ref: "#/components/schemas/SellerAccount.StorePhone"
+        address:
+          $ref: "#/components/schemas/SellerAccount.StoreAddressInput"
+      description: Đổi tên, SĐT hoặc địa chỉ cửa hàng; cần ít nhất một trường khác giá trị hiện tại (400 NOTHING_TO_CHANGE).
+    SellerAccount.StoreInfoChangeValues:
+      type: object
+      required:
+        - name
+        - phone
+        - province
+        - ward
+        - address
+      properties:
+        name:
+          type: string
+          nullable: true
+        phone:
+          type: string
+          nullable: true
+        province:
+          type: string
+          nullable: true
+        ward:
+          type: string
+          nullable: true
+        address:
+          type: string
+          nullable: true
+      description: Giá trị đề nghị trong yêu cầu đổi thông tin; trường không đổi là null. Địa chỉ trả bằng tên tỉnh/xã như hồ sơ cửa hàng.
     SellerAccount.StoreList:
       type: object
       required:
@@ -8725,11 +8932,6 @@ components:
     SellerAccount.StoreUpdate:
       type: object
       properties:
-        name:
-          type: string
-          minLength: 1
-          maxLength: 100
-          pattern: \S
         description:
           type: string
           nullable: true
@@ -8739,6 +8941,7 @@ components:
           allOf:
             - $ref: "#/components/schemas/SellerAccount.StoreMediaUrl"
           nullable: true
+      description: Mô tả và ảnh đại diện có hiệu lực ngay; tên, SĐT, địa chỉ đổi qua POST /{storeId}/info-change.
     SellerAccount.SubmittedStore:
       type: object
       required:
@@ -9703,6 +9906,12 @@ components:
           maxLength: 50
           pattern: ^[A-Za-z0-9._-]+$
           description: Mã vận đơn tùy chọn.
+    SellerProducts.DimensionCm:
+      type: integer
+      format: int32
+      minimum: 1
+      maximum: 200
+      description: Một cạnh kiện hàng đã đóng gói (cm); tối đa 200 cm theo API tạo đơn GHN.
     SellerProducts.Price:
       type: string
       pattern: ^(0|[1-9][0-9]{0,14})$
@@ -9931,6 +10140,10 @@ components:
         - attributes
         - price
         - stock
+        - weightGrams
+        - lengthCm
+        - widthCm
+        - heightCm
       properties:
         name:
           type: string
@@ -9949,6 +10162,14 @@ components:
           allOf:
             - $ref: "#/components/schemas/SellerAccount.StoreMediaUrl"
           nullable: true
+        weightGrams:
+          $ref: "#/components/schemas/SellerProducts.WeightGrams"
+        lengthCm:
+          $ref: "#/components/schemas/SellerProducts.DimensionCm"
+        widthCm:
+          $ref: "#/components/schemas/SellerProducts.DimensionCm"
+        heightCm:
+          $ref: "#/components/schemas/SellerProducts.DimensionCm"
     SellerProducts.VariantUpdate:
       type: object
       required:
@@ -9958,10 +10179,24 @@ components:
           $ref: "#/components/schemas/SellerProducts.Price"
         stock:
           $ref: "#/components/schemas/SellerProducts.Stock"
+        weightGrams:
+          $ref: "#/components/schemas/SellerProducts.WeightGrams"
+        lengthCm:
+          $ref: "#/components/schemas/SellerProducts.DimensionCm"
+        widthCm:
+          $ref: "#/components/schemas/SellerProducts.DimensionCm"
+        heightCm:
+          $ref: "#/components/schemas/SellerProducts.DimensionCm"
         version:
           type: integer
           format: int32
           minimum: 0
+    SellerProducts.WeightGrams:
+      type: integer
+      format: int32
+      minimum: 1
+      maximum: 50000
+      description: Khối lượng một sản phẩm đã đóng gói (gram) để tính phí GHN; tối đa 50 kg theo API tạo đơn GHN.
     SellerProducts.WholesalePricing:
       type: object
       required:
@@ -11465,7 +11700,7 @@ components:
         shippingFee:
           allOf:
             - $ref: "#/components/schemas/OrderCommon.Vnd"
-          description: Tổng phí giao của mọi nhóm; công thức phí giao còn mở (R-21).
+          description: Tổng phí giao GHN của mọi nhóm.
         discount:
           allOf:
             - $ref: "#/components/schemas/OrderCommon.Vnd"
@@ -11760,7 +11995,7 @@ components:
         shippingFee:
           allOf:
             - $ref: "#/components/schemas/OrderCommon.Vnd"
-          description: Phí giao của đơn shop. Không bị voucher trừ. Công thức tính phí giao còn mở (R-21); hợp đồng giữ trường, backend trả giá trị đã tính.
+          description: Phí giao GHN của đơn shop (từ địa chỉ cửa hàng tới địa chỉ nhận, theo khối lượng/kích thước các biến thể). Không bị voucher trừ.
         voucher:
           type: object
           allOf:

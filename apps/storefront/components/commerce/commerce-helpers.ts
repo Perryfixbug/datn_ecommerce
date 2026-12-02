@@ -214,6 +214,10 @@ export function failureText(
     case "forbidden":
       return failure.message ?? text("forbidden")
     case "server":
+      // GHN chưa tính được phí giao: hiện lý do cụ thể để người mua thử lại.
+      return failure.code === "SHIPPING_UNAVAILABLE"
+        ? (failure.message ?? text("failed"))
+        : text("failed")
     case "network":
       return text("failed")
     default:

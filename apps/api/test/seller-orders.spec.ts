@@ -504,6 +504,14 @@ describe("API đơn hàng và hoàn hàng người bán (S-024–S-031)", () => 
       availableActions: [],
     })
     expect(shipped.body.timestamps.shippedAt).not.toBeNull()
+    // Giả lập giao: mốc giao xong 2–5 ngày sau bàn giao, kèm ngày dự kiến.
+    const shippedAt = new Date(shipped.body.timestamps.shippedAt).getTime()
+    const due = (storeOrder(900n).hanGiaoGiaLap as Date).getTime() - shippedAt
+    expect(due).toBeGreaterThanOrEqual(2 * 86_400_000 - 1000)
+    expect(due).toBeLessThan(5 * 86_400_000)
+    expect(shipped.body.timestamps.expectedDeliveryDate).toMatch(
+      /^\d{4}-\d{2}-\d{2}$/
+    )
     const again = await post("/900/shipment-status", {
       status: "DangGiao",
       trackingCode: "VD-1",

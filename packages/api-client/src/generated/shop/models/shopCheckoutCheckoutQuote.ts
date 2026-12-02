@@ -23,7 +23,7 @@ export interface ShopCheckoutCheckoutQuote {
   groups: ShopCheckoutQuoteStoreGroup[]
   /** Tổng tiền hàng của mọi nhóm. */
   subtotal: OrderCommonVnd
-  /** Tổng phí giao của mọi nhóm; công thức phí giao còn mở (R-21). */
+  /** Tổng phí giao GHN của mọi nhóm. */
   shippingFee: OrderCommonVnd
   /** Tổng giảm giá voucher của mọi nhóm. */
   discount: OrderCommonVnd

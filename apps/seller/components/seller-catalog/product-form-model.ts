@@ -31,6 +31,8 @@ export type ProductErrorKey =
   | "duplicateAttributes"
   | "priceBelowWholesale"
   | "nothingToUpdate"
+  | "weightInvalid"
+  | "sizeInvalid"
 
 const err = (key: ProductErrorKey) => ({ message: key })
 
@@ -44,6 +46,34 @@ export function parseStock(input: string): number | null {
   return stock >= shop.productsAddVariantBodyStockMin && stock <= STOCK_MAX
     ? stock
     : null
+}
+
+/**
+ * Khối lượng đóng gói: người bán nhập kg (cho phép "8,5" hoặc "8.5"), trả về
+ * gram làm tròn, hợp lệ trong 1…50.000 g theo giới hạn GHN của hợp đồng.
+ */
+export function parseWeightKg(input: string): number | null {
+  const value = input.replace(/\s/g, "").replace(",", ".")
+  if (!/^(\d+(\.\d*)?|\.\d+)$/.test(value)) return null
+  const grams = Math.round(Number(value) * 1000)
+  return grams >= 1 && grams <= shop.productsAddVariantBodyWeightGramsMax
+    ? grams
+    : null
+}
+
+/** Một cạnh kiện hàng đã đóng gói: số nguyên 1…200 cm. */
+export function parseSideCm(input: string): number | null {
+  const value = input.replace(/\s/g, "")
+  if (!/^\d+$/.test(value)) return null
+  const side = Number(value)
+  return side >= 1 && side <= shop.productsAddVariantBodyLengthCmMax
+    ? side
+    : null
+}
+
+/** Gram → chuỗi kg kiểu Việt Nam (8500 → "8,5", 9000 → "9"). */
+export function formatKg(grams: number): string {
+  return String(grams / 1000).replace(".", ",")
 }
 
 /** Ghép "tiêu chí phân loại" và giá trị thành chuỗi `attributes` của API. */
@@ -87,6 +117,15 @@ const text = (max: number, pattern: RegExp) =>
     .max(max, err("tooLong"))
     .regex(pattern, err("required"))
 
+const side = () =>
+  z
+    .string()
+    .min(1, err("required"))
+    .refine(
+      (value) => value === "" || parseSideCm(value) !== null,
+      err("sizeInvalid")
+    )
+
 const specRow = z.object({ name: z.string(), value: z.string() })
 
 export const variantRowSchema = z.object({
@@ -116,6 +155,16 @@ export const variantRowSchema = z.object({
     .string()
     .min(1, err("required"))
     .refine((value) => parseStock(value) !== null, err("stockInvalid")),
+  weightKg: z
+    .string()
+    .min(1, err("required"))
+    .refine(
+      (value) => value === "" || parseWeightKg(value) !== null,
+      err("weightInvalid")
+    ),
+  lengthCm: side(),
+  widthCm: side(),
+  heightCm: side(),
 })
 export type VariantRowValues = z.input<typeof variantRowSchema>
 
@@ -269,6 +318,10 @@ export const emptyVariantRow = (): VariantRowValues => ({
   imageUrl: "",
   price: "",
   stock: "",
+  weightKg: "",
+  lengthCm: "",
+  widthCm: "",
+  heightCm: "",
 })
 
 export function emptyProductForm(): ProductFormValues {
@@ -336,6 +389,10 @@ export function toVariantInput(
     attributes: joinAttributes(criterion, row.value),
     price: parsePrice(row.price) ?? row.price,
     stock: parseStock(row.stock) ?? Number.NaN,
+    weightGrams: parseWeightKg(row.weightKg) ?? Number.NaN,
+    lengthCm: parseSideCm(row.lengthCm) ?? Number.NaN,
+    widthCm: parseSideCm(row.widthCm) ?? Number.NaN,
+    heightCm: parseSideCm(row.heightCm) ?? Number.NaN,
     ...(imageUrl ? { imageUrl } : {}),
   }
 }
@@ -365,26 +422,51 @@ export function variantCriterion(
   return first ? splitAttributes(first.attributes).criterion : ""
 }
 
+export type VariantUpdateField =
+  | "price"
+  | "stock"
+  | "weightKg"
+  | "lengthCm"
+  | "widthCm"
+  | "heightCm"
+
+export type VariantUpdateInput = Record<VariantUpdateField, string>
+
 export type VariantUpdateResult =
   | { ok: true; data: SellerProductsVariantUpdate }
-  | { ok: false; errors: Partial<Record<"price" | "stock", ProductErrorKey>> }
+  | {
+      ok: false
+      errors: Partial<Record<VariantUpdateField, ProductErrorKey>>
+    }
+
+const SIDES = ["lengthCm", "widthCm", "heightCm"] as const
 
 /**
- * Chuẩn bị PATCH giá/tồn kho của biến thể: chỉ gửi trường thay đổi, kèm
- * `version` để chống ghi đè; giá lẻ không được thấp hơn bậc giá sỉ hiện có.
+ * Chuẩn bị PATCH giá, tồn kho và thông số đóng gói của biến thể: chỉ gửi trường
+ * thay đổi, kèm `version` để chống ghi đè; giá lẻ không được thấp hơn bậc giá
+ * sỉ hiện có.
  */
 export function toVariantUpdate(
   variant: Pick<
     SellerProductsVariant,
-    "price" | "stock" | "version" | "wholesaleTiers"
+    | "price"
+    | "stock"
+    | "version"
+    | "wholesaleTiers"
+    | "weightGrams"
+    | "lengthCm"
+    | "widthCm"
+    | "heightCm"
   >,
-  input: { price: string; stock: string }
+  input: VariantUpdateInput
 ): VariantUpdateResult {
-  const errors: Partial<Record<"price" | "stock", ProductErrorKey>> = {}
+  const errors: Partial<Record<VariantUpdateField, ProductErrorKey>> = {}
+  const missing = (value: string) => !value.trim()
   const price = parsePrice(input.price)
   const stock = parseStock(input.stock)
+  const weightGrams = parseWeightKg(input.weightKg)
   if (price === null)
-    errors.price = input.price.trim() ? "priceInvalid" : "required"
+    errors.price = missing(input.price) ? "required" : "priceInvalid"
   else if (
     variant.wholesaleTiers.some(
       (tier) => BigInt(tier.unitPrice) > BigInt(price)
@@ -392,13 +474,24 @@ export function toVariantUpdate(
   )
     errors.price = "priceBelowWholesale"
   if (stock === null)
-    errors.stock = input.stock.trim() ? "stockInvalid" : "required"
-  if (errors.price || errors.stock) return { ok: false, errors }
+    errors.stock = missing(input.stock) ? "required" : "stockInvalid"
+  if (weightGrams === null)
+    errors.weightKg = missing(input.weightKg) ? "required" : "weightInvalid"
+  const sides = SIDES.map((key) => {
+    const value = parseSideCm(input[key])
+    if (value === null)
+      errors[key] = missing(input[key]) ? "required" : "sizeInvalid"
+    return [key, value] as const
+  })
+  if (Object.keys(errors).length) return { ok: false, errors }
 
   const data: SellerProductsVariantUpdate = { version: variant.version }
   if (price !== variant.price) data.price = price!
   if (stock !== variant.stock) data.stock = stock!
-  if (data.price === undefined && data.stock === undefined)
+  if (weightGrams !== variant.weightGrams) data.weightGrams = weightGrams!
+  for (const [key, value] of sides)
+    if (value !== variant[key]) data[key] = value!
+  if (Object.keys(data).length === 1)
     return { ok: false, errors: { price: "nothingToUpdate" } }
   return { ok: true, data }
 }

@@ -5,13 +5,10 @@
  * OpenAPI spec version: 0.0.0
  */
 
+/**
+ * Mô tả và ảnh đại diện có hiệu lực ngay; tên, SĐT, địa chỉ đổi qua POST /{storeId}/info-change.
+ */
 export interface SellerAccountStoreUpdate {
-  /**
-   * @minLength 1
-   * @maxLength 100
-   * @pattern \S
-   */
-  name?: string
   /**
    * @maxLength 2000
    * @nullable

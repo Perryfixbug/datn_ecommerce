@@ -154,12 +154,10 @@
       "imageHint": "Ảnh vuông hiển thị trên trang cửa hàng; để trống nếu chưa có.",
       "code": "Mã shop",
       "phone": "Số điện thoại cửa hàng",
-      "pickup": "Địa chỉ lấy hàng",
       "pickupHint": "Đơn vị vận chuyển sẽ đến địa chỉ này để lấy hàng",
       "province": "Tỉnh / Thành phố",
       "ward": "Phường / Xã",
       "address": "Địa chỉ chi tiết",
-      "readOnlyHint": "Mã shop, số điện thoại và địa chỉ được xác minh cùng hồ sơ; liên hệ sàn để thay đổi.",
       "verification": "Hồ sơ xác minh",
       "verificationHint": {
         "ChuaNop": "Cửa hàng chưa gửi hồ sơ. Gửi hồ sơ để sàn xét duyệt trước khi bắt đầu bán.",
@@ -168,7 +166,32 @@
         "TuChoi": "Hồ sơ chưa đạt yêu cầu. Cập nhật thông tin rồi gửi lại."
       },
       "statusTitle": "Trạng thái cửa hàng",
-      "statusHint": "Trạng thái kinh doanh hiện tại của gian hàng"
+      "statusHint": "Trạng thái kinh doanh hiện tại của gian hàng",
+      "infoChange": {
+        "title": "Thông tin cần sàn duyệt",
+        "description": "Tên cửa hàng, số điện thoại và địa chỉ lấy hàng",
+        "pickupAddress": "Địa chỉ lấy hàng",
+        "hintReview": "Thay đổi chỉ có hiệu lực sau khi sàn duyệt; trong lúc chờ, cửa hàng vẫn bán với thông tin hiện tại.",
+        "hintImmediate": "Cửa hàng chưa được xác minh nên thay đổi được áp dụng ngay.",
+        "underReview": "Không thể chỉnh sửa khi hồ sơ cửa hàng đang được sàn xét duyệt.",
+        "locked": "Cửa hàng đã bị khóa nên không thể thay đổi thông tin.",
+        "submit": "Gửi yêu cầu thay đổi",
+        "save": "Lưu",
+        "submitting": "Đang gửi…",
+        "sent": "Đã gửi yêu cầu, chờ sàn duyệt",
+        "applied": "Đã cập nhật thông tin",
+        "failed": "Không thể gửi yêu cầu thay đổi.",
+        "nothingToChange": "Thông tin chưa có thay đổi nào.",
+        "pendingTitle": "Đang chờ sàn duyệt thay đổi",
+        "submittedAt": "Gửi lúc {time}",
+        "cancelRequest": "Hủy yêu cầu",
+        "cancelling": "Đang hủy…",
+        "cancelled": "Đã hủy yêu cầu thay đổi",
+        "cancelFailed": "Không thể hủy yêu cầu thay đổi.",
+        "rejectedTitle": "Yêu cầu thay đổi bị từ chối",
+        "rejectedReason": "Lý do: {reason}",
+        "rejectedNoReason": "Sàn chưa ghi lý do từ chối."
+      }
     },
     "storeStatus": {
       "pause": "Tạm đóng gian hàng",

@@ -120,7 +120,7 @@ export class SellerStoreRegistrationService {
         },
         select: detailSelect,
       })
-      await notifyStoreReviewers(tx, this.writer, { id, name }, false, now)
+      await notifyStoreReviewers(tx, this.writer, { id, name }, "new", now)
       return detail(row)
     })
   }

@@ -37,7 +37,8 @@
         "pending": "Pending",
         "active": "Active",
         "paused": "Paused",
-        "locked": "Locked"
+        "locked": "Locked",
+        "changes": "Info changes"
       },
       "searchLabel": "Search stores",
       "searchPlaceholder": "Search by store name or shop code",
@@ -158,6 +159,36 @@
         "approve": "Store approved.",
         "reject": "Store application rejected.",
         "lock": "Store locked."
+      },
+      "infoChange": {
+        "title": "Information change request",
+        "subtitle": "The store keeps selling with its current details until approved",
+        "field": "Field",
+        "current": "Current",
+        "requested": "Requested",
+        "fields": {
+          "name": "Store name",
+          "phone": "Phone",
+          "address": "Address"
+        },
+        "submittedAt": "Submitted {time}",
+        "approve": "Approve change",
+        "reject": "Reject",
+        "approveTitle": "Approve store information change",
+        "approveDescription": "Apply the new details to “{name}”. Shipping fees will use the new address.",
+        "rejectTitle": "Reject information change",
+        "rejectDescription": "“{name}” keeps its current details. The reason is sent to the seller.",
+        "approved": "Information change approved.",
+        "rejected": "Information change rejected.",
+        "listColumns": {
+          "store": "Store",
+          "changes": "Changes",
+          "submitted": "Submitted",
+          "action": "Action"
+        },
+        "review": "Review",
+        "empty": "No information change requests are waiting.",
+        "loading": "Loading information change requests…"
       }
     },
     "accounts": {

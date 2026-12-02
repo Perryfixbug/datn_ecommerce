@@ -48,7 +48,9 @@ import { PlatformCategoryPicker } from "./platform-category-picker"
 import {
   emptyProductForm,
   emptyVariantRow,
+  parseSideCm,
   parseStock,
+  parseWeightKg,
   productFormSchema,
   productToFormValues,
   toProductInput,
@@ -61,13 +63,24 @@ import type { SellerProductsProduct } from "./catalog-types"
 
 const FORM_ID = "seller-product-form"
 
-/** Chuyển đường dẫn lỗi của API (`body.variants[0].price`) sang path của form. */
-function toFormPath(field: string): string {
+/**
+ * Chuyển đường dẫn lỗi của API (`body.variants[0].price`) sang path của form;
+ * khối lượng gửi lên bằng gram (`weightGrams`) nhưng form nhập kg (`weightKg`).
+ */
+export function toFormPath(field: string): string {
   return field
     .replace(/^body\./, "")
     .replace(/\[(\d+)\]/g, ".$1")
     .replace(/^\./, "")
+    .replace(/(^|\.)weightGrams$/, "$1weightKg")
 }
+
+const PACKAGING_FIELDS = [
+  "weightKg",
+  "lengthCm",
+  "widthCm",
+  "heightCm",
+] as const
 
 type Form = UseFormReturn<ProductFormValues>
 
@@ -543,7 +556,7 @@ function VariantsSection({ form }: { form: Form }) {
           <FieldError message={errors.variantCriterion?.message} />
         </div>
         <div className="overflow-x-auto">
-          <table className="w-full min-w-[900px] border-collapse">
+          <table className="w-full min-w-[1180px] border-collapse">
             <thead>
               <tr>
                 <th className={ui.th}>{tv("value")}</th>
@@ -551,6 +564,9 @@ function VariantsSection({ form }: { form: Form }) {
                 <th className={ui.th}>{tv("image")}</th>
                 <th className={ui.th}>{tv("price")}</th>
                 <th className={ui.th}>{tv("stock")}</th>
+                <th className={ui.th}>
+                  <span title={tv("packagingHint")}>{tv("packaging")}</span>
+                </th>
                 <th className={ui.th}>
                   <span className="sr-only">{tv("actions")}</span>
                 </th>
@@ -622,6 +638,33 @@ function VariantsSection({ form }: { form: Form }) {
                       />
                       <FieldError message={errorAt(errors, `${path}.stock`)} />
                     </td>
+                    <td className="px-2 py-2">
+                      <div className="grid grid-cols-4 gap-1.5">
+                        {PACKAGING_FIELDS.map((key) => (
+                          <input
+                            key={key}
+                            className={cn(ui.input, "h-10 w-16 px-2")}
+                            inputMode={
+                              key === "weightKg" ? "decimal" : "numeric"
+                            }
+                            placeholder={tv(key)}
+                            title={tv(key)}
+                            aria-label={tv(`${key}Label`, { index: index + 1 })}
+                            aria-invalid={!!errorAt(errors, `${path}.${key}`)}
+                            {...register(`${path}.${key}`)}
+                          />
+                        ))}
+                      </div>
+                      {[
+                        ...new Set(
+                          PACKAGING_FIELDS.map((key) =>
+                            errorAt(errors, `${path}.${key}`)
+                          )
+                        ),
+                      ].map((message) => (
+                        <FieldError key={message ?? ""} message={message} />
+                      ))}
+                    </td>
                     <td className="px-2 py-4">
                       <button
                         type="button"
@@ -638,6 +681,7 @@ function VariantsSection({ form }: { form: Form }) {
             </tbody>
           </table>
         </div>
+        <p className="text-xs text-[#6b6863]">{tv("packagingHint")}</p>
         <FieldError
           message={errors.variants?.root?.message ?? errors.variants?.message}
         />
@@ -665,7 +709,11 @@ function CompletionCard({
             row.value?.trim() &&
             row.name?.trim() &&
             parsePrice(row.price ?? "") !== null &&
-            parseStock(row.stock ?? "") !== null
+            parseStock(row.stock ?? "") !== null &&
+            parseWeightKg(row.weightKg ?? "") !== null &&
+            [row.lengthCm, row.widthCm, row.heightCm].every(
+              (side) => parseSideCm(side ?? "") !== null
+            )
         ).length
   const checks = [
     { key: "checkName", done: !!values.name?.trim() },

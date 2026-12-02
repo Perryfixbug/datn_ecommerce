@@ -3769,6 +3769,73 @@ export const StoresListAdminStoresResponse = zod.object({
   ),
 })
 
+/**
+ * Yêu cầu đổi tên/SĐT/địa chỉ đang chờ duyệt, mới nhất trước.
+ */
+export const storesListStoreInfoChangesQueryCursorRegExp = new RegExp(
+  "^[1-9][0-9]{0,18}$"
+)
+export const storesListStoreInfoChangesQueryLimitDefault = 20
+export const storesListStoreInfoChangesQueryLimitMax = 100
+
+export const StoresListStoreInfoChangesQueryParams = zod.object({
+  cursor: zod
+    .string()
+    .regex(storesListStoreInfoChangesQueryCursorRegExp)
+    .optional(),
+  limit: zod
+    .number()
+    .min(1)
+    .max(storesListStoreInfoChangesQueryLimitMax)
+    .default(storesListStoreInfoChangesQueryLimitDefault),
+})
+
+export const storesListStoreInfoChangesResponseItemsItemChangeIdRegExp =
+  new RegExp("^[1-9][0-9]{0,18}$")
+export const storesListStoreInfoChangesResponseItemsItemStoreIdRegExp =
+  new RegExp("^[1-9][0-9]{0,18}$")
+
+export const StoresListStoreInfoChangesResponse = zod.object({
+  nextCursor: zod.string().nullable(),
+  total: zod.number(),
+  items: zod.array(
+    zod
+      .object({
+        changeId: zod
+          .string()
+          .regex(storesListStoreInfoChangesResponseItemsItemChangeIdRegExp),
+        storeId: zod
+          .string()
+          .regex(storesListStoreInfoChangesResponseItemsItemStoreIdRegExp),
+        storeCode: zod.string().nullable(),
+        current: zod
+          .object({
+            name: zod.string(),
+            phone: zod.string(),
+            province: zod.string(),
+            ward: zod.string(),
+            address: zod.string(),
+          })
+          .describe(
+            "Tên, SĐT và địa chỉ (tên tỉnh\/xã + chi tiết) của cửa hàng."
+          ),
+        requested: zod
+          .object({
+            name: zod.string().nullable(),
+            phone: zod.string().nullable(),
+            province: zod.string().nullable(),
+            ward: zod.string().nullable(),
+            address: zod.string().nullable(),
+          })
+          .describe("Giá trị đề nghị; trường không đổi là null."),
+        submittedAt: zod.iso.datetime({ offset: true }),
+      })
+      .describe(
+        "Yêu cầu đổi tên\/SĐT\/địa chỉ của cửa hàng đã xác minh đang chờ duyệt; cửa hàng vẫn bán với giá trị hiện tại cho tới khi duyệt."
+      )
+  ),
+})
+
 export const storesGetAdminStorePathStoreIdRegExp = new RegExp(
   "^[1-9][0-9]{0,18}$"
 )
@@ -3783,6 +3850,10 @@ export const storesGetAdminStoreResponseOneStoreIdRegExp = new RegExp(
 export const storesGetAdminStoreResponseOneSellerIdRegExp = new RegExp(
   "^[1-9][0-9]{0,18}$"
 )
+export const storesGetAdminStoreResponseTwoInfoChangeOneChangeIdRegExp =
+  new RegExp("^[1-9][0-9]{0,18}$")
+export const storesGetAdminStoreResponseTwoInfoChangeOneStoreIdRegExp =
+  new RegExp("^[1-9][0-9]{0,18}$")
 
 export const StoresGetAdminStoreResponse = zod
   .object({
@@ -3806,6 +3877,42 @@ export const StoresGetAdminStoreResponse = zod
   .and(
     zod.object({
       description: zod.string().nullable(),
+      infoChange: zod
+        .object({
+          changeId: zod
+            .string()
+            .regex(storesGetAdminStoreResponseTwoInfoChangeOneChangeIdRegExp),
+          storeId: zod
+            .string()
+            .regex(storesGetAdminStoreResponseTwoInfoChangeOneStoreIdRegExp),
+          storeCode: zod.string().nullable(),
+          current: zod
+            .object({
+              name: zod.string(),
+              phone: zod.string(),
+              province: zod.string(),
+              ward: zod.string(),
+              address: zod.string(),
+            })
+            .describe(
+              "Tên, SĐT và địa chỉ (tên tỉnh\/xã + chi tiết) của cửa hàng."
+            ),
+          requested: zod
+            .object({
+              name: zod.string().nullable(),
+              phone: zod.string().nullable(),
+              province: zod.string().nullable(),
+              ward: zod.string().nullable(),
+              address: zod.string().nullable(),
+            })
+            .describe("Giá trị đề nghị; trường không đổi là null."),
+          submittedAt: zod.iso.datetime({ offset: true }),
+        })
+        .describe(
+          "Yêu cầu đổi tên\/SĐT\/địa chỉ của cửa hàng đã xác minh đang chờ duyệt; cửa hàng vẫn bán với giá trị hiện tại cho tới khi duyệt."
+        )
+        .nullable()
+        .describe("Yêu cầu đổi thông tin đang chờ duyệt; null khi không có."),
       address: zod.string(),
       phone: zod.string(),
       openedOn: zod.iso.date(),
@@ -3855,6 +3962,76 @@ export const storesApproveAdminStoreResponseSellerIdRegExp = new RegExp(
 export const StoresApproveAdminStoreResponse = zod.object({
   storeId: zod.string().regex(storesApproveAdminStoreResponseStoreIdRegExp),
   sellerId: zod.string().regex(storesApproveAdminStoreResponseSellerIdRegExp),
+  status: zod.enum(["HoatDong", "TamDong", "BiKhoa"]),
+  verificationStatus: zod.enum(["ChuaNop", "ChoDuyet", "DaXacMinh", "TuChoi"]),
+  updatedAt: zod.iso.datetime({ offset: true }),
+})
+
+/**
+ * Duyệt yêu cầu đổi thông tin đang chờ: chép giá trị đề nghị vào cửa hàng (phí giao tính theo địa chỉ mới), báo người bán. Không có yêu cầu đang chờ: 409.
+ */
+export const storesApproveStoreInfoChangePathStoreIdRegExp = new RegExp(
+  "^[1-9][0-9]{0,18}$"
+)
+
+export const StoresApproveStoreInfoChangeParams = zod.object({
+  storeId: zod.string().regex(storesApproveStoreInfoChangePathStoreIdRegExp),
+})
+
+export const storesApproveStoreInfoChangeResponseStoreIdRegExp = new RegExp(
+  "^[1-9][0-9]{0,18}$"
+)
+export const storesApproveStoreInfoChangeResponseSellerIdRegExp = new RegExp(
+  "^[1-9][0-9]{0,18}$"
+)
+
+export const StoresApproveStoreInfoChangeResponse = zod.object({
+  storeId: zod
+    .string()
+    .regex(storesApproveStoreInfoChangeResponseStoreIdRegExp),
+  sellerId: zod
+    .string()
+    .regex(storesApproveStoreInfoChangeResponseSellerIdRegExp),
+  status: zod.enum(["HoatDong", "TamDong", "BiKhoa"]),
+  verificationStatus: zod.enum(["ChuaNop", "ChoDuyet", "DaXacMinh", "TuChoi"]),
+  updatedAt: zod.iso.datetime({ offset: true }),
+})
+
+/**
+ * Từ chối yêu cầu đổi thông tin đang chờ, bắt buộc lý do; cửa hàng giữ nguyên thông tin, báo người bán.
+ */
+export const storesRejectStoreInfoChangePathStoreIdRegExp = new RegExp(
+  "^[1-9][0-9]{0,18}$"
+)
+
+export const StoresRejectStoreInfoChangeParams = zod.object({
+  storeId: zod.string().regex(storesRejectStoreInfoChangePathStoreIdRegExp),
+})
+
+export const storesRejectStoreInfoChangeBodyReasonMax = 500
+
+export const storesRejectStoreInfoChangeBodyReasonRegExp = new RegExp("\\S")
+
+export const StoresRejectStoreInfoChangeBody = zod.object({
+  reason: zod
+    .string()
+    .min(1)
+    .max(storesRejectStoreInfoChangeBodyReasonMax)
+    .regex(storesRejectStoreInfoChangeBodyReasonRegExp),
+})
+
+export const storesRejectStoreInfoChangeResponseStoreIdRegExp = new RegExp(
+  "^[1-9][0-9]{0,18}$"
+)
+export const storesRejectStoreInfoChangeResponseSellerIdRegExp = new RegExp(
+  "^[1-9][0-9]{0,18}$"
+)
+
+export const StoresRejectStoreInfoChangeResponse = zod.object({
+  storeId: zod.string().regex(storesRejectStoreInfoChangeResponseStoreIdRegExp),
+  sellerId: zod
+    .string()
+    .regex(storesRejectStoreInfoChangeResponseSellerIdRegExp),
   status: zod.enum(["HoatDong", "TamDong", "BiKhoa"]),
   verificationStatus: zod.enum(["ChuaNop", "ChoDuyet", "DaXacMinh", "TuChoi"]),
   updatedAt: zod.iso.datetime({ offset: true }),

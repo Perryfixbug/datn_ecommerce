@@ -43,6 +43,7 @@ const clockSelect = {
   idCuaHang: true,
   trangThaiDon: true,
   thoiGianGiao: true,
+  hanGiaoGiaLap: true,
   donHang: {
     select: {
       idNguoiMua: true,
@@ -67,6 +68,7 @@ export function orderClock(row: ClockRow) {
       paymentStatus: row.donHang.trangThai as PaymentStatus,
       paymentExpiresAt: row.donHang.hanThanhToan,
       deliveredAt: row.thoiGianGiao,
+      deliveryDueAt: row.hanGiaoGiaLap,
     },
     ret: row.hoanHang
       ? {
@@ -119,6 +121,8 @@ export class OrderLifecycleService {
           effect.at,
           "Quá hạn thanh toán VNPay"
         )
+      else if (effect.kind === "autoDeliver")
+        await this.markDelivered(tx, key, effect.at)
       else if (effect.kind === "autoReceive")
         await this.receive(tx, key, "HeThong", effect.at, ["DaGiao"])
       else if (effect.kind === "autoAcceptReturn")
@@ -142,6 +146,7 @@ export class OrderLifecycleService {
       where: {
         ...scope,
         OR: [
+          { trangThaiDon: "DangGiao", hanGiaoGiaLap: { lte: now } },
           {
             trangThaiDon: "DaGiao",
             thoiGianGiao: { lte: addMs(now, -RETURN_WINDOW_MS) },
@@ -569,8 +574,8 @@ export class OrderLifecycleService {
   }
 
   /**
-   * Giả lập giao xong DangGiao → DaGiao (R-13). Thời lượng giả lập và cách kích hoạt
-   * còn mở nên module không tự gọi; luồng người bán/Admin hoặc công cụ dev gọi khi chốt.
+   * Giả lập giao xong DangGiao → DaGiao (R-13) tại mốc `hanGiaoGiaLap` (bàn giao +
+   * ngẫu nhiên 2–5 ngày), áp khi đọc đơn như các mốc tự động khác; báo người mua.
    */
   async markDelivered(tx: Tx, key: StoreOrderKey, at: Date) {
     const time = toSecond(at)
@@ -586,6 +591,25 @@ export class OrderLifecycleService {
     })
     if (updated.count !== 1) return false
     await this.addEvent(tx, key, "DaGiao", "HeThong", at)
+    const order = await tx.donHang.findUnique({
+      where: { idDonHang: key.idDonHang },
+      select: { idNguoiMua: true },
+    })
+    if (order)
+      await tx.thongBao.create({
+        data: {
+          idThongBao: nextId(),
+          idNguoiDung: order.idNguoiMua,
+          loai: "DonHang",
+          tieuDe: "Đơn hàng đã giao",
+          noiDung:
+            "Đơn hàng đã được giao. Hãy xác nhận đã nhận hoặc yêu cầu hoàn hàng trong 7 ngày.",
+          thoiGianGui: time,
+          loaiDoiTuong: "order",
+          doiTuongLienQuan: `${key.idDonHang}:${key.idCuaHang}`,
+          idCuaHang: key.idCuaHang,
+        },
+      })
     return true
   }
 }

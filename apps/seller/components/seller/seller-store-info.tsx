@@ -49,6 +49,10 @@ import {
   sellerButton,
   sellerField,
 } from "./seller-ui"
+import {
+  StoreInfoChangeCard,
+  storeInfoChangeKey,
+} from "./store-info-change-card"
 import { useSellerUpload } from "./use-seller-upload"
 
 const FORM_ID = "seller-store-info-form"
@@ -125,7 +129,7 @@ function StoreInfoContent({
       },
       onError: (error) => {
         const { fieldErrors } = getSellerErrorInfo(error)
-        for (const field of ["name", "description", "imageUrl"] as const)
+        for (const field of ["description", "imageUrl"] as const)
           if (fieldErrors[field])
             setError(field, { type: "server", message: fieldErrors[field] })
         toast.error(errorMessage(error, t("storeInfo.saveFailed")))
@@ -158,7 +162,6 @@ function StoreInfoContent({
         ? tError(message as "required")
         : message
       : undefined
-  const nameLength = useWatch({ control, name: "name" }).length
   const imageUrl = useWatch({ control, name: "imageUrl" }).trim()
 
   const onSubmit = handleSubmit((values) =>
@@ -225,117 +228,70 @@ function StoreInfoContent({
       </div>
 
       <div className="grid gap-6 lg:grid-cols-[minmax(0,1fr)_320px]">
-        <form id={FORM_ID} onSubmit={onSubmit} noValidate className="space-y-6">
-          <SellerCard title={t("storeInfo.basic")}>
-            <div className="grid gap-4">
-              <div className="grid gap-1.5">
-                <label htmlFor="store-name" className={sellerField.label}>
-                  {t("storeInfo.name")}{" "}
-                  <span className="text-[#b42318]">*</span>
-                </label>
-                <div className="relative">
-                  <input
-                    id="store-name"
-                    className={`${sellerField.input} pr-16`}
-                    aria-invalid={Boolean(formState.errors.name)}
-                    aria-describedby="store-name-error"
-                    {...register("name")}
+        <div className="min-w-0 space-y-6">
+          <form id={FORM_ID} onSubmit={onSubmit} noValidate>
+            <SellerCard title={t("storeInfo.basic")}>
+              <div className="grid gap-4">
+                <div className="grid gap-1.5">
+                  <label
+                    htmlFor="store-description"
+                    className={sellerField.label}
+                  >
+                    {t("storeInfo.descriptionLabel")}
+                  </label>
+                  <textarea
+                    id="store-description"
+                    rows={4}
+                    className={sellerField.textarea}
+                    aria-invalid={Boolean(formState.errors.description)}
+                    aria-describedby="store-description-error"
+                    {...register("description")}
                   />
-                  <span className="pointer-events-none absolute top-1/2 right-3 -translate-y-1/2 text-xs text-[#8a847c]">
-                    {nameLength}/100
-                  </span>
+                  <p id="store-description-error" className={sellerField.error}>
+                    {errorText(formState.errors.description?.message)}
+                  </p>
                 </div>
-                <p id="store-name-error" className={sellerField.error}>
-                  {errorText(formState.errors.name?.message)}
-                </p>
-              </div>
-              <div className="grid gap-1.5">
-                <label
-                  htmlFor="store-description"
-                  className={sellerField.label}
-                >
-                  {t("storeInfo.descriptionLabel")}
-                </label>
-                <textarea
-                  id="store-description"
-                  rows={4}
-                  className={sellerField.textarea}
-                  aria-invalid={Boolean(formState.errors.description)}
-                  aria-describedby="store-description-error"
-                  {...register("description")}
-                />
-                <p id="store-description-error" className={sellerField.error}>
-                  {errorText(formState.errors.description?.message)}
-                </p>
-              </div>
-              <div className="grid gap-1.5">
-                <label htmlFor="store-image" className={sellerField.label}>
-                  {t("storeInfo.imageUrl")}
-                </label>
-                <Controller
-                  control={control}
-                  name="imageUrl"
-                  render={({ field }) => (
-                    <MediaUpload
-                      {...upload}
-                      id="store-image"
-                      label={t("storeInfo.imageUrl")}
-                      hideLabel
-                      hint={t("storeInfo.imageHint")}
-                      purpose="store-image"
-                      value={field.value || null}
-                      onChange={(next) => field.onChange(next ?? "")}
-                      disabled={update.isPending}
-                      aria-invalid={Boolean(formState.errors.imageUrl)}
-                      aria-describedby="store-image-error"
-                    />
-                  )}
-                />
-                <p id="store-image-error" className={sellerField.error}>
-                  {errorText(formState.errors.imageUrl?.message)}
-                </p>
-              </div>
-              <div className="grid gap-4 sm:grid-cols-2">
+                <div className="grid gap-1.5">
+                  <label htmlFor="store-image" className={sellerField.label}>
+                    {t("storeInfo.imageUrl")}
+                  </label>
+                  <Controller
+                    control={control}
+                    name="imageUrl"
+                    render={({ field }) => (
+                      <MediaUpload
+                        {...upload}
+                        id="store-image"
+                        label={t("storeInfo.imageUrl")}
+                        hideLabel
+                        hint={t("storeInfo.imageHint")}
+                        purpose="store-image"
+                        value={field.value || null}
+                        onChange={(next) => field.onChange(next ?? "")}
+                        disabled={update.isPending}
+                        aria-invalid={Boolean(formState.errors.imageUrl)}
+                        aria-describedby="store-image-error"
+                      />
+                    )}
+                  />
+                  <p id="store-image-error" className={sellerField.error}>
+                    {errorText(formState.errors.imageUrl?.message)}
+                  </p>
+                </div>
                 <ReadOnlyField
                   id="store-code"
                   label={t("storeInfo.code")}
                   value={store.code ?? t("stores.codePending")}
                 />
-                <ReadOnlyField
-                  id="store-phone"
-                  label={t("storeInfo.phone")}
-                  value={store.phone}
-                />
               </div>
-            </div>
-          </SellerCard>
-
-          <SellerCard
-            title={t("storeInfo.pickup")}
-            description={t("storeInfo.pickupHint")}
-          >
-            <div className="grid gap-4">
-              <div className="grid gap-4 sm:grid-cols-2">
-                <ReadOnlyField
-                  id="store-province"
-                  label={t("storeInfo.province")}
-                  value={store.province}
-                />
-                <ReadOnlyField
-                  id="store-ward"
-                  label={t("storeInfo.ward")}
-                  value={store.ward}
-                />
-              </div>
-              <ReadOnlyField
-                id="store-address"
-                label={t("storeInfo.address")}
-                value={store.address}
-              />
-              <p className={sellerField.hint}>{t("storeInfo.readOnlyHint")}</p>
-            </div>
-          </SellerCard>
-        </form>
+            </SellerCard>
+          </form>
+          <StoreInfoChangeCard
+            key={storeInfoChangeKey(store)}
+            storeId={storeId}
+            store={store}
+          />
+        </div>
 
         <aside className="space-y-6">
           <SellerCard

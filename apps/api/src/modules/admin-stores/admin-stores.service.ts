@@ -20,6 +20,7 @@ import { signNullableDeliveryUrl } from "../../common/cloudinary-url.js"
 import { storeId } from "../../common/store-id.js"
 import { maskIdNumber } from "../seller-account/owner-profile.js"
 import { hasStorePermission } from "./store-permissions.guard.js"
+import { AdminStoreInfoChangesService } from "./admin-store-info-changes.service.js"
 
 export type StoreQuery = z.infer<typeof StoresListAdminStoresQueryParams>
 export type StoreAction = "approval" | "rejection" | "lock" | "unlock"
@@ -51,7 +52,8 @@ export class AdminStoresService {
   constructor(
     private readonly db: PrismaService,
     private readonly closure: StoreOrderClosureService,
-    private readonly cloudinary: CloudinaryConfigService
+    private readonly cloudinary: CloudinaryConfigService,
+    private readonly infoChanges: AdminStoreInfoChangesService
   ) {}
 
   async list(query: StoreQuery) {
@@ -89,12 +91,13 @@ export class AdminStoresService {
   }
 
   async detail(id: bigint, viewerId: bigint) {
-    const [store, viewer] = await Promise.all([
+    const [store, viewer, infoChange] = await Promise.all([
       this.db.cuaHang.findUnique({ where: { idCuaHang: id }, include }),
       this.db.nhanVienSan.findUnique({
         where: { idNhanVien: viewerId },
         select: { chucVu: true },
       }),
+      this.infoChanges.pending(id),
     ])
     if (!store) this.notFound()
     const seller = store.nguoiBan
@@ -106,6 +109,7 @@ export class AdminStoresService {
     return StoresGetAdminStoreResponse.parse({
       ...summary(store),
       description: store.moTa,
+      infoChange,
       address: store.diaChiChiTiet,
       phone: store.soDienThoai,
       openedOn: store.ngayMoCuaHang.toISOString().slice(0, 10),

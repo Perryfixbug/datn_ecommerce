@@ -2113,6 +2113,73 @@ paths:
                 $ref: "#/components/schemas/Common.ErrorResponse"
       security:
         - BearerAuth: []
+  /api/v1/admin/stores/info-changes:
+    get:
+      operationId: Stores_listStoreInfoChanges
+      description: Yêu cầu đổi tên/SĐT/địa chỉ đang chờ duyệt, mới nhất trước.
+      parameters:
+        - $ref: "#/components/parameters/AdminStores.StoreInfoChangeQuery.cursor"
+        - $ref: "#/components/parameters/AdminStores.StoreInfoChangeQuery.limit"
+      responses:
+        "200":
+          description: The request has succeeded.
+          content:
+            application/json:
+              schema:
+                type: object
+                required:
+                  - nextCursor
+                  - total
+                  - items
+                properties:
+                  nextCursor:
+                    type: string
+                    nullable: true
+                  total:
+                    type: integer
+                    format: int64
+                  items:
+                    type: array
+                    items:
+                      $ref: "#/components/schemas/AdminStores.StoreInfoChangeReview"
+        "400":
+          description: The server could not understand the request due to invalid syntax.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Common.ErrorResponse"
+        "401":
+          description: Access is unauthorized.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Common.ErrorResponse"
+        "403":
+          description: Access is forbidden.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Common.ErrorResponse"
+        "404":
+          description: The server cannot find the requested resource.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Common.ErrorResponse"
+        "409":
+          description: The request conflicts with the current state of the server.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Common.ErrorResponse"
+        "500":
+          description: Server error
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Common.ErrorResponse"
+      security:
+        - BearerAuth: []
   /api/v1/admin/stores/{storeId}:
     get:
       operationId: Stores_getAdminStore
@@ -2219,6 +2286,122 @@ paths:
             application/json:
               schema:
                 $ref: "#/components/schemas/Common.ErrorResponse"
+      security:
+        - BearerAuth: []
+  /api/v1/admin/stores/{storeId}/info-change/approval:
+    post:
+      operationId: Stores_approveStoreInfoChange
+      description: "Duyệt yêu cầu đổi thông tin đang chờ: chép giá trị đề nghị vào cửa hàng (phí giao tính theo địa chỉ mới), báo người bán. Không có yêu cầu đang chờ: 409."
+      parameters:
+        - name: storeId
+          in: path
+          required: true
+          schema:
+            $ref: "#/components/schemas/AdminStores.StoreId"
+      responses:
+        "200":
+          description: The request has succeeded.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/AdminStores.StoreMutation"
+        "400":
+          description: The server could not understand the request due to invalid syntax.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Common.ErrorResponse"
+        "401":
+          description: Access is unauthorized.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Common.ErrorResponse"
+        "403":
+          description: Access is forbidden.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Common.ErrorResponse"
+        "404":
+          description: The server cannot find the requested resource.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Common.ErrorResponse"
+        "409":
+          description: The request conflicts with the current state of the server.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Common.ErrorResponse"
+        "500":
+          description: Server error
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Common.ErrorResponse"
+      security:
+        - BearerAuth: []
+  /api/v1/admin/stores/{storeId}/info-change/rejection:
+    post:
+      operationId: Stores_rejectStoreInfoChange
+      description: Từ chối yêu cầu đổi thông tin đang chờ, bắt buộc lý do; cửa hàng giữ nguyên thông tin, báo người bán.
+      parameters:
+        - name: storeId
+          in: path
+          required: true
+          schema:
+            $ref: "#/components/schemas/AdminStores.StoreId"
+      responses:
+        "200":
+          description: The request has succeeded.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/AdminStores.StoreMutation"
+        "400":
+          description: The server could not understand the request due to invalid syntax.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Common.ErrorResponse"
+        "401":
+          description: Access is unauthorized.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Common.ErrorResponse"
+        "403":
+          description: Access is forbidden.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Common.ErrorResponse"
+        "404":
+          description: The server cannot find the requested resource.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Common.ErrorResponse"
+        "409":
+          description: The request conflicts with the current state of the server.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Common.ErrorResponse"
+        "500":
+          description: Server error
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Common.ErrorResponse"
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/AdminStores.StoreReason"
       security:
         - BearerAuth: []
   /api/v1/admin/stores/{storeId}/lock:
@@ -2812,6 +2995,24 @@ components:
       description: Không truyền thì lấy tất cả.
       schema:
         type: boolean
+      explode: false
+    AdminStores.StoreInfoChangeQuery.cursor:
+      name: cursor
+      in: query
+      required: false
+      schema:
+        $ref: "#/components/schemas/AdminStores.StoreId"
+      explode: false
+    AdminStores.StoreInfoChangeQuery.limit:
+      name: limit
+      in: query
+      required: false
+      schema:
+        type: integer
+        format: int32
+        minimum: 1
+        maximum: 100
+        default: 20
       explode: false
     AdminStores.StoreQuery.cursor:
       name: cursor
@@ -4034,6 +4235,7 @@ components:
       type: object
       required:
         - description
+        - infoChange
         - address
         - phone
         - openedOn
@@ -4043,6 +4245,12 @@ components:
         description:
           type: string
           nullable: true
+        infoChange:
+          type: object
+          allOf:
+            - $ref: "#/components/schemas/AdminStores.StoreInfoChangeReview"
+          nullable: true
+          description: Yêu cầu đổi thông tin đang chờ duyệt; null khi không có.
         address:
           type: string
         phone:
@@ -4103,6 +4311,76 @@ components:
     AdminStores.StoreId:
       type: string
       pattern: ^[1-9][0-9]{0,18}$
+    AdminStores.StoreInfoChangeReview:
+      type: object
+      required:
+        - changeId
+        - storeId
+        - storeCode
+        - current
+        - requested
+        - submittedAt
+      properties:
+        changeId:
+          $ref: "#/components/schemas/AdminStores.StoreId"
+        storeId:
+          $ref: "#/components/schemas/AdminStores.StoreId"
+        storeCode:
+          type: string
+          nullable: true
+        current:
+          $ref: "#/components/schemas/AdminStores.StoreInfoValues"
+        requested:
+          $ref: "#/components/schemas/AdminStores.StoreInfoRequested"
+        submittedAt:
+          type: string
+          format: date-time
+      description: Yêu cầu đổi tên/SĐT/địa chỉ của cửa hàng đã xác minh đang chờ duyệt; cửa hàng vẫn bán với giá trị hiện tại cho tới khi duyệt.
+    AdminStores.StoreInfoRequested:
+      type: object
+      required:
+        - name
+        - phone
+        - province
+        - ward
+        - address
+      properties:
+        name:
+          type: string
+          nullable: true
+        phone:
+          type: string
+          nullable: true
+        province:
+          type: string
+          nullable: true
+        ward:
+          type: string
+          nullable: true
+        address:
+          type: string
+          nullable: true
+      description: Giá trị đề nghị; trường không đổi là null.
+    AdminStores.StoreInfoValues:
+      type: object
+      required:
+        - name
+        - phone
+        - province
+        - ward
+        - address
+      properties:
+        name:
+          type: string
+        phone:
+          type: string
+        province:
+          type: string
+        ward:
+          type: string
+        address:
+          type: string
+      description: Tên, SĐT và địa chỉ (tên tỉnh/xã + chi tiết) của cửa hàng.
     AdminStores.StoreMutation:
       type: object
       required:

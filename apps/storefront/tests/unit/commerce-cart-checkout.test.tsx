@@ -281,3 +281,40 @@ it("báo API chưa mở khi route báo giá trả 404 không có mã nghiệp v�
     await screen.findByText("API nghiệp vụ chưa được mở.")
   ).toBeInTheDocument()
 })
+
+it("GHN chưa tính được phí: báo lý do, thử lại thì hiện phí giao thật", async () => {
+  let calls = 0
+  server.use(
+    http.get(`${API}/me/addresses`, () => HttpResponse.json(addressBook)),
+    http.post(`${API}/checkout/preview`, () => {
+      calls += 1
+      if (calls === 1)
+        return HttpResponse.json(
+          {
+            error: {
+              code: "SHIPPING_UNAVAILABLE",
+              message: "Chưa tính được phí vận chuyển, vui lòng thử lại sau",
+            },
+          },
+          { status: 503 }
+        )
+      const next = quote("c1", "5025000")
+      next.groups[0]!.shippingFee = "35000"
+      next.shippingFee = "35000"
+      return HttpResponse.json(next)
+    }),
+    http.get(`${API}/checkout/:checkoutId/stores/1/vouchers`, () =>
+      HttpResponse.json({ items: [] })
+    )
+  )
+  renderCheckout({ kind: "cart", cartItemIds: ["11"] })
+  expect(
+    await screen.findByText(
+      "Chưa tính được phí vận chuyển, vui lòng thử lại sau"
+    )
+  ).toBeInTheDocument()
+  fireEvent.click(screen.getByRole("button", { name: "Thử lại" }))
+  expect(await screen.findByText("Ghế bành Ôm")).toBeInTheDocument()
+  expect(calls).toBe(2)
+  expect(screen.getAllByText(/35\.000/).length).toBeGreaterThan(0)
+})

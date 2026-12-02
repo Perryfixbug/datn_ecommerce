@@ -5,11 +5,17 @@
  * OpenAPI spec version: 0.0.0
  */
 import type { AdminStoresStoreDetailVerification } from "./adminStoresStoreDetailVerification.js"
+import type { AdminStoresStoreInfoChangeReview } from "./adminStoresStoreInfoChangeReview.js"
 import type { AdminStoresStoreSummary } from "./adminStoresStoreSummary.js"
 
 export type AdminStoresStoreDetail = AdminStoresStoreSummary & {
   /** @nullable */
   description: string | null
+  /**
+   * Yêu cầu đổi thông tin đang chờ duyệt; null khi không có.
+   * @nullable
+   */
+  infoChange: AdminStoresStoreInfoChangeReview | null
   address: string
   phone: string
   openedOn: string

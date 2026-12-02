@@ -95,6 +95,35 @@ export type OrderClock = {
   paymentStatus: PaymentStatus
   paymentExpiresAt: Date | null
   deliveredAt: Date | null
+  /** Mốc giao xong giả lập của đơn DangGiao (null khi chưa bàn giao). */
+  deliveryDueAt?: Date | null
+}
+
+/** Giả lập giao hàng (R-13): giao xong sau 2–5 ngày kể từ lúc bàn giao. */
+const SIMULATED_DELIVERY_MIN_MS = 2 * DAY_MS
+const SIMULATED_DELIVERY_MAX_MS = 5 * DAY_MS
+
+/** Ngày theo giờ Việt Nam (UTC+7) của một thời điểm, dạng Date cho cột @db.Date. */
+export function vietnamDate(at: Date) {
+  const shifted = new Date(at.getTime() + 7 * 60 * 60 * 1000)
+  return new Date(
+    Date.UTC(
+      shifted.getUTCFullYear(),
+      shifted.getUTCMonth(),
+      shifted.getUTCDate()
+    )
+  )
+}
+
+/** Mốc giao xong ngẫu nhiên trong [2, 5] ngày sau `shippedAt`, làm tròn tới giây. */
+export function simulatedDeliveryAt(
+  shippedAt: Date,
+  random: () => number = Math.random
+) {
+  const span = SIMULATED_DELIVERY_MAX_MS - SIMULATED_DELIVERY_MIN_MS
+  const offset = SIMULATED_DELIVERY_MIN_MS + Math.floor(random() * span)
+  const at = shippedAt.getTime() + offset
+  return new Date(at - (at % 1000))
 }
 
 export type ReturnClock = {
@@ -105,6 +134,7 @@ export type ReturnClock = {
 
 export type TimerEffect =
   | { kind: "vnpayExpired"; at: Date }
+  | { kind: "autoDeliver"; at: Date }
   | { kind: "autoReceive"; at: Date }
   | { kind: "autoAcceptReturn"; at: Date; shipDeadlineAt: Date }
   | { kind: "returnShipExpired"; at: Date }
@@ -127,8 +157,20 @@ export function dueTimers(
     return [{ kind: "vnpayExpired", at: order.paymentExpiresAt }]
 
   const effects: TimerEffect[] = []
-  const deadline = returnDeadlineAt(order.deliveredAt)
-  if (order.status === "DaGiao" && !ret && deadline && now >= deadline)
+  let status = order.status
+  let deliveredAt = order.deliveredAt
+  // Giả lập giao xong: tới mốc thì DangGiao → DaGiao tại đúng mốc đó.
+  if (
+    status === "DangGiao" &&
+    order.deliveryDueAt &&
+    now >= order.deliveryDueAt
+  ) {
+    effects.push({ kind: "autoDeliver", at: order.deliveryDueAt })
+    status = "DaGiao"
+    deliveredAt = order.deliveryDueAt
+  }
+  const deadline = returnDeadlineAt(deliveredAt)
+  if (status === "DaGiao" && !ret && deadline && now >= deadline)
     effects.push({ kind: "autoReceive", at: deadline })
 
   if (ret && order.status === "DangHoanHang") {
