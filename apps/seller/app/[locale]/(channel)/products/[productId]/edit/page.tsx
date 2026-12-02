@@ -4,23 +4,17 @@ import { notFound } from "next/navigation"
 import { parseId } from "@/components/seller-catalog/catalog-format"
 import { StoreRequired } from "@/components/seller-catalog/catalog-ui"
 import { ProductEditor } from "@/components/seller-catalog/product-editor"
-
-type SearchParams = Promise<Record<string, string | string[] | undefined>>
+import { getSelectedStoreId } from "@/lib/selected-store-server"
 
 export default async function Page({
   params,
-  searchParams,
 }: {
   params: Promise<{ productId: string }>
-  searchParams: SearchParams
 }) {
-  const [{ productId: rawProductId }, query] = await Promise.all([
-    params,
-    searchParams,
-  ])
+  const { productId: rawProductId } = await params
   const productId = parseId(rawProductId)
   if (!productId) notFound()
-  const storeId = parseId(query.store)
+  const storeId = await getSelectedStoreId()
   if (!storeId) {
     const t = await getTranslations("sellerCatalog.form")
     return <StoreRequired title={t("editTitle")} />

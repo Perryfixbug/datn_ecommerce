@@ -7,7 +7,6 @@ import {
   hasAction,
   hasOrderFilters,
   isPastDeadline,
-  isVideoUrl,
   orderListParams,
   orderListQuery,
   orderStatuses,
@@ -124,12 +123,11 @@ describe("tham số API và URL", () => {
       paymentMethod: "Vi",
       from: "2026-11-01",
     })
-    expect(orderListQuery("7", { paymentMethod: "QR", cursor: "c1" })).toEqual({
-      store: "7",
+    expect(orderListQuery({ paymentMethod: "QR", cursor: "c1" })).toEqual({
       payment: "QR",
       cursor: "c1",
     })
-    expect(orderListQuery("7", {})).toEqual({ store: "7" })
+    expect(orderListQuery({})).toEqual({})
     expect(hasOrderFilters({ cursor: "c1" })).toBe(false)
     expect(hasOrderFilters({ to: "2026-11-01" })).toBe(true)
   })
@@ -147,8 +145,7 @@ describe("tham số API và URL", () => {
       status: "ChoNguoiBan",
       search: "HH1",
     })
-    expect(returnListQuery("3", { ...filters, cursor: "n" })).toEqual({
-      store: "3",
+    expect(returnListQuery({ ...filters, cursor: "n" })).toEqual({
       status: "ChoNguoiBan",
       q: "HH1",
       cursor: "n",
@@ -171,11 +168,6 @@ describe("định dạng", () => {
     expect(formatDateTime("không phải ngày", "vi")).toBe("—")
     expect(formatPlainDate("2026-11-28")).toBe("28/11/2026")
     expect(formatPlainDate(null)).toBe("—")
-  })
-
-  it("nhận diện URL video", () => {
-    expect(isVideoUrl("https://cdn.example/a.mp4?x=1")).toBe(true)
-    expect(isVideoUrl("/uploads/a.jpg")).toBe(false)
   })
 })
 

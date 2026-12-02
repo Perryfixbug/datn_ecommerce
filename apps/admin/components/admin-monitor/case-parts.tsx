@@ -7,6 +7,8 @@ import type {
 import { useFormatter, useTranslations } from "next-intl"
 import type { ReactNode } from "react"
 
+import { LocalizedMediaGallery } from "@/components/admin-shell/localized-media-gallery"
+
 import { MonitorBadge } from "./monitor-ui"
 import {
   caseSubject,
@@ -52,25 +54,19 @@ function EvidenceList({ evidence }: { evidence: string | null }) {
   const items = splitEvidence(evidence)
   if (!items.length)
     return <p className="text-sm text-[#6b6863]">{t("noEvidence")}</p>
+  // Trường cũ là văn bản tự do: phần chữ giữ nguyên, đường dẫn chỉ hiện ảnh.
+  const note = items
+    .filter((item) => item.kind === "text")
+    .map((item) => item.value)
+    .join(" ")
+  const links = items
+    .filter((item) => item.kind === "link")
+    .map((item) => item.value)
   return (
-    <ul className="grid gap-1.5 text-sm">
-      {items.map((item, index) => (
-        <li key={`${item.value}-${index}`} className="break-all">
-          {item.kind === "link" ? (
-            <a
-              href={item.value}
-              target="_blank"
-              rel="noopener noreferrer nofollow"
-              className="font-medium text-[#247456] underline underline-offset-2"
-            >
-              {t("evidenceItem", { index: index + 1 })}
-            </a>
-          ) : (
-            <span className="text-[#252821]">{item.value}</span>
-          )}
-        </li>
-      ))}
-    </ul>
+    <div className="grid gap-2 text-sm">
+      {note ? <p className="break-words text-[#252821]">{note}</p> : null}
+      <LocalizedMediaGallery urls={links} variant="evidence" />
+    </div>
   )
 }
 
@@ -166,32 +162,14 @@ function useShortDateTime() {
     format.dateTime(new Date(value), { dateStyle: "short", timeStyle: "short" })
 }
 
-/** Danh sách URL bằng chứng; chỉ URL http(s) thành liên kết, giá trị khác giữ dạng chữ. */
+/** Ảnh/video bằng chứng dạng ảnh thu nhỏ; không hiển thị đường dẫn tệp. */
 function EvidenceUrlList({ urls }: { urls: readonly string[] }) {
-  const t = useTranslations("adminMonitor.case")
   if (!urls.length) return null
   return (
-    <ul className="grid gap-1 text-sm">
-      {urls.map((url, index) => {
-        const href = safeEvidenceUrl(url)
-        return (
-          <li key={`${url}-${index}`} className="break-all">
-            {href ? (
-              <a
-                href={href}
-                target="_blank"
-                rel="noopener noreferrer nofollow"
-                className="font-medium text-[#247456] underline underline-offset-2"
-              >
-                {t("evidenceItem", { index: index + 1 })}
-              </a>
-            ) : (
-              <span className="text-[#6b6863]">{url}</span>
-            )}
-          </li>
-        )
-      })}
-    </ul>
+    <LocalizedMediaGallery
+      urls={urls.flatMap((url) => safeEvidenceUrl(url) ?? [])}
+      variant="evidence"
+    />
   )
 }
 

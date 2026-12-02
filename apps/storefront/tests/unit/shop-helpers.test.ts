@@ -9,7 +9,7 @@ import {
   formatRating,
   formatResponseRate,
   formatVnd,
-  isRemoteImage,
+  isDisplayableImage,
   loadFailureOf,
   normalizeSearch,
   safeInternalPath,
@@ -24,11 +24,14 @@ describe("shop helpers", () => {
   })
 
   it("chỉ chấp nhận ảnh http(s)", () => {
-    expect(isRemoteImage("https://cdn.example/a.png")).toBe(true)
-    expect(isRemoteImage("HTTP://cdn.example/a.png")).toBe(true)
-    expect(isRemoteImage("javascript:alert(1)")).toBe(false)
-    expect(isRemoteImage(null)).toBe(false)
-    expect(isRemoteImage(undefined)).toBe(false)
+    expect(isDisplayableImage("https://cdn.example/a.png")).toBe(true)
+    expect(isDisplayableImage("HTTP://cdn.example/a.png")).toBe(true)
+    expect(isDisplayableImage("javascript:alert(1)")).toBe(false)
+    // Ảnh seed nằm trong public/ (đường dẫn nội bộ) cũng hiển thị được.
+    expect(isDisplayableImage("/anha-p-ghe-don-dem.jpg")).toBe(true)
+    expect(isDisplayableImage("//evil.example/a.png")).toBe(false)
+    expect(isDisplayableImage(null)).toBe(false)
+    expect(isDisplayableImage(undefined)).toBe(false)
   })
 
   it("bọc URL ảnh trong chuỗi JSON", () => {

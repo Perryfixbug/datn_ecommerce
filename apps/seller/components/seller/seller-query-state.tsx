@@ -1,11 +1,9 @@
 "use client"
 
 import { useSellerStoresList } from "@shared/api-client/shop"
-import { useSearchParams } from "next/navigation"
 import { useTranslations } from "next-intl"
-import { useEffect } from "react"
 
-import { Link, usePathname, useRouter } from "@/i18n/navigation"
+import { Link } from "@/i18n/navigation"
 
 import { getSellerErrorInfo } from "./seller-helpers"
 import { SellerNotice, sellerButton } from "./seller-ui"
@@ -42,29 +40,15 @@ export function SellerQueryError({
   )
 }
 
-/** Trang cần `?store=` nhưng chưa chọn cửa hàng. */
 /**
- * Trang theo cửa hàng mà URL chưa có `?store=`. Trang danh sách (`auto`) tự
- * dùng cửa hàng đang hiện trên header (cửa hàng đầu tiên) để khỏi phải sang
- * "Cửa hàng của tôi"; trang chi tiết thì chỉ hiện ô chọn để không mở nhầm
- * cửa hàng. Chưa có cửa hàng nào thì vẫn dẫn sang "Cửa hàng của tôi".
+ * Trang theo cửa hàng khi chưa có cửa hàng đang chọn. Provider tự chọn cửa hàng
+ * đầu tiên ngay khi danh sách tải xong; trong lúc chờ hiện ô chọn tại chỗ. Chưa
+ * có cửa hàng nào thì dẫn sang "Cửa hàng của tôi".
  */
-export function SellerSelectStore({ auto = true }: { auto?: boolean }) {
+export function SellerSelectStore() {
   const t = useTranslations("seller.common")
-  const router = useRouter()
-  const pathname = usePathname()
-  const params = useSearchParams()
   const stores = useSellerStoresList()
   const first = stores.data?.items[0]
-
-  useEffect(() => {
-    if (!auto || !first) return
-    const query: Record<string, string> = {}
-    params.forEach((value, key) => {
-      query[key] = value
-    })
-    router.replace({ pathname, query: { ...query, store: first.storeId } })
-  }, [auto, first, params, pathname, router])
 
   if (stores.isSuccess && !first)
     return (

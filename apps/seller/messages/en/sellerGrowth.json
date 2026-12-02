@@ -285,7 +285,6 @@
       "preview": "Preview",
       "coverAlt": "Video cover",
       "noCover": "No cover yet — a frame from the video will be used automatically",
-      "openVideo": "Open video in a new tab",
       "products": "Tagged products",
       "productsHint": "{count}/{max} products selected",
       "selected": "Selected products",

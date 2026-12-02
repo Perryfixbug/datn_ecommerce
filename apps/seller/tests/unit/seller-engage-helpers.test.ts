@@ -59,15 +59,13 @@ describe("bộ lọc đánh giá", () => {
       productId: "9",
     })
     expect(reviewListParams({}, 10)).toEqual({ limit: 10 })
-    expect(reviewFilterQuery("7", { ...filters, rating: 3 })).toEqual({
-      store: "7",
+    expect(reviewFilterQuery({ ...filters, rating: 3 })).toEqual({
       kind: "product",
       rating: "3",
       replied: "false",
       product: "9",
     })
-    expect(reviewFilterQuery("7", { kind: "store", productId: "9" })).toEqual({
-      store: "7",
+    expect(reviewFilterQuery({ kind: "store", productId: "9" })).toEqual({
       kind: "store",
     })
   })
@@ -124,8 +122,8 @@ describe("tin nhắn", () => {
   })
 
   it("query trang tin nhắn", () => {
-    expect(messagesQuery("7")).toEqual({ store: "7" })
-    expect(messagesQuery("7", "3:7")).toEqual({ store: "7", c: "3:7" })
+    expect(messagesQuery()).toEqual({})
+    expect(messagesQuery("3:7")).toEqual({ c: "3:7" })
   })
 })
 
@@ -241,9 +239,8 @@ describe("tranh chấp hoàn hàng", () => {
   it("kiểm tra ID, đường dẫn và trạng thái lọc", () => {
     expect(isDisputeId("dispute:41:7")).toBe(true)
     expect(isDisputeId("complaint:1")).toBe(false)
-    expect(disputeHref("dispute:41:7", "7")).toEqual({
+    expect(disputeHref("dispute:41:7")).toEqual({
       pathname: "/disputes/dispute%3A41%3A7",
-      query: { store: "7" },
     })
     expect(parseDisputeStatus({ status: "ChoXuLy" })).toBe("ChoXuLy")
     expect(parseDisputeStatus({ status: "Khac" })).toBeUndefined()

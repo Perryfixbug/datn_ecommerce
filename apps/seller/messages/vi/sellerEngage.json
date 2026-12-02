@@ -194,7 +194,6 @@
         "CuaHang": "Cửa hàng",
         "NhanVien": "Nhân viên sàn"
       },
-      "evidenceLink": "Bằng chứng {index}",
       "historyTitle": "Lịch sử xử lý",
       "noHistory": "Chưa có lịch sử.",
       "actions": {

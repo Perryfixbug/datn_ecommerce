@@ -67,7 +67,7 @@ export function OrderList({
   const navigate = (next: OrderFilters) =>
     router.push({
       pathname: "/orders",
-      query: orderListQuery(storeId, next),
+      query: orderListQuery(next),
     })
 
   // Đổi bộ lọc luôn quay về trang đầu.
@@ -237,10 +237,7 @@ export function OrderList({
             </thead>
             <tbody>
               {items.map((order) => {
-                const detailHref = sellerHref(
-                  `/orders/${order.orderId}`,
-                  storeId
-                )
+                const detailHref = sellerHref(`/orders/${order.orderId}`)
                 const shown = order.items.slice(0, 2)
                 const pendingConfirm = order.status === "ChoXacNhan"
                 return (

@@ -8,6 +8,7 @@ import {
   sellerRefreshCookie,
 } from "@/lib/anha-session"
 import { env } from "@/lib/env"
+import { SELECTED_STORE_COOKIE } from "@/lib/selected-store-cookie"
 
 type SessionResponse = Awaited<ReturnType<typeof login>>
 
@@ -67,6 +68,8 @@ export async function POST(request: Request) {
       session.refreshToken,
       cookieOptions()
     )
+    // Phiên mới: bỏ cửa hàng đang chọn của tài khoản trước (cookie phiên).
+    response.cookies.delete(SELECTED_STORE_COOKIE)
     return response
   } catch {
     return NextResponse.json(
@@ -112,6 +115,7 @@ export async function DELETE(request: Request) {
     const response = new NextResponse(null, { status: 204 })
     response.cookies.delete(sellerAccessCookie)
     response.cookies.delete(sellerRefreshCookie)
+    response.cookies.delete(SELECTED_STORE_COOKIE)
     return response
   } catch {
     return NextResponse.json(

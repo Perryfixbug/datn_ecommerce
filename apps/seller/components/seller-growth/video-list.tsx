@@ -106,7 +106,7 @@ function VideoListContent({ storeId }: { storeId: string }) {
         description={t("description")}
         actions={
           <Link
-            href={sellerHref("/videos/new", storeId)}
+            href={sellerHref("/videos/new")}
             className={sellerButton.primary}
           >
             <Plus size={16} aria-hidden />
@@ -192,7 +192,7 @@ function VideoListContent({ storeId }: { storeId: string }) {
                   </p>
                   <div className="mt-auto flex gap-2 pt-2">
                     <Link
-                      href={sellerHref(`/videos/${video.videoId}`, storeId)}
+                      href={sellerHref(`/videos/${video.videoId}`)}
                       className={sellerButton.small}
                     >
                       <Pencil size={14} aria-hidden />

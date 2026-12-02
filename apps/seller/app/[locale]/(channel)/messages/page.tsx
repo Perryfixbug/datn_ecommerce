@@ -1,9 +1,9 @@
 import { getTranslations } from "next-intl/server"
 
 import { SellerMessages } from "@/components/seller-engage/seller-messages"
-import { parseStoreId } from "@/components/seller/seller-helpers"
 import { SellerSelectStore } from "@/components/seller/seller-query-state"
 import { SellerPageHeader } from "@/components/seller/seller-ui"
+import { getSelectedStoreId } from "@/lib/selected-store-server"
 
 type SearchParams = Promise<Record<string, string | string[] | undefined>>
 
@@ -16,9 +16,7 @@ export default async function Page({
   searchParams: SearchParams
 }) {
   const params = await searchParams
-  const storeId = parseStoreId(
-    typeof params.store === "string" ? params.store : undefined
-  )
+  const storeId = await getSelectedStoreId()
   if (!storeId) {
     const t = await getTranslations("sellerEngage.messages")
     return (

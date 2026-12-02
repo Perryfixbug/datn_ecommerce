@@ -15,7 +15,7 @@ import {
   backgroundImage,
   formatRating,
   formatResponseRate,
-  isRemoteImage,
+  isDisplayableImage,
   loadFailureOf,
 } from "./shop-helpers"
 import type { StoreSearchParams } from "./shop-search-params"
@@ -33,12 +33,12 @@ function ShopStoreCard({ store }: { store: StoreCard }) {
         aria-hidden
         className="grid size-16 shrink-0 place-items-center rounded-full bg-[#e3efe8] bg-cover bg-center text-[#247456]"
         style={
-          isRemoteImage(store.imageUrl)
+          isDisplayableImage(store.imageUrl)
             ? { backgroundImage: backgroundImage(store.imageUrl) }
             : undefined
         }
       >
-        {!isRemoteImage(store.imageUrl) && <Store className="size-6" />}
+        {!isDisplayableImage(store.imageUrl) && <Store className="size-6" />}
       </span>
       <div className="min-w-0 flex-1">
         <h3 className="truncate text-base font-semibold text-[#252821]">

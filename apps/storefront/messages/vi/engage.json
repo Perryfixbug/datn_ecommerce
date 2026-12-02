@@ -221,6 +221,14 @@
       "success": "Đã gửi khiếu nại.",
       "notFound": "Không tìm thấy đơn hàng của bạn, hoặc API nghiệp vụ chưa được mở.",
       "loadingOrder": "Đang tải đơn hàng…"
+    },
+    "mediaGallery": {
+      "item": "Tệp {index}",
+      "viewerDescription": "Xem ảnh hoặc video phóng to.",
+      "previous": "Tệp trước",
+      "next": "Tệp sau",
+      "position": "{index}/{count}",
+      "evidenceItem": "Bằng chứng {index}"
     }
   }
 }

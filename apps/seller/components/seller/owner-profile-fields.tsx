@@ -18,6 +18,7 @@ import {
   type OwnerFormValues,
   type SellerOwnerProfile,
 } from "./seller-forms"
+import { LocalizedMediaGallery } from "./localized-media-gallery"
 import { getSellerErrorInfo } from "./seller-helpers"
 import { SellerNotice, sellerField } from "./seller-ui"
 import { useSellerUpload } from "./use-seller-upload"
@@ -250,19 +251,8 @@ export function OwnerProfileSummary({
 }) {
   const t = useTranslations("seller.ownerProfile")
   const empty = <span className="text-[#8a847c]">{t("notSet")}</span>
-  const image = (url: string | null) =>
-    url ? (
-      <a
-        href={url}
-        target="_blank"
-        rel="noreferrer"
-        className="font-semibold text-[#247456] underline"
-      >
-        {t("viewImage")}
-      </a>
-    ) : (
-      empty
-    )
+  const image = (url: string | null, label: string) =>
+    url ? <LocalizedMediaGallery urls={[url]} item={label} size={96} /> : empty
   const rows: { key: string; label: string; value: ReactNode }[] = [
     {
       key: "taxType",
@@ -287,9 +277,13 @@ export function OwnerProfileSummary({
     {
       key: "idFront",
       label: t("idFrontUrl"),
-      value: image(profile.idFrontUrl),
+      value: image(profile.idFrontUrl, t("idFrontUrl")),
     },
-    { key: "idBack", label: t("idBackUrl"), value: image(profile.idBackUrl) },
+    {
+      key: "idBack",
+      label: t("idBackUrl"),
+      value: image(profile.idBackUrl, t("idBackUrl")),
+    },
   ]
   return (
     <dl className="grid gap-3 rounded-lg bg-[#fbf8f3] p-4 text-sm sm:grid-cols-2">

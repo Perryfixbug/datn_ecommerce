@@ -27,7 +27,12 @@ import {
 } from "../upload-mocks"
 
 vi.mock("next/navigation", () => ({
-  useSearchParams: () => new URLSearchParams("store=5"),
+  useSearchParams: () => new URLSearchParams(),
+}))
+// Cửa hàng đang chọn lưu trong cookie phiên (provider ở layout).
+vi.mock("@/components/seller/selected-store", () => ({
+  useSelectedStoreId: () => "5",
+  useSelectStore: () => vi.fn(),
 }))
 vi.mock("@/i18n/navigation", () => ({
   Link: ({ href, children }: { href: unknown; children: ReactNode }) => (

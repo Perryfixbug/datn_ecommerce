@@ -97,7 +97,7 @@ export function ProductList({
     q?: string
     cursor?: string | null
   }) => {
-    const params: Record<string, string> = { store: storeId }
+    const params: Record<string, string> = {}
     const nextTab = next.tab ?? tab
     const nextSearch = next.q ?? search
     if (nextTab !== "all") params.tab = nextTab
@@ -121,10 +121,7 @@ export function ProductList({
         <div className="flex flex-wrap gap-3">
           {/* Đổi cửa hàng ngay tại trang, không phải sang Cửa hàng của tôi. */}
           <StoreFilter />
-          <Link
-            href={storeHref("/products/new", storeId)}
-            className={ui.primary}
-          >
+          <Link href={storeHref("/products/new")} className={ui.primary}>
             <Plus className="size-4" aria-hidden />
             {t("add")}
           </Link>
@@ -201,10 +198,7 @@ export function ProductList({
                 {t("clearFilters")}
               </button>
             ) : (
-              <Link
-                href={storeHref("/products/new", storeId)}
-                className={ui.primary}
-              >
+              <Link href={storeHref("/products/new")} className={ui.primary}>
                 {t("add")}
               </Link>
             )
@@ -236,10 +230,7 @@ export function ProductList({
                 const badge = productBadge(item)
                 const moderation = moderationBadge(item.moderationStatus)
                 const level = stockLevel(item.stock)
-                const detailHref = storeHref(
-                  `/products/${item.productId}`,
-                  storeId
-                )
+                const detailHref = storeHref(`/products/${item.productId}`)
                 return (
                   <tr
                     key={item.productId}
@@ -294,10 +285,7 @@ export function ProductList({
                     <td className={ui.td}>
                       <div className="flex justify-end gap-1">
                         <Link
-                          href={storeHref(
-                            `/products/${item.productId}/edit`,
-                            storeId
-                          )}
+                          href={storeHref(`/products/${item.productId}/edit`)}
                           className={ui.iconButton}
                           aria-label={t("editProduct", { name: item.name })}
                           title={t("edit")}

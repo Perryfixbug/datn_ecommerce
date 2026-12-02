@@ -177,7 +177,7 @@ function VideoForm({
       }),
     ])
     toast.success(video ? t("updated") : t("created"))
-    router.push(sellerHref("/videos", storeId))
+    router.push(sellerHref("/videos"))
   }
   const onError = (error: unknown) => {
     const info = getSellerErrorInfo(error)
@@ -198,7 +198,7 @@ function VideoForm({
   })
   const remove = useRemoveVideo(storeId, () => {
     setConfirmDelete(false)
-    router.push(sellerHref("/videos", storeId))
+    router.push(sellerHref("/videos"))
   })
   const saving = create.isPending || update.isPending
 
@@ -241,7 +241,7 @@ function VideoForm({
   return (
     <section className="space-y-6">
       <Link
-        href={sellerHref("/videos", storeId)}
+        href={sellerHref("/videos")}
         className="inline-flex items-center gap-1 text-sm font-semibold text-[#247456] hover:underline"
       >
         <ChevronLeft size={16} aria-hidden />
@@ -346,7 +346,16 @@ function VideoForm({
           <SellerCard title={t("preview")}>
             <div className="space-y-3">
               <div className="grid aspect-[9/12] place-items-center overflow-hidden rounded-lg bg-[#e9e1d6] text-sm text-[#6b6863]">
-                {isPreviewableUrl(cover) ? (
+                {isPreviewableUrl(videoUrl) ? (
+                  <video
+                    src={videoUrl}
+                    poster={isPreviewableUrl(cover) ? cover : undefined}
+                    controls
+                    preload="metadata"
+                    aria-label={t("coverAlt")}
+                    className="size-full bg-black object-contain"
+                  />
+                ) : isPreviewableUrl(cover) ? (
                   // eslint-disable-next-line @next/next/no-img-element -- ảnh bìa từ URL người bán nhập.
                   <img
                     src={cover}
@@ -357,16 +366,6 @@ function VideoForm({
                   t("noCover")
                 )}
               </div>
-              {isPreviewableUrl(videoUrl) && (
-                <a
-                  href={videoUrl}
-                  target="_blank"
-                  rel="noreferrer"
-                  className="block truncate text-sm font-semibold text-[#247456] hover:underline"
-                >
-                  {t("openVideo")}
-                </a>
-              )}
             </div>
           </SellerCard>
         </div>
@@ -386,10 +385,7 @@ function VideoForm({
           </SellerNotice>
         )}
         <div className="flex flex-wrap justify-end gap-3">
-          <Link
-            href={sellerHref("/videos", storeId)}
-            className={sellerButton.outline}
-          >
+          <Link href={sellerHref("/videos")} className={sellerButton.outline}>
             {t("cancel")}
           </Link>
           <button

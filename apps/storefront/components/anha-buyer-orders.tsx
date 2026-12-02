@@ -521,6 +521,7 @@ export function BuyerOrderDetails({
                 <OrderReturnPanel
                   orderId={orderId}
                   storeId={storeId}
+                  storeOrderCode={order.storeOrderCode}
                   canShip={order.availableActions.includes("markReturnShipped")}
                 />
               )}

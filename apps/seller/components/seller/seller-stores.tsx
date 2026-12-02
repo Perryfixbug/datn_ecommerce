@@ -10,11 +10,11 @@ import {
 import { useQueryClient } from "@tanstack/react-query"
 import { Plus, Search, Store } from "lucide-react"
 import { useTranslations } from "next-intl"
-import { useSearchParams } from "next/navigation"
 import { useState } from "react"
 import { toast } from "sonner"
 import { cn } from "@shared/ui/lib/utils"
 
+import { useSelectedStoreId } from "./selected-store"
 import { Link } from "@/i18n/navigation"
 
 import {
@@ -27,7 +27,6 @@ import {
   countStoresByStatus,
   filterStores,
   getSellerErrorInfo,
-  parseStoreId,
   resolveCurrentStore,
   storeLimitReached,
   storeStatusTone,
@@ -53,7 +52,7 @@ const FILTERS: StoreFilter[] = ["all", "HoatDong", "TamDong", "BiKhoa"]
 
 export function SellerStores() {
   const t = useTranslations("seller")
-  const selectedId = parseStoreId(useSearchParams().get("store"))
+  const selectedId = useSelectedStoreId()
   const stores = useSellerStoresList()
   const [filter, setFilter] = useState<StoreFilter>("all")
   const [search, setSearch] = useState("")

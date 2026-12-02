@@ -124,16 +124,6 @@ export function StoreIdentity({
             />
           )}
           <DialogFooter className="gap-2 border-[#ddd5cb] bg-[#f3efe9]">
-            {openUrl && (
-              <a
-                href={openUrl}
-                target="_blank"
-                rel="noopener noreferrer"
-                className={pillOutline}
-              >
-                {t("openNewTab")}
-              </a>
-            )}
             <button
               type="button"
               className={pillOutline}

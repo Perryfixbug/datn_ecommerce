@@ -18,9 +18,9 @@ export function storeInitials(name: string) {
   return letters.join("").toUpperCase()
 }
 
-/** Chỉ chấp nhận ảnh http(s) để tránh chèn URL lạ vào CSS. */
+/** Ảnh http(s) hoặc đường dẫn nội bộ `/…`; chặn URL lạ để không chèn vào CSS. */
 export function safeImageUrl(value: string | null | undefined) {
-  return value && /^https?:\/\//i.test(value) ? value : null
+  return value && /^(https?:\/\/|\/(?!\/))/i.test(value) ? value : null
 }
 
 export type { OrderStatus } from "./commerce-types"

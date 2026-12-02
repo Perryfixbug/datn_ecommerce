@@ -211,7 +211,6 @@
       "description": "Description",
       "evidence": "Evidence ({count}/{max} for this case)",
       "noEvidence": "No evidence.",
-      "evidenceLink": "Evidence {index}",
       "amount": "Requested refund",
       "bearer": "Return shipping paid by",
       "bearerNote": "Recorded only; no charge in the current version.",

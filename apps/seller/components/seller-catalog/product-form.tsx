@@ -131,7 +131,7 @@ export function ProductForm({
       onSuccess: async (created) => {
         toast.success(t("created"))
         await invalidate()
-        router.push(storeHref(`/products/${created.productId}`, storeId))
+        router.push(storeHref(`/products/${created.productId}`))
       },
       onError: applyServerErrors,
     },
@@ -142,7 +142,7 @@ export function ProductForm({
         toast.success(t("updated"))
         await invalidate(updated.productId)
         form.reset(productToFormValues(updated))
-        router.push(storeHref(`/products/${updated.productId}`, storeId))
+        router.push(storeHref(`/products/${updated.productId}`))
       },
       onError: applyServerErrors,
     },
@@ -167,8 +167,8 @@ export function ProductForm({
 
   const backHref =
     mode === "edit" && product
-      ? storeHref(`/products/${product.productId}`, storeId)
-      : storeHref("/products", storeId)
+      ? storeHref(`/products/${product.productId}`)
+      : storeHref("/products")
 
   return (
     <section className="space-y-6">

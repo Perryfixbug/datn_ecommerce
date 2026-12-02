@@ -83,9 +83,9 @@ export function reviewListParams(
   }
 }
 
-/** Query URL của trang đánh giá, giữ `?store=`. */
-export function reviewFilterQuery(storeId: string, filters: ReviewFilters) {
-  const query: Record<string, string> = { store: storeId }
+/** Query URL của trang đánh giá (cửa hàng đang chọn nằm trong cookie phiên). */
+export function reviewFilterQuery(filters: ReviewFilters) {
+  const query: Record<string, string> = {}
   if (filters.kind) query.kind = filters.kind
   if (filters.rating) query.rating = String(filters.rating)
   if (filters.replied !== undefined) query.replied = String(filters.replied)
@@ -159,10 +159,8 @@ export function autoReplyInput(
 }
 
 /** Query URL trang tin nhắn với hội thoại đang mở. */
-export function messagesQuery(storeId: string, conversationId?: string) {
-  return conversationId
-    ? { store: storeId, c: conversationId }
-    : { store: storeId }
+export function messagesQuery(conversationId?: string) {
+  return conversationId ? { c: conversationId } : {}
 }
 
 /* ---------- Thông báo ---------- */
@@ -214,7 +212,11 @@ export function sellerNotificationHref(
         target.id
       )
       if (!match) return null
-      return disputeHref(target.id, match[2] as string)
+      // Thông báo có thể thuộc cửa hàng khác: `?store=` để proxy đổi cửa hàng.
+      return {
+        ...disputeHref(target.id),
+        query: { store: match[2] as string },
+      }
     }
     case "conversation": {
       const [, convStore = ""] = target.id.split(":")
@@ -252,11 +254,8 @@ export function isDisputeId(value: string) {
 }
 
 /** Đường dẫn chi tiết tranh chấp (ID có dấu `:` nên mã hóa). */
-export function disputeHref(caseId: string, storeId: string): Href {
-  return {
-    pathname: `/disputes/${encodeURIComponent(caseId)}`,
-    query: { store: storeId },
-  }
+export function disputeHref(caseId: string) {
+  return { pathname: `/disputes/${encodeURIComponent(caseId)}` }
 }
 
 export function parseDisputeStatus(

@@ -112,7 +112,6 @@
         "imagesHidden": "ID card images are shown only to staff who can review stores, or the seller has not provided them.",
         "enlarge": "Enlarge ID card {side}",
         "dialogDescription": "ID card image uploaded by the seller, used only to verify the application.",
-        "openNewTab": "Open in new tab",
         "close": "Close"
       },
       "owner": {

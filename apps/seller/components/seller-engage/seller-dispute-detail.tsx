@@ -20,6 +20,7 @@ import {
   readEngageError,
   remainingEvidenceSlots,
 } from "@/components/seller-engage/engage-helpers"
+import { LocalizedMediaGallery } from "@/components/seller/localized-media-gallery"
 import { sellerHref } from "@/components/seller/seller-helpers"
 import {
   SellerQueryError,
@@ -68,7 +69,7 @@ export function SellerDisputeDetail({
   return (
     <section className="space-y-6">
       <Link
-        href={sellerHref("/disputes", storeId)}
+        href={sellerHref("/disputes")}
         className="inline-flex items-center gap-2 text-sm font-semibold text-[#247456] hover:underline"
       >
         <ArrowLeft size={16} aria-hidden />
@@ -199,20 +200,7 @@ function EvidenceList({ detail }: { detail: Detail }) {
                 <p className="text-sm whitespace-pre-wrap">{entry.note}</p>
               )}
               {entry.urls.length > 0 && (
-                <ul className="flex flex-wrap gap-x-4 gap-y-1">
-                  {entry.urls.map((url, urlIndex) => (
-                    <li key={url}>
-                      <a
-                        href={url}
-                        target="_blank"
-                        rel="noreferrer noopener"
-                        className="text-sm font-medium text-[#247456] underline"
-                      >
-                        {t("evidenceLink", { index: urlIndex + 1 })}
-                      </a>
-                    </li>
-                  ))}
-                </ul>
+                <LocalizedMediaGallery urls={entry.urls} variant="evidence" />
               )}
             </li>
           ))}

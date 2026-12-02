@@ -55,9 +55,7 @@ export function OrderDetail({
 
   return (
     <section className="space-y-6">
-      <BackLink path="/orders" storeId={storeId}>
-        {t("detail.back")}
-      </BackLink>
+      <BackLink path="/orders">{t("detail.back")}</BackLink>
       {query.isPending ? (
         <LoadingCard />
       ) : query.isError ? (
@@ -168,7 +166,7 @@ function OrderDetailView({
               })}
             </p>
             <Link
-              href={sellerHref(`/returns/${order.orderId}`, storeId)}
+              href={sellerHref(`/returns/${order.orderId}`)}
               className={sellerButton.small}
             >
               {t("detail.viewReturn")}

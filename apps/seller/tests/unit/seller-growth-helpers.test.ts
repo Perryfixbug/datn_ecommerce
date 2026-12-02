@@ -36,7 +36,6 @@ import {
   videoFormFrom,
   vietnamToday,
   voucherStatusTone,
-  withStore,
   type VoucherFormState,
 } from "@/components/seller-growth/growth-helpers"
 
@@ -180,14 +179,10 @@ describe("trạng thái và liên kết", () => {
     expect(canEndVoucher("DaKetThuc")).toBe(false)
   })
 
-  it("liên kết việc cần làm giữ cửa hàng đang chọn", () => {
-    const link = todoLink("pendingConfirmation")
-    expect(link && withStore(link, "7")).toEqual({
+  it("liên kết việc cần làm không gắn cửa hàng vào URL", () => {
+    expect(todoLink("pendingConfirmation")).toEqual({
       pathname: "/orders",
-      query: { status: "ChoXacNhan", store: "7" },
-    })
-    expect(withStore({ pathname: "/returns" })).toEqual({
-      pathname: "/returns",
+      query: { status: "ChoXacNhan" },
     })
     expect(todoLink("pendingReturns")).toEqual({ pathname: "/returns" })
     expect(todoLink("unreadConversations")).toBeUndefined()

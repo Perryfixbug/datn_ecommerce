@@ -12,19 +12,22 @@ const STORE_ID_PATTERN = /^[1-9][0-9]{0,18}$/
 
 export type SellerTone = "green" | "amber" | "red" | "neutral"
 
-/** Trả về ID cửa hàng hợp lệ từ query `?store=` hoặc undefined. */
+/** Trả về ID hợp lệ (chuỗi thập phân dương) hoặc undefined. */
 export function parseStoreId(value: string | null | undefined) {
   return typeof value === "string" && STORE_ID_PATTERN.test(value)
     ? value
     : undefined
 }
 
-/** Tạo href giữ nguyên cửa hàng đang chọn khi điều hướng trong kênh người bán. */
-export function sellerHref(pathname: string, storeId?: string) {
-  return storeId ? { pathname, query: { store: storeId } } : { pathname }
+/**
+ * Href nội bộ kênh người bán. Cửa hàng đang chọn nằm trong cookie phiên nên
+ * không gắn `?store=` vào URL.
+ */
+export function sellerHref(pathname: string) {
+  return { pathname }
 }
 
-/** Cửa hàng đang quản lý: theo `?store=` nếu thuộc danh sách, nếu không lấy cửa hàng đầu tiên. */
+/** Cửa hàng đang quản lý: theo cửa hàng đã chọn nếu thuộc danh sách, nếu không lấy cửa hàng đầu tiên. */
 export function resolveCurrentStore<
   T extends Pick<SellerAccountStoreSummary, "storeId">,
 >(items: readonly T[], storeId?: string) {

@@ -12,6 +12,7 @@ import { useLocale, useTranslations } from "next-intl"
 import { useId, useState } from "react"
 
 import { safeImageUrl } from "@/components/commerce/commerce-helpers"
+import { LocalizedMediaGallery } from "@/components/media/localized-media-gallery"
 
 import {
   formatAverage,
@@ -247,25 +248,13 @@ function ReviewItem({ review, locale }: { review: Review; locale: string }) {
         </p>
         <p className="text-sm whitespace-pre-wrap">{review.content}</p>
         {review.imageUrls.length > 0 && (
-          <ul className="flex flex-wrap gap-2" aria-label={t("images")}>
-            {review.imageUrls.map((url) => {
-              const safe = safeImageUrl(url)
-              return safe ? (
-                <li key={url}>
-                  <a href={safe} target="_blank" rel="noreferrer noopener">
-                    <span
-                      role="img"
-                      aria-label={t("image")}
-                      className="block size-16 rounded-sm bg-[#e6ded3] bg-cover bg-center"
-                      style={{
-                        backgroundImage: `url(${JSON.stringify(safe)})`,
-                      }}
-                    />
-                  </a>
-                </li>
-              ) : null
-            })}
-          </ul>
+          <div role="group" aria-label={t("images")}>
+            <LocalizedMediaGallery
+              urls={review.imageUrls.flatMap((url) => safeImageUrl(url) ?? [])}
+              item={`${t("image")} {index}`}
+              size={64}
+            />
+          </div>
         )}
         {review.reply && (
           <div className="mt-2 rounded-sm bg-[#f3efe9] p-3 text-xs">

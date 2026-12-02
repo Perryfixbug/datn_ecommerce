@@ -44,7 +44,6 @@ import {
   peakIndex,
   ratioChange,
   todoLink,
-  withStore,
   type AnalyticsPeriodParams,
   type PeriodSelection,
   type TodoCounts,
@@ -104,13 +103,11 @@ const TODO_ICONS: Record<TodoKey, LucideIcon> = {
 
 /** Việc cần làm: số liệu hiện tại (không theo kỳ), liên kết tới đơn/hoàn hàng. */
 export function TodoSection({
-  storeId,
   todo,
   pending,
   error,
   onRetry,
 }: {
-  storeId: string
   todo: TodoCounts | undefined
   pending: boolean
   error: unknown
@@ -146,7 +143,7 @@ export function TodoSection({
               <li key={key}>
                 {link ? (
                   <Link
-                    href={withStore(link, storeId)}
+                    href={link}
                     className="flex h-full items-center gap-3 rounded-lg bg-[#fbf8f3] p-3 transition-colors hover:bg-white"
                   >
                     {body}
@@ -184,9 +181,7 @@ export function FinanceSection({
       title={t("title")}
       description={periodLabel}
       action={
-        <CardLink href={sellerHref("/wallet", storeId)}>
-          {t("viewWallet")}
-        </CardLink>
+        <CardLink href={sellerHref("/wallet")}>{t("viewWallet")}</CardLink>
       }
     >
       {!params && <PendingRange />}
@@ -277,9 +272,7 @@ export function OperationsSection({
       title={t("title")}
       description={periodLabel}
       action={
-        <CardLink href={sellerHref("/orders", storeId)}>
-          {t("viewOrders")}
-        </CardLink>
+        <CardLink href={sellerHref("/orders")}>{t("viewOrders")}</CardLink>
       }
     >
       {!params && <PendingRange />}
@@ -583,7 +576,7 @@ export function TopProductsSection({
               </span>
               <span className="min-w-0 flex-1">
                 <Link
-                  href={sellerHref(`/products/${item.productId}`, storeId)}
+                  href={sellerHref(`/products/${item.productId}`)}
                   className="block truncate text-sm font-semibold hover:underline"
                 >
                   {item.name}
@@ -615,11 +608,7 @@ export function RecentOrdersSection({ storeId }: { storeId: string }) {
   return (
     <SellerCard
       title={t("title")}
-      action={
-        <CardLink href={sellerHref("/orders", storeId)}>
-          {t("viewAll")}
-        </CardLink>
-      }
+      action={<CardLink href={sellerHref("/orders")}>{t("viewAll")}</CardLink>}
     >
       {query.isPending && <CardLoading rows={2} />}
       {query.isError && (

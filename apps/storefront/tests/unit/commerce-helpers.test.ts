@@ -26,6 +26,10 @@ describe("định dạng", () => {
     expect(storeInitials("  ")).toBe("")
     expect(safeImageUrl("https://x.y/z.png")).toBe("https://x.y/z.png")
     expect(safeImageUrl("javascript:alert(1)")).toBeNull()
+    expect(safeImageUrl("/anha-p-ban-an-tron.jpg")).toBe(
+      "/anha-p-ban-an-tron.jpg"
+    )
+    expect(safeImageUrl("//evil.example/a.png")).toBeNull()
     expect(safeImageUrl(undefined)).toBeNull()
   })
 })

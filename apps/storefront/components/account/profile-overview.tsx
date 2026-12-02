@@ -24,6 +24,7 @@ import { money } from "@/lib/shop-preview-contract"
 import { linkClass } from "./form-controls"
 import { AccountLoadError, AccountSkeleton } from "./query-state"
 import { useAccountAddresses, useAccountProfile } from "./use-account"
+import { useHydrated } from "./use-hydrated"
 
 type OrderSummary = BuyerOrdersListBuyerOrdersQueryResult["items"][number]
 type OrderStatus = OrderSummary["status"]
@@ -74,6 +75,7 @@ function StatTile({
   status?: OrderStatus
   icon: LucideIcon
 }) {
+  const hydrated = useHydrated()
   const query = useBuyerOrdersListBuyerOrders(
     status ? { limit: 1, status } : { limit: 1 }
   )
@@ -81,7 +83,7 @@ function StatTile({
     <div className="flex items-center justify-between gap-3 rounded-lg bg-[#ede3d4] px-4 py-3">
       <div>
         <p className="text-sm text-[#6b6863]">{label}</p>
-        {query.isPending ? (
+        {!hydrated || query.isPending ? (
           <span className="mt-1 block h-7 w-10 animate-pulse rounded bg-[#d8ccbe]" />
         ) : (
           <p className="text-[28px] leading-tight font-bold text-[#247456]">
@@ -99,9 +101,10 @@ function StatTile({
 function RecentOrders() {
   const t = useTranslations("account.profile")
   const status = useTranslations("commerce.status")
+  const hydrated = useHydrated()
   const orders = useBuyerOrdersListBuyerOrders({ limit: RECENT_LIMIT })
 
-  if (orders.isPending) return <AccountSkeleton rows={2} />
+  if (!hydrated || orders.isPending) return <AccountSkeleton rows={2} />
   if (orders.isError)
     return (
       <AccountLoadError
@@ -166,6 +169,7 @@ function RecentOrders() {
 // "Chưa có" thay vì số liệu giả.
 export function ProfileOverview() {
   const t = useTranslations("account.profile")
+  const hydrated = useHydrated()
   const profile = useAccountProfile()
   const addresses = useAccountAddresses()
   const defaultAddress = addresses.data?.items.find((item) => item.isDefault)
@@ -193,7 +197,7 @@ export function ProfileOverview() {
           <h2 className="mt-3 mb-3 text-lg font-semibold text-[#252821]">
             {t("personal")}
           </h2>
-          {profile.isPending ? (
+          {!hydrated || profile.isPending ? (
             <AccountSkeleton rows={2} />
           ) : profile.isError ? (
             <AccountLoadError

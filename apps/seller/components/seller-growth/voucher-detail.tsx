@@ -88,7 +88,7 @@ export function VoucherDetail({
   return (
     <section className="space-y-6">
       <Link
-        href={sellerHref("/vouchers", storeId)}
+        href={sellerHref("/vouchers")}
         className="inline-flex items-center gap-1 text-sm font-semibold text-[#247456] hover:underline"
       >
         <ChevronLeft size={16} aria-hidden />

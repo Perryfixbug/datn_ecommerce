@@ -169,6 +169,14 @@
         "related": "Đối tượng liên quan",
         "openStore": "Mở trang duyệt cửa hàng"
       }
+    },
+    "mediaGallery": {
+      "item": "Tệp {index}",
+      "viewerDescription": "Xem ảnh hoặc video phóng to.",
+      "previous": "Tệp trước",
+      "next": "Tệp sau",
+      "position": "{index}/{count}",
+      "evidenceItem": "Bằng chứng {index}"
     }
   }
 }

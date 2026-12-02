@@ -93,7 +93,7 @@ function VoucherForm({ storeId }: { storeId: string }) {
           }),
         ])
         toast.success(t("created"))
-        router.push(sellerHref(`/vouchers/${voucher.voucherId}`, storeId))
+        router.push(sellerHref(`/vouchers/${voucher.voucherId}`))
       },
       onError: (error) => {
         const info = getSellerErrorInfo(error)
@@ -133,7 +133,7 @@ function VoucherForm({ storeId }: { storeId: string }) {
   return (
     <section className="space-y-6">
       <Link
-        href={sellerHref("/vouchers", storeId)}
+        href={sellerHref("/vouchers")}
         className="inline-flex items-center gap-1 text-sm font-semibold text-[#247456] hover:underline"
       >
         <ChevronLeft size={16} aria-hidden />
@@ -324,10 +324,7 @@ function VoucherForm({ storeId }: { storeId: string }) {
           </SellerNotice>
         )}
         <div className="flex flex-wrap justify-end gap-3">
-          <Link
-            href={sellerHref("/vouchers", storeId)}
-            className={sellerButton.outline}
-          >
+          <Link href={sellerHref("/vouchers")} className={sellerButton.outline}>
             {t("cancel")}
           </Link>
           <button

@@ -347,7 +347,6 @@
       "idFrontUrl": "Ảnh CCCD mặt trước",
       "idBackUrl": "Ảnh CCCD mặt sau",
       "imageHint": "Ảnh chụp rõ nét, đủ bốn góc. Ảnh CCCD được lưu riêng tư, chỉ bạn và sàn xem được.",
-      "viewImage": "Xem ảnh",
       "notSet": "Chưa có",
       "locked": "Hồ sơ chủ đã khóa vì bạn có cửa hàng đã được xác minh. Liên hệ sàn nếu cần thay đổi.",
       "lockedBadge": "Đã khóa",
@@ -361,6 +360,14 @@
       "afterSave": "Sau khi cập nhật, gửi lại hồ sơ cửa hàng bị từ chối tại <link>Cửa hàng của tôi</link>.",
       "required": "Cần hồ sơ chủ cửa hàng trước khi gửi duyệt.",
       "requiredNotice": "Cửa hàng cần hồ sơ chủ (thuế, CCCD) trước khi gửi duyệt. <link>Cập nhật hồ sơ chủ</link>"
+    },
+    "mediaGallery": {
+      "item": "Tệp {index}",
+      "viewerDescription": "Xem ảnh hoặc video phóng to.",
+      "previous": "Tệp trước",
+      "next": "Tệp sau",
+      "position": "{index}/{count}",
+      "evidenceItem": "Bằng chứng {index}"
     }
   }
 }

@@ -96,7 +96,7 @@ export function SellerMessages({
   function select(id: string | undefined) {
     setSelected(id)
     router.replace(
-      { pathname: "/messages", query: messagesQuery(storeId, id) },
+      { pathname: "/messages", query: messagesQuery(id) },
       { scroll: false }
     )
   }

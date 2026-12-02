@@ -51,3 +51,32 @@ it("khách chưa đăng nhập vẫn mở được trang đăng nhập", () => {
   const response = proxy(new NextRequest(`http://localhost:3001/login`))
   expect(response.headers.get("location")).toBeNull()
 })
+
+// Lỗi sheet (chọn cửa hàng): cửa hàng đang chọn lưu trong cookie phiên, liên
+// kết cũ/thông báo còn `?store=` được chuyển về URL sạch và ghi cookie.
+it("ghi cửa hàng từ ?store= vào cookie phiên rồi bỏ tham số khỏi URL", () => {
+  const response = proxy(
+    new NextRequest(
+      `http://localhost:3001/vi/orders?store=8&status=DangGiao`,
+      signedIn
+    )
+  )
+  expect(response.headers.get("location")).toBe(
+    `http://localhost:3001/vi/orders?status=DangGiao`
+  )
+  const cookie = response.cookies.get("anha-seller.store")
+  expect(cookie?.value).toBe("8")
+  // Cookie phiên: không có hạn, mất khi đóng trình duyệt.
+  expect(cookie?.maxAge).toBeUndefined()
+  expect(cookie?.expires).toBeUndefined()
+})
+
+it("bỏ ?store= không hợp lệ mà không ghi cookie", () => {
+  const response = proxy(
+    new NextRequest(`http://localhost:3001/vi/orders?store=abc`, signedIn)
+  )
+  expect(response.headers.get("location")).toBe(
+    `http://localhost:3001/vi/orders`
+  )
+  expect(response.cookies.get("anha-seller.store")).toBeUndefined()
+})

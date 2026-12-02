@@ -12,7 +12,7 @@ import {
   useCheckoutSelectAddress,
 } from "@shared/api-client/shop"
 import { useMutation, useQueryClient } from "@tanstack/react-query"
-import { Check, MapPin, Plus } from "lucide-react"
+import { Check, MapPin, Plus, Store } from "lucide-react"
 import { useTranslations } from "next-intl"
 import { useEffect, useRef, useState } from "react"
 import { toast } from "sonner"
@@ -618,6 +618,10 @@ function CheckoutFlow({ source }: { source: CheckoutSource | null }) {
                           <strong className="block font-medium">
                             {line.productName}
                           </strong>
+                          <span className="flex items-center gap-1 text-xs text-[#247456]">
+                            <Store className="size-3.5 shrink-0" aria-hidden />
+                            <span className="truncate">{group.storeName}</span>
+                          </span>
                           <span className="text-xs text-[#6b6863]">
                             {t("checkout.itemMeta", {
                               variant: line.variantName,

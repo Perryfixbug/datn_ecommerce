@@ -69,7 +69,7 @@ export function ReturnList({
   const navigate = (next: ReturnFilters) =>
     router.push({
       pathname: "/returns",
-      query: returnListQuery(storeId, next),
+      query: returnListQuery(next),
     })
   const applyFilters = (patch: Partial<ReturnFilters>) => {
     setHistory([])
@@ -175,7 +175,7 @@ export function ReturnList({
             </thead>
             <tbody>
               {items.map((item) => {
-                const href = sellerHref(`/returns/${item.orderId}`, storeId)
+                const href = sellerHref(`/returns/${item.orderId}`)
                 const deadline = pendingDeadline(item)
                 const overdue = deadline && isPastDeadline(deadline.at, now)
                 return (

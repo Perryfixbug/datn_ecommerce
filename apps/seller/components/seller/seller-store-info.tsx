@@ -12,7 +12,6 @@ import { MediaUpload } from "@shared/ui/components/media-upload"
 import { useQueryClient } from "@tanstack/react-query"
 import { Store } from "lucide-react"
 import { useTranslations } from "next-intl"
-import { useSearchParams } from "next/navigation"
 import { useEffect, useState } from "react"
 import { Controller, useForm, useWatch } from "react-hook-form"
 import { toast } from "sonner"
@@ -31,7 +30,6 @@ import {
 import {
   canSubmitVerification,
   getSellerErrorInfo,
-  parseStoreId,
   storeStatusTone,
   verificationTone,
 } from "./seller-helpers"
@@ -40,6 +38,7 @@ import {
   SellerSelectStore,
   useSellerMutationErrorMessage,
 } from "./seller-query-state"
+import { useSelectedStoreId } from "./selected-store"
 import { SellerStoreStatusControl } from "./seller-store-status-control"
 import {
   SellerBadge,
@@ -56,7 +55,7 @@ const FORM_ID = "seller-store-info-form"
 
 export function SellerStoreInfo() {
   const t = useTranslations("seller")
-  const storeId = parseStoreId(useSearchParams().get("store"))
+  const storeId = useSelectedStoreId()
   const store = useSellerStoresGetStore(storeId ?? "", {
     query: { enabled: Boolean(storeId) },
   })

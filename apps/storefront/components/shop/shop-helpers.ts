@@ -18,9 +18,15 @@ export function formatPriceRange(min: string, max: string) {
     : `${formatVnd(min)} – ${formatVnd(max)}`
 }
 
-/** Chỉ nhận ảnh http(s) để tránh chèn URL lạ vào thuộc tính style. */
-export function isRemoteImage(url: string | null | undefined): url is string {
-  return typeof url === "string" && /^https?:\/\//i.test(url)
+/**
+ * Ảnh hiển thị được: URL http(s) hoặc đường dẫn nội bộ bắt đầu bằng `/` (ảnh
+ * seed trong `public/`), đúng như hợp đồng API. Chặn `//host`, `javascript:`…
+ * để không chèn URL lạ vào thuộc tính style.
+ */
+export function isDisplayableImage(
+  url: string | null | undefined
+): url is string {
+  return typeof url === "string" && /^(https?:\/\/|\/(?!\/))/i.test(url)
 }
 
 /** Giá trị CSS `background-image` an toàn cho URL ảnh từ API. */

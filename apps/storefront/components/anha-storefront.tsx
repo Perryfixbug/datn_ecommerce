@@ -9,7 +9,7 @@ import { ShopFooter } from "./shop/shop-footer"
 import { ShopHeader } from "./shop/shop-header"
 import {
   backgroundImage,
-  isRemoteImage,
+  isDisplayableImage,
   safeInternalPath,
 } from "./shop/shop-helpers"
 import { ShopProductFeed, type FeedSource } from "./shop/shop-product-feed"
@@ -54,7 +54,7 @@ function PromoImage({
   item: HomepageItem
   className: string
 }) {
-  const image = isRemoteImage(item.imageUrl) ? item.imageUrl : null
+  const image = isDisplayableImage(item.imageUrl) ? item.imageUrl : null
   const target = safeInternalPath(item.targetUrl)
   const content = (
     <div
@@ -79,7 +79,7 @@ function PromoImage({
  */
 export async function Hero({ banner }: { banner?: HomepageItem | null }) {
   const t = await getTranslations("shop.home")
-  if (banner && isRemoteImage(banner.imageUrl))
+  if (banner && isDisplayableImage(banner.imageUrl))
     return (
       <PromoImage
         item={banner}

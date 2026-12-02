@@ -347,7 +347,6 @@
       "idFrontUrl": "Citizen ID front image",
       "idBackUrl": "Citizen ID back image",
       "imageHint": "A sharp photo showing all four corners. Citizen ID images are stored privately; only you and the marketplace can view them.",
-      "viewImage": "View image",
       "notSet": "Not set",
       "locked": "The owner profile is locked because you have a verified store. Contact the marketplace to change it.",
       "lockedBadge": "Locked",
@@ -361,6 +360,14 @@
       "afterSave": "After updating, resubmit the rejected store application in <link>My stores</link>.",
       "required": "An owner profile is required before submitting for review.",
       "requiredNotice": "The store needs an owner profile (tax, citizen ID) before review. <link>Update owner profile</link>"
+    },
+    "mediaGallery": {
+      "item": "File {index}",
+      "viewerDescription": "View the enlarged image or video.",
+      "previous": "Previous file",
+      "next": "Next file",
+      "position": "{index}/{count}",
+      "evidenceItem": "Evidence {index}"
     }
   }
 }

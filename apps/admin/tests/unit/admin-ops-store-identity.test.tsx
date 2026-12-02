@@ -61,9 +61,7 @@ describe("StoreIdentity", () => {
     )
     const dialog = await screen.findByRole("dialog")
     expect(within(dialog).getByRole("img", { name: "Mặt sau" })).toBeVisible()
-    expect(
-      within(dialog).getByRole("link", { name: "Mở trong tab mới" })
-    ).toHaveAttribute("href", "https://cdn.anha.vn/cccd/back.jpg")
+    expect(within(dialog).queryByRole("link")).not.toBeInTheDocument()
   })
 
   it("báo không có ảnh khi API trả null cho người không có quyền", () => {

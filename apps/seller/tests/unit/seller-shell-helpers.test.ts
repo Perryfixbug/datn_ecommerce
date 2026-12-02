@@ -51,11 +51,7 @@ describe("parseStoreId và sellerHref", () => {
     expect(parseStoreId(undefined)).toBeUndefined()
   })
 
-  it("giữ ?store khi có cửa hàng", () => {
-    expect(sellerHref("/orders", "5")).toEqual({
-      pathname: "/orders",
-      query: { store: "5" },
-    })
+  it("không gắn ?store vào href (cửa hàng nằm trong cookie phiên)", () => {
     expect(sellerHref("/wallet")).toEqual({ pathname: "/wallet" })
   })
 
