@@ -33,6 +33,13 @@ for (const audience of ["shop", "admin"]) {
     resolve(root, "packages/api-spec")
   )
 }
+// TypeSpec ghi OpenAPI chưa định dạng; chạy prettier ngay để file được sinh
+// giống hệt bản đã commit, `codegen:check` trên CI không báo khác biệt.
+run(
+  "prettier",
+  ["--write", "generated/shop-openapi.yaml", "generated/admin-openapi.yaml"],
+  resolve(root, "packages/api-spec")
+)
 for (const folder of ["api-contract", "api-client"]) {
   run(
     "orval",

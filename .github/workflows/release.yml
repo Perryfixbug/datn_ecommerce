@@ -33,5 +33,9 @@ jobs:
         uses: changesets/action@v1
         with:
           version: pnpm changeset:version
+          # Commit do action tạo phải qua commitlint (husky commit-msg) nên dùng
+          # dạng Conventional Commits thay cho mặc định "Version Packages".
+          commit: "chore(release): version packages"
+          title: "chore(release): version packages"
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}

@@ -269,10 +269,12 @@ describe("helper media-upload", () => {
 
 describe("MediaUpload", () => {
   it("tải ảnh lên Cloudinary (MSW) và gán secure_url", async () => {
-    let received: FormData | null = null
+    // Đọc body multipart dạng text: `request.formData()` của MSW lỗi trên
+    // Node 24 (CI) với body gửi từ XHR, còn Node 22 thì không.
+    let received = ""
     server.use(
       http.post(UPLOAD_URL, async ({ request }) => {
-        received = await request.formData()
+        received = await request.text()
         return HttpResponse.json({
           secure_url: "https://res.cloudinary.com/demo/image/upload/v1/a.png",
         })
@@ -292,8 +294,10 @@ describe("MediaUpload", () => {
       )
     )
     expect(requestSignature).toHaveBeenCalledWith("evidence")
-    expect(received!.get("signature")).toBe("abc123")
-    expect(received!.get("public_id")).toBe("anha/tam/7/evidence/abc123")
+    const field = (name: string) =>
+      new RegExp(`name="${name}"\\r?\\n\\r?\\n([^\\r\\n]*)`).exec(received)?.[1]
+    expect(field("signature")).toBe("abc123")
+    expect(field("public_id")).toBe("anha/tam/7/evidence/abc123")
     expect(
       await screen.findByRole("img", { name: "Xem trước tệp 1" })
     ).toHaveAttribute(
