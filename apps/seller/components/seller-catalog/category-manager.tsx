@@ -414,6 +414,7 @@ function CategoryEditor({
   return (
     <Card title={category ? t("editTitle") : t("createTitle")}>
       <form
+        method="post"
         noValidate
         onSubmit={submit}
         className="space-y-4"

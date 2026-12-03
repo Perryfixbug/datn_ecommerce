@@ -221,7 +221,7 @@ export function StoreInfoChangeCard({
 
   return (
     <SellerCard title={tChange("title")} description={tChange("description")}>
-      <form noValidate onSubmit={onSubmit} className="space-y-4">
+      <form method="post" noValidate onSubmit={onSubmit} className="space-y-4">
         {pending && (
           <SellerNotice
             tone="amber"

@@ -205,6 +205,7 @@ export function StoreRegistrationForm() {
 
       <FormProvider {...form}>
         <form
+          method="post"
           noValidate
           className="space-y-6"
           onSubmit={handleSubmit((values) => {

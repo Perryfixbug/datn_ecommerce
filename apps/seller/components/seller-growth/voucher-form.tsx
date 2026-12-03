@@ -143,6 +143,7 @@ function VoucherForm({ storeId }: { storeId: string }) {
       <SellerNotice tone="amber">{t("noEditWarning")}</SellerNotice>
 
       <form
+        method="post"
         noValidate
         className="space-y-6"
         onSubmit={(event) => {

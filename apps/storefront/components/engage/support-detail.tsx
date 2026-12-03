@@ -294,6 +294,7 @@ function EvidenceForm({ detail }: { detail: Detail }) {
 
   return (
     <form
+      method="post"
       noValidate
       className="space-y-3 rounded-md border border-[#d8ccbe] bg-[#fbf8f3] p-4"
       onSubmit={(event) => {

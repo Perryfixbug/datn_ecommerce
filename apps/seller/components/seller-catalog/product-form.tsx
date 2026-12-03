@@ -206,6 +206,7 @@ export function ProductForm({
       <div className="grid items-start gap-6 lg:grid-cols-[minmax(0,1fr)_300px]">
         <div className="min-w-0 space-y-6">
           <form
+            method="post"
             id={FORM_ID}
             noValidate
             onSubmit={onSubmit}

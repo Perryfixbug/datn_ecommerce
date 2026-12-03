@@ -73,6 +73,7 @@ export function ShopSearchFilters({ filters }: { filters: CatalogFilters }) {
 
   return (
     <form
+      method="post"
       onSubmit={submit}
       aria-label={t("filters")}
       className="grid content-start gap-4 rounded-md bg-[#f3efe9] p-5"

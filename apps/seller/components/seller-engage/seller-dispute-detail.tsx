@@ -318,6 +318,7 @@ function EvidenceForm({
       description={t("addHint", { max: URL_MAX, remaining })}
     >
       <form
+        method="post"
         className="space-y-4"
         onSubmit={(event) => {
           event.preventDefault()

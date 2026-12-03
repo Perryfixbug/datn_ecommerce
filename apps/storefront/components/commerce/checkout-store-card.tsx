@@ -173,7 +173,12 @@ export function CheckoutStoreCard({
             ))}
           </ul>
         )}
-        <form className="mt-3 flex gap-2" onSubmit={submit} noValidate>
+        <form
+          method="post"
+          className="mt-3 flex gap-2"
+          onSubmit={submit}
+          noValidate
+        >
           <label className="sr-only" htmlFor={`voucher-${group.storeId}`}>
             {t("voucher.codeLabel", { store: group.storeName })}
           </label>

@@ -14,6 +14,7 @@ export function ShopHelpForm() {
 
   return (
     <form
+      method="post"
       className="mt-4"
       onSubmit={(event) => {
         event.preventDefault()

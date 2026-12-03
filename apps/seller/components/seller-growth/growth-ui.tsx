@@ -144,6 +144,7 @@ export function PeriodPicker({
       </div>
       {value.key === "custom" && (
         <form
+          method="post"
           className="flex flex-wrap items-end gap-2"
           onSubmit={(event) => {
             event.preventDefault()

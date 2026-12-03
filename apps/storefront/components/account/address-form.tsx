@@ -113,6 +113,7 @@ export function AddressForm({
 
   return (
     <form
+      method="post"
       noValidate
       onSubmit={handleSubmit(submit)}
       className={cn("grid gap-4", className)}

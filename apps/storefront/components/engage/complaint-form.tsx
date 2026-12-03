@@ -112,6 +112,7 @@ function ComplaintFields({
       </h1>
       <p className="max-w-2xl text-sm text-[#6b6863]">{t("intro")}</p>
       <form
+        method="post"
         noValidate
         className="max-w-2xl space-y-4 rounded-md border border-[#d8ccbe] bg-[#f3efe9] p-5"
         onSubmit={(event) => {

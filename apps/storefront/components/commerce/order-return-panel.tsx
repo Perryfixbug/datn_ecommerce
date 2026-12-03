@@ -300,6 +300,7 @@ function ShipmentForm({
 
   return (
     <form
+      method="post"
       onSubmit={submit}
       noValidate
       className="space-y-2 border-t border-[#ddd5cb] pt-3"

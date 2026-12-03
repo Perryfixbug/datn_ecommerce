@@ -111,7 +111,12 @@ export function AddAddressDialog({
         <DialogDescription className="sr-only">
           {t("addressForm.description")}
         </DialogDescription>
-        <form className="grid gap-4 text-sm" onSubmit={submit} noValidate>
+        <form
+          method="post"
+          className="grid gap-4 text-sm"
+          onSubmit={submit}
+          noValidate
+        >
           <fieldset
             disabled={save.isPending}
             className="grid gap-4 sm:grid-cols-2"

@@ -152,6 +152,7 @@ export function HomepageMediaForm({
 
   return (
     <form
+      method="post"
       noValidate
       onSubmit={submit}
       className={cn(ui.card, "grid gap-4 p-5")}

@@ -128,6 +128,7 @@ function RejectPanel({
   return (
     <InfoCard title={t("reject.title")} subtitle={t("reject.subtitle")}>
       <form
+        method="post"
         noValidate
         className="grid gap-3"
         onSubmit={form.handleSubmit((value) =>

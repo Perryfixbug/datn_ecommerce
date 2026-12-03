@@ -229,7 +229,7 @@ function StoreInfoContent({
 
       <div className="grid gap-6 lg:grid-cols-[minmax(0,1fr)_320px]">
         <div className="min-w-0 space-y-6">
-          <form id={FORM_ID} onSubmit={onSubmit} noValidate>
+          <form method="post" id={FORM_ID} onSubmit={onSubmit} noValidate>
             <SellerCard title={t("storeInfo.basic")}>
               <div className="grid gap-4">
                 <div className="grid gap-1.5">

@@ -64,6 +64,7 @@ export function LoginForm() {
       </h1>
       <p className="mt-2 mb-6 text-center text-sm">{t("subtitle")}</p>
       <form
+        method="post"
         noValidate
         onSubmit={handleSubmit(authenticate)}
         className="grid gap-4"

@@ -94,6 +94,7 @@ function AutoReplyForm({
 
   return (
     <form
+      method="post"
       className="space-y-4"
       onSubmit={(event) => {
         event.preventDefault()

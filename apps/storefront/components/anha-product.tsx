@@ -425,6 +425,7 @@ export function AnhaProduct({ product }: { product: ProductDetail }) {
           )}
           {variant && <WholesaleTiers variant={variant} />}
           <form
+            method="post"
             className="mt-5 grid gap-3"
             onSubmit={(event) => {
               event.preventDefault()

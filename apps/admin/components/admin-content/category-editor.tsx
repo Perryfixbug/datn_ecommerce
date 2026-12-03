@@ -181,6 +181,7 @@ export function CategoryEditor({
 
   return (
     <form
+      method="post"
       noValidate
       onSubmit={submit}
       className={cn(ui.card, "grid content-start gap-4 p-5")}

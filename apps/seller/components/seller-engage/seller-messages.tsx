@@ -465,6 +465,7 @@ function Thread({
         <div ref={bottom} />
       </div>
       <form
+        method="post"
         className="border-t border-[#e2d8cb] p-3"
         onSubmit={(event) => {
           event.preventDefault()
