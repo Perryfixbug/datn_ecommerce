@@ -187,6 +187,15 @@ describe("VNPay", () => {
         "https://sandbox.vnpayment.vn/paymentv2/vpcpay.html?a=1"
       )?.origin
     ).toBe("https://sandbox.vnpayment.vn")
+    // Sandbox VNPay chuyển sang miền vnpaytest.vn cho merchant mới.
+    expect(
+      trustedPaymentUrl(
+        "https://sandbox.vnpaytest.vn/paymentv2/vpcpay.html?a=1"
+      )?.origin
+    ).toBe("https://sandbox.vnpaytest.vn")
+    expect(
+      trustedPaymentUrl("https://sandbox.vnpaytest.vn.evil.example/pay")
+    ).toBeNull()
     expect(trustedPaymentUrl("https://evil.example/pay")).toBeNull()
     expect(trustedPaymentUrl("không phải url")).toBeNull()
     expect(trustedPaymentUrl(null)).toBeNull()
