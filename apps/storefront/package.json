@@ -4,7 +4,7 @@
   "type": "module",
   "private": true,
   "scripts": {
-    "build": "next build",
+    "build": "next build --webpack",
     "dev": "next dev --turbopack -p 3000",
     "format": "prettier --write \"**/*.{ts,tsx}\"",
     "lint": "eslint --max-warnings 0",

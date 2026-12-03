@@ -79,6 +79,22 @@ pnpm clean
 
 Root typecheck/lint bao gồm cả source dùng chung; các app cũng có thể chạy độc lập bằng filter. Turbo theo dõi packages/\*\* như dependency đầu vào toàn cục để tránh cache cũ khi source dùng chung đổi.
 
+## Demo trên GitHub Codespaces
+
+Cấu hình trong `.devcontainer/` chạy PostgreSQL, Redis, API và ba giao diện trên Codespaces. Tạo Codespace từ nhánh chứa cấu hình, chờ cài dependencies rồi chạy:
+
+```bash
+bash .devcontainer/start-demo.sh --seed
+```
+
+Dùng `--seed` khi muốn tạo hoặc đặt lại mật khẩu các tài khoản demo. Bỏ cờ này cho lần chạy sau để giữ mật khẩu hiện có. Mở các cổng 3000 (người mua), 3001 (người bán) và 3002 (Admin) trong tab **Ports**. Các cổng mặc định ở chế độ Private. Chỉ thay đổi quyền truy cập của trang bạn muốn chia sẻ.
+
+API, PostgreSQL và Redis phục vụ nội bộ Codespace. Script tự tạo cấu hình database và JWT riêng. Cloudinary, SMTP và VNPay cần cấu hình riêng bằng Codespaces secrets nếu muốn dùng. GitHub có thể dừng Codespace khi không hoạt động, nên cấu hình này phù hợp cho các phiên demo.
+
+- Cloudinary dùng `CLOUDINARY_CLOUD_NAME`, `CLOUDINARY_API_KEY` và `CLOUDINARY_API_SECRET`.
+- VNPay dùng `VNPAY_TMN_CODE`, `VNPAY_HASH_SECRET`, `VNPAY_PAYMENT_URL` và `VNPAY_RETURN_URL`. Script cũng nhận bộ tên `VNP_TMN_CODE`, `VNP_HASH_SECRET`, `VNP_URL`, `VNP_RETURN_URL` đã dùng ở local. Để kiểm thử cập nhật đơn sau thanh toán, VNPay cần một IPN HTTPS công khai trỏ về đúng API của môi trường demo.
+- SMTP dùng `SMTP_HOST`, `SMTP_PORT`, `SMTP_FROM` và cặp `SMTP_USER`, `SMTP_PASSWORD` nếu máy chủ yêu cầu xác thực.
+
 ## Cloudflare Tunnel (tùy chọn)
 
 Thư mục `cloudflared/` chứa cấu hình local cho Cloudflare Tunnel; repo chỉ giữ `.gitkeep`. Tạo `cloudflared/config.yml` theo mẫu, thay `<TUNNEL_UUID>` bằng ID tunnel **locally-managed** của bạn và đặt file credential `<TUNNEL_UUID>.json` do Cloudflare cấp trong cùng thư mục. Đường dẫn `credentials-file` là đường dẫn **bên trong container**. Giữ `config.yml`, JSON credential và `cert.pem` ngoài Git; không chia sẻ nội dung các file credential.
