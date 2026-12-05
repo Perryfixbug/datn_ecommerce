@@ -96,7 +96,7 @@ export function SellerMessages({
   function select(id: string | undefined) {
     setSelected(id)
     router.replace(
-      { pathname: "/messages", query: messagesQuery(storeId, id) },
+      { pathname: "/messages", query: messagesQuery(id) },
       { scroll: false }
     )
   }
@@ -465,6 +465,7 @@ function Thread({
         <div ref={bottom} />
       </div>
       <form
+        method="post"
         className="border-t border-[#e2d8cb] p-3"
         onSubmit={(event) => {
           event.preventDefault()

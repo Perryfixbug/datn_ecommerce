@@ -26,6 +26,7 @@ import { AccountRecoveryService } from "./account-recovery.service.js"
           : null,
     },
   ],
-  exports: [AccountService, AccountRecoveryService],
+  // MailService (null khi chưa cấu hình SMTP) dùng chung cho mã khôi phục PIN ví.
+  exports: [AccountService, AccountRecoveryService, MailService],
 })
 export class AccountModule {}

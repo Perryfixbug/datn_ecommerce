@@ -6,7 +6,7 @@ import {
 } from "@shared/api-client/shop"
 import { cn } from "@shared/ui/lib/utils"
 import { keepPreviousData } from "@tanstack/react-query"
-import { Wallet } from "lucide-react"
+import { ArrowUpFromLine, KeyRound, Wallet } from "lucide-react"
 import { useFormatter, useTranslations } from "next-intl"
 import { useState } from "react"
 
@@ -29,6 +29,10 @@ import {
   vietnamToday,
 } from "./growth-helpers"
 import {
+  type SellerWalletAction,
+  SellerWalletActions,
+} from "./seller-wallet-actions"
+import {
   CardLoading,
   CursorPager,
   EmptyState,
@@ -43,11 +47,13 @@ interface WalletFilters {
   to: string
 }
 
-/** Ví Anhà của người bán (S-064): chỉ xem số dư và giao dịch; không rút/nạp (R-09). */
+/** Ví Anhà của người bán (S-064): số dư, đối soát, mã PIN và rút tiền (giả lập). */
 export function SellerWallet() {
   const t = useTranslations("sellerGrowth.wallet")
+  const format = useFormatter()
   const summary = useSellerWalletGetSummary()
   const data = summary.data
+  const [action, setAction] = useState<SellerWalletAction>()
 
   return (
     <section className="space-y-6">
@@ -96,9 +102,48 @@ export function SellerWallet() {
           {data?.status === "BiKhoa" && (
             <SellerNotice tone="red">{t("lockedNotice")}</SellerNotice>
           )}
+          {data && (
+            <div className="flex flex-wrap gap-3">
+              <button
+                type="button"
+                className={sellerButton.primary}
+                disabled={data.status === "BiKhoa"}
+                onClick={() => setAction("withdraw")}
+              >
+                <ArrowUpFromLine size={16} aria-hidden />
+                {t("actions.withdraw")}
+              </button>
+              <button
+                type="button"
+                className={sellerButton.outline}
+                onClick={() => setAction("pin")}
+              >
+                <KeyRound size={16} aria-hidden />
+                {data.pinSet ? t("actions.changePin") : t("actions.setPin")}
+              </button>
+            </div>
+          )}
+          {data?.pinLockedUntil && (
+            <SellerNotice tone="red">
+              {t("pinLocked", {
+                time: format.dateTime(new Date(data.pinLockedUntil), {
+                  dateStyle: "short",
+                  timeStyle: "short",
+                }),
+              })}
+            </SellerNotice>
+          )}
           <p className="text-xs text-[#6b6863]">{t("viewOnly")}</p>
         </div>
       </div>
+      {data && (
+        <SellerWalletActions
+          action={action}
+          summary={data}
+          onClose={() => setAction(undefined)}
+          onOpen={setAction}
+        />
+      )}
 
       <TransactionHistory />
     </section>
@@ -233,12 +278,18 @@ function TransactionHistory() {
                   </td>
                   <td className="px-4 py-3">{t(`types.${item.type}`)}</td>
                   <td className="px-4 py-3">
-                    {t("content", {
-                      order: item.storeOrderCode ?? item.orderId,
-                    })}
+                    {item.payout
+                      ? t("payoutTo", {
+                          bank: item.payout.bankName,
+                          last4: item.payout.accountLast4,
+                        })
+                      : t("content", {
+                          order: item.storeOrderCode ?? item.orderId ?? "",
+                        })}
                     <span className="block text-xs text-[#6b6863]">
-                      {item.storeName}
-                      {item.note ? ` · ${item.note}` : ""}
+                      {[item.storeName, item.payout?.reference, item.note]
+                        .filter(Boolean)
+                        .join(" · ")}
                     </span>
                   </td>
                   <td

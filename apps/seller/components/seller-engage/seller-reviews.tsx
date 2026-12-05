@@ -19,6 +19,7 @@ import {
   safeImageUrl,
   validText,
 } from "@/components/seller-engage/engage-helpers"
+import { LocalizedMediaGallery } from "@/components/seller/localized-media-gallery"
 import { getSellerErrorInfo } from "@/components/seller/seller-helpers"
 import {
   SellerQueryError,
@@ -80,7 +81,7 @@ export function SellerReviews({
   const apply = (patch: Partial<ReviewFilters>) =>
     router.push({
       pathname: "/reviews",
-      query: reviewFilterQuery(storeId, patchReviewFilters(filters, patch)),
+      query: reviewFilterQuery(patchReviewFilters(filters, patch)),
     })
 
   const selectedName = items.find(
@@ -175,12 +176,7 @@ export function SellerReviews({
                 <button
                   type="button"
                   className={sellerButton.small}
-                  onClick={() =>
-                    router.push({
-                      pathname: "/reviews",
-                      query: { store: storeId },
-                    })
-                  }
+                  onClick={() => router.push({ pathname: "/reviews" })}
                 >
                   {t("clearFilters")}
                 </button>
@@ -379,20 +375,13 @@ function ReviewItem({
         {review.content}
       </p>
       {images.length > 0 && (
-        <ul aria-label={t("images")} className="flex flex-wrap gap-2">
-          {images.map((url, index) => (
-            <li key={url}>
-              <a href={url} target="_blank" rel="noreferrer noopener">
-                {/* eslint-disable-next-line @next/next/no-img-element -- URL ảnh tùy ý của người mua, chưa khai báo remotePatterns */}
-                <img
-                  src={url}
-                  alt={t("imageAlt", { index: index + 1 })}
-                  className="size-16 rounded-md object-cover"
-                />
-              </a>
-            </li>
-          ))}
-        </ul>
+        <div role="group" aria-label={t("images")}>
+          <LocalizedMediaGallery
+            urls={images}
+            item={t.raw("imageAlt") as string}
+            size={64}
+          />
+        </div>
       )}
       {review.reply ? (
         <div className="rounded-lg bg-[#fbf8f3] p-4">
@@ -464,6 +453,7 @@ function ReplyForm({
 
   return (
     <form
+      method="post"
       className="space-y-2"
       onSubmit={(event) => {
         event.preventDefault()

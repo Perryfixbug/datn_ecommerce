@@ -72,7 +72,7 @@ export class SellerStoreSubmissionService {
         tx,
         this.writer,
         { id, name: store.tenShop },
-        true,
+        "resubmitted",
         submittedAt
       )
       return {

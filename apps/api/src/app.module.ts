@@ -33,6 +33,8 @@ import { SellerVouchersModule } from "./modules/seller-vouchers/seller-vouchers.
 import { SellerWalletModule } from "./modules/seller-wallet/seller-wallet.module.js"
 import { SellerAnalyticsModule } from "./modules/seller-analytics/seller-analytics.module.js"
 import { SellerShortVideosModule } from "./modules/seller-short-videos/seller-short-videos.module.js"
+import { LivestreamsModule } from "./modules/livestreams/livestreams.module.js"
+import { ShopShortVideosModule } from "./modules/shop-short-videos/shop-short-videos.module.js"
 import { SellerReviewsModule } from "./modules/seller-reviews/seller-reviews.module.js"
 import { SellerMessagingModule } from "./modules/seller-messaging/seller-messaging.module.js"
 import { SellerNotificationsModule } from "./modules/seller-notifications/seller-notifications.module.js"
@@ -73,6 +75,8 @@ import { UploadsModule } from "./modules/uploads/uploads.module.js"
     SellerWalletModule,
     SellerAnalyticsModule,
     SellerShortVideosModule,
+    LivestreamsModule,
+    ShopShortVideosModule,
     SellerReviewsModule,
     SellerMessagingModule,
     SellerNotificationsModule,

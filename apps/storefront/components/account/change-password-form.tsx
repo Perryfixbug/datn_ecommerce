@@ -71,7 +71,12 @@ export function ChangePasswordForm() {
       <h1 className="mb-6 text-center text-[32px] font-bold tracking-tight text-[#252821]">
         {t("title")}
       </h1>
-      <form noValidate onSubmit={handleSubmit(submit)} className="grid gap-4">
+      <form
+        method="post"
+        noValidate
+        onSubmit={handleSubmit(submit)}
+        className="grid gap-4"
+      >
         <FormField
           id="password-current"
           label={t("current")}

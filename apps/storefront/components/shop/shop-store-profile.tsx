@@ -14,17 +14,17 @@ import {
   backgroundImage,
   formatRating,
   formatResponseRate,
-  isRemoteImage,
+  isDisplayableImage,
 } from "./shop-helpers"
 import { categoryQuery } from "./shop-search-params"
 import type { PublicStore } from "./shop-types"
 
 /** Ảnh bìa gian hàng theo cấu hình trang trí desktop/mobile (S-010). */
 function StoreCover({ store }: { store: PublicStore }) {
-  const desktop = isRemoteImage(store.desktop.coverImageUrl)
+  const desktop = isDisplayableImage(store.desktop.coverImageUrl)
     ? store.desktop.coverImageUrl
     : null
-  const mobile = isRemoteImage(store.mobile.coverImageUrl)
+  const mobile = isDisplayableImage(store.mobile.coverImageUrl)
     ? store.mobile.coverImageUrl
     : desktop
   return (
@@ -63,7 +63,7 @@ export async function ShopStoreProfile({ store }: { store: PublicStore }) {
   const banners = [
     ...store.desktop.bannerUrls,
     ...store.mobile.bannerUrls,
-  ].filter(isRemoteImage)
+  ].filter(isDisplayableImage)
 
   return (
     <section className="anha-shop-width pt-6">
@@ -75,12 +75,14 @@ export async function ShopStoreProfile({ store }: { store: PublicStore }) {
               aria-hidden
               className="-mt-14 grid size-24 shrink-0 place-items-center rounded-full border-4 border-[#f3efe9] bg-[#e3efe8] bg-cover bg-center text-[#247456]"
               style={
-                isRemoteImage(store.imageUrl)
+                isDisplayableImage(store.imageUrl)
                   ? { backgroundImage: backgroundImage(store.imageUrl) }
                   : undefined
               }
             >
-              {!isRemoteImage(store.imageUrl) && <Store className="size-8" />}
+              {!isDisplayableImage(store.imageUrl) && (
+                <Store className="size-8" />
+              )}
             </span>
             <div className="min-w-0">
               <h1 className="text-2xl font-semibold text-[#252821]">

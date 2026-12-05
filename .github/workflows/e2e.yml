@@ -17,7 +17,9 @@ env:
 jobs:
   playwright:
     name: Playwright (${{ matrix.app }})
-    runs-on: ubuntu-latest
+    # ubuntu-latest đã lên 26.04 mà Playwright chưa hỗ trợ cài trình duyệt; giữ
+    # 24.04 cho tới khi Playwright hỗ trợ bản mới.
+    runs-on: ubuntu-24.04
     timeout-minutes: 30
     strategy:
       fail-fast: false

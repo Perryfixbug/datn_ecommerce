@@ -131,6 +131,7 @@ export function AnalyticsScreen() {
         </div>
         {preset === "custom" && (
           <form
+            method="post"
             noValidate
             className="flex flex-wrap items-start gap-2"
             onSubmit={(event) => {

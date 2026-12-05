@@ -1,0 +1,53 @@
+{
+  "live": {
+    "player": {
+      "loading": "Loading video…",
+      "error": "The video cannot be played. Reload the page or try another browser.",
+      "quality": "Quality"
+    },
+    "watch": {
+      "ended": "This livestream has ended",
+      "live": "Live",
+      "viewers": "{count, plural, one {# viewer} other {# viewers}}",
+      "products": "Featured products",
+      "noProducts": "The seller has not added products.",
+      "pinned": "Pinned",
+      "fromPrice": "From {price}",
+      "noPrice": "No price yet",
+      "buy": "View and buy"
+    },
+    "comments": {
+      "title": "Live chat",
+      "loading": "Loading comments…",
+      "empty": "No comments yet.",
+      "closed": "The livestream has ended; comments are closed.",
+      "placeholder": "Write a comment…",
+      "send": "Send comment",
+      "login": "Sign in",
+      "loginHint": "to comment.",
+      "failed": "Could not send the comment.",
+      "disconnected": "Lost connection to comments. Reload the page.",
+      "notKept": "Comments are not kept after the livestream."
+    },
+    "videos": {
+      "products": "Products in this video",
+      "noProducts": "No products tagged in this video.",
+      "playError": "Your browser cannot play this video.",
+      "openVideo": "Open video in a new tab",
+      "postedAt": "Posted {date}",
+      "storeTitle": "Store videos",
+      "storeAll": "View all"
+    },
+    "feed": {
+      "prev": "Previous",
+      "next": "Next",
+      "suggested": "Tips & tricks",
+      "empty": "No livestreams or videos yet.",
+      "loading": "Loading…",
+      "loadFailed": "Could not load this livestream. Move to another item or reload the page.",
+      "copyLink": "Copy link",
+      "copied": "Link copied.",
+      "copyFailed": "Could not copy the link."
+    }
+  }
+}

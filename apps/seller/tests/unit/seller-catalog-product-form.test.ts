@@ -4,14 +4,19 @@ import { describe, expect, it } from "vitest"
 import type { SellerProductsProduct } from "@/components/seller-catalog/catalog-types"
 import {
   emptyProductForm,
+  emptyVariantRow,
+  formatKg,
   joinAttributes,
+  parseSideCm,
   parseStock,
   parseTags,
+  parseWeightKg,
   productFormSchema,
   productToFormValues,
   splitAttributes,
   toProductInput,
   toProductUpdate,
+  toVariantInput,
   toVariantUpdate,
   type ProductFormValues,
 } from "@/components/seller-catalog/product-form-model"
@@ -37,6 +42,10 @@ const validForm = (): ProductFormValues => ({
       imageUrl: "",
       price: "4.290.000",
       stock: "18",
+      weightKg: "32,5",
+      lengthCm: "90",
+      widthCm: "85",
+      heightCm: "80",
     },
     {
       value: "Xám",
@@ -44,6 +53,10 @@ const validForm = (): ProductFormValues => ({
       imageUrl: "/images/xam.jpg",
       price: "4490000",
       stock: "0",
+      weightKg: "30",
+      lengthCm: "90",
+      widthCm: "85",
+      heightCm: "80",
     },
   ],
 })
@@ -80,6 +93,39 @@ describe("tiện ích form sản phẩm", () => {
     expect(parseStock("-1")).toBeNull()
     expect(parseStock("2147483648")).toBeNull()
   })
+
+  it("đọc khối lượng kg thành gram trong giới hạn GHN", () => {
+    expect(parseWeightKg("8,5")).toBe(8500)
+    expect(parseWeightKg(" 8.5 ")).toBe(8500)
+    expect(parseWeightKg("1 2")).toBe(12000)
+    expect(parseWeightKg("0,001")).toBe(1)
+    expect(parseWeightKg(",25")).toBe(250)
+    expect(parseWeightKg("50")).toBe(shop.productsAddVariantBodyWeightGramsMax)
+    expect(parseWeightKg("50,001")).toBeNull()
+    expect(parseWeightKg("0")).toBeNull()
+    expect(parseWeightKg("0,0004")).toBeNull()
+    expect(parseWeightKg("-1")).toBeNull()
+    expect(parseWeightKg("1,2,3")).toBeNull()
+    expect(parseWeightKg("abc")).toBeNull()
+    expect(parseWeightKg("")).toBeNull()
+  })
+
+  it("đọc cạnh kiện hàng là số nguyên 1–200 cm", () => {
+    expect(parseSideCm(" 120 ")).toBe(120)
+    expect(parseSideCm("1")).toBe(1)
+    expect(parseSideCm("200")).toBe(shop.productsAddVariantBodyLengthCmMax)
+    expect(parseSideCm("201")).toBeNull()
+    expect(parseSideCm("0")).toBeNull()
+    expect(parseSideCm("12,5")).toBeNull()
+    expect(parseSideCm("")).toBeNull()
+  })
+
+  it("hiển thị gram dưới dạng kg", () => {
+    expect(formatKg(8500)).toBe("8,5")
+    expect(formatKg(9000)).toBe("9")
+    expect(formatKg(1)).toBe("0,001")
+    expect(formatKg(50000)).toBe("50")
+  })
 })
 
 describe("productFormSchema", () => {
@@ -108,6 +154,24 @@ describe("productFormSchema", () => {
     expect(errors["variants.0.price"]).toBe("priceInvalid")
     expect(errors["variants.0.stock"]).toBe("stockInvalid")
     expect(errors["specifications.1.value"]).toBe("required")
+  })
+
+  it("báo lỗi thông số đóng gói", () => {
+    const values = validForm()
+    values.variants[0] = {
+      ...values.variants[0]!,
+      weightKg: "60",
+      lengthCm: "",
+      widthCm: "201",
+      heightCm: "1,5",
+    }
+    const errors = issues(values)
+    expect(errors["variants.0.weightKg"]).toBe("weightInvalid")
+    expect(errors["variants.0.lengthCm"]).toBe("required")
+    expect(errors["variants.0.widthCm"]).toBe("sizeInvalid")
+    expect(errors["variants.0.heightCm"]).toBe("sizeInvalid")
+    values.variants[0] = { ...values.variants[0]!, weightKg: "" }
+    expect(issues(values)["variants.0.weightKg"]).toBe("required")
   })
 
   it("báo biến thể trùng và yêu cầu ít nhất một biến thể khi tạo", () => {
@@ -140,17 +204,50 @@ describe("ánh xạ form ↔ API", () => {
           attributes: "Màu vải: Kem",
           price: "4290000",
           stock: 18,
+          weightGrams: 32500,
+          lengthCm: 90,
+          widthCm: 85,
+          heightCm: 80,
         },
         {
           name: "Ghế Xám",
           attributes: "Màu vải: Xám",
           price: "4490000",
           stock: 0,
+          weightGrams: 30000,
+          lengthCm: 90,
+          widthCm: 85,
+          heightCm: 80,
           imageUrl: "/images/xam.jpg",
         },
       ],
     })
     expect(shop.ProductsCreateBody.safeParse(input).success).toBe(true)
+  })
+
+  it("dòng biến thể trống có đủ ô đóng gói, giá trị sai thành NaN", () => {
+    expect(emptyVariantRow()).toMatchObject({
+      weightKg: "",
+      lengthCm: "",
+      widthCm: "",
+      heightCm: "",
+    })
+    const input = toVariantInput("", {
+      ...emptyVariantRow(),
+      value: "Kem",
+      name: "Kem",
+      price: "100",
+      stock: "1",
+      weightKg: "x",
+      lengthCm: "0",
+      widthCm: "10",
+      heightCm: "",
+    })
+    expect(input.weightGrams).toBeNaN()
+    expect(input.lengthCm).toBeNaN()
+    expect(input.widthCm).toBe(10)
+    expect(input.heightCm).toBeNaN()
+    expect(shop.ProductsAddVariantBody.safeParse(input).success).toBe(false)
   })
 
   it("chuyển sản phẩm API sang form chỉnh sửa và ngược lại", () => {
@@ -170,6 +267,10 @@ describe("ánh xạ form ↔ API", () => {
           attributes: "Màu: Kem",
           price: "100",
           stock: 1,
+          weightGrams: 1000,
+          lengthCm: 10,
+          widthCm: 10,
+          heightCm: 10,
           wholesaleTiers: [],
         },
       ],
@@ -210,39 +311,87 @@ describe("toVariantUpdate", () => {
     stock: 18,
     version: 3,
     wholesaleTiers: [{ minQuantity: 2, unitPrice: "4000000" }],
+    weightGrams: 32500,
+    lengthCm: 90,
+    widthCm: 85,
+    heightCm: 80,
+  }
+  const same = {
+    price: "4290000",
+    stock: "18",
+    weightKg: "32,5",
+    lengthCm: "90",
+    widthCm: "85",
+    heightCm: "80",
   }
 
   it("chỉ gửi trường thay đổi kèm version", () => {
     expect(
-      toVariantUpdate(variant, { price: "4.290.000", stock: "20" })
+      toVariantUpdate(variant, { ...same, price: "4.290.000", stock: "20" })
     ).toEqual({
       ok: true,
       data: { version: 3, stock: 20 },
     })
-    expect(toVariantUpdate(variant, { price: "4500000", stock: "18" })).toEqual(
-      {
-        ok: true,
-        data: { version: 3, price: "4500000" },
-      }
-    )
+    expect(toVariantUpdate(variant, { ...same, price: "4500000" })).toEqual({
+      ok: true,
+      data: { version: 3, price: "4500000" },
+    })
+  })
+
+  it("chỉ gửi thông số đóng gói đã thay đổi", () => {
+    expect(
+      toVariantUpdate(variant, { ...same, weightKg: "32.5", widthCm: "86" })
+    ).toEqual({ ok: true, data: { version: 3, widthCm: 86 } })
+    const result = toVariantUpdate(variant, {
+      ...same,
+      weightKg: " 8,5 ",
+      lengthCm: "120",
+      heightCm: "60",
+    })
+    expect(result).toEqual({
+      ok: true,
+      data: { version: 3, weightGrams: 8500, lengthCm: 120, heightCm: 60 },
+    })
+    expect(
+      result.ok && shop.ProductsUpdateVariantBody.safeParse(result.data).success
+    ).toBe(true)
   })
 
   it("chặn giá lẻ thấp hơn giá sỉ và giá trị sai", () => {
-    expect(toVariantUpdate(variant, { price: "3900000", stock: "18" })).toEqual(
-      {
-        ok: false,
-        errors: { price: "priceBelowWholesale" },
-      }
-    )
-    expect(toVariantUpdate(variant, { price: "", stock: "x" })).toEqual({
+    expect(toVariantUpdate(variant, { ...same, price: "3900000" })).toEqual({
+      ok: false,
+      errors: { price: "priceBelowWholesale" },
+    })
+    expect(
+      toVariantUpdate(variant, { ...same, price: "", stock: "x" })
+    ).toEqual({
       ok: false,
       errors: { price: "required", stock: "stockInvalid" },
     })
-    expect(toVariantUpdate(variant, { price: "4290000", stock: "18" })).toEqual(
-      {
-        ok: false,
-        errors: { price: "nothingToUpdate" },
-      }
-    )
+    expect(
+      toVariantUpdate(variant, {
+        ...same,
+        weightKg: "51",
+        lengthCm: "",
+        widthCm: "0",
+        heightCm: "201",
+      })
+    ).toEqual({
+      ok: false,
+      errors: {
+        weightKg: "weightInvalid",
+        lengthCm: "required",
+        widthCm: "sizeInvalid",
+        heightCm: "sizeInvalid",
+      },
+    })
+    expect(toVariantUpdate(variant, { ...same, weightKg: " " })).toEqual({
+      ok: false,
+      errors: { weightKg: "required" },
+    })
+    expect(toVariantUpdate(variant, same)).toEqual({
+      ok: false,
+      errors: { price: "nothingToUpdate" },
+    })
   })
 })

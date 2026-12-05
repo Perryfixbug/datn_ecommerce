@@ -211,7 +211,6 @@
       "description": "Mô tả",
       "evidence": "Bằng chứng ({count}/{max} của hồ sơ)",
       "noEvidence": "Không có bằng chứng.",
-      "evidenceLink": "Bằng chứng {index}",
       "amount": "Giá trị đề nghị hoàn",
       "bearer": "Bên chịu phí gửi trả",
       "bearerNote": "Chỉ ghi nhận, không tính tiền ở phiên bản hiện tại.",

@@ -308,6 +308,7 @@ export function ReasonDialog({
           </p>
         )}
         <form
+          method="post"
           noValidate
           className="grid gap-4"
           onSubmit={form.handleSubmit(({ reason }) => onConfirm(reason))}

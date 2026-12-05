@@ -123,12 +123,13 @@ model NhanVienSan {
   ngayVaoLam       DateTime   @db.Date
   updatedAt        DateTime   @default(now()) @db.Timestamp(0)
 
-  nguoiDung          NguoiDung    @relation("NhanVienSan_NguoiDung_idNhanVien", fields: [idNhanVien], references: [idNguoiDung], onDelete: NoAction, onUpdate: NoAction, map: "NhanVienSan_idNhanVien_fkey")
-  danhSachDanhMuc    DanhMuc[]    @relation("DanhMuc_NhanVienSan_idNhanVien")
-  danhSachTranhChap  TranhChap[]  @relation("TranhChap_NhanVienSan_idNhanVien")
-  danhSachBaoCao     BaoCao[]     @relation("BaoCao_NhanVienSan_idNhanVien")
-  danhSachLichSuXuLy LichSuXuLy[] @relation("LichSuXuLy_NhanVienSan_idNhanVien")
-  danhSachBanner     Banner[]     @relation("Banner_NhanVienSan_idNhanVien")
+  nguoiDung                NguoiDung          @relation("NhanVienSan_NguoiDung_idNhanVien", fields: [idNhanVien], references: [idNguoiDung], onDelete: NoAction, onUpdate: NoAction, map: "NhanVienSan_idNhanVien_fkey")
+  danhSachDanhMuc          DanhMuc[]          @relation("DanhMuc_NhanVienSan_idNhanVien")
+  danhSachTranhChap        TranhChap[]        @relation("TranhChap_NhanVienSan_idNhanVien")
+  danhSachBaoCao           BaoCao[]           @relation("BaoCao_NhanVienSan_idNhanVien")
+  danhSachLichSuXuLy       LichSuXuLy[]       @relation("LichSuXuLy_NhanVienSan_idNhanVien")
+  danhSachBanner           Banner[]           @relation("Banner_NhanVienSan_idNhanVien")
+  danhSachYeuCauDoiCuaHang YeuCauDoiCuaHang[] @relation("YeuCauDoiCuaHang_NhanVienSan_idNguoiDuyet")
 }
 
 model ViDienTu {
@@ -219,6 +220,8 @@ model CuaHang {
   cauHinhTraLoiTuDong   CauHinhTraLoiTuDong? @relation("CauHinhTraLoiTuDong_CuaHang_idCuaHang")
   danhSachThongBao      ThongBao[]           @relation("ThongBao_CuaHang_idCuaHang")
   danhSachVideoNgan     VideoNgan[]          @relation("VideoNgan_CuaHang_idCuaHang")
+  danhSachYeuCauDoi     YeuCauDoiCuaHang[]   @relation("YeuCauDoiCuaHang_CuaHang_idCuaHang")
+  danhSachPhienLive     PhienLive[]          @relation("PhienLive_CuaHang_idCuaHang")
 
   @@index([idNguoiBan], map: "ix_cuahang_nguoiban")
   @@index([maTinh, trangThai], map: "ix_cuahang_matinh_tt")
@@ -253,6 +256,7 @@ model SanPham {
   danhSachChiTietDanhMuc ChiTietDanhMuc[] @relation("ChiTietDanhMuc_SanPham_idSanPham_idCuaHang")
   danhSachBaoCao         BaoCao[]         @relation("BaoCao_SanPham_idSanPham")
   danhSachSanPhamVideo   SanPhamVideo[]   @relation("SanPhamVideo_SanPham_idSanPham_idCuaHang")
+  danhSachSanPhamLive    SanPhamLive[]    @relation("SanPhamLive_SanPham_idSanPham_idCuaHang")
 
   @@unique([idSanPham, idCuaHang], map: "uq_sanpham_idsanpham")
   @@index([idCuaHang, trangThai], map: "ix_sanpham_cuahang_tt")
@@ -263,6 +267,8 @@ model SanPham {
 model BienThe {
   // CHECK ck_bienthe_gia: gia >= 0
   // CHECK ck_bienthe_tonkho: tonKho >= 0
+  // CHECK ck_bienthe_khoiluong: khoiLuong BETWEEN 1 AND 50000 (gram)
+  // CHECK ck_bienthe_kichthuoc: chieuDai/chieuRong/chieuCao BETWEEN 1 AND 200 (cm)
 
   idBienThe      BigInt    @id(map: "pk_bienthe") @db.BigInt
   idSanPham      BigInt    @db.BigInt
@@ -272,6 +278,10 @@ model BienThe {
   gia            Decimal   @db.Decimal(15, 0)
   tonKho         Int       @default(0) @db.Integer
   wholesaleTiers Json      @default("[]") @db.JsonB
+  khoiLuong      Int       @default(5000) @db.Integer
+  chieuDai       Int       @default(50) @db.Integer
+  chieuRong      Int       @default(50) @db.Integer
+  chieuCao       Int       @default(50) @db.Integer
   deletedAt      DateTime? @db.Timestamptz(3)
   version        Int       @default(0) @db.Integer
   createdAt      DateTime  @default(now()) @db.Timestamp(0)
@@ -487,6 +497,8 @@ model DonHangRieng {
   thoiGianXacNhan   DateTime? @db.Timestamptz(3)
   // Thời điểm shop chuyển DangGiao (shippedAt, R-13).
   thoiGianBanGiao   DateTime? @db.Timestamptz(3)
+  // Mốc giao xong giả lập (bàn giao + ngẫu nhiên 2–5 ngày); đến mốc thì tự chuyển DaGiao.
+  hanGiaoGiaLap     DateTime? @db.Timestamptz(3)
   nguoiHuy          String?   @db.VarChar(30)
   version           Int       @default(0) @db.Integer
   createdAt         DateTime  @default(now()) @db.Timestamp(0)
@@ -991,3 +1003,78 @@ model SanPhamVideo {
   @@unique([idVideo, thuTu], map: "uq_sanphamvideo_thutu")
   @@index([idSanPham], map: "ix_spv_sanpham")
 }
+
+/// Yêu cầu đổi tên/SĐT/địa chỉ của cửa hàng đã xác minh, chờ sàn duyệt. Giá
+/// trị đề nghị lưu riêng (trường không đổi là null); duyệt thì chép vào CuaHang.
+/// Mỗi cửa hàng tối đa một yêu cầu ChoDuyet (uq_yeucaudoi_cho_duyet, index có điều kiện).
+model YeuCauDoiCuaHang {
+  // CHECK ck_yeucaudoi_trangthai: trangThai IN ('ChoDuyet','DaDuyet','TuChoi','DaHuy')
+  idYeuCau      BigInt    @id(map: "pk_yeucaudoicuahang") @db.BigInt
+  idCuaHang     BigInt    @db.BigInt
+  tenShop       String?   @db.VarChar(100)
+  soDienThoai   String?   @db.VarChar(15)
+  tinh          String?   @db.VarChar(100)
+  maTinh        String?   @db.VarChar(2)
+  xa            String?   @db.VarChar(100)
+  diaChiChiTiet String?   @db.VarChar(255)
+  trangThai     String    @default("ChoDuyet") @db.VarChar(30)
+  lyDoTuChoi    String?   @db.VarChar(500)
+  idNguoiDuyet  BigInt?   @db.BigInt
+  thoiGianGui   DateTime  @db.Timestamptz(3)
+  thoiGianDuyet DateTime? @db.Timestamptz(3)
+
+  cuaHang    CuaHang      @relation("YeuCauDoiCuaHang_CuaHang_idCuaHang", fields: [idCuaHang], references: [idCuaHang], onDelete: NoAction, onUpdate: NoAction, map: "YeuCauDoiCuaHang_idCuaHang_fkey")
+  nguoiDuyet NhanVienSan? @relation("YeuCauDoiCuaHang_NhanVienSan_idNguoiDuyet", fields: [idNguoiDuyet], references: [idNhanVien], onDelete: NoAction, onUpdate: NoAction, map: "YeuCauDoiCuaHang_idNguoiDuyet_fkey")
+
+  @@index([idCuaHang, thoiGianGui], map: "ix_yeucaudoi_cuahang")
+  @@index([trangThai, thoiGianGui], map: "ix_yeucaudoi_trangthai")
+}
+
+model PhienLive {
+  // Phiên livestream (S-055–S-058). Mỗi gian hàng chỉ một phiên chưa kết thúc
+  // (index duy nhất có điều kiện uq_phienlive_dang_mo trong migration).
+  // CHECK ck_phienlive_trangthai: trangThai IN ('ChuanBi','DangPhat','DaKetThuc')
+  // CHECK ck_phienlive_nguonphat: nguonPhat IN ('OBS','Camera')
+  // khoaPhat: stream key riêng của phiên (MediaMTX); hook xác thực chỉ cho phát khi phiên chưa kết thúc.
+  idPhien        BigInt    @id(map: "pk_phienlive") @db.BigInt
+  idCuaHang      BigInt    @db.BigInt
+  tieuDe         String    @db.VarChar(150)
+  anhBia         String    @db.VarChar(255)
+  nguonPhat      String    @db.VarChar(10)
+  khoaPhat       String    @unique(map: "uq_phienlive_khoaphat") @db.VarChar(64)
+  trangThai      String    @default("ChuanBi") @db.VarChar(20)
+  idSanPhamGhim  BigInt?   @db.BigInt
+  luotXemHienTai Int       @default(0)
+  luotXemCaoNhat Int       @default(0)
+  // soBinhLuan: số bình luận đã gửi; nội dung chỉ nằm tạm trong Redis khi đang phát (R-26).
+  // CHECK ck_phienlive_sobinhluan: soBinhLuan >= 0
+  soBinhLuan     Int       @default(0)
+  batDauLuc      DateTime? @db.Timestamptz(3)
+  ketThucLuc     DateTime? @db.Timestamptz(3)
+  matTinHieuLuc  DateTime? @db.Timestamptz(3)
+  createdAt      DateTime  @default(now()) @db.Timestamptz(3)
+  updatedAt      DateTime  @default(now()) @db.Timestamptz(3)
+
+  cuaHang          CuaHang        @relation("PhienLive_CuaHang_idCuaHang", fields: [idCuaHang], references: [idCuaHang], onDelete: NoAction, onUpdate: NoAction, map: "PhienLive_idCuaHang_fkey")
+  danhSachSanPham  SanPhamLive[]  @relation("SanPhamLive_PhienLive_idPhien_idCuaHang")
+
+  @@unique([idPhien, idCuaHang], map: "uq_phienlive_idphien")
+  @@index([idCuaHang, createdAt], map: "ix_phienlive_shop_time")
+  @@index([trangThai, batDauLuc], map: "ix_phienlive_trangthai")
+}
+
+model SanPhamLive {
+  // Tối đa 20 sản phẩm mỗi phiên nhờ thuTu 0–19 duy nhất; sản phẩm cùng gian hàng với phiên.
+  // CHECK ck_spl_thutu: thuTu BETWEEN 0 AND 19
+  idPhien   BigInt @db.BigInt
+  idSanPham BigInt @db.BigInt
+  idCuaHang BigInt @db.BigInt
+  thuTu     Int    @db.SmallInt
+
+  phienLive PhienLive @relation("SanPhamLive_PhienLive_idPhien_idCuaHang", fields: [idPhien, idCuaHang], references: [idPhien, idCuaHang], onDelete: Cascade, onUpdate: NoAction, map: "SanPhamLive_idPhien_idCuaHang_fkey")
+  sanPham   SanPham   @relation("SanPhamLive_SanPham_idSanPham_idCuaHang", fields: [idSanPham, idCuaHang], references: [idSanPham, idCuaHang], onDelete: NoAction, onUpdate: NoAction, map: "SanPhamLive_idSanPham_idCuaHang_fkey")
+
+  @@id([idPhien, idSanPham], map: "pk_sanphamlive")
+  @@unique([idPhien, thuTu], map: "uq_sanphamlive_thutu")
+}
+

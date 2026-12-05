@@ -195,6 +195,7 @@ function CaseDecisionForm({
 
   return (
     <form
+      method="post"
       noValidate
       className="grid gap-4"
       onSubmit={form.handleSubmit((values) => setConfirming(values))}

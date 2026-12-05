@@ -32,7 +32,7 @@ import {
   formatRating,
   formatResponseRate,
   formatVnd,
-  isRemoteImage,
+  isDisplayableImage,
   loadFailureOf,
   wholesaleUnitPrice,
 } from "./shop/shop-helpers"
@@ -165,12 +165,12 @@ function ProductStoreCard({ product }: { product: ProductDetail }) {
           aria-hidden
           className="grid size-20 shrink-0 place-items-center rounded-full bg-[#e3efe8] bg-cover bg-center text-[#247456]"
           style={
-            isRemoteImage(store.imageUrl)
+            isDisplayableImage(store.imageUrl)
               ? { backgroundImage: backgroundImage(store.imageUrl) }
               : undefined
           }
         >
-          {!isRemoteImage(store.imageUrl) && <Store className="size-7" />}
+          {!isDisplayableImage(store.imageUrl) && <Store className="size-7" />}
         </span>
         <div className="min-w-0">
           <h2 className="truncate text-base font-semibold text-[#252821]">
@@ -243,7 +243,7 @@ export function AnhaProduct({ product }: { product: ProductDetail }) {
       [
         ...product.images,
         ...product.variants.map((item) => item.imageUrl),
-      ].filter(isRemoteImage)
+      ].filter(isDisplayableImage)
     ),
   ]
   const rating = formatRating(product.ratingAverage)
@@ -365,7 +365,7 @@ export function AnhaProduct({ product }: { product: ProductDetail }) {
             <ReportProductButton productId={product.productId} />
           </div>
           <p className="mt-1 text-xs text-[#6b6863]">
-            {t("code", { id: product.productId })}
+            {t("code", { id: product.code })}
           </p>
           <p className="mt-2 text-sm font-semibold text-[#247456]">
             {rating
@@ -425,6 +425,7 @@ export function AnhaProduct({ product }: { product: ProductDetail }) {
           )}
           {variant && <WholesaleTiers variant={variant} />}
           <form
+            method="post"
             className="mt-5 grid gap-3"
             onSubmit={(event) => {
               event.preventDefault()

@@ -6,12 +6,14 @@
  */
 
 /**
- * Loại giao dịch ví người mua trong bản dev: ThanhToan là ghi nợ khi trả toàn bộ checkout bằng ví; HoanTien là ghi có khi hoàn tiền đơn shop (mọi phương thức, R-15).
+ * Loại giao dịch ví người mua: Nap là ghi có khi nạp qua VNPay; Rut là ghi nợ khi rút về ngân hàng; ThanhToan là ghi nợ khi trả toàn bộ checkout bằng ví; HoanTien là ghi có khi hoàn tiền đơn shop (mọi phương thức, R-15).
  */
 export type ShopWalletBuyerTransactionType =
   (typeof ShopWalletBuyerTransactionType)[keyof typeof ShopWalletBuyerTransactionType]
 
 export const ShopWalletBuyerTransactionType = {
+  Nap: "Nap",
+  Rut: "Rut",
   ThanhToan: "ThanhToan",
   HoanTien: "HoanTien",
 } as const

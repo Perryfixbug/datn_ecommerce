@@ -154,12 +154,10 @@
       "imageHint": "A square image shown on your store page; leave empty if you have none.",
       "code": "Store code",
       "phone": "Store phone number",
-      "pickup": "Pickup address",
       "pickupHint": "Carriers will collect parcels from this address",
       "province": "Province / City",
       "ward": "Ward / Commune",
       "address": "Street address",
-      "readOnlyHint": "Store code, phone and address are verified with the profile; contact the marketplace to change them.",
       "verification": "Verification profile",
       "verificationHint": {
         "ChuaNop": "No profile submitted yet. Submit it for review before you start selling.",
@@ -168,7 +166,32 @@
         "TuChoi": "The profile did not meet the requirements. Update it and resubmit."
       },
       "statusTitle": "Store status",
-      "statusHint": "Current business status of the store"
+      "statusHint": "Current business status of the store",
+      "infoChange": {
+        "title": "Details reviewed by the marketplace",
+        "description": "Store name, phone number and pickup address",
+        "pickupAddress": "Pickup address",
+        "hintReview": "Changes take effect after the marketplace approves them; meanwhile the store keeps selling with its current details.",
+        "hintImmediate": "The store is not verified yet, so changes apply immediately.",
+        "underReview": "Editing is unavailable while the store profile is under review.",
+        "locked": "The store is locked, so its details cannot be changed.",
+        "submit": "Submit change request",
+        "save": "Save",
+        "submitting": "Submitting…",
+        "sent": "Request sent, awaiting marketplace review",
+        "applied": "Store details updated",
+        "failed": "Could not submit the change request.",
+        "nothingToChange": "Nothing has changed yet.",
+        "pendingTitle": "Change awaiting marketplace review",
+        "submittedAt": "Submitted at {time}",
+        "cancelRequest": "Cancel request",
+        "cancelling": "Cancelling…",
+        "cancelled": "Change request cancelled",
+        "cancelFailed": "Could not cancel the change request.",
+        "rejectedTitle": "Change request rejected",
+        "rejectedReason": "Reason: {reason}",
+        "rejectedNoReason": "No rejection reason was given."
+      }
     },
     "storeStatus": {
       "pause": "Pause store",
@@ -347,7 +370,6 @@
       "idFrontUrl": "Citizen ID front image",
       "idBackUrl": "Citizen ID back image",
       "imageHint": "A sharp photo showing all four corners. Citizen ID images are stored privately; only you and the marketplace can view them.",
-      "viewImage": "View image",
       "notSet": "Not set",
       "locked": "The owner profile is locked because you have a verified store. Contact the marketplace to change it.",
       "lockedBadge": "Locked",
@@ -361,6 +383,14 @@
       "afterSave": "After updating, resubmit the rejected store application in <link>My stores</link>.",
       "required": "An owner profile is required before submitting for review.",
       "requiredNotice": "The store needs an owner profile (tax, citizen ID) before review. <link>Update owner profile</link>"
+    },
+    "mediaGallery": {
+      "item": "File {index}",
+      "viewerDescription": "View the enlarged image or video.",
+      "previous": "Previous file",
+      "next": "Next file",
+      "position": "{index}/{count}",
+      "evidenceItem": "Evidence {index}"
     }
   }
 }

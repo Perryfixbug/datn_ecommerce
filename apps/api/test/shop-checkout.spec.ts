@@ -1,4 +1,5 @@
 import "reflect-metadata"
+import { PasswordService } from "../src/modules/auth/password.service.js"
 import type { INestApplication } from "@nestjs/common"
 import request from "supertest"
 import {
@@ -8,7 +9,6 @@ import {
 } from "../../../packages/api-contract/src/generated/shop.js"
 import {
   allocateDiscount,
-  tinhPhiGiaoHang,
   unitPriceFor,
   voucherDiscount,
   voucherProblem,
@@ -36,9 +36,11 @@ import {
   SELLER,
   VNPAY_SECRET,
   VNPAY_URL,
+  walletProviders,
   createShopApp,
   seed,
 } from "./shop-test-app.js"
+import { fakeGhn } from "./ghn-test.js"
 
 type Row = Record<string, unknown>
 
@@ -107,13 +109,10 @@ describe("checkout: phép tính thuần và VNPay", () => {
     )
   })
 
-  it("phân bổ giảm giá đủ tổng và phí giao còn mở trả 0", () => {
+  it("phân bổ giảm giá đủ tổng", () => {
     const shares = allocateDiscount([270000n, 30000n], 20000n)
     expect(shares.reduce((a, b) => a + b, 0n)).toBe(20000n)
     expect(allocateDiscount([1000n], 0n)).toEqual([0n])
-    expect(
-      tinhPhiGiaoHang({ storeId: 1n, provinceCode: "01", subtotal: 1n })
-    ).toBe(0n)
   })
 
   it("ký HMAC-SHA512 theo thứ tự khóa và phát hiện tham số bị sửa", () => {
@@ -162,6 +161,8 @@ describe("checkout: phép tính thuần và VNPay", () => {
 describe("API checkout người mua (C-030–C-037)", () => {
   let app: INestApplication
   let fake: FakeDb
+  // GHN giả: phí mặc định 0 để các tổng tiền cũ giữ nguyên; test phí đặt riêng.
+  const ghn = fakeGhn()
   const tokens = new Map<bigint, string>()
   const token = async (id: bigint, role?: string) => {
     void role
@@ -179,13 +180,16 @@ describe("API checkout người mua (C-030–C-037)", () => {
         VnpayConfigService,
         VnpayPaymentService,
         OrderLifecycleService,
+        ...walletProviders,
       ],
       {
         VNPAY_TMN_CODE: "TMNTEST",
         VNPAY_HASH_SECRET: VNPAY_SECRET,
         VNPAY_PAYMENT_URL: VNPAY_URL,
         VNPAY_RETURN_URL: "https://shop.test/checkout/vnpay",
-      }
+      },
+      undefined,
+      ghn.fetch
     )
     app = created.app
     tokens.set(BUYER_A, await created.token(BUYER_A))
@@ -198,6 +202,8 @@ describe("API checkout người mua (C-030–C-037)", () => {
   beforeEach(() => {
     fake.tables = seed()
     fake.hooks = {}
+    ghn.state.fee = 0
+    ghn.state.fail = 0
   })
 
   const http = () => request(app.getHttpServer())
@@ -214,6 +220,100 @@ describe("API checkout người mua (C-030–C-037)", () => {
       .send(body)
   const variant = (id: bigint) =>
     fake.table("bienThe").find((row) => row.idBienThe === id)!
+
+  it("phí giao GHN theo từng đơn shop: địa chỉ mới 2 cấp, kiện ghép từ biến thể, ghi vào đơn", async () => {
+    ghn.state.fee = 32000
+    // Địa chỉ nhận riêng của test này để không dùng lại phí đã cache.
+    fake.table("diaChi").push({
+      idDiaChi: 23n,
+      idNguoiMua: BUYER_A,
+      nguoiNhan: "Người A",
+      soDienThoai: "0900000001",
+      tinh: "Thành phố Hà Nội",
+      xa: "Phường Hoàn Kiếm",
+      diaChiChiTiet: "Số 9",
+    })
+    const before = ghn.calls.length
+    const response = await preview({
+      cartItemIds: ["1000", "1001"],
+      addressId: "23",
+    }).expect(200)
+    const quote = CheckoutPreviewResponse.parse(response.body)
+    expect(
+      quote.groups.map((group) => [
+        group.storeId,
+        group.shippingFee,
+        group.total,
+      ])
+    ).toEqual([
+      ["10", "32000", "302000"],
+      ["11", "32000", "82000"],
+    ])
+    expect(quote).toMatchObject({ shippingFee: "64000", total: "384000" })
+    const fees = ghn.calls
+      .slice(before)
+      .filter((call) => call.path.endsWith("/shipping-order/fee"))
+    expect(fees).toHaveLength(2)
+    expect(fees[0]!.headers).toMatchObject({
+      Token: "test-ghn-token",
+      ShopId: "885",
+    })
+    // Shop 10 ở Phường Hoàn Kiếm (2003) giao trong cùng phường; 3 sản phẩm 5 kg
+    // chồng theo chiều cao → 15 kg, dịch vụ hàng nhẹ (2).
+    expect(fees[0]!.body).toMatchObject({
+      service_type_id: 2,
+      is_new_from_address: true,
+      from_ward_id_v2: 2003,
+      from_address_v2: "Kho 10, Phường Hoàn Kiếm, Thành phố Hà Nội",
+      is_new_to_address: true,
+      to_ward_id_v2: 2003,
+      to_address_v2: "Số 9, Phường Hoàn Kiếm, Thành phố Hà Nội",
+      weight: 15000,
+      length: 60,
+      width: 40,
+      height: 90,
+      insurance_value: 270000,
+    })
+
+    const created = await place({
+      checkoutId: quote.checkoutId,
+      paymentMethod: "COD",
+    }).expect(201)
+    expect(created.body.total).toBe("384000")
+    expect(
+      fake
+        .table("donHangRieng")
+        .map((row) => [row.idCuaHang, String(row.phiVanChuyen)])
+    ).toEqual([
+      [10n, "32000"],
+      [11n, "32000"],
+    ])
+  })
+
+  it("GHN lỗi hoặc không khớp địa chỉ: 503 SHIPPING_UNAVAILABLE, không có báo giá", async () => {
+    ghn.state.fail = 500
+    const failed = await preview(
+      {
+        buyNow: { productId: "100", variantId: "1000", quantity: 2 },
+        addressId: "21",
+      },
+      BUYER_B
+    ).expect(503)
+    expect(failed.body.error.code).toBe("SHIPPING_UNAVAILABLE")
+    expect(fake.table("phienThanhToan")).toHaveLength(0)
+
+    ghn.state.fail = 0
+    const address = fake.table("diaChi").find((row) => row.idDiaChi === 21n)!
+    address.xa = "Phường Không Có"
+    const unknown = await preview(
+      {
+        buyNow: { productId: "100", variantId: "1000", quantity: 2 },
+        addressId: "21",
+      },
+      BUYER_B
+    ).expect(503)
+    expect(unknown.body.error.code).toBe("SHIPPING_UNAVAILABLE")
+  })
 
   it("yêu cầu phiên người mua", async () => {
     await http().post("/api/v1/checkout/preview").send({}).expect(401)
@@ -523,15 +623,46 @@ describe("API checkout người mua (C-030–C-037)", () => {
     expect(fake.table("phienThanhToan")[0]!.idDonHang).toBeNull()
   })
 
-  it("thanh toán Ví Anhà ghi nợ một lần; số dư thiếu trả báo giá mới không có Vi", async () => {
+  it("thanh toán Ví Anhà cần PIN, ghi nợ một lần; số dư thiếu trả báo giá mới không có Vi", async () => {
     const { body: quote } = await preview({
       cartItemIds: ["1001"],
       addressId: "20",
     })
+    const noPinSet = await place({
+      checkoutId: quote.checkoutId,
+      paymentMethod: "Vi",
+      walletPin: "123456",
+    }).expect(409)
+    expect(noPinSet.body.error.code).toBe("WALLET_PIN_REQUIRED")
+    fake.table("viDienTu")[0]!.maPinHash = await new PasswordService().hash(
+      "123456"
+    )
+    fake.table("viDienTu")[0]!.soLanNhapSaiPin = 0
+    const missing = await place({
+      checkoutId: quote.checkoutId,
+      paymentMethod: "Vi",
+    }).expect(400)
+    expect(missing.body.error.code).toBe("VALIDATION_ERROR")
+    await place({
+      checkoutId: quote.checkoutId,
+      paymentMethod: "Vi",
+      walletPin: "12345",
+    }).expect(400)
+    const wrong = await place({
+      checkoutId: quote.checkoutId,
+      paymentMethod: "Vi",
+      walletPin: "000000",
+    }).expect(400)
+    expect(wrong.body.error.code).toBe("WALLET_PIN_INVALID")
+    expect(fake.table("viDienTu")[0]!.soLanNhapSaiPin).toBe(1)
+    expect(fake.table("donHang")).toHaveLength(0)
+
     const paid = await place({
       checkoutId: quote.checkoutId,
       paymentMethod: "Vi",
+      walletPin: "123456",
     }).expect(201)
+    expect(fake.table("viDienTu")[0]!.soLanNhapSaiPin).toBe(0)
     expect(paid.body).toMatchObject({
       paymentStatus: "ThanhCong",
       paymentUrl: null,
@@ -544,9 +675,12 @@ describe("API checkout người mua (C-030–C-037)", () => {
         idCuaHang: null,
       }),
     ])
-    await place({ checkoutId: quote.checkoutId, paymentMethod: "Vi" }).expect(
-      201
-    )
+    // Gửi lặp cùng khóa trả kết quả cũ; PIN không thuộc khóa chống ghi trùng.
+    await place({
+      checkoutId: quote.checkoutId,
+      paymentMethod: "Vi",
+      walletPin: "999999",
+    }).expect(201)
     expect(fake.table("viDienTu")[0]!.soDu).toBe("950000")
 
     const { body: second } = await preview({
@@ -555,13 +689,21 @@ describe("API checkout người mua (C-030–C-037)", () => {
     })
     fake.table("viDienTu")[0]!.soDu = "10"
     const short = await place(
-      { checkoutId: second.checkoutId, paymentMethod: "Vi" },
+      {
+        checkoutId: second.checkoutId,
+        paymentMethod: "Vi",
+        walletPin: "123456",
+      },
       "key-eeeeeeeeeeeeeeee"
     ).expect(409)
     expect(short.body.error.code).toBe("WALLET_INSUFFICIENT")
     expect(short.body.quote.methods).toEqual(["COD", "QR"])
     const notOffered = await place(
-      { checkoutId: second.checkoutId, paymentMethod: "Vi" },
+      {
+        checkoutId: second.checkoutId,
+        paymentMethod: "Vi",
+        walletPin: "123456",
+      },
       "key-ffffffffffffffff"
     ).expect(400)
     expect(notOffered.body.error.code).toBe("VALIDATION_ERROR")
@@ -696,5 +838,53 @@ describe("API checkout người mua (C-030–C-037)", () => {
     expect(fake.table("thongBao")).toEqual([
       expect.objectContaining({ idNguoiDung: SELLER, loaiDoiTuong: "order" }),
     ])
+  })
+
+  it("IPN VNPay với mã NAP ghi nhận nạp Ví Anhà, không đụng tới đơn hàng", async () => {
+    fake.tables.giaoDichVi = [
+      {
+        idGiaoDich: 501n,
+        maGiaoDich: "NAPTEST1",
+        idNguoiDung: BUYER_A,
+        idDonHang: null,
+        idCuaHang: null,
+        loai: "Nap",
+        soTien: "150000",
+        trangThai: "DangXuLy",
+        thoiGian: new Date(),
+        thoiGianHoanTat: null,
+        ghiChu: null,
+      },
+    ]
+    const ipn = (params: Record<string, string>) =>
+      http()
+        .get("/api/v1/payments/vnpay/ipn")
+        .query({ ...params, vnp_SecureHash: vnpaySign(params, VNPAY_SECRET) })
+    const params = {
+      vnp_TxnRef: "NAPTEST1",
+      vnp_Amount: "15000000",
+      vnp_ResponseCode: "00",
+      vnp_TransactionStatus: "00",
+      vnp_TransactionNo: "16000001",
+    }
+    expect(
+      (await ipn({ ...params, vnp_Amount: "1" }).expect(200)).body.RspCode
+    ).toBe("04")
+    expect(
+      (await ipn({ ...params, vnp_TxnRef: "NAPKHONGCO" }).expect(200)).body
+        .RspCode
+    ).toBe("01")
+    expect((await ipn(params).expect(200)).body.RspCode).toBe("00")
+    expect(fake.table("giaoDichVi")[0]).toMatchObject({
+      trangThai: "ThanhCong",
+      maThamChieuNganHang: "16000001",
+    })
+    expect(
+      fake.table("viDienTu").find((row) => row.idNguoiDung === BUYER_A)!.soDu
+    ).toBe("1150000")
+    expect((await ipn(params).expect(200)).body.RspCode).toBe("02")
+    expect(
+      fake.table("viDienTu").find((row) => row.idNguoiDung === BUYER_A)!.soDu
+    ).toBe("1150000")
   })
 })

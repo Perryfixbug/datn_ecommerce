@@ -1,6 +1,7 @@
 "use client"
 
 import {
+  getBuyerOrdersGetBuyerOrderByCodeQueryKey,
   getBuyerOrdersGetBuyerOrderQueryKey,
   getBuyerOrdersGetBuyerReturnQueryKey,
   getBuyerOrdersListBuyerOrdersQueryKey,
@@ -11,6 +12,8 @@ import { useQueryClient } from "@tanstack/react-query"
 import { useTranslations } from "next-intl"
 import { useState, type FormEvent } from "react"
 import { toast } from "sonner"
+
+import { LocalizedMediaGallery } from "@/components/media/localized-media-gallery"
 
 import {
   failureText,
@@ -40,10 +43,13 @@ const toneClass = {
 export function OrderReturnPanel({
   orderId,
   storeId,
+  storeOrderCode,
   canShip,
 }: {
   orderId: string
   storeId: string
+  /** Mã đơn shop: trang chi tiết tải đơn theo mã nên phải làm mới đúng khóa này. */
+  storeOrderCode: string
   canShip: boolean
 }) {
   const t = useTranslations("commerce")
@@ -70,8 +76,14 @@ export function OrderReturnPanel({
         />
       )}
       {item && <ReturnBody item={item} />}
-      {item && canShip && (
-        <ShipmentForm orderId={orderId} storeId={storeId} item={item} />
+      {/* Phiếu vừa chuyển DangGuiTra thì ẩn form ngay, không chờ tải lại đơn. */}
+      {item && canShip && item.status === "ChoGuiTra" && (
+        <ShipmentForm
+          orderId={orderId}
+          storeId={storeId}
+          storeOrderCode={storeOrderCode}
+          item={item}
+        />
       )}
     </section>
   )
@@ -232,20 +244,7 @@ function EvidenceList({ title, urls }: { title: string; urls: string[] }) {
   return (
     <div className="space-y-1 text-xs">
       <h3 className="font-semibold">{title}</h3>
-      <ul className="space-y-1">
-        {urls.map((url) => (
-          <li key={url} className="truncate">
-            <a
-              href={url}
-              target="_blank"
-              rel="noopener noreferrer nofollow"
-              className="text-[#247456] underline"
-            >
-              {url}
-            </a>
-          </li>
-        ))}
-      </ul>
+      <LocalizedMediaGallery urls={urls} variant="evidence" size={64} />
     </div>
   )
 }
@@ -253,10 +252,12 @@ function EvidenceList({ title, urls }: { title: string; urls: string[] }) {
 function ShipmentForm({
   orderId,
   storeId,
+  storeOrderCode,
   item,
 }: {
   orderId: string
   storeId: string
+  storeOrderCode: string
   item: ReturnDetail
 }) {
   const t = useTranslations("commerce")
@@ -274,6 +275,9 @@ function ShipmentForm({
         await Promise.all([
           client.invalidateQueries({
             queryKey: getBuyerOrdersGetBuyerOrderQueryKey(orderId, storeId),
+          }),
+          client.invalidateQueries({
+            queryKey: getBuyerOrdersGetBuyerOrderByCodeQueryKey(storeOrderCode),
           }),
           client.invalidateQueries({
             queryKey: getBuyerOrdersListBuyerOrdersQueryKey(),
@@ -296,6 +300,7 @@ function ShipmentForm({
 
   return (
     <form
+      method="post"
       onSubmit={submit}
       noValidate
       className="space-y-2 border-t border-[#ddd5cb] pt-3"

@@ -15,6 +15,10 @@ describe("isPublicPath", () => {
       "v1/search/stores",
       "v1/stores/9/products",
       "v1/locations/provinces/01/wards",
+      "v1/livestreams",
+      "v1/livestreams/77/comments",
+      "v1/short-videos",
+      "v1/short-videos/700",
     ]) {
       expect(isPublicPath(seg(path), "GET")).toBe(true)
     }
@@ -47,6 +51,8 @@ describe("isPublicPath", () => {
     expect(isPublicPath(seg("v1/orders"), "GET")).toBe(false)
     expect(isPublicPath(seg("v1/seller/stores"), "GET")).toBe(false)
     expect(isPublicPath(seg("v1/auth/logout"), "POST")).toBe(false)
+    // Gửi bình luận livestream cần phiên.
+    expect(isPublicPath(seg("v1/livestreams/77/comments"), "POST")).toBe(false)
     expect(isPublicPath(seg("homepage"), "GET")).toBe(false)
   })
 })
@@ -65,6 +71,7 @@ describe("forwardsAccessToken", () => {
       "reports",
       "complaints",
       "uploads",
+      "livestreams",
     ]) {
       expect(forwardsAccessToken(["v1", scope])).toBe(true)
     }

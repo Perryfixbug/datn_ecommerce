@@ -9,6 +9,7 @@ import type { CommonVietnamDateTime } from "./commonVietnamDateTime.js"
 import type { SellerWalletsSellerTransactionStatus } from "./sellerWalletsSellerTransactionStatus.js"
 import type { SellerWalletsSellerTransactionType } from "./sellerWalletsSellerTransactionType.js"
 import type { SellerWalletsSignedAmount } from "./sellerWalletsSignedAmount.js"
+import type { ShopWalletPayoutInfo } from "./shopWalletPayoutInfo.js"
 
 export interface SellerWalletsSellerWalletTransaction {
   transactionId: BuyerAccountAddressId
@@ -20,11 +21,22 @@ export interface SellerWalletsSellerWalletTransaction {
   createdAt: CommonVietnamDateTime
   /** @nullable */
   completedAt: string | null
-  storeId: BuyerAccountAddressId
-  storeName: string
-  orderId: BuyerAccountAddressId
+  /**
+   * Gian hàng của đơn shop với NhanTien; null với Rut.
+   * @nullable
+   */
+  storeId: string | null
+  /** @nullable */
+  storeName: string | null
+  /** @nullable */
+  orderId: string | null
   /** @nullable */
   storeOrderCode: string | null
   /** @nullable */
   note: string | null
+  /**
+   * Thông tin chuyển khoản với giao dịch Rut; null với NhanTien.
+   * @nullable
+   */
+  payout: ShopWalletPayoutInfo | null
 }

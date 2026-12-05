@@ -231,10 +231,8 @@ export function SellerNotifications({ storeId }: { storeId?: string }) {
 /** S-039: chi tiết thông báo; GET không đổi trạng thái, POST đánh dấu đã đọc (R-06). */
 export function SellerNotificationDetail({
   notificationId,
-  storeId,
 }: {
   notificationId: string
-  storeId?: string
 }) {
   const t = useTranslations("sellerEngage.notifications")
   const locale = useLocale()
@@ -270,7 +268,7 @@ export function SellerNotificationDetail({
   return (
     <section className="space-y-6">
       <Link
-        href={sellerHref("/notifications", storeId)}
+        href={sellerHref("/notifications")}
         className="inline-flex items-center gap-2 text-sm font-semibold text-[#247456] hover:underline"
       >
         <ArrowLeft size={16} aria-hidden />

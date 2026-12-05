@@ -10,12 +10,89 @@ import { JwtService } from "../src/modules/auth/jwt.service.js"
 import { FakeDb } from "./shop-fake-db.js"
 import { mediaProviders } from "./media-test.js"
 import type { CloudinaryFetch } from "../src/modules/media/media.service.js"
+import type { GhnFetch } from "../src/modules/shipping/ghn-client.service.js"
+import { ghnProviders } from "./ghn-test.js"
+import { PasswordService } from "../src/modules/auth/password.service.js"
+import { NotificationWriter } from "../src/modules/shop-notifications/notification-writer.service.js"
+import { WalletFundsService } from "../src/modules/shop-wallet/wallet-funds.service.js"
+import { WalletTopUpService } from "../src/modules/shop-wallet/wallet-top-up.service.js"
+import { WalletPinRecoveryService } from "../src/modules/shop-wallet/wallet-pin-recovery.service.js"
+import { MailService } from "../src/infrastructure/mail/mail.service.js"
+import { VnpayConfigService } from "../src/modules/shop-checkout/vnpay-config.service.js"
 
 // Ứng dụng Nest kiểm thử dùng chung cho checkout, đơn hàng và ví người mua.
 
 export const VNPAY_SECRET = "test-only-vnpay-secret-0000000000"
 export const VNPAY_URL = "https://sandbox.vnpayment.vn/paymentv2/vpcpay.html"
 export const DAY = 86_400_000
+
+/** Provider PIN, rút tiền và nạp ví dùng chung cho các bộ test ví và checkout. */
+export const walletProviders = [
+  WalletFundsService,
+  WalletPinRecoveryService,
+  WalletTopUpService,
+  PasswordService,
+  NotificationWriter,
+  VnpayConfigService,
+]
+
+export type SentMail = { to: string; subject: string; text: string }
+/** Thư đã "gửi" qua MailService giả; test tự xóa khi cần. */
+export const sentMail: SentMail[] = []
+
+/** Redis giả trong bộ nhớ: blacklist rỗng, giới hạn gửi và mã khôi phục (bỏ qua TTL). */
+function fakeRedis() {
+  const counters = new Map<string, number>()
+  const codes = new Map<string, { digest: string; attempts: number }>()
+  const lists = new Map<string, string[]>()
+  const sets = new Map<string, Set<string>>()
+  const channels = new Map<string, Set<(message: string) => void>>()
+  return {
+    pushRecent: async (key: string, value: string, max: number) => {
+      lists.set(key, [...(lists.get(key) ?? []), value].slice(-max))
+    },
+    readRecent: async (key: string) => [...(lists.get(key) ?? [])],
+    addMember: async (key: string, member: string) => {
+      sets.set(key, new Set(sets.get(key)).add(member))
+    },
+    members: async (key: string) => [...(sets.get(key) ?? [])],
+    remove: async (...keys: string[]) => {
+      for (const key of keys) {
+        lists.delete(key)
+        sets.delete(key)
+      }
+    },
+    publish: async (channel: string, message: string) => {
+      for (const listener of channels.get(channel) ?? []) listener(message)
+    },
+    subscribe: async (channel: string, listener: (message: string) => void) => {
+      const listeners = channels.get(channel) ?? new Set()
+      channels.set(channel, listeners.add(listener))
+      return () => {
+        listeners.delete(listener)
+      }
+    },
+    isBlacklisted: async () => false,
+    reserveRecoveryRequest: async (key: string, limit: number) => {
+      const next = (counters.get(key) ?? 0) + 1
+      counters.set(key, next)
+      return next <= limit
+    },
+    storeRecoveryCode: async (key: string, digest: string) => {
+      codes.set(key, { digest, attempts: 0 })
+    },
+    consumeRecoveryCode: async (key: string, digest: string) => {
+      const code = codes.get(key)
+      if (!code) return false
+      if (code.digest === digest) {
+        codes.delete(key)
+        return true
+      }
+      if (++code.attempts >= 5) codes.delete(key)
+      return false
+    },
+  }
+}
 
 export const BUYER_A = 1n
 export const BUYER_B = 2n
@@ -52,6 +129,9 @@ export function seed(now = new Date()): Record<string, Row[]> {
       {
         idCuaHang: 10n,
         idNguoiBan: SELLER,
+        tinh: "Thành phố Hà Nội",
+        xa: "Phường Hoàn Kiếm",
+        diaChiChiTiet: "Kho 10",
         maShop: "CH10",
         tenShop: "Shop Gỗ",
         trangThai: "HoatDong",
@@ -60,6 +140,9 @@ export function seed(now = new Date()): Record<string, Row[]> {
       {
         idCuaHang: 11n,
         idNguoiBan: SELLER,
+        tinh: "Thành phố Hà Nội",
+        xa: "Phường Ba Đình",
+        diaChiChiTiet: "Kho 11",
         maShop: "CH11",
         tenShop: "Shop Đèn",
         trangThai: "HoatDong",
@@ -68,6 +151,9 @@ export function seed(now = new Date()): Record<string, Row[]> {
       {
         idCuaHang: 12n,
         idNguoiBan: SELLER,
+        tinh: "Thành phố Hà Nội",
+        xa: "Phường Hoàn Kiếm",
+        diaChiChiTiet: "Kho 12",
         maShop: "CH12",
         tenShop: "Shop Đóng",
         trangThai: "TamDong",
@@ -117,6 +203,10 @@ export function seed(now = new Date()): Record<string, Row[]> {
         wholesaleTiers: [{ minQuantity: 3, unitPrice: "90000" }],
         deletedAt: null,
         version: 0,
+        khoiLuong: 5000,
+        chieuDai: 60,
+        chieuRong: 40,
+        chieuCao: 30,
       },
       {
         idBienThe: 1001n,
@@ -128,6 +218,10 @@ export function seed(now = new Date()): Record<string, Row[]> {
         wholesaleTiers: [],
         deletedAt: null,
         version: 0,
+        khoiLuong: 5000,
+        chieuDai: 60,
+        chieuRong: 40,
+        chieuCao: 30,
       },
       {
         idBienThe: 1002n,
@@ -139,6 +233,10 @@ export function seed(now = new Date()): Record<string, Row[]> {
         wholesaleTiers: [],
         deletedAt: null,
         version: 0,
+        khoiLuong: 5000,
+        chieuDai: 60,
+        chieuRong: 40,
+        chieuCao: 30,
       },
     ],
     diaChi: [
@@ -256,18 +354,25 @@ export async function createShopApp(
   controllers: Type<unknown>[],
   providers: Provider[],
   env: Record<string, string> = {},
-  cloudinaryFetch?: CloudinaryFetch
+  cloudinaryFetch?: CloudinaryFetch,
+  ghnFetch?: GhnFetch
 ) {
   const module = await Test.createTestingModule({
     controllers,
     providers: [
       // Cloudinary giả: không có khóa thì ảnh giữ nguyên URL, không gọi mạng.
       ...mediaProviders(cloudinaryFetch),
+      // GHN giả đã cấu hình: báo giá checkout tính phí không ra mạng.
+      ...ghnProviders(ghnFetch),
       ...providers,
       AccessTokenGuard,
       JwtService,
       { provide: PrismaService, useValue: fake.client() },
-      { provide: RedisService, useValue: { isBlacklisted: async () => false } },
+      { provide: RedisService, useValue: fakeRedis() },
+      {
+        provide: MailService,
+        useValue: { send: async (mail: SentMail) => void sentMail.push(mail) },
+      },
       {
         provide: ConfigService,
         useValue: new ConfigService({

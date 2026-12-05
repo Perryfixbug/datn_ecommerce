@@ -32,6 +32,10 @@ import { storeId } from "../../common/store-id.js"
 import { AccessTokenGuard } from "../auth/access-token.guard.js"
 import type { AuthRequest } from "../auth/auth.types.js"
 import { requireBuyer } from "../shop-orders/buyer-identity.js"
+import {
+  WalletTopUpService,
+  isTopUpRef,
+} from "../shop-wallet/wallet-top-up.service.js"
 import { CheckoutQuoteService } from "./checkout-quote.service.js"
 import { OrderPlacementService } from "./order-placement.service.js"
 import { VnpayPaymentService } from "./vnpay-payment.service.js"
@@ -165,15 +169,22 @@ export class CheckoutOrdersController {
   }
 }
 
-/** IPN do máy chủ VNPay gọi: không dùng phiên, xác thực bằng vnp_SecureHash, luôn 200. */
+/**
+ * IPN do máy chủ VNPay gọi: không dùng phiên, xác thực bằng vnp_SecureHash, luôn 200.
+ * vnp_TxnRef tiền tố NAP là phiên nạp Ví Anhà, còn lại là ID đơn chính.
+ */
 @Controller("payments/vnpay/ipn")
 export class VnpayIpnController {
-  constructor(private readonly payments: VnpayPaymentService) {}
+  constructor(
+    private readonly payments: VnpayPaymentService,
+    private readonly topUps: WalletTopUpService
+  ) {}
 
   @Get()
   receive(@Query() raw: Record<string, unknown>) {
     if (!VnpayIpnReceiveQueryParams.safeParse(raw).success)
       return { RspCode: "99", Message: "Invalid request" }
+    if (isTopUpRef(raw.vnp_TxnRef)) return this.topUps.ipn(raw)
     return this.payments.ipn(raw)
   }
 }

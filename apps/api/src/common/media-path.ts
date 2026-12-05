@@ -44,6 +44,8 @@ export const mediaPaths = {
     `${MEDIA_ROOT}/cua-hang/${storeCode}/san-pham/${productCode}`,
   video: (storeCode: string, videoId: string) =>
     `${MEDIA_ROOT}/cua-hang/${storeCode}/video/${videoId}`,
+  live: (storeCode: string, streamId: string) =>
+    `${MEDIA_ROOT}/cua-hang/${storeCode}/livestream/${streamId}`,
   caseFile: (caseCode: string) => `${MEDIA_ROOT}/ho-so/${caseCode}`,
   identity: (sellerId: string) => `${MEDIA_ROOT}/nguoi-ban/${sellerId}`,
   review: (orderCode: string) => `${MEDIA_ROOT}/danh-gia/${orderCode}`,

@@ -56,6 +56,7 @@ export function ForgotPasswordForm() {
       </h1>
       <p className="mt-3 mb-4 text-xs text-[#6b6863]">{t("subtitle")}</p>
       <form
+        method="post"
         noValidate
         onSubmit={handleSubmit(reportUnavailable)}
         className="grid gap-4"

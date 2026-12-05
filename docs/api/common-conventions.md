@@ -28,7 +28,7 @@ Tài liệu này là danh sách quy ước cần chốt trước khi thêm opera
 | 11  | Ví điện tử            | TBD: Có triển khai hay không; PIN/OTP, nạp/rút, hoàn tiền và mở khóa.                                                                 |
 | 12  | Tệp và media          | TBD: Provider, định dạng, kích thước, quyền truy cập và thời hạn URL.                                                                 |
 | 13  | Chatbot/gợi ý         | TBD: Phạm vi dữ liệu, nguồn kiến thức, tiêu chí nghiệm thu và provider.                                                               |
-| 14  | Livestream            | TBD: Provider, lưu trữ video, xem/bình luận từ phía người mua.                                                                        |
+| 14  | Livestream            | Đã chốt R-26: MediaMTX tự vận hành (RTMP/WebRTC), xem 720p/480p, bình luận bằng polling; không lưu video.                             |
 | 15  | Hoàn hàng             | TBD: Mốc 15 ngày, xác nhận nhận hàng, thời điểm hoàn tiền và tranh chấp.                                                              |
 
 ## Mẫu response và lỗi

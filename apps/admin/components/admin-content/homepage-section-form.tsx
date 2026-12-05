@@ -149,6 +149,7 @@ export function HomepageSectionForm({
 
   return (
     <form
+      method="post"
       noValidate
       onSubmit={submit}
       className={cn(ui.tile, "grid gap-4 p-4")}

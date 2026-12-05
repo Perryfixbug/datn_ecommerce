@@ -3,6 +3,12 @@
 import * as React from "react"
 import { ThemeProvider as NextThemesProvider, useTheme } from "next-themes"
 
+// React 19 cảnh báo khi client render thẻ <script> chạy được. Script chống
+// nháy theme chỉ cần chạy từ HTML server; phía client đổi thành khối dữ liệu
+// JSON (không chạy, không cảnh báo). next-themes đã gắn suppressHydrationWarning.
+const themeScriptProps =
+  typeof window === "undefined" ? undefined : { type: "application/json" }
+
 function ThemeProvider({
   children,
   ...props
@@ -13,6 +19,7 @@ function ThemeProvider({
       defaultTheme="system"
       enableSystem
       disableTransitionOnChange
+      scriptProps={themeScriptProps}
       {...props}
     >
       <ThemeHotkey />

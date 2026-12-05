@@ -2,20 +2,23 @@ import { getLocale, getTranslations } from "next-intl/server"
 import { Suspense, type ReactNode } from "react"
 
 import { SellerNavigation } from "@/components/anha-seller-navigation"
+import { SelectedStoreProvider } from "@/components/seller/selected-store"
 import { SellerHeader } from "@/components/seller/seller-header"
 import { Link, redirect } from "@/i18n/navigation"
 import { getServerSession } from "@/lib/auth-server"
 import { withSessionRefresh } from "@/lib/refresh-navigation"
+import { getSelectedStoreId } from "@/lib/selected-store-server"
 
 export default async function SellerLayout({
   children,
 }: {
   children: ReactNode
 }) {
-  const [session, locale, t] = await Promise.all([
+  const [session, locale, t, selectedStoreId] = await Promise.all([
     withSessionRefresh(getServerSession),
     getLocale(),
     getTranslations("seller.shell"),
+    getSelectedStoreId(),
   ])
   if (!session)
     return redirect({
@@ -25,10 +28,11 @@ export default async function SellerLayout({
   const isSeller = session.user.role === "NguoiBan"
   const userName = session.user.name ?? session.user.email
 
-  return (
+  const shell = (
     <div className="min-h-svh bg-[#f9f6f2] text-[#252821] scheme-light">
       {isSeller ? (
-        // Header đọc `?store=` nên cần Suspense khi trang được prerender.
+        // Header đọc cửa hàng đang chọn (provider dùng useSearchParams) nên cần
+        // Suspense khi trang được prerender.
         <Suspense
           fallback={<div className="min-h-20 bg-[#fcf3e8] md:min-h-28" />}
         >
@@ -61,5 +65,14 @@ export default async function SellerLayout({
         </main>
       </div>
     </div>
+  )
+  // Cửa hàng đang chọn lưu trong cookie phiên; chỉ người bán mới có cửa hàng.
+  if (!isSeller) return shell
+  return (
+    <Suspense fallback={shell}>
+      <SelectedStoreProvider initialStoreId={selectedStoreId}>
+        {shell}
+      </SelectedStoreProvider>
+    </Suspense>
   )
 }

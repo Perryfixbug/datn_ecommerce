@@ -109,7 +109,12 @@ export function PasswordResetForm({
   }
 
   return (
-    <form noValidate onSubmit={handleSubmit(submit)} className="grid gap-4">
+    <form
+      method="post"
+      noValidate
+      onSubmit={handleSubmit(submit)}
+      className="grid gap-4"
+    >
       <FormField
         id="reset-email"
         label={t("forgot.email")}

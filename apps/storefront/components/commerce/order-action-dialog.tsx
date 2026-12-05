@@ -91,6 +91,7 @@ function ActionForm({
   const [reason, setReason] = useState("")
   return (
     <form
+      method="post"
       className="grid gap-4 text-sm"
       onSubmit={(event) => {
         event.preventDefault()

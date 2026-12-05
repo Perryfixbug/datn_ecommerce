@@ -7,7 +7,7 @@ import {
   backgroundImage,
   formatRating,
   formatVnd,
-  isRemoteImage,
+  isDisplayableImage,
 } from "./shop-helpers"
 import type { ProductCard } from "./shop-types"
 
@@ -26,7 +26,7 @@ export function ShopProductCard({ product }: { product: ProductCard }) {
   return (
     <article className="group relative flex h-full flex-col overflow-hidden rounded-lg bg-[#f3efe9]">
       <div className="relative aspect-square bg-[#ece5da]">
-        {isRemoteImage(product.image) ? (
+        {isDisplayableImage(product.image) ? (
           <div
             role="img"
             aria-label={product.name}

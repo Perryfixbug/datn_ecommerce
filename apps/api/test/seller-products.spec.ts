@@ -13,12 +13,16 @@ import { SellerProductsController } from "../src/modules/seller-account/seller-p
 import { SellerProductsService } from "../src/modules/seller-account/seller-products.service.js"
 import { fakeCloudinary, mediaProviders, tempUrl } from "./media-test.js"
 
+// Thông số đóng gói (gram, cm) bắt buộc của biến thể để tính phí GHN.
+const pack = { weightGrams: 8000, lengthCm: 60, widthCm: 50, heightCm: 40 }
 const form = {
   name: "Ghế",
   description: "Ghế gỗ",
   categoryId: "5",
   imageUrls: ["/media/ghe.png"],
-  variants: [{ name: "Gỗ", attributes: "Gỗ", price: "2000", stock: 3 }],
+  variants: [
+    { name: "Gỗ", attributes: "Gỗ", price: "2000", stock: 3, ...pack },
+  ],
 }
 type Variant = {
   idBienThe: bigint
@@ -341,13 +345,46 @@ describe("Seller API sản phẩm và biến thể", () => {
       attributes: "Nhựa",
       price: "1500",
       stock: 2,
+      ...pack,
     }).expect(201)
+    expect(second.body).toMatchObject(pack)
+    // Thiếu hoặc vượt giới hạn thông số đóng gói của GHN bị từ chối.
+    await post(collection, {
+      name: "Kính",
+      attributes: "Kính",
+      price: "1500",
+      stock: 2,
+    }).expect(400)
+    await post(collection, {
+      name: "Kính",
+      attributes: "Kính",
+      price: "1500",
+      stock: 2,
+      ...pack,
+      weightGrams: 60000,
+    }).expect(400)
     await patch(first, { stock: -1, version: 0 }).expect(400)
     expect(
       (await patch(first, { stock: 8, price: "1000", version: 0 }).expect(200))
         .body
     ).toMatchObject({ stock: 8, price: "1000", version: 1 })
     await patch(first, { stock: 7, version: 0 }).expect(409)
+    // Sửa riêng thông số đóng gói cũng là một lần cập nhật hợp lệ.
+    expect(
+      (
+        await patch(first, {
+          weightGrams: 9500,
+          heightCm: 45,
+          version: 1,
+        }).expect(200)
+      ).body
+    ).toMatchObject({
+      weightGrams: 9500,
+      heightCm: 45,
+      lengthCm: 60,
+      version: 2,
+    })
+    await patch(first, { lengthCm: 201, version: 2 }).expect(400)
     openOrder = true
     await del(collection + "/" + second.body.variantId).expect(409)
     openOrder = false
@@ -367,6 +404,7 @@ describe("Seller API sản phẩm và biến thể", () => {
       attributes: "Nhựa",
       price: "3000",
       stock: 4,
+      ...pack,
     }).expect(201)
     const put = (body: object) =>
       request(app.getHttpServer())

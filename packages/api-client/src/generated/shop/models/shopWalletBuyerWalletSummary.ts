@@ -6,10 +6,23 @@
  */
 import type { OrderCommonVnd } from "./orderCommonVnd.js"
 import type { ShopWalletBuyerWalletSummaryStatus } from "./shopWalletBuyerWalletSummaryStatus.js"
+import type { ShopWalletPayoutAccount } from "./shopWalletPayoutAccount.js"
 
 export interface ShopWalletBuyerWalletSummary {
   /** Số dư khả dụng; 0 khi người mua chưa có bản ghi ví (R-22). */
   available: OrderCommonVnd
-  /** HoatDong hoặc BiKhoa. Ví bị khóa không được dùng thanh toán. */
+  /** HoatDong hoặc BiKhoa. Ví bị khóa không được dùng thanh toán, nạp hay rút. */
   status: ShopWalletBuyerWalletSummaryStatus
+  /** Đã đặt mã PIN chưa. Chưa đặt thì không rút được tiền. */
+  pinSet: boolean
+  /**
+   * Thời điểm hết khóa do nhập sai PIN 5 lần; null khi không bị khóa.
+   * @nullable
+   */
+  pinLockedUntil: string | null
+  /**
+   * Tài khoản nhận của lần rút gần nhất để điền sẵn form; null khi chưa rút lần nào.
+   * @nullable
+   */
+  lastPayout: ShopWalletPayoutAccount | null
 }

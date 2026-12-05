@@ -9,7 +9,7 @@ const PUBLIC_POSTS = new Set([
   "v1/auth/password-reset",
 ])
 
-/** Nhóm GET công khai: trang chủ, danh mục, sản phẩm, tìm kiếm, trang shop, địa chính. */
+/** Nhóm GET công khai: trang chủ, danh mục, sản phẩm, tìm kiếm, trang shop, địa chính, livestream, video ngắn. */
 const PUBLIC_READ_SCOPES = new Set([
   "homepage",
   "categories",
@@ -17,6 +17,8 @@ const PUBLIC_READ_SCOPES = new Set([
   "search",
   "stores",
   "locations",
+  "livestreams",
+  "short-videos",
 ])
 
 /**
@@ -35,6 +37,9 @@ const ACCOUNT_SCOPES = new Set([
   "reports",
   "complaints",
   "uploads",
+  // Gửi bình luận livestream cần phiên người mua; GET livestream không có guard nên
+  // token hết hạn cũng không làm trang xem lỗi.
+  "livestreams",
 ])
 
 export function isPublicPath(segments: string[], method: string): boolean {

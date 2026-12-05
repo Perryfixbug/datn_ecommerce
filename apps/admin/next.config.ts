@@ -44,6 +44,11 @@ const securityHeaders = [
 const nextConfig: NextConfig = {
   output: "standalone",
   outputFileTracingRoot: path.join(__dirname, "../.."),
+  experimental: {
+    // Trình cuộn cũ lấy phần tử đầu của trang mới để cuộn lên đầu; khi đó là thẻ
+    // <link> CSS đã bị React đưa lên <head> thì nó bỏ qua, đổi trang không về đầu.
+    appNewScrollHandler: true,
+  },
   async headers() {
     return [{ source: "/:path*", headers: securityHeaders }]
   },

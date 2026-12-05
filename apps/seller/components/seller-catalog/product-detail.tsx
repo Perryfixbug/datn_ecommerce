@@ -54,9 +54,7 @@ export function ProductDetail({
 
   return (
     <section className="space-y-6">
-      <BackLink href={storeHref("/products", storeId)}>
-        {t("backToList")}
-      </BackLink>
+      <BackLink href={storeHref("/products")}>{t("backToList")}</BackLink>
       {query.isPending ? (
         <LoadingPanel />
       ) : query.isError ? (
@@ -148,7 +146,7 @@ function DetailContent({
             {product.status === "Hien" ? t("hide") : t("show")}
           </button>
           <Link
-            href={storeHref(`/products/${product.productId}/edit`, storeId)}
+            href={storeHref(`/products/${product.productId}/edit`)}
             className={ui.primary}
           >
             {t("edit")}

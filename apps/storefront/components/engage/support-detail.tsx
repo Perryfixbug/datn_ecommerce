@@ -17,6 +17,7 @@ import { toast } from "sonner"
 
 import { BackLink } from "@/components/commerce/commerce-ui"
 import { BuyerMediaUploadList } from "@/components/media/buyer-media-upload"
+import { LocalizedMediaGallery } from "@/components/media/localized-media-gallery"
 import { Link } from "@/i18n/navigation"
 
 import {
@@ -124,20 +125,11 @@ export function SupportCaseDetail({ caseCode }: { caseCode: string }) {
                           </p>
                         )}
                         {entry.urls.length > 0 && (
-                          <ul className="space-y-0.5">
-                            {entry.urls.map((url) => (
-                              <li key={url} className="truncate text-xs">
-                                <a
-                                  href={url}
-                                  target="_blank"
-                                  rel="noreferrer noopener"
-                                  className="text-[#247456] underline"
-                                >
-                                  {url}
-                                </a>
-                              </li>
-                            ))}
-                          </ul>
+                          <LocalizedMediaGallery
+                            urls={entry.urls}
+                            variant="evidence"
+                            size={64}
+                          />
                         )}
                       </li>
                     ))}
@@ -302,6 +294,7 @@ function EvidenceForm({ detail }: { detail: Detail }) {
 
   return (
     <form
+      method="post"
       noValidate
       className="space-y-3 rounded-md border border-[#d8ccbe] bg-[#fbf8f3] p-4"
       onSubmit={(event) => {

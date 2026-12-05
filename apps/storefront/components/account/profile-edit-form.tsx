@@ -99,7 +99,12 @@ function ProfileEditForm({
   }
 
   return (
-    <form noValidate onSubmit={handleSubmit(submit)} className="grid gap-4">
+    <form
+      method="post"
+      noValidate
+      onSubmit={handleSubmit(submit)}
+      className="grid gap-4"
+    >
       <FormField
         id="profile-name"
         label={t("name")}

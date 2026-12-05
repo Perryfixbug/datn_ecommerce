@@ -4,11 +4,13 @@ import {
   Injectable,
   NotFoundException,
 } from "@nestjs/common"
+import { randomBytes } from "node:crypto"
 import type { z } from "zod"
 import {
   SellerStoresGetAppearanceResponse,
   SellerStoresGetStoreResponse,
   SellerStoresListResponse,
+  type SellerStoresRequestInfoChangeBody,
   type SellerStoresUpdateAppearanceBody,
   type SellerStoresUpdateStoreBody,
 } from "../../../../../packages/api-contract/src/generated/shop.js"
@@ -22,9 +24,16 @@ import {
   MediaService,
 } from "../media/media.service.js"
 import { StoreOrderClosureService } from "../seller-orders/store-order-closure.service.js"
+import {
+  provinceCode,
+  resolveLocation,
+} from "../buyer-account/buyer-locations.js"
+import { NotificationWriter } from "../shop-notifications/notification-writer.service.js"
+import { notifyStoreReviewers } from "./store-review-notifier.js"
 
 type StoreUpdate = z.infer<typeof SellerStoresUpdateStoreBody>
 type AppearanceUpdate = z.infer<typeof SellerStoresUpdateAppearanceBody>
+type InfoChangeInput = z.infer<typeof SellerStoresRequestInfoChangeBody>
 const summarySelect = {
   idCuaHang: true,
   tenShop: true,
@@ -41,6 +50,23 @@ export const detailSelect = {
   diaChiChiTiet: true,
   soDienThoai: true,
   lyDoTuChoi: true,
+  // Yêu cầu đổi tên/SĐT/địa chỉ gần nhất (để báo đang chờ hoặc bị từ chối).
+  danhSachYeuCauDoi: {
+    orderBy: { thoiGianGui: "desc" },
+    take: 1,
+    select: {
+      idYeuCau: true,
+      tenShop: true,
+      soDienThoai: true,
+      tinh: true,
+      xa: true,
+      diaChiChiTiet: true,
+      trangThai: true,
+      lyDoTuChoi: true,
+      thoiGianGui: true,
+      thoiGianDuyet: true,
+    },
+  },
 } satisfies Prisma.CuaHangSelect
 const appearanceSelect = {
   giaoDien: true,
@@ -72,7 +98,36 @@ export function detail(
     address: row.diaChiChiTiet,
     phone: row.soDienThoai,
     rejectionReason: row.lyDoTuChoi,
+    infoChange: infoChange(row.danhSachYeuCauDoi[0]),
   })
+}
+
+type ChangeRow = Prisma.CuaHangGetPayload<{
+  select: typeof detailSelect
+}>["danhSachYeuCauDoi"][number]
+
+/** Yêu cầu còn cần người bán chú ý: đang chờ hoặc bị từ chối. */
+function infoChange(row: ChangeRow | undefined) {
+  if (!row || (row.trangThai !== "ChoDuyet" && row.trangThai !== "TuChoi"))
+    return null
+  return {
+    changeId: row.idYeuCau.toString(),
+    status: row.trangThai,
+    requested: {
+      name: row.tenShop,
+      phone: row.soDienThoai,
+      province: row.tinh,
+      ward: row.xa,
+      address: row.diaChiChiTiet,
+    },
+    rejectionReason: row.lyDoTuChoi,
+    submittedAt: row.thoiGianGui.toISOString(),
+    reviewedAt: row.thoiGianDuyet?.toISOString() ?? null,
+  }
+}
+
+function nextId() {
+  return (randomBytes(8).readBigUInt64BE() & 0x3fffffffffffffffn) + 1n
 }
 
 function appearance(
@@ -139,7 +194,8 @@ export class SellerStoresService {
   constructor(
     private readonly db: PrismaService,
     private readonly closure: StoreOrderClosureService,
-    private readonly media: MediaService
+    private readonly media: MediaService,
+    private readonly writer: NotificationWriter
   ) {}
 
   async list(sellerId: bigint) {
@@ -181,7 +237,6 @@ export class SellerStoresService {
         await tx.cuaHang.update({
           where,
           data: {
-            tenShop: input.name?.trim(),
             moTa: input.description,
             anh: input.imageUrl,
             updatedAt: new Date(),
@@ -190,6 +245,122 @@ export class SellerStoresService {
         })
       )
     )
+  }
+
+  /**
+   * Đổi tên/SĐT/địa chỉ. Cửa hàng đã xác minh: lưu yêu cầu chờ sàn duyệt (thay
+   * yêu cầu đang chờ cũ), vẫn bán với thông tin hiện tại. Chưa nộp hoặc bị từ
+   * chối: ghi thẳng vì cả hồ sơ sẽ được duyệt khi gửi. Đang chờ duyệt hồ sơ: 409.
+   */
+  requestInfoChange(store: bigint, seller: bigint, input: InfoChangeInput) {
+    const location = input.address
+      ? resolveLocation(input.address.provinceCode, input.address.wardCode)
+      : undefined
+    return this.mutate(store, seller, async (tx, where) => {
+      const current = await tx.cuaHang.findFirst({
+        where,
+        select: {
+          tenShop: true,
+          soDienThoai: true,
+          tinh: true,
+          xa: true,
+          diaChiChiTiet: true,
+          trangThaiXacMinh: true,
+        },
+      })
+      if (!current) notFound()
+      const name = input.name?.trim()
+      const detailText = input.address?.detail.trim() ?? ""
+      const tenShop =
+        name !== undefined && name !== current.tenShop ? name : null
+      const soDienThoai =
+        input.phone !== undefined && input.phone !== current.soDienThoai
+          ? input.phone
+          : null
+      const address =
+        location &&
+        (location.tinh !== current.tinh ||
+          location.xa !== current.xa ||
+          detailText !== current.diaChiChiTiet)
+          ? {
+              tinh: location.tinh,
+              maTinh: provinceCode(location.tinh),
+              xa: location.xa,
+              diaChiChiTiet: detailText,
+            }
+          : null
+      if (!tenShop && !soDienThoai && !address)
+        throw new BadRequestException({
+          code: "NOTHING_TO_CHANGE",
+          message: "Thông tin mới trùng với thông tin hiện tại",
+        })
+      if (current.trangThaiXacMinh === "ChoDuyet")
+        throw new ConflictException({
+          code: "STORE_UNDER_REVIEW",
+          message: "Hồ sơ cửa hàng đang chờ duyệt, vui lòng đợi kết quả",
+        })
+      const now = new Date()
+      if (current.trangThaiXacMinh !== "DaXacMinh")
+        // Chưa lên sàn: áp dụng ngay, cả hồ sơ được duyệt khi gửi.
+        return detail(
+          await tx.cuaHang.update({
+            where,
+            data: {
+              ...(tenShop ? { tenShop } : {}),
+              ...(soDienThoai ? { soDienThoai } : {}),
+              ...(address ?? {}),
+              updatedAt: now,
+            },
+            select: detailSelect,
+          })
+        )
+      // Một yêu cầu chờ mỗi cửa hàng: yêu cầu mới thay yêu cầu cũ.
+      await tx.yeuCauDoiCuaHang.updateMany({
+        where: { idCuaHang: store, trangThai: "ChoDuyet" },
+        data: { trangThai: "DaHuy", thoiGianDuyet: now },
+      })
+      await tx.yeuCauDoiCuaHang.create({
+        data: {
+          idYeuCau: nextId(),
+          idCuaHang: store,
+          tenShop,
+          soDienThoai,
+          ...(address ?? {}),
+          trangThai: "ChoDuyet",
+          thoiGianGui: now,
+        },
+      })
+      await notifyStoreReviewers(
+        tx,
+        this.writer,
+        { id: store, name: current.tenShop },
+        "infoChange",
+        now
+      )
+      return detail(
+        (await tx.cuaHang.findFirst({ where, select: detailSelect })) ??
+          notFound()
+      )
+    })
+  }
+
+  /** Hủy yêu cầu đổi thông tin đang chờ duyệt. */
+  cancelInfoChange(store: bigint, seller: bigint) {
+    return this.mutate(store, seller, async (tx, where) => {
+      const cancelled = await tx.yeuCauDoiCuaHang.updateMany({
+        where: { idCuaHang: store, trangThai: "ChoDuyet" },
+        data: { trangThai: "DaHuy", thoiGianDuyet: new Date() },
+      })
+      if (cancelled.count !== 1)
+        throw new ConflictException({
+          code: "NO_PENDING_CHANGE",
+          message: "Không có yêu cầu đổi thông tin đang chờ duyệt",
+        })
+      return detail(
+        (await tx.cuaHang.findFirst({ where, select: detailSelect })) ??
+          notFound()
+      )
+    })
   }
 
   async getAppearance(store: bigint, seller: bigint) {

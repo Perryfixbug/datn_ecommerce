@@ -34,12 +34,36 @@ const fixture = (id: bigint, owner: bigint) => ({
 })
 type Where = { idCuaHang?: bigint; idNguoiBan: bigint }
 type Store = ReturnType<typeof fixture>
+type Change = {
+  idYeuCau: bigint
+  idCuaHang: bigint
+  tenShop: string | null
+  soDienThoai: string | null
+  tinh: string | null
+  maTinh: string | null
+  xa: string | null
+  diaChiChiTiet: string | null
+  trangThai: string
+  lyDoTuChoi: string | null
+  thoiGianGui: Date
+  thoiGianDuyet: Date | null
+}
 
 describe("API thông tin và giao diện cửa hàng Seller", () => {
   let app: INestApplication
   let seller: string
   let buyer: string
   let stores: Store[]
+  let changes: Change[]
+  let notices: unknown[]
+  // Cửa hàng kèm yêu cầu đổi thông tin gần nhất (như select detailSelect).
+  const view = (row: Store) => ({
+    ...row,
+    danhSachYeuCauDoi: changes
+      .filter((item) => item.idCuaHang === row.idCuaHang)
+      .sort((a, b) => b.thoiGianGui.getTime() - a.thoiGianGui.getTime())
+      .slice(0, 1),
+  })
   const select = (where: Where) =>
     stores.filter(
       (row) =>
@@ -58,7 +82,10 @@ describe("API thông tin và giao diện cửa hàng Seller", () => {
     },
     cuaHang: {
       findMany: async ({ where }: { where: Where }) => select(where),
-      findFirst: async ({ where }: { where: Where }) => select(where)[0],
+      findFirst: async ({ where }: { where: Where }) => {
+        const row = select(where)[0]
+        return row ? view(row) : null
+      },
       update: async ({
         where,
         data,
@@ -73,7 +100,47 @@ describe("API thông tin và giao diện cửa hàng Seller", () => {
             Object.entries(data).filter(([, value]) => value !== undefined)
           )
         )
+        return view(row)
+      },
+    },
+    yeuCauDoiCuaHang: {
+      updateMany: async ({
+        where,
+        data,
+      }: {
+        where: { idCuaHang: bigint; trangThai: string }
+        data: Partial<Change>
+      }) => {
+        const rows = changes.filter(
+          (item) =>
+            item.idCuaHang === where.idCuaHang &&
+            item.trangThai === where.trangThai
+        )
+        rows.forEach((item) => Object.assign(item, data))
+        return { count: rows.length }
+      },
+      create: async ({ data }: { data: Partial<Change> }) => {
+        const row = {
+          tenShop: null,
+          soDienThoai: null,
+          tinh: null,
+          maTinh: null,
+          xa: null,
+          diaChiChiTiet: null,
+          lyDoTuChoi: null,
+          thoiGianDuyet: null,
+          ...data,
+        } as Change
+        changes.push(row)
         return row
+      },
+    },
+    // Nhân viên 1 có quyền duyệt gian hàng nhận thông báo yêu cầu đổi thông tin.
+    nhanVienSan: { findMany: async () => [{ idNhanVien: 1n }] },
+    thongBao: {
+      create: async (args: unknown) => {
+        notices.push(args)
+        return args
       },
     },
     sanPham: {
@@ -143,6 +210,8 @@ describe("API thông tin và giao diện cửa hàng Seller", () => {
 
   beforeEach(() => {
     stores = [fixture(10n, 20n), fixture(11n, 21n), fixture(9n, 20n)]
+    changes = []
+    notices = []
   })
   afterAll(async () => app?.close())
 
@@ -174,24 +243,107 @@ describe("API thông tin và giao diện cửa hàng Seller", () => {
   })
 
   it("chỉ sửa các trường công khai hợp lệ, chặn cửa hàng khác chủ và bị khóa", async () => {
-    await patch("/10", { name: "  " }).expect(400)
+    // Tên không còn sửa trực tiếp: phải qua yêu cầu đổi thông tin.
+    await patch("/10", { name: "Tên mới" }).expect(400)
     await patch("/10", { imageUrl: "//outside.example/avatar" }).expect(400)
     await patch("/10", { imageUrl: "/\\outside.example/avatar" }).expect(400)
     await patch("/10", { verificationStatus: "DaXacMinh" }).expect(400)
-    await patch("/11", { name: "Tên mới" }).expect(404)
+    await patch("/11", { description: "Mô tả" }).expect(404)
     const result = await patch("/10", {
-      name: " Tên mới ",
+      description: "Mô tả mới",
       imageUrl: "/media/avatar.png",
     }).expect(200)
     expect(result.body).toMatchObject({
-      name: "Tên mới",
+      name: "Nội thất",
+      description: "Mô tả mới",
       imageUrl: "/media/avatar.png",
       verificationStatus: "DaXacMinh",
+      infoChange: null,
     })
     stores[0]!.trangThai = "BiKhoa"
-    await patch("/10", { name: "Tên bị từ chối" }).expect(409)
-    expect(stores[0]!.tenShop).toBe("Tên mới")
-    expect(stores[1]!.tenShop).toBe("Nội thất")
+    await patch("/10", { description: "Bị khóa" }).expect(409)
+    expect(stores[0]!.moTa).toBe("Mô tả mới")
+  })
+
+  const infoChange = (path: string, body?: unknown, method = "post") =>
+    (method === "post"
+      ? request(app.getHttpServer()).post(prefix + path + "/info-change")
+      : request(app.getHttpServer()).delete(prefix + path + "/info-change")
+    )
+      .auth(seller, { type: "bearer" })
+      .send(body as object)
+
+  it("cửa hàng đã xác minh: đổi tên/SĐT/địa chỉ tạo yêu cầu chờ duyệt, thông tin cũ giữ nguyên", async () => {
+    await infoChange("/10", { name: "  " }).expect(400)
+    await infoChange("/10", { phone: "123" }).expect(400)
+    await infoChange("/10", { extra: true }).expect(400)
+    await infoChange("/10", {
+      address: { provinceCode: "01", wardCode: "99999", detail: "Số 1" },
+    }).expect(400)
+    // Không đổi gì so với hiện tại.
+    const same = await infoChange("/10", {
+      name: "Nội thất",
+      phone: "0900000000",
+    }).expect(400)
+    expect(same.body.error.code).toBe("NOTHING_TO_CHANGE")
+    await infoChange("/11", { name: "Tên mới" }).expect(404)
+
+    const first = await infoChange("/10", {
+      name: " Nhà Gỗ ",
+      address: { provinceCode: "01", wardCode: "00070", detail: " Số 5 " },
+    }).expect(200)
+    expect(first.body).toMatchObject({
+      name: "Nội thất",
+      ward: "Phường Ba Đình",
+      infoChange: {
+        status: "ChoDuyet",
+        requested: {
+          name: "Nhà Gỗ",
+          phone: null,
+          province: "Thành phố Hà Nội",
+          ward: "Phường Hoàn Kiếm",
+          address: "Số 5",
+        },
+        rejectionReason: null,
+      },
+    })
+    expect(changes[0]).toMatchObject({ maTinh: "01", trangThai: "ChoDuyet" })
+    expect(stores[0]!.tenShop).toBe("Nội thất")
+    expect(notices).toHaveLength(1)
+
+    // Gửi lại thay yêu cầu đang chờ cũ.
+    const second = await infoChange("/10", { phone: "0912345678" }).expect(200)
+    expect(second.body.infoChange.requested).toMatchObject({
+      name: null,
+      phone: "0912345678",
+    })
+    expect(changes.map((item) => item.trangThai)).toEqual(["DaHuy", "ChoDuyet"])
+
+    const cancelled = await infoChange("/10", undefined, "delete").expect(200)
+    expect(cancelled.body.infoChange).toBeNull()
+    await infoChange("/10", undefined, "delete").expect(409)
+  })
+
+  it("chưa xác minh thì áp dụng ngay; đang chờ duyệt hồ sơ hoặc bị khóa thì 409", async () => {
+    stores[0]!.trangThaiXacMinh = "TuChoi"
+    const applied = await infoChange("/10", {
+      phone: "0912345678",
+      address: { provinceCode: "01", wardCode: "00070", detail: "Số 5" },
+    }).expect(200)
+    expect(applied.body).toMatchObject({
+      phone: "0912345678",
+      ward: "Phường Hoàn Kiếm",
+      address: "Số 5",
+      infoChange: null,
+    })
+    expect(changes).toHaveLength(0)
+
+    stores[0]!.trangThaiXacMinh = "ChoDuyet"
+    const review = await infoChange("/10", { name: "Khác" }).expect(409)
+    expect(review.body.error.code).toBe("STORE_UNDER_REVIEW")
+    stores[0]!.trangThaiXacMinh = "DaXacMinh"
+    stores[0]!.trangThai = "BiKhoa"
+    await infoChange("/10", { name: "Khác" }).expect(409)
   })
 
   it("lưu riêng desktop, mobile và danh mục hiển thị theo thứ tự", async () => {

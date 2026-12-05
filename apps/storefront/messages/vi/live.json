@@ -1,0 +1,53 @@
+{
+  "live": {
+    "player": {
+      "loading": "Đang tải video…",
+      "error": "Không phát được video. Hãy tải lại trang hoặc thử trình duyệt khác.",
+      "quality": "Chất lượng"
+    },
+    "watch": {
+      "ended": "Buổi live đã kết thúc",
+      "live": "Đang live",
+      "viewers": "{count, plural, other {# người xem}}",
+      "products": "Sản phẩm đang giới thiệu",
+      "noProducts": "Người bán chưa gắn sản phẩm.",
+      "pinned": "Đang ghim",
+      "fromPrice": "Từ {price}",
+      "noPrice": "Chưa có giá",
+      "buy": "Xem và mua"
+    },
+    "comments": {
+      "title": "Chat trực tiếp",
+      "loading": "Đang tải bình luận…",
+      "empty": "Chưa có bình luận.",
+      "closed": "Buổi live đã kết thúc, không thể bình luận.",
+      "placeholder": "Viết bình luận…",
+      "send": "Gửi bình luận",
+      "login": "Đăng nhập",
+      "loginHint": "để bình luận.",
+      "failed": "Không gửi được bình luận.",
+      "disconnected": "Mất kết nối bình luận. Hãy tải lại trang.",
+      "notKept": "Bình luận không được lưu sau buổi live."
+    },
+    "videos": {
+      "products": "Sản phẩm trong video",
+      "noProducts": "Video chưa gắn sản phẩm.",
+      "playError": "Trình duyệt không phát được video này.",
+      "openVideo": "Mở video trong tab mới",
+      "postedAt": "Đăng {date}",
+      "storeTitle": "Video của gian hàng",
+      "storeAll": "Xem tất cả"
+    },
+    "feed": {
+      "prev": "Nội dung trước",
+      "next": "Nội dung tiếp theo",
+      "suggested": "Mẹo hay",
+      "empty": "Chưa có livestream hay video nào.",
+      "loading": "Đang tải…",
+      "loadFailed": "Không tải được buổi live. Hãy chuyển sang nội dung khác hoặc tải lại trang.",
+      "copyLink": "Sao chép link",
+      "copied": "Đã sao chép link.",
+      "copyFailed": "Không sao chép được link."
+    }
+  }
+}

@@ -2,6 +2,7 @@ import type {
   BuyerOrdersGetBuyerOrderQueryResult,
   BuyerOrdersGetBuyerReturnQueryResult,
   BuyerOrdersListBuyerOrdersQueryResult,
+  BuyerWalletGetSummaryQueryResult,
   BuyerWalletListTransactionsQueryResult,
   CheckoutListStoreVouchersQueryResult,
   CheckoutOrdersPlaceMutationBody,
@@ -36,3 +37,4 @@ export type ReturnFeeBearer = ReturnDetail["returnShippingFeeBearer"]
 export type WalletTransaction =
   BuyerWalletListTransactionsQueryResult["items"][number]
 export type WalletTransactionType = WalletTransaction["type"]
+export type WalletSummary = BuyerWalletGetSummaryQueryResult

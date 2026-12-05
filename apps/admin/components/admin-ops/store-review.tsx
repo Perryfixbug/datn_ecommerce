@@ -46,6 +46,7 @@ import {
   pillPrimary,
 } from "./ops-ui"
 import { StoreIdentity } from "./store-identity"
+import { InfoChangeCard } from "./store-info-changes"
 
 // Lý do từ chối chọn nhanh; khóa i18n trong `adminOps.storeReview.presets`.
 const REJECT_PRESETS = [
@@ -127,6 +128,7 @@ function RejectPanel({
   return (
     <InfoCard title={t("reject.title")} subtitle={t("reject.subtitle")}>
       <form
+        method="post"
         noValidate
         className="grid gap-3"
         onSubmit={form.handleSubmit((value) =>
@@ -341,6 +343,13 @@ export function StoreReview({ storeId }: { storeId: string }) {
 
       <div className="grid gap-5 lg:grid-cols-[minmax(0,1fr)_340px]">
         <div className="space-y-5">
+          {store.infoChange && (
+            <InfoChangeCard
+              storeId={storeId}
+              storeName={store.name}
+              change={store.infoChange}
+            />
+          )}
           <InfoCard title={t("storeInfo.title")}>
             <InfoRows
               rows={[

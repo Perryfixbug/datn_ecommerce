@@ -42,13 +42,12 @@ export async function ShopHeader({
         </Link>
         <nav className="flex items-center gap-8 max-md:order-3 max-md:w-full max-md:gap-5 max-md:overflow-x-auto">
           <ShopCategoryMenu />
-          <span
-            aria-disabled="true"
-            title={t("comingSoon")}
-            className="cursor-not-allowed text-sm whitespace-nowrap text-[#252821]"
+          <Link
+            href="/live"
+            className="text-sm whitespace-nowrap text-[#252821] hover:text-[#247456]"
           >
             {t("livestream")}
-          </span>
+          </Link>
           {/* Kênh người bán là ứng dụng riêng (apps/seller). */}
           <a
             href={sellerAppHref("/", locale)}

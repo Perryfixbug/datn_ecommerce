@@ -6,6 +6,8 @@ import type { WalletTransactionType } from "./commerce-types"
 const DATE = /^\d{4}-\d{2}-\d{2}$/
 
 const WALLET_TYPES = {
+  Nap: true,
+  Rut: true,
   ThanhToan: true,
   HoanTien: true,
 } as const satisfies Record<WalletTransactionType, true>
@@ -51,4 +53,9 @@ export function signedMoney(amount: string) {
     tone: tone as "neutral" | "debit" | "credit",
     text: tone === "neutral" ? text : `${negative ? "−" : "+"}${text}`,
   }
+}
+
+/** Return URL VNPay của phiên nạp ví: vnp_TxnRef là mã giao dịch tiền tố NAP. */
+export function isTopUpReturn(params: Readonly<Record<string, string>>) {
+  return (params.vnp_TxnRef ?? "").startsWith("NAP")
 }

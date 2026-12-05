@@ -23,6 +23,7 @@ generic library docs.
 | [testing.md](./testing.md)                                     | Vitest + RTL + MSW (unit), Playwright (e2e), shared test utils                                                    | `vitest.config.ts`, `tests/**`                                                                 |
 | [logging-and-errors.md](./logging-and-errors.md)               | Pino (server-only, redacted), error boundaries, client toasts, proxy failures                                     | `lib/logger.ts`, `error.tsx`, `global-error.tsx`                                               |
 | [media-uploads.md](./media-uploads.md)                         | Tải ảnh/video trực tiếp lên Cloudinary: khóa cần điền, mục đích theo vai trò, định dạng/dung lượng, CCCD riêng tư | `apps/api/src/modules/uploads/*`, `apps/api/src/common/cloudinary-url.ts`                      |
+| [shipping-ghn.md](./shipping-ghn.md)                           | Phí giao GHN khi checkout: địa chỉ mới 2 cấp, ghép kiện theo biến thể, cấu hình khóa, lỗi 503                     | `apps/api/src/modules/shipping/*`                                                              |
 | [frontend-manual-checklist.md](./frontend-manual-checklist.md) | Checklist kiểm tra thủ công từng màn hình storefront/seller/admin theo endpoint backend                           | `apps/storefront/app/**`, `apps/seller/app/**`, `apps/admin/app/**`, `apps/api/src/modules/**` |
 
 ## How to read a guide

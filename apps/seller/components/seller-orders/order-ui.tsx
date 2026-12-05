@@ -43,19 +43,16 @@ export function LoadingCard() {
 
 export function BackLink({
   path,
-  storeId,
   query,
   children,
 }: {
   path: string
-  storeId: string
   query?: Record<string, string>
   children: ReactNode
 }) {
-  const href = sellerHref(path, storeId)
   return (
     <Link
-      href={query ? { ...href, query: { ...href.query, ...query } } : href}
+      href={query ? { pathname: path, query } : sellerHref(path)}
       className="inline-flex items-center gap-1 text-sm font-semibold text-[#247456] hover:underline"
     >
       <ChevronLeft className="size-4" aria-hidden />

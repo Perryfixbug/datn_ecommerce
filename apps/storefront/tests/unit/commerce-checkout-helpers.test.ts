@@ -10,7 +10,6 @@ import {
   placeFingerprint,
   previewBody,
   quoteLineCount,
-  shippingPending,
   storeNotesPayload,
   trustedPaymentUrl,
   vnpayParams,
@@ -172,9 +171,7 @@ describe("xung đột và hết hạn báo giá", () => {
     expect(isExpired(conflict({ error: { code: "OUT_OF_STOCK" } }))).toBe(false)
   })
 
-  it("phí giao 0 là chưa chốt và đếm dòng báo giá", () => {
-    expect(shippingPending("0")).toBe(true)
-    expect(shippingPending("120000")).toBe(false)
+  it("đếm dòng báo giá", () => {
     expect(
       quoteLineCount({
         groups: [{ items: [{}, {}] }, { items: [{}] }],
@@ -190,6 +187,15 @@ describe("VNPay", () => {
         "https://sandbox.vnpayment.vn/paymentv2/vpcpay.html?a=1"
       )?.origin
     ).toBe("https://sandbox.vnpayment.vn")
+    // Sandbox VNPay chuyển sang miền vnpaytest.vn cho merchant mới.
+    expect(
+      trustedPaymentUrl(
+        "https://sandbox.vnpaytest.vn/paymentv2/vpcpay.html?a=1"
+      )?.origin
+    ).toBe("https://sandbox.vnpaytest.vn")
+    expect(
+      trustedPaymentUrl("https://sandbox.vnpaytest.vn.evil.example/pay")
+    ).toBeNull()
     expect(trustedPaymentUrl("https://evil.example/pay")).toBeNull()
     expect(trustedPaymentUrl("không phải url")).toBeNull()
     expect(trustedPaymentUrl(null)).toBeNull()

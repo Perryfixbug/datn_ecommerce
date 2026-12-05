@@ -30,6 +30,58 @@ const CAT = {
   tham: 900000000107n,
 }
 
+/**
+ * Kiện hàng đã đóng gói theo danh mục (gram, cm) để tính phí GHN cho dữ liệu
+ * mẫu; người bán nhập thông số thật cho từng biến thể.
+ */
+const PACK: Record<
+  string,
+  { khoiLuong: number; chieuDai: number; chieuRong: number; chieuCao: number }
+> = {
+  [CAT.ban.toString()]: {
+    khoiLuong: 18000,
+    chieuDai: 130,
+    chieuRong: 75,
+    chieuCao: 20,
+  },
+  [CAT.ghe.toString()]: {
+    khoiLuong: 9000,
+    chieuDai: 70,
+    chieuRong: 65,
+    chieuCao: 60,
+  },
+  [CAT.tu.toString()]: {
+    khoiLuong: 32000,
+    chieuDai: 120,
+    chieuRong: 60,
+    chieuCao: 35,
+  },
+  [CAT.sofa.toString()]: {
+    khoiLuong: 45000,
+    chieuDai: 200,
+    chieuRong: 90,
+    chieuCao: 85,
+  },
+  [CAT.den.toString()]: {
+    khoiLuong: 2500,
+    chieuDai: 45,
+    chieuRong: 45,
+    chieuCao: 40,
+  },
+  [CAT.ke.toString()]: {
+    khoiLuong: 22000,
+    chieuDai: 180,
+    chieuRong: 45,
+    chieuCao: 25,
+  },
+  [CAT.tham.toString()]: {
+    khoiLuong: 6000,
+    chieuDai: 180,
+    chieuRong: 30,
+    chieuCao: 30,
+  },
+}
+
 const sellers = [
   {
     userId: 900000000011n,
@@ -447,11 +499,23 @@ export async function seedDemoCatalog(db: Db) {
             gia: variant.price,
             tonKho: variant.stock,
             wholesaleTiers: variant.tiers ?? [],
+            ...PACK[item.category.toString()],
           },
         })
         variantId += 1n
       }
     } else {
+      // Dữ liệu đã có từ trước migration: cập nhật thông số đóng gói theo danh mục.
+      await db.bienThe.updateMany({
+        where: {
+          idSanPham: productId,
+          khoiLuong: 5000,
+          chieuDai: 50,
+          chieuRong: 50,
+          chieuCao: 50,
+        },
+        data: PACK[item.category.toString()] ?? {},
+      })
       variantId += BigInt(item.variants.length)
     }
     productId += 1n

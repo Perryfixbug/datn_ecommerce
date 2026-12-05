@@ -54,6 +54,9 @@ export default async function LocaleLayout({
     <html
       lang={locale}
       suppressHydrationWarning
+      // globals.css bật cuộn mượt; thuộc tính này để Next tắt nó khi chuyển trang,
+      // nếu không lệnh cuộn về đầu trang bị ngắt giữa chừng khi trang mới tải xong.
+      data-scroll-behavior="smooth"
       className={cn(
         "antialiased",
         fontMono.variable,

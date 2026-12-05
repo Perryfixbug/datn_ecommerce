@@ -93,7 +93,7 @@ function VoucherListContent({ storeId }: { storeId: string }) {
         description={t("description")}
         actions={
           <Link
-            href={sellerHref("/vouchers/new", storeId)}
+            href={sellerHref("/vouchers/new")}
             className={sellerButton.primary}
           >
             <Plus size={16} aria-hidden />
@@ -215,10 +215,7 @@ function VoucherListContent({ storeId }: { storeId: string }) {
                     </td>
                     <td className="px-4 py-3 text-right">
                       <Link
-                        href={sellerHref(
-                          `/vouchers/${voucher.voucherId}`,
-                          storeId
-                        )}
+                        href={sellerHref(`/vouchers/${voucher.voucherId}`)}
                         className={sellerButton.small}
                       >
                         {t("view")}

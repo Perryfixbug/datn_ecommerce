@@ -7,6 +7,7 @@ import type {
   SellerStoresGetAppearanceQueryResult,
   SellerStoresCreateMutationBody,
   SellerStoresGetStoreQueryResult,
+  SellerStoresRequestInfoChangeMutationBody,
   SellerStoresUpdateStoreMutationBody,
 } from "@shared/api-client/shop"
 import { z } from "zod"
@@ -43,12 +44,9 @@ const mediaUrl = z
     err("url")
   )
 
+// Tên, SĐT và địa chỉ đổi qua yêu cầu riêng (`storeInfoChangeFormSchema`);
+// form này chỉ lưu ngay mô tả và ảnh đại diện.
 export const storeInfoFormSchema = z.object({
-  name: z
-    .string()
-    .trim()
-    .min(1, err("required"))
-    .max(shop.sellerStoresUpdateStoreBodyNameMax, err("tooLong")),
   description: z
     .string()
     .max(shop.sellerStoresUpdateStoreBodyDescriptionMax, err("tooLong")),
@@ -60,7 +58,6 @@ export function toStoreInfoFormValues(
   store: SellerStoreDetails
 ): StoreInfoFormValues {
   return {
-    name: store.name,
     description: store.description ?? "",
     imageUrl: store.imageUrl ?? "",
   }
@@ -73,10 +70,80 @@ export function toStoreUpdateRequest(
   const description = values.description.trim()
   const imageUrl = values.imageUrl.trim()
   return {
-    name: values.name.trim(),
     description: description || null,
     imageUrl: imageUrl || null,
   }
+}
+
+/**
+ * Yêu cầu đổi tên, SĐT, địa chỉ lấy hàng. Cửa hàng đã xác minh cần sàn duyệt;
+ * cửa hàng chưa xác minh được áp dụng ngay.
+ */
+export const storeInfoChangeFormSchema = z.object({
+  name: z
+    .string()
+    .trim()
+    .min(1, err("required"))
+    .max(shop.sellerStoresRequestInfoChangeBodyNameMax, err("tooLong")),
+  phone: z
+    .string()
+    .trim()
+    .min(1, err("required"))
+    .regex(shop.sellerStoresRequestInfoChangeBodyPhoneRegExp, err("phone")),
+  provinceCode: z.string().min(1, err("required")),
+  wardCode: z.string().min(1, err("required")),
+  detail: z
+    .string()
+    .trim()
+    .min(1, err("required"))
+    .max(
+      shop.sellerStoresRequestInfoChangeBodyAddressDetailMax,
+      err("tooLong")
+    ),
+})
+export type StoreInfoChangeFormValues = z.input<
+  typeof storeInfoChangeFormSchema
+>
+
+/** Mã tỉnh/phường do màn hình tra từ tên trong danh sách địa giới; "" khi chưa tra được. */
+export function toStoreInfoChangeFormValues(
+  store: SellerStoreDetails,
+  codes: { provinceCode: string; wardCode: string }
+): StoreInfoChangeFormValues {
+  return {
+    name: store.name,
+    phone: store.phone,
+    provinceCode: codes.provinceCode,
+    wardCode: codes.wardCode,
+    detail: store.address,
+  }
+}
+
+/**
+ * Chỉ gửi trường khác giá trị ban đầu; địa chỉ gửi đủ ba phần khi một phần đổi.
+ * Trả null khi không có gì thay đổi.
+ */
+export function toStoreInfoChangeRequest(
+  values: StoreInfoChangeFormValues,
+  initial: StoreInfoChangeFormValues
+): SellerStoresRequestInfoChangeMutationBody | null {
+  const body: SellerStoresRequestInfoChangeMutationBody = {}
+  const name = values.name.trim()
+  const phone = values.phone.trim()
+  const detail = values.detail.trim()
+  if (name !== initial.name.trim()) body.name = name
+  if (phone !== initial.phone.trim()) body.phone = phone
+  if (
+    values.provinceCode !== initial.provinceCode ||
+    values.wardCode !== initial.wardCode ||
+    detail !== initial.detail.trim()
+  )
+    body.address = {
+      provinceCode: values.provinceCode,
+      wardCode: values.wardCode,
+      detail,
+    }
+  return Object.keys(body).length > 0 ? body : null
 }
 
 export const profileFormSchema = z.object({

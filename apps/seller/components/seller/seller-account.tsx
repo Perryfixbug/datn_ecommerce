@@ -164,6 +164,7 @@ function ProfileCard() {
       )}
       {profile.data && (
         <form
+          method="post"
           id={formId}
           noValidate
           onSubmit={handleSubmit((values) =>
@@ -265,6 +266,7 @@ function PasswordCard() {
       description={t("account.passwordHint")}
     >
       <form
+        method="post"
         noValidate
         onSubmit={handleSubmit((values) =>
           change.mutate({ data: toPasswordChangeRequest(values) })

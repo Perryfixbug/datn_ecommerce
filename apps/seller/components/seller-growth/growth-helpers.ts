@@ -295,17 +295,6 @@ export function todoLink(
   }
 }
 
-/** Gộp `?store=` vào href đã có query để không mất cửa hàng đang chọn. */
-export function withStore(
-  href: { pathname: string; query?: Record<string, string> },
-  storeId?: string
-) {
-  const query = { ...href.query, ...(storeId ? { store: storeId } : {}) }
-  return Object.keys(query).length
-    ? { pathname: href.pathname, query }
-    : { pathname: href.pathname }
-}
-
 // ---------------------------------------------------------------------------
 // Xuất Excel.
 

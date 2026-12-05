@@ -216,7 +216,9 @@
         "priceAsc": "Price: low to high",
         "priceDesc": "Price: high to low"
       },
-      "empty": "No in-stock products in this section yet."
+      "empty": "No in-stock products in this section yet.",
+      "liveBadge": "Live now",
+      "watchLive": "Watch"
     },
     "cart": {
       "title": "Cart",

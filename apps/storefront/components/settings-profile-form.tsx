@@ -33,7 +33,7 @@ export function SettingsProfileForm({
   }
 
   return (
-    <form onSubmit={onSubmit} className="space-y-5">
+    <form method="post" onSubmit={onSubmit} className="space-y-5">
       <div className="grid gap-2">
         <Label htmlFor="settings-name">{t("common.name")}</Label>
         <Input

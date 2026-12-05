@@ -67,6 +67,10 @@ function variant(row: VariantRow) {
     price: row.gia.toFixed(0),
     stock: row.tonKho,
     imageUrl: row.anh,
+    weightGrams: row.khoiLuong,
+    lengthCm: row.chieuDai,
+    widthCm: row.chieuRong,
+    heightCm: row.chieuCao,
     version: row.version,
     wholesaleTiers: wholesaleTiers(row),
   }
@@ -117,6 +121,10 @@ function variantData(input: VariantInput) {
     gia: input.price,
     tonKho: input.stock,
     anh: input.imageUrl,
+    khoiLuong: input.weightGrams,
+    chieuDai: input.lengthCm,
+    chieuRong: input.widthCm,
+    chieuCao: input.heightCm,
   }
 }
 
@@ -421,8 +429,15 @@ export class SellerProductsService {
         missing()
       if (input.version !== selected.version)
         conflict("Giá hoặc tồn kho đã thay đổi")
-      if (input.price === undefined && input.stock === undefined)
-        invalid("Cần gửi giá hoặc tồn kho")
+      if (
+        input.price === undefined &&
+        input.stock === undefined &&
+        input.weightGrams === undefined &&
+        input.lengthCm === undefined &&
+        input.widthCm === undefined &&
+        input.heightCm === undefined
+      )
+        invalid("Cần gửi giá, tồn kho hoặc thông số đóng gói")
       const retailPrice = input.price
       if (
         retailPrice !== undefined &&
@@ -442,6 +457,10 @@ export class SellerProductsService {
           data: {
             gia: input.price,
             tonKho: input.stock,
+            khoiLuong: input.weightGrams,
+            chieuDai: input.lengthCm,
+            chieuRong: input.widthCm,
+            chieuCao: input.heightCm,
             version: { increment: 1 },
             updatedAt: new Date(),
           },

@@ -111,7 +111,12 @@ function ReturnForm({
   }
 
   return (
-    <form className="grid gap-4 text-sm" onSubmit={submit} noValidate>
+    <form
+      method="post"
+      className="grid gap-4 text-sm"
+      onSubmit={submit}
+      noValidate
+    >
       <label className="grid gap-2 font-semibold">
         {t("reason")}
         <input

@@ -137,6 +137,7 @@ export function ConfirmActionDialog({
       onClose={onClose}
     >
       <form
+        method="post"
         className="grid gap-4"
         onSubmit={(event) => {
           event.preventDefault()
@@ -186,6 +187,7 @@ function RejectForm({
   const showIssue = touched && issue
   return (
     <form
+      method="post"
       noValidate
       className="grid gap-4"
       onSubmit={(event) => {
@@ -259,6 +261,7 @@ function ShipForm({
   const issue = validateTrackingCode(code)
   return (
     <form
+      method="post"
       noValidate
       className="grid gap-4"
       onSubmit={(event) => {
@@ -346,6 +349,7 @@ function RefuseForm({
     urls.length > maxUrls || submitted ? issues.evidence : undefined
   return (
     <form
+      method="post"
       noValidate
       className="grid gap-4"
       onSubmit={(event) => {

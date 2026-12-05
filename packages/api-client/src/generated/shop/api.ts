@@ -37,8 +37,10 @@ import type {
   BuyerAccountResetInput,
   BuyerOrdersListBuyerOrders200,
   BuyerOrdersListBuyerOrdersParams,
+  BuyerWalletCreateTopUp201,
   BuyerWalletListTransactions200,
   BuyerWalletListTransactionsParams,
+  BuyerWalletVerifyTopUpReturnParams,
   CatalogSearchSearchProductsParams,
   CatalogSearchSearchStoresParams,
   CatalogSearchSuggestKeywordsParams,
@@ -55,6 +57,8 @@ import type {
   CommonUploadSignature,
   GetCommonConventions200,
   Logout200,
+  MediaAuthAuthorizeParams,
+  MediaHooksMediaAuthRequest,
   OrderCommonDisputeId,
   OrderCommonEntityId,
   OrderCommonReturnDetail,
@@ -62,9 +66,11 @@ import type {
   OrderCommonReturnRequestInput,
   OrderCommonReturnShipmentInput,
   ProductsListParams,
+  PublicLivestreamsListLivestreamsParams,
   PublicProductsGetVariantQuoteParams,
   PublicProductsListProductsParams,
   PublicProductsListRecommendationsParams,
+  PublicShortVideosListShortVideosParams,
   PublicStoresListStoreProductsParams,
   SellerAccountOwnerProfile,
   SellerAccountOwnerProfileInput,
@@ -72,6 +78,7 @@ import type {
   SellerAccountStoreAppearanceUpdate,
   SellerAccountStoreCategories,
   SellerAccountStoreDetails,
+  SellerAccountStoreInfoChangeInput,
   SellerAccountStoreList,
   SellerAccountStoreRegistration,
   SellerAccountStoreUpdate,
@@ -94,6 +101,12 @@ import type {
   SellerCatalogCategoryUpdate,
   SellerConversationsListSellerConversationsParams,
   SellerConversationsListSellerMessagesParams,
+  SellerLivestreamsListParams,
+  SellerLivestreamsLivestreamIngest,
+  SellerLivestreamsLivestreamInput,
+  SellerLivestreamsLivestreamProductsInput,
+  SellerLivestreamsSellerLivestream,
+  SellerLivestreamsSellerLivestreamList,
   SellerMarketingAnalyticsGetMarketingParams,
   SellerMessagingAutoReply,
   SellerMessagingAutoReplyInput,
@@ -159,6 +172,10 @@ import type {
   ShopCheckoutVoucherApplication,
   ShopConversationsListConversationsParams,
   ShopConversationsListMessagesParams,
+  ShopLivestreamsLiveCommentInput,
+  ShopLivestreamsPublicLiveComment,
+  ShopLivestreamsPublicLivestream,
+  ShopLivestreamsPublicLivestreamPage,
   ShopMessagingBuyerConversationPage,
   ShopMessagingContactInput,
   ShopMessagingConversationId,
@@ -181,6 +198,8 @@ import type {
   ShopReviewsPublicReviewPage,
   ShopReviewsReviewId,
   ShopReviewsStoreReviewInput,
+  ShopShortVideosPublicShortVideo,
+  ShopShortVideosPublicShortVideoPage,
   ShopStoreReviewsListStoreReviewsParams,
   ShopSupportCaseCode,
   ShopSupportCaseId,
@@ -193,6 +212,12 @@ import type {
   ShopSupportSupportCasePage,
   ShopUploadsUploadSignatureInput,
   ShopWalletBuyerWalletSummary,
+  ShopWalletTopUpInput,
+  ShopWalletTopUpResult,
+  ShopWalletWalletPinInput,
+  ShopWalletWalletPinResetInput,
+  ShopWalletWithdrawalInput,
+  ShopWalletWithdrawalResult,
   StoreVouchersList200,
   StoreVouchersListParams,
   VnpayIpnReceiveParams,
@@ -3248,6 +3273,617 @@ export function useShopHomepageGetPublicHomepage<
   return { ...query, queryKey: queryOptions.queryKey }
 }
 
+/**
+ * C-067: phiên đang phát, mới bắt đầu trước. Lọc theo gian hàng khi có storeId.
+ */
+export const publicLivestreamsListLivestreams = (
+  params?: PublicLivestreamsListLivestreamsParams,
+  options?: SecondParameter<typeof customAxiosInstance>,
+  signal?: AbortSignal
+) => {
+  return customAxiosInstance<ShopLivestreamsPublicLivestreamPage>(
+    { url: `/api/v1/livestreams`, method: "GET", params, signal },
+    options
+  )
+}
+
+export const getPublicLivestreamsListLivestreamsQueryKey = (
+  params?: PublicLivestreamsListLivestreamsParams
+) => {
+  return [`/api/v1/livestreams`, ...(params ? [params] : [])] as const
+}
+
+export const getPublicLivestreamsListLivestreamsQueryOptions = <
+  TData = Awaited<ReturnType<typeof publicLivestreamsListLivestreams>>,
+  TError = CommonErrorResponse,
+>(
+  params?: PublicLivestreamsListLivestreamsParams,
+  options?: {
+    query?: Partial<
+      UseQueryOptions<
+        Awaited<ReturnType<typeof publicLivestreamsListLivestreams>>,
+        TError,
+        TData
+      >
+    >
+    request?: SecondParameter<typeof customAxiosInstance>
+  }
+) => {
+  const { query: queryOptions, request: requestOptions } = options ?? {}
+
+  const queryKey =
+    queryOptions?.queryKey ??
+    getPublicLivestreamsListLivestreamsQueryKey(params)
+
+  const queryFn: QueryFunction<
+    Awaited<ReturnType<typeof publicLivestreamsListLivestreams>>
+  > = ({ signal }) =>
+    publicLivestreamsListLivestreams(params, requestOptions, signal)
+
+  return { queryKey, queryFn, ...queryOptions } as UseQueryOptions<
+    Awaited<ReturnType<typeof publicLivestreamsListLivestreams>>,
+    TError,
+    TData
+  > & { queryKey: DataTag<QueryKey, TData, TError> }
+}
+
+export type PublicLivestreamsListLivestreamsQueryResult = NonNullable<
+  Awaited<ReturnType<typeof publicLivestreamsListLivestreams>>
+>
+export type PublicLivestreamsListLivestreamsQueryError = CommonErrorResponse
+
+export function usePublicLivestreamsListLivestreams<
+  TData = Awaited<ReturnType<typeof publicLivestreamsListLivestreams>>,
+  TError = CommonErrorResponse,
+>(
+  params: undefined | PublicLivestreamsListLivestreamsParams,
+  options: {
+    query: Partial<
+      UseQueryOptions<
+        Awaited<ReturnType<typeof publicLivestreamsListLivestreams>>,
+        TError,
+        TData
+      >
+    > &
+      Pick<
+        DefinedInitialDataOptions<
+          Awaited<ReturnType<typeof publicLivestreamsListLivestreams>>,
+          TError,
+          Awaited<ReturnType<typeof publicLivestreamsListLivestreams>>
+        >,
+        "initialData"
+      >
+    request?: SecondParameter<typeof customAxiosInstance>
+  },
+  queryClient?: QueryClient
+): DefinedUseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, TData, TError>
+}
+export function usePublicLivestreamsListLivestreams<
+  TData = Awaited<ReturnType<typeof publicLivestreamsListLivestreams>>,
+  TError = CommonErrorResponse,
+>(
+  params?: PublicLivestreamsListLivestreamsParams,
+  options?: {
+    query?: Partial<
+      UseQueryOptions<
+        Awaited<ReturnType<typeof publicLivestreamsListLivestreams>>,
+        TError,
+        TData
+      >
+    > &
+      Pick<
+        UndefinedInitialDataOptions<
+          Awaited<ReturnType<typeof publicLivestreamsListLivestreams>>,
+          TError,
+          Awaited<ReturnType<typeof publicLivestreamsListLivestreams>>
+        >,
+        "initialData"
+      >
+    request?: SecondParameter<typeof customAxiosInstance>
+  },
+  queryClient?: QueryClient
+): UseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, TData, TError>
+}
+export function usePublicLivestreamsListLivestreams<
+  TData = Awaited<ReturnType<typeof publicLivestreamsListLivestreams>>,
+  TError = CommonErrorResponse,
+>(
+  params?: PublicLivestreamsListLivestreamsParams,
+  options?: {
+    query?: Partial<
+      UseQueryOptions<
+        Awaited<ReturnType<typeof publicLivestreamsListLivestreams>>,
+        TError,
+        TData
+      >
+    >
+    request?: SecondParameter<typeof customAxiosInstance>
+  },
+  queryClient?: QueryClient
+): UseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, TData, TError>
+}
+
+export function usePublicLivestreamsListLivestreams<
+  TData = Awaited<ReturnType<typeof publicLivestreamsListLivestreams>>,
+  TError = CommonErrorResponse,
+>(
+  params?: PublicLivestreamsListLivestreamsParams,
+  options?: {
+    query?: Partial<
+      UseQueryOptions<
+        Awaited<ReturnType<typeof publicLivestreamsListLivestreams>>,
+        TError,
+        TData
+      >
+    >
+    request?: SecondParameter<typeof customAxiosInstance>
+  },
+  queryClient?: QueryClient
+): UseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, TData, TError>
+} {
+  const queryOptions = getPublicLivestreamsListLivestreamsQueryOptions(
+    params,
+    options
+  )
+
+  const query = useQuery(queryOptions, queryClient) as UseQueryResult<
+    TData,
+    TError
+  > & { queryKey: DataTag<QueryKey, TData, TError> }
+
+  return { ...query, queryKey: queryOptions.queryKey }
+}
+
+/**
+ * C-068: chi tiết phiên cho trang xem. Phiên chưa phát hoặc gian hàng không công khai trả 404; phiên đã kết thúc vẫn đọc được (playback null).
+ */
+export const publicLivestreamsGetLivestream = (
+  streamId: BuyerAccountAddressId,
+  options?: SecondParameter<typeof customAxiosInstance>,
+  signal?: AbortSignal
+) => {
+  return customAxiosInstance<ShopLivestreamsPublicLivestream>(
+    { url: `/api/v1/livestreams/${streamId}`, method: "GET", signal },
+    options
+  )
+}
+
+export const getPublicLivestreamsGetLivestreamQueryKey = (
+  streamId: BuyerAccountAddressId
+) => {
+  return [`/api/v1/livestreams/${streamId}`] as const
+}
+
+export const getPublicLivestreamsGetLivestreamQueryOptions = <
+  TData = Awaited<ReturnType<typeof publicLivestreamsGetLivestream>>,
+  TError = CommonErrorResponse,
+>(
+  streamId: BuyerAccountAddressId,
+  options?: {
+    query?: Partial<
+      UseQueryOptions<
+        Awaited<ReturnType<typeof publicLivestreamsGetLivestream>>,
+        TError,
+        TData
+      >
+    >
+    request?: SecondParameter<typeof customAxiosInstance>
+  }
+) => {
+  const { query: queryOptions, request: requestOptions } = options ?? {}
+
+  const queryKey =
+    queryOptions?.queryKey ??
+    getPublicLivestreamsGetLivestreamQueryKey(streamId)
+
+  const queryFn: QueryFunction<
+    Awaited<ReturnType<typeof publicLivestreamsGetLivestream>>
+  > = ({ signal }) =>
+    publicLivestreamsGetLivestream(streamId, requestOptions, signal)
+
+  return {
+    queryKey,
+    queryFn,
+    enabled: streamId !== null && streamId !== undefined,
+    ...queryOptions,
+  } as UseQueryOptions<
+    Awaited<ReturnType<typeof publicLivestreamsGetLivestream>>,
+    TError,
+    TData
+  > & { queryKey: DataTag<QueryKey, TData, TError> }
+}
+
+export type PublicLivestreamsGetLivestreamQueryResult = NonNullable<
+  Awaited<ReturnType<typeof publicLivestreamsGetLivestream>>
+>
+export type PublicLivestreamsGetLivestreamQueryError = CommonErrorResponse
+
+export function usePublicLivestreamsGetLivestream<
+  TData = Awaited<ReturnType<typeof publicLivestreamsGetLivestream>>,
+  TError = CommonErrorResponse,
+>(
+  streamId: BuyerAccountAddressId,
+  options: {
+    query: Partial<
+      UseQueryOptions<
+        Awaited<ReturnType<typeof publicLivestreamsGetLivestream>>,
+        TError,
+        TData
+      >
+    > &
+      Pick<
+        DefinedInitialDataOptions<
+          Awaited<ReturnType<typeof publicLivestreamsGetLivestream>>,
+          TError,
+          Awaited<ReturnType<typeof publicLivestreamsGetLivestream>>
+        >,
+        "initialData"
+      >
+    request?: SecondParameter<typeof customAxiosInstance>
+  },
+  queryClient?: QueryClient
+): DefinedUseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, TData, TError>
+}
+export function usePublicLivestreamsGetLivestream<
+  TData = Awaited<ReturnType<typeof publicLivestreamsGetLivestream>>,
+  TError = CommonErrorResponse,
+>(
+  streamId: BuyerAccountAddressId,
+  options?: {
+    query?: Partial<
+      UseQueryOptions<
+        Awaited<ReturnType<typeof publicLivestreamsGetLivestream>>,
+        TError,
+        TData
+      >
+    > &
+      Pick<
+        UndefinedInitialDataOptions<
+          Awaited<ReturnType<typeof publicLivestreamsGetLivestream>>,
+          TError,
+          Awaited<ReturnType<typeof publicLivestreamsGetLivestream>>
+        >,
+        "initialData"
+      >
+    request?: SecondParameter<typeof customAxiosInstance>
+  },
+  queryClient?: QueryClient
+): UseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, TData, TError>
+}
+export function usePublicLivestreamsGetLivestream<
+  TData = Awaited<ReturnType<typeof publicLivestreamsGetLivestream>>,
+  TError = CommonErrorResponse,
+>(
+  streamId: BuyerAccountAddressId,
+  options?: {
+    query?: Partial<
+      UseQueryOptions<
+        Awaited<ReturnType<typeof publicLivestreamsGetLivestream>>,
+        TError,
+        TData
+      >
+    >
+    request?: SecondParameter<typeof customAxiosInstance>
+  },
+  queryClient?: QueryClient
+): UseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, TData, TError>
+}
+
+export function usePublicLivestreamsGetLivestream<
+  TData = Awaited<ReturnType<typeof publicLivestreamsGetLivestream>>,
+  TError = CommonErrorResponse,
+>(
+  streamId: BuyerAccountAddressId,
+  options?: {
+    query?: Partial<
+      UseQueryOptions<
+        Awaited<ReturnType<typeof publicLivestreamsGetLivestream>>,
+        TError,
+        TData
+      >
+    >
+    request?: SecondParameter<typeof customAxiosInstance>
+  },
+  queryClient?: QueryClient
+): UseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, TData, TError>
+} {
+  const queryOptions = getPublicLivestreamsGetLivestreamQueryOptions(
+    streamId,
+    options
+  )
+
+  const query = useQuery(queryOptions, queryClient) as UseQueryResult<
+    TData,
+    TError
+  > & { queryKey: DataTag<QueryKey, TData, TError> }
+
+  return { ...query, queryKey: queryOptions.queryKey }
+}
+
+/**
+ * C-069: người mua gửi bình luận khi phiên đang phát; tối đa 1 bình luận mỗi 2 giây (429 TOO_MANY_REQUESTS). Phiên không phát trả 409 LIVESTREAM_NOT_LIVE.
+ */
+export const publicLivestreamsCreateLivestreamComment = (
+  streamId: BuyerAccountAddressId,
+  shopLivestreamsLiveCommentInput: ShopLivestreamsLiveCommentInput,
+  options?: SecondParameter<typeof customAxiosInstance>,
+  signal?: AbortSignal
+) => {
+  return customAxiosInstance<ShopLivestreamsPublicLiveComment>(
+    {
+      url: `/api/v1/livestreams/${streamId}/comments`,
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      data: shopLivestreamsLiveCommentInput,
+      signal,
+    },
+    options
+  )
+}
+
+export const getPublicLivestreamsCreateLivestreamCommentMutationOptions = <
+  TError = CommonErrorResponse,
+  TContext = unknown,
+>(options?: {
+  mutation?: UseMutationOptions<
+    Awaited<ReturnType<typeof publicLivestreamsCreateLivestreamComment>>,
+    TError,
+    { streamId: BuyerAccountAddressId; data: ShopLivestreamsLiveCommentInput },
+    TContext
+  >
+  request?: SecondParameter<typeof customAxiosInstance>
+}): UseMutationOptions<
+  Awaited<ReturnType<typeof publicLivestreamsCreateLivestreamComment>>,
+  TError,
+  { streamId: BuyerAccountAddressId; data: ShopLivestreamsLiveCommentInput },
+  TContext
+> => {
+  const mutationKey = ["publicLivestreamsCreateLivestreamComment"]
+  const { mutation: mutationOptions, request: requestOptions } = options
+    ? options.mutation &&
+      "mutationKey" in options.mutation &&
+      options.mutation.mutationKey
+      ? options
+      : { ...options, mutation: { ...options.mutation, mutationKey } }
+    : { mutation: { mutationKey }, request: undefined }
+
+  const mutationFn: MutationFunction<
+    Awaited<ReturnType<typeof publicLivestreamsCreateLivestreamComment>>,
+    { streamId: BuyerAccountAddressId; data: ShopLivestreamsLiveCommentInput }
+  > = (props) => {
+    const { streamId, data } = props ?? {}
+
+    return publicLivestreamsCreateLivestreamComment(
+      streamId,
+      data,
+      requestOptions
+    )
+  }
+
+  return { mutationFn, ...mutationOptions }
+}
+
+export type PublicLivestreamsCreateLivestreamCommentMutationResult =
+  NonNullable<
+    Awaited<ReturnType<typeof publicLivestreamsCreateLivestreamComment>>
+  >
+export type PublicLivestreamsCreateLivestreamCommentMutationBody =
+  ShopLivestreamsLiveCommentInput
+export type PublicLivestreamsCreateLivestreamCommentMutationError =
+  CommonErrorResponse
+
+export const usePublicLivestreamsCreateLivestreamComment = <
+  TError = CommonErrorResponse,
+  TContext = unknown,
+>(
+  options?: {
+    mutation?: UseMutationOptions<
+      Awaited<ReturnType<typeof publicLivestreamsCreateLivestreamComment>>,
+      TError,
+      {
+        streamId: BuyerAccountAddressId
+        data: ShopLivestreamsLiveCommentInput
+      },
+      TContext
+    >
+    request?: SecondParameter<typeof customAxiosInstance>
+  },
+  queryClient?: QueryClient
+): UseMutationResult<
+  Awaited<ReturnType<typeof publicLivestreamsCreateLivestreamComment>>,
+  TError,
+  { streamId: BuyerAccountAddressId; data: ShopLivestreamsLiveCommentInput },
+  TContext
+> => {
+  return useMutation(
+    getPublicLivestreamsCreateLivestreamCommentMutationOptions(options),
+    queryClient
+  )
+}
+
+/**
+ * C-069: luồng SSE bình luận cho người xem, không gồm bình luận người bán đã ẩn. Phiên đã kết thúc chỉ nhận sự kiện end.
+ */
+export const publicLivestreamsStreamLivestreamComments = (
+  streamId: BuyerAccountAddressId,
+  options?: SecondParameter<typeof customAxiosInstance>,
+  signal?: AbortSignal
+) => {
+  return customAxiosInstance<string>(
+    {
+      url: `/api/v1/livestreams/${streamId}/comments/stream`,
+      method: "GET",
+      signal,
+    },
+    options
+  )
+}
+
+export const getPublicLivestreamsStreamLivestreamCommentsQueryKey = (
+  streamId: BuyerAccountAddressId
+) => {
+  return [`/api/v1/livestreams/${streamId}/comments/stream`] as const
+}
+
+export const getPublicLivestreamsStreamLivestreamCommentsQueryOptions = <
+  TData = Awaited<ReturnType<typeof publicLivestreamsStreamLivestreamComments>>,
+  TError = CommonErrorResponse,
+>(
+  streamId: BuyerAccountAddressId,
+  options?: {
+    query?: Partial<
+      UseQueryOptions<
+        Awaited<ReturnType<typeof publicLivestreamsStreamLivestreamComments>>,
+        TError,
+        TData
+      >
+    >
+    request?: SecondParameter<typeof customAxiosInstance>
+  }
+) => {
+  const { query: queryOptions, request: requestOptions } = options ?? {}
+
+  const queryKey =
+    queryOptions?.queryKey ??
+    getPublicLivestreamsStreamLivestreamCommentsQueryKey(streamId)
+
+  const queryFn: QueryFunction<
+    Awaited<ReturnType<typeof publicLivestreamsStreamLivestreamComments>>
+  > = ({ signal }) =>
+    publicLivestreamsStreamLivestreamComments(streamId, requestOptions, signal)
+
+  return {
+    queryKey,
+    queryFn,
+    enabled: streamId !== null && streamId !== undefined,
+    ...queryOptions,
+  } as UseQueryOptions<
+    Awaited<ReturnType<typeof publicLivestreamsStreamLivestreamComments>>,
+    TError,
+    TData
+  > & { queryKey: DataTag<QueryKey, TData, TError> }
+}
+
+export type PublicLivestreamsStreamLivestreamCommentsQueryResult = NonNullable<
+  Awaited<ReturnType<typeof publicLivestreamsStreamLivestreamComments>>
+>
+export type PublicLivestreamsStreamLivestreamCommentsQueryError =
+  CommonErrorResponse
+
+export function usePublicLivestreamsStreamLivestreamComments<
+  TData = Awaited<ReturnType<typeof publicLivestreamsStreamLivestreamComments>>,
+  TError = CommonErrorResponse,
+>(
+  streamId: BuyerAccountAddressId,
+  options: {
+    query: Partial<
+      UseQueryOptions<
+        Awaited<ReturnType<typeof publicLivestreamsStreamLivestreamComments>>,
+        TError,
+        TData
+      >
+    > &
+      Pick<
+        DefinedInitialDataOptions<
+          Awaited<ReturnType<typeof publicLivestreamsStreamLivestreamComments>>,
+          TError,
+          Awaited<ReturnType<typeof publicLivestreamsStreamLivestreamComments>>
+        >,
+        "initialData"
+      >
+    request?: SecondParameter<typeof customAxiosInstance>
+  },
+  queryClient?: QueryClient
+): DefinedUseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, TData, TError>
+}
+export function usePublicLivestreamsStreamLivestreamComments<
+  TData = Awaited<ReturnType<typeof publicLivestreamsStreamLivestreamComments>>,
+  TError = CommonErrorResponse,
+>(
+  streamId: BuyerAccountAddressId,
+  options?: {
+    query?: Partial<
+      UseQueryOptions<
+        Awaited<ReturnType<typeof publicLivestreamsStreamLivestreamComments>>,
+        TError,
+        TData
+      >
+    > &
+      Pick<
+        UndefinedInitialDataOptions<
+          Awaited<ReturnType<typeof publicLivestreamsStreamLivestreamComments>>,
+          TError,
+          Awaited<ReturnType<typeof publicLivestreamsStreamLivestreamComments>>
+        >,
+        "initialData"
+      >
+    request?: SecondParameter<typeof customAxiosInstance>
+  },
+  queryClient?: QueryClient
+): UseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, TData, TError>
+}
+export function usePublicLivestreamsStreamLivestreamComments<
+  TData = Awaited<ReturnType<typeof publicLivestreamsStreamLivestreamComments>>,
+  TError = CommonErrorResponse,
+>(
+  streamId: BuyerAccountAddressId,
+  options?: {
+    query?: Partial<
+      UseQueryOptions<
+        Awaited<ReturnType<typeof publicLivestreamsStreamLivestreamComments>>,
+        TError,
+        TData
+      >
+    >
+    request?: SecondParameter<typeof customAxiosInstance>
+  },
+  queryClient?: QueryClient
+): UseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, TData, TError>
+}
+
+export function usePublicLivestreamsStreamLivestreamComments<
+  TData = Awaited<ReturnType<typeof publicLivestreamsStreamLivestreamComments>>,
+  TError = CommonErrorResponse,
+>(
+  streamId: BuyerAccountAddressId,
+  options?: {
+    query?: Partial<
+      UseQueryOptions<
+        Awaited<ReturnType<typeof publicLivestreamsStreamLivestreamComments>>,
+        TError,
+        TData
+      >
+    >
+    request?: SecondParameter<typeof customAxiosInstance>
+  },
+  queryClient?: QueryClient
+): UseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, TData, TError>
+} {
+  const queryOptions = getPublicLivestreamsStreamLivestreamCommentsQueryOptions(
+    streamId,
+    options
+  )
+
+  const query = useQuery(queryOptions, queryClient) as UseQueryResult<
+    TData,
+    TError
+  > & { queryKey: DataTag<QueryKey, TData, TError> }
+
+  return { ...query, queryKey: queryOptions.queryKey }
+}
+
 export const buyerLocationsListProvinces = (
   options?: SecondParameter<typeof customAxiosInstance>,
   signal?: AbortSignal
@@ -4372,6 +5008,95 @@ export const useBuyerProfileChangePassword = <
     getBuyerProfileChangePasswordMutationOptions(options),
     queryClient
   )
+}
+
+/**
+ * Cho phép (200) hoặc từ chối (401). Phát vào live<id> cần stream key của phiên chưa kết thúc; xem live<id>_hd/_sd chỉ khi phiên đang phát; tài khoản nội bộ transcoder dùng MEDIA_SECRET. Sai hoặc thiếu secret trả 401.
+ */
+export const mediaAuthAuthorize = (
+  mediaHooksMediaAuthRequest: MediaHooksMediaAuthRequest,
+  params?: MediaAuthAuthorizeParams,
+  options?: SecondParameter<typeof customAxiosInstance>,
+  signal?: AbortSignal
+) => {
+  return customAxiosInstance<void>(
+    {
+      url: `/api/v1/media/auth`,
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      data: mediaHooksMediaAuthRequest,
+      params,
+      signal,
+    },
+    options
+  )
+}
+
+export const getMediaAuthAuthorizeMutationOptions = <
+  TError = CommonErrorResponse,
+  TContext = unknown,
+>(options?: {
+  mutation?: UseMutationOptions<
+    Awaited<ReturnType<typeof mediaAuthAuthorize>>,
+    TError,
+    { data: MediaHooksMediaAuthRequest; params?: MediaAuthAuthorizeParams },
+    TContext
+  >
+  request?: SecondParameter<typeof customAxiosInstance>
+}): UseMutationOptions<
+  Awaited<ReturnType<typeof mediaAuthAuthorize>>,
+  TError,
+  { data: MediaHooksMediaAuthRequest; params?: MediaAuthAuthorizeParams },
+  TContext
+> => {
+  const mutationKey = ["mediaAuthAuthorize"]
+  const { mutation: mutationOptions, request: requestOptions } = options
+    ? options.mutation &&
+      "mutationKey" in options.mutation &&
+      options.mutation.mutationKey
+      ? options
+      : { ...options, mutation: { ...options.mutation, mutationKey } }
+    : { mutation: { mutationKey }, request: undefined }
+
+  const mutationFn: MutationFunction<
+    Awaited<ReturnType<typeof mediaAuthAuthorize>>,
+    { data: MediaHooksMediaAuthRequest; params?: MediaAuthAuthorizeParams }
+  > = (props) => {
+    const { data, params } = props ?? {}
+
+    return mediaAuthAuthorize(data, params, requestOptions)
+  }
+
+  return { mutationFn, ...mutationOptions }
+}
+
+export type MediaAuthAuthorizeMutationResult = NonNullable<
+  Awaited<ReturnType<typeof mediaAuthAuthorize>>
+>
+export type MediaAuthAuthorizeMutationBody = MediaHooksMediaAuthRequest
+export type MediaAuthAuthorizeMutationError = CommonErrorResponse
+
+export const useMediaAuthAuthorize = <
+  TError = CommonErrorResponse,
+  TContext = unknown,
+>(
+  options?: {
+    mutation?: UseMutationOptions<
+      Awaited<ReturnType<typeof mediaAuthAuthorize>>,
+      TError,
+      { data: MediaHooksMediaAuthRequest; params?: MediaAuthAuthorizeParams },
+      TContext
+    >
+    request?: SecondParameter<typeof customAxiosInstance>
+  },
+  queryClient?: QueryClient
+): UseMutationResult<
+  Awaited<ReturnType<typeof mediaAuthAuthorize>>,
+  TError,
+  { data: MediaHooksMediaAuthRequest; params?: MediaAuthAuthorizeParams },
+  TContext
+> => {
+  return useMutation(getMediaAuthAuthorizeMutationOptions(options), queryClient)
 }
 
 /**
@@ -6544,7 +7269,7 @@ export const useShopOrderReviewsCreateStoreReview = <
 }
 
 /**
- * IPN máy chủ VNPay gọi. Không dùng phiên người dùng; xác thực bằng chữ ký vnp_SecureHash. Xử lý idempotent. Thanh toán thất bại thì hủy đơn, trả tồn và đưa sản phẩm về giỏ (R-20).
+ * IPN máy chủ VNPay gọi. Không dùng phiên người dùng; xác thực bằng chữ ký vnp_SecureHash. Xử lý idempotent. vnp_TxnRef là ID đơn chính với thanh toán đơn hàng, hoặc mã giao dịch bắt đầu bằng NAP với nạp tiền Ví Anhà. Thanh toán đơn thất bại thì hủy đơn, trả tồn và đưa sản phẩm về giỏ (R-20); nạp ví thất bại thì giao dịch Nap chuyển ThatBai.
  */
 export const vnpayIpnReceive = (
   params?: VnpayIpnReceiveParams,
@@ -13514,6 +14239,1437 @@ export const useSellerConversationsMarkSellerConversationRead = <
 }
 
 /**
+ * Đổi tên/SĐT/địa chỉ. Cửa hàng DaXacMinh: tạo yêu cầu chờ sàn duyệt (thay yêu cầu đang chờ trước đó), cửa hàng vẫn bán với thông tin cũ, nhân viên có quyền duyệt nhận thông báo. Cửa hàng ChuaNop/TuChoi: áp dụng ngay (cả hồ sơ được duyệt khi gửi). ChoDuyet hoặc BiKhoa: 409.
+ */
+export const sellerStoresRequestInfoChange = (
+  storeId: BuyerAccountAddressId,
+  sellerAccountStoreInfoChangeInput: SellerAccountStoreInfoChangeInput,
+  options?: SecondParameter<typeof customAxiosInstance>,
+  signal?: AbortSignal
+) => {
+  return customAxiosInstance<SellerAccountStoreDetails>(
+    {
+      url: `/api/v1/seller/stores/${storeId}/info-change`,
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      data: sellerAccountStoreInfoChangeInput,
+      signal,
+    },
+    options
+  )
+}
+
+export const getSellerStoresRequestInfoChangeMutationOptions = <
+  TError = CommonErrorResponse,
+  TContext = unknown,
+>(options?: {
+  mutation?: UseMutationOptions<
+    Awaited<ReturnType<typeof sellerStoresRequestInfoChange>>,
+    TError,
+    { storeId: BuyerAccountAddressId; data: SellerAccountStoreInfoChangeInput },
+    TContext
+  >
+  request?: SecondParameter<typeof customAxiosInstance>
+}): UseMutationOptions<
+  Awaited<ReturnType<typeof sellerStoresRequestInfoChange>>,
+  TError,
+  { storeId: BuyerAccountAddressId; data: SellerAccountStoreInfoChangeInput },
+  TContext
+> => {
+  const mutationKey = ["sellerStoresRequestInfoChange"]
+  const { mutation: mutationOptions, request: requestOptions } = options
+    ? options.mutation &&
+      "mutationKey" in options.mutation &&
+      options.mutation.mutationKey
+      ? options
+      : { ...options, mutation: { ...options.mutation, mutationKey } }
+    : { mutation: { mutationKey }, request: undefined }
+
+  const mutationFn: MutationFunction<
+    Awaited<ReturnType<typeof sellerStoresRequestInfoChange>>,
+    { storeId: BuyerAccountAddressId; data: SellerAccountStoreInfoChangeInput }
+  > = (props) => {
+    const { storeId, data } = props ?? {}
+
+    return sellerStoresRequestInfoChange(storeId, data, requestOptions)
+  }
+
+  return { mutationFn, ...mutationOptions }
+}
+
+export type SellerStoresRequestInfoChangeMutationResult = NonNullable<
+  Awaited<ReturnType<typeof sellerStoresRequestInfoChange>>
+>
+export type SellerStoresRequestInfoChangeMutationBody =
+  SellerAccountStoreInfoChangeInput
+export type SellerStoresRequestInfoChangeMutationError = CommonErrorResponse
+
+export const useSellerStoresRequestInfoChange = <
+  TError = CommonErrorResponse,
+  TContext = unknown,
+>(
+  options?: {
+    mutation?: UseMutationOptions<
+      Awaited<ReturnType<typeof sellerStoresRequestInfoChange>>,
+      TError,
+      {
+        storeId: BuyerAccountAddressId
+        data: SellerAccountStoreInfoChangeInput
+      },
+      TContext
+    >
+    request?: SecondParameter<typeof customAxiosInstance>
+  },
+  queryClient?: QueryClient
+): UseMutationResult<
+  Awaited<ReturnType<typeof sellerStoresRequestInfoChange>>,
+  TError,
+  { storeId: BuyerAccountAddressId; data: SellerAccountStoreInfoChangeInput },
+  TContext
+> => {
+  return useMutation(
+    getSellerStoresRequestInfoChangeMutationOptions(options),
+    queryClient
+  )
+}
+
+/**
+ * Hủy yêu cầu đổi thông tin đang chờ duyệt; không có yêu cầu đang chờ thì 409.
+ */
+export const sellerStoresCancelInfoChange = (
+  storeId: BuyerAccountAddressId,
+  options?: SecondParameter<typeof customAxiosInstance>,
+  signal?: AbortSignal
+) => {
+  return customAxiosInstance<SellerAccountStoreDetails>(
+    {
+      url: `/api/v1/seller/stores/${storeId}/info-change`,
+      method: "DELETE",
+      signal,
+    },
+    options
+  )
+}
+
+export const getSellerStoresCancelInfoChangeMutationOptions = <
+  TError = CommonErrorResponse,
+  TContext = unknown,
+>(options?: {
+  mutation?: UseMutationOptions<
+    Awaited<ReturnType<typeof sellerStoresCancelInfoChange>>,
+    TError,
+    { storeId: BuyerAccountAddressId },
+    TContext
+  >
+  request?: SecondParameter<typeof customAxiosInstance>
+}): UseMutationOptions<
+  Awaited<ReturnType<typeof sellerStoresCancelInfoChange>>,
+  TError,
+  { storeId: BuyerAccountAddressId },
+  TContext
+> => {
+  const mutationKey = ["sellerStoresCancelInfoChange"]
+  const { mutation: mutationOptions, request: requestOptions } = options
+    ? options.mutation &&
+      "mutationKey" in options.mutation &&
+      options.mutation.mutationKey
+      ? options
+      : { ...options, mutation: { ...options.mutation, mutationKey } }
+    : { mutation: { mutationKey }, request: undefined }
+
+  const mutationFn: MutationFunction<
+    Awaited<ReturnType<typeof sellerStoresCancelInfoChange>>,
+    { storeId: BuyerAccountAddressId }
+  > = (props) => {
+    const { storeId } = props ?? {}
+
+    return sellerStoresCancelInfoChange(storeId, requestOptions)
+  }
+
+  return { mutationFn, ...mutationOptions }
+}
+
+export type SellerStoresCancelInfoChangeMutationResult = NonNullable<
+  Awaited<ReturnType<typeof sellerStoresCancelInfoChange>>
+>
+
+export type SellerStoresCancelInfoChangeMutationError = CommonErrorResponse
+
+export const useSellerStoresCancelInfoChange = <
+  TError = CommonErrorResponse,
+  TContext = unknown,
+>(
+  options?: {
+    mutation?: UseMutationOptions<
+      Awaited<ReturnType<typeof sellerStoresCancelInfoChange>>,
+      TError,
+      { storeId: BuyerAccountAddressId },
+      TContext
+    >
+    request?: SecondParameter<typeof customAxiosInstance>
+  },
+  queryClient?: QueryClient
+): UseMutationResult<
+  Awaited<ReturnType<typeof sellerStoresCancelInfoChange>>,
+  TError,
+  { storeId: BuyerAccountAddressId },
+  TContext
+> => {
+  return useMutation(
+    getSellerStoresCancelInfoChangeMutationOptions(options),
+    queryClient
+  )
+}
+
+/**
+ * Danh sách và lịch sử phiên live của cửa hàng, mới tạo trước.
+ */
+export const sellerLivestreamsList = (
+  storeId: BuyerAccountAddressId,
+  params?: SellerLivestreamsListParams,
+  options?: SecondParameter<typeof customAxiosInstance>,
+  signal?: AbortSignal
+) => {
+  return customAxiosInstance<SellerLivestreamsSellerLivestreamList>(
+    {
+      url: `/api/v1/seller/stores/${storeId}/livestreams`,
+      method: "GET",
+      params,
+      signal,
+    },
+    options
+  )
+}
+
+export const getSellerLivestreamsListQueryKey = (
+  storeId: BuyerAccountAddressId,
+  params?: SellerLivestreamsListParams
+) => {
+  return [
+    `/api/v1/seller/stores/${storeId}/livestreams`,
+    ...(params ? [params] : []),
+  ] as const
+}
+
+export const getSellerLivestreamsListQueryOptions = <
+  TData = Awaited<ReturnType<typeof sellerLivestreamsList>>,
+  TError = CommonErrorResponse,
+>(
+  storeId: BuyerAccountAddressId,
+  params?: SellerLivestreamsListParams,
+  options?: {
+    query?: Partial<
+      UseQueryOptions<
+        Awaited<ReturnType<typeof sellerLivestreamsList>>,
+        TError,
+        TData
+      >
+    >
+    request?: SecondParameter<typeof customAxiosInstance>
+  }
+) => {
+  const { query: queryOptions, request: requestOptions } = options ?? {}
+
+  const queryKey =
+    queryOptions?.queryKey ?? getSellerLivestreamsListQueryKey(storeId, params)
+
+  const queryFn: QueryFunction<
+    Awaited<ReturnType<typeof sellerLivestreamsList>>
+  > = ({ signal }) =>
+    sellerLivestreamsList(storeId, params, requestOptions, signal)
+
+  return {
+    queryKey,
+    queryFn,
+    enabled: storeId !== null && storeId !== undefined,
+    ...queryOptions,
+  } as UseQueryOptions<
+    Awaited<ReturnType<typeof sellerLivestreamsList>>,
+    TError,
+    TData
+  > & { queryKey: DataTag<QueryKey, TData, TError> }
+}
+
+export type SellerLivestreamsListQueryResult = NonNullable<
+  Awaited<ReturnType<typeof sellerLivestreamsList>>
+>
+export type SellerLivestreamsListQueryError = CommonErrorResponse
+
+export function useSellerLivestreamsList<
+  TData = Awaited<ReturnType<typeof sellerLivestreamsList>>,
+  TError = CommonErrorResponse,
+>(
+  storeId: BuyerAccountAddressId,
+  params: undefined | SellerLivestreamsListParams,
+  options: {
+    query: Partial<
+      UseQueryOptions<
+        Awaited<ReturnType<typeof sellerLivestreamsList>>,
+        TError,
+        TData
+      >
+    > &
+      Pick<
+        DefinedInitialDataOptions<
+          Awaited<ReturnType<typeof sellerLivestreamsList>>,
+          TError,
+          Awaited<ReturnType<typeof sellerLivestreamsList>>
+        >,
+        "initialData"
+      >
+    request?: SecondParameter<typeof customAxiosInstance>
+  },
+  queryClient?: QueryClient
+): DefinedUseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, TData, TError>
+}
+export function useSellerLivestreamsList<
+  TData = Awaited<ReturnType<typeof sellerLivestreamsList>>,
+  TError = CommonErrorResponse,
+>(
+  storeId: BuyerAccountAddressId,
+  params?: SellerLivestreamsListParams,
+  options?: {
+    query?: Partial<
+      UseQueryOptions<
+        Awaited<ReturnType<typeof sellerLivestreamsList>>,
+        TError,
+        TData
+      >
+    > &
+      Pick<
+        UndefinedInitialDataOptions<
+          Awaited<ReturnType<typeof sellerLivestreamsList>>,
+          TError,
+          Awaited<ReturnType<typeof sellerLivestreamsList>>
+        >,
+        "initialData"
+      >
+    request?: SecondParameter<typeof customAxiosInstance>
+  },
+  queryClient?: QueryClient
+): UseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, TData, TError>
+}
+export function useSellerLivestreamsList<
+  TData = Awaited<ReturnType<typeof sellerLivestreamsList>>,
+  TError = CommonErrorResponse,
+>(
+  storeId: BuyerAccountAddressId,
+  params?: SellerLivestreamsListParams,
+  options?: {
+    query?: Partial<
+      UseQueryOptions<
+        Awaited<ReturnType<typeof sellerLivestreamsList>>,
+        TError,
+        TData
+      >
+    >
+    request?: SecondParameter<typeof customAxiosInstance>
+  },
+  queryClient?: QueryClient
+): UseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, TData, TError>
+}
+
+export function useSellerLivestreamsList<
+  TData = Awaited<ReturnType<typeof sellerLivestreamsList>>,
+  TError = CommonErrorResponse,
+>(
+  storeId: BuyerAccountAddressId,
+  params?: SellerLivestreamsListParams,
+  options?: {
+    query?: Partial<
+      UseQueryOptions<
+        Awaited<ReturnType<typeof sellerLivestreamsList>>,
+        TError,
+        TData
+      >
+    >
+    request?: SecondParameter<typeof customAxiosInstance>
+  },
+  queryClient?: QueryClient
+): UseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, TData, TError>
+} {
+  const queryOptions = getSellerLivestreamsListQueryOptions(
+    storeId,
+    params,
+    options
+  )
+
+  const query = useQuery(queryOptions, queryClient) as UseQueryResult<
+    TData,
+    TError
+  > & { queryKey: DataTag<QueryKey, TData, TError> }
+
+  return { ...query, queryKey: queryOptions.queryKey }
+}
+
+/**
+ * S-055 tạo phiên (trạng thái ChuanBi). Mỗi phiên có stream key riêng. Gian hàng chưa được bán trả 409 STORE_NOT_SELLING; đã có phiên chưa kết thúc trả 409 LIVESTREAM_ALREADY_OPEN.
+ */
+export const sellerLivestreamsCreate = (
+  storeId: BuyerAccountAddressId,
+  sellerLivestreamsLivestreamInput: SellerLivestreamsLivestreamInput,
+  options?: SecondParameter<typeof customAxiosInstance>,
+  signal?: AbortSignal
+) => {
+  return customAxiosInstance<SellerLivestreamsSellerLivestream>(
+    {
+      url: `/api/v1/seller/stores/${storeId}/livestreams`,
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      data: sellerLivestreamsLivestreamInput,
+      signal,
+    },
+    options
+  )
+}
+
+export const getSellerLivestreamsCreateMutationOptions = <
+  TError = CommonErrorResponse,
+  TContext = unknown,
+>(options?: {
+  mutation?: UseMutationOptions<
+    Awaited<ReturnType<typeof sellerLivestreamsCreate>>,
+    TError,
+    { storeId: BuyerAccountAddressId; data: SellerLivestreamsLivestreamInput },
+    TContext
+  >
+  request?: SecondParameter<typeof customAxiosInstance>
+}): UseMutationOptions<
+  Awaited<ReturnType<typeof sellerLivestreamsCreate>>,
+  TError,
+  { storeId: BuyerAccountAddressId; data: SellerLivestreamsLivestreamInput },
+  TContext
+> => {
+  const mutationKey = ["sellerLivestreamsCreate"]
+  const { mutation: mutationOptions, request: requestOptions } = options
+    ? options.mutation &&
+      "mutationKey" in options.mutation &&
+      options.mutation.mutationKey
+      ? options
+      : { ...options, mutation: { ...options.mutation, mutationKey } }
+    : { mutation: { mutationKey }, request: undefined }
+
+  const mutationFn: MutationFunction<
+    Awaited<ReturnType<typeof sellerLivestreamsCreate>>,
+    { storeId: BuyerAccountAddressId; data: SellerLivestreamsLivestreamInput }
+  > = (props) => {
+    const { storeId, data } = props ?? {}
+
+    return sellerLivestreamsCreate(storeId, data, requestOptions)
+  }
+
+  return { mutationFn, ...mutationOptions }
+}
+
+export type SellerLivestreamsCreateMutationResult = NonNullable<
+  Awaited<ReturnType<typeof sellerLivestreamsCreate>>
+>
+export type SellerLivestreamsCreateMutationBody =
+  SellerLivestreamsLivestreamInput
+export type SellerLivestreamsCreateMutationError = CommonErrorResponse
+
+export const useSellerLivestreamsCreate = <
+  TError = CommonErrorResponse,
+  TContext = unknown,
+>(
+  options?: {
+    mutation?: UseMutationOptions<
+      Awaited<ReturnType<typeof sellerLivestreamsCreate>>,
+      TError,
+      {
+        storeId: BuyerAccountAddressId
+        data: SellerLivestreamsLivestreamInput
+      },
+      TContext
+    >
+    request?: SecondParameter<typeof customAxiosInstance>
+  },
+  queryClient?: QueryClient
+): UseMutationResult<
+  Awaited<ReturnType<typeof sellerLivestreamsCreate>>,
+  TError,
+  { storeId: BuyerAccountAddressId; data: SellerLivestreamsLivestreamInput },
+  TContext
+> => {
+  return useMutation(
+    getSellerLivestreamsCreateMutationOptions(options),
+    queryClient
+  )
+}
+
+/**
+ * Chi tiết phiên; khi đang phát thì cập nhật lượt xem và tự kết thúc nếu máy chủ media mất tín hiệu quá 2 phút.
+ */
+export const sellerLivestreamsGetLivestream = (
+  storeId: BuyerAccountAddressId,
+  streamId: BuyerAccountAddressId,
+  options?: SecondParameter<typeof customAxiosInstance>,
+  signal?: AbortSignal
+) => {
+  return customAxiosInstance<SellerLivestreamsSellerLivestream>(
+    {
+      url: `/api/v1/seller/stores/${storeId}/livestreams/${streamId}`,
+      method: "GET",
+      signal,
+    },
+    options
+  )
+}
+
+export const getSellerLivestreamsGetLivestreamQueryKey = (
+  storeId: BuyerAccountAddressId,
+  streamId: BuyerAccountAddressId
+) => {
+  return [`/api/v1/seller/stores/${storeId}/livestreams/${streamId}`] as const
+}
+
+export const getSellerLivestreamsGetLivestreamQueryOptions = <
+  TData = Awaited<ReturnType<typeof sellerLivestreamsGetLivestream>>,
+  TError = CommonErrorResponse,
+>(
+  storeId: BuyerAccountAddressId,
+  streamId: BuyerAccountAddressId,
+  options?: {
+    query?: Partial<
+      UseQueryOptions<
+        Awaited<ReturnType<typeof sellerLivestreamsGetLivestream>>,
+        TError,
+        TData
+      >
+    >
+    request?: SecondParameter<typeof customAxiosInstance>
+  }
+) => {
+  const { query: queryOptions, request: requestOptions } = options ?? {}
+
+  const queryKey =
+    queryOptions?.queryKey ??
+    getSellerLivestreamsGetLivestreamQueryKey(storeId, streamId)
+
+  const queryFn: QueryFunction<
+    Awaited<ReturnType<typeof sellerLivestreamsGetLivestream>>
+  > = ({ signal }) =>
+    sellerLivestreamsGetLivestream(storeId, streamId, requestOptions, signal)
+
+  return {
+    queryKey,
+    queryFn,
+    enabled:
+      storeId !== null &&
+      storeId !== undefined &&
+      streamId !== null &&
+      streamId !== undefined,
+    ...queryOptions,
+  } as UseQueryOptions<
+    Awaited<ReturnType<typeof sellerLivestreamsGetLivestream>>,
+    TError,
+    TData
+  > & { queryKey: DataTag<QueryKey, TData, TError> }
+}
+
+export type SellerLivestreamsGetLivestreamQueryResult = NonNullable<
+  Awaited<ReturnType<typeof sellerLivestreamsGetLivestream>>
+>
+export type SellerLivestreamsGetLivestreamQueryError = CommonErrorResponse
+
+export function useSellerLivestreamsGetLivestream<
+  TData = Awaited<ReturnType<typeof sellerLivestreamsGetLivestream>>,
+  TError = CommonErrorResponse,
+>(
+  storeId: BuyerAccountAddressId,
+  streamId: BuyerAccountAddressId,
+  options: {
+    query: Partial<
+      UseQueryOptions<
+        Awaited<ReturnType<typeof sellerLivestreamsGetLivestream>>,
+        TError,
+        TData
+      >
+    > &
+      Pick<
+        DefinedInitialDataOptions<
+          Awaited<ReturnType<typeof sellerLivestreamsGetLivestream>>,
+          TError,
+          Awaited<ReturnType<typeof sellerLivestreamsGetLivestream>>
+        >,
+        "initialData"
+      >
+    request?: SecondParameter<typeof customAxiosInstance>
+  },
+  queryClient?: QueryClient
+): DefinedUseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, TData, TError>
+}
+export function useSellerLivestreamsGetLivestream<
+  TData = Awaited<ReturnType<typeof sellerLivestreamsGetLivestream>>,
+  TError = CommonErrorResponse,
+>(
+  storeId: BuyerAccountAddressId,
+  streamId: BuyerAccountAddressId,
+  options?: {
+    query?: Partial<
+      UseQueryOptions<
+        Awaited<ReturnType<typeof sellerLivestreamsGetLivestream>>,
+        TError,
+        TData
+      >
+    > &
+      Pick<
+        UndefinedInitialDataOptions<
+          Awaited<ReturnType<typeof sellerLivestreamsGetLivestream>>,
+          TError,
+          Awaited<ReturnType<typeof sellerLivestreamsGetLivestream>>
+        >,
+        "initialData"
+      >
+    request?: SecondParameter<typeof customAxiosInstance>
+  },
+  queryClient?: QueryClient
+): UseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, TData, TError>
+}
+export function useSellerLivestreamsGetLivestream<
+  TData = Awaited<ReturnType<typeof sellerLivestreamsGetLivestream>>,
+  TError = CommonErrorResponse,
+>(
+  storeId: BuyerAccountAddressId,
+  streamId: BuyerAccountAddressId,
+  options?: {
+    query?: Partial<
+      UseQueryOptions<
+        Awaited<ReturnType<typeof sellerLivestreamsGetLivestream>>,
+        TError,
+        TData
+      >
+    >
+    request?: SecondParameter<typeof customAxiosInstance>
+  },
+  queryClient?: QueryClient
+): UseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, TData, TError>
+}
+
+export function useSellerLivestreamsGetLivestream<
+  TData = Awaited<ReturnType<typeof sellerLivestreamsGetLivestream>>,
+  TError = CommonErrorResponse,
+>(
+  storeId: BuyerAccountAddressId,
+  streamId: BuyerAccountAddressId,
+  options?: {
+    query?: Partial<
+      UseQueryOptions<
+        Awaited<ReturnType<typeof sellerLivestreamsGetLivestream>>,
+        TError,
+        TData
+      >
+    >
+    request?: SecondParameter<typeof customAxiosInstance>
+  },
+  queryClient?: QueryClient
+): UseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, TData, TError>
+} {
+  const queryOptions = getSellerLivestreamsGetLivestreamQueryOptions(
+    storeId,
+    streamId,
+    options
+  )
+
+  const query = useQuery(queryOptions, queryClient) as UseQueryResult<
+    TData,
+    TError
+  > & { queryKey: DataTag<QueryKey, TData, TError> }
+
+  return { ...query, queryKey: queryOptions.queryKey }
+}
+
+/**
+ * S-057 luồng SSE bình luận của phiên, gồm cả bình luận đã ẩn (cờ hidden). Sự kiện giống luồng của người xem; phiên đã kết thúc chỉ nhận sự kiện end.
+ */
+export const sellerLivestreamsStreamComments = (
+  storeId: BuyerAccountAddressId,
+  streamId: BuyerAccountAddressId,
+  options?: SecondParameter<typeof customAxiosInstance>,
+  signal?: AbortSignal
+) => {
+  return customAxiosInstance<string>(
+    {
+      url: `/api/v1/seller/stores/${storeId}/livestreams/${streamId}/comments/stream`,
+      method: "GET",
+      signal,
+    },
+    options
+  )
+}
+
+export const getSellerLivestreamsStreamCommentsQueryKey = (
+  storeId: BuyerAccountAddressId,
+  streamId: BuyerAccountAddressId
+) => {
+  return [
+    `/api/v1/seller/stores/${storeId}/livestreams/${streamId}/comments/stream`,
+  ] as const
+}
+
+export const getSellerLivestreamsStreamCommentsQueryOptions = <
+  TData = Awaited<ReturnType<typeof sellerLivestreamsStreamComments>>,
+  TError = CommonErrorResponse,
+>(
+  storeId: BuyerAccountAddressId,
+  streamId: BuyerAccountAddressId,
+  options?: {
+    query?: Partial<
+      UseQueryOptions<
+        Awaited<ReturnType<typeof sellerLivestreamsStreamComments>>,
+        TError,
+        TData
+      >
+    >
+    request?: SecondParameter<typeof customAxiosInstance>
+  }
+) => {
+  const { query: queryOptions, request: requestOptions } = options ?? {}
+
+  const queryKey =
+    queryOptions?.queryKey ??
+    getSellerLivestreamsStreamCommentsQueryKey(storeId, streamId)
+
+  const queryFn: QueryFunction<
+    Awaited<ReturnType<typeof sellerLivestreamsStreamComments>>
+  > = ({ signal }) =>
+    sellerLivestreamsStreamComments(storeId, streamId, requestOptions, signal)
+
+  return {
+    queryKey,
+    queryFn,
+    enabled:
+      storeId !== null &&
+      storeId !== undefined &&
+      streamId !== null &&
+      streamId !== undefined,
+    ...queryOptions,
+  } as UseQueryOptions<
+    Awaited<ReturnType<typeof sellerLivestreamsStreamComments>>,
+    TError,
+    TData
+  > & { queryKey: DataTag<QueryKey, TData, TError> }
+}
+
+export type SellerLivestreamsStreamCommentsQueryResult = NonNullable<
+  Awaited<ReturnType<typeof sellerLivestreamsStreamComments>>
+>
+export type SellerLivestreamsStreamCommentsQueryError = CommonErrorResponse
+
+export function useSellerLivestreamsStreamComments<
+  TData = Awaited<ReturnType<typeof sellerLivestreamsStreamComments>>,
+  TError = CommonErrorResponse,
+>(
+  storeId: BuyerAccountAddressId,
+  streamId: BuyerAccountAddressId,
+  options: {
+    query: Partial<
+      UseQueryOptions<
+        Awaited<ReturnType<typeof sellerLivestreamsStreamComments>>,
+        TError,
+        TData
+      >
+    > &
+      Pick<
+        DefinedInitialDataOptions<
+          Awaited<ReturnType<typeof sellerLivestreamsStreamComments>>,
+          TError,
+          Awaited<ReturnType<typeof sellerLivestreamsStreamComments>>
+        >,
+        "initialData"
+      >
+    request?: SecondParameter<typeof customAxiosInstance>
+  },
+  queryClient?: QueryClient
+): DefinedUseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, TData, TError>
+}
+export function useSellerLivestreamsStreamComments<
+  TData = Awaited<ReturnType<typeof sellerLivestreamsStreamComments>>,
+  TError = CommonErrorResponse,
+>(
+  storeId: BuyerAccountAddressId,
+  streamId: BuyerAccountAddressId,
+  options?: {
+    query?: Partial<
+      UseQueryOptions<
+        Awaited<ReturnType<typeof sellerLivestreamsStreamComments>>,
+        TError,
+        TData
+      >
+    > &
+      Pick<
+        UndefinedInitialDataOptions<
+          Awaited<ReturnType<typeof sellerLivestreamsStreamComments>>,
+          TError,
+          Awaited<ReturnType<typeof sellerLivestreamsStreamComments>>
+        >,
+        "initialData"
+      >
+    request?: SecondParameter<typeof customAxiosInstance>
+  },
+  queryClient?: QueryClient
+): UseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, TData, TError>
+}
+export function useSellerLivestreamsStreamComments<
+  TData = Awaited<ReturnType<typeof sellerLivestreamsStreamComments>>,
+  TError = CommonErrorResponse,
+>(
+  storeId: BuyerAccountAddressId,
+  streamId: BuyerAccountAddressId,
+  options?: {
+    query?: Partial<
+      UseQueryOptions<
+        Awaited<ReturnType<typeof sellerLivestreamsStreamComments>>,
+        TError,
+        TData
+      >
+    >
+    request?: SecondParameter<typeof customAxiosInstance>
+  },
+  queryClient?: QueryClient
+): UseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, TData, TError>
+}
+
+export function useSellerLivestreamsStreamComments<
+  TData = Awaited<ReturnType<typeof sellerLivestreamsStreamComments>>,
+  TError = CommonErrorResponse,
+>(
+  storeId: BuyerAccountAddressId,
+  streamId: BuyerAccountAddressId,
+  options?: {
+    query?: Partial<
+      UseQueryOptions<
+        Awaited<ReturnType<typeof sellerLivestreamsStreamComments>>,
+        TError,
+        TData
+      >
+    >
+    request?: SecondParameter<typeof customAxiosInstance>
+  },
+  queryClient?: QueryClient
+): UseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, TData, TError>
+} {
+  const queryOptions = getSellerLivestreamsStreamCommentsQueryOptions(
+    storeId,
+    streamId,
+    options
+  )
+
+  const query = useQuery(queryOptions, queryClient) as UseQueryResult<
+    TData,
+    TError
+  > & { queryKey: DataTag<QueryKey, TData, TError> }
+
+  return { ...query, queryKey: queryOptions.queryKey }
+}
+
+/**
+ * S-057 ẩn bình luận vi phạm: người xem đang mở luồng gỡ bình luận khỏi màn hình. Ẩn lại hoặc bình luận không còn trong bộ nhớ tạm vẫn trả 204.
+ */
+export const sellerLivestreamsHideComment = (
+  storeId: BuyerAccountAddressId,
+  streamId: BuyerAccountAddressId,
+  commentId: BuyerAccountAddressId,
+  options?: SecondParameter<typeof customAxiosInstance>,
+  signal?: AbortSignal
+) => {
+  return customAxiosInstance<void>(
+    {
+      url: `/api/v1/seller/stores/${storeId}/livestreams/${streamId}/comments/${commentId}/hide`,
+      method: "POST",
+      signal,
+    },
+    options
+  )
+}
+
+export const getSellerLivestreamsHideCommentMutationOptions = <
+  TError = CommonErrorResponse,
+  TContext = unknown,
+>(options?: {
+  mutation?: UseMutationOptions<
+    Awaited<ReturnType<typeof sellerLivestreamsHideComment>>,
+    TError,
+    {
+      storeId: BuyerAccountAddressId
+      streamId: BuyerAccountAddressId
+      commentId: BuyerAccountAddressId
+    },
+    TContext
+  >
+  request?: SecondParameter<typeof customAxiosInstance>
+}): UseMutationOptions<
+  Awaited<ReturnType<typeof sellerLivestreamsHideComment>>,
+  TError,
+  {
+    storeId: BuyerAccountAddressId
+    streamId: BuyerAccountAddressId
+    commentId: BuyerAccountAddressId
+  },
+  TContext
+> => {
+  const mutationKey = ["sellerLivestreamsHideComment"]
+  const { mutation: mutationOptions, request: requestOptions } = options
+    ? options.mutation &&
+      "mutationKey" in options.mutation &&
+      options.mutation.mutationKey
+      ? options
+      : { ...options, mutation: { ...options.mutation, mutationKey } }
+    : { mutation: { mutationKey }, request: undefined }
+
+  const mutationFn: MutationFunction<
+    Awaited<ReturnType<typeof sellerLivestreamsHideComment>>,
+    {
+      storeId: BuyerAccountAddressId
+      streamId: BuyerAccountAddressId
+      commentId: BuyerAccountAddressId
+    }
+  > = (props) => {
+    const { storeId, streamId, commentId } = props ?? {}
+
+    return sellerLivestreamsHideComment(
+      storeId,
+      streamId,
+      commentId,
+      requestOptions
+    )
+  }
+
+  return { mutationFn, ...mutationOptions }
+}
+
+export type SellerLivestreamsHideCommentMutationResult = NonNullable<
+  Awaited<ReturnType<typeof sellerLivestreamsHideComment>>
+>
+
+export type SellerLivestreamsHideCommentMutationError = CommonErrorResponse
+
+export const useSellerLivestreamsHideComment = <
+  TError = CommonErrorResponse,
+  TContext = unknown,
+>(
+  options?: {
+    mutation?: UseMutationOptions<
+      Awaited<ReturnType<typeof sellerLivestreamsHideComment>>,
+      TError,
+      {
+        storeId: BuyerAccountAddressId
+        streamId: BuyerAccountAddressId
+        commentId: BuyerAccountAddressId
+      },
+      TContext
+    >
+    request?: SecondParameter<typeof customAxiosInstance>
+  },
+  queryClient?: QueryClient
+): UseMutationResult<
+  Awaited<ReturnType<typeof sellerLivestreamsHideComment>>,
+  TError,
+  {
+    storeId: BuyerAccountAddressId
+    streamId: BuyerAccountAddressId
+    commentId: BuyerAccountAddressId
+  },
+  TContext
+> => {
+  return useMutation(
+    getSellerLivestreamsHideCommentMutationOptions(options),
+    queryClient
+  )
+}
+
+/**
+ * S-058 kết thúc: ngắt luồng đang phát; stream key của phiên hết hiệu lực nên phần mềm phát tự kết nối lại cũng không phát tiếp. Không lưu video. Phiên đã kết thúc trả 409 LIVESTREAM_ENDED.
+ */
+export const sellerLivestreamsEnd = (
+  storeId: BuyerAccountAddressId,
+  streamId: BuyerAccountAddressId,
+  options?: SecondParameter<typeof customAxiosInstance>,
+  signal?: AbortSignal
+) => {
+  return customAxiosInstance<SellerLivestreamsSellerLivestream>(
+    {
+      url: `/api/v1/seller/stores/${storeId}/livestreams/${streamId}/end`,
+      method: "POST",
+      signal,
+    },
+    options
+  )
+}
+
+export const getSellerLivestreamsEndMutationOptions = <
+  TError = CommonErrorResponse,
+  TContext = unknown,
+>(options?: {
+  mutation?: UseMutationOptions<
+    Awaited<ReturnType<typeof sellerLivestreamsEnd>>,
+    TError,
+    { storeId: BuyerAccountAddressId; streamId: BuyerAccountAddressId },
+    TContext
+  >
+  request?: SecondParameter<typeof customAxiosInstance>
+}): UseMutationOptions<
+  Awaited<ReturnType<typeof sellerLivestreamsEnd>>,
+  TError,
+  { storeId: BuyerAccountAddressId; streamId: BuyerAccountAddressId },
+  TContext
+> => {
+  const mutationKey = ["sellerLivestreamsEnd"]
+  const { mutation: mutationOptions, request: requestOptions } = options
+    ? options.mutation &&
+      "mutationKey" in options.mutation &&
+      options.mutation.mutationKey
+      ? options
+      : { ...options, mutation: { ...options.mutation, mutationKey } }
+    : { mutation: { mutationKey }, request: undefined }
+
+  const mutationFn: MutationFunction<
+    Awaited<ReturnType<typeof sellerLivestreamsEnd>>,
+    { storeId: BuyerAccountAddressId; streamId: BuyerAccountAddressId }
+  > = (props) => {
+    const { storeId, streamId } = props ?? {}
+
+    return sellerLivestreamsEnd(storeId, streamId, requestOptions)
+  }
+
+  return { mutationFn, ...mutationOptions }
+}
+
+export type SellerLivestreamsEndMutationResult = NonNullable<
+  Awaited<ReturnType<typeof sellerLivestreamsEnd>>
+>
+
+export type SellerLivestreamsEndMutationError = CommonErrorResponse
+
+export const useSellerLivestreamsEnd = <
+  TError = CommonErrorResponse,
+  TContext = unknown,
+>(
+  options?: {
+    mutation?: UseMutationOptions<
+      Awaited<ReturnType<typeof sellerLivestreamsEnd>>,
+      TError,
+      { storeId: BuyerAccountAddressId; streamId: BuyerAccountAddressId },
+      TContext
+    >
+    request?: SecondParameter<typeof customAxiosInstance>
+  },
+  queryClient?: QueryClient
+): UseMutationResult<
+  Awaited<ReturnType<typeof sellerLivestreamsEnd>>,
+  TError,
+  { storeId: BuyerAccountAddressId; streamId: BuyerAccountAddressId },
+  TContext
+> => {
+  return useMutation(
+    getSellerLivestreamsEndMutationOptions(options),
+    queryClient
+  )
+}
+
+/**
+ * Thông tin phát (server URL, stream key) cho OBS hoặc camera trình duyệt. Phiên đã kết thúc trả 409 LIVESTREAM_ENDED.
+ */
+export const sellerLivestreamsGetIngest = (
+  storeId: BuyerAccountAddressId,
+  streamId: BuyerAccountAddressId,
+  options?: SecondParameter<typeof customAxiosInstance>,
+  signal?: AbortSignal
+) => {
+  return customAxiosInstance<SellerLivestreamsLivestreamIngest>(
+    {
+      url: `/api/v1/seller/stores/${storeId}/livestreams/${streamId}/ingest`,
+      method: "GET",
+      signal,
+    },
+    options
+  )
+}
+
+export const getSellerLivestreamsGetIngestQueryKey = (
+  storeId: BuyerAccountAddressId,
+  streamId: BuyerAccountAddressId
+) => {
+  return [
+    `/api/v1/seller/stores/${storeId}/livestreams/${streamId}/ingest`,
+  ] as const
+}
+
+export const getSellerLivestreamsGetIngestQueryOptions = <
+  TData = Awaited<ReturnType<typeof sellerLivestreamsGetIngest>>,
+  TError = CommonErrorResponse,
+>(
+  storeId: BuyerAccountAddressId,
+  streamId: BuyerAccountAddressId,
+  options?: {
+    query?: Partial<
+      UseQueryOptions<
+        Awaited<ReturnType<typeof sellerLivestreamsGetIngest>>,
+        TError,
+        TData
+      >
+    >
+    request?: SecondParameter<typeof customAxiosInstance>
+  }
+) => {
+  const { query: queryOptions, request: requestOptions } = options ?? {}
+
+  const queryKey =
+    queryOptions?.queryKey ??
+    getSellerLivestreamsGetIngestQueryKey(storeId, streamId)
+
+  const queryFn: QueryFunction<
+    Awaited<ReturnType<typeof sellerLivestreamsGetIngest>>
+  > = ({ signal }) =>
+    sellerLivestreamsGetIngest(storeId, streamId, requestOptions, signal)
+
+  return {
+    queryKey,
+    queryFn,
+    enabled:
+      storeId !== null &&
+      storeId !== undefined &&
+      streamId !== null &&
+      streamId !== undefined,
+    ...queryOptions,
+  } as UseQueryOptions<
+    Awaited<ReturnType<typeof sellerLivestreamsGetIngest>>,
+    TError,
+    TData
+  > & { queryKey: DataTag<QueryKey, TData, TError> }
+}
+
+export type SellerLivestreamsGetIngestQueryResult = NonNullable<
+  Awaited<ReturnType<typeof sellerLivestreamsGetIngest>>
+>
+export type SellerLivestreamsGetIngestQueryError = CommonErrorResponse
+
+export function useSellerLivestreamsGetIngest<
+  TData = Awaited<ReturnType<typeof sellerLivestreamsGetIngest>>,
+  TError = CommonErrorResponse,
+>(
+  storeId: BuyerAccountAddressId,
+  streamId: BuyerAccountAddressId,
+  options: {
+    query: Partial<
+      UseQueryOptions<
+        Awaited<ReturnType<typeof sellerLivestreamsGetIngest>>,
+        TError,
+        TData
+      >
+    > &
+      Pick<
+        DefinedInitialDataOptions<
+          Awaited<ReturnType<typeof sellerLivestreamsGetIngest>>,
+          TError,
+          Awaited<ReturnType<typeof sellerLivestreamsGetIngest>>
+        >,
+        "initialData"
+      >
+    request?: SecondParameter<typeof customAxiosInstance>
+  },
+  queryClient?: QueryClient
+): DefinedUseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, TData, TError>
+}
+export function useSellerLivestreamsGetIngest<
+  TData = Awaited<ReturnType<typeof sellerLivestreamsGetIngest>>,
+  TError = CommonErrorResponse,
+>(
+  storeId: BuyerAccountAddressId,
+  streamId: BuyerAccountAddressId,
+  options?: {
+    query?: Partial<
+      UseQueryOptions<
+        Awaited<ReturnType<typeof sellerLivestreamsGetIngest>>,
+        TError,
+        TData
+      >
+    > &
+      Pick<
+        UndefinedInitialDataOptions<
+          Awaited<ReturnType<typeof sellerLivestreamsGetIngest>>,
+          TError,
+          Awaited<ReturnType<typeof sellerLivestreamsGetIngest>>
+        >,
+        "initialData"
+      >
+    request?: SecondParameter<typeof customAxiosInstance>
+  },
+  queryClient?: QueryClient
+): UseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, TData, TError>
+}
+export function useSellerLivestreamsGetIngest<
+  TData = Awaited<ReturnType<typeof sellerLivestreamsGetIngest>>,
+  TError = CommonErrorResponse,
+>(
+  storeId: BuyerAccountAddressId,
+  streamId: BuyerAccountAddressId,
+  options?: {
+    query?: Partial<
+      UseQueryOptions<
+        Awaited<ReturnType<typeof sellerLivestreamsGetIngest>>,
+        TError,
+        TData
+      >
+    >
+    request?: SecondParameter<typeof customAxiosInstance>
+  },
+  queryClient?: QueryClient
+): UseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, TData, TError>
+}
+
+export function useSellerLivestreamsGetIngest<
+  TData = Awaited<ReturnType<typeof sellerLivestreamsGetIngest>>,
+  TError = CommonErrorResponse,
+>(
+  storeId: BuyerAccountAddressId,
+  streamId: BuyerAccountAddressId,
+  options?: {
+    query?: Partial<
+      UseQueryOptions<
+        Awaited<ReturnType<typeof sellerLivestreamsGetIngest>>,
+        TError,
+        TData
+      >
+    >
+    request?: SecondParameter<typeof customAxiosInstance>
+  },
+  queryClient?: QueryClient
+): UseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, TData, TError>
+} {
+  const queryOptions = getSellerLivestreamsGetIngestQueryOptions(
+    storeId,
+    streamId,
+    options
+  )
+
+  const query = useQuery(queryOptions, queryClient) as UseQueryResult<
+    TData,
+    TError
+  > & { queryKey: DataTag<QueryKey, TData, TError> }
+
+  return { ...query, queryKey: queryOptions.queryKey }
+}
+
+/**
+ * S-056 thay danh sách sản phẩm và sản phẩm ghim. Sản phẩm sai cửa hàng, đã xóa hoặc không hiển thị trả 400; phiên đã kết thúc trả 409.
+ */
+export const sellerLivestreamsSetProducts = (
+  storeId: BuyerAccountAddressId,
+  streamId: BuyerAccountAddressId,
+  sellerLivestreamsLivestreamProductsInput: SellerLivestreamsLivestreamProductsInput,
+  options?: SecondParameter<typeof customAxiosInstance>,
+  signal?: AbortSignal
+) => {
+  return customAxiosInstance<SellerLivestreamsSellerLivestream>(
+    {
+      url: `/api/v1/seller/stores/${storeId}/livestreams/${streamId}/products`,
+      method: "PUT",
+      headers: { "Content-Type": "application/json" },
+      data: sellerLivestreamsLivestreamProductsInput,
+      signal,
+    },
+    options
+  )
+}
+
+export const getSellerLivestreamsSetProductsMutationOptions = <
+  TError = CommonErrorResponse,
+  TContext = unknown,
+>(options?: {
+  mutation?: UseMutationOptions<
+    Awaited<ReturnType<typeof sellerLivestreamsSetProducts>>,
+    TError,
+    {
+      storeId: BuyerAccountAddressId
+      streamId: BuyerAccountAddressId
+      data: SellerLivestreamsLivestreamProductsInput
+    },
+    TContext
+  >
+  request?: SecondParameter<typeof customAxiosInstance>
+}): UseMutationOptions<
+  Awaited<ReturnType<typeof sellerLivestreamsSetProducts>>,
+  TError,
+  {
+    storeId: BuyerAccountAddressId
+    streamId: BuyerAccountAddressId
+    data: SellerLivestreamsLivestreamProductsInput
+  },
+  TContext
+> => {
+  const mutationKey = ["sellerLivestreamsSetProducts"]
+  const { mutation: mutationOptions, request: requestOptions } = options
+    ? options.mutation &&
+      "mutationKey" in options.mutation &&
+      options.mutation.mutationKey
+      ? options
+      : { ...options, mutation: { ...options.mutation, mutationKey } }
+    : { mutation: { mutationKey }, request: undefined }
+
+  const mutationFn: MutationFunction<
+    Awaited<ReturnType<typeof sellerLivestreamsSetProducts>>,
+    {
+      storeId: BuyerAccountAddressId
+      streamId: BuyerAccountAddressId
+      data: SellerLivestreamsLivestreamProductsInput
+    }
+  > = (props) => {
+    const { storeId, streamId, data } = props ?? {}
+
+    return sellerLivestreamsSetProducts(storeId, streamId, data, requestOptions)
+  }
+
+  return { mutationFn, ...mutationOptions }
+}
+
+export type SellerLivestreamsSetProductsMutationResult = NonNullable<
+  Awaited<ReturnType<typeof sellerLivestreamsSetProducts>>
+>
+export type SellerLivestreamsSetProductsMutationBody =
+  SellerLivestreamsLivestreamProductsInput
+export type SellerLivestreamsSetProductsMutationError = CommonErrorResponse
+
+export const useSellerLivestreamsSetProducts = <
+  TError = CommonErrorResponse,
+  TContext = unknown,
+>(
+  options?: {
+    mutation?: UseMutationOptions<
+      Awaited<ReturnType<typeof sellerLivestreamsSetProducts>>,
+      TError,
+      {
+        storeId: BuyerAccountAddressId
+        streamId: BuyerAccountAddressId
+        data: SellerLivestreamsLivestreamProductsInput
+      },
+      TContext
+    >
+    request?: SecondParameter<typeof customAxiosInstance>
+  },
+  queryClient?: QueryClient
+): UseMutationResult<
+  Awaited<ReturnType<typeof sellerLivestreamsSetProducts>>,
+  TError,
+  {
+    storeId: BuyerAccountAddressId
+    streamId: BuyerAccountAddressId
+    data: SellerLivestreamsLivestreamProductsInput
+  },
+  TContext
+> => {
+  return useMutation(
+    getSellerLivestreamsSetProductsMutationOptions(options),
+    queryClient
+  )
+}
+
+/**
+ * S-055 bắt đầu: yêu cầu máy chủ media đã nhận luồng (409 STREAM_NOT_RECEIVED nếu chưa). Luồng cao hơn 720p bị ngắt và trả 409 STREAM_QUALITY_EXCEEDED. Gọi lại khi đang phát trả phiên hiện tại.
+ */
+export const sellerLivestreamsStart = (
+  storeId: BuyerAccountAddressId,
+  streamId: BuyerAccountAddressId,
+  options?: SecondParameter<typeof customAxiosInstance>,
+  signal?: AbortSignal
+) => {
+  return customAxiosInstance<SellerLivestreamsSellerLivestream>(
+    {
+      url: `/api/v1/seller/stores/${storeId}/livestreams/${streamId}/start`,
+      method: "POST",
+      signal,
+    },
+    options
+  )
+}
+
+export const getSellerLivestreamsStartMutationOptions = <
+  TError = CommonErrorResponse,
+  TContext = unknown,
+>(options?: {
+  mutation?: UseMutationOptions<
+    Awaited<ReturnType<typeof sellerLivestreamsStart>>,
+    TError,
+    { storeId: BuyerAccountAddressId; streamId: BuyerAccountAddressId },
+    TContext
+  >
+  request?: SecondParameter<typeof customAxiosInstance>
+}): UseMutationOptions<
+  Awaited<ReturnType<typeof sellerLivestreamsStart>>,
+  TError,
+  { storeId: BuyerAccountAddressId; streamId: BuyerAccountAddressId },
+  TContext
+> => {
+  const mutationKey = ["sellerLivestreamsStart"]
+  const { mutation: mutationOptions, request: requestOptions } = options
+    ? options.mutation &&
+      "mutationKey" in options.mutation &&
+      options.mutation.mutationKey
+      ? options
+      : { ...options, mutation: { ...options.mutation, mutationKey } }
+    : { mutation: { mutationKey }, request: undefined }
+
+  const mutationFn: MutationFunction<
+    Awaited<ReturnType<typeof sellerLivestreamsStart>>,
+    { storeId: BuyerAccountAddressId; streamId: BuyerAccountAddressId }
+  > = (props) => {
+    const { storeId, streamId } = props ?? {}
+
+    return sellerLivestreamsStart(storeId, streamId, requestOptions)
+  }
+
+  return { mutationFn, ...mutationOptions }
+}
+
+export type SellerLivestreamsStartMutationResult = NonNullable<
+  Awaited<ReturnType<typeof sellerLivestreamsStart>>
+>
+
+export type SellerLivestreamsStartMutationError = CommonErrorResponse
+
+export const useSellerLivestreamsStart = <
+  TError = CommonErrorResponse,
+  TContext = unknown,
+>(
+  options?: {
+    mutation?: UseMutationOptions<
+      Awaited<ReturnType<typeof sellerLivestreamsStart>>,
+      TError,
+      { storeId: BuyerAccountAddressId; streamId: BuyerAccountAddressId },
+      TContext
+    >
+    request?: SecondParameter<typeof customAxiosInstance>
+  },
+  queryClient?: QueryClient
+): UseMutationResult<
+  Awaited<ReturnType<typeof sellerLivestreamsStart>>,
+  TError,
+  { storeId: BuyerAccountAddressId; streamId: BuyerAccountAddressId },
+  TContext
+> => {
+  return useMutation(
+    getSellerLivestreamsStartMutationOptions(options),
+    queryClient
+  )
+}
+
+/**
  * S-062 hiệu quả voucher theo kỳ và số video ngắn hiện có; không có chỉ số lượt xem (R-23), livestream hoãn theo R-18.
  */
 export const sellerMarketingAnalyticsGetMarketing = (
@@ -17900,7 +20056,7 @@ export const useStoreVouchersEnd = <
 }
 
 /**
- * S-064: số dư khả dụng, tiền tạm giữ và trạng thái ví của người bán trong phiên. Chưa có ví thì trả 200 với available = 0 (R-22).
+ * S-064: số dư khả dụng, tiền tạm giữ, trạng thái ví và mã PIN của người bán trong phiên. Chưa có ví thì trả 200 với available = 0 (R-22).
  */
 export const sellerWalletGetSummary = (
   options?: SecondParameter<typeof customAxiosInstance>,
@@ -18046,6 +20202,264 @@ export function useSellerWalletGetSummary<
   > & { queryKey: DataTag<QueryKey, TData, TError> }
 
   return { ...query, queryKey: queryOptions.queryKey }
+}
+
+/**
+ * Đặt hoặc đổi mã PIN ví người bán. Tạo bản ghi ví nếu chưa có.
+ */
+export const sellerWalletSetPin = (
+  shopWalletWalletPinInput: ShopWalletWalletPinInput,
+  options?: SecondParameter<typeof customAxiosInstance>,
+  signal?: AbortSignal
+) => {
+  return customAxiosInstance<void>(
+    {
+      url: `/api/v1/seller/wallet/pin`,
+      method: "PUT",
+      headers: { "Content-Type": "application/json" },
+      data: shopWalletWalletPinInput,
+      signal,
+    },
+    options
+  )
+}
+
+export const getSellerWalletSetPinMutationOptions = <
+  TError = CommonErrorResponse,
+  TContext = unknown,
+>(options?: {
+  mutation?: UseMutationOptions<
+    Awaited<ReturnType<typeof sellerWalletSetPin>>,
+    TError,
+    { data: ShopWalletWalletPinInput },
+    TContext
+  >
+  request?: SecondParameter<typeof customAxiosInstance>
+}): UseMutationOptions<
+  Awaited<ReturnType<typeof sellerWalletSetPin>>,
+  TError,
+  { data: ShopWalletWalletPinInput },
+  TContext
+> => {
+  const mutationKey = ["sellerWalletSetPin"]
+  const { mutation: mutationOptions, request: requestOptions } = options
+    ? options.mutation &&
+      "mutationKey" in options.mutation &&
+      options.mutation.mutationKey
+      ? options
+      : { ...options, mutation: { ...options.mutation, mutationKey } }
+    : { mutation: { mutationKey }, request: undefined }
+
+  const mutationFn: MutationFunction<
+    Awaited<ReturnType<typeof sellerWalletSetPin>>,
+    { data: ShopWalletWalletPinInput }
+  > = (props) => {
+    const { data } = props ?? {}
+
+    return sellerWalletSetPin(data, requestOptions)
+  }
+
+  return { mutationFn, ...mutationOptions }
+}
+
+export type SellerWalletSetPinMutationResult = NonNullable<
+  Awaited<ReturnType<typeof sellerWalletSetPin>>
+>
+export type SellerWalletSetPinMutationBody = ShopWalletWalletPinInput
+export type SellerWalletSetPinMutationError = CommonErrorResponse
+
+export const useSellerWalletSetPin = <
+  TError = CommonErrorResponse,
+  TContext = unknown,
+>(
+  options?: {
+    mutation?: UseMutationOptions<
+      Awaited<ReturnType<typeof sellerWalletSetPin>>,
+      TError,
+      { data: ShopWalletWalletPinInput },
+      TContext
+    >
+    request?: SecondParameter<typeof customAxiosInstance>
+  },
+  queryClient?: QueryClient
+): UseMutationResult<
+  Awaited<ReturnType<typeof sellerWalletSetPin>>,
+  TError,
+  { data: ShopWalletWalletPinInput },
+  TContext
+> => {
+  return useMutation(getSellerWalletSetPinMutationOptions(options), queryClient)
+}
+
+/**
+ * Quên mã PIN: gửi mã xác nhận 6 số tới email tài khoản người bán. Tối đa 1 lần mỗi phút (429); 503 khi chưa cấu hình gửi email.
+ */
+export const sellerWalletRequestPinRecovery = (
+  options?: SecondParameter<typeof customAxiosInstance>,
+  signal?: AbortSignal
+) => {
+  return customAxiosInstance<void>(
+    { url: `/api/v1/seller/wallet/pin/recovery`, method: "POST", signal },
+    options
+  )
+}
+
+export const getSellerWalletRequestPinRecoveryMutationOptions = <
+  TError = CommonErrorResponse,
+  TContext = unknown,
+>(options?: {
+  mutation?: UseMutationOptions<
+    Awaited<ReturnType<typeof sellerWalletRequestPinRecovery>>,
+    TError,
+    void,
+    TContext
+  >
+  request?: SecondParameter<typeof customAxiosInstance>
+}): UseMutationOptions<
+  Awaited<ReturnType<typeof sellerWalletRequestPinRecovery>>,
+  TError,
+  void,
+  TContext
+> => {
+  const mutationKey = ["sellerWalletRequestPinRecovery"]
+  const { mutation: mutationOptions, request: requestOptions } = options
+    ? options.mutation &&
+      "mutationKey" in options.mutation &&
+      options.mutation.mutationKey
+      ? options
+      : { ...options, mutation: { ...options.mutation, mutationKey } }
+    : { mutation: { mutationKey }, request: undefined }
+
+  const mutationFn: MutationFunction<
+    Awaited<ReturnType<typeof sellerWalletRequestPinRecovery>>,
+    void
+  > = () => {
+    return sellerWalletRequestPinRecovery(requestOptions)
+  }
+
+  return { mutationFn, ...mutationOptions }
+}
+
+export type SellerWalletRequestPinRecoveryMutationResult = NonNullable<
+  Awaited<ReturnType<typeof sellerWalletRequestPinRecovery>>
+>
+
+export type SellerWalletRequestPinRecoveryMutationError = CommonErrorResponse
+
+export const useSellerWalletRequestPinRecovery = <
+  TError = CommonErrorResponse,
+  TContext = unknown,
+>(
+  options?: {
+    mutation?: UseMutationOptions<
+      Awaited<ReturnType<typeof sellerWalletRequestPinRecovery>>,
+      TError,
+      void,
+      TContext
+    >
+    request?: SecondParameter<typeof customAxiosInstance>
+  },
+  queryClient?: QueryClient
+): UseMutationResult<
+  Awaited<ReturnType<typeof sellerWalletRequestPinRecovery>>,
+  TError,
+  void,
+  TContext
+> => {
+  return useMutation(
+    getSellerWalletRequestPinRecoveryMutationOptions(options),
+    queryClient
+  )
+}
+
+/**
+ * Đặt mã PIN mới bằng mã xác nhận email. Mã sai hoặc hết hạn trả 400 INVALID_RECOVERY_CODE.
+ */
+export const sellerWalletResetPin = (
+  shopWalletWalletPinResetInput: ShopWalletWalletPinResetInput,
+  options?: SecondParameter<typeof customAxiosInstance>,
+  signal?: AbortSignal
+) => {
+  return customAxiosInstance<void>(
+    {
+      url: `/api/v1/seller/wallet/pin/reset`,
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      data: shopWalletWalletPinResetInput,
+      signal,
+    },
+    options
+  )
+}
+
+export const getSellerWalletResetPinMutationOptions = <
+  TError = CommonErrorResponse,
+  TContext = unknown,
+>(options?: {
+  mutation?: UseMutationOptions<
+    Awaited<ReturnType<typeof sellerWalletResetPin>>,
+    TError,
+    { data: ShopWalletWalletPinResetInput },
+    TContext
+  >
+  request?: SecondParameter<typeof customAxiosInstance>
+}): UseMutationOptions<
+  Awaited<ReturnType<typeof sellerWalletResetPin>>,
+  TError,
+  { data: ShopWalletWalletPinResetInput },
+  TContext
+> => {
+  const mutationKey = ["sellerWalletResetPin"]
+  const { mutation: mutationOptions, request: requestOptions } = options
+    ? options.mutation &&
+      "mutationKey" in options.mutation &&
+      options.mutation.mutationKey
+      ? options
+      : { ...options, mutation: { ...options.mutation, mutationKey } }
+    : { mutation: { mutationKey }, request: undefined }
+
+  const mutationFn: MutationFunction<
+    Awaited<ReturnType<typeof sellerWalletResetPin>>,
+    { data: ShopWalletWalletPinResetInput }
+  > = (props) => {
+    const { data } = props ?? {}
+
+    return sellerWalletResetPin(data, requestOptions)
+  }
+
+  return { mutationFn, ...mutationOptions }
+}
+
+export type SellerWalletResetPinMutationResult = NonNullable<
+  Awaited<ReturnType<typeof sellerWalletResetPin>>
+>
+export type SellerWalletResetPinMutationBody = ShopWalletWalletPinResetInput
+export type SellerWalletResetPinMutationError = CommonErrorResponse
+
+export const useSellerWalletResetPin = <
+  TError = CommonErrorResponse,
+  TContext = unknown,
+>(
+  options?: {
+    mutation?: UseMutationOptions<
+      Awaited<ReturnType<typeof sellerWalletResetPin>>,
+      TError,
+      { data: ShopWalletWalletPinResetInput },
+      TContext
+    >
+    request?: SecondParameter<typeof customAxiosInstance>
+  },
+  queryClient?: QueryClient
+): UseMutationResult<
+  Awaited<ReturnType<typeof sellerWalletResetPin>>,
+  TError,
+  { data: ShopWalletWalletPinResetInput },
+  TContext
+> => {
+  return useMutation(
+    getSellerWalletResetPinMutationOptions(options),
+    queryClient
+  )
 }
 
 /**
@@ -18209,6 +20623,430 @@ export function useSellerWalletListTransactions<
 } {
   const queryOptions = getSellerWalletListTransactionsQueryOptions(
     params,
+    options
+  )
+
+  const query = useQuery(queryOptions, queryClient) as UseQueryResult<
+    TData,
+    TError
+  > & { queryKey: DataTag<QueryKey, TData, TError> }
+
+  return { ...query, queryKey: queryOptions.queryKey }
+}
+
+/**
+ * Rút số dư khả dụng về tài khoản ngân hàng, xác thực bằng mã PIN. Tiền tạm giữ không rút được. Bản dev giả lập chuyển khoản thành công tức thì.
+ */
+export const sellerWalletWithdraw = (
+  shopWalletWithdrawalInput: ShopWalletWithdrawalInput,
+  options?: SecondParameter<typeof customAxiosInstance>,
+  signal?: AbortSignal
+) => {
+  return customAxiosInstance<ShopWalletWithdrawalResult>(
+    {
+      url: `/api/v1/seller/wallet/withdrawals`,
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      data: shopWalletWithdrawalInput,
+      signal,
+    },
+    options
+  )
+}
+
+export const getSellerWalletWithdrawMutationOptions = <
+  TError = CommonErrorResponse,
+  TContext = unknown,
+>(options?: {
+  mutation?: UseMutationOptions<
+    Awaited<ReturnType<typeof sellerWalletWithdraw>>,
+    TError,
+    { data: ShopWalletWithdrawalInput },
+    TContext
+  >
+  request?: SecondParameter<typeof customAxiosInstance>
+}): UseMutationOptions<
+  Awaited<ReturnType<typeof sellerWalletWithdraw>>,
+  TError,
+  { data: ShopWalletWithdrawalInput },
+  TContext
+> => {
+  const mutationKey = ["sellerWalletWithdraw"]
+  const { mutation: mutationOptions, request: requestOptions } = options
+    ? options.mutation &&
+      "mutationKey" in options.mutation &&
+      options.mutation.mutationKey
+      ? options
+      : { ...options, mutation: { ...options.mutation, mutationKey } }
+    : { mutation: { mutationKey }, request: undefined }
+
+  const mutationFn: MutationFunction<
+    Awaited<ReturnType<typeof sellerWalletWithdraw>>,
+    { data: ShopWalletWithdrawalInput }
+  > = (props) => {
+    const { data } = props ?? {}
+
+    return sellerWalletWithdraw(data, requestOptions)
+  }
+
+  return { mutationFn, ...mutationOptions }
+}
+
+export type SellerWalletWithdrawMutationResult = NonNullable<
+  Awaited<ReturnType<typeof sellerWalletWithdraw>>
+>
+export type SellerWalletWithdrawMutationBody = ShopWalletWithdrawalInput
+export type SellerWalletWithdrawMutationError = CommonErrorResponse
+
+export const useSellerWalletWithdraw = <
+  TError = CommonErrorResponse,
+  TContext = unknown,
+>(
+  options?: {
+    mutation?: UseMutationOptions<
+      Awaited<ReturnType<typeof sellerWalletWithdraw>>,
+      TError,
+      { data: ShopWalletWithdrawalInput },
+      TContext
+    >
+    request?: SecondParameter<typeof customAxiosInstance>
+  },
+  queryClient?: QueryClient
+): UseMutationResult<
+  Awaited<ReturnType<typeof sellerWalletWithdraw>>,
+  TError,
+  { data: ShopWalletWithdrawalInput },
+  TContext
+> => {
+  return useMutation(
+    getSellerWalletWithdrawMutationOptions(options),
+    queryClient
+  )
+}
+
+/**
+ * C-070: video mới đăng trước (createdAt giảm dần, videoId giảm dần). Lọc theo gian hàng khi có storeId.
+ */
+export const publicShortVideosListShortVideos = (
+  params?: PublicShortVideosListShortVideosParams,
+  options?: SecondParameter<typeof customAxiosInstance>,
+  signal?: AbortSignal
+) => {
+  return customAxiosInstance<ShopShortVideosPublicShortVideoPage>(
+    { url: `/api/v1/short-videos`, method: "GET", params, signal },
+    options
+  )
+}
+
+export const getPublicShortVideosListShortVideosQueryKey = (
+  params?: PublicShortVideosListShortVideosParams
+) => {
+  return [`/api/v1/short-videos`, ...(params ? [params] : [])] as const
+}
+
+export const getPublicShortVideosListShortVideosQueryOptions = <
+  TData = Awaited<ReturnType<typeof publicShortVideosListShortVideos>>,
+  TError = CommonErrorResponse,
+>(
+  params?: PublicShortVideosListShortVideosParams,
+  options?: {
+    query?: Partial<
+      UseQueryOptions<
+        Awaited<ReturnType<typeof publicShortVideosListShortVideos>>,
+        TError,
+        TData
+      >
+    >
+    request?: SecondParameter<typeof customAxiosInstance>
+  }
+) => {
+  const { query: queryOptions, request: requestOptions } = options ?? {}
+
+  const queryKey =
+    queryOptions?.queryKey ??
+    getPublicShortVideosListShortVideosQueryKey(params)
+
+  const queryFn: QueryFunction<
+    Awaited<ReturnType<typeof publicShortVideosListShortVideos>>
+  > = ({ signal }) =>
+    publicShortVideosListShortVideos(params, requestOptions, signal)
+
+  return { queryKey, queryFn, ...queryOptions } as UseQueryOptions<
+    Awaited<ReturnType<typeof publicShortVideosListShortVideos>>,
+    TError,
+    TData
+  > & { queryKey: DataTag<QueryKey, TData, TError> }
+}
+
+export type PublicShortVideosListShortVideosQueryResult = NonNullable<
+  Awaited<ReturnType<typeof publicShortVideosListShortVideos>>
+>
+export type PublicShortVideosListShortVideosQueryError = CommonErrorResponse
+
+export function usePublicShortVideosListShortVideos<
+  TData = Awaited<ReturnType<typeof publicShortVideosListShortVideos>>,
+  TError = CommonErrorResponse,
+>(
+  params: undefined | PublicShortVideosListShortVideosParams,
+  options: {
+    query: Partial<
+      UseQueryOptions<
+        Awaited<ReturnType<typeof publicShortVideosListShortVideos>>,
+        TError,
+        TData
+      >
+    > &
+      Pick<
+        DefinedInitialDataOptions<
+          Awaited<ReturnType<typeof publicShortVideosListShortVideos>>,
+          TError,
+          Awaited<ReturnType<typeof publicShortVideosListShortVideos>>
+        >,
+        "initialData"
+      >
+    request?: SecondParameter<typeof customAxiosInstance>
+  },
+  queryClient?: QueryClient
+): DefinedUseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, TData, TError>
+}
+export function usePublicShortVideosListShortVideos<
+  TData = Awaited<ReturnType<typeof publicShortVideosListShortVideos>>,
+  TError = CommonErrorResponse,
+>(
+  params?: PublicShortVideosListShortVideosParams,
+  options?: {
+    query?: Partial<
+      UseQueryOptions<
+        Awaited<ReturnType<typeof publicShortVideosListShortVideos>>,
+        TError,
+        TData
+      >
+    > &
+      Pick<
+        UndefinedInitialDataOptions<
+          Awaited<ReturnType<typeof publicShortVideosListShortVideos>>,
+          TError,
+          Awaited<ReturnType<typeof publicShortVideosListShortVideos>>
+        >,
+        "initialData"
+      >
+    request?: SecondParameter<typeof customAxiosInstance>
+  },
+  queryClient?: QueryClient
+): UseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, TData, TError>
+}
+export function usePublicShortVideosListShortVideos<
+  TData = Awaited<ReturnType<typeof publicShortVideosListShortVideos>>,
+  TError = CommonErrorResponse,
+>(
+  params?: PublicShortVideosListShortVideosParams,
+  options?: {
+    query?: Partial<
+      UseQueryOptions<
+        Awaited<ReturnType<typeof publicShortVideosListShortVideos>>,
+        TError,
+        TData
+      >
+    >
+    request?: SecondParameter<typeof customAxiosInstance>
+  },
+  queryClient?: QueryClient
+): UseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, TData, TError>
+}
+
+export function usePublicShortVideosListShortVideos<
+  TData = Awaited<ReturnType<typeof publicShortVideosListShortVideos>>,
+  TError = CommonErrorResponse,
+>(
+  params?: PublicShortVideosListShortVideosParams,
+  options?: {
+    query?: Partial<
+      UseQueryOptions<
+        Awaited<ReturnType<typeof publicShortVideosListShortVideos>>,
+        TError,
+        TData
+      >
+    >
+    request?: SecondParameter<typeof customAxiosInstance>
+  },
+  queryClient?: QueryClient
+): UseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, TData, TError>
+} {
+  const queryOptions = getPublicShortVideosListShortVideosQueryOptions(
+    params,
+    options
+  )
+
+  const query = useQuery(queryOptions, queryClient) as UseQueryResult<
+    TData,
+    TError
+  > & { queryKey: DataTag<QueryKey, TData, TError> }
+
+  return { ...query, queryKey: queryOptions.queryKey }
+}
+
+/**
+ * C-071: chi tiết video để xem. Video đã gỡ hoặc gian hàng không công khai trả 404.
+ */
+export const publicShortVideosGetShortVideo = (
+  videoId: BuyerAccountAddressId,
+  options?: SecondParameter<typeof customAxiosInstance>,
+  signal?: AbortSignal
+) => {
+  return customAxiosInstance<ShopShortVideosPublicShortVideo>(
+    { url: `/api/v1/short-videos/${videoId}`, method: "GET", signal },
+    options
+  )
+}
+
+export const getPublicShortVideosGetShortVideoQueryKey = (
+  videoId: BuyerAccountAddressId
+) => {
+  return [`/api/v1/short-videos/${videoId}`] as const
+}
+
+export const getPublicShortVideosGetShortVideoQueryOptions = <
+  TData = Awaited<ReturnType<typeof publicShortVideosGetShortVideo>>,
+  TError = CommonErrorResponse,
+>(
+  videoId: BuyerAccountAddressId,
+  options?: {
+    query?: Partial<
+      UseQueryOptions<
+        Awaited<ReturnType<typeof publicShortVideosGetShortVideo>>,
+        TError,
+        TData
+      >
+    >
+    request?: SecondParameter<typeof customAxiosInstance>
+  }
+) => {
+  const { query: queryOptions, request: requestOptions } = options ?? {}
+
+  const queryKey =
+    queryOptions?.queryKey ?? getPublicShortVideosGetShortVideoQueryKey(videoId)
+
+  const queryFn: QueryFunction<
+    Awaited<ReturnType<typeof publicShortVideosGetShortVideo>>
+  > = ({ signal }) =>
+    publicShortVideosGetShortVideo(videoId, requestOptions, signal)
+
+  return {
+    queryKey,
+    queryFn,
+    enabled: videoId !== null && videoId !== undefined,
+    ...queryOptions,
+  } as UseQueryOptions<
+    Awaited<ReturnType<typeof publicShortVideosGetShortVideo>>,
+    TError,
+    TData
+  > & { queryKey: DataTag<QueryKey, TData, TError> }
+}
+
+export type PublicShortVideosGetShortVideoQueryResult = NonNullable<
+  Awaited<ReturnType<typeof publicShortVideosGetShortVideo>>
+>
+export type PublicShortVideosGetShortVideoQueryError = CommonErrorResponse
+
+export function usePublicShortVideosGetShortVideo<
+  TData = Awaited<ReturnType<typeof publicShortVideosGetShortVideo>>,
+  TError = CommonErrorResponse,
+>(
+  videoId: BuyerAccountAddressId,
+  options: {
+    query: Partial<
+      UseQueryOptions<
+        Awaited<ReturnType<typeof publicShortVideosGetShortVideo>>,
+        TError,
+        TData
+      >
+    > &
+      Pick<
+        DefinedInitialDataOptions<
+          Awaited<ReturnType<typeof publicShortVideosGetShortVideo>>,
+          TError,
+          Awaited<ReturnType<typeof publicShortVideosGetShortVideo>>
+        >,
+        "initialData"
+      >
+    request?: SecondParameter<typeof customAxiosInstance>
+  },
+  queryClient?: QueryClient
+): DefinedUseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, TData, TError>
+}
+export function usePublicShortVideosGetShortVideo<
+  TData = Awaited<ReturnType<typeof publicShortVideosGetShortVideo>>,
+  TError = CommonErrorResponse,
+>(
+  videoId: BuyerAccountAddressId,
+  options?: {
+    query?: Partial<
+      UseQueryOptions<
+        Awaited<ReturnType<typeof publicShortVideosGetShortVideo>>,
+        TError,
+        TData
+      >
+    > &
+      Pick<
+        UndefinedInitialDataOptions<
+          Awaited<ReturnType<typeof publicShortVideosGetShortVideo>>,
+          TError,
+          Awaited<ReturnType<typeof publicShortVideosGetShortVideo>>
+        >,
+        "initialData"
+      >
+    request?: SecondParameter<typeof customAxiosInstance>
+  },
+  queryClient?: QueryClient
+): UseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, TData, TError>
+}
+export function usePublicShortVideosGetShortVideo<
+  TData = Awaited<ReturnType<typeof publicShortVideosGetShortVideo>>,
+  TError = CommonErrorResponse,
+>(
+  videoId: BuyerAccountAddressId,
+  options?: {
+    query?: Partial<
+      UseQueryOptions<
+        Awaited<ReturnType<typeof publicShortVideosGetShortVideo>>,
+        TError,
+        TData
+      >
+    >
+    request?: SecondParameter<typeof customAxiosInstance>
+  },
+  queryClient?: QueryClient
+): UseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, TData, TError>
+}
+
+export function usePublicShortVideosGetShortVideo<
+  TData = Awaited<ReturnType<typeof publicShortVideosGetShortVideo>>,
+  TError = CommonErrorResponse,
+>(
+  videoId: BuyerAccountAddressId,
+  options?: {
+    query?: Partial<
+      UseQueryOptions<
+        Awaited<ReturnType<typeof publicShortVideosGetShortVideo>>,
+        TError,
+        TData
+      >
+    >
+    request?: SecondParameter<typeof customAxiosInstance>
+  },
+  queryClient?: QueryClient
+): UseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, TData, TError>
+} {
+  const queryOptions = getPublicShortVideosGetShortVideoQueryOptions(
+    videoId,
     options
   )
 
@@ -19615,7 +22453,7 @@ export const useShopUploadsCreateUploadSignature = <
 }
 
 /**
- * C-060: số dư và trạng thái Ví Anhà của người mua trong phiên. Chưa có ví thì trả 200 với available = 0, không trả 404 (R-22).
+ * C-060: số dư, trạng thái và mã PIN Ví Anhà của người mua trong phiên. Chưa có ví thì trả 200 với available = 0, không trả 404 (R-22).
  */
 export const buyerWalletGetSummary = (
   options?: SecondParameter<typeof customAxiosInstance>,
@@ -19754,6 +22592,526 @@ export function useBuyerWalletGetSummary<
   queryKey: DataTag<QueryKey, TData, TError>
 } {
   const queryOptions = getBuyerWalletGetSummaryQueryOptions(options)
+
+  const query = useQuery(queryOptions, queryClient) as UseQueryResult<
+    TData,
+    TError
+  > & { queryKey: DataTag<QueryKey, TData, TError> }
+
+  return { ...query, queryKey: queryOptions.queryKey }
+}
+
+/**
+ * Đặt hoặc đổi mã PIN ví. Tạo bản ghi ví nếu chưa có.
+ */
+export const buyerWalletSetPin = (
+  shopWalletWalletPinInput: ShopWalletWalletPinInput,
+  options?: SecondParameter<typeof customAxiosInstance>,
+  signal?: AbortSignal
+) => {
+  return customAxiosInstance<void>(
+    {
+      url: `/api/v1/wallet/pin`,
+      method: "PUT",
+      headers: { "Content-Type": "application/json" },
+      data: shopWalletWalletPinInput,
+      signal,
+    },
+    options
+  )
+}
+
+export const getBuyerWalletSetPinMutationOptions = <
+  TError = CommonErrorResponse,
+  TContext = unknown,
+>(options?: {
+  mutation?: UseMutationOptions<
+    Awaited<ReturnType<typeof buyerWalletSetPin>>,
+    TError,
+    { data: ShopWalletWalletPinInput },
+    TContext
+  >
+  request?: SecondParameter<typeof customAxiosInstance>
+}): UseMutationOptions<
+  Awaited<ReturnType<typeof buyerWalletSetPin>>,
+  TError,
+  { data: ShopWalletWalletPinInput },
+  TContext
+> => {
+  const mutationKey = ["buyerWalletSetPin"]
+  const { mutation: mutationOptions, request: requestOptions } = options
+    ? options.mutation &&
+      "mutationKey" in options.mutation &&
+      options.mutation.mutationKey
+      ? options
+      : { ...options, mutation: { ...options.mutation, mutationKey } }
+    : { mutation: { mutationKey }, request: undefined }
+
+  const mutationFn: MutationFunction<
+    Awaited<ReturnType<typeof buyerWalletSetPin>>,
+    { data: ShopWalletWalletPinInput }
+  > = (props) => {
+    const { data } = props ?? {}
+
+    return buyerWalletSetPin(data, requestOptions)
+  }
+
+  return { mutationFn, ...mutationOptions }
+}
+
+export type BuyerWalletSetPinMutationResult = NonNullable<
+  Awaited<ReturnType<typeof buyerWalletSetPin>>
+>
+export type BuyerWalletSetPinMutationBody = ShopWalletWalletPinInput
+export type BuyerWalletSetPinMutationError = CommonErrorResponse
+
+export const useBuyerWalletSetPin = <
+  TError = CommonErrorResponse,
+  TContext = unknown,
+>(
+  options?: {
+    mutation?: UseMutationOptions<
+      Awaited<ReturnType<typeof buyerWalletSetPin>>,
+      TError,
+      { data: ShopWalletWalletPinInput },
+      TContext
+    >
+    request?: SecondParameter<typeof customAxiosInstance>
+  },
+  queryClient?: QueryClient
+): UseMutationResult<
+  Awaited<ReturnType<typeof buyerWalletSetPin>>,
+  TError,
+  { data: ShopWalletWalletPinInput },
+  TContext
+> => {
+  return useMutation(getBuyerWalletSetPinMutationOptions(options), queryClient)
+}
+
+/**
+ * Quên mã PIN: gửi mã xác nhận 6 số tới email tài khoản trong phiên. Tối đa 1 lần mỗi phút (429 TOO_MANY_REQUESTS); 503 RECOVERY_UNAVAILABLE khi chưa cấu hình gửi email.
+ */
+export const buyerWalletRequestPinRecovery = (
+  options?: SecondParameter<typeof customAxiosInstance>,
+  signal?: AbortSignal
+) => {
+  return customAxiosInstance<void>(
+    { url: `/api/v1/wallet/pin/recovery`, method: "POST", signal },
+    options
+  )
+}
+
+export const getBuyerWalletRequestPinRecoveryMutationOptions = <
+  TError = CommonErrorResponse,
+  TContext = unknown,
+>(options?: {
+  mutation?: UseMutationOptions<
+    Awaited<ReturnType<typeof buyerWalletRequestPinRecovery>>,
+    TError,
+    void,
+    TContext
+  >
+  request?: SecondParameter<typeof customAxiosInstance>
+}): UseMutationOptions<
+  Awaited<ReturnType<typeof buyerWalletRequestPinRecovery>>,
+  TError,
+  void,
+  TContext
+> => {
+  const mutationKey = ["buyerWalletRequestPinRecovery"]
+  const { mutation: mutationOptions, request: requestOptions } = options
+    ? options.mutation &&
+      "mutationKey" in options.mutation &&
+      options.mutation.mutationKey
+      ? options
+      : { ...options, mutation: { ...options.mutation, mutationKey } }
+    : { mutation: { mutationKey }, request: undefined }
+
+  const mutationFn: MutationFunction<
+    Awaited<ReturnType<typeof buyerWalletRequestPinRecovery>>,
+    void
+  > = () => {
+    return buyerWalletRequestPinRecovery(requestOptions)
+  }
+
+  return { mutationFn, ...mutationOptions }
+}
+
+export type BuyerWalletRequestPinRecoveryMutationResult = NonNullable<
+  Awaited<ReturnType<typeof buyerWalletRequestPinRecovery>>
+>
+
+export type BuyerWalletRequestPinRecoveryMutationError = CommonErrorResponse
+
+export const useBuyerWalletRequestPinRecovery = <
+  TError = CommonErrorResponse,
+  TContext = unknown,
+>(
+  options?: {
+    mutation?: UseMutationOptions<
+      Awaited<ReturnType<typeof buyerWalletRequestPinRecovery>>,
+      TError,
+      void,
+      TContext
+    >
+    request?: SecondParameter<typeof customAxiosInstance>
+  },
+  queryClient?: QueryClient
+): UseMutationResult<
+  Awaited<ReturnType<typeof buyerWalletRequestPinRecovery>>,
+  TError,
+  void,
+  TContext
+> => {
+  return useMutation(
+    getBuyerWalletRequestPinRecoveryMutationOptions(options),
+    queryClient
+  )
+}
+
+/**
+ * Đặt mã PIN mới bằng mã xác nhận email. Mã sai hoặc hết hạn trả 400 INVALID_RECOVERY_CODE.
+ */
+export const buyerWalletResetPin = (
+  shopWalletWalletPinResetInput: ShopWalletWalletPinResetInput,
+  options?: SecondParameter<typeof customAxiosInstance>,
+  signal?: AbortSignal
+) => {
+  return customAxiosInstance<void>(
+    {
+      url: `/api/v1/wallet/pin/reset`,
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      data: shopWalletWalletPinResetInput,
+      signal,
+    },
+    options
+  )
+}
+
+export const getBuyerWalletResetPinMutationOptions = <
+  TError = CommonErrorResponse,
+  TContext = unknown,
+>(options?: {
+  mutation?: UseMutationOptions<
+    Awaited<ReturnType<typeof buyerWalletResetPin>>,
+    TError,
+    { data: ShopWalletWalletPinResetInput },
+    TContext
+  >
+  request?: SecondParameter<typeof customAxiosInstance>
+}): UseMutationOptions<
+  Awaited<ReturnType<typeof buyerWalletResetPin>>,
+  TError,
+  { data: ShopWalletWalletPinResetInput },
+  TContext
+> => {
+  const mutationKey = ["buyerWalletResetPin"]
+  const { mutation: mutationOptions, request: requestOptions } = options
+    ? options.mutation &&
+      "mutationKey" in options.mutation &&
+      options.mutation.mutationKey
+      ? options
+      : { ...options, mutation: { ...options.mutation, mutationKey } }
+    : { mutation: { mutationKey }, request: undefined }
+
+  const mutationFn: MutationFunction<
+    Awaited<ReturnType<typeof buyerWalletResetPin>>,
+    { data: ShopWalletWalletPinResetInput }
+  > = (props) => {
+    const { data } = props ?? {}
+
+    return buyerWalletResetPin(data, requestOptions)
+  }
+
+  return { mutationFn, ...mutationOptions }
+}
+
+export type BuyerWalletResetPinMutationResult = NonNullable<
+  Awaited<ReturnType<typeof buyerWalletResetPin>>
+>
+export type BuyerWalletResetPinMutationBody = ShopWalletWalletPinResetInput
+export type BuyerWalletResetPinMutationError = CommonErrorResponse
+
+export const useBuyerWalletResetPin = <
+  TError = CommonErrorResponse,
+  TContext = unknown,
+>(
+  options?: {
+    mutation?: UseMutationOptions<
+      Awaited<ReturnType<typeof buyerWalletResetPin>>,
+      TError,
+      { data: ShopWalletWalletPinResetInput },
+      TContext
+    >
+    request?: SecondParameter<typeof customAxiosInstance>
+  },
+  queryClient?: QueryClient
+): UseMutationResult<
+  Awaited<ReturnType<typeof buyerWalletResetPin>>,
+  TError,
+  { data: ShopWalletWalletPinResetInput },
+  TContext
+> => {
+  return useMutation(
+    getBuyerWalletResetPinMutationOptions(options),
+    queryClient
+  )
+}
+
+/**
+ * Tạo phiên nạp tiền VNPay sandbox (giao dịch Nap DangXuLy). 503 PAYMENT_UNAVAILABLE khi chưa cấu hình VNPay.
+ */
+export const buyerWalletCreateTopUp = (
+  shopWalletTopUpInput: ShopWalletTopUpInput,
+  options?: SecondParameter<typeof customAxiosInstance>,
+  signal?: AbortSignal
+) => {
+  return customAxiosInstance<BuyerWalletCreateTopUp201>(
+    {
+      url: `/api/v1/wallet/top-ups`,
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      data: shopWalletTopUpInput,
+      signal,
+    },
+    options
+  )
+}
+
+export const getBuyerWalletCreateTopUpMutationOptions = <
+  TError = CommonErrorResponse,
+  TContext = unknown,
+>(options?: {
+  mutation?: UseMutationOptions<
+    Awaited<ReturnType<typeof buyerWalletCreateTopUp>>,
+    TError,
+    { data: ShopWalletTopUpInput },
+    TContext
+  >
+  request?: SecondParameter<typeof customAxiosInstance>
+}): UseMutationOptions<
+  Awaited<ReturnType<typeof buyerWalletCreateTopUp>>,
+  TError,
+  { data: ShopWalletTopUpInput },
+  TContext
+> => {
+  const mutationKey = ["buyerWalletCreateTopUp"]
+  const { mutation: mutationOptions, request: requestOptions } = options
+    ? options.mutation &&
+      "mutationKey" in options.mutation &&
+      options.mutation.mutationKey
+      ? options
+      : { ...options, mutation: { ...options.mutation, mutationKey } }
+    : { mutation: { mutationKey }, request: undefined }
+
+  const mutationFn: MutationFunction<
+    Awaited<ReturnType<typeof buyerWalletCreateTopUp>>,
+    { data: ShopWalletTopUpInput }
+  > = (props) => {
+    const { data } = props ?? {}
+
+    return buyerWalletCreateTopUp(data, requestOptions)
+  }
+
+  return { mutationFn, ...mutationOptions }
+}
+
+export type BuyerWalletCreateTopUpMutationResult = NonNullable<
+  Awaited<ReturnType<typeof buyerWalletCreateTopUp>>
+>
+export type BuyerWalletCreateTopUpMutationBody = ShopWalletTopUpInput
+export type BuyerWalletCreateTopUpMutationError = CommonErrorResponse
+
+export const useBuyerWalletCreateTopUp = <
+  TError = CommonErrorResponse,
+  TContext = unknown,
+>(
+  options?: {
+    mutation?: UseMutationOptions<
+      Awaited<ReturnType<typeof buyerWalletCreateTopUp>>,
+      TError,
+      { data: ShopWalletTopUpInput },
+      TContext
+    >
+    request?: SecondParameter<typeof customAxiosInstance>
+  },
+  queryClient?: QueryClient
+): UseMutationResult<
+  Awaited<ReturnType<typeof buyerWalletCreateTopUp>>,
+  TError,
+  { data: ShopWalletTopUpInput },
+  TContext
+> => {
+  return useMutation(
+    getBuyerWalletCreateTopUpMutationOptions(options),
+    queryClient
+  )
+}
+
+/**
+ * Xác minh tham số VNPay ở Return URL của phiên nạp tiền; áp kết quả idempotent như IPN khi IPN chưa tới.
+ */
+export const buyerWalletVerifyTopUpReturn = (
+  params?: BuyerWalletVerifyTopUpReturnParams,
+  options?: SecondParameter<typeof customAxiosInstance>,
+  signal?: AbortSignal
+) => {
+  return customAxiosInstance<ShopWalletTopUpResult>(
+    {
+      url: `/api/v1/wallet/top-ups/vnpay-return`,
+      method: "GET",
+      params,
+      signal,
+    },
+    options
+  )
+}
+
+export const getBuyerWalletVerifyTopUpReturnQueryKey = (
+  params?: BuyerWalletVerifyTopUpReturnParams
+) => {
+  return [
+    `/api/v1/wallet/top-ups/vnpay-return`,
+    ...(params ? [params] : []),
+  ] as const
+}
+
+export const getBuyerWalletVerifyTopUpReturnQueryOptions = <
+  TData = Awaited<ReturnType<typeof buyerWalletVerifyTopUpReturn>>,
+  TError = CommonErrorResponse,
+>(
+  params?: BuyerWalletVerifyTopUpReturnParams,
+  options?: {
+    query?: Partial<
+      UseQueryOptions<
+        Awaited<ReturnType<typeof buyerWalletVerifyTopUpReturn>>,
+        TError,
+        TData
+      >
+    >
+    request?: SecondParameter<typeof customAxiosInstance>
+  }
+) => {
+  const { query: queryOptions, request: requestOptions } = options ?? {}
+
+  const queryKey =
+    queryOptions?.queryKey ?? getBuyerWalletVerifyTopUpReturnQueryKey(params)
+
+  const queryFn: QueryFunction<
+    Awaited<ReturnType<typeof buyerWalletVerifyTopUpReturn>>
+  > = ({ signal }) =>
+    buyerWalletVerifyTopUpReturn(params, requestOptions, signal)
+
+  return { queryKey, queryFn, ...queryOptions } as UseQueryOptions<
+    Awaited<ReturnType<typeof buyerWalletVerifyTopUpReturn>>,
+    TError,
+    TData
+  > & { queryKey: DataTag<QueryKey, TData, TError> }
+}
+
+export type BuyerWalletVerifyTopUpReturnQueryResult = NonNullable<
+  Awaited<ReturnType<typeof buyerWalletVerifyTopUpReturn>>
+>
+export type BuyerWalletVerifyTopUpReturnQueryError = CommonErrorResponse
+
+export function useBuyerWalletVerifyTopUpReturn<
+  TData = Awaited<ReturnType<typeof buyerWalletVerifyTopUpReturn>>,
+  TError = CommonErrorResponse,
+>(
+  params: undefined | BuyerWalletVerifyTopUpReturnParams,
+  options: {
+    query: Partial<
+      UseQueryOptions<
+        Awaited<ReturnType<typeof buyerWalletVerifyTopUpReturn>>,
+        TError,
+        TData
+      >
+    > &
+      Pick<
+        DefinedInitialDataOptions<
+          Awaited<ReturnType<typeof buyerWalletVerifyTopUpReturn>>,
+          TError,
+          Awaited<ReturnType<typeof buyerWalletVerifyTopUpReturn>>
+        >,
+        "initialData"
+      >
+    request?: SecondParameter<typeof customAxiosInstance>
+  },
+  queryClient?: QueryClient
+): DefinedUseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, TData, TError>
+}
+export function useBuyerWalletVerifyTopUpReturn<
+  TData = Awaited<ReturnType<typeof buyerWalletVerifyTopUpReturn>>,
+  TError = CommonErrorResponse,
+>(
+  params?: BuyerWalletVerifyTopUpReturnParams,
+  options?: {
+    query?: Partial<
+      UseQueryOptions<
+        Awaited<ReturnType<typeof buyerWalletVerifyTopUpReturn>>,
+        TError,
+        TData
+      >
+    > &
+      Pick<
+        UndefinedInitialDataOptions<
+          Awaited<ReturnType<typeof buyerWalletVerifyTopUpReturn>>,
+          TError,
+          Awaited<ReturnType<typeof buyerWalletVerifyTopUpReturn>>
+        >,
+        "initialData"
+      >
+    request?: SecondParameter<typeof customAxiosInstance>
+  },
+  queryClient?: QueryClient
+): UseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, TData, TError>
+}
+export function useBuyerWalletVerifyTopUpReturn<
+  TData = Awaited<ReturnType<typeof buyerWalletVerifyTopUpReturn>>,
+  TError = CommonErrorResponse,
+>(
+  params?: BuyerWalletVerifyTopUpReturnParams,
+  options?: {
+    query?: Partial<
+      UseQueryOptions<
+        Awaited<ReturnType<typeof buyerWalletVerifyTopUpReturn>>,
+        TError,
+        TData
+      >
+    >
+    request?: SecondParameter<typeof customAxiosInstance>
+  },
+  queryClient?: QueryClient
+): UseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, TData, TError>
+}
+
+export function useBuyerWalletVerifyTopUpReturn<
+  TData = Awaited<ReturnType<typeof buyerWalletVerifyTopUpReturn>>,
+  TError = CommonErrorResponse,
+>(
+  params?: BuyerWalletVerifyTopUpReturnParams,
+  options?: {
+    query?: Partial<
+      UseQueryOptions<
+        Awaited<ReturnType<typeof buyerWalletVerifyTopUpReturn>>,
+        TError,
+        TData
+      >
+    >
+    request?: SecondParameter<typeof customAxiosInstance>
+  },
+  queryClient?: QueryClient
+): UseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, TData, TError>
+} {
+  const queryOptions = getBuyerWalletVerifyTopUpReturnQueryOptions(
+    params,
+    options
+  )
 
   const query = useQuery(queryOptions, queryClient) as UseQueryResult<
     TData,
@@ -19925,4 +23283,94 @@ export function useBuyerWalletListTransactions<
   > & { queryKey: DataTag<QueryKey, TData, TError> }
 
   return { ...query, queryKey: queryOptions.queryKey }
+}
+
+/**
+ * Rút tiền về tài khoản ngân hàng, xác thực bằng mã PIN. Trừ số dư ngay; bản dev giả lập chuyển khoản thành công tức thì.
+ */
+export const buyerWalletWithdraw = (
+  shopWalletWithdrawalInput: ShopWalletWithdrawalInput,
+  options?: SecondParameter<typeof customAxiosInstance>,
+  signal?: AbortSignal
+) => {
+  return customAxiosInstance<ShopWalletWithdrawalResult>(
+    {
+      url: `/api/v1/wallet/withdrawals`,
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      data: shopWalletWithdrawalInput,
+      signal,
+    },
+    options
+  )
+}
+
+export const getBuyerWalletWithdrawMutationOptions = <
+  TError = CommonErrorResponse,
+  TContext = unknown,
+>(options?: {
+  mutation?: UseMutationOptions<
+    Awaited<ReturnType<typeof buyerWalletWithdraw>>,
+    TError,
+    { data: ShopWalletWithdrawalInput },
+    TContext
+  >
+  request?: SecondParameter<typeof customAxiosInstance>
+}): UseMutationOptions<
+  Awaited<ReturnType<typeof buyerWalletWithdraw>>,
+  TError,
+  { data: ShopWalletWithdrawalInput },
+  TContext
+> => {
+  const mutationKey = ["buyerWalletWithdraw"]
+  const { mutation: mutationOptions, request: requestOptions } = options
+    ? options.mutation &&
+      "mutationKey" in options.mutation &&
+      options.mutation.mutationKey
+      ? options
+      : { ...options, mutation: { ...options.mutation, mutationKey } }
+    : { mutation: { mutationKey }, request: undefined }
+
+  const mutationFn: MutationFunction<
+    Awaited<ReturnType<typeof buyerWalletWithdraw>>,
+    { data: ShopWalletWithdrawalInput }
+  > = (props) => {
+    const { data } = props ?? {}
+
+    return buyerWalletWithdraw(data, requestOptions)
+  }
+
+  return { mutationFn, ...mutationOptions }
+}
+
+export type BuyerWalletWithdrawMutationResult = NonNullable<
+  Awaited<ReturnType<typeof buyerWalletWithdraw>>
+>
+export type BuyerWalletWithdrawMutationBody = ShopWalletWithdrawalInput
+export type BuyerWalletWithdrawMutationError = CommonErrorResponse
+
+export const useBuyerWalletWithdraw = <
+  TError = CommonErrorResponse,
+  TContext = unknown,
+>(
+  options?: {
+    mutation?: UseMutationOptions<
+      Awaited<ReturnType<typeof buyerWalletWithdraw>>,
+      TError,
+      { data: ShopWalletWithdrawalInput },
+      TContext
+    >
+    request?: SecondParameter<typeof customAxiosInstance>
+  },
+  queryClient?: QueryClient
+): UseMutationResult<
+  Awaited<ReturnType<typeof buyerWalletWithdraw>>,
+  TError,
+  { data: ShopWalletWithdrawalInput },
+  TContext
+> => {
+  return useMutation(
+    getBuyerWalletWithdrawMutationOptions(options),
+    queryClient
+  )
 }

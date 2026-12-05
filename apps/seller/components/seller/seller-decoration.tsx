@@ -16,7 +16,6 @@ import {
 import { useQueryClient } from "@tanstack/react-query"
 import { ChevronLeft, ImageOff, Monitor, Smartphone, Store } from "lucide-react"
 import { useTranslations } from "next-intl"
-import { useSearchParams } from "next/navigation"
 import { useState, type ReactNode } from "react"
 import { toast } from "sonner"
 import { cn } from "@shared/ui/lib/utils"
@@ -32,7 +31,8 @@ import {
   type SellerFormErrorKey,
   type SellerStoreAppearance,
 } from "./seller-forms"
-import { parseStoreId, toggleLimited } from "./seller-helpers"
+import { useSelectedStoreId } from "./selected-store"
+import { toggleLimited } from "./seller-helpers"
 import {
   SellerQueryError,
   SellerSelectStore,
@@ -58,7 +58,7 @@ type DraftErrors = Partial<
 
 export function SellerDecoration() {
   const t = useTranslations("seller")
-  const storeId = parseStoreId(useSearchParams().get("store"))
+  const storeId = useSelectedStoreId()
   const appearance = useSellerStoresGetAppearance(storeId ?? "", {
     query: { enabled: Boolean(storeId), refetchOnWindowFocus: false },
   })

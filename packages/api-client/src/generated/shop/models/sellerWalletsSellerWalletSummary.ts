@@ -6,11 +6,24 @@
  */
 import type { OrderCommonVnd } from "./orderCommonVnd.js"
 import type { SellerWalletsSellerWalletSummaryStatus } from "./sellerWalletsSellerWalletSummaryStatus.js"
+import type { ShopWalletPayoutAccount } from "./shopWalletPayoutAccount.js"
 
 export interface SellerWalletsSellerWalletSummary {
   /** Số dư khả dụng của ví tài khoản người bán; 0 khi chưa có bản ghi ví (R-22). */
   available: OrderCommonVnd
-  /** Tiền tạm giữ: tổng tiền hàng ròng (sau giảm giá voucher, không gồm phí giao) của các đơn shop thuộc mọi gian hàng của người bán đã thanh toán (VNPay/Ví thành công, COD từ khi DaGiao) nhưng chưa giải ngân và chưa DaHuy/DaHoanTien (R-22). Không nằm trong available. */
+  /** Tiền tạm giữ: tổng tiền hàng ròng (sau giảm giá voucher, không gồm phí giao) của các đơn shop thuộc mọi gian hàng của người bán đã thanh toán (VNPay/Ví thành công, COD từ khi DaGiao) nhưng chưa giải ngân và chưa DaHuy/DaHoanTien (R-22). Không nằm trong available và không rút được. */
   held: OrderCommonVnd
   status: SellerWalletsSellerWalletSummaryStatus
+  /** Đã đặt mã PIN chưa. Chưa đặt thì không rút được tiền. */
+  pinSet: boolean
+  /**
+   * Thời điểm hết khóa do nhập sai PIN 5 lần; null khi không bị khóa.
+   * @nullable
+   */
+  pinLockedUntil: string | null
+  /**
+   * Tài khoản nhận của lần rút gần nhất để điền sẵn form; null khi chưa rút lần nào.
+   * @nullable
+   */
+  lastPayout: ShopWalletPayoutAccount | null
 }

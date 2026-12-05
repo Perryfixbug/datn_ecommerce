@@ -14,6 +14,27 @@ const pair: [string, string][] = [
 ]
 
 const RELATIONS: Record<string, Record<string, Relation>> = {
+  yeuCauDoiCuaHang: {
+    cuaHang: {
+      model: "cuaHang",
+      many: false,
+      on: [["idCuaHang", "idCuaHang"]],
+    },
+  },
+  // Trang chi tiết gian hàng (admin) đọc chủ cửa hàng và tài khoản của họ.
+  cuaHang: {
+    nguoiBan: {
+      model: "nguoiBan",
+      many: false,
+      on: [["idNguoiBan", "idNguoiBan"]],
+    },
+    // Chi tiết cửa hàng (người bán) kèm yêu cầu đổi thông tin gần nhất.
+    danhSachYeuCauDoi: {
+      model: "yeuCauDoiCuaHang",
+      many: true,
+      on: [["idCuaHang", "idCuaHang"]],
+    },
+  },
   donHang: {
     nguoiMua: {
       model: "nguoiMua",

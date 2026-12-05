@@ -84,6 +84,7 @@ export function LoginForm() {
   return (
     <>
       <form
+        method="post"
         noValidate
         onSubmit={handleSubmit(authenticate)}
         className="grid gap-4"

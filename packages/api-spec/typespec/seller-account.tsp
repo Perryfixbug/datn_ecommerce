@@ -47,11 +47,35 @@ model StoreDetails extends StoreSummary {
   address: string;
   phone: string;
   rejectionReason: string | null;
+  @doc("Yêu cầu đổi tên/SĐT/địa chỉ gần nhất còn cần người bán chú ý: đang chờ sàn duyệt hoặc bị từ chối; null khi không có hoặc yêu cầu gần nhất đã được duyệt/hủy.")
+  infoChange: StoreInfoChange | null;
 }
+@doc("Giá trị đề nghị trong yêu cầu đổi thông tin; trường không đổi là null. Địa chỉ trả bằng tên tỉnh/xã như hồ sơ cửa hàng.")
+model StoreInfoChangeValues {
+  name: string | null;
+  phone: string | null;
+  province: string | null;
+  ward: string | null;
+  address: string | null;
+}
+model StoreInfoChange {
+  changeId: Common.ApiId;
+  status: "ChoDuyet" | "TuChoi";
+  requested: StoreInfoChangeValues;
+  rejectionReason: string | null;
+  submittedAt: utcDateTime;
+  reviewedAt: utcDateTime | null;
+}
+@doc("Mô tả và ảnh đại diện có hiệu lực ngay; tên, SĐT, địa chỉ đổi qua POST /{storeId}/info-change.")
 model StoreUpdate {
-  @minLength(1) @maxLength(100) @pattern("\\S") name?: string;
   @maxLength(2000) description?: string | null;
   imageUrl?: StoreMediaUrl | null;
+}
+@doc("Đổi tên, SĐT hoặc địa chỉ cửa hàng; cần ít nhất một trường khác giá trị hiện tại (400 NOTHING_TO_CHANGE).")
+model StoreInfoChangeInput {
+  @minLength(1) @maxLength(100) @pattern("\\S") name?: string;
+  phone?: StorePhone;
+  address?: StoreAddressInput;
 }
 model DeviceAppearance {
   @minLength(1) @maxLength(50) @pattern("^[A-Za-z0-9_-]+$") coverTemplate?: string | null;
@@ -124,6 +148,10 @@ interface SellerStores {
   @post create(@body body: StoreRegistration): StoreCreated | StoreMutationErrors;
   @get @route("/{storeId}") getStore(@path storeId: Account.AddressId): StoreDetails | Account.Failure<400> | Account.PrivateErrors;
   @patch @route("/{storeId}") updateStore(@path storeId: Account.AddressId, @body body: StoreUpdate): StoreDetails | StoreMutationErrors;
+  @doc("Đổi tên/SĐT/địa chỉ. Cửa hàng DaXacMinh: tạo yêu cầu chờ sàn duyệt (thay yêu cầu đang chờ trước đó), cửa hàng vẫn bán với thông tin cũ, nhân viên có quyền duyệt nhận thông báo. Cửa hàng ChuaNop/TuChoi: áp dụng ngay (cả hồ sơ được duyệt khi gửi). ChoDuyet hoặc BiKhoa: 409.")
+  @post @route("/{storeId}/info-change") requestInfoChange(@path storeId: Account.AddressId, @body body: StoreInfoChangeInput): StoreDetails | StoreMutationErrors;
+  @doc("Hủy yêu cầu đổi thông tin đang chờ duyệt; không có yêu cầu đang chờ thì 409.")
+  @delete @route("/{storeId}/info-change") cancelInfoChange(@path storeId: Account.AddressId): StoreDetails | StoreMutationErrors;
   @get @route("/{storeId}/appearance") getAppearance(@path storeId: Account.AddressId): StoreAppearance | Account.Failure<400> | Account.PrivateErrors;
   @patch @route("/{storeId}/appearance") updateAppearance(@path storeId: Account.AddressId, @body body: StoreAppearanceUpdate): StoreAppearance | StoreMutationErrors;
   @patch @route("/{storeId}/appearance/categories") updateCategories(@path storeId: Account.AddressId, @body body: StoreCategories): StoreCategories | StoreMutationErrors;

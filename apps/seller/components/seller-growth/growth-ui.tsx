@@ -16,10 +16,10 @@ import { useLocale, useTranslations } from "next-intl"
 import { useSearchParams } from "next/navigation"
 import { useState, type ReactNode } from "react"
 
+import { useSelectedStoreId } from "../seller/selected-store"
 import { usePathname, useRouter } from "@/i18n/navigation"
 
 import {
-  parseStoreId,
   resolveCurrentStore,
   type SellerAccountStoreSummary,
 } from "../seller/seller-helpers"
@@ -47,7 +47,7 @@ import {
 
 /** Cửa hàng đang quản lý theo `?store=`, mặc định cửa hàng đầu tiên. */
 export function useSellerStore() {
-  const storeParam = parseStoreId(useSearchParams().get("store"))
+  const storeParam = useSelectedStoreId()
   const stores = useSellerStoresList()
   const store = resolveCurrentStore(stores.data?.items ?? [], storeParam)
   return { stores, store, storeId: store?.storeId }
@@ -144,6 +144,7 @@ export function PeriodPicker({
       </div>
       {value.key === "custom" && (
         <form
+          method="post"
           className="flex flex-wrap items-end gap-2"
           onSubmit={(event) => {
             event.preventDefault()

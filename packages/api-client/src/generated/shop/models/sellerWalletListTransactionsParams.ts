@@ -20,7 +20,7 @@ export type SellerWalletListTransactionsParams = {
    */
   limit?: number
   /**
-   * Chỉ giao dịch của gian hàng này; gian hàng phải thuộc người bán.
+   * Chỉ giao dịch của gian hàng này (không gồm Rut); gian hàng phải thuộc người bán.
    */
   storeId?: BuyerAccountAddressId
   type?: SellerWalletsSellerTransactionType

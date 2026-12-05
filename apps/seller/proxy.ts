@@ -3,6 +3,10 @@ import { NextResponse, type NextRequest } from "next/server"
 
 import { routing } from "@/i18n/routing"
 import { getSafeNext, splitLocale } from "@/lib/locale-path"
+import {
+  SELECTED_STORE_COOKIE,
+  parseSelectedStoreId,
+} from "@/lib/selected-store-cookie"
 import { hasSessionCookie, isPreviewAuth } from "@/lib/session-cookie"
 
 // Chỉ các trang xác thực người bán là công khai; mọi trang khác của kênh người
@@ -43,6 +47,22 @@ export function proxy(request: NextRequest) {
     url.search = ""
     url.searchParams.set("next", path + search)
     return NextResponse.redirect(url)
+  }
+
+  // Liên kết cũ hoặc thông báo trỏ sang cửa hàng khác còn `?store=`: ghi cửa
+  // hàng vào cookie phiên rồi chuyển về URL sạch, trang đọc cửa hàng từ cookie.
+  const selected = request.nextUrl.searchParams.get("store")
+  if (selected !== null && !isPublic(path)) {
+    const url = request.nextUrl.clone()
+    url.searchParams.delete("store")
+    const redirect = NextResponse.redirect(url)
+    const storeId = parseSelectedStoreId(selected)
+    if (storeId)
+      redirect.cookies.set(SELECTED_STORE_COOKIE, storeId, {
+        path: "/",
+        sameSite: "lax",
+      })
+    return redirect
   }
 
   const response = intlMiddleware(request)

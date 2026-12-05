@@ -221,6 +221,14 @@
       "success": "Complaint sent.",
       "notFound": "Your order was not found, or the business API is not available yet.",
       "loadingOrder": "Loading order…"
+    },
+    "mediaGallery": {
+      "item": "File {index}",
+      "viewerDescription": "View the enlarged image or video.",
+      "previous": "Previous file",
+      "next": "Next file",
+      "position": "{index}/{count}",
+      "evidenceItem": "Evidence {index}"
     }
   }
 }

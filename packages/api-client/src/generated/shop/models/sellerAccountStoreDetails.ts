@@ -4,6 +4,7 @@
  * Furniture shop API
  * OpenAPI spec version: 0.0.0
  */
+import type { SellerAccountStoreInfoChange } from "./sellerAccountStoreInfoChange.js"
 import type { SellerAccountStoreSummary } from "./sellerAccountStoreSummary.js"
 
 export type SellerAccountStoreDetails = SellerAccountStoreSummary & {
@@ -16,4 +17,9 @@ export type SellerAccountStoreDetails = SellerAccountStoreSummary & {
   phone: string
   /** @nullable */
   rejectionReason: string | null
+  /**
+   * Yêu cầu đổi tên/SĐT/địa chỉ gần nhất còn cần người bán chú ý: đang chờ sàn duyệt hoặc bị từ chối; null khi không có hoặc yêu cầu gần nhất đã được duyệt/hủy.
+   * @nullable
+   */
+  infoChange: SellerAccountStoreInfoChange | null
 }

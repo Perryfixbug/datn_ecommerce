@@ -4,10 +4,10 @@ import {
   useSellerOrdersGetSellerOrder,
   useSellerOrdersGetSellerReturn,
 } from "@shared/api-client/shop"
-import { ExternalLink, PlayCircle } from "lucide-react"
 import { useLocale, useTranslations } from "next-intl"
 import { useState } from "react"
 
+import { LocalizedMediaGallery } from "@/components/seller/localized-media-gallery"
 import { sellerHref } from "@/components/seller/seller-helpers"
 import { SellerQueryError } from "@/components/seller/seller-query-state"
 import {
@@ -26,7 +26,6 @@ import {
   formatVnd,
   hasAction,
   isPastDeadline,
-  isVideoUrl,
   remainingEvidenceSlots,
   type SellerOrderDetail,
   type SellerReturnDetail,
@@ -65,9 +64,7 @@ export function ReturnDetail({
 
   return (
     <section className="space-y-6">
-      <BackLink path="/returns" storeId={storeId}>
-        {t("returnDetail.back")}
-      </BackLink>
+      <BackLink path="/returns">{t("returnDetail.back")}</BackLink>
       {query.isPending ? (
         <LoadingCard />
       ) : query.isError ? (
@@ -92,27 +89,7 @@ function EvidenceList({ urls }: { urls: readonly string[] }) {
   const t = useTranslations("sellerOrders.returnDetail")
   if (urls.length === 0)
     return <p className="text-sm text-[#6b6863]">{t("noEvidence")}</p>
-  return (
-    <ul className="flex flex-wrap gap-2">
-      {urls.map((url, index) => (
-        <li key={`${index}-${url}`}>
-          <a
-            href={url}
-            target="_blank"
-            rel="noopener noreferrer"
-            className="inline-flex items-center gap-1.5 rounded-full border border-[#d8ccbe] bg-[#fbf8f3] px-3 py-1.5 text-xs font-semibold text-[#247456] hover:bg-white"
-          >
-            {isVideoUrl(url) ? (
-              <PlayCircle className="size-3.5" aria-hidden />
-            ) : (
-              <ExternalLink className="size-3.5" aria-hidden />
-            )}
-            {t("evidenceLink", { index: index + 1 })}
-          </a>
-        </li>
-      ))}
-    </ul>
-  )
+  return <LocalizedMediaGallery urls={urls} variant="evidence" />
 }
 
 function ReturnDetailView({
@@ -161,7 +138,7 @@ function ReturnDetailView({
           <div className="flex flex-wrap items-center gap-3">
             <ReturnStatusBadge status={detail.status} />
             <Link
-              href={sellerHref(`/orders/${detail.orderId}`, storeId)}
+              href={sellerHref(`/orders/${detail.orderId}`)}
               className={sellerButton.small}
             >
               {t("returnDetail.viewOrder")}

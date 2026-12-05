@@ -8,7 +8,15 @@ import {
 import { SellerWalletController } from "../src/modules/seller-wallet/seller-wallet.controller.js"
 import { SellerWalletService } from "../src/modules/seller-wallet/seller-wallet.service.js"
 import { FakeDb } from "./shop-fake-db.js"
-import { BUYER_A, DAY, SELLER, createShopApp, seed } from "./shop-test-app.js"
+import {
+  BUYER_A,
+  DAY,
+  SELLER,
+  createShopApp,
+  seed,
+  sentMail,
+  walletProviders,
+} from "./shop-test-app.js"
 
 type Row = Record<string, unknown>
 
@@ -25,7 +33,7 @@ describe("API Ví Anhà người bán (S-064)", () => {
     const created = await createShopApp(
       fake,
       [SellerWalletController],
-      [SellerWalletService]
+      [SellerWalletService, ...walletProviders]
     )
     app = created.app
     tokens.set(SELLER, await created.token(SELLER, "NguoiBan"))
@@ -172,6 +180,9 @@ describe("API Ví Anhà người bán (S-064)", () => {
       available: "0",
       held: "240000",
       status: "HoatDong",
+      pinSet: false,
+      pinLockedUntil: null,
+      lastPayout: null,
     })
     fake.tables.viDienTu!.push({
       idNguoiDung: SELLER,
@@ -183,12 +194,18 @@ describe("API Ví Anhà người bán (S-064)", () => {
       available: "105000",
       held: "240000",
       status: "BiKhoa",
+      pinSet: false,
+      pinLockedUntil: null,
+      lastPayout: null,
     })
     const other = await get("", OTHER_SELLER).expect(200)
     expect(other.body).toEqual({
       available: "0",
       held: "0",
       status: "HoatDong",
+      pinSet: false,
+      pinLockedUntil: null,
+      lastPayout: null,
     })
   })
 
@@ -260,5 +277,77 @@ describe("API Ví Anhà người bán (S-064)", () => {
       "extra=1",
     ])
       await get(`/transactions?${query}`).expect(400)
+  })
+
+  it("đặt PIN và rút số dư khả dụng; tiền tạm giữ không rút được", async () => {
+    const send = (method: "post" | "put", path: string, body: object) =>
+      request(app.getHttpServer())
+        [method](`/api/v1/seller/wallet${path}`)
+        .set("Authorization", tokens.get(SELLER)!)
+        .send(body)
+    const body = {
+      amount: "100000",
+      bankName: "Techcombank",
+      accountNumber: "190333444555",
+      accountName: "Tran Thi B",
+      pin: "246810",
+    }
+    await request(app.getHttpServer())
+      .put("/api/v1/seller/wallet/pin")
+      .set("Authorization", tokens.get(BUYER_A)!)
+      .send({ pin: "246810" })
+      .expect(403)
+    await send("put", "/pin", { pin: "246810" }).expect(204)
+    expect((await get("").expect(200)).body).toMatchObject({
+      available: "0",
+      held: "240000",
+      pinSet: true,
+    })
+    const held = await send("post", "/withdrawals", body).expect(409)
+    expect(held.body.error.code).toBe("WALLET_INSUFFICIENT")
+
+    fake.table("viDienTu").find((row) => row.idNguoiDung === SELLER)!.soDu =
+      "105000"
+    const res = await send("post", "/withdrawals", body).expect(201)
+    expect(res.body).toMatchObject({
+      amount: "100000",
+      status: "ThanhCong",
+      available: "5000",
+      payout: { accountLast4: "4555", accountName: "TRAN THI B" },
+    })
+
+    const list = await get("/transactions").expect(200)
+    const page = SellerWalletListTransactionsResponse.parse(list.body)
+    expect(page.items[0]).toMatchObject({
+      type: "Rut",
+      amount: "-100000",
+      storeId: null,
+      storeName: null,
+      orderId: null,
+      payout: { bankName: "Techcombank" },
+    })
+    expect(page.items[1]!.payout).toBeNull()
+    const byStore = await get("/transactions?storeId=10").expect(200)
+    expect(byStore.body.items.map((item: Row) => item.type)).toEqual([
+      "NhanTien",
+    ])
+    const payouts = await get("/transactions?type=Rut").expect(200)
+    expect(payouts.body.total).toBe(1)
+  })
+
+  it("người bán quên PIN đặt lại bằng mã email", async () => {
+    fake.tables.nguoiDung!.find((row) => row.idNguoiDung === SELLER)!.email =
+      "seller@example.test"
+    sentMail.length = 0
+    const post = (path: string, body: object = {}) =>
+      request(app.getHttpServer())
+        .post(`/api/v1/seller/wallet${path}`)
+        .set("Authorization", tokens.get(SELLER)!)
+        .send(body)
+    await post("/pin/recovery").expect(202)
+    expect(sentMail[0]!.to).toBe("seller@example.test")
+    const code = /(\d{6})/.exec(sentMail[0]!.text)![1]!
+    await post("/pin/reset", { code, pin: "135790" }).expect(204)
+    expect((await get("").expect(200)).body.pinSet).toBe(true)
   })
 })

@@ -26,6 +26,10 @@ describe("định dạng", () => {
     expect(storeInitials("  ")).toBe("")
     expect(safeImageUrl("https://x.y/z.png")).toBe("https://x.y/z.png")
     expect(safeImageUrl("javascript:alert(1)")).toBeNull()
+    expect(safeImageUrl("/anha-p-ban-an-tron.jpg")).toBe(
+      "/anha-p-ban-an-tron.jpg"
+    )
+    expect(safeImageUrl("//evil.example/a.png")).toBeNull()
     expect(safeImageUrl(undefined)).toBeNull()
   })
 })
@@ -120,6 +124,18 @@ describe("lỗi API và thời gian", () => {
         text
       )
     ).toBe("Hết hàng")
+    // GHN chưa tính được phí: hiện lý do từ backend thay cho câu lỗi chung.
+    const shipping = (message?: string) =>
+      failureText(
+        readFailure(
+          fail(503, { error: { code: "SHIPPING_UNAVAILABLE", message } })
+        ),
+        text
+      )
+    expect(shipping("Chưa tính được phí vận chuyển")).toBe(
+      "Chưa tính được phí vận chuyển"
+    )
+    expect(shipping()).toBe("[failed]")
   })
 
   it("định dạng thời điểm và ngày theo giờ Việt Nam", () => {

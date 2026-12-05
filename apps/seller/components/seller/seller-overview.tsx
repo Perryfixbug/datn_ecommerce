@@ -65,7 +65,6 @@ function OverviewContent({
       />
       <PeriodPicker value={selection} onChange={setSelection} />
       <TodoSection
-        storeId={storeId}
         todo={overview.data?.todo}
         pending={overview.isPending}
         error={overview.error}

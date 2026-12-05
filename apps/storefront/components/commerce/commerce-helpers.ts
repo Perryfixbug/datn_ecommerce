@@ -18,9 +18,9 @@ export function storeInitials(name: string) {
   return letters.join("").toUpperCase()
 }
 
-/** Chỉ chấp nhận ảnh http(s) để tránh chèn URL lạ vào CSS. */
+/** Ảnh http(s) hoặc đường dẫn nội bộ `/…`; chặn URL lạ để không chèn vào CSS. */
 export function safeImageUrl(value: string | null | undefined) {
-  return value && /^https?:\/\//i.test(value) ? value : null
+  return value && /^(https?:\/\/|\/(?!\/))/i.test(value) ? value : null
 }
 
 export type { OrderStatus } from "./commerce-types"
@@ -214,6 +214,11 @@ export function failureText(
     case "forbidden":
       return failure.message ?? text("forbidden")
     case "server":
+      // GHN chưa tính được phí giao hoặc VNPay chưa cấu hình: hiện lý do cụ thể.
+      return failure.code === "SHIPPING_UNAVAILABLE" ||
+        failure.code === "PAYMENT_UNAVAILABLE"
+        ? (failure.message ?? text("failed"))
+        : text("failed")
     case "network":
       return text("failed")
     default:

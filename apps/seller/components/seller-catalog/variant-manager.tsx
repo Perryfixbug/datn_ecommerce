@@ -31,6 +31,7 @@ import {
 } from "./catalog-ui"
 import {
   emptyVariantRow,
+  formatKg,
   joinAttributes,
   splitAttributes,
   toVariantInput,
@@ -38,6 +39,8 @@ import {
   variantCriterion,
   variantRowSchema,
   type VariantRowValues,
+  type VariantUpdateField,
+  type VariantUpdateInput,
 } from "./product-form-model"
 import {
   tiersToRows,
@@ -64,8 +67,27 @@ function useInvalidateProduct(storeId: string, productId: string) {
   }
 }
 
+const PACKAGING_FIELDS = [
+  "weightKg",
+  "lengthCm",
+  "widthCm",
+  "heightCm",
+] as const
+
+/** Giá trị ban đầu của các ô sửa nhanh, lấy từ biến thể hiện tại. */
+function variantInputs(variant: SellerProductsVariant): VariantUpdateInput {
+  return {
+    price: variant.price,
+    stock: String(variant.stock),
+    weightKg: formatKg(variant.weightGrams),
+    lengthCm: String(variant.lengthCm),
+    widthCm: String(variant.widthCm),
+    heightCm: String(variant.heightCm),
+  }
+}
+
 /**
- * Quản lý biến thể ở chế độ chỉnh sửa: sửa giá/tồn kho (PATCH kèm version),
+ * Quản lý biến thể ở chế độ chỉnh sửa: sửa giá/tồn kho/đóng gói (PATCH kèm version),
  * xóa, thêm biến thể và đặt bậc giá sỉ theo từng biến thể.
  */
 export function VariantManager({
@@ -89,7 +111,7 @@ export function VariantManager({
           </p>
         )}
         <div className="overflow-x-auto">
-          <table className="w-full min-w-[720px] border-collapse">
+          <table className="w-full min-w-[960px] border-collapse">
             <thead>
               <tr>
                 <th className={ui.th}>{t("value")}</th>
@@ -97,6 +119,9 @@ export function VariantManager({
                 <th className={ui.th}>{t("image")}</th>
                 <th className={ui.th}>{t("price")}</th>
                 <th className={ui.th}>{t("stock")}</th>
+                <th className={ui.th}>
+                  <span title={t("packagingHint")}>{t("packaging")}</span>
+                </th>
                 <th className={ui.th}>
                   <span className="sr-only">{t("actions")}</span>
                 </th>
@@ -119,7 +144,7 @@ export function VariantManager({
                   />
                   {wholesaleFor === variant.variantId && (
                     <tr>
-                      <td colSpan={6} className="px-2 pb-4">
+                      <td colSpan={7} className="px-2 pb-4">
                         <WholesaleEditor
                           storeId={storeId}
                           productId={product.productId}
@@ -134,6 +159,7 @@ export function VariantManager({
             </tbody>
           </table>
         </div>
+        <p className="text-xs text-[#6b6863]">{t("packagingHint")}</p>
         <AddVariantForm
           storeId={storeId}
           product={product}
@@ -162,9 +188,10 @@ function VariantRow({
   const t = useTranslations("sellerCatalog.variants")
   const tc = useTranslations("sellerCatalog.common")
   const invalidate = useInvalidateProduct(storeId, productId)
-  const [price, setPrice] = useState(variant.price)
-  const [stock, setStock] = useState(String(variant.stock))
-  const [errors, setErrors] = useState<{ price?: string; stock?: string }>({})
+  const [inputs, setInputs] = useState(() => variantInputs(variant))
+  const [errors, setErrors] = useState<
+    Partial<Record<VariantUpdateField, string>>
+  >({})
   const [confirming, setConfirming] = useState(false)
   const { value } = splitAttributes(variant.attributes)
 
@@ -189,10 +216,18 @@ function VariantRow({
         notifyError(error, t("deleteError"), tc("unavailable")),
     },
   })
-  const dirty = price !== variant.price || stock !== String(variant.stock)
+  const initial = variantInputs(variant)
+  const dirty = (Object.keys(initial) as VariantUpdateField[]).some(
+    (key) => inputs[key] !== initial[key]
+  )
+  const setInput = (key: VariantUpdateField, value: string) =>
+    setInputs((current) => ({ ...current, [key]: value }))
+  const packagingErrors = [
+    ...new Set(PACKAGING_FIELDS.map((key) => errors[key])),
+  ]
 
   const save = () => {
-    const result = toVariantUpdate(variant, { price, stock })
+    const result = toVariantUpdate(variant, inputs)
     if (!result.ok) return setErrors(result.errors)
     setErrors({})
     update.mutate({
@@ -218,11 +253,11 @@ function VariantRow({
         <input
           className={cn(ui.input, "h-10 w-32")}
           inputMode="numeric"
-          value={price}
+          value={inputs.price}
           disabled={update.isPending}
           aria-label={t("priceOf", { name: variant.name })}
           aria-invalid={!!errors.price}
-          onChange={(event) => setPrice(event.target.value)}
+          onChange={(event) => setInput("price", event.target.value)}
         />
         <FieldError message={errors.price} />
       </td>
@@ -230,13 +265,33 @@ function VariantRow({
         <input
           className={cn(ui.input, "h-10 w-20")}
           inputMode="numeric"
-          value={stock}
+          value={inputs.stock}
           disabled={update.isPending}
           aria-label={t("stockOf", { name: variant.name })}
           aria-invalid={!!errors.stock}
-          onChange={(event) => setStock(event.target.value)}
+          onChange={(event) => setInput("stock", event.target.value)}
         />
         <FieldError message={errors.stock} />
+      </td>
+      <td className="px-2 py-2">
+        <div className="grid grid-cols-4 gap-1.5">
+          {PACKAGING_FIELDS.map((key) => (
+            <input
+              key={key}
+              className={cn(ui.input, "h-10 w-16 px-2")}
+              inputMode={key === "weightKg" ? "decimal" : "numeric"}
+              title={t(key)}
+              value={inputs[key]}
+              disabled={update.isPending}
+              aria-label={t(`${key}Of`, { name: variant.name })}
+              aria-invalid={!!errors[key]}
+              onChange={(event) => setInput(key, event.target.value)}
+            />
+          ))}
+        </div>
+        {packagingErrors.map((message) => (
+          <FieldError key={message ?? ""} message={message} />
+        ))}
       </td>
       <td className="px-2 py-3">
         <div className="flex flex-wrap items-center gap-3">
@@ -495,7 +550,13 @@ function AddVariantForm({
     })
   }
 
-  const fields = ["value", "name", "price", "stock"] as const
+  const fields = [
+    "value",
+    "name",
+    "price",
+    "stock",
+    ...PACKAGING_FIELDS,
+  ] as const
 
   return (
     <div className={cn(ui.tile, "space-y-3 p-4")}>
@@ -513,7 +574,11 @@ function AddVariantForm({
               id={`new-variant-${field}`}
               className={cn(ui.input, "h-10")}
               inputMode={
-                field === "price" || field === "stock" ? "numeric" : undefined
+                field === "weightKg"
+                  ? "decimal"
+                  : field === "value" || field === "name"
+                    ? undefined
+                    : "numeric"
               }
               value={row[field]}
               disabled={add.isPending}

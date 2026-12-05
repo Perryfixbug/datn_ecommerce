@@ -151,22 +151,23 @@ export function isExpired(failure: CommerceFailure) {
   return failure.kind === "conflict" && failure.code === "CHECKOUT_EXPIRED"
 }
 
-/** Phí giao 0 nghĩa là công thức phí giao chưa chốt (R-21). */
-export function shippingPending(fee: string) {
-  return fee === "0"
-}
-
 /** Số dòng sản phẩm của toàn báo giá. */
 export function quoteLineCount(quote: Pick<CheckoutQuote, "groups">) {
   return quote.groups.reduce((count, group) => count + group.items.length, 0)
 }
+
+/** Miền sandbox VNPay: miền mới (vnpaytest.vn) và miền cũ còn dùng cho merchant cũ. */
+const VNPAY_ORIGINS = new Set([
+  "https://sandbox.vnpaytest.vn",
+  "https://sandbox.vnpayment.vn",
+])
 
 /** Chỉ chuyển hướng tới VNPay sandbox (C-035). */
 export function trustedPaymentUrl(value: string | null | undefined) {
   if (!value) return null
   try {
     const url = new URL(value)
-    return url.origin === "https://sandbox.vnpayment.vn" ? url : null
+    return VNPAY_ORIGINS.has(url.origin) ? url : null
   } catch {
     return null
   }

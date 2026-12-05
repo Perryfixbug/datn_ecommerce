@@ -28,16 +28,11 @@ import {
   type LucideIcon,
 } from "lucide-react"
 import { useTranslations } from "next-intl"
-import { useSearchParams } from "next/navigation"
 
-import { Link, usePathname, useRouter } from "@/i18n/navigation"
+import { useSelectStore, useSelectedStoreId } from "./selected-store"
+import { Link } from "@/i18n/navigation"
 
-import {
-  parseStoreId,
-  resolveCurrentStore,
-  sellerHref,
-  switchStorePath,
-} from "./seller-helpers"
+import { resolveCurrentStore, sellerHref } from "./seller-helpers"
 
 const BADGE_POLL_MS = 60_000
 
@@ -81,9 +76,8 @@ function HeaderIconLink({
 
 export function SellerHeader({ userName }: { userName: string }) {
   const t = useTranslations("seller.shell")
-  const pathname = usePathname()
-  const router = useRouter()
-  const storeId = parseStoreId(useSearchParams().get("store"))
+  const storeId = useSelectedStoreId()
+  const selectStore = useSelectStore()
   const stores = useSellerStoresList()
   const items = stores.data?.items ?? []
   const current = resolveCurrentStore(items, storeId)
@@ -120,13 +114,13 @@ export function SellerHeader({ userName }: { userName: string }) {
         <HeaderIconLink
           icon={Bell}
           label={tEngage("notifications")}
-          href={sellerHref("/notifications", current?.storeId)}
+          href={sellerHref("/notifications")}
           count={notifications.data?.unreadCount ?? 0}
         />
         <HeaderIconLink
           icon={MessageSquare}
           label={tEngage("messages")}
-          href={sellerHref("/messages", current?.storeId)}
+          href={sellerHref("/messages")}
           count={conversations.data?.unreadConversationCount ?? 0}
         />
         <DropdownMenu>
@@ -165,12 +159,7 @@ export function SellerHeader({ userName }: { userName: string }) {
                   menuItemClass,
                   store.storeId === current?.storeId && anhaMenuItemActiveClass
                 )}
-                onSelect={() =>
-                  router.push({
-                    pathname: switchStorePath(pathname),
-                    query: { store: store.storeId },
-                  })
-                }
+                onSelect={() => selectStore(store.storeId)}
               >
                 <span className="flex-1 truncate">{store.name}</span>
                 {store.storeId === current?.storeId && (
@@ -185,14 +174,7 @@ export function SellerHeader({ userName }: { userName: string }) {
             )}
             <DropdownMenuSeparator className="-mx-2 my-1.5 bg-[#ddd5cb]" />
             <DropdownMenuItem asChild className={menuItemClass}>
-              <Link
-                href={{
-                  pathname: "/stores",
-                  query: current ? { store: current.storeId } : undefined,
-                }}
-              >
-                {t("allStores")}
-              </Link>
+              <Link href="/stores">{t("allStores")}</Link>
             </DropdownMenuItem>
           </DropdownMenuContent>
         </DropdownMenu>

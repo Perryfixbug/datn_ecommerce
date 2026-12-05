@@ -216,7 +216,9 @@
         "priceAsc": "Giá thấp đến cao",
         "priceDesc": "Giá cao đến thấp"
       },
-      "empty": "Cửa hàng chưa có sản phẩm còn hàng trong mục này."
+      "empty": "Cửa hàng chưa có sản phẩm còn hàng trong mục này.",
+      "liveBadge": "Đang live",
+      "watchLive": "Xem ngay"
     },
     "cart": {
       "title": "Giỏ hàng",

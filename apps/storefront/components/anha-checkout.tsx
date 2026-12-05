@@ -11,8 +11,9 @@ import {
   useCheckoutRemoveVoucher,
   useCheckoutSelectAddress,
 } from "@shared/api-client/shop"
+import { digitsOnly, validPin } from "@shared/ui/lib/wallet-banks"
 import { useMutation, useQueryClient } from "@tanstack/react-query"
-import { Check, MapPin, Plus } from "lucide-react"
+import { Check, MapPin, Plus, Store } from "lucide-react"
 import { useTranslations } from "next-intl"
 import { useEffect, useRef, useState } from "react"
 import { toast } from "sonner"
@@ -33,7 +34,6 @@ import {
   placeFingerprint,
   previewBody,
   quoteLineCount,
-  shippingPending,
   storeNotesPayload,
   trustedPaymentUrl,
   type CheckoutSource,
@@ -113,6 +113,7 @@ function CheckoutFlow({ source }: { source: CheckoutSource | null }) {
   const [method, setMethod] = useState<PaymentMethod>()
   const [notice, setNotice] = useState<string>()
   const [placeError, setPlaceError] = useState<CommerceFailure>()
+  const [walletPin, setWalletPin] = useState("")
   const [placement, setPlacement] = useState<OrderPlacement>()
   const attempt = useRef<PlaceAttempt | undefined>(undefined)
 
@@ -216,8 +217,10 @@ function CheckoutFlow({ source }: { source: CheckoutSource | null }) {
     )
     setPlaceError(undefined)
     setNotice(undefined)
+    // PIN ví gửi kèm nhưng không thuộc dấu vân tay của khóa chống ghi trùng.
+    const payload = method === "Vi" ? { ...body, walletPin } : body
     place.mutate(
-      { body, key: attempt.current.key },
+      { body: payload, key: attempt.current.key },
       {
         onSuccess: async (result) => {
           attempt.current = undefined
@@ -258,6 +261,7 @@ function CheckoutFlow({ source }: { source: CheckoutSource | null }) {
             )
             return
           }
+          if (failure.code?.startsWith("WALLET_PIN")) setWalletPin("")
           if (failure.kind === "conflict") attempt.current = undefined
           if (isExpired(failure)) {
             repreview(quote.address.addressId)
@@ -343,7 +347,9 @@ function CheckoutFlow({ source }: { source: CheckoutSource | null }) {
           <button
             type="button"
             className={`${pillButton} w-full`}
-            disabled={busy || !method}
+            disabled={
+              busy || !method || (method === "Vi" && !validPin(walletPin))
+            }
             onClick={placeOrder}
           >
             {place.isPending ? t("checkout.placing") : t("checkout.placeOrder")}
@@ -355,6 +361,14 @@ function CheckoutFlow({ source }: { source: CheckoutSource | null }) {
                   {t("checkout.alreadyPlaced")}{" "}
                   <Link href="/orders" className="font-semibold underline">
                     {t("checkout.viewOrders")}
+                  </Link>
+                </>
+              ) : placeError.code === "WALLET_PIN_REQUIRED" ||
+                placeError.code === "WALLET_PIN_LOCKED" ? (
+                <>
+                  {failureText(placeError, text)}{" "}
+                  <Link href="/wallet" className="font-semibold underline">
+                    {t("checkout.openWalletPin")}
                   </Link>
                 </>
               ) : (
@@ -402,7 +416,11 @@ function CheckoutFlow({ source }: { source: CheckoutSource | null }) {
               {preview.isError && (
                 <LoadError
                   message={failureText(readFailure(preview.error), text)}
-                  retry={() => preview.reset()}
+                  retry={() => {
+                    // Gọi lại báo giá với cùng địa chỉ (vd. GHN tạm lỗi).
+                    const variables = preview.variables
+                    if (variables) preview.mutate(variables)
+                  }}
                 />
               )}
               <BackLink href="/cart">{t("checkout.backCart")}</BackLink>
@@ -601,6 +619,25 @@ function CheckoutFlow({ source }: { source: CheckoutSource | null }) {
                     </label>
                   )
                 })}
+                {method === "Vi" && (
+                  <label className="grid gap-1 px-2 pt-2 text-sm font-medium">
+                    {t("checkout.walletPin")}
+                    <input
+                      type="password"
+                      inputMode="numeric"
+                      autoComplete="off"
+                      maxLength={6}
+                      className="h-10 w-40 rounded-sm border border-[#d8ccbe] bg-[#fbf8f3] px-3 tracking-[0.4em]"
+                      value={walletPin}
+                      onChange={(event) =>
+                        setWalletPin(digitsOnly(event.target.value))
+                      }
+                    />
+                    <span className="text-xs font-normal text-[#6b6863]">
+                      {t("checkout.walletPinHint")}
+                    </span>
+                  </label>
+                )}
               </fieldset>
               <section className={`${card} space-y-3 text-sm`}>
                 <h2 className="text-lg font-semibold">
@@ -618,6 +655,10 @@ function CheckoutFlow({ source }: { source: CheckoutSource | null }) {
                           <strong className="block font-medium">
                             {line.productName}
                           </strong>
+                          <span className="flex items-center gap-1 text-xs text-[#247456]">
+                            <Store className="size-3.5 shrink-0" aria-hidden />
+                            <span className="truncate">{group.storeName}</span>
+                          </span>
                           <span className="text-xs text-[#6b6863]">
                             {t("checkout.itemMeta", {
                               variant: line.variantName,
@@ -676,11 +717,9 @@ function QuoteRows({
       <SummaryRow
         label={t("shipping")}
         value={
-          shippingPending(quote.shippingFee) ? (
-            <span title={t("shippingPendingHint")}>{t("shippingPending")}</span>
-          ) : (
-            formatMoney(quote.shippingFee)
-          )
+          quote.shippingFee === "0"
+            ? t("shippingFree")
+            : formatMoney(quote.shippingFee)
         }
       />
       <SummaryRow label={t("discount")} value={formatMoney(quote.discount)} />

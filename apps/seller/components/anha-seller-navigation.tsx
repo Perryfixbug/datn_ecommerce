@@ -21,9 +21,8 @@ import {
   type LucideIcon,
 } from "lucide-react"
 import { useTranslations } from "next-intl"
-import { useSearchParams } from "next/navigation"
 
-import { parseStoreId, sellerHref } from "@/components/seller/seller-helpers"
+import { sellerHref } from "@/components/seller/seller-helpers"
 import { Link, usePathname } from "@/i18n/navigation"
 
 type NavKey =
@@ -77,7 +76,7 @@ const groups: { key?: string; items: NavItem[] }[] = [
     key: "marketing",
     items: [
       { key: "vouchers", icon: Ticket, path: "/vouchers" },
-      { key: "livestream", icon: CirclePlay },
+      { key: "livestream", icon: CirclePlay, path: "/livestreams" },
       { key: "shortVideos", icon: Clapperboard, path: "/videos" },
     ],
   },
@@ -109,7 +108,6 @@ const itemClass =
 export function SellerNavigation() {
   const t = useTranslations("seller")
   const current = usePathname()
-  const storeId = parseStoreId(useSearchParams().get("store"))
 
   return (
     <nav
@@ -130,7 +128,7 @@ export function SellerNavigation() {
             path ? (
               <Link
                 key={key}
-                href={sellerHref(path, storeId)}
+                href={sellerHref(path)}
                 aria-current={isActive(current, path) ? "page" : undefined}
                 className={`${itemClass} text-[#252821] hover:bg-[#f6f1ea] aria-[current=page]:bg-[#e8f3ee] aria-[current=page]:font-semibold aria-[current=page]:text-[#247456]`}
               >

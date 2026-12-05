@@ -29,8 +29,10 @@ import {
   type CheckoutQuote,
   type QuoteSession,
 } from "./checkout-quote.service.js"
+import { WalletFundsService } from "../shop-wallet/wallet-funds.service.js"
 import { VnpayConfigService } from "./vnpay-config.service.js"
 import { buildVnpayUrl } from "./vnpay.js"
+import { isShippingUnavailable } from "../shipping/shipping-errors.js"
 
 type Tx = Prisma.TransactionClient
 export type PlaceOrderInput = z.infer<typeof CheckoutOrdersPlaceBody>
@@ -93,7 +95,8 @@ export class OrderPlacementService {
     private readonly db: PrismaService,
     private readonly quotes: CheckoutQuoteService,
     private readonly lifecycle: OrderLifecycleService,
-    private readonly vnpay: VnpayConfigService
+    private readonly vnpay: VnpayConfigService,
+    private readonly walletFunds: WalletFundsService
   ) {}
 
   async place(
@@ -127,6 +130,15 @@ export class OrderPlacementService {
         code: "VALIDATION_ERROR",
         message: "Phương thức thanh toán không có trong báo giá",
       })
+    // Thanh toán bằng ví cần mã PIN (C-034); PIN không nằm trong khóa chống ghi trùng.
+    if (input.paymentMethod === "Vi") {
+      if (!input.walletPin)
+        throw new BadRequestException({
+          code: "VALIDATION_ERROR",
+          message: "Cần nhập mã PIN Ví Anhà để thanh toán",
+        })
+      await this.walletFunds.requirePin(buyerId, input.walletPin, now)
+    }
     const notes = new Map<string, string>()
     for (const note of input.storeNotes ?? []) {
       if (
@@ -250,6 +262,8 @@ export class OrderPlacementService {
         this.quotes.fieldFor(session)
       )
     } catch (error) {
+      // GHN không tính được phí: báo 503 để client thử lại, không coi là hết hàng.
+      if (isShippingUnavailable(error)) throw error
       if (error instanceof HttpException) {
         const body = errorCode(error)
         if (

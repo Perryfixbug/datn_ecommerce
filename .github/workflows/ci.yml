@@ -148,9 +148,13 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        app: [storefront, admin, api]
+        app: [storefront, seller, admin, api]
     steps:
       - uses: actions/checkout@v7
+      # Compose bắt buộc apps/api/.env (env_file required) nhưng file này không
+      # được commit; CI dùng bản mẫu không chứa bí mật chỉ để kiểm tra và build.
+      - name: Prepare env file
+        run: cp apps/api/.env.example apps/api/.env
       - name: Validate Compose
         run: docker compose config --quiet
       - name: Build image

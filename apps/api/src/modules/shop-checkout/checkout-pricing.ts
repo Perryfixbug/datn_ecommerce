@@ -30,19 +30,6 @@ export function unitPriceFor(
 }
 
 /**
- * Phí giao của một đơn shop. Phí giao chưa chốt công thức (R-21): hợp đồng giữ trường
- * shippingFee và backend trả 0 cho đến khi chủ dự án quyết định.
- */
-export function tinhPhiGiaoHang(input: {
-  storeId: bigint
-  provinceCode: string | undefined
-  subtotal: bigint
-}) {
-  void input
-  return 0n
-}
-
-/**
  * Tỷ lệ phí sàn (%) lưu vào đơn shop khi đặt. Tỷ lệ phí sàn chưa được chốt (R-22) nên
  * dùng 0; giải ngân đọc tỷ lệ đã lưu ở từng đơn shop.
  */

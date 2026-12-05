@@ -175,9 +175,9 @@ export function returnListParams(filters: ReturnFilters, limit: number) {
   }
 }
 
-/** Query URL của trang danh sách đơn; luôn giữ `store`, bỏ giá trị trống. */
-export function orderListQuery(storeId: string, filters: OrderFilters) {
-  const query: Record<string, string> = { store: storeId }
+/** Query URL của trang danh sách đơn; bỏ giá trị trống (cửa hàng nằm trong cookie phiên). */
+export function orderListQuery(filters: OrderFilters) {
+  const query: Record<string, string> = {}
   if (filters.status) query.status = filters.status
   if (filters.search) query.q = filters.search
   if (filters.from) query.from = filters.from
@@ -187,8 +187,8 @@ export function orderListQuery(storeId: string, filters: OrderFilters) {
   return query
 }
 
-export function returnListQuery(storeId: string, filters: ReturnFilters) {
-  const query: Record<string, string> = { store: storeId }
+export function returnListQuery(filters: ReturnFilters) {
+  const query: Record<string, string> = {}
   if (filters.status) query.status = filters.status
   if (filters.search) query.q = filters.search
   if (filters.cursor) query.cursor = filters.cursor
@@ -340,9 +340,4 @@ export function refusalPayload(reason: string, urls: readonly string[]) {
     reason: reason.trim(),
     ...(urls.length ? { evidenceUrls: [...urls] } : {}),
   }
-}
-
-/** Đường dẫn ảnh/video bằng chứng: video hiển thị dạng liên kết. */
-export function isVideoUrl(url: string) {
-  return /\.(mp4|webm|mov|m4v)(\?|#|$)/i.test(url)
 }

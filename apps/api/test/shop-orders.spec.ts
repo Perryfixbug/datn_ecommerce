@@ -14,6 +14,8 @@ import {
   canTransitionReturn,
   dueTimers,
   isCollected,
+  simulatedDeliveryAt,
+  vietnamDate,
   payoutAmount,
   type OrderClock,
 } from "../src/modules/shop-orders/order-transitions.js"
@@ -53,6 +55,48 @@ describe("chuyển trạng thái đơn shop và hoàn hàng (hàm thuần)", () 
       "requestReturn",
     ])
     expect(buyerActions({ ...base, deliveredAt: ago(7) }, null, now)).toEqual(
+      []
+    )
+  })
+
+  it("giả lập giao: mốc ngẫu nhiên 2–5 ngày sau bàn giao, tới mốc tự Đã giao", () => {
+    const shipped = new Date("2026-12-01T10:00:00.500Z")
+    expect(simulatedDeliveryAt(shipped, () => 0)).toEqual(
+      new Date("2026-12-03T10:00:00Z")
+    )
+    expect(simulatedDeliveryAt(shipped, () => 0.999999)).toEqual(
+      new Date("2026-12-06T10:00:00Z")
+    )
+    for (let index = 0; index < 50; index += 1) {
+      const due = simulatedDeliveryAt(shipped).getTime() - shipped.getTime()
+      expect(due).toBeGreaterThanOrEqual(2 * DAY_MS - 1000)
+      expect(due).toBeLessThan(5 * DAY_MS)
+    }
+    // Ngày dự kiến theo giờ Việt Nam: 20:00 UTC đã sang ngày hôm sau.
+    expect(vietnamDate(new Date("2026-12-03T20:00:00Z"))).toEqual(
+      new Date("2026-12-04T00:00:00Z")
+    )
+
+    const shipping: OrderClock = {
+      ...base,
+      status: "DangGiao",
+      deliveredAt: null,
+      deliveryDueAt: ago(-1),
+    }
+    expect(dueTimers(shipping, null, now)).toEqual([])
+    expect(buyerActions(shipping, null, now)).toEqual([])
+    expect(
+      dueTimers({ ...shipping, deliveryDueAt: ago(1) }, null, now)
+    ).toEqual([{ kind: "autoDeliver", at: ago(1) }])
+    // Quá 7 ngày sau mốc giao: giao xong rồi tự Đã nhận trong cùng lần áp.
+    expect(
+      dueTimers({ ...shipping, deliveryDueAt: ago(8) }, null, now)
+    ).toEqual([
+      { kind: "autoDeliver", at: ago(8) },
+      { kind: "autoReceive", at: ago(1) },
+    ])
+    // Đơn DangGiao cũ chưa có mốc giả lập thì không tự đổi.
+    expect(dueTimers({ ...shipping, deliveryDueAt: null }, null, now)).toEqual(
       []
     )
   })
@@ -163,6 +207,7 @@ describe("API đơn hàng người mua (C-038–C-043)", () => {
     status: string
     placed?: Date
     deliveredAt?: Date | null
+    deliveryDueAt?: Date | null
     paymentExpiresAt?: Date | null
     store?: bigint
     quantity?: number
@@ -204,6 +249,7 @@ describe("API đơn hàng người mua (C-038–C-043)", () => {
       maVanDon: null,
       thoiGianXacNhan: null,
       thoiGianBanGiao: null,
+      hanGiaoGiaLap: input.deliveryDueAt ?? null,
       nguoiHuy: null,
       version: 0,
     })
@@ -447,6 +493,30 @@ describe("API đơn hàng người mua (C-038–C-043)", () => {
     expect(late.body.error.code).toBe("ORDER_STATUS_CONFLICT")
     const early = await post("/902/stores/10/receipt").expect(409)
     expect(early.body.error.code).toBe("ORDER_STATUS_CONFLICT")
+  })
+
+  it("tới mốc giao giả lập: đơn Đang giao tự Đã giao khi đọc, báo người mua, mở nút nhận/hoàn", async () => {
+    addOrder({ id: 900n, status: "DangGiao", deliveryDueAt: at(-1) })
+    addOrder({ id: 901n, status: "DangGiao", deliveryDueAt: at(1) })
+    const list = await get("").expect(200)
+    const status = (id: string) =>
+      list.body.items.find((item: Row) => item.orderId === id)?.status
+    expect(status("900")).toBe("DaGiao")
+    expect(status("901")).toBe("DangGiao")
+    const detail = await get("/900/stores/10").expect(200)
+    expect(detail.body).toMatchObject({
+      status: "DaGiao",
+      availableActions: ["confirmReceipt", "requestReturn"],
+      // Mốc giao được lưu theo giây.
+      timestamps: {
+        deliveredAt: new Date(
+          Math.floor(at(-1).getTime() / 1000) * 1000
+        ).toISOString(),
+      },
+    })
+    expect(
+      fake.table("thongBao").filter((row) => row.tieuDe === "Đơn hàng đã giao")
+    ).toHaveLength(1)
   })
 
   it("quá 7 ngày sau giao: yêu cầu hoàn bị từ chối rồi đơn tự chuyển DaNhan khi đọc", async () => {

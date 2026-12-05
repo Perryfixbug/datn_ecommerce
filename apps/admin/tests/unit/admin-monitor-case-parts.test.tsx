@@ -8,9 +8,12 @@ import {
   DisputeDecisionSummary,
   ReturnRequestBlock,
 } from "@/components/admin-monitor/case-parts"
-import messages from "@/messages/vi/adminMonitor.json"
+import monitorMessages from "@/messages/vi/adminMonitor.json"
+import shellMessages from "@/messages/vi/adminShell.json"
 
 import { render, screen, within } from "../test-utils"
+
+const messages = { ...monitorMessages, ...shellMessages }
 
 type CaseDetail = CasesGetAdminCaseQueryResult
 type Evidence = CaseDetail["evidenceEntries"][number]
@@ -72,16 +75,24 @@ describe("CaseEvidenceSection", () => {
     const buyer = screen.getByRole("region", { name: "Người mua" })
     expect(within(buyer).getByText("Tạo hồ sơ")).toBeInTheDocument()
     expect(within(buyer).getByText("Bàn bị nứt mặt")).toBeInTheDocument()
+    // Chỉ hiện ảnh thu nhỏ, không có liên kết hay chữ chứa đường dẫn tệp.
     expect(
-      within(buyer).getByRole("link", { name: "Bằng chứng 1" })
-    ).toHaveAttribute("href", "https://cdn.anha.vn/buyer.jpg")
+      within(buyer).getByRole("button", { name: "Bằng chứng 1" })
+    ).toBeInTheDocument()
+    expect(buyer.querySelector("img")).toHaveAttribute(
+      "src",
+      "https://cdn.anha.vn/buyer.jpg"
+    )
+    expect(within(buyer).queryByRole("link")).not.toBeInTheDocument()
+    expect(buyer).not.toHaveTextContent("cdn.anha.vn")
 
     const store = screen.getByRole("region", { name: "Cửa hàng" })
     expect(within(store).getByText("Từ chối")).toBeInTheDocument()
-    expect(within(store).getAllByRole("link")).toHaveLength(1)
-    expect(within(store).getByText("javascript:alert(1)")).not.toHaveAttribute(
-      "href"
-    )
+    expect(
+      within(store).getAllByRole("button", { name: /Bằng chứng/ })
+    ).toHaveLength(1)
+    expect(within(store).queryByRole("link")).not.toBeInTheDocument()
+    expect(store).not.toHaveTextContent("javascript:alert(1)")
 
     const staff = screen.getByRole("region", { name: "Nhân viên" })
     expect(within(staff).getByText("Bổ sung")).toBeInTheDocument()
@@ -102,10 +113,15 @@ describe("CaseEvidenceSection", () => {
         />
       </Intl>
     )
-    expect(screen.getByRole("link", { name: "Bằng chứng 1" })).toHaveAttribute(
-      "href",
+    expect(
+      screen.getByRole("button", { name: "Bằng chứng 1" })
+    ).toBeInTheDocument()
+    expect(document.querySelector("img")).toHaveAttribute(
+      "src",
       "https://legacy.vn/cu.jpg"
     )
+    expect(screen.queryByRole("link")).not.toBeInTheDocument()
+    expect(screen.queryByText(/legacy\.vn/)).not.toBeInTheDocument()
     expect(screen.queryByRole("region")).not.toBeInTheDocument()
   })
 
@@ -153,10 +169,10 @@ describe("ReturnRequestBlock", () => {
     expect(screen.getByText("Chân ghế bị gãy")).toBeInTheDocument()
     expect(screen.getByText("Hạn shop phản hồi")).toBeInTheDocument()
     expect(screen.getByText("Chưa tới bước gửi trả")).toBeInTheDocument()
-    expect(screen.getByRole("link", { name: "Bằng chứng 1" })).toHaveAttribute(
-      "href",
-      "https://cdn.anha.vn/r1.jpg"
-    )
+    expect(
+      screen.getByRole("button", { name: "Bằng chứng 1" })
+    ).toBeInTheDocument()
+    expect(screen.queryByText(/cdn\.anha\.vn/)).not.toBeInTheDocument()
     expect(screen.getByText("Cửa hàng từ chối hoàn")).toBeInTheDocument()
     expect(screen.getByText("Hàng đã qua sử dụng")).toBeInTheDocument()
     expect(screen.getByText("Không có tệp đính kèm.")).toBeInTheDocument()

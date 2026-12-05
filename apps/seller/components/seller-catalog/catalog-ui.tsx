@@ -205,22 +205,12 @@ export function ErrorPanel({
   )
 }
 
-/** Thiếu hoặc sai `?store=`: yêu cầu chọn cửa hàng trước. */
-/**
- * URL chưa có `?store=`: trang danh sách (`auto`) tự dùng cửa hàng đang hiện
- * trên header; trang tạo/sửa/chi tiết chỉ hiện ô chọn cửa hàng tại chỗ.
- */
-export function StoreRequired({
-  title,
-  auto = false,
-}: {
-  title: string
-  auto?: boolean
-}) {
+/** Chưa có cửa hàng đang chọn: hiện ô chọn tại chỗ (provider tự chọn khi có). */
+export function StoreRequired({ title }: { title: string }) {
   return (
     <section className="space-y-6">
       <h1 className={ui.pageTitle}>{title}</h1>
-      <SellerSelectStore auto={auto} />
+      <SellerSelectStore />
     </section>
   )
 }
@@ -287,14 +277,13 @@ export function notifyError(
   return info
 }
 
-/** Giữ `?store=` trong mọi liên kết nội bộ của khu vực sản phẩm/danh mục. */
-export function storeHref(
-  pathname: string,
-  storeId: string,
-  extra?: Record<string, string>
-) {
-  const params = new URLSearchParams({ store: storeId, ...extra })
-  return `${pathname}?${params}`
+/**
+ * Liên kết nội bộ khu vực sản phẩm/danh mục. Cửa hàng đang chọn nằm trong
+ * cookie phiên nên URL chỉ giữ tham số phụ (`extra`).
+ */
+export function storeHref(pathname: string, extra?: Record<string, string>) {
+  const params = new URLSearchParams(extra)
+  return params.size ? `${pathname}?${params}` : pathname
 }
 
 /** Ảnh xem trước từ URL người bán nhập (API chỉ nhận URL, chưa có upload). */

@@ -8,6 +8,7 @@ import type { INestApplication } from "@nestjs/common"
 import request from "supertest"
 import { AdminStoresController } from "../src/modules/admin-stores/admin-stores.controller.js"
 import { AdminStoresService } from "../src/modules/admin-stores/admin-stores.service.js"
+import { AdminStoreInfoChangesService } from "../src/modules/admin-stores/admin-store-info-changes.service.js"
 import { StorePermissionsGuard } from "../src/modules/admin-stores/store-permissions.guard.js"
 import { AccessTokenGuard } from "../src/modules/auth/access-token.guard.js"
 import { JwtService } from "../src/modules/auth/jwt.service.js"
@@ -219,6 +220,8 @@ describe("Admin stores HTTP", () => {
         return args
       }),
     },
+    // Không có yêu cầu đổi thông tin (luồng này kiểm thử ở admin-store-info-changes.spec.ts).
+    yeuCauDoiCuaHang: { findFirst: async () => null },
     $transaction: async <T>(work: (tx: unknown) => Promise<T>) => work(db),
   }
 
@@ -227,6 +230,7 @@ describe("Admin stores HTTP", () => {
       controllers: [AdminStoresController, SellerStoreSubmissionController],
       providers: [
         AdminStoresService,
+        AdminStoreInfoChangesService,
         SellerStoreSubmissionService,
         ...closureProviders,
         {
@@ -630,6 +634,7 @@ describe("Admin store lock cancels open store orders (A-006, R-20)", () => {
       controllers: [AdminStoresController],
       providers: [
         AdminStoresService,
+        AdminStoreInfoChangesService,
         ...closureProviders,
         CloudinaryConfigService,
         AccessTokenGuard,

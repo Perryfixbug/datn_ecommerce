@@ -79,10 +79,7 @@ export function SellerDisputes({
         onChange={(value) =>
           router.push({
             pathname: "/disputes",
-            query:
-              value === "all"
-                ? { store: storeId }
-                : { store: storeId, status: value },
+            query: value === "all" ? {} : { status: value },
           })
         }
       />
@@ -141,7 +138,7 @@ export function SellerDisputes({
                       </dl>
                     </div>
                     <Link
-                      href={disputeHref(item.caseId, storeId)}
+                      href={disputeHref(item.caseId)}
                       className={sellerButton.small}
                     >
                       {t("view")}
