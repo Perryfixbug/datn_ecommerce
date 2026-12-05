@@ -7,11 +7,11 @@ import {
   useSellerLivestreamsGetIngest,
   useSellerLivestreamsGetLivestream,
   useSellerLivestreamsHideComment,
-  useSellerLivestreamsListComments,
   useSellerLivestreamsSetProducts,
   useSellerLivestreamsStart,
 } from "@shared/api-client/shop"
-import { mergeComments } from "@shared/ui/lib/live-comments"
+import { refreshSession } from "@shared/api-client"
+import { useLiveCommentStream } from "@shared/ui/hooks/use-live-comment-stream"
 import { cn } from "@shared/ui/lib/utils"
 import { useQueryClient } from "@tanstack/react-query"
 import {
@@ -55,7 +55,6 @@ import {
 import { CardLoading, ConfirmDialog, EmptyState, StoreGate } from "./growth-ui"
 import { CameraBroadcast } from "./livestream-camera"
 import {
-  COMMENT_POLL_MS,
   MAX_LIVE_PRODUCTS,
   ROOM_POLL_MS,
   liveDuration,
@@ -65,6 +64,7 @@ import {
   type LiveComment,
   type Livestream,
   type LivestreamIngest,
+  sellerCommentStreamUrl,
 } from "./livestream-helpers"
 import { ProductPicker, type ProductLabel } from "./video-form"
 
@@ -546,7 +546,10 @@ function ProductsPanel({
   )
 }
 
-/** S-057: bình luận thời gian thực (polling), ẩn bình luận vi phạm. */
+/**
+ * S-057: bình luận thời gian thực qua SSE (không lưu sau buổi live), ẩn bình luận vi phạm.
+ * Luồng bị đóng (phiên đăng nhập hết hạn) thì làm mới phiên rồi mở lại.
+ */
 function CommentsPanel({
   storeId,
   live,
@@ -556,44 +559,41 @@ function CommentsPanel({
 }) {
   const t = useTranslations("sellerGrowth.livestreamRoom.comments")
   const mutationError = useSellerMutationErrorMessage()
-  const [comments, setComments] = useState<LiveComment[]>([])
-  const [hidden, setHidden] = useState<Set<string>>(() => new Set())
   const list = useRef<HTMLOListElement>(null)
-  const last = comments.at(-1)?.commentId
   const ended = live.status === "DaKetThuc"
-  const query = useSellerLivestreamsListComments(
-    storeId,
-    live.streamId,
-    last ? { after: last } : undefined,
-    { query: { refetchInterval: ended ? false : COMMENT_POLL_MS } }
+  const stream = useLiveCommentStream<LiveComment>(
+    ended ? null : sellerCommentStreamUrl(storeId, live.streamId),
+    { keepHidden: true, beforeRetry: refreshSession }
   )
-  const data = query.data
-  // Gộp trang mới vào danh sách hiện có (polling theo after).
-  const [merged, setMerged] = useState<typeof data>()
-  if (data && data !== merged) {
-    setMerged(data)
-    if (data.items.length)
-      setComments((prev) => mergeComments(prev, data.items))
-  }
+  const comments = stream.comments
   useEffect(() => {
     const element = list.current
     if (element) element.scrollTop = element.scrollHeight
   }, [comments.length])
   const hide = useSellerLivestreamsHideComment({
     mutation: {
-      onSuccess: (_, variables) =>
-        setHidden((prev) => new Set(prev).add(variables.commentId)),
+      onSuccess: (_, variables) => stream.markHidden(variables.commentId),
       onError: (error) => toast.error(mutationError(error, t("hideFailed"))),
     },
   })
 
   return (
     <SellerCard title={t("title")} className="flex flex-col xl:max-h-[720px]">
-      {query.isError && comments.length === 0 && (
-        <SellerQueryError error={query.error} onRetry={() => query.refetch()} />
+      {comments.length === 0 && (
+        <EmptyState>
+          {stream.status === "connecting"
+            ? t("loading")
+            : stream.status === "error"
+              ? t("disconnected")
+              : ended || stream.status === "ended"
+                ? t("notKept")
+                : t("empty")}
+        </EmptyState>
       )}
-      {comments.length === 0 && !query.isError && (
-        <EmptyState>{query.isPending ? t("loading") : t("empty")}</EmptyState>
+      {comments.length > 0 && stream.status === "error" && (
+        <p role="alert" className="mb-2 text-sm text-[#b42318]">
+          {t("disconnected")}
+        </p>
       )}
       {comments.length > 0 && (
         <ol
@@ -602,7 +602,7 @@ function CommentsPanel({
           className="min-h-0 flex-1 space-y-2 overflow-y-auto"
         >
           {comments.map((comment) => {
-            const isHidden = comment.hidden || hidden.has(comment.commentId)
+            const isHidden = comment.hidden === true
             return (
               <li
                 key={comment.commentId}

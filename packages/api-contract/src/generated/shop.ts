@@ -2578,52 +2578,6 @@ export const PublicLivestreamsGetLivestreamResponse = zod.object({
 })
 
 /**
- * C-069: bình luận hiển thị (không gồm bình luận người bán đã ẩn).
- */
-export const publicLivestreamsListLivestreamCommentsPathStreamIdRegExp =
-  new RegExp("^[1-9][0-9]{0,18}$")
-
-export const PublicLivestreamsListLivestreamCommentsParams = zod.object({
-  streamId: zod
-    .string()
-    .regex(publicLivestreamsListLivestreamCommentsPathStreamIdRegExp),
-})
-
-export const publicLivestreamsListLivestreamCommentsQueryAfterRegExp =
-  new RegExp("^[1-9][0-9]{0,18}$")
-
-export const PublicLivestreamsListLivestreamCommentsQueryParams = zod.object({
-  after: zod
-    .string()
-    .regex(publicLivestreamsListLivestreamCommentsQueryAfterRegExp)
-    .optional(),
-})
-
-export const publicLivestreamsListLivestreamCommentsResponseItemsItemCommentIdRegExp =
-  new RegExp("^[1-9][0-9]{0,18}$")
-
-export const PublicLivestreamsListLivestreamCommentsResponse = zod.object({
-  items: zod
-    .array(
-      zod.object({
-        commentId: zod
-          .string()
-          .regex(
-            publicLivestreamsListLivestreamCommentsResponseItemsItemCommentIdRegExp
-          ),
-        authorName: zod
-          .string()
-          .describe('Tên người bình luận đã che, ví dụ \"N\*\*\*n\".'),
-        content: zod.string(),
-        createdAt: zod.iso.datetime({ offset: true }),
-      })
-    )
-    .describe(
-      "Bình luận cũ → mới. Không gửi after: 50 bình luận mới nhất; có after: bình luận sau commentId đó (tối đa 100)."
-    ),
-})
-
-/**
  * C-069: người mua gửi bình luận khi phiên đang phát; tối đa 1 bình luận mỗi 2 giây (429 TOO_MANY_REQUESTS). Phiên không phát trả 409 LIVESTREAM_NOT_LIVE.
  */
 export const publicLivestreamsCreateLivestreamCommentPathStreamIdRegExp =
@@ -2646,6 +2600,18 @@ export const PublicLivestreamsCreateLivestreamCommentBody = zod.object({
     .min(1)
     .max(publicLivestreamsCreateLivestreamCommentBodyContentMax)
     .regex(publicLivestreamsCreateLivestreamCommentBodyContentRegExp),
+})
+
+/**
+ * C-069: luồng SSE bình luận cho người xem, không gồm bình luận người bán đã ẩn. Phiên đã kết thúc chỉ nhận sự kiện end.
+ */
+export const publicLivestreamsStreamLivestreamCommentsPathStreamIdRegExp =
+  new RegExp("^[1-9][0-9]{0,18}$")
+
+export const PublicLivestreamsStreamLivestreamCommentsParams = zod.object({
+  streamId: zod
+    .string()
+    .regex(publicLivestreamsStreamLivestreamCommentsPathStreamIdRegExp),
 })
 
 export const BuyerLocationsListProvincesResponse = zod.object({
@@ -10001,7 +9967,9 @@ export const SellerLivestreamsListResponse = zod.object({
         .describe("Số người xem cao nhất ghi nhận trong phiên."),
       commentCount: zod
         .number()
-        .describe("Tổng bình luận, gồm cả bình luận đã ẩn."),
+        .describe(
+          "Tổng bình luận đã gửi, gồm cả bình luận đã ẩn. Nội dung bình luận không được lưu."
+        ),
       startedAt: zod.iso.datetime({ offset: true }).nullable(),
       endedAt: zod.iso.datetime({ offset: true }).nullable(),
       createdAt: zod.iso.datetime({ offset: true }),
@@ -10147,7 +10115,9 @@ export const SellerLivestreamsGetLivestreamResponse = zod.object({
     .describe("Số người xem cao nhất ghi nhận trong phiên."),
   commentCount: zod
     .number()
-    .describe("Tổng bình luận, gồm cả bình luận đã ẩn."),
+    .describe(
+      "Tổng bình luận đã gửi, gồm cả bình luận đã ẩn. Nội dung bình luận không được lưu."
+    ),
   startedAt: zod.iso.datetime({ offset: true }).nullable(),
   endedAt: zod.iso.datetime({ offset: true }).nullable(),
   createdAt: zod.iso.datetime({ offset: true }),
@@ -10185,56 +10155,24 @@ export const SellerLivestreamsGetLivestreamResponse = zod.object({
 })
 
 /**
- * S-057 bình luận của phiên, gồm cả bình luận đã ẩn.
+ * S-057 luồng SSE bình luận của phiên, gồm cả bình luận đã ẩn (cờ hidden). Sự kiện giống luồng của người xem; phiên đã kết thúc chỉ nhận sự kiện end.
  */
-export const sellerLivestreamsListCommentsPathStoreIdRegExp = new RegExp(
+export const sellerLivestreamsStreamCommentsPathStoreIdRegExp = new RegExp(
   "^[1-9][0-9]{0,18}$"
 )
-export const sellerLivestreamsListCommentsPathStreamIdRegExp = new RegExp(
-  "^[1-9][0-9]{0,18}$"
-)
-
-export const SellerLivestreamsListCommentsParams = zod.object({
-  storeId: zod.string().regex(sellerLivestreamsListCommentsPathStoreIdRegExp),
-  streamId: zod.string().regex(sellerLivestreamsListCommentsPathStreamIdRegExp),
-})
-
-export const sellerLivestreamsListCommentsQueryAfterRegExp = new RegExp(
+export const sellerLivestreamsStreamCommentsPathStreamIdRegExp = new RegExp(
   "^[1-9][0-9]{0,18}$"
 )
 
-export const SellerLivestreamsListCommentsQueryParams = zod.object({
-  after: zod
+export const SellerLivestreamsStreamCommentsParams = zod.object({
+  storeId: zod.string().regex(sellerLivestreamsStreamCommentsPathStoreIdRegExp),
+  streamId: zod
     .string()
-    .regex(sellerLivestreamsListCommentsQueryAfterRegExp)
-    .optional(),
-})
-
-export const sellerLivestreamsListCommentsResponseItemsItemCommentIdRegExp =
-  new RegExp("^[1-9][0-9]{0,18}$")
-
-export const SellerLivestreamsListCommentsResponse = zod.object({
-  items: zod
-    .array(
-      zod.object({
-        commentId: zod
-          .string()
-          .regex(sellerLivestreamsListCommentsResponseItemsItemCommentIdRegExp),
-        authorName: zod.string(),
-        content: zod.string(),
-        hidden: zod
-          .boolean()
-          .describe("Người bán đã ẩn; người xem không còn thấy."),
-        createdAt: zod.iso.datetime({ offset: true }),
-      })
-    )
-    .describe(
-      "Bình luận cũ → mới. Không gửi after: 50 bình luận mới nhất; có after: bình luận sau commentId đó (tối đa 100)."
-    ),
+    .regex(sellerLivestreamsStreamCommentsPathStreamIdRegExp),
 })
 
 /**
- * S-057 ẩn bình luận vi phạm; ẩn lại bình luận đã ẩn vẫn trả 204.
+ * S-057 ẩn bình luận vi phạm: người xem đang mở luồng gỡ bình luận khỏi màn hình. Ẩn lại hoặc bình luận không còn trong bộ nhớ tạm vẫn trả 204.
  */
 export const sellerLivestreamsHideCommentPathStoreIdRegExp = new RegExp(
   "^[1-9][0-9]{0,18}$"
@@ -10306,7 +10244,9 @@ export const SellerLivestreamsEndResponse = zod.object({
     .describe("Số người xem cao nhất ghi nhận trong phiên."),
   commentCount: zod
     .number()
-    .describe("Tổng bình luận, gồm cả bình luận đã ẩn."),
+    .describe(
+      "Tổng bình luận đã gửi, gồm cả bình luận đã ẩn. Nội dung bình luận không được lưu."
+    ),
   startedAt: zod.iso.datetime({ offset: true }).nullable(),
   endedAt: zod.iso.datetime({ offset: true }).nullable(),
   createdAt: zod.iso.datetime({ offset: true }),
@@ -10459,7 +10399,9 @@ export const SellerLivestreamsSetProductsResponse = zod.object({
     .describe("Số người xem cao nhất ghi nhận trong phiên."),
   commentCount: zod
     .number()
-    .describe("Tổng bình luận, gồm cả bình luận đã ẩn."),
+    .describe(
+      "Tổng bình luận đã gửi, gồm cả bình luận đã ẩn. Nội dung bình luận không được lưu."
+    ),
   startedAt: zod.iso.datetime({ offset: true }).nullable(),
   endedAt: zod.iso.datetime({ offset: true }).nullable(),
   createdAt: zod.iso.datetime({ offset: true }),
@@ -10545,7 +10487,9 @@ export const SellerLivestreamsStartResponse = zod.object({
     .describe("Số người xem cao nhất ghi nhận trong phiên."),
   commentCount: zod
     .number()
-    .describe("Tổng bình luận, gồm cả bình luận đã ẩn."),
+    .describe(
+      "Tổng bình luận đã gửi, gồm cả bình luận đã ẩn. Nội dung bình luận không được lưu."
+    ),
   startedAt: zod.iso.datetime({ offset: true }).nullable(),
   endedAt: zod.iso.datetime({ offset: true }).nullable(),
   createdAt: zod.iso.datetime({ offset: true }),
@@ -16053,6 +15997,176 @@ export const SellerWalletWithdrawBody = zod
   .describe(
     "Yêu cầu rút tiền: tối thiểu 10.000đ và không vượt quá số dư khả dụng; xác thực bằng mã PIN ví."
   )
+
+/**
+ * C-070: video mới đăng trước (createdAt giảm dần, videoId giảm dần). Lọc theo gian hàng khi có storeId.
+ */
+export const publicShortVideosListShortVideosQueryStoreIdRegExp = new RegExp(
+  "^[1-9][0-9]{0,18}$"
+)
+export const publicShortVideosListShortVideosQueryLimitMax = 50
+
+export const PublicShortVideosListShortVideosQueryParams = zod.object({
+  storeId: zod
+    .string()
+    .regex(publicShortVideosListShortVideosQueryStoreIdRegExp)
+    .optional(),
+  cursor: zod.string().optional(),
+  limit: zod
+    .number()
+    .min(1)
+    .max(publicShortVideosListShortVideosQueryLimitMax)
+    .optional()
+    .describe("Mặc định 20."),
+})
+
+export const publicShortVideosListShortVideosResponseItemsItemVideoIdRegExp =
+  new RegExp("^[1-9][0-9]{0,18}$")
+export const publicShortVideosListShortVideosResponseItemsItemStoreStoreIdRegExp =
+  new RegExp("^[1-9][0-9]{0,18}$")
+export const publicShortVideosListShortVideosResponseItemsItemProductsItemProductIdRegExp =
+  new RegExp("^[1-9][0-9]{0,18}$")
+
+export const PublicShortVideosListShortVideosResponse = zod.object({
+  nextCursor: zod
+    .string()
+    .nullable()
+    .describe("Cursor trang sau; null khi hết."),
+  items: zod.array(
+    zod.object({
+      videoId: zod
+        .string()
+        .regex(publicShortVideosListShortVideosResponseItemsItemVideoIdRegExp),
+      title: zod.string(),
+      caption: zod.string().nullable(),
+      videoUrl: zod
+        .string()
+        .describe("URL tệp video (MP4\/Cloudinary) để phát bằng thẻ video."),
+      coverImageUrl: zod.string(),
+      createdAt: zod.iso.datetime({ offset: true }).describe("Thời điểm đăng."),
+      store: zod.object({
+        storeId: zod
+          .string()
+          .regex(
+            publicShortVideosListShortVideosResponseItemsItemStoreStoreIdRegExp
+          ),
+        code: zod.string().nullable().describe("Mã gian hàng công khai (CH…)."),
+        name: zod.string(),
+        imageUrl: zod.string().nullable(),
+      }),
+      products: zod
+        .array(
+          zod.object({
+            productId: zod
+              .string()
+              .regex(
+                publicShortVideosListShortVideosResponseItemsItemProductsItemProductIdRegExp
+              ),
+            productCode: zod
+              .string()
+              .nullable()
+              .describe(
+                "Mã sản phẩm công khai (SP…) dùng trên URL; null với dữ liệu cũ chưa có mã."
+              ),
+            name: zod.string(),
+            imageUrl: zod
+              .string()
+              .nullable()
+              .describe("Ảnh đầu tiên hiện tại; null nếu không có."),
+            minPrice: zod
+              .string()
+              .nullable()
+              .describe(
+                "Giá thấp nhất trong các biến thể (VND, chuỗi số nguyên); null khi chưa có biến thể."
+              ),
+            status: zod
+              .enum(["Hien", "An", "Khoa"])
+              .describe(
+                "Trạng thái hiện tại; người xem chỉ thấy sản phẩm còn công khai."
+              ),
+          })
+        )
+        .describe(
+          "Sản phẩm gắn kèm theo thứ tự người bán sắp; chỉ gồm sản phẩm còn công khai."
+        ),
+    })
+  ),
+})
+
+/**
+ * C-071: chi tiết video để xem. Video đã gỡ hoặc gian hàng không công khai trả 404.
+ */
+export const publicShortVideosGetShortVideoPathVideoIdRegExp = new RegExp(
+  "^[1-9][0-9]{0,18}$"
+)
+
+export const PublicShortVideosGetShortVideoParams = zod.object({
+  videoId: zod.string().regex(publicShortVideosGetShortVideoPathVideoIdRegExp),
+})
+
+export const publicShortVideosGetShortVideoResponseVideoIdRegExp = new RegExp(
+  "^[1-9][0-9]{0,18}$"
+)
+export const publicShortVideosGetShortVideoResponseStoreStoreIdRegExp =
+  new RegExp("^[1-9][0-9]{0,18}$")
+export const publicShortVideosGetShortVideoResponseProductsItemProductIdRegExp =
+  new RegExp("^[1-9][0-9]{0,18}$")
+
+export const PublicShortVideosGetShortVideoResponse = zod.object({
+  videoId: zod
+    .string()
+    .regex(publicShortVideosGetShortVideoResponseVideoIdRegExp),
+  title: zod.string(),
+  caption: zod.string().nullable(),
+  videoUrl: zod
+    .string()
+    .describe("URL tệp video (MP4\/Cloudinary) để phát bằng thẻ video."),
+  coverImageUrl: zod.string(),
+  createdAt: zod.iso.datetime({ offset: true }).describe("Thời điểm đăng."),
+  store: zod.object({
+    storeId: zod
+      .string()
+      .regex(publicShortVideosGetShortVideoResponseStoreStoreIdRegExp),
+    code: zod.string().nullable().describe("Mã gian hàng công khai (CH…)."),
+    name: zod.string(),
+    imageUrl: zod.string().nullable(),
+  }),
+  products: zod
+    .array(
+      zod.object({
+        productId: zod
+          .string()
+          .regex(
+            publicShortVideosGetShortVideoResponseProductsItemProductIdRegExp
+          ),
+        productCode: zod
+          .string()
+          .nullable()
+          .describe(
+            "Mã sản phẩm công khai (SP…) dùng trên URL; null với dữ liệu cũ chưa có mã."
+          ),
+        name: zod.string(),
+        imageUrl: zod
+          .string()
+          .nullable()
+          .describe("Ảnh đầu tiên hiện tại; null nếu không có."),
+        minPrice: zod
+          .string()
+          .nullable()
+          .describe(
+            "Giá thấp nhất trong các biến thể (VND, chuỗi số nguyên); null khi chưa có biến thể."
+          ),
+        status: zod
+          .enum(["Hien", "An", "Khoa"])
+          .describe(
+            "Trạng thái hiện tại; người xem chỉ thấy sản phẩm còn công khai."
+          ),
+      })
+    )
+    .describe(
+      "Sản phẩm gắn kèm theo thứ tự người bán sắp; chỉ gồm sản phẩm còn công khai."
+    ),
+})
 
 /**
  * Trang cửa hàng công khai theo mã gian hàng cho URL trình duyệt; cùng quy tắc với getPublicStore, mã không phân biệt hoa thường. Gian hàng không tồn tại, chưa duyệt, TamDong hoặc BiKhoa trả 404 (R-23).

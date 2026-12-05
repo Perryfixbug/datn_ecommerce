@@ -44,7 +44,6 @@ model NguoiDung {
   danhSachThongBao      ThongBao[]      @relation("ThongBao_NguoiDung_idNguoiDung")
   danhSachRefreshToken  RefreshToken[]  @relation("RefreshToken_NguoiDung_idNguoiDung")
   danhSachBangChungHoSo BangChungHoSo[] @relation("BangChungHoSo_NguoiDung_idNguoiGui")
-  danhSachBinhLuanLive  BinhLuanLive[]  @relation("BinhLuanLive_NguoiDung_idNguoiDung")
 
   @@unique([email, vaiTro], map: "uq_nguoidung_email")
   @@unique([soDienThoai, vaiTro], map: "uq_nguoidung_sodienthoai")
@@ -1047,6 +1046,9 @@ model PhienLive {
   idSanPhamGhim  BigInt?   @db.BigInt
   luotXemHienTai Int       @default(0)
   luotXemCaoNhat Int       @default(0)
+  // soBinhLuan: số bình luận đã gửi; nội dung chỉ nằm tạm trong Redis khi đang phát (R-26).
+  // CHECK ck_phienlive_sobinhluan: soBinhLuan >= 0
+  soBinhLuan     Int       @default(0)
   batDauLuc      DateTime? @db.Timestamptz(3)
   ketThucLuc     DateTime? @db.Timestamptz(3)
   matTinHieuLuc  DateTime? @db.Timestamptz(3)
@@ -1055,7 +1057,6 @@ model PhienLive {
 
   cuaHang          CuaHang        @relation("PhienLive_CuaHang_idCuaHang", fields: [idCuaHang], references: [idCuaHang], onDelete: NoAction, onUpdate: NoAction, map: "PhienLive_idCuaHang_fkey")
   danhSachSanPham  SanPhamLive[]  @relation("SanPhamLive_PhienLive_idPhien_idCuaHang")
-  danhSachBinhLuan BinhLuanLive[] @relation("BinhLuanLive_PhienLive_idPhien")
 
   @@unique([idPhien, idCuaHang], map: "uq_phienlive_idphien")
   @@index([idCuaHang, createdAt], map: "ix_phienlive_shop_time")
@@ -1077,18 +1078,3 @@ model SanPhamLive {
   @@unique([idPhien, thuTu], map: "uq_sanphamlive_thutu")
 }
 
-model BinhLuanLive {
-  // Bình luận của người mua trong phiên live; người bán ẩn được, không xóa.
-  idBinhLuan  BigInt    @id(map: "pk_binhluanlive") @db.BigInt
-  idPhien     BigInt    @db.BigInt
-  idNguoiDung BigInt    @db.BigInt
-  noiDung     String    @db.VarChar(200)
-  daAn        Boolean   @default(false)
-  anLuc       DateTime? @db.Timestamptz(3)
-  createdAt   DateTime  @default(now()) @db.Timestamptz(3)
-
-  phienLive PhienLive @relation("BinhLuanLive_PhienLive_idPhien", fields: [idPhien], references: [idPhien], onDelete: NoAction, onUpdate: NoAction, map: "BinhLuanLive_idPhien_fkey")
-  nguoiDung NguoiDung @relation("BinhLuanLive_NguoiDung_idNguoiDung", fields: [idNguoiDung], references: [idNguoiDung], onDelete: NoAction, onUpdate: NoAction, map: "BinhLuanLive_idNguoiDung_fkey")
-
-  @@index([idPhien, idBinhLuan], map: "ix_binhluanlive_phien")
-}

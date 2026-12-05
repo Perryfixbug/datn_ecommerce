@@ -8,7 +8,7 @@ import type { BuyerAccountAddressId } from "./buyerAccountAddressId.js"
 
 export interface ShopLivestreamsPublicLiveComment {
   commentId: BuyerAccountAddressId
-  /** Tên người bình luận đã che, ví dụ "N***n". */
+  /** Tên rút gọn: tên gọi + chữ đầu họ và tên đệm, ví dụ "Ngô Thành Trung" → "TrungNT". */
   authorName: string
   content: string
   createdAt: string

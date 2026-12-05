@@ -2,6 +2,7 @@ import {
   publicStoresByCodeGetPublicStoreByCode,
   publicStoresGetPublicStore,
   publicLivestreamsListLivestreams,
+  publicShortVideosListShortVideos,
   publicStoresListStoreProducts,
 } from "@shared/api-client/shop"
 import { categorySlugIndex, storePath } from "@shared/ui/lib/public-refs"
@@ -26,9 +27,13 @@ import {
   ShopStoreCategories,
   ShopStoreProfile,
 } from "@/components/shop/shop-store-profile"
+import { VideoCard } from "@/components/videos/video-card"
 import { Link } from "@/i18n/navigation"
 import { loadCatalog } from "@/lib/catalog"
 import { loadByPublicRef } from "@/lib/public-ref"
+
+/** Số video ngắn hiện trên trang gian hàng. */
+const STORE_VIDEOS = 6
 
 const pill =
   "inline-flex h-8 items-center rounded-full border border-[#d8ccbe] bg-white px-3.5 text-xs font-semibold text-[#252821] hover:border-[#247456] hover:text-[#247456] aria-[current=page]:border-[#247456] aria-[current=page]:bg-[#e3efe8] aria-[current=page]:text-[#163a2d]"
@@ -45,8 +50,9 @@ export default async function StorePage({
     params,
     searchParams,
   ])
-  const [t, store] = await Promise.all([
+  const [t, tv, store] = await Promise.all([
     getTranslations("shop.store"),
+    getTranslations("live.videos"),
     loadByPublicRef({
       ref: storeRef,
       locale,
@@ -95,7 +101,7 @@ export default async function StorePage({
   // Danh mục shop trên URL theo slug-path tên (`danh-muc=`), không theo id.
   const { slugById, idBySlug } = categorySlugIndex(data.categories)
   const productParams = storeProductParams(query, SEARCH_PAGE_SIZE, idBySlug)
-  const [products, lives] = await Promise.all([
+  const [products, lives, videos] = await Promise.all([
     loadCatalog((options) =>
       publicStoresListStoreProducts(id, productParams, options)
     ),
@@ -106,8 +112,16 @@ export default async function StorePage({
         options
       )
     ),
+    // Video ngắn của shop: lỗi tải chỉ ẩn mục, không chặn trang.
+    loadCatalog((options) =>
+      publicShortVideosListShortVideos(
+        { storeId: data.storeId, limit: STORE_VIDEOS },
+        options
+      )
+    ),
   ])
   const live = lives.status === "ready" ? lives.data.items[0] : undefined
+  const storeVideos = videos.status === "ready" ? videos.data.items : []
   const featured = data.categories.filter((item) =>
     data.featuredCategoryIds.includes(item.categoryId)
   )
@@ -149,6 +163,34 @@ export default async function StorePage({
             data: { items: data.featuredProducts },
           }}
         />
+      )}
+      {storeVideos.length > 0 && (
+        <section
+          aria-labelledby="store-videos"
+          className="anha-shop-width mt-12"
+        >
+          <div className="flex items-baseline justify-between gap-4">
+            <h2
+              id="store-videos"
+              className="text-[28px] font-semibold text-[#252821]"
+            >
+              {tv("storeTitle")}
+            </h2>
+            <Link
+              href={{ pathname: "/live", query: { storeId: data.storeId } }}
+              className="text-sm font-semibold text-[#247456] hover:underline"
+            >
+              {tv("storeAll")}
+            </Link>
+          </div>
+          <ul className="mt-4 grid grid-cols-2 gap-4 sm:grid-cols-3 lg:grid-cols-6">
+            {storeVideos.map((video) => (
+              <li key={video.videoId}>
+                <VideoCard video={video} showStore={false} />
+              </li>
+            ))}
+          </ul>
+        </section>
       )}
       <section className="anha-shop-width mt-12 grid items-start gap-6 lg:grid-cols-[260px_minmax(0,1fr)]">
         <ShopStoreCategories

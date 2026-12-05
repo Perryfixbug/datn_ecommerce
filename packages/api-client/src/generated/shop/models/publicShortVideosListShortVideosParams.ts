@@ -6,6 +6,13 @@
  */
 import type { BuyerAccountAddressId } from "./buyerAccountAddressId.js"
 
-export type PublicLivestreamsListLivestreamCommentsParams = {
-  after?: BuyerAccountAddressId
+export type PublicShortVideosListShortVideosParams = {
+  storeId?: BuyerAccountAddressId
+  cursor?: string
+  /**
+   * Mặc định 20.
+   * @minimum 1
+   * @maximum 50
+   */
+  limit?: number
 }

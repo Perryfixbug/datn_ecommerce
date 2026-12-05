@@ -488,7 +488,9 @@
         "empty": "Chưa có bình luận.",
         "hide": "Ẩn bình luận của {name}",
         "hiddenLabel": "(đã ẩn)",
-        "hideFailed": "Không thể ẩn bình luận."
+        "hideFailed": "Không thể ẩn bình luận.",
+        "disconnected": "Mất kết nối bình luận. Hãy tải lại trang.",
+        "notKept": "Bình luận không được lưu sau buổi live."
       }
     }
   }

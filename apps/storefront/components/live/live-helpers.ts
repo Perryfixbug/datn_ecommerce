@@ -1,6 +1,6 @@
 import type {
+  PublicLivestreamsCreateLivestreamCommentMutationResult,
   PublicLivestreamsGetLivestreamQueryResult,
-  PublicLivestreamsListLivestreamCommentsQueryResult,
   PublicLivestreamsListLivestreamsQueryResult,
 } from "@shared/api-client/shop"
 import { productPath, storePath } from "@shared/ui/lib/public-refs"
@@ -11,11 +11,9 @@ export type PublicLivestream = PublicLivestreamsGetLivestreamQueryResult
 export type LivestreamSummary =
   PublicLivestreamsListLivestreamsQueryResult["items"][number]
 export type LiveProduct = PublicLivestream["products"][number]
-export type LiveComment =
-  PublicLivestreamsListLivestreamCommentsQueryResult["items"][number]
+export type LiveComment = PublicLivestreamsCreateLivestreamCommentMutationResult
 
 export const DETAIL_POLL_MS = 4000
-export const COMMENT_POLL_MS = 2000
 export const COMMENT_MAX = 200
 
 export type LivePlayback = NonNullable<PublicLivestream["playback"]>
@@ -41,6 +39,11 @@ export function liveStoreHref(store: LivestreamSummary["store"]) {
 }
 
 /** Nội dung bình luận hợp lệ: 1–200 ký tự sau khi bỏ khoảng trắng hai đầu. */
+/** Luồng SSE bình luận của phiên (qua proxy cùng origin). */
+export function liveCommentStreamUrl(streamId: string) {
+  return `/api/v1/livestreams/${encodeURIComponent(streamId)}/comments/stream`
+}
+
 export function commentText(value: string) {
   const text = value.trim()
   return text.length > 0 && text.length <= COMMENT_MAX ? text : null

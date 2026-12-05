@@ -4,11 +4,9 @@ import type { INestApplication } from "@nestjs/common"
 import request from "supertest"
 import {
   PublicLivestreamsGetLivestreamResponse,
-  PublicLivestreamsListLivestreamCommentsResponse,
   PublicLivestreamsListLivestreamsResponse,
   SellerLivestreamsGetIngestResponse,
   SellerLivestreamsGetLivestreamResponse,
-  SellerLivestreamsListCommentsResponse,
   SellerLivestreamsListResponse,
 } from "../../../packages/api-contract/src/generated/shop.js"
 import { MediaAuthController } from "../src/modules/livestreams/media-auth.controller.js"
@@ -17,7 +15,9 @@ import {
   MediaServerService,
   type MediaFetch,
 } from "../src/modules/livestreams/media-server.service.js"
+import { LiveChatService } from "../src/modules/livestreams/live-chat.service.js"
 import { LiveStatusService } from "../src/modules/livestreams/live-status.service.js"
+import { shortName } from "../src/modules/livestreams/live-values.js"
 import { SellerLivestreamsController } from "../src/modules/livestreams/seller-livestreams.controller.js"
 import { SellerLivestreamsService } from "../src/modules/livestreams/seller-livestreams.service.js"
 import { ShopLivestreamsController } from "../src/modules/livestreams/shop-livestreams.controller.js"
@@ -98,6 +98,14 @@ function fakeMedia() {
   return { state, service }
 }
 
+it("rút gọn tên người bình luận thành tên gọi + chữ đầu họ và tên đệm", () => {
+  expect(shortName("Ngô Thành Trung")).toBe("TrungNT")
+  expect(shortName("  Đỗ   Ánh   dương ")).toBe("DươngĐA")
+  expect(shortName("Nguyễn Thị Minh Khai")).toBe("KhaiNTM")
+  expect(shortName("Lan")).toBe("Lan")
+  expect(shortName("   ")).toBe("***")
+})
+
 describe("API livestream (S-055–S-058, C-067–C-069)", () => {
   let app: INestApplication
   let fake: FakeDb
@@ -117,6 +125,7 @@ describe("API livestream (S-055–S-058, C-067–C-069)", () => {
       [
         SellerLivestreamsService,
         ShopLivestreamsService,
+        LiveChatService,
         LiveStatusService,
         MediaAuthService,
         { provide: MediaServerService, useValue: media.service },
@@ -143,6 +152,7 @@ describe("API livestream (S-055–S-058, C-067–C-069)", () => {
     idSanPhamGhim: null,
     luotXemHienTai: 5,
     luotXemCaoNhat: 8,
+    soBinhLuan: 0,
     batDauLuc: new Date(now - 10 * MINUTE),
     ketThucLuc: null,
     matTinHieuLuc: null,
@@ -202,7 +212,6 @@ describe("API livestream (S-055–S-058, C-067–C-069)", () => {
     )
     fake.tables.phienLive = []
     fake.tables.sanPhamLive = []
-    fake.tables.binhLuanLive = []
   })
 
   const base = (store: bigint = 10n) =>
@@ -454,22 +463,13 @@ describe("API livestream (S-055–S-058, C-067–C-069)", () => {
       }),
       session(911n, {
         trangThai: "DaKetThuc",
+        soBinhLuan: 1,
         createdAt: new Date(now - 2 * MINUTE),
       }),
       session(912n, {
         trangThai: "ChuanBi",
         createdAt: new Date(now - MINUTE),
       }),
-    ]
-    fake.tables.binhLuanLive = [
-      {
-        idBinhLuan: 1n,
-        idPhien: 911n,
-        idNguoiDung: BUYER_A,
-        noiDung: "Hay",
-        daAn: true,
-        createdAt: new Date(now),
-      },
     ]
     const first = SellerLivestreamsListResponse.parse(
       (
@@ -553,7 +553,54 @@ describe("API livestream (S-055–S-058, C-067–C-069)", () => {
     })
   })
 
-  it("C-069 bình luận: chỉ người mua, giới hạn tần suất, người bán ẩn được", async () => {
+  const streams: { close: () => Promise<void> }[] = []
+  afterEach(async () => {
+    await Promise.all(streams.splice(0).map((stream) => stream.close()))
+  })
+
+  /** Mở luồng SSE qua HTTP thật và đọc dần các sự kiện. */
+  const openStream = async (path: string, user?: bigint) => {
+    const http = app.getHttpServer() as import("node:http").Server
+    if (!http.listening) await new Promise<void>((done) => http.listen(0, done))
+    const { port } = http.address() as import("node:net").AddressInfo
+    const response = await fetch(`http://127.0.0.1:${port}${path}`, {
+      headers: user === undefined ? {} : { Authorization: auth(user) },
+    })
+    const reader = response.body!.getReader()
+    const decoder = new TextDecoder()
+    let text = ""
+    const events = () =>
+      text
+        .split("\n\n")
+        .filter((block) => block.includes("data:"))
+        .map((block) => {
+          const lines = block.split("\n")
+          const type = lines.find((line) => line.startsWith("event: "))
+          const data = lines.find((line) => line.startsWith("data: "))
+          return {
+            type: type?.slice(7) ?? "message",
+            data: JSON.parse(data!.slice(6)) as Record<string, unknown>,
+          }
+        })
+    const stream = {
+      status: response.status,
+      contentType: response.headers.get("content-type"),
+      /** Đọc tới khi có đủ `count` sự kiện (hoặc luồng đóng). */
+      async read(count: number) {
+        while (events().length < count) {
+          const { value, done } = await reader.read()
+          if (done) break
+          text += decoder.decode(value)
+        }
+        return events()
+      },
+      close: () => reader.cancel().catch(() => undefined),
+    }
+    streams.push(stream)
+    return stream
+  }
+
+  it("C-069 bình luận: chỉ người mua, giới hạn tần suất, đẩy qua SSE, người bán ẩn được", async () => {
     fake.tables.phienLive = [session(940n)]
     media.state.live = true
     const post = (user: bigint | null, content: unknown) => {
@@ -567,55 +614,95 @@ describe("API livestream (S-055–S-058, C-067–C-069)", () => {
     await post(BUYER_A, "x".repeat(201)).expect(400)
     const first = await post(BUYER_A, "  Còn màu xám không?  ").expect(201)
     expect(first.body).toMatchObject({
-      authorName: "N***1",
+      authorName: `${String(BUYER_A)}NV`,
       content: "Còn màu xám không?",
     })
     const fast = await post(BUYER_A, "Shop ơi").expect(429)
     expect(fast.body.error.code).toBe("TOO_MANY_REQUESTS")
-    const second = await post(BUYER_B, "Giá bao nhiêu?").expect(201)
 
-    const seller = SellerLivestreamsListCommentsResponse.parse(
-      (
-        await server()
-          .get(`${base()}/940/comments`)
-          .set("Authorization", auth(SELLER))
-          .expect(200)
-      ).body
-    )
-    expect(seller.items.map((item) => item.content)).toEqual([
-      "Còn màu xám không?",
-      "Giá bao nhiêu?",
+    // Người mở luồng sau nhận lại bình luận gần nhất rồi tới bình luận mới.
+    const viewer = await openStream("/api/v1/livestreams/940/comments/stream")
+    expect(viewer.status).toBe(200)
+    expect(viewer.contentType).toContain("text/event-stream")
+    expect(await viewer.read(1)).toEqual([
+      { type: "comment", data: first.body },
     ])
+    const seller = await openStream(`${base()}/940/comments/stream`, SELLER)
+    expect((await seller.read(1))[0]).toEqual({
+      type: "comment",
+      data: { ...first.body, hidden: false },
+    })
+    const second = await post(BUYER_B, "Giá bao nhiêu?").expect(201)
+    expect((await viewer.read(2))[1]).toEqual({
+      type: "comment",
+      data: second.body,
+    })
 
     await server()
       .post(`${base()}/940/comments/${first.body.commentId}/hide`)
       .set("Authorization", auth(SELLER))
       .expect(204)
-    // Ẩn lại vẫn thành công; bình luận không thuộc phiên trả 404.
+    // Ẩn lại hoặc ID không còn trong bộ nhớ tạm vẫn thành công.
     await server()
       .post(`${base()}/940/comments/${first.body.commentId}/hide`)
       .set("Authorization", auth(SELLER))
       .expect(204)
     await server()
       .post(`${base()}/940/comments/12345/hide`)
-      .set("Authorization", auth(SELLER))
+      .set("Authorization", auth(OTHER_SELLER))
       .expect(404)
+    expect((await viewer.read(3))[2]).toEqual({
+      type: "hide",
+      data: { commentId: first.body.commentId },
+    })
 
-    const viewer = PublicLivestreamsListLivestreamCommentsResponse.parse(
-      (await server().get("/api/v1/livestreams/940/comments").expect(200)).body
-    )
-    expect(viewer.items.map((item) => item.commentId)).toEqual([
-      second.body.commentId,
-    ])
-    const after = await server()
-      .get(`/api/v1/livestreams/940/comments?after=${second.body.commentId}`)
-      .expect(200)
-    expect(after.body.items).toEqual([])
-    const hidden = await server()
-      .get(`${base()}/940/comments?after=${first.body.commentId}`)
+    // Người xem mới không thấy bình luận đã ẩn; người bán thấy kèm cờ hidden.
+    const late = await openStream("/api/v1/livestreams/940/comments/stream")
+    expect(await late.read(1)).toEqual([{ type: "comment", data: second.body }])
+    const lateSeller = await openStream(`${base()}/940/comments/stream`, SELLER)
+    expect(
+      (await lateSeller.read(2)).map((event) => event.data.hidden)
+    ).toEqual([true, false])
+    await Promise.all([late.close(), lateSeller.close(), seller.close()])
+
+    // Không lưu nội dung bình luận, chỉ đếm số bình luận của phiên.
+    const row = fake.tables.phienLive!.find((item) => item.idPhien === 940n)
+    expect(row?.soBinhLuan).toBe(2)
+
+    // Kết thúc phiên: người đang xem nhận end, luồng đóng; bình luận tạm bị xóa.
+    await server()
+      .post(`${base()}/940/end`)
       .set("Authorization", auth(SELLER))
       .expect(200)
-    expect(hidden.body.items).toHaveLength(1)
+    const closing = await viewer.read(99)
+    expect(closing.at(-1)).toEqual({ type: "end", data: {} })
+    const ended = await openStream("/api/v1/livestreams/940/comments/stream")
+    expect(await ended.read(99)).toEqual([{ type: "end", data: {} }])
+    const history = SellerLivestreamsGetLivestreamResponse.parse(
+      (
+        await server()
+          .get(`${base()}/940`)
+          .set("Authorization", auth(SELLER))
+          .expect(200)
+      ).body
+    )
+    expect(history.commentCount).toBe(2)
+  })
+
+  it("C-069 luồng bình luận: phiên chưa phát hoặc của người khác bị từ chối", async () => {
+    fake.tables.phienLive = [session(945n, { trangThai: "ChuanBi" })]
+    const hidden = await openStream("/api/v1/livestreams/945/comments/stream")
+    expect(hidden.status).toBe(404)
+    await hidden.close()
+    const other = await openStream(
+      `${base()}/945/comments/stream`,
+      OTHER_SELLER
+    )
+    expect(other.status).toBe(404)
+    await other.close()
+    const bad = await openStream("/api/v1/livestreams/abc/comments/stream")
+    expect(bad.status).toBe(400)
+    await bad.close()
   })
 
   it("C-069 không bình luận được khi phiên đã kết thúc", async () => {

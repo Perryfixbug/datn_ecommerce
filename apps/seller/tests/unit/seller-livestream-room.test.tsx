@@ -8,6 +8,7 @@ import { SellerLivestreamRoom } from "@/components/seller-growth/livestream-room
 
 import seller from "../../messages/vi/seller.json"
 import sellerGrowth from "../../messages/vi/sellerGrowth.json"
+import { FakeEventSource } from "../mocks/fake-event-source"
 import { server } from "../mocks/server"
 import {
   fireEvent,
@@ -167,12 +168,13 @@ beforeEach(() => {
   vi.clearAllMocks()
   rtc.peers.length = 0
   vi.stubGlobal("RTCPeerConnection", FakePeer)
+  FakeEventSource.reset()
+  vi.stubGlobal("EventSource", FakeEventSource)
 })
 
 it("OBS: che stream key, bắt đầu phiên rồi kết thúc sau khi xác nhận", async () => {
   const state = useRoom(stream)
   server.use(
-    http.get(`${API}/comments`, () => HttpResponse.json({ items: [] })),
     http.post(`${API}/start`, () =>
       HttpResponse.json(
         state.set({
@@ -222,7 +224,6 @@ it("OBS: che stream key, bắt đầu phiên rồi kết thúc sau khi xác nh�
 it("OBS: báo lỗi khi máy chủ media chưa nhận luồng", async () => {
   useRoom(stream)
   server.use(
-    http.get(`${API}/comments`, () => HttpResponse.json({ items: [] })),
     http.post(`${API}/start`, () =>
       HttpResponse.json(
         {
@@ -245,19 +246,6 @@ it("ghim, bỏ sản phẩm và ẩn bình luận", async () => {
   const bodies: unknown[] = []
   const state = useRoom({ ...stream, status: "DangPhat" })
   server.use(
-    http.get(`${API}/comments`, () =>
-      HttpResponse.json({
-        items: [
-          {
-            commentId: "5",
-            authorName: "N***n",
-            content: "Giá bao nhiêu?",
-            hidden: false,
-            createdAt: "2026-12-05T10:06:00.000Z",
-          },
-        ],
-      })
-    ),
     http.put(`${API}/products`, async ({ request }) => {
       const body = (await request.json()) as {
         productIds: string[]
@@ -282,6 +270,29 @@ it("ghim, bỏ sản phẩm và ẩn bình luận", async () => {
   )
   renderRoom()
 
+  // Luồng SSE của người bán gửi cả bình luận đã ẩn kèm cờ hidden.
+  await waitFor(() => expect(FakeEventSource.instances).toHaveLength(1))
+  const source = FakeEventSource.latest()!
+  expect(source.url).toBe(
+    "/api/v1/seller/stores/7/livestreams/77/comments/stream"
+  )
+  source.emit("open")
+  expect(screen.getByText(room.comments.empty)).toBeInTheDocument()
+  source.emit("comment", {
+    commentId: "5",
+    authorName: "N***n",
+    content: "Giá bao nhiêu?",
+    createdAt: "2026-12-05T10:06:00.000Z",
+  })
+  source.emit("comment", {
+    commentId: "6",
+    authorName: "B***h",
+    content: "Spam",
+    createdAt: "2026-12-05T10:07:00.000Z",
+    hidden: true,
+  })
+  expect(screen.getAllByText(room.comments.hiddenLabel)).toHaveLength(1)
+
   fireEvent.click(
     await screen.findByRole("button", { name: "Ghim Ghế gỗ sồi" })
   )
@@ -298,7 +309,12 @@ it("ghim, bỏ sản phẩm và ẩn bình luận", async () => {
   fireEvent.click(
     await screen.findByRole("button", { name: "Ẩn bình luận của N***n" })
   )
-  expect(await screen.findByText(room.comments.hiddenLabel)).toBeInTheDocument()
+  await waitFor(() =>
+    expect(screen.getAllByText(room.comments.hiddenLabel)).toHaveLength(2)
+  )
+  // Sự kiện hide từ máy chủ (ví dụ tab khác ẩn) chỉ đánh dấu, không xóa.
+  source.emit("hide", { commentId: "5" })
+  expect(screen.getByText("Giá bao nhiêu?")).toBeInTheDocument()
 })
 
 it("Camera: mở thiết bị, phát 720p qua WHIP rồi tự bắt đầu phiên", async () => {
@@ -327,7 +343,6 @@ it("Camera: mở thiết bị, phát 720p qua WHIP rồi tự bắt đầu phiê
   const started = vi.fn()
   const state = useRoom({ ...stream, source: "Camera" })
   server.use(
-    http.get(`${API}/comments`, () => HttpResponse.json({ items: [] })),
     http.post(`${API}/start`, () => {
       started()
       return HttpResponse.json(

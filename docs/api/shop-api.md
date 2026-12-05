@@ -164,10 +164,19 @@ Bản dev dùng COD, VNPay sandbox và Ví Anhà. Ví trả toàn bộ đơn ti�
 
 ## 10. Livestream
 
-Người xem xem phiên đang phát qua WebRTC từ máy chủ MediaMTX, chọn chất lượng 720p hoặc 480p, xem sản phẩm ghim và bình luận khi đã đăng nhập. Trạng thái, lượt xem và bình luận làm mới bằng polling. Không lưu video sau buổi live. [Quyết định R-26](shop-seller-alignment.md#quyết-định-sau-review-ngày-29112026)
+Người xem xem phiên đang phát qua WebRTC từ máy chủ MediaMTX, chọn chất lượng 720p hoặc 480p, xem sản phẩm ghim và bình luận khi đã đăng nhập. Trạng thái và lượt xem làm mới bằng polling; bình luận đẩy qua Server-Sent Events, không lưu database. Không lưu video sau buổi live. [Quyết định R-26](shop-seller-alignment.md#quyết-định-sau-review-ngày-29112026)
 
-| Mã và chức năng                                                 | Method/path                                                                                     | Trạng thái |
-| --------------------------------------------------------------- | ----------------------------------------------------------------------------------------------- | ---------- |
-| [C-067 Xem danh sách livestream](shop/C067-list-livestreams.md) | `GET /api/v1/livestreams`                                                                       | **ĐÃ LÀM** |
-| [C-068 Xem livestream](shop/C068-watch-livestream.md)           | `GET /api/v1/livestreams/{streamId}`                                                            | **ĐÃ LÀM** |
-| [C-069 Bình luận livestream](shop/C069-livestream-comments.md)  | `GET /api/v1/livestreams/{streamId}/comments`<br>`POST /api/v1/livestreams/{streamId}/comments` | **ĐÃ LÀM** |
+| Mã và chức năng                                                 | Method/path                                                                                            | Trạng thái |
+| --------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------ | ---------- |
+| [C-067 Xem danh sách livestream](shop/C067-list-livestreams.md) | `GET /api/v1/livestreams`                                                                              | **ĐÃ LÀM** |
+| [C-068 Xem livestream](shop/C068-watch-livestream.md)           | `GET /api/v1/livestreams/{streamId}`                                                                   | **ĐÃ LÀM** |
+| [C-069 Bình luận livestream](shop/C069-livestream-comments.md)  | `GET /api/v1/livestreams/{streamId}/comments/stream`<br>`POST /api/v1/livestreams/{streamId}/comments` | **ĐÃ LÀM** |
+
+## 11. Video ngắn
+
+Khách và người mua xem video ngắn người bán đã đăng (S-051–S-054), kèm sản phẩm gắn trong video. Chỉ hiện video của gian hàng công khai và sản phẩm đang hiển thị. [Quyết định R-10](shop-seller-alignment.md#quyết-định-sau-review-ngày-29112026)
+
+| Mã và chức năng                                                  | Method/path                          | Trạng thái |
+| ---------------------------------------------------------------- | ------------------------------------ | ---------- |
+| [C-070 Xem danh sách video ngắn](shop/C070-list-short-videos.md) | `GET /api/v1/short-videos`           | **ĐÃ LÀM** |
+| [C-071 Xem video ngắn](shop/C071-watch-short-video.md)           | `GET /api/v1/short-videos/{videoId}` | **ĐÃ LÀM** |

@@ -7,13 +7,13 @@ import {
   Post,
   Query,
   Req,
+  Sse,
   UseGuards,
 } from "@nestjs/common"
 import type { z } from "zod"
 import {
   PublicLivestreamsCreateLivestreamCommentBody,
   PublicLivestreamsGetLivestreamParams,
-  PublicLivestreamsListLivestreamCommentsQueryParams,
   PublicLivestreamsListLivestreamsQueryParams,
 } from "../../../../../packages/api-contract/src/generated/shop.js"
 import { ZodValidationPipe } from "../../common/pipes/zod-validation.pipe.js"
@@ -33,17 +33,11 @@ const listQuery = new ZodValidationPipe(
   withIntegerLimit(PublicLivestreamsListLivestreamsQueryParams.strict())
 )
 const streamParams = new ZodValidationPipe(PublicLivestreamsGetLivestreamParams)
-const commentQuery = new ZodValidationPipe(
-  PublicLivestreamsListLivestreamCommentsQueryParams.strict()
-)
 const commentBody = new ZodValidationPipe(
   PublicLivestreamsCreateLivestreamCommentBody.strict()
 )
 
 type StreamParams = z.infer<typeof PublicLivestreamsGetLivestreamParams>
-type CommentQuery = z.infer<
-  typeof PublicLivestreamsListLivestreamCommentsQueryParams
->
 type CommentBody = z.infer<typeof PublicLivestreamsCreateLivestreamCommentBody>
 
 /** C-067–C-069: xem livestream công khai và bình luận của người mua. */
@@ -62,15 +56,10 @@ export class ShopLivestreamsController {
     return this.live.get(parseId(params.streamId))
   }
 
-  @Get(":streamId/comments")
-  comments(
-    @Param(streamParams) params: StreamParams,
-    @Query(commentQuery) query: CommentQuery
-  ) {
-    return this.live.comments(
-      parseId(params.streamId),
-      query.after === undefined ? undefined : parseId(query.after)
-    )
+  /** C-069: luồng SSE bình luận (sự kiện comment, hide, end, ping). */
+  @Sse(":streamId/comments/stream")
+  commentStream(@Param(streamParams) params: StreamParams) {
+    return this.live.commentStream(parseId(params.streamId))
   }
 
   @Post(":streamId/comments")

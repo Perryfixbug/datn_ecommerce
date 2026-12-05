@@ -66,6 +66,9 @@ async function proxy(
     method,
     headers: upstreamHeaders,
     redirect: "manual",
+    // Trình duyệt đóng kết nối (ví dụ rời phòng điều khiển live) thì hủy luôn request
+    // tới API để luồng SSE phía máy chủ không treo.
+    signal: request.signal,
   }
 
   if (method !== "GET" && method !== "HEAD") {

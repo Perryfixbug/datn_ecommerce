@@ -39,7 +39,7 @@ model SellerLivestream {
   pinnedProductId: Id | null;
   @doc("Số kết nối đang xem (720p và 480p) theo máy chủ media, làm mới tối đa 10 giây một lần; 0 khi không phát.") viewerCount: int32;
   @doc("Số người xem cao nhất ghi nhận trong phiên.") peakViewerCount: int32;
-  @doc("Tổng bình luận, gồm cả bình luận đã ẩn.") commentCount: int32;
+  @doc("Tổng bình luận đã gửi, gồm cả bình luận đã ẩn. Nội dung bình luận không được lưu.") commentCount: int32;
   startedAt: utcDateTime | null;
   endedAt: utcDateTime | null;
   createdAt: utcDateTime;
@@ -61,18 +61,6 @@ model LivestreamIngest {
   height: int32;
   maxFramerate: int32;
   maxBitrateKbps: int32;
-}
-
-model SellerLiveComment {
-  commentId: Id;
-  authorName: string;
-  content: string;
-  @doc("Người bán đã ẩn; người xem không còn thấy.") hidden: boolean;
-  createdAt: utcDateTime;
-}
-
-model SellerLiveCommentList {
-  @doc("Bình luận cũ → mới. Không gửi after: 50 bình luận mới nhất; có after: bình luận sau commentId đó (tối đa 100).") items: SellerLiveComment[];
 }
 
 model LivestreamCreated { @statusCode statusCode: 201; @body body: SellerLivestream; }
@@ -106,14 +94,13 @@ interface SellerLivestreams {
     @body body: LivestreamProductsInput,
   ): SellerLivestream | Errors;
 
-  @doc("S-057 bình luận của phiên, gồm cả bình luận đã ẩn.")
-  @get @route("/{streamId}/comments") listComments(
+  @doc("S-057 luồng SSE bình luận của phiên, gồm cả bình luận đã ẩn (cờ hidden). Sự kiện giống luồng của người xem; phiên đã kết thúc chỉ nhận sự kiện end.")
+  @get @route("/{streamId}/comments/stream") streamComments(
     @path storeId: Id,
     @path streamId: Id,
-    @query after?: Id,
-  ): SellerLiveCommentList | Errors;
+  ): Live.LiveCommentStream | Errors;
 
-  @doc("S-057 ẩn bình luận vi phạm; ẩn lại bình luận đã ẩn vẫn trả 204.")
+  @doc("S-057 ẩn bình luận vi phạm: người xem đang mở luồng gỡ bình luận khỏi màn hình. Ẩn lại hoặc bình luận không còn trong bộ nhớ tạm vẫn trả 204.")
   @post @route("/{streamId}/comments/{commentId}/hide") hideComment(
     @path storeId: Id,
     @path streamId: Id,

@@ -2,7 +2,6 @@ import { HttpException, HttpStatus, Injectable } from "@nestjs/common"
 import type { z } from "zod"
 import type {
   PublicLivestreamsGetLivestreamResponse,
-  PublicLivestreamsListLivestreamCommentsResponse,
   PublicLivestreamsListLivestreamsQueryParams,
   PublicLivestreamsListLivestreamsResponse,
 } from "../../../../../packages/api-contract/src/generated/shop.js"
@@ -14,17 +13,18 @@ import {
   encodeCursor,
   nextId,
 } from "../shop-orders/order-values.js"
+import { LiveChatService } from "./live-chat.service.js"
 import { LiveStatusService } from "./live-status.service.js"
 import { MediaServerService } from "./media-server.service.js"
 import {
   COMMENT_INTERVAL_SECONDS,
   authorNames,
-  commentQuery,
   conflict,
   invalid,
   liveProducts,
   notFound,
   sessionSelect,
+  visibleProduct,
   type SessionRow,
 } from "./live-values.js"
 
@@ -38,19 +38,6 @@ type Summary = z.infer<
 
 const DEFAULT_LIMIT = 20
 
-/** Sản phẩm còn công khai với người xem (cùng điều kiện danh mục công khai). */
-function visibleProduct(row: {
-  trangThai: string
-  deletedAt: Date | null
-  moderationStatus: string
-}) {
-  return (
-    row.trangThai === "Hien" &&
-    row.deletedAt === null &&
-    row.moderationStatus !== "TuChoi"
-  )
-}
-
 /**
  * Xem livestream (C-067–C-069): danh sách phiên đang phát, trang xem và bình luận.
  * Chỉ gian hàng công khai; phiên chưa phát không hiển thị.
@@ -61,7 +48,8 @@ export class ShopLivestreamsService {
     private readonly db: PrismaService,
     private readonly redis: RedisService,
     private readonly status: LiveStatusService,
-    private readonly media: MediaServerService
+    private readonly media: MediaServerService,
+    private readonly chat: LiveChatService
   ) {}
 
   private async stores(ids: bigint[]) {
@@ -164,7 +152,14 @@ export class ShopLivestreamsService {
       select: { idPhien: true, idSanPham: true, thuTu: true },
     })
     const products =
-      (await liveProducts(this.db, links, visibleProduct)).get(id) ?? []
+      (
+        await liveProducts(
+          this.db,
+          links,
+          (link) => link.idPhien,
+          visibleProduct
+        )
+      ).get(id) ?? []
     const pinned =
       row.idSanPhamGhim === null
         ? null
@@ -181,38 +176,15 @@ export class ShopLivestreamsService {
     }
   }
 
-  /** C-069: bình luận hiển thị, không gồm bình luận đã ẩn. */
-  async comments(id: bigint, after: bigint | undefined) {
-    await this.visible(id)
-    const query = commentQuery(after)
-    const rows = await this.db.binhLuanLive.findMany({
-      where: {
-        idPhien: id,
-        daAn: false,
-        ...(after === undefined ? {} : { idBinhLuan: { gt: after } }),
-      },
-      select: {
-        idBinhLuan: true,
-        idNguoiDung: true,
-        noiDung: true,
-        createdAt: true,
-      },
-      orderBy: query.orderBy,
-      take: query.take,
-    })
-    const ordered = query.reverse ? rows.reverse() : rows
-    const names = await authorNames(
-      this.db,
-      ordered.map((row) => row.idNguoiDung)
-    )
-    return {
-      items: ordered.map((row) => ({
-        commentId: row.idBinhLuan.toString(),
-        authorName: names.get(row.idNguoiDung) ?? "***",
-        content: row.noiDung,
-        createdAt: row.createdAt.toISOString(),
-      })),
-    } satisfies z.infer<typeof PublicLivestreamsListLivestreamCommentsResponse>
+  /**
+   * C-069: luồng SSE bình luận cho người xem (không gồm bình luận đã ẩn). Phiên đã kết
+   * thúc chỉ nhận sự kiện kết thúc.
+   */
+  async commentStream(id: bigint) {
+    const { row } = await this.visible(id)
+    return row.trangThai === "DangPhat"
+      ? this.chat.stream(id, false)
+      : this.chat.ended()
   }
 
   /** C-069: người mua bình luận khi phiên đang phát; tối đa một bình luận mỗi 2 giây. */
@@ -235,22 +207,19 @@ export class ShopLivestreamsService {
       )
     const commentId = nextId()
     const text = content.trim()
-    await this.db.binhLuanLive.create({
-      data: {
-        idBinhLuan: commentId,
-        idPhien: id,
-        idNguoiDung: buyer,
-        noiDung: text,
-        daAn: false,
-        createdAt: now,
-      },
-    })
     const names = await authorNames(this.db, [buyer])
-    return {
+    const comment = {
       commentId: commentId.toString(),
       authorName: names.get(buyer) ?? "***",
       content: text,
       createdAt: now.toISOString(),
     }
+    // Không lưu nội dung; chỉ đếm số bình luận cho lịch sử phiên của người bán.
+    await this.db.phienLive.update({
+      where: { idPhien: id },
+      data: { soBinhLuan: { increment: 1 } },
+    })
+    await this.chat.post(id, comment)
+    return comment
   }
 }

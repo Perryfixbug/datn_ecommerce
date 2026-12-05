@@ -62,13 +62,22 @@ model PublicLivestream {
 
 model PublicLiveComment {
   commentId: Id;
-  @doc("Tên người bình luận đã che, ví dụ \"N***n\".") authorName: string;
+  @doc("Tên rút gọn: tên gọi + chữ đầu họ và tên đệm, ví dụ \"Ngô Thành Trung\" → \"TrungNT\".") authorName: string;
   content: string;
   createdAt: utcDateTime;
 }
 
-model PublicLiveCommentList {
-  @doc("Bình luận cũ → mới. Không gửi after: 50 bình luận mới nhất; có after: bình luận sau commentId đó (tối đa 100).") items: PublicLiveComment[];
+@doc("""
+Luồng Server-Sent Events của bình luận. Bình luận không lưu database: khi mở luồng, máy
+chủ gửi lại tối đa 50 bình luận gần nhất của phiên rồi tới các sự kiện mới:
+- comment: một bình luận dạng PublicLiveComment; luồng của người bán có thêm cờ hidden;
+- hide: người bán ẩn bình luận, dữ liệu { commentId };
+- end: phiên kết thúc, máy chủ đóng luồng;
+- ping: giữ kết nối, mỗi 20 giây.
+""")
+model LiveCommentStream {
+  @header contentType: "text/event-stream";
+  @body body: string;
 }
 
 model LiveCommentInput {
@@ -89,11 +98,10 @@ interface PublicLivestreams {
   @doc("C-068: chi tiết phiên cho trang xem. Phiên chưa phát hoặc gian hàng không công khai trả 404; phiên đã kết thúc vẫn đọc được (playback null).")
   @get @route("/{streamId}") getLivestream(@path streamId: Id): PublicLivestream | PublicErrors;
 
-  @doc("C-069: bình luận hiển thị (không gồm bình luận người bán đã ẩn).")
-  @get @route("/{streamId}/comments") listLivestreamComments(
+  @doc("C-069: luồng SSE bình luận cho người xem, không gồm bình luận người bán đã ẩn. Phiên đã kết thúc chỉ nhận sự kiện end.")
+  @get @route("/{streamId}/comments/stream") streamLivestreamComments(
     @path streamId: Id,
-    @query after?: Id,
-  ): PublicLiveCommentList | PublicErrors;
+  ): LiveCommentStream | PublicErrors;
 
   @doc("C-069: người mua gửi bình luận khi phiên đang phát; tối đa 1 bình luận mỗi 2 giây (429 TOO_MANY_REQUESTS). Phiên không phát trả 409 LIVESTREAM_NOT_LIVE.")
   @post @route("/{streamId}/comments") @useAuth(BearerAuth)

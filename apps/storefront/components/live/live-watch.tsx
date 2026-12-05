@@ -3,12 +3,11 @@
 import {
   usePublicLivestreamsCreateLivestreamComment,
   usePublicLivestreamsGetLivestream,
-  usePublicLivestreamsListLivestreamComments,
 } from "@shared/api-client/shop"
-import { mergeComments } from "@shared/ui/lib/live-comments"
-import { ImageOff, Pin, Radio, Send, Users } from "lucide-react"
+import { useLiveCommentStream } from "@shared/ui/hooks/use-live-comment-stream"
+import { Pin, Radio, Send, Users } from "lucide-react"
 import { useFormatter, useTranslations } from "next-intl"
-import { useEffect, useRef, useState } from "react"
+import { useEffect, useRef, useState, type ReactNode } from "react"
 import { toast } from "sonner"
 
 import { readEngageError } from "@/components/engage/engage-helpers"
@@ -18,16 +17,18 @@ import { Link } from "@/i18n/navigation"
 
 import {
   COMMENT_MAX,
-  COMMENT_POLL_MS,
   DETAIL_POLL_MS,
   commentText,
+  liveCommentStreamUrl,
   liveProductHref,
   liveStoreHref,
   type LiveComment,
   type LiveProduct,
   type PublicLivestream,
 } from "./live-helpers"
+import { FeedLayout, StoreBadge } from "./feed-layout"
 import { LivePlayer } from "./live-player"
+import { ProductRow, ProductThumb } from "./live-product-row"
 
 /**
  * Trang xem livestream: trình phát WebRTC, sản phẩm đang ghim, danh sách sản phẩm và
@@ -36,9 +37,11 @@ import { LivePlayer } from "./live-player"
 export function LiveWatch({
   initial,
   signedIn,
+  nav,
 }: {
   initial: PublicLivestream
   signedIn: boolean
+  nav?: ReactNode
 }) {
   const t = useTranslations("live.watch")
   const query = usePublicLivestreamsGetLivestream(initial.streamId, {
@@ -50,106 +53,85 @@ export function LiveWatch({
   })
   const live = query.data
   const playback = live.status === "DangPhat" ? live.playback : null
+  const pinnedId = live.pinnedProduct?.productId
+  const others = live.products.filter(
+    (product) => product.productId !== pinnedId
+  )
 
   return (
-    <div className="grid gap-6 lg:grid-cols-[minmax(0,1fr)_360px]">
-      <div className="min-w-0 space-y-5">
-        {playback ? (
-          <LivePlayer playback={playback} title={live.title} />
-        ) : (
-          <div className="relative grid aspect-video place-items-center overflow-hidden rounded-lg bg-[#252821] text-center text-white">
-            {/* eslint-disable-next-line @next/next/no-img-element -- ảnh bìa từ URL người bán tải lên. */}
-            <img
-              src={live.coverImageUrl}
-              alt=""
-              className="absolute inset-0 size-full object-cover opacity-30"
-            />
-            <p className="relative px-6 text-lg font-semibold">{t("ended")}</p>
-          </div>
-        )}
-        <div className="flex flex-wrap items-start justify-between gap-3">
-          <div className="min-w-0">
-            <h1 className="text-2xl font-semibold text-[#252821]">
-              {live.title}
-            </h1>
-            <Link
-              href={liveStoreHref(live.store)}
-              className="mt-1 inline-block text-sm font-semibold text-[#247456] hover:underline"
-            >
-              {live.store.name}
-            </Link>
-          </div>
-          <div className="flex items-center gap-3 text-sm">
+    <FeedLayout
+      nav={nav}
+      player={
+        <div className="relative">
+          {playback ? (
+            <LivePlayer playback={playback} title={live.title} />
+          ) : (
+            <div className="relative grid aspect-video place-items-center overflow-hidden rounded-lg bg-[#252821] text-center text-white">
+              {/* eslint-disable-next-line @next/next/no-img-element -- ảnh bìa từ URL người bán tải lên. */}
+              <img
+                src={live.coverImageUrl}
+                alt=""
+                className="absolute inset-0 size-full object-cover opacity-30"
+              />
+              <p className="relative px-6 text-lg font-semibold">
+                {t("ended")}
+              </p>
+            </div>
+          )}
+          <div className="pointer-events-none absolute top-3 left-3 flex gap-2 text-xs font-semibold text-white">
             {live.status === "DangPhat" && (
-              <span className="inline-flex items-center gap-1 rounded-full bg-[#d92d20] px-2.5 py-1 text-xs font-semibold text-white">
+              <span className="inline-flex items-center gap-1 rounded-full bg-[#d92d20] px-2.5 py-1">
                 <Radio aria-hidden className="size-3" />
                 {t("live")}
               </span>
             )}
-            <span className="inline-flex items-center gap-1 text-[#6b6863]">
-              <Users aria-hidden className="size-4" />
+            <span className="inline-flex items-center gap-1 rounded-full bg-black/60 px-2.5 py-1">
+              <Users aria-hidden className="size-3" />
               {t("viewers", { count: live.viewerCount })}
             </span>
           </div>
         </div>
-        {live.pinnedProduct && <PinnedProduct product={live.pinnedProduct} />}
-        <section aria-labelledby="live-products">
-          <h2
-            id="live-products"
-            className="text-lg font-semibold text-[#252821]"
+      }
+      info={
+        <>
+          <h1 className="text-2xl font-semibold text-[#252821]">
+            {live.title}
+          </h1>
+          <Link
+            href={liveStoreHref(live.store)}
+            className="mt-2 inline-block text-sm font-semibold text-[#252821] hover:text-[#247456]"
           >
-            {t("products")}
-          </h2>
-          {live.products.length === 0 ? (
-            <p className="mt-2 text-sm text-[#6b6863]">{t("noProducts")}</p>
-          ) : (
-            <ul className="mt-3 grid gap-3 sm:grid-cols-2 xl:grid-cols-3">
-              {live.products.map((product) => (
-                <li key={product.productId}>
-                  <ProductRow product={product} />
-                </li>
-              ))}
-            </ul>
-          )}
-        </section>
-      </div>
-      <Comments live={live} signedIn={signedIn} />
-    </div>
-  )
-}
-
-function Thumb({ product }: { product: LiveProduct }) {
-  return (
-    <div className="grid size-16 shrink-0 place-items-center overflow-hidden rounded bg-[#ece5da] text-[#9a948c]">
-      {product.imageUrl ? (
-        // eslint-disable-next-line @next/next/no-img-element -- ảnh sản phẩm từ URL lưu trữ.
-        <img src={product.imageUrl} alt="" className="size-full object-cover" />
-      ) : (
-        <ImageOff aria-hidden className="size-5" strokeWidth={1.5} />
-      )}
-    </div>
-  )
-}
-
-function ProductRow({ product }: { product: LiveProduct }) {
-  const t = useTranslations("live.watch")
-  return (
-    <Link
-      href={liveProductHref(product)}
-      className="flex items-center gap-3 rounded-lg bg-[#f3efe9] p-2 hover:bg-[#ece5da]"
-    >
-      <Thumb product={product} />
-      <span className="min-w-0">
-        <span className="line-clamp-2 text-sm font-medium text-[#252821]">
-          {product.name}
-        </span>
-        <span className="text-sm font-semibold text-[#247456]">
-          {product.minPrice
-            ? t("fromPrice", { price: formatVnd(product.minPrice) })
-            : t("noPrice")}
-        </span>
-      </span>
-    </Link>
+            <StoreBadge name={live.store.name} imageUrl={live.store.imageUrl} />
+          </Link>
+        </>
+      }
+      side={
+        <>
+          <Comments live={live} signedIn={signedIn} />
+          <section aria-labelledby="live-products">
+            <h2 id="live-products" className="font-semibold text-[#252821]">
+              {t("products")}
+            </h2>
+            {live.products.length === 0 ? (
+              <p className="mt-2 text-sm text-[#6b6863]">{t("noProducts")}</p>
+            ) : (
+              <ul className="mt-3 grid gap-3">
+                {live.pinnedProduct && (
+                  <li>
+                    <PinnedProduct product={live.pinnedProduct} />
+                  </li>
+                )}
+                {others.map((product) => (
+                  <li key={product.productId}>
+                    <ProductRow product={product} />
+                  </li>
+                ))}
+              </ul>
+            )}
+          </section>
+        </>
+      }
+    />
   )
 }
 
@@ -157,7 +139,7 @@ function PinnedProduct({ product }: { product: LiveProduct }) {
   const t = useTranslations("live.watch")
   return (
     <div className="flex flex-wrap items-center gap-4 rounded-lg border border-[#65be9c] bg-[#e3efe8] p-3">
-      <Thumb product={product} />
+      <ProductThumb product={product} />
       <div className="min-w-0 flex-1">
         <p className="inline-flex items-center gap-1 text-xs font-semibold text-[#247456]">
           <Pin aria-hidden className="size-3" />
@@ -190,24 +172,14 @@ function Comments({
   const t = useTranslations("live.comments")
   const format = useFormatter()
   const errorText = useEngageErrorText()
-  const [comments, setComments] = useState<LiveComment[]>([])
   const [draft, setDraft] = useState("")
   const list = useRef<HTMLOListElement>(null)
-  const last = comments.at(-1)?.commentId
-  const open = live.status === "DangPhat"
-  const query = usePublicLivestreamsListLivestreamComments(
-    live.streamId,
-    last ? { after: last } : undefined,
-    { query: { refetchInterval: open ? COMMENT_POLL_MS : false } }
+  // Bình luận đẩy qua SSE khi phiên đang phát; máy chủ báo end thì đóng khung nhập.
+  const stream = useLiveCommentStream<LiveComment>(
+    live.status === "DangPhat" ? liveCommentStreamUrl(live.streamId) : null
   )
-  const data = query.data
-  // Gộp trang mới (polling theo after) vào danh sách đang hiển thị.
-  const [merged, setMerged] = useState<typeof data>()
-  if (data && data !== merged) {
-    setMerged(data)
-    if (data.items.length)
-      setComments((prev) => mergeComments(prev, data.items))
-  }
+  const comments = stream.comments
+  const open = live.status === "DangPhat" && stream.status !== "ended"
   useEffect(() => {
     const element = list.current
     if (element) element.scrollTop = element.scrollHeight
@@ -216,7 +188,7 @@ function Comments({
     mutation: {
       onSuccess: (comment) => {
         setDraft("")
-        setComments((prev) => mergeComments(prev, [comment]))
+        stream.add(comment)
       },
       onError: (error) => {
         if (readEngageError(error).kind === "unauthorized") return
@@ -229,14 +201,20 @@ function Comments({
   return (
     <section
       aria-labelledby="live-comments"
-      className="flex flex-col rounded-lg bg-[#f3efe9] p-4 lg:h-[640px]"
+      className="flex h-[340px] flex-col rounded-lg bg-[#f3efe9] p-4"
     >
-      <h2 id="live-comments" className="text-lg font-semibold text-[#252821]">
+      <h2 id="live-comments" className="font-semibold text-[#252821]">
         {t("title")}
       </h2>
       {comments.length === 0 ? (
         <p className="mt-3 flex-1 text-sm text-[#6b6863]">
-          {query.isPending ? t("loading") : t("empty")}
+          {stream.status === "connecting"
+            ? t("loading")
+            : stream.status === "error"
+              ? t("disconnected")
+              : open
+                ? t("empty")
+                : t("notKept")}
         </p>
       ) : (
         <ol

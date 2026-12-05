@@ -53,7 +53,14 @@ it("khách chưa đăng nhập vẫn mở được trang đăng nhập", () => {
 })
 
 it("khách chưa đăng nhập xem được danh sách và trang livestream", () => {
-  for (const path of ["/live", "/live/77", "/en/live/77"]) {
+  for (const path of [
+    "/live",
+    "/live/77",
+    "/en/live/77",
+    "/videos",
+    "/videos/700",
+    "/en/videos/700",
+  ]) {
     const response = proxy(new NextRequest(`http://localhost:3000${path}`))
     expect(response.headers.get("location")).toBeNull()
   }

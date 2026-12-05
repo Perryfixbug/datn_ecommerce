@@ -21,7 +21,7 @@ export interface SellerLivestreamsSellerLivestream {
   viewerCount: number
   /** Số người xem cao nhất ghi nhận trong phiên. */
   peakViewerCount: number
-  /** Tổng bình luận, gồm cả bình luận đã ẩn. */
+  /** Tổng bình luận đã gửi, gồm cả bình luận đã ẩn. Nội dung bình luận không được lưu. */
   commentCount: number
   /** @nullable */
   startedAt: string | null

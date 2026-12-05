@@ -1102,40 +1102,6 @@ paths:
               schema:
                 $ref: "#/components/schemas/Common.ErrorResponse"
   /api/v1/livestreams/{streamId}/comments:
-    get:
-      operationId: PublicLivestreams_listLivestreamComments
-      description: "C-069: bình luận hiển thị (không gồm bình luận người bán đã ẩn)."
-      parameters:
-        - name: streamId
-          in: path
-          required: true
-          schema:
-            $ref: "#/components/schemas/BuyerAccount.AddressId"
-        - name: after
-          in: query
-          required: false
-          schema:
-            $ref: "#/components/schemas/BuyerAccount.AddressId"
-          explode: false
-      responses:
-        "200":
-          description: The request has succeeded.
-          content:
-            application/json:
-              schema:
-                $ref: "#/components/schemas/ShopLivestreams.PublicLiveCommentList"
-        "400":
-          description: The server could not understand the request due to invalid syntax.
-          content:
-            application/json:
-              schema:
-                $ref: "#/components/schemas/Common.ErrorResponse"
-        "404":
-          description: The server cannot find the requested resource.
-          content:
-            application/json:
-              schema:
-                $ref: "#/components/schemas/Common.ErrorResponse"
     post:
       operationId: PublicLivestreams_createLivestreamComment
       description: "C-069: người mua gửi bình luận khi phiên đang phát; tối đa 1 bình luận mỗi 2 giây (429 TOO_MANY_REQUESTS). Phiên không phát trả 409 LIVESTREAM_NOT_LIVE."
@@ -1196,6 +1162,41 @@ paths:
               $ref: "#/components/schemas/ShopLivestreams.LiveCommentInput"
       security:
         - BearerAuth: []
+  /api/v1/livestreams/{streamId}/comments/stream:
+    get:
+      operationId: PublicLivestreams_streamLivestreamComments
+      description: "C-069: luồng SSE bình luận cho người xem, không gồm bình luận người bán đã ẩn. Phiên đã kết thúc chỉ nhận sự kiện end."
+      parameters:
+        - name: streamId
+          in: path
+          required: true
+          schema:
+            $ref: "#/components/schemas/BuyerAccount.AddressId"
+      responses:
+        "200":
+          description: |-
+            Luồng Server-Sent Events của bình luận. Bình luận không lưu database: khi mở luồng, máy
+            chủ gửi lại tối đa 50 bình luận gần nhất của phiên rồi tới các sự kiện mới:
+            - comment: một bình luận dạng PublicLiveComment; luồng của người bán có thêm cờ hidden;
+            - hide: người bán ẩn bình luận, dữ liệu { commentId };
+            - end: phiên kết thúc, máy chủ đóng luồng;
+            - ping: giữ kết nối, mỗi 20 giây.
+          content:
+            text/event-stream:
+              schema:
+                type: string
+        "400":
+          description: The server could not understand the request due to invalid syntax.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Common.ErrorResponse"
+        "404":
+          description: The server cannot find the requested resource.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Common.ErrorResponse"
   /api/v1/locations/provinces:
     get:
       operationId: BuyerLocations_listProvinces
@@ -4803,10 +4804,10 @@ paths:
                 $ref: "#/components/schemas/Common.ErrorResponse"
       security:
         - BearerAuth: []
-  /api/v1/seller/stores/{storeId}/livestreams/{streamId}/comments:
+  /api/v1/seller/stores/{storeId}/livestreams/{streamId}/comments/stream:
     get:
-      operationId: SellerLivestreams_listComments
-      description: S-057 bình luận của phiên, gồm cả bình luận đã ẩn.
+      operationId: SellerLivestreams_streamComments
+      description: S-057 luồng SSE bình luận của phiên, gồm cả bình luận đã ẩn (cờ hidden). Sự kiện giống luồng của người xem; phiên đã kết thúc chỉ nhận sự kiện end.
       parameters:
         - name: storeId
           in: path
@@ -4818,19 +4819,19 @@ paths:
           required: true
           schema:
             $ref: "#/components/schemas/BuyerAccount.AddressId"
-        - name: after
-          in: query
-          required: false
-          schema:
-            $ref: "#/components/schemas/BuyerAccount.AddressId"
-          explode: false
       responses:
         "200":
-          description: The request has succeeded.
+          description: |-
+            Luồng Server-Sent Events của bình luận. Bình luận không lưu database: khi mở luồng, máy
+            chủ gửi lại tối đa 50 bình luận gần nhất của phiên rồi tới các sự kiện mới:
+            - comment: một bình luận dạng PublicLiveComment; luồng của người bán có thêm cờ hidden;
+            - hide: người bán ẩn bình luận, dữ liệu { commentId };
+            - end: phiên kết thúc, máy chủ đóng luồng;
+            - ping: giữ kết nối, mỗi 20 giây.
           content:
-            application/json:
+            text/event-stream:
               schema:
-                $ref: "#/components/schemas/SellerLivestreams.SellerLiveCommentList"
+                type: string
         "400":
           description: The server could not understand the request due to invalid syntax.
           content:
@@ -4866,7 +4867,7 @@ paths:
   /api/v1/seller/stores/{storeId}/livestreams/{streamId}/comments/{commentId}/hide:
     post:
       operationId: SellerLivestreams_hideComment
-      description: S-057 ẩn bình luận vi phạm; ẩn lại bình luận đã ẩn vẫn trả 204.
+      description: "S-057 ẩn bình luận vi phạm: người xem đang mở luồng gỡ bình luận khỏi màn hình. Ẩn lại hoặc bình luận không còn trong bộ nhớ tạm vẫn trả 204."
       parameters:
         - name: storeId
           in: path
@@ -7413,6 +7414,75 @@ paths:
               $ref: "#/components/schemas/ShopWallet.WithdrawalInput"
       security:
         - BearerAuth: []
+  /api/v1/short-videos:
+    get:
+      operationId: PublicShortVideos_listShortVideos
+      description: "C-070: video mới đăng trước (createdAt giảm dần, videoId giảm dần). Lọc theo gian hàng khi có storeId."
+      parameters:
+        - name: storeId
+          in: query
+          required: false
+          schema:
+            $ref: "#/components/schemas/BuyerAccount.AddressId"
+          explode: false
+        - name: cursor
+          in: query
+          required: false
+          schema:
+            type: string
+          explode: false
+        - name: limit
+          in: query
+          required: false
+          description: Mặc định 20.
+          schema:
+            type: integer
+            format: int32
+            minimum: 1
+            maximum: 50
+          explode: false
+      responses:
+        "200":
+          description: The request has succeeded.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ShopShortVideos.PublicShortVideoPage"
+        "400":
+          description: The server could not understand the request due to invalid syntax.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Common.ErrorResponse"
+  /api/v1/short-videos/{videoId}:
+    get:
+      operationId: PublicShortVideos_getShortVideo
+      description: "C-071: chi tiết video để xem. Video đã gỡ hoặc gian hàng không công khai trả 404."
+      parameters:
+        - name: videoId
+          in: path
+          required: true
+          schema:
+            $ref: "#/components/schemas/BuyerAccount.AddressId"
+      responses:
+        "200":
+          description: The request has succeeded.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ShopShortVideos.PublicShortVideo"
+        "400":
+          description: The server could not understand the request due to invalid syntax.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Common.ErrorResponse"
+        "404":
+          description: The server cannot find the requested resource.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Common.ErrorResponse"
   /api/v1/stores/by-code/{code}:
     get:
       operationId: PublicStoresByCode_getPublicStoreByCode
@@ -10892,37 +10962,6 @@ components:
       minLength: 1
       maxLength: 150
       pattern: \S
-    SellerLivestreams.SellerLiveComment:
-      type: object
-      required:
-        - commentId
-        - authorName
-        - content
-        - hidden
-        - createdAt
-      properties:
-        commentId:
-          $ref: "#/components/schemas/BuyerAccount.AddressId"
-        authorName:
-          type: string
-        content:
-          type: string
-        hidden:
-          type: boolean
-          description: Người bán đã ẩn; người xem không còn thấy.
-        createdAt:
-          type: string
-          format: date-time
-    SellerLivestreams.SellerLiveCommentList:
-      type: object
-      required:
-        - items
-      properties:
-        items:
-          type: array
-          items:
-            $ref: "#/components/schemas/SellerLivestreams.SellerLiveComment"
-          description: "Bình luận cũ → mới. Không gửi after: 50 bình luận mới nhất; có after: bình luận sau commentId đó (tối đa 100)."
     SellerLivestreams.SellerLivestream:
       type: object
       required:
@@ -10966,7 +11005,7 @@ components:
         commentCount:
           type: integer
           format: int32
-          description: Tổng bình luận, gồm cả bình luận đã ẩn.
+          description: Tổng bình luận đã gửi, gồm cả bình luận đã ẩn. Nội dung bình luận không được lưu.
         startedAt:
           type: string
           format: date-time
@@ -13654,22 +13693,12 @@ components:
           $ref: "#/components/schemas/BuyerAccount.AddressId"
         authorName:
           type: string
-          description: Tên người bình luận đã che, ví dụ "N***n".
+          description: 'Tên rút gọn: tên gọi + chữ đầu họ và tên đệm, ví dụ "Ngô Thành Trung" → "TrungNT".'
         content:
           type: string
         createdAt:
           type: string
           format: date-time
-    ShopLivestreams.PublicLiveCommentList:
-      type: object
-      required:
-        - items
-      properties:
-        items:
-          type: array
-          items:
-            $ref: "#/components/schemas/ShopLivestreams.PublicLiveComment"
-          description: "Bình luận cũ → mới. Không gửi after: 50 bình luận mới nhất; có after: bình luận sau commentId đó (tối đa 100)."
     ShopLivestreams.PublicLivestream:
       type: object
       required:
@@ -14476,6 +14505,107 @@ components:
             $ref: "#/components/schemas/SellerAccount.StoreMediaUrl"
           maxItems: 6
           description: Tối đa 6 URL ảnh; client tải ảnh qua POST /api/v1/uploads/signature (purpose review-image) rồi gửi URL.
+    ShopShortVideos.PublicShortVideo:
+      type: object
+      required:
+        - videoId
+        - title
+        - caption
+        - videoUrl
+        - coverImageUrl
+        - createdAt
+        - store
+        - products
+      properties:
+        videoId:
+          $ref: "#/components/schemas/BuyerAccount.AddressId"
+        title:
+          type: string
+        caption:
+          type: string
+          nullable: true
+        videoUrl:
+          type: string
+          description: URL tệp video (MP4/Cloudinary) để phát bằng thẻ video.
+        coverImageUrl:
+          type: string
+        createdAt:
+          type: string
+          format: date-time
+          description: Thời điểm đăng.
+        store:
+          $ref: "#/components/schemas/ShopShortVideos.VideoStoreRef"
+        products:
+          type: array
+          items:
+            $ref: "#/components/schemas/ShopShortVideos.VideoProduct"
+          description: Sản phẩm gắn kèm theo thứ tự người bán sắp; chỉ gồm sản phẩm còn công khai.
+    ShopShortVideos.PublicShortVideoPage:
+      type: object
+      required:
+        - nextCursor
+        - items
+      properties:
+        nextCursor:
+          type: string
+          nullable: true
+          description: Cursor trang sau; null khi hết.
+        items:
+          type: array
+          items:
+            $ref: "#/components/schemas/ShopShortVideos.PublicShortVideo"
+    ShopShortVideos.VideoProduct:
+      type: object
+      required:
+        - productId
+        - productCode
+        - name
+        - imageUrl
+        - minPrice
+        - status
+      properties:
+        productId:
+          $ref: "#/components/schemas/BuyerAccount.AddressId"
+        productCode:
+          type: string
+          nullable: true
+          description: Mã sản phẩm công khai (SP…) dùng trên URL; null với dữ liệu cũ chưa có mã.
+        name:
+          type: string
+        imageUrl:
+          type: string
+          nullable: true
+          description: Ảnh đầu tiên hiện tại; null nếu không có.
+        minPrice:
+          type: string
+          nullable: true
+          description: Giá thấp nhất trong các biến thể (VND, chuỗi số nguyên); null khi chưa có biến thể.
+        status:
+          type: string
+          enum:
+            - Hien
+            - An
+            - Khoa
+          description: Trạng thái hiện tại; người xem chỉ thấy sản phẩm còn công khai.
+    ShopShortVideos.VideoStoreRef:
+      type: object
+      required:
+        - storeId
+        - code
+        - name
+        - imageUrl
+      properties:
+        storeId:
+          $ref: "#/components/schemas/BuyerAccount.AddressId"
+        code:
+          type: string
+          nullable: true
+          description: Mã gian hàng công khai (CH…).
+        name:
+          type: string
+        imageUrl:
+          type: string
+          nullable: true
     ShopSupport.CaseCode:
       type: string
       pattern: ^[A-Za-z0-9]{1,20}(-[1-9][0-9]{0,3})?$

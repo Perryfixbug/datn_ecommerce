@@ -7,6 +7,7 @@ import {
   Post,
   Put,
   Query,
+  Sse,
   Req,
   UseGuards,
 } from "@nestjs/common"
@@ -15,7 +16,6 @@ import {
   SellerLivestreamsCreateBody,
   SellerLivestreamsGetLivestreamParams,
   SellerLivestreamsHideCommentParams,
-  SellerLivestreamsListCommentsQueryParams,
   SellerLivestreamsListParams,
   SellerLivestreamsListQueryParams,
   SellerLivestreamsSetProductsBody,
@@ -39,9 +39,6 @@ const commentParams = new ZodValidationPipe(SellerLivestreamsHideCommentParams)
 const listQuery = new ZodValidationPipe(
   withIntegerLimit(SellerLivestreamsListQueryParams.strict())
 )
-const commentQuery = new ZodValidationPipe(
-  SellerLivestreamsListCommentsQueryParams.strict()
-)
 const createBody = new ZodValidationPipe(SellerLivestreamsCreateBody.strict())
 const productsBody = new ZodValidationPipe(
   SellerLivestreamsSetProductsBody.strict()
@@ -50,7 +47,6 @@ const productsBody = new ZodValidationPipe(
 type StoreParams = z.infer<typeof SellerLivestreamsListParams>
 type StreamParams = z.infer<typeof SellerLivestreamsGetLivestreamParams>
 type CommentParams = z.infer<typeof SellerLivestreamsHideCommentParams>
-type CommentQuery = z.infer<typeof SellerLivestreamsListCommentsQueryParams>
 
 /** S-055–S-058: livestream của gian hàng qua MediaMTX. */
 @Controller("seller/stores/:storeId/livestreams")
@@ -124,17 +120,16 @@ export class SellerLivestreamsController {
     )
   }
 
-  @Get(":streamId/comments")
-  comments(
+  /** S-057: luồng SSE bình luận (sự kiện comment, hide, end, ping). */
+  @Sse(":streamId/comments/stream")
+  commentStream(
     @Req() request: AuthRequest,
-    @Param(streamParams) params: StreamParams,
-    @Query(commentQuery) query: CommentQuery
+    @Param(streamParams) params: StreamParams
   ) {
-    return this.live.comments(
+    return this.live.commentStream(
       parseId(params.storeId),
       sellerId(request),
-      parseId(params.streamId),
-      query.after === undefined ? undefined : parseId(query.after)
+      parseId(params.streamId)
     )
   }
 

@@ -1,8 +1,8 @@
 import type {
+  PublicLivestreamsCreateLivestreamCommentMutationResult,
   SellerLivestreamsCreateMutationBody,
   SellerLivestreamsGetIngestQueryResult,
   SellerLivestreamsGetLivestreamQueryResult,
-  SellerLivestreamsListCommentsQueryResult,
 } from "@shared/api-client/shop"
 import * as shop from "@shared/api-contract/shop"
 
@@ -17,14 +17,19 @@ export type LivestreamStatus = Livestream["status"]
 export type LivestreamSource = Livestream["source"]
 export type LivestreamInput = SellerLivestreamsCreateMutationBody
 export type LivestreamIngest = SellerLivestreamsGetIngestQueryResult
+/** Bình luận trong luồng SSE của người bán: như của người xem, kèm cờ đã ẩn. */
 export type LiveComment =
-  SellerLivestreamsListCommentsQueryResult["items"][number]
+  PublicLivestreamsCreateLivestreamCommentMutationResult & { hidden?: boolean }
 
 export const MAX_LIVE_PRODUCTS = shop.sellerLivestreamsCreateBodyProductIdsMax
 export const LIVE_SOURCES: LivestreamSource[] = ["OBS", "Camera"]
-/** Làm mới trạng thái phiên và bình luận trong phòng điều khiển (ms). */
+/** Làm mới trạng thái phiên trong phòng điều khiển (ms); bình luận nhận qua SSE. */
 export const ROOM_POLL_MS = 4000
-export const COMMENT_POLL_MS = 2000
+
+/** Luồng SSE bình luận của phiên (qua proxy cùng origin, kèm phiên đăng nhập). */
+export function sellerCommentStreamUrl(storeId: string, streamId: string) {
+  return `/api/v1/seller/stores/${encodeURIComponent(storeId)}/livestreams/${encodeURIComponent(streamId)}/comments/stream`
+}
 
 const statusTones: Record<LivestreamStatus, SellerTone> = {
   ChuanBi: "amber",

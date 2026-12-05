@@ -66,11 +66,11 @@ import type {
   OrderCommonReturnRequestInput,
   OrderCommonReturnShipmentInput,
   ProductsListParams,
-  PublicLivestreamsListLivestreamCommentsParams,
   PublicLivestreamsListLivestreamsParams,
   PublicProductsGetVariantQuoteParams,
   PublicProductsListProductsParams,
   PublicProductsListRecommendationsParams,
+  PublicShortVideosListShortVideosParams,
   PublicStoresListStoreProductsParams,
   SellerAccountOwnerProfile,
   SellerAccountOwnerProfileInput,
@@ -101,12 +101,10 @@ import type {
   SellerCatalogCategoryUpdate,
   SellerConversationsListSellerConversationsParams,
   SellerConversationsListSellerMessagesParams,
-  SellerLivestreamsListCommentsParams,
   SellerLivestreamsListParams,
   SellerLivestreamsLivestreamIngest,
   SellerLivestreamsLivestreamInput,
   SellerLivestreamsLivestreamProductsInput,
-  SellerLivestreamsSellerLiveCommentList,
   SellerLivestreamsSellerLivestream,
   SellerLivestreamsSellerLivestreamList,
   SellerMarketingAnalyticsGetMarketingParams,
@@ -176,7 +174,6 @@ import type {
   ShopConversationsListMessagesParams,
   ShopLivestreamsLiveCommentInput,
   ShopLivestreamsPublicLiveComment,
-  ShopLivestreamsPublicLiveCommentList,
   ShopLivestreamsPublicLivestream,
   ShopLivestreamsPublicLivestreamPage,
   ShopMessagingBuyerConversationPage,
@@ -201,6 +198,8 @@ import type {
   ShopReviewsPublicReviewPage,
   ShopReviewsReviewId,
   ShopReviewsStoreReviewInput,
+  ShopShortVideosPublicShortVideo,
+  ShopShortVideosPublicShortVideoPage,
   ShopStoreReviewsListStoreReviewsParams,
   ShopSupportCaseCode,
   ShopSupportCaseId,
@@ -3610,198 +3609,6 @@ export function usePublicLivestreamsGetLivestream<
 }
 
 /**
- * C-069: bình luận hiển thị (không gồm bình luận người bán đã ẩn).
- */
-export const publicLivestreamsListLivestreamComments = (
-  streamId: BuyerAccountAddressId,
-  params?: PublicLivestreamsListLivestreamCommentsParams,
-  options?: SecondParameter<typeof customAxiosInstance>,
-  signal?: AbortSignal
-) => {
-  return customAxiosInstance<ShopLivestreamsPublicLiveCommentList>(
-    {
-      url: `/api/v1/livestreams/${streamId}/comments`,
-      method: "GET",
-      params,
-      signal,
-    },
-    options
-  )
-}
-
-export const getPublicLivestreamsListLivestreamCommentsQueryKey = (
-  streamId: BuyerAccountAddressId,
-  params?: PublicLivestreamsListLivestreamCommentsParams
-) => {
-  return [
-    `/api/v1/livestreams/${streamId}/comments`,
-    ...(params ? [params] : []),
-  ] as const
-}
-
-export const getPublicLivestreamsListLivestreamCommentsQueryOptions = <
-  TData = Awaited<ReturnType<typeof publicLivestreamsListLivestreamComments>>,
-  TError = CommonErrorResponse,
->(
-  streamId: BuyerAccountAddressId,
-  params?: PublicLivestreamsListLivestreamCommentsParams,
-  options?: {
-    query?: Partial<
-      UseQueryOptions<
-        Awaited<ReturnType<typeof publicLivestreamsListLivestreamComments>>,
-        TError,
-        TData
-      >
-    >
-    request?: SecondParameter<typeof customAxiosInstance>
-  }
-) => {
-  const { query: queryOptions, request: requestOptions } = options ?? {}
-
-  const queryKey =
-    queryOptions?.queryKey ??
-    getPublicLivestreamsListLivestreamCommentsQueryKey(streamId, params)
-
-  const queryFn: QueryFunction<
-    Awaited<ReturnType<typeof publicLivestreamsListLivestreamComments>>
-  > = ({ signal }) =>
-    publicLivestreamsListLivestreamComments(
-      streamId,
-      params,
-      requestOptions,
-      signal
-    )
-
-  return {
-    queryKey,
-    queryFn,
-    enabled: streamId !== null && streamId !== undefined,
-    ...queryOptions,
-  } as UseQueryOptions<
-    Awaited<ReturnType<typeof publicLivestreamsListLivestreamComments>>,
-    TError,
-    TData
-  > & { queryKey: DataTag<QueryKey, TData, TError> }
-}
-
-export type PublicLivestreamsListLivestreamCommentsQueryResult = NonNullable<
-  Awaited<ReturnType<typeof publicLivestreamsListLivestreamComments>>
->
-export type PublicLivestreamsListLivestreamCommentsQueryError =
-  CommonErrorResponse
-
-export function usePublicLivestreamsListLivestreamComments<
-  TData = Awaited<ReturnType<typeof publicLivestreamsListLivestreamComments>>,
-  TError = CommonErrorResponse,
->(
-  streamId: BuyerAccountAddressId,
-  params: undefined | PublicLivestreamsListLivestreamCommentsParams,
-  options: {
-    query: Partial<
-      UseQueryOptions<
-        Awaited<ReturnType<typeof publicLivestreamsListLivestreamComments>>,
-        TError,
-        TData
-      >
-    > &
-      Pick<
-        DefinedInitialDataOptions<
-          Awaited<ReturnType<typeof publicLivestreamsListLivestreamComments>>,
-          TError,
-          Awaited<ReturnType<typeof publicLivestreamsListLivestreamComments>>
-        >,
-        "initialData"
-      >
-    request?: SecondParameter<typeof customAxiosInstance>
-  },
-  queryClient?: QueryClient
-): DefinedUseQueryResult<TData, TError> & {
-  queryKey: DataTag<QueryKey, TData, TError>
-}
-export function usePublicLivestreamsListLivestreamComments<
-  TData = Awaited<ReturnType<typeof publicLivestreamsListLivestreamComments>>,
-  TError = CommonErrorResponse,
->(
-  streamId: BuyerAccountAddressId,
-  params?: PublicLivestreamsListLivestreamCommentsParams,
-  options?: {
-    query?: Partial<
-      UseQueryOptions<
-        Awaited<ReturnType<typeof publicLivestreamsListLivestreamComments>>,
-        TError,
-        TData
-      >
-    > &
-      Pick<
-        UndefinedInitialDataOptions<
-          Awaited<ReturnType<typeof publicLivestreamsListLivestreamComments>>,
-          TError,
-          Awaited<ReturnType<typeof publicLivestreamsListLivestreamComments>>
-        >,
-        "initialData"
-      >
-    request?: SecondParameter<typeof customAxiosInstance>
-  },
-  queryClient?: QueryClient
-): UseQueryResult<TData, TError> & {
-  queryKey: DataTag<QueryKey, TData, TError>
-}
-export function usePublicLivestreamsListLivestreamComments<
-  TData = Awaited<ReturnType<typeof publicLivestreamsListLivestreamComments>>,
-  TError = CommonErrorResponse,
->(
-  streamId: BuyerAccountAddressId,
-  params?: PublicLivestreamsListLivestreamCommentsParams,
-  options?: {
-    query?: Partial<
-      UseQueryOptions<
-        Awaited<ReturnType<typeof publicLivestreamsListLivestreamComments>>,
-        TError,
-        TData
-      >
-    >
-    request?: SecondParameter<typeof customAxiosInstance>
-  },
-  queryClient?: QueryClient
-): UseQueryResult<TData, TError> & {
-  queryKey: DataTag<QueryKey, TData, TError>
-}
-
-export function usePublicLivestreamsListLivestreamComments<
-  TData = Awaited<ReturnType<typeof publicLivestreamsListLivestreamComments>>,
-  TError = CommonErrorResponse,
->(
-  streamId: BuyerAccountAddressId,
-  params?: PublicLivestreamsListLivestreamCommentsParams,
-  options?: {
-    query?: Partial<
-      UseQueryOptions<
-        Awaited<ReturnType<typeof publicLivestreamsListLivestreamComments>>,
-        TError,
-        TData
-      >
-    >
-    request?: SecondParameter<typeof customAxiosInstance>
-  },
-  queryClient?: QueryClient
-): UseQueryResult<TData, TError> & {
-  queryKey: DataTag<QueryKey, TData, TError>
-} {
-  const queryOptions = getPublicLivestreamsListLivestreamCommentsQueryOptions(
-    streamId,
-    params,
-    options
-  )
-
-  const query = useQuery(queryOptions, queryClient) as UseQueryResult<
-    TData,
-    TError
-  > & { queryKey: DataTag<QueryKey, TData, TError> }
-
-  return { ...query, queryKey: queryOptions.queryKey }
-}
-
-/**
  * C-069: người mua gửi bình luận khi phiên đang phát; tối đa 1 bình luận mỗi 2 giây (429 TOO_MANY_REQUESTS). Phiên không phát trả 409 LIVESTREAM_NOT_LIVE.
  */
 export const publicLivestreamsCreateLivestreamComment = (
@@ -3900,6 +3707,181 @@ export const usePublicLivestreamsCreateLivestreamComment = <
     getPublicLivestreamsCreateLivestreamCommentMutationOptions(options),
     queryClient
   )
+}
+
+/**
+ * C-069: luồng SSE bình luận cho người xem, không gồm bình luận người bán đã ẩn. Phiên đã kết thúc chỉ nhận sự kiện end.
+ */
+export const publicLivestreamsStreamLivestreamComments = (
+  streamId: BuyerAccountAddressId,
+  options?: SecondParameter<typeof customAxiosInstance>,
+  signal?: AbortSignal
+) => {
+  return customAxiosInstance<string>(
+    {
+      url: `/api/v1/livestreams/${streamId}/comments/stream`,
+      method: "GET",
+      signal,
+    },
+    options
+  )
+}
+
+export const getPublicLivestreamsStreamLivestreamCommentsQueryKey = (
+  streamId: BuyerAccountAddressId
+) => {
+  return [`/api/v1/livestreams/${streamId}/comments/stream`] as const
+}
+
+export const getPublicLivestreamsStreamLivestreamCommentsQueryOptions = <
+  TData = Awaited<ReturnType<typeof publicLivestreamsStreamLivestreamComments>>,
+  TError = CommonErrorResponse,
+>(
+  streamId: BuyerAccountAddressId,
+  options?: {
+    query?: Partial<
+      UseQueryOptions<
+        Awaited<ReturnType<typeof publicLivestreamsStreamLivestreamComments>>,
+        TError,
+        TData
+      >
+    >
+    request?: SecondParameter<typeof customAxiosInstance>
+  }
+) => {
+  const { query: queryOptions, request: requestOptions } = options ?? {}
+
+  const queryKey =
+    queryOptions?.queryKey ??
+    getPublicLivestreamsStreamLivestreamCommentsQueryKey(streamId)
+
+  const queryFn: QueryFunction<
+    Awaited<ReturnType<typeof publicLivestreamsStreamLivestreamComments>>
+  > = ({ signal }) =>
+    publicLivestreamsStreamLivestreamComments(streamId, requestOptions, signal)
+
+  return {
+    queryKey,
+    queryFn,
+    enabled: streamId !== null && streamId !== undefined,
+    ...queryOptions,
+  } as UseQueryOptions<
+    Awaited<ReturnType<typeof publicLivestreamsStreamLivestreamComments>>,
+    TError,
+    TData
+  > & { queryKey: DataTag<QueryKey, TData, TError> }
+}
+
+export type PublicLivestreamsStreamLivestreamCommentsQueryResult = NonNullable<
+  Awaited<ReturnType<typeof publicLivestreamsStreamLivestreamComments>>
+>
+export type PublicLivestreamsStreamLivestreamCommentsQueryError =
+  CommonErrorResponse
+
+export function usePublicLivestreamsStreamLivestreamComments<
+  TData = Awaited<ReturnType<typeof publicLivestreamsStreamLivestreamComments>>,
+  TError = CommonErrorResponse,
+>(
+  streamId: BuyerAccountAddressId,
+  options: {
+    query: Partial<
+      UseQueryOptions<
+        Awaited<ReturnType<typeof publicLivestreamsStreamLivestreamComments>>,
+        TError,
+        TData
+      >
+    > &
+      Pick<
+        DefinedInitialDataOptions<
+          Awaited<ReturnType<typeof publicLivestreamsStreamLivestreamComments>>,
+          TError,
+          Awaited<ReturnType<typeof publicLivestreamsStreamLivestreamComments>>
+        >,
+        "initialData"
+      >
+    request?: SecondParameter<typeof customAxiosInstance>
+  },
+  queryClient?: QueryClient
+): DefinedUseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, TData, TError>
+}
+export function usePublicLivestreamsStreamLivestreamComments<
+  TData = Awaited<ReturnType<typeof publicLivestreamsStreamLivestreamComments>>,
+  TError = CommonErrorResponse,
+>(
+  streamId: BuyerAccountAddressId,
+  options?: {
+    query?: Partial<
+      UseQueryOptions<
+        Awaited<ReturnType<typeof publicLivestreamsStreamLivestreamComments>>,
+        TError,
+        TData
+      >
+    > &
+      Pick<
+        UndefinedInitialDataOptions<
+          Awaited<ReturnType<typeof publicLivestreamsStreamLivestreamComments>>,
+          TError,
+          Awaited<ReturnType<typeof publicLivestreamsStreamLivestreamComments>>
+        >,
+        "initialData"
+      >
+    request?: SecondParameter<typeof customAxiosInstance>
+  },
+  queryClient?: QueryClient
+): UseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, TData, TError>
+}
+export function usePublicLivestreamsStreamLivestreamComments<
+  TData = Awaited<ReturnType<typeof publicLivestreamsStreamLivestreamComments>>,
+  TError = CommonErrorResponse,
+>(
+  streamId: BuyerAccountAddressId,
+  options?: {
+    query?: Partial<
+      UseQueryOptions<
+        Awaited<ReturnType<typeof publicLivestreamsStreamLivestreamComments>>,
+        TError,
+        TData
+      >
+    >
+    request?: SecondParameter<typeof customAxiosInstance>
+  },
+  queryClient?: QueryClient
+): UseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, TData, TError>
+}
+
+export function usePublicLivestreamsStreamLivestreamComments<
+  TData = Awaited<ReturnType<typeof publicLivestreamsStreamLivestreamComments>>,
+  TError = CommonErrorResponse,
+>(
+  streamId: BuyerAccountAddressId,
+  options?: {
+    query?: Partial<
+      UseQueryOptions<
+        Awaited<ReturnType<typeof publicLivestreamsStreamLivestreamComments>>,
+        TError,
+        TData
+      >
+    >
+    request?: SecondParameter<typeof customAxiosInstance>
+  },
+  queryClient?: QueryClient
+): UseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, TData, TError>
+} {
+  const queryOptions = getPublicLivestreamsStreamLivestreamCommentsQueryOptions(
+    streamId,
+    options
+  )
+
+  const query = useQuery(queryOptions, queryClient) as UseQueryResult<
+    TData,
+    TError
+  > & { queryKey: DataTag<QueryKey, TData, TError> }
+
+  return { ...query, queryKey: queryOptions.queryKey }
 }
 
 export const buyerLocationsListProvinces = (
@@ -14906,48 +14888,43 @@ export function useSellerLivestreamsGetLivestream<
 }
 
 /**
- * S-057 bình luận của phiên, gồm cả bình luận đã ẩn.
+ * S-057 luồng SSE bình luận của phiên, gồm cả bình luận đã ẩn (cờ hidden). Sự kiện giống luồng của người xem; phiên đã kết thúc chỉ nhận sự kiện end.
  */
-export const sellerLivestreamsListComments = (
+export const sellerLivestreamsStreamComments = (
   storeId: BuyerAccountAddressId,
   streamId: BuyerAccountAddressId,
-  params?: SellerLivestreamsListCommentsParams,
   options?: SecondParameter<typeof customAxiosInstance>,
   signal?: AbortSignal
 ) => {
-  return customAxiosInstance<SellerLivestreamsSellerLiveCommentList>(
+  return customAxiosInstance<string>(
     {
-      url: `/api/v1/seller/stores/${storeId}/livestreams/${streamId}/comments`,
+      url: `/api/v1/seller/stores/${storeId}/livestreams/${streamId}/comments/stream`,
       method: "GET",
-      params,
       signal,
     },
     options
   )
 }
 
-export const getSellerLivestreamsListCommentsQueryKey = (
+export const getSellerLivestreamsStreamCommentsQueryKey = (
   storeId: BuyerAccountAddressId,
-  streamId: BuyerAccountAddressId,
-  params?: SellerLivestreamsListCommentsParams
+  streamId: BuyerAccountAddressId
 ) => {
   return [
-    `/api/v1/seller/stores/${storeId}/livestreams/${streamId}/comments`,
-    ...(params ? [params] : []),
+    `/api/v1/seller/stores/${storeId}/livestreams/${streamId}/comments/stream`,
   ] as const
 }
 
-export const getSellerLivestreamsListCommentsQueryOptions = <
-  TData = Awaited<ReturnType<typeof sellerLivestreamsListComments>>,
+export const getSellerLivestreamsStreamCommentsQueryOptions = <
+  TData = Awaited<ReturnType<typeof sellerLivestreamsStreamComments>>,
   TError = CommonErrorResponse,
 >(
   storeId: BuyerAccountAddressId,
   streamId: BuyerAccountAddressId,
-  params?: SellerLivestreamsListCommentsParams,
   options?: {
     query?: Partial<
       UseQueryOptions<
-        Awaited<ReturnType<typeof sellerLivestreamsListComments>>,
+        Awaited<ReturnType<typeof sellerLivestreamsStreamComments>>,
         TError,
         TData
       >
@@ -14959,18 +14936,12 @@ export const getSellerLivestreamsListCommentsQueryOptions = <
 
   const queryKey =
     queryOptions?.queryKey ??
-    getSellerLivestreamsListCommentsQueryKey(storeId, streamId, params)
+    getSellerLivestreamsStreamCommentsQueryKey(storeId, streamId)
 
   const queryFn: QueryFunction<
-    Awaited<ReturnType<typeof sellerLivestreamsListComments>>
+    Awaited<ReturnType<typeof sellerLivestreamsStreamComments>>
   > = ({ signal }) =>
-    sellerLivestreamsListComments(
-      storeId,
-      streamId,
-      params,
-      requestOptions,
-      signal
-    )
+    sellerLivestreamsStreamComments(storeId, streamId, requestOptions, signal)
 
   return {
     queryKey,
@@ -14982,37 +14953,36 @@ export const getSellerLivestreamsListCommentsQueryOptions = <
       streamId !== undefined,
     ...queryOptions,
   } as UseQueryOptions<
-    Awaited<ReturnType<typeof sellerLivestreamsListComments>>,
+    Awaited<ReturnType<typeof sellerLivestreamsStreamComments>>,
     TError,
     TData
   > & { queryKey: DataTag<QueryKey, TData, TError> }
 }
 
-export type SellerLivestreamsListCommentsQueryResult = NonNullable<
-  Awaited<ReturnType<typeof sellerLivestreamsListComments>>
+export type SellerLivestreamsStreamCommentsQueryResult = NonNullable<
+  Awaited<ReturnType<typeof sellerLivestreamsStreamComments>>
 >
-export type SellerLivestreamsListCommentsQueryError = CommonErrorResponse
+export type SellerLivestreamsStreamCommentsQueryError = CommonErrorResponse
 
-export function useSellerLivestreamsListComments<
-  TData = Awaited<ReturnType<typeof sellerLivestreamsListComments>>,
+export function useSellerLivestreamsStreamComments<
+  TData = Awaited<ReturnType<typeof sellerLivestreamsStreamComments>>,
   TError = CommonErrorResponse,
 >(
   storeId: BuyerAccountAddressId,
   streamId: BuyerAccountAddressId,
-  params: undefined | SellerLivestreamsListCommentsParams,
   options: {
     query: Partial<
       UseQueryOptions<
-        Awaited<ReturnType<typeof sellerLivestreamsListComments>>,
+        Awaited<ReturnType<typeof sellerLivestreamsStreamComments>>,
         TError,
         TData
       >
     > &
       Pick<
         DefinedInitialDataOptions<
-          Awaited<ReturnType<typeof sellerLivestreamsListComments>>,
+          Awaited<ReturnType<typeof sellerLivestreamsStreamComments>>,
           TError,
-          Awaited<ReturnType<typeof sellerLivestreamsListComments>>
+          Awaited<ReturnType<typeof sellerLivestreamsStreamComments>>
         >,
         "initialData"
       >
@@ -15022,26 +14992,25 @@ export function useSellerLivestreamsListComments<
 ): DefinedUseQueryResult<TData, TError> & {
   queryKey: DataTag<QueryKey, TData, TError>
 }
-export function useSellerLivestreamsListComments<
-  TData = Awaited<ReturnType<typeof sellerLivestreamsListComments>>,
+export function useSellerLivestreamsStreamComments<
+  TData = Awaited<ReturnType<typeof sellerLivestreamsStreamComments>>,
   TError = CommonErrorResponse,
 >(
   storeId: BuyerAccountAddressId,
   streamId: BuyerAccountAddressId,
-  params?: SellerLivestreamsListCommentsParams,
   options?: {
     query?: Partial<
       UseQueryOptions<
-        Awaited<ReturnType<typeof sellerLivestreamsListComments>>,
+        Awaited<ReturnType<typeof sellerLivestreamsStreamComments>>,
         TError,
         TData
       >
     > &
       Pick<
         UndefinedInitialDataOptions<
-          Awaited<ReturnType<typeof sellerLivestreamsListComments>>,
+          Awaited<ReturnType<typeof sellerLivestreamsStreamComments>>,
           TError,
-          Awaited<ReturnType<typeof sellerLivestreamsListComments>>
+          Awaited<ReturnType<typeof sellerLivestreamsStreamComments>>
         >,
         "initialData"
       >
@@ -15051,17 +15020,16 @@ export function useSellerLivestreamsListComments<
 ): UseQueryResult<TData, TError> & {
   queryKey: DataTag<QueryKey, TData, TError>
 }
-export function useSellerLivestreamsListComments<
-  TData = Awaited<ReturnType<typeof sellerLivestreamsListComments>>,
+export function useSellerLivestreamsStreamComments<
+  TData = Awaited<ReturnType<typeof sellerLivestreamsStreamComments>>,
   TError = CommonErrorResponse,
 >(
   storeId: BuyerAccountAddressId,
   streamId: BuyerAccountAddressId,
-  params?: SellerLivestreamsListCommentsParams,
   options?: {
     query?: Partial<
       UseQueryOptions<
-        Awaited<ReturnType<typeof sellerLivestreamsListComments>>,
+        Awaited<ReturnType<typeof sellerLivestreamsStreamComments>>,
         TError,
         TData
       >
@@ -15073,17 +15041,16 @@ export function useSellerLivestreamsListComments<
   queryKey: DataTag<QueryKey, TData, TError>
 }
 
-export function useSellerLivestreamsListComments<
-  TData = Awaited<ReturnType<typeof sellerLivestreamsListComments>>,
+export function useSellerLivestreamsStreamComments<
+  TData = Awaited<ReturnType<typeof sellerLivestreamsStreamComments>>,
   TError = CommonErrorResponse,
 >(
   storeId: BuyerAccountAddressId,
   streamId: BuyerAccountAddressId,
-  params?: SellerLivestreamsListCommentsParams,
   options?: {
     query?: Partial<
       UseQueryOptions<
-        Awaited<ReturnType<typeof sellerLivestreamsListComments>>,
+        Awaited<ReturnType<typeof sellerLivestreamsStreamComments>>,
         TError,
         TData
       >
@@ -15094,10 +15061,9 @@ export function useSellerLivestreamsListComments<
 ): UseQueryResult<TData, TError> & {
   queryKey: DataTag<QueryKey, TData, TError>
 } {
-  const queryOptions = getSellerLivestreamsListCommentsQueryOptions(
+  const queryOptions = getSellerLivestreamsStreamCommentsQueryOptions(
     storeId,
     streamId,
-    params,
     options
   )
 
@@ -15110,7 +15076,7 @@ export function useSellerLivestreamsListComments<
 }
 
 /**
- * S-057 ẩn bình luận vi phạm; ẩn lại bình luận đã ẩn vẫn trả 204.
+ * S-057 ẩn bình luận vi phạm: người xem đang mở luồng gỡ bình luận khỏi màn hình. Ẩn lại hoặc bình luận không còn trong bộ nhớ tạm vẫn trả 204.
  */
 export const sellerLivestreamsHideComment = (
   storeId: BuyerAccountAddressId,
@@ -20756,6 +20722,340 @@ export const useSellerWalletWithdraw = <
     getSellerWalletWithdrawMutationOptions(options),
     queryClient
   )
+}
+
+/**
+ * C-070: video mới đăng trước (createdAt giảm dần, videoId giảm dần). Lọc theo gian hàng khi có storeId.
+ */
+export const publicShortVideosListShortVideos = (
+  params?: PublicShortVideosListShortVideosParams,
+  options?: SecondParameter<typeof customAxiosInstance>,
+  signal?: AbortSignal
+) => {
+  return customAxiosInstance<ShopShortVideosPublicShortVideoPage>(
+    { url: `/api/v1/short-videos`, method: "GET", params, signal },
+    options
+  )
+}
+
+export const getPublicShortVideosListShortVideosQueryKey = (
+  params?: PublicShortVideosListShortVideosParams
+) => {
+  return [`/api/v1/short-videos`, ...(params ? [params] : [])] as const
+}
+
+export const getPublicShortVideosListShortVideosQueryOptions = <
+  TData = Awaited<ReturnType<typeof publicShortVideosListShortVideos>>,
+  TError = CommonErrorResponse,
+>(
+  params?: PublicShortVideosListShortVideosParams,
+  options?: {
+    query?: Partial<
+      UseQueryOptions<
+        Awaited<ReturnType<typeof publicShortVideosListShortVideos>>,
+        TError,
+        TData
+      >
+    >
+    request?: SecondParameter<typeof customAxiosInstance>
+  }
+) => {
+  const { query: queryOptions, request: requestOptions } = options ?? {}
+
+  const queryKey =
+    queryOptions?.queryKey ??
+    getPublicShortVideosListShortVideosQueryKey(params)
+
+  const queryFn: QueryFunction<
+    Awaited<ReturnType<typeof publicShortVideosListShortVideos>>
+  > = ({ signal }) =>
+    publicShortVideosListShortVideos(params, requestOptions, signal)
+
+  return { queryKey, queryFn, ...queryOptions } as UseQueryOptions<
+    Awaited<ReturnType<typeof publicShortVideosListShortVideos>>,
+    TError,
+    TData
+  > & { queryKey: DataTag<QueryKey, TData, TError> }
+}
+
+export type PublicShortVideosListShortVideosQueryResult = NonNullable<
+  Awaited<ReturnType<typeof publicShortVideosListShortVideos>>
+>
+export type PublicShortVideosListShortVideosQueryError = CommonErrorResponse
+
+export function usePublicShortVideosListShortVideos<
+  TData = Awaited<ReturnType<typeof publicShortVideosListShortVideos>>,
+  TError = CommonErrorResponse,
+>(
+  params: undefined | PublicShortVideosListShortVideosParams,
+  options: {
+    query: Partial<
+      UseQueryOptions<
+        Awaited<ReturnType<typeof publicShortVideosListShortVideos>>,
+        TError,
+        TData
+      >
+    > &
+      Pick<
+        DefinedInitialDataOptions<
+          Awaited<ReturnType<typeof publicShortVideosListShortVideos>>,
+          TError,
+          Awaited<ReturnType<typeof publicShortVideosListShortVideos>>
+        >,
+        "initialData"
+      >
+    request?: SecondParameter<typeof customAxiosInstance>
+  },
+  queryClient?: QueryClient
+): DefinedUseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, TData, TError>
+}
+export function usePublicShortVideosListShortVideos<
+  TData = Awaited<ReturnType<typeof publicShortVideosListShortVideos>>,
+  TError = CommonErrorResponse,
+>(
+  params?: PublicShortVideosListShortVideosParams,
+  options?: {
+    query?: Partial<
+      UseQueryOptions<
+        Awaited<ReturnType<typeof publicShortVideosListShortVideos>>,
+        TError,
+        TData
+      >
+    > &
+      Pick<
+        UndefinedInitialDataOptions<
+          Awaited<ReturnType<typeof publicShortVideosListShortVideos>>,
+          TError,
+          Awaited<ReturnType<typeof publicShortVideosListShortVideos>>
+        >,
+        "initialData"
+      >
+    request?: SecondParameter<typeof customAxiosInstance>
+  },
+  queryClient?: QueryClient
+): UseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, TData, TError>
+}
+export function usePublicShortVideosListShortVideos<
+  TData = Awaited<ReturnType<typeof publicShortVideosListShortVideos>>,
+  TError = CommonErrorResponse,
+>(
+  params?: PublicShortVideosListShortVideosParams,
+  options?: {
+    query?: Partial<
+      UseQueryOptions<
+        Awaited<ReturnType<typeof publicShortVideosListShortVideos>>,
+        TError,
+        TData
+      >
+    >
+    request?: SecondParameter<typeof customAxiosInstance>
+  },
+  queryClient?: QueryClient
+): UseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, TData, TError>
+}
+
+export function usePublicShortVideosListShortVideos<
+  TData = Awaited<ReturnType<typeof publicShortVideosListShortVideos>>,
+  TError = CommonErrorResponse,
+>(
+  params?: PublicShortVideosListShortVideosParams,
+  options?: {
+    query?: Partial<
+      UseQueryOptions<
+        Awaited<ReturnType<typeof publicShortVideosListShortVideos>>,
+        TError,
+        TData
+      >
+    >
+    request?: SecondParameter<typeof customAxiosInstance>
+  },
+  queryClient?: QueryClient
+): UseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, TData, TError>
+} {
+  const queryOptions = getPublicShortVideosListShortVideosQueryOptions(
+    params,
+    options
+  )
+
+  const query = useQuery(queryOptions, queryClient) as UseQueryResult<
+    TData,
+    TError
+  > & { queryKey: DataTag<QueryKey, TData, TError> }
+
+  return { ...query, queryKey: queryOptions.queryKey }
+}
+
+/**
+ * C-071: chi tiết video để xem. Video đã gỡ hoặc gian hàng không công khai trả 404.
+ */
+export const publicShortVideosGetShortVideo = (
+  videoId: BuyerAccountAddressId,
+  options?: SecondParameter<typeof customAxiosInstance>,
+  signal?: AbortSignal
+) => {
+  return customAxiosInstance<ShopShortVideosPublicShortVideo>(
+    { url: `/api/v1/short-videos/${videoId}`, method: "GET", signal },
+    options
+  )
+}
+
+export const getPublicShortVideosGetShortVideoQueryKey = (
+  videoId: BuyerAccountAddressId
+) => {
+  return [`/api/v1/short-videos/${videoId}`] as const
+}
+
+export const getPublicShortVideosGetShortVideoQueryOptions = <
+  TData = Awaited<ReturnType<typeof publicShortVideosGetShortVideo>>,
+  TError = CommonErrorResponse,
+>(
+  videoId: BuyerAccountAddressId,
+  options?: {
+    query?: Partial<
+      UseQueryOptions<
+        Awaited<ReturnType<typeof publicShortVideosGetShortVideo>>,
+        TError,
+        TData
+      >
+    >
+    request?: SecondParameter<typeof customAxiosInstance>
+  }
+) => {
+  const { query: queryOptions, request: requestOptions } = options ?? {}
+
+  const queryKey =
+    queryOptions?.queryKey ?? getPublicShortVideosGetShortVideoQueryKey(videoId)
+
+  const queryFn: QueryFunction<
+    Awaited<ReturnType<typeof publicShortVideosGetShortVideo>>
+  > = ({ signal }) =>
+    publicShortVideosGetShortVideo(videoId, requestOptions, signal)
+
+  return {
+    queryKey,
+    queryFn,
+    enabled: videoId !== null && videoId !== undefined,
+    ...queryOptions,
+  } as UseQueryOptions<
+    Awaited<ReturnType<typeof publicShortVideosGetShortVideo>>,
+    TError,
+    TData
+  > & { queryKey: DataTag<QueryKey, TData, TError> }
+}
+
+export type PublicShortVideosGetShortVideoQueryResult = NonNullable<
+  Awaited<ReturnType<typeof publicShortVideosGetShortVideo>>
+>
+export type PublicShortVideosGetShortVideoQueryError = CommonErrorResponse
+
+export function usePublicShortVideosGetShortVideo<
+  TData = Awaited<ReturnType<typeof publicShortVideosGetShortVideo>>,
+  TError = CommonErrorResponse,
+>(
+  videoId: BuyerAccountAddressId,
+  options: {
+    query: Partial<
+      UseQueryOptions<
+        Awaited<ReturnType<typeof publicShortVideosGetShortVideo>>,
+        TError,
+        TData
+      >
+    > &
+      Pick<
+        DefinedInitialDataOptions<
+          Awaited<ReturnType<typeof publicShortVideosGetShortVideo>>,
+          TError,
+          Awaited<ReturnType<typeof publicShortVideosGetShortVideo>>
+        >,
+        "initialData"
+      >
+    request?: SecondParameter<typeof customAxiosInstance>
+  },
+  queryClient?: QueryClient
+): DefinedUseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, TData, TError>
+}
+export function usePublicShortVideosGetShortVideo<
+  TData = Awaited<ReturnType<typeof publicShortVideosGetShortVideo>>,
+  TError = CommonErrorResponse,
+>(
+  videoId: BuyerAccountAddressId,
+  options?: {
+    query?: Partial<
+      UseQueryOptions<
+        Awaited<ReturnType<typeof publicShortVideosGetShortVideo>>,
+        TError,
+        TData
+      >
+    > &
+      Pick<
+        UndefinedInitialDataOptions<
+          Awaited<ReturnType<typeof publicShortVideosGetShortVideo>>,
+          TError,
+          Awaited<ReturnType<typeof publicShortVideosGetShortVideo>>
+        >,
+        "initialData"
+      >
+    request?: SecondParameter<typeof customAxiosInstance>
+  },
+  queryClient?: QueryClient
+): UseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, TData, TError>
+}
+export function usePublicShortVideosGetShortVideo<
+  TData = Awaited<ReturnType<typeof publicShortVideosGetShortVideo>>,
+  TError = CommonErrorResponse,
+>(
+  videoId: BuyerAccountAddressId,
+  options?: {
+    query?: Partial<
+      UseQueryOptions<
+        Awaited<ReturnType<typeof publicShortVideosGetShortVideo>>,
+        TError,
+        TData
+      >
+    >
+    request?: SecondParameter<typeof customAxiosInstance>
+  },
+  queryClient?: QueryClient
+): UseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, TData, TError>
+}
+
+export function usePublicShortVideosGetShortVideo<
+  TData = Awaited<ReturnType<typeof publicShortVideosGetShortVideo>>,
+  TError = CommonErrorResponse,
+>(
+  videoId: BuyerAccountAddressId,
+  options?: {
+    query?: Partial<
+      UseQueryOptions<
+        Awaited<ReturnType<typeof publicShortVideosGetShortVideo>>,
+        TError,
+        TData
+      >
+    >
+    request?: SecondParameter<typeof customAxiosInstance>
+  },
+  queryClient?: QueryClient
+): UseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, TData, TError>
+} {
+  const queryOptions = getPublicShortVideosGetShortVideoQueryOptions(
+    videoId,
+    options
+  )
+
+  const query = useQuery(queryOptions, queryClient) as UseQueryResult<
+    TData,
+    TError
+  > & { queryKey: DataTag<QueryKey, TData, TError> }
+
+  return { ...query, queryKey: queryOptions.queryKey }
 }
 
 /**

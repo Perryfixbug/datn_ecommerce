@@ -26,7 +26,7 @@ Trạng thái **ĐÃ LÀM**. Mã bổ sung cho phía người xem livestream the
 
 ### Giao diện
 
-- `/live`: lưới phiên đang phát. Mục "Livestream" trên đầu trang dẫn tới đây. Trang gian hàng hiện huy hiệu "Đang live" khi gian hàng có phiên đang phát.
+- `/live`: feed "Livestream & Video" theo Figma: phiên đang phát và video ngắn ([C-070](C070-list-short-videos.md)) trộn ngẫu nhiên, livestream được ưu tiên gấp 5 lần một video (trộn có trọng số). Mục đã xem lưu trong localStorage (`anha-feed-seen`, theo gian hàng khi có `storeId`, tối đa 1.000 mục) và không hiện lại cho tới khi xem hết một lượt; hết lượt thì trộn lượt mới. Mở từ link `/live/{id}`, `/videos/{id}` thì mục đó hiện đầu tiên. Chuyển mục bằng nút lên/xuống cạnh trình phát, cuộn chuột trên trình phát hoặc phím mũi tên; URL đổi theo mục đang xem; nút "Sao chép link" chép URL của mục đang xem. `?storeId=` giới hạn feed trong một gian hàng. Mục "Livestream & Video" trên đầu trang dẫn tới đây. Trang gian hàng hiện huy hiệu "Đang live" khi gian hàng có phiên đang phát.
 
 ### Liên kết triển khai
 

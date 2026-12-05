@@ -7,7 +7,6 @@ import {
 import type { z } from "zod"
 import type { PublicLivestreamsGetLivestreamResponse } from "../../../../../packages/api-contract/src/generated/shop.js"
 import type { Prisma } from "../../../generated/prisma/client.js"
-import { maskName } from "../shop-reviews/review-rules.js"
 
 // Giá trị và cách trình bày dùng chung cho livestream phía người bán và người xem.
 
@@ -28,8 +27,6 @@ export const INGEST_PROFILE = {
   maxFramerate: 30,
   maxBitrateKbps: 3500,
 }
-const LATEST_COMMENTS = 50
-const COMMENTS_AFTER = 100
 /** Mỗi người mua tối đa một bình luận trong khoảng này (giây). */
 export const COMMENT_INTERVAL_SECONDS = 2
 
@@ -43,6 +40,7 @@ export const sessionSelect = {
   idSanPhamGhim: true,
   luotXemHienTai: true,
   luotXemCaoNhat: true,
+  soBinhLuan: true,
   batDauLuc: true,
   ketThucLuc: true,
   matTinHieuLuc: true,
@@ -84,13 +82,30 @@ function imageOf(product: { anh: string | null; details: unknown }) {
   return (first as string | undefined) ?? product.anh ?? null
 }
 
+/** Sản phẩm còn công khai với người xem (cùng điều kiện danh mục công khai). */
+export function visibleProduct(row: {
+  trangThai: string
+  deletedAt: Date | null
+  moderationStatus: string
+}) {
+  return (
+    row.trangThai === "Hien" &&
+    row.deletedAt === null &&
+    row.moderationStatus !== "TuChoi"
+  )
+}
+
 /**
- * Sản phẩm của các phiên theo thứ tự đã sắp, kèm giá thấp nhất của biến thể còn
- * bán. `visible` lọc sản phẩm còn công khai (phía người xem).
+ * Sản phẩm gắn kèm (phiên live hoặc video ngắn) theo thứ tự đã sắp, nhóm theo
+ * `ownerOf(link)`, kèm giá thấp nhất của biến thể còn bán. `visible` lọc sản phẩm còn
+ * công khai (phía người xem).
  */
-export async function liveProducts(
+export async function liveProducts<
+  L extends { idSanPham: bigint; thuTu: number },
+>(
   db: Db,
-  links: { idPhien: bigint; idSanPham: bigint; thuTu: number }[],
+  links: L[],
+  ownerOf: (link: L) => bigint,
   visible: (row: {
     trangThai: string
     deletedAt: Date | null
@@ -131,7 +146,8 @@ export async function liveProducts(
   for (const link of [...links].sort((a, b) => a.thuTu - b.thuTu)) {
     const product = byId.get(link.idSanPham)
     if (!product || !visible(product)) continue
-    const list = result.get(link.idPhien) ?? []
+    const owner = ownerOf(link)
+    const list = result.get(owner) ?? []
     list.push({
       productId: product.idSanPham.toString(),
       productCode: product.maSanPham,
@@ -140,12 +156,29 @@ export async function liveProducts(
       minPrice: minPrice.get(product.idSanPham)?.toString() ?? null,
       status: product.trangThai as LiveProduct["status"],
     })
-    result.set(link.idPhien, list)
+    result.set(owner, list)
   }
   return result
 }
 
-/** Tên người bình luận đã che theo cách hiển thị đánh giá. */
+/**
+ * Tên rút gọn hiển thị trong bình luận live: tên gọi rồi chữ đầu của họ và tên đệm,
+ * viết hoa và bỏ dấu (giữ "Đ"), ví dụ "Ngô Thành Trung" → "TrungNT". Đủ để người bán
+ * gọi tên người hỏi mà không công khai họ tên đầy đủ.
+ */
+export function shortName(fullName: string): string {
+  const words = fullName.trim().split(/\s+/u).filter(Boolean)
+  const given = words.pop()
+  if (!given) return "***"
+  // NFD tách dấu khỏi chữ cái nên ký tự đầu là chữ không dấu; "Đ" không tách nên giữ.
+  const initials = words
+    .map((word) => word.normalize("NFD").charAt(0).toLocaleUpperCase("vi"))
+    .join("")
+  const name = given.charAt(0).toLocaleUpperCase("vi") + given.slice(1)
+  return name + initials
+}
+
+/** Tên rút gọn của người bình luận (shortName). */
 export async function authorNames(db: Db, userIds: bigint[]) {
   const ids = [...new Set(userIds)]
   const users = ids.length
@@ -154,20 +187,5 @@ export async function authorNames(db: Db, userIds: bigint[]) {
         select: { idNguoiDung: true, hoTen: true },
       })
     : []
-  return new Map(users.map((row) => [row.idNguoiDung, maskName(row.hoTen)]))
-}
-
-/** Bình luận cũ → mới: không có after thì lấy 50 mới nhất, có thì tối đa 100 sau đó. */
-export function commentQuery(after: bigint | undefined) {
-  return after === undefined
-    ? {
-        orderBy: { idBinhLuan: "desc" as const },
-        take: LATEST_COMMENTS,
-        reverse: true,
-      }
-    : {
-        orderBy: { idBinhLuan: "asc" as const },
-        take: COMMENTS_AFTER,
-        reverse: false,
-      }
+  return new Map(users.map((row) => [row.idNguoiDung, shortName(row.hoTen)]))
 }

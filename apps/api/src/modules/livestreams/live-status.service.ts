@@ -7,6 +7,7 @@ import {
   sessionSelect,
   type SessionRow,
 } from "./live-values.js"
+import { LiveChatService } from "./live-chat.service.js"
 import { MediaServerService } from "./media-server.service.js"
 
 /**
@@ -21,7 +22,8 @@ export class LiveStatusService {
 
   constructor(
     private readonly db: PrismaService,
-    private readonly media: MediaServerService
+    private readonly media: MediaServerService,
+    private readonly chat: LiveChatService
   ) {}
 
   /** Trả phiên sau khi đồng bộ; lỗi máy chủ media không chặn việc đọc, giữ số liệu cũ. */
@@ -75,7 +77,8 @@ export class LiveStatusService {
 
   /**
    * Kết thúc phiên: ghi DaKetThuc trước (hook xác thực từ đó từ chối stream key và
-   * người xem mới của phiên) rồi ngắt người đang phát; lỗi khi ngắt chỉ ghi log.
+   * người xem mới của phiên), đóng bình luận rồi ngắt người đang phát; lỗi ở hai bước
+   * sau chỉ ghi log.
    */
   async finish(row: SessionRow, now = new Date()): Promise<SessionRow | null> {
     await this.db.phienLive.updateMany({
@@ -88,6 +91,14 @@ export class LiveStatusService {
       },
     })
     this.checkedAt.delete(row.idPhien)
+    // Đóng khung bình luận của người đang xem và xóa bình luận tạm trong Redis.
+    await this.chat.end(row.idPhien).catch((error: unknown) => {
+      this.logger.warn(
+        `Không đóng được bình luận của phiên ${row.idPhien}: ${
+          error instanceof Error ? error.message : "unknown"
+        }`
+      )
+    })
     if (this.media.configured())
       await this.media.kick(row.idPhien).catch((error: unknown) => {
         this.logger.warn(

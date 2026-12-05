@@ -44,7 +44,34 @@ export const sentMail: SentMail[] = []
 function fakeRedis() {
   const counters = new Map<string, number>()
   const codes = new Map<string, { digest: string; attempts: number }>()
+  const lists = new Map<string, string[]>()
+  const sets = new Map<string, Set<string>>()
+  const channels = new Map<string, Set<(message: string) => void>>()
   return {
+    pushRecent: async (key: string, value: string, max: number) => {
+      lists.set(key, [...(lists.get(key) ?? []), value].slice(-max))
+    },
+    readRecent: async (key: string) => [...(lists.get(key) ?? [])],
+    addMember: async (key: string, member: string) => {
+      sets.set(key, new Set(sets.get(key)).add(member))
+    },
+    members: async (key: string) => [...(sets.get(key) ?? [])],
+    remove: async (...keys: string[]) => {
+      for (const key of keys) {
+        lists.delete(key)
+        sets.delete(key)
+      }
+    },
+    publish: async (channel: string, message: string) => {
+      for (const listener of channels.get(channel) ?? []) listener(message)
+    },
+    subscribe: async (channel: string, listener: (message: string) => void) => {
+      const listeners = channels.get(channel) ?? new Set()
+      channels.set(channel, listeners.add(listener))
+      return () => {
+        listeners.delete(listener)
+      }
+    },
     isBlacklisted: async () => false,
     reserveRecoveryRequest: async (key: string, limit: number) => {
       const next = (counters.get(key) ?? 0) + 1

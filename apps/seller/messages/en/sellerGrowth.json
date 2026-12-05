@@ -488,7 +488,9 @@
         "empty": "No comments yet.",
         "hide": "Hide comment from {name}",
         "hiddenLabel": "(hidden)",
-        "hideFailed": "Could not hide the comment."
+        "hideFailed": "Could not hide the comment.",
+        "disconnected": "Lost connection to comments. Reload the page.",
+        "notKept": "Comments are not kept after the livestream."
       }
     }
   }

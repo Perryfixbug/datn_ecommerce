@@ -17,6 +17,8 @@ describe("isPublicPath", () => {
       "v1/locations/provinces/01/wards",
       "v1/livestreams",
       "v1/livestreams/77/comments",
+      "v1/short-videos",
+      "v1/short-videos/700",
     ]) {
       expect(isPublicPath(seg(path), "GET")).toBe(true)
     }

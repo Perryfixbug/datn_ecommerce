@@ -1,9 +1,8 @@
-import { Injectable, NotFoundException } from "@nestjs/common"
+import { Injectable } from "@nestjs/common"
 import type { z } from "zod"
 import type {
   SellerLivestreamsCreateBody,
   SellerLivestreamsGetLivestreamResponse,
-  SellerLivestreamsListCommentsResponse,
   SellerLivestreamsListQueryParams,
   SellerLivestreamsListResponse,
   SellerLivestreamsSetProductsBody,
@@ -22,13 +21,12 @@ import {
   encodeCursor,
   nextId,
 } from "../shop-orders/order-values.js"
+import { LiveChatService } from "./live-chat.service.js"
 import { LiveStatusService } from "./live-status.service.js"
 import { MediaServerService } from "./media-server.service.js"
 import {
   INGEST_PROFILE,
   MAX_VIDEO_HEIGHT,
-  authorNames,
-  commentQuery,
   conflict,
   ended,
   invalid,
@@ -69,7 +67,8 @@ export class SellerLivestreamsService {
     private readonly db: PrismaService,
     private readonly media: MediaService,
     private readonly mediaServer: MediaServerService,
-    private readonly status: LiveStatusService
+    private readonly status: LiveStatusService,
+    private readonly chat: LiveChatService
   ) {}
 
   async list(store: bigint, seller: bigint, query: LivestreamListQuery) {
@@ -147,6 +146,7 @@ export class SellerLivestreamsService {
             trangThai: "ChuanBi",
             luotXemHienTai: 0,
             luotXemCaoNhat: 0,
+            soBinhLuan: 0,
             createdAt: now,
             updatedAt: now,
           },
@@ -240,71 +240,25 @@ export class SellerLivestreamsService {
     })
   }
 
-  /** S-057: bình luận của phiên, gồm cả bình luận đã ẩn. */
-  async comments(
-    store: bigint,
-    seller: bigint,
-    id: bigint,
-    after: bigint | undefined
-  ) {
+  /** S-057: luồng SSE bình luận của phiên, gồm cả bình luận đã ẩn (cờ hidden). */
+  async commentStream(store: bigint, seller: bigint, id: bigint) {
     await findOwnedStore(this.db, store, seller)
-    await this.session(this.db, store, id)
-    const query = commentQuery(after)
-    const rows = await this.db.binhLuanLive.findMany({
-      where: {
-        idPhien: id,
-        ...(after === undefined ? {} : { idBinhLuan: { gt: after } }),
-      },
-      select: {
-        idBinhLuan: true,
-        idNguoiDung: true,
-        noiDung: true,
-        daAn: true,
-        createdAt: true,
-      },
-      orderBy: query.orderBy,
-      take: query.take,
-    })
-    const ordered = query.reverse ? rows.reverse() : rows
-    const names = await authorNames(
-      this.db,
-      ordered.map((row) => row.idNguoiDung)
-    )
-    return {
-      items: ordered.map((row) => ({
-        commentId: row.idBinhLuan.toString(),
-        authorName: names.get(row.idNguoiDung) ?? "***",
-        content: row.noiDung,
-        hidden: row.daAn,
-        createdAt: row.createdAt.toISOString(),
-      })),
-    } satisfies z.infer<typeof SellerLivestreamsListCommentsResponse>
+    const row = await this.session(this.db, store, id)
+    return row.trangThai === "DaKetThuc"
+      ? this.chat.ended()
+      : this.chat.stream(id, true)
   }
 
-  /** S-057: ẩn bình luận; ẩn lại vẫn thành công. */
+  /** S-057: ẩn bình luận khỏi màn hình người xem; ẩn lại vẫn thành công. */
   async hideComment(
     store: bigint,
     seller: bigint,
     id: bigint,
-    commentId: bigint,
-    now = new Date()
+    commentId: bigint
   ) {
     await findOwnedStore(this.db, store, seller)
     await this.session(this.db, store, id)
-    const comment = await this.db.binhLuanLive.findFirst({
-      where: { idBinhLuan: commentId, idPhien: id },
-      select: { daAn: true },
-    })
-    if (!comment)
-      throw new NotFoundException({
-        code: "NOT_FOUND",
-        message: "Không tìm thấy bình luận của phiên",
-      })
-    if (comment.daAn) return
-    await this.db.binhLuanLive.updateMany({
-      where: { idBinhLuan: commentId, idPhien: id },
-      data: { daAn: true, anLuc: now },
-    })
+    await this.chat.hide(id, commentId.toString())
   }
 
   /** S-058: kết thúc phiên (stream key hết hiệu lực) và ngắt luồng đang phát. */
@@ -381,10 +335,7 @@ export class SellerLivestreamsService {
   }
 
   private async present(
-    db: Pick<
-      Tx,
-      "sanPhamLive" | "binhLuanLive" | "sanPham" | "bienThe" | "nguoiDung"
-    >,
+    db: Pick<Tx, "sanPhamLive" | "sanPham" | "bienThe" | "nguoiDung">,
     rows: SessionRow[]
   ): Promise<SellerLivestream[]> {
     if (!rows.length) return []
@@ -393,11 +344,8 @@ export class SellerLivestreamsService {
       where: { idPhien: { in: ids } },
       select: { idPhien: true, idSanPham: true, thuTu: true },
     })
-    const products = await liveProducts(db, links)
-    const counts = await Promise.all(
-      ids.map((id) => db.binhLuanLive.count({ where: { idPhien: id } }))
-    )
-    return rows.map((row, index) => ({
+    const products = await liveProducts(db, links, (link) => link.idPhien)
+    return rows.map((row) => ({
       streamId: row.idPhien.toString(),
       title: row.tieuDe,
       coverImageUrl: row.anhBia,
@@ -406,7 +354,7 @@ export class SellerLivestreamsService {
       pinnedProductId: row.idSanPhamGhim?.toString() ?? null,
       viewerCount: row.trangThai === "DangPhat" ? row.luotXemHienTai : 0,
       peakViewerCount: row.luotXemCaoNhat,
-      commentCount: counts[index] ?? 0,
+      commentCount: row.soBinhLuan,
       startedAt: row.batDauLuc?.toISOString() ?? null,
       endedAt: row.ketThucLuc?.toISOString() ?? null,
       createdAt: row.createdAt.toISOString(),

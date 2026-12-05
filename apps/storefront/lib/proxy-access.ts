@@ -9,7 +9,7 @@ const PUBLIC_POSTS = new Set([
   "v1/auth/password-reset",
 ])
 
-/** Nhóm GET công khai: trang chủ, danh mục, sản phẩm, tìm kiếm, trang shop, địa chính, livestream. */
+/** Nhóm GET công khai: trang chủ, danh mục, sản phẩm, tìm kiếm, trang shop, địa chính, livestream, video ngắn. */
 const PUBLIC_READ_SCOPES = new Set([
   "homepage",
   "categories",
@@ -18,6 +18,7 @@ const PUBLIC_READ_SCOPES = new Set([
   "stores",
   "locations",
   "livestreams",
+  "short-videos",
 ])
 
 /**
