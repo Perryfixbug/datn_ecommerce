@@ -12,12 +12,60 @@ import { mediaProviders } from "./media-test.js"
 import type { CloudinaryFetch } from "../src/modules/media/media.service.js"
 import type { GhnFetch } from "../src/modules/shipping/ghn-client.service.js"
 import { ghnProviders } from "./ghn-test.js"
+import { PasswordService } from "../src/modules/auth/password.service.js"
+import { NotificationWriter } from "../src/modules/shop-notifications/notification-writer.service.js"
+import { WalletFundsService } from "../src/modules/shop-wallet/wallet-funds.service.js"
+import { WalletTopUpService } from "../src/modules/shop-wallet/wallet-top-up.service.js"
+import { WalletPinRecoveryService } from "../src/modules/shop-wallet/wallet-pin-recovery.service.js"
+import { MailService } from "../src/infrastructure/mail/mail.service.js"
+import { VnpayConfigService } from "../src/modules/shop-checkout/vnpay-config.service.js"
 
 // Ứng dụng Nest kiểm thử dùng chung cho checkout, đơn hàng và ví người mua.
 
 export const VNPAY_SECRET = "test-only-vnpay-secret-0000000000"
 export const VNPAY_URL = "https://sandbox.vnpayment.vn/paymentv2/vpcpay.html"
 export const DAY = 86_400_000
+
+/** Provider PIN, rút tiền và nạp ví dùng chung cho các bộ test ví và checkout. */
+export const walletProviders = [
+  WalletFundsService,
+  WalletPinRecoveryService,
+  WalletTopUpService,
+  PasswordService,
+  NotificationWriter,
+  VnpayConfigService,
+]
+
+export type SentMail = { to: string; subject: string; text: string }
+/** Thư đã "gửi" qua MailService giả; test tự xóa khi cần. */
+export const sentMail: SentMail[] = []
+
+/** Redis giả trong bộ nhớ: blacklist rỗng, giới hạn gửi và mã khôi phục (bỏ qua TTL). */
+function fakeRedis() {
+  const counters = new Map<string, number>()
+  const codes = new Map<string, { digest: string; attempts: number }>()
+  return {
+    isBlacklisted: async () => false,
+    reserveRecoveryRequest: async (key: string, limit: number) => {
+      const next = (counters.get(key) ?? 0) + 1
+      counters.set(key, next)
+      return next <= limit
+    },
+    storeRecoveryCode: async (key: string, digest: string) => {
+      codes.set(key, { digest, attempts: 0 })
+    },
+    consumeRecoveryCode: async (key: string, digest: string) => {
+      const code = codes.get(key)
+      if (!code) return false
+      if (code.digest === digest) {
+        codes.delete(key)
+        return true
+      }
+      if (++code.attempts >= 5) codes.delete(key)
+      return false
+    },
+  }
+}
 
 export const BUYER_A = 1n
 export const BUYER_B = 2n
@@ -293,7 +341,11 @@ export async function createShopApp(
       AccessTokenGuard,
       JwtService,
       { provide: PrismaService, useValue: fake.client() },
-      { provide: RedisService, useValue: { isBlacklisted: async () => false } },
+      { provide: RedisService, useValue: fakeRedis() },
+      {
+        provide: MailService,
+        useValue: { send: async (mail: SentMail) => void sentMail.push(mail) },
+      },
       {
         provide: ConfigService,
         useValue: new ConfigService({

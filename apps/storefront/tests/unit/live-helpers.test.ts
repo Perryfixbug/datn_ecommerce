@@ -1,0 +1,65 @@
+import { mergeComments } from "@shared/ui/lib/live-comments"
+import { describe, expect, it } from "vitest"
+
+import {
+  commentText,
+  LIVE_QUALITIES,
+  liveProductHref,
+  liveStoreHref,
+  type LiveProduct,
+} from "@/components/live/live-helpers"
+
+const product: LiveProduct = {
+  productId: "100",
+  productCode: "SP000100",
+  name: "Ghế gỗ sồi",
+  imageUrl: null,
+  minPrice: "1500000",
+  status: "Hien",
+}
+
+describe("live helpers", () => {
+  it("chỉ cho người xem chọn 720p hoặc 480p", () => {
+    expect(LIVE_QUALITIES).toEqual([
+      { value: "hd", label: "720p" },
+      { value: "sd", label: "480p" },
+    ])
+  })
+
+  it("dẫn tới trang sản phẩm/cửa hàng theo mã, thiếu mã thì dùng id", () => {
+    expect(liveProductHref(product)).toContain("SP000100")
+    expect(liveProductHref({ ...product, productCode: null })).toBe(
+      "/products/100"
+    )
+    expect(
+      liveStoreHref({
+        storeId: "10",
+        code: "CH0010",
+        name: "Gỗ Việt",
+        imageUrl: null,
+      })
+    ).toContain("CH0010")
+    expect(
+      liveStoreHref({
+        storeId: "10",
+        code: null,
+        name: "Gỗ Việt",
+        imageUrl: null,
+      })
+    ).toBe("/stores/10")
+  })
+
+  it("chuẩn hóa bình luận 1–200 ký tự", () => {
+    expect(commentText("  Đẹp quá  ")).toBe("Đẹp quá")
+    expect(commentText("   ")).toBeNull()
+    expect(commentText("a".repeat(201))).toBeNull()
+  })
+
+  it("gộp bình luận mới, bỏ trùng và giới hạn số lượng", () => {
+    const item = (id: string) => ({ commentId: id })
+    expect(
+      mergeComments([item("1"), item("2")], [item("2"), item("3")], 2)
+    ).toEqual([item("2"), item("3")])
+    expect(mergeComments([], [item("1")])).toEqual([item("1")])
+  })
+})

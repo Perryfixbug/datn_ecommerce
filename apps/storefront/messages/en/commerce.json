@@ -80,7 +80,10 @@
       "quoteChangedReason": "prices, stock, vouchers or shipping were updated.",
       "alreadyPlaced": "This quote has already been placed as an order.",
       "expiresAt": "Quote valid until {time}.",
-      "successWallet": "Your order was paid with Anhà Wallet."
+      "successWallet": "Your order was paid with Anhà Wallet.",
+      "walletPin": "Anhà Wallet PIN",
+      "walletPinHint": "Enter your 6-digit PIN to confirm paying with the wallet.",
+      "openWalletPin": "Open Anhà Wallet"
     },
     "addressForm": {
       "title": "Add a new address",
@@ -354,7 +357,7 @@
       "balanceLabel": "Anhà Wallet balance",
       "available": "Available balance",
       "loading": "Loading balance…",
-      "note": "Refunds for every order are credited to Anhà Wallet. This version supports viewing your balance and paying for orders with the wallet.",
+      "note": "Refunds for every order are credited to Anhà Wallet. Top-ups use VNPay sandbox; withdrawals are simulated and move no real money.",
       "status": {
         "HoatDong": "Active",
         "BiKhoa": "Locked"
@@ -363,6 +366,8 @@
       "type": "Type",
       "allTypes": "All",
       "types": {
+        "Nap": "Top-up",
+        "Rut": "Withdrawal",
         "ThanhToan": "Order payment",
         "HoanTien": "Refund"
       },
@@ -379,6 +384,83 @@
         "DangXuLy": "Processing",
         "ThanhCong": "Completed",
         "ThatBai": "Failed"
+      },
+      "payoutTo": "To {bank} •••• {last4}",
+      "pinLocked": "Too many wrong PIN attempts. PIN actions are locked until {time}.",
+      "cancel": "Cancel",
+      "close": "Close",
+      "actions": {
+        "topUp": "Top up",
+        "withdraw": "Withdraw",
+        "setPin": "Set PIN",
+        "changePin": "Change PIN"
+      },
+      "topUp": {
+        "title": "Top up Anhà Wallet",
+        "description": "You will be redirected to VNPay to pay. Your balance is credited as soon as VNPay confirms.",
+        "amount": "Amount",
+        "range": "Top-ups range from 10,000đ to 50,000,000đ.",
+        "note": "VNPay sandbox test environment: use VNPay test cards, no real money is charged.",
+        "submit": "Continue with VNPay",
+        "redirecting": "Redirecting to VNPay…",
+        "untrusted": "Invalid payment link. Please try again."
+      },
+      "withdraw": {
+        "title": "Withdraw to bank",
+        "description": "Available balance: {available}",
+        "needPin": "Set a wallet PIN before withdrawing.",
+        "amount": "Amount",
+        "all": "Withdraw all",
+        "bank": "Bank",
+        "chooseBank": "Choose a bank",
+        "accountNumber": "Account number",
+        "accountName": "Account holder name",
+        "min": "The minimum withdrawal is 10,000đ.",
+        "insufficient": "Your wallet balance is not enough.",
+        "bankRequired": "Please choose a bank.",
+        "accountNumberInvalid": "Account numbers have 6–19 digits.",
+        "accountNameInvalid": "Account holder names contain letters and spaces only.",
+        "simulated": "Test environment: withdrawals are simulated as an instant successful transfer; no real money moves.",
+        "submit": "Withdraw",
+        "pending": "Processing…",
+        "success": "Withdrew {amount}",
+        "successTo": "Sent to {bank} •••• {last4}",
+        "remaining": "Remaining balance: {available}"
+      },
+      "pin": {
+        "setTitle": "Set wallet PIN",
+        "changeTitle": "Change wallet PIN",
+        "description": "A 6-digit PIN confirms withdrawals and wallet payments. Five wrong attempts in a row lock it for 30 minutes.",
+        "label": "PIN",
+        "current": "Current PIN",
+        "new": "New PIN",
+        "confirm": "Repeat new PIN",
+        "invalid": "The PIN must be exactly 6 digits.",
+        "mismatch": "The PINs do not match.",
+        "submit": "Save PIN",
+        "saved": "Wallet PIN saved."
+      },
+      "topUpReturn": {
+        "title": "Top-up result",
+        "verifying": "Verifying your top-up…",
+        "amount": "Amount: {amount}",
+        "available": "Current balance: {available}",
+        "backWallet": "Back to wallet",
+        "status": {
+          "ThanhCong": "Top-up successful",
+          "DangXuLy": "Waiting for VNPay confirmation",
+          "ThatBai": "Top-up failed"
+        }
+      },
+      "forgot": {
+        "link": "Forgot PIN?",
+        "title": "Forgot wallet PIN",
+        "description": "Anhà will send a 6-digit verification code to your account email. The code is valid for 10 minutes.",
+        "send": "Send code",
+        "sent": "We sent a verification code to your email. Enter it with your new PIN.",
+        "resend": "Resend code",
+        "code": "Verification code",
+        "codeInvalid": "The verification code has 6 digits."
       }
     }
   }

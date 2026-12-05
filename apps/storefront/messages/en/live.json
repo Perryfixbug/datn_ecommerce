@@ -1,0 +1,40 @@
+{
+  "live": {
+    "list": {
+      "title": "Livestream",
+      "description": "Stores broadcasting live right now.",
+      "empty": "No store is live right now.",
+      "live": "Live",
+      "viewers": "{count, plural, one {# viewer} other {# viewers}}",
+      "loading": "Loading livestreams…"
+    },
+    "player": {
+      "loading": "Loading video…",
+      "error": "The video cannot be played. Reload the page or try another browser.",
+      "quality": "Quality"
+    },
+    "watch": {
+      "back": "← All livestreams",
+      "ended": "This livestream has ended",
+      "live": "Live",
+      "viewers": "{count, plural, one {# viewer} other {# viewers}}",
+      "products": "Products in this livestream",
+      "noProducts": "The seller has not added products.",
+      "pinned": "Pinned",
+      "fromPrice": "From {price}",
+      "noPrice": "No price yet",
+      "buy": "View and buy"
+    },
+    "comments": {
+      "title": "Comments",
+      "loading": "Loading comments…",
+      "empty": "No comments yet.",
+      "closed": "The livestream has ended; comments are closed.",
+      "placeholder": "Write a comment…",
+      "send": "Send comment",
+      "login": "Sign in",
+      "loginHint": "to comment.",
+      "failed": "Could not send the comment."
+    }
+  }
+}

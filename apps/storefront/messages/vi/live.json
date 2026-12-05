@@ -1,0 +1,40 @@
+{
+  "live": {
+    "list": {
+      "title": "Livestream",
+      "description": "Các gian hàng đang phát trực tiếp.",
+      "empty": "Hiện chưa có gian hàng nào đang live.",
+      "live": "Đang live",
+      "viewers": "{count, plural, other {# người xem}}",
+      "loading": "Đang tải livestream…"
+    },
+    "player": {
+      "loading": "Đang tải video…",
+      "error": "Không phát được video. Hãy tải lại trang hoặc thử trình duyệt khác.",
+      "quality": "Chất lượng"
+    },
+    "watch": {
+      "back": "← Tất cả livestream",
+      "ended": "Buổi live đã kết thúc",
+      "live": "Đang live",
+      "viewers": "{count, plural, other {# người xem}}",
+      "products": "Sản phẩm trong buổi live",
+      "noProducts": "Người bán chưa gắn sản phẩm.",
+      "pinned": "Đang ghim",
+      "fromPrice": "Từ {price}",
+      "noPrice": "Chưa có giá",
+      "buy": "Xem và mua"
+    },
+    "comments": {
+      "title": "Bình luận",
+      "loading": "Đang tải bình luận…",
+      "empty": "Chưa có bình luận.",
+      "closed": "Buổi live đã kết thúc, không thể bình luận.",
+      "placeholder": "Viết bình luận…",
+      "send": "Gửi bình luận",
+      "login": "Đăng nhập",
+      "loginHint": "để bình luận.",
+      "failed": "Không gửi được bình luận."
+    }
+  }
+}

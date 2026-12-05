@@ -1,9 +1,11 @@
 import {
   publicStoresByCodeGetPublicStoreByCode,
   publicStoresGetPublicStore,
+  publicLivestreamsListLivestreams,
   publicStoresListStoreProducts,
 } from "@shared/api-client/shop"
 import { categorySlugIndex, storePath } from "@shared/ui/lib/public-refs"
+import { Radio } from "lucide-react"
 import { getTranslations } from "next-intl/server"
 import {
   AnhaStorefront,
@@ -93,9 +95,19 @@ export default async function StorePage({
   // Danh mục shop trên URL theo slug-path tên (`danh-muc=`), không theo id.
   const { slugById, idBySlug } = categorySlugIndex(data.categories)
   const productParams = storeProductParams(query, SEARCH_PAGE_SIZE, idBySlug)
-  const products = await loadCatalog((options) =>
-    publicStoresListStoreProducts(id, productParams, options)
-  )
+  const [products, lives] = await Promise.all([
+    loadCatalog((options) =>
+      publicStoresListStoreProducts(id, productParams, options)
+    ),
+    // Huy hiệu "Đang live": lỗi tải phiên không chặn trang cửa hàng.
+    loadCatalog((options) =>
+      publicLivestreamsListLivestreams(
+        { storeId: data.storeId, limit: 1 },
+        options
+      )
+    ),
+  ])
+  const live = lives.status === "ready" ? lives.data.items[0] : undefined
   const featured = data.categories.filter((item) =>
     data.featuredCategoryIds.includes(item.categoryId)
   )
@@ -109,6 +121,25 @@ export default async function StorePage({
   return (
     <AnhaStorefront search="" searchAction={searchActionFor(locale)}>
       <ShopStoreProfile store={data} />
+      {live && (
+        <section className="anha-shop-width mt-4">
+          <Link
+            href={`/live/${live.streamId}`}
+            className="flex items-center gap-3 rounded-lg border border-[#f1c7c2] bg-[#fdf3f2] px-4 py-3 hover:border-[#d92d20]"
+          >
+            <span className="inline-flex shrink-0 items-center gap-1 rounded-full bg-[#d92d20] px-2.5 py-1 text-xs font-semibold text-white">
+              <Radio aria-hidden className="size-3" />
+              {t("liveBadge")}
+            </span>
+            <span className="min-w-0 truncate text-sm font-semibold text-[#252821]">
+              {live.title}
+            </span>
+            <span className="ml-auto shrink-0 text-sm font-semibold text-[#b42318]">
+              {t("watchLive")}
+            </span>
+          </Link>
+        </section>
+      )}
       {data.featuredProducts.length > 0 && (
         <ProductListSection
           divider={false}

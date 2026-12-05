@@ -51,3 +51,13 @@ it("khách chưa đăng nhập vẫn mở được trang đăng nhập", () => {
   const response = proxy(new NextRequest(`http://localhost:3000/login`))
   expect(response.headers.get("location")).toBeNull()
 })
+
+it("khách chưa đăng nhập xem được danh sách và trang livestream", () => {
+  for (const path of ["/live", "/live/77", "/en/live/77"]) {
+    const response = proxy(new NextRequest(`http://localhost:3000${path}`))
+    expect(response.headers.get("location")).toBeNull()
+  }
+  // Tiền tố gần giống không được coi là công khai.
+  const other = proxy(new NextRequest(`http://localhost:3000/livestock`))
+  expect(other.headers.get("location")).toContain("/vi/login")
+})

@@ -2391,6 +2391,263 @@ export const ShopHomepageGetPublicHomepageResponse = zod.object({
     .describe("Theo thứ tự quản trị đã sắp xếp."),
 })
 
+/**
+ * C-067: phiên đang phát, mới bắt đầu trước. Lọc theo gian hàng khi có storeId.
+ */
+export const publicLivestreamsListLivestreamsQueryStoreIdRegExp = new RegExp(
+  "^[1-9][0-9]{0,18}$"
+)
+export const publicLivestreamsListLivestreamsQueryLimitMax = 50
+
+export const PublicLivestreamsListLivestreamsQueryParams = zod.object({
+  storeId: zod
+    .string()
+    .regex(publicLivestreamsListLivestreamsQueryStoreIdRegExp)
+    .optional(),
+  cursor: zod.string().optional(),
+  limit: zod
+    .number()
+    .min(1)
+    .max(publicLivestreamsListLivestreamsQueryLimitMax)
+    .optional()
+    .describe("Mặc định 20."),
+})
+
+export const publicLivestreamsListLivestreamsResponseItemsItemStreamIdRegExp =
+  new RegExp("^[1-9][0-9]{0,18}$")
+export const publicLivestreamsListLivestreamsResponseItemsItemStoreStoreIdRegExp =
+  new RegExp("^[1-9][0-9]{0,18}$")
+
+export const PublicLivestreamsListLivestreamsResponse = zod.object({
+  nextCursor: zod
+    .string()
+    .nullable()
+    .describe("Cursor trang sau; null khi hết."),
+  items: zod.array(
+    zod.object({
+      streamId: zod
+        .string()
+        .regex(publicLivestreamsListLivestreamsResponseItemsItemStreamIdRegExp),
+      title: zod.string(),
+      coverImageUrl: zod.string(),
+      viewerCount: zod
+        .number()
+        .describe(
+          "Số kết nối đang xem theo máy chủ media, làm mới tối đa 10 giây một lần."
+        ),
+      startedAt: zod.iso.datetime({ offset: true }).nullable(),
+      store: zod.object({
+        storeId: zod
+          .string()
+          .regex(
+            publicLivestreamsListLivestreamsResponseItemsItemStoreStoreIdRegExp
+          ),
+        code: zod.string().nullable().describe("Mã gian hàng công khai (CH…)."),
+        name: zod.string(),
+        imageUrl: zod.string().nullable(),
+      }),
+    })
+  ),
+})
+
+/**
+ * C-068: chi tiết phiên cho trang xem. Phiên chưa phát hoặc gian hàng không công khai trả 404; phiên đã kết thúc vẫn đọc được (playback null).
+ */
+export const publicLivestreamsGetLivestreamPathStreamIdRegExp = new RegExp(
+  "^[1-9][0-9]{0,18}$"
+)
+
+export const PublicLivestreamsGetLivestreamParams = zod.object({
+  streamId: zod
+    .string()
+    .regex(publicLivestreamsGetLivestreamPathStreamIdRegExp),
+})
+
+export const publicLivestreamsGetLivestreamResponseStreamIdRegExp = new RegExp(
+  "^[1-9][0-9]{0,18}$"
+)
+export const publicLivestreamsGetLivestreamResponseStoreStoreIdRegExp =
+  new RegExp("^[1-9][0-9]{0,18}$")
+export const publicLivestreamsGetLivestreamResponsePinnedProductOneProductIdRegExp =
+  new RegExp("^[1-9][0-9]{0,18}$")
+export const publicLivestreamsGetLivestreamResponseProductsItemProductIdRegExp =
+  new RegExp("^[1-9][0-9]{0,18}$")
+
+export const PublicLivestreamsGetLivestreamResponse = zod.object({
+  streamId: zod
+    .string()
+    .regex(publicLivestreamsGetLivestreamResponseStreamIdRegExp),
+  title: zod.string(),
+  coverImageUrl: zod.string(),
+  viewerCount: zod
+    .number()
+    .describe(
+      "Số kết nối đang xem theo máy chủ media, làm mới tối đa 10 giây một lần."
+    ),
+  startedAt: zod.iso.datetime({ offset: true }).nullable(),
+  store: zod.object({
+    storeId: zod
+      .string()
+      .regex(publicLivestreamsGetLivestreamResponseStoreStoreIdRegExp),
+    code: zod.string().nullable().describe("Mã gian hàng công khai (CH…)."),
+    name: zod.string(),
+    imageUrl: zod.string().nullable(),
+  }),
+  status: zod
+    .enum(["ChuanBi", "DangPhat", "DaKetThuc"])
+    .describe(
+      "ChuanBi: đã tạo, chưa phát; DangPhat: đang phát cho người xem; DaKetThuc: đã kết thúc."
+    ),
+  playback: zod
+    .object({
+      hdUrl: zod.string().describe("WHEP 720p (video gốc của người bán)."),
+      sdUrl: zod.string().describe("WHEP 480p do máy chủ chuyển mã."),
+    })
+    .nullable()
+    .describe("URL WHEP để xem; chỉ có khi phiên đang phát."),
+  endedAt: zod.iso.datetime({ offset: true }).nullable(),
+  pinnedProduct: zod
+    .object({
+      productId: zod
+        .string()
+        .regex(
+          publicLivestreamsGetLivestreamResponsePinnedProductOneProductIdRegExp
+        ),
+      productCode: zod
+        .string()
+        .nullable()
+        .describe(
+          "Mã sản phẩm công khai (SP…) dùng trên URL; null với dữ liệu cũ chưa có mã."
+        ),
+      name: zod.string(),
+      imageUrl: zod
+        .string()
+        .nullable()
+        .describe("Ảnh đầu tiên hiện tại; null nếu không có."),
+      minPrice: zod
+        .string()
+        .nullable()
+        .describe(
+          "Giá thấp nhất trong các biến thể (VND, chuỗi số nguyên); null khi chưa có biến thể."
+        ),
+      status: zod
+        .enum(["Hien", "An", "Khoa"])
+        .describe(
+          "Trạng thái hiện tại; người xem chỉ thấy sản phẩm còn công khai."
+        ),
+    })
+    .nullable()
+    .describe(
+      "Sản phẩm đang ghim nổi bật; null khi không ghim hoặc sản phẩm không còn công khai."
+    ),
+  products: zod
+    .array(
+      zod.object({
+        productId: zod
+          .string()
+          .regex(
+            publicLivestreamsGetLivestreamResponseProductsItemProductIdRegExp
+          ),
+        productCode: zod
+          .string()
+          .nullable()
+          .describe(
+            "Mã sản phẩm công khai (SP…) dùng trên URL; null với dữ liệu cũ chưa có mã."
+          ),
+        name: zod.string(),
+        imageUrl: zod
+          .string()
+          .nullable()
+          .describe("Ảnh đầu tiên hiện tại; null nếu không có."),
+        minPrice: zod
+          .string()
+          .nullable()
+          .describe(
+            "Giá thấp nhất trong các biến thể (VND, chuỗi số nguyên); null khi chưa có biến thể."
+          ),
+        status: zod
+          .enum(["Hien", "An", "Khoa"])
+          .describe(
+            "Trạng thái hiện tại; người xem chỉ thấy sản phẩm còn công khai."
+          ),
+      })
+    )
+    .describe(
+      "Sản phẩm của phiên theo thứ tự người bán sắp; chỉ gồm sản phẩm còn công khai."
+    ),
+})
+
+/**
+ * C-069: bình luận hiển thị (không gồm bình luận người bán đã ẩn).
+ */
+export const publicLivestreamsListLivestreamCommentsPathStreamIdRegExp =
+  new RegExp("^[1-9][0-9]{0,18}$")
+
+export const PublicLivestreamsListLivestreamCommentsParams = zod.object({
+  streamId: zod
+    .string()
+    .regex(publicLivestreamsListLivestreamCommentsPathStreamIdRegExp),
+})
+
+export const publicLivestreamsListLivestreamCommentsQueryAfterRegExp =
+  new RegExp("^[1-9][0-9]{0,18}$")
+
+export const PublicLivestreamsListLivestreamCommentsQueryParams = zod.object({
+  after: zod
+    .string()
+    .regex(publicLivestreamsListLivestreamCommentsQueryAfterRegExp)
+    .optional(),
+})
+
+export const publicLivestreamsListLivestreamCommentsResponseItemsItemCommentIdRegExp =
+  new RegExp("^[1-9][0-9]{0,18}$")
+
+export const PublicLivestreamsListLivestreamCommentsResponse = zod.object({
+  items: zod
+    .array(
+      zod.object({
+        commentId: zod
+          .string()
+          .regex(
+            publicLivestreamsListLivestreamCommentsResponseItemsItemCommentIdRegExp
+          ),
+        authorName: zod
+          .string()
+          .describe('Tên người bình luận đã che, ví dụ \"N\*\*\*n\".'),
+        content: zod.string(),
+        createdAt: zod.iso.datetime({ offset: true }),
+      })
+    )
+    .describe(
+      "Bình luận cũ → mới. Không gửi after: 50 bình luận mới nhất; có after: bình luận sau commentId đó (tối đa 100)."
+    ),
+})
+
+/**
+ * C-069: người mua gửi bình luận khi phiên đang phát; tối đa 1 bình luận mỗi 2 giây (429 TOO_MANY_REQUESTS). Phiên không phát trả 409 LIVESTREAM_NOT_LIVE.
+ */
+export const publicLivestreamsCreateLivestreamCommentPathStreamIdRegExp =
+  new RegExp("^[1-9][0-9]{0,18}$")
+
+export const PublicLivestreamsCreateLivestreamCommentParams = zod.object({
+  streamId: zod
+    .string()
+    .regex(publicLivestreamsCreateLivestreamCommentPathStreamIdRegExp),
+})
+
+export const publicLivestreamsCreateLivestreamCommentBodyContentMax = 200
+
+export const publicLivestreamsCreateLivestreamCommentBodyContentRegExp =
+  new RegExp("\\S")
+
+export const PublicLivestreamsCreateLivestreamCommentBody = zod.object({
+  content: zod
+    .string()
+    .min(1)
+    .max(publicLivestreamsCreateLivestreamCommentBodyContentMax)
+    .regex(publicLivestreamsCreateLivestreamCommentBodyContentRegExp),
+})
+
 export const BuyerLocationsListProvincesResponse = zod.object({
   items: zod.array(
     zod.object({
@@ -2689,6 +2946,38 @@ export const BuyerProfileChangePasswordBody = zod.object({
 })
 
 /**
+ * Cho phép (200) hoặc từ chối (401). Phát vào live<id> cần stream key của phiên chưa kết thúc; xem live<id>_hd/_sd chỉ khi phiên đang phát; tài khoản nội bộ transcoder dùng MEDIA_SECRET. Sai hoặc thiếu secret trả 401.
+ */
+export const MediaAuthAuthorizeQueryParams = zod.object({
+  secret: zod
+    .string()
+    .optional()
+    .describe("MEDIA_SECRET cấu hình chung cho API và MediaMTX."),
+})
+
+export const MediaAuthAuthorizeBody = zod
+  .object({
+    user: zod.string().optional(),
+    password: zod.string().optional(),
+    token: zod.string().optional(),
+    ip: zod.string().optional(),
+    action: zod
+      .string()
+      .describe("publish | read | playback | api | metrics | pprof"),
+    path: zod.string().optional(),
+    protocol: zod
+      .string()
+      .optional()
+      .describe("rtsp | rtmp | hls | webrtc | srt | moq"),
+    id: zod.string().nullish(),
+    query: zod.string().optional(),
+    userAgent: zod.string().optional(),
+  })
+  .describe(
+    "Thân yêu cầu xác thực HTTP của MediaMTX; các trường không gửi coi như rỗng."
+  )
+
+/**
  * C-051 liệt kê thông báo của người mua đang đăng nhập; mới nhất trước, cùng thời điểm theo ID giảm dần.
  */
 export const shopNotificationsListNotificationsQueryCursorRegExp = new RegExp(
@@ -2937,6 +3226,7 @@ export const CheckoutOrdersPlaceHeader = zod.object({
 export const checkoutOrdersPlaceBodyCheckoutIdRegExp = new RegExp(
   "^[A-Za-z0-9_-]{1,256}$"
 )
+export const checkoutOrdersPlaceBodyWalletPinRegExp = new RegExp("^[0-9]{6}$")
 export const checkoutOrdersPlaceBodyStoreNotesItemStoreIdRegExp = new RegExp(
   "^[1-9][0-9]{0,18}$"
 )
@@ -2955,6 +3245,13 @@ export const CheckoutOrdersPlaceBody = zod.object({
     .enum(["COD", "QR", "Vi"])
     .describe(
       "Phương thức thanh toán của đơn chính: Ví Anhà, VNPay (QR) hoặc COD."
+    ),
+  walletPin: zod
+    .string()
+    .regex(checkoutOrdersPlaceBodyWalletPinRegExp)
+    .optional()
+    .describe(
+      "Mã PIN Ví Anhà 6 số, bắt buộc khi paymentMethod = Vi; bỏ qua với phương thức khác và không tính vào khóa chống ghi trùng. Chưa đặt PIN trả 409 WALLET_PIN_REQUIRED; sai PIN trả 400 WALLET_PIN_INVALID; sai 5 lần liên tiếp khóa 30 phút (409 WALLET_PIN_LOCKED)."
     ),
   storeNotes: zod
     .array(
@@ -5736,7 +6033,7 @@ export const ShopOrderReviewsCreateStoreReviewBody = zod.object({
 })
 
 /**
- * IPN máy chủ VNPay gọi. Không dùng phiên người dùng; xác thực bằng chữ ký vnp_SecureHash. Xử lý idempotent. Thanh toán thất bại thì hủy đơn, trả tồn và đưa sản phẩm về giỏ (R-20).
+ * IPN máy chủ VNPay gọi. Không dùng phiên người dùng; xác thực bằng chữ ký vnp_SecureHash. Xử lý idempotent. vnp_TxnRef là ID đơn chính với thanh toán đơn hàng, hoặc mã giao dịch bắt đầu bằng NAP với nạp tiền Ví Anhà. Thanh toán đơn thất bại thì hủy đơn, trả tồn và đưa sản phẩm về giỏ (R-20); nạp ví thất bại thì giao dịch Nap chuyển ThatBai.
  */
 export const VnpayIpnReceiveQueryParams = zod.object({
   vnp_TmnCode: zod.string().optional(),
@@ -9636,6 +9933,652 @@ export const SellerStoresCancelInfoChangeResponse = zod
         ),
     })
   )
+
+/**
+ * Danh sách và lịch sử phiên live của cửa hàng, mới tạo trước.
+ */
+export const sellerLivestreamsListPathStoreIdRegExp = new RegExp(
+  "^[1-9][0-9]{0,18}$"
+)
+
+export const SellerLivestreamsListParams = zod.object({
+  storeId: zod.string().regex(sellerLivestreamsListPathStoreIdRegExp),
+})
+
+export const sellerLivestreamsListQueryLimitMax = 50
+
+export const SellerLivestreamsListQueryParams = zod.object({
+  cursor: zod.string().optional(),
+  limit: zod
+    .number()
+    .min(1)
+    .max(sellerLivestreamsListQueryLimitMax)
+    .optional()
+    .describe("Mặc định 20."),
+})
+
+export const sellerLivestreamsListResponseItemsItemStreamIdRegExp = new RegExp(
+  "^[1-9][0-9]{0,18}$"
+)
+export const sellerLivestreamsListResponseItemsItemPinnedProductIdOneRegExp =
+  new RegExp("^[1-9][0-9]{0,18}$")
+export const sellerLivestreamsListResponseItemsItemProductsItemProductIdRegExp =
+  new RegExp("^[1-9][0-9]{0,18}$")
+
+export const SellerLivestreamsListResponse = zod.object({
+  nextCursor: zod
+    .string()
+    .nullable()
+    .describe("Cursor trang sau; null khi hết."),
+  items: zod.array(
+    zod.object({
+      streamId: zod
+        .string()
+        .regex(sellerLivestreamsListResponseItemsItemStreamIdRegExp),
+      title: zod.string(),
+      coverImageUrl: zod.string(),
+      source: zod
+        .enum(["OBS", "Camera"])
+        .describe(
+          "OBS: người bán phát bằng phần mềm qua RTMP; Camera: phát từ trình duyệt qua WebRTC (WHIP)."
+        ),
+      status: zod
+        .enum(["ChuanBi", "DangPhat", "DaKetThuc"])
+        .describe(
+          "ChuanBi: đã tạo, chưa phát; DangPhat: đang phát cho người xem; DaKetThuc: đã kết thúc."
+        ),
+      pinnedProductId: zod
+        .string()
+        .regex(sellerLivestreamsListResponseItemsItemPinnedProductIdOneRegExp)
+        .nullable(),
+      viewerCount: zod
+        .number()
+        .describe(
+          "Số kết nối đang xem (720p và 480p) theo máy chủ media, làm mới tối đa 10 giây một lần; 0 khi không phát."
+        ),
+      peakViewerCount: zod
+        .number()
+        .describe("Số người xem cao nhất ghi nhận trong phiên."),
+      commentCount: zod
+        .number()
+        .describe("Tổng bình luận, gồm cả bình luận đã ẩn."),
+      startedAt: zod.iso.datetime({ offset: true }).nullable(),
+      endedAt: zod.iso.datetime({ offset: true }).nullable(),
+      createdAt: zod.iso.datetime({ offset: true }),
+      products: zod.array(
+        zod.object({
+          productId: zod
+            .string()
+            .regex(
+              sellerLivestreamsListResponseItemsItemProductsItemProductIdRegExp
+            ),
+          productCode: zod
+            .string()
+            .nullable()
+            .describe(
+              "Mã sản phẩm công khai (SP…) dùng trên URL; null với dữ liệu cũ chưa có mã."
+            ),
+          name: zod.string(),
+          imageUrl: zod
+            .string()
+            .nullable()
+            .describe("Ảnh đầu tiên hiện tại; null nếu không có."),
+          minPrice: zod
+            .string()
+            .nullable()
+            .describe(
+              "Giá thấp nhất trong các biến thể (VND, chuỗi số nguyên); null khi chưa có biến thể."
+            ),
+          status: zod
+            .enum(["Hien", "An", "Khoa"])
+            .describe(
+              "Trạng thái hiện tại; người xem chỉ thấy sản phẩm còn công khai."
+            ),
+        })
+      ),
+    })
+  ),
+})
+
+/**
+ * S-055 tạo phiên (trạng thái ChuanBi). Mỗi phiên có stream key riêng. Gian hàng chưa được bán trả 409 STORE_NOT_SELLING; đã có phiên chưa kết thúc trả 409 LIVESTREAM_ALREADY_OPEN.
+ */
+export const sellerLivestreamsCreatePathStoreIdRegExp = new RegExp(
+  "^[1-9][0-9]{0,18}$"
+)
+
+export const SellerLivestreamsCreateParams = zod.object({
+  storeId: zod.string().regex(sellerLivestreamsCreatePathStoreIdRegExp),
+})
+
+export const sellerLivestreamsCreateBodyTitleOneMax = 150
+
+export const sellerLivestreamsCreateBodyTitleOneRegExp = new RegExp("\\S")
+export const sellerLivestreamsCreateBodyCoverImageUrlOneMax = 255
+
+export const sellerLivestreamsCreateBodyCoverImageUrlOneRegExp = new RegExp(
+  "^(?!.\*\\x5c)(https:\/\/[^\/\\s]+\/|\/(?!\/))[^\\s]\*$"
+)
+export const sellerLivestreamsCreateBodyProductIdsItemRegExp = new RegExp(
+  "^[1-9][0-9]{0,18}$"
+)
+export const sellerLivestreamsCreateBodyProductIdsMax = 20
+
+export const SellerLivestreamsCreateBody = zod.object({
+  title: zod
+    .string()
+    .min(1)
+    .max(sellerLivestreamsCreateBodyTitleOneMax)
+    .regex(sellerLivestreamsCreateBodyTitleOneRegExp)
+    .describe("Tiêu đề hiển thị cho người xem."),
+  coverImageUrl: zod
+    .string()
+    .max(sellerLivestreamsCreateBodyCoverImageUrlOneMax)
+    .regex(sellerLivestreamsCreateBodyCoverImageUrlOneRegExp)
+    .describe(
+      "URL ảnh bìa (tải qua POST \/api\/v1\/uploads\/signature với purpose video-cover)."
+    ),
+  source: zod
+    .enum(["OBS", "Camera"])
+    .describe(
+      "OBS: người bán phát bằng phần mềm qua RTMP; Camera: phát từ trình duyệt qua WebRTC (WHIP)."
+    ),
+  productIds: zod
+    .array(zod.string().regex(sellerLivestreamsCreateBodyProductIdsItemRegExp))
+    .max(sellerLivestreamsCreateBodyProductIdsMax)
+    .optional()
+    .describe(
+      "Sản phẩm giới thiệu: không trùng, thuộc chính cửa hàng, chưa xóa, đang hiển thị; thứ tự là thứ tự hiển thị."
+    ),
+})
+
+/**
+ * Chi tiết phiên; khi đang phát thì cập nhật lượt xem và tự kết thúc nếu máy chủ media mất tín hiệu quá 2 phút.
+ */
+export const sellerLivestreamsGetLivestreamPathStoreIdRegExp = new RegExp(
+  "^[1-9][0-9]{0,18}$"
+)
+export const sellerLivestreamsGetLivestreamPathStreamIdRegExp = new RegExp(
+  "^[1-9][0-9]{0,18}$"
+)
+
+export const SellerLivestreamsGetLivestreamParams = zod.object({
+  storeId: zod.string().regex(sellerLivestreamsGetLivestreamPathStoreIdRegExp),
+  streamId: zod
+    .string()
+    .regex(sellerLivestreamsGetLivestreamPathStreamIdRegExp),
+})
+
+export const sellerLivestreamsGetLivestreamResponseStreamIdRegExp = new RegExp(
+  "^[1-9][0-9]{0,18}$"
+)
+export const sellerLivestreamsGetLivestreamResponsePinnedProductIdOneRegExp =
+  new RegExp("^[1-9][0-9]{0,18}$")
+export const sellerLivestreamsGetLivestreamResponseProductsItemProductIdRegExp =
+  new RegExp("^[1-9][0-9]{0,18}$")
+
+export const SellerLivestreamsGetLivestreamResponse = zod.object({
+  streamId: zod
+    .string()
+    .regex(sellerLivestreamsGetLivestreamResponseStreamIdRegExp),
+  title: zod.string(),
+  coverImageUrl: zod.string(),
+  source: zod
+    .enum(["OBS", "Camera"])
+    .describe(
+      "OBS: người bán phát bằng phần mềm qua RTMP; Camera: phát từ trình duyệt qua WebRTC (WHIP)."
+    ),
+  status: zod
+    .enum(["ChuanBi", "DangPhat", "DaKetThuc"])
+    .describe(
+      "ChuanBi: đã tạo, chưa phát; DangPhat: đang phát cho người xem; DaKetThuc: đã kết thúc."
+    ),
+  pinnedProductId: zod
+    .string()
+    .regex(sellerLivestreamsGetLivestreamResponsePinnedProductIdOneRegExp)
+    .nullable(),
+  viewerCount: zod
+    .number()
+    .describe(
+      "Số kết nối đang xem (720p và 480p) theo máy chủ media, làm mới tối đa 10 giây một lần; 0 khi không phát."
+    ),
+  peakViewerCount: zod
+    .number()
+    .describe("Số người xem cao nhất ghi nhận trong phiên."),
+  commentCount: zod
+    .number()
+    .describe("Tổng bình luận, gồm cả bình luận đã ẩn."),
+  startedAt: zod.iso.datetime({ offset: true }).nullable(),
+  endedAt: zod.iso.datetime({ offset: true }).nullable(),
+  createdAt: zod.iso.datetime({ offset: true }),
+  products: zod.array(
+    zod.object({
+      productId: zod
+        .string()
+        .regex(
+          sellerLivestreamsGetLivestreamResponseProductsItemProductIdRegExp
+        ),
+      productCode: zod
+        .string()
+        .nullable()
+        .describe(
+          "Mã sản phẩm công khai (SP…) dùng trên URL; null với dữ liệu cũ chưa có mã."
+        ),
+      name: zod.string(),
+      imageUrl: zod
+        .string()
+        .nullable()
+        .describe("Ảnh đầu tiên hiện tại; null nếu không có."),
+      minPrice: zod
+        .string()
+        .nullable()
+        .describe(
+          "Giá thấp nhất trong các biến thể (VND, chuỗi số nguyên); null khi chưa có biến thể."
+        ),
+      status: zod
+        .enum(["Hien", "An", "Khoa"])
+        .describe(
+          "Trạng thái hiện tại; người xem chỉ thấy sản phẩm còn công khai."
+        ),
+    })
+  ),
+})
+
+/**
+ * S-057 bình luận của phiên, gồm cả bình luận đã ẩn.
+ */
+export const sellerLivestreamsListCommentsPathStoreIdRegExp = new RegExp(
+  "^[1-9][0-9]{0,18}$"
+)
+export const sellerLivestreamsListCommentsPathStreamIdRegExp = new RegExp(
+  "^[1-9][0-9]{0,18}$"
+)
+
+export const SellerLivestreamsListCommentsParams = zod.object({
+  storeId: zod.string().regex(sellerLivestreamsListCommentsPathStoreIdRegExp),
+  streamId: zod.string().regex(sellerLivestreamsListCommentsPathStreamIdRegExp),
+})
+
+export const sellerLivestreamsListCommentsQueryAfterRegExp = new RegExp(
+  "^[1-9][0-9]{0,18}$"
+)
+
+export const SellerLivestreamsListCommentsQueryParams = zod.object({
+  after: zod
+    .string()
+    .regex(sellerLivestreamsListCommentsQueryAfterRegExp)
+    .optional(),
+})
+
+export const sellerLivestreamsListCommentsResponseItemsItemCommentIdRegExp =
+  new RegExp("^[1-9][0-9]{0,18}$")
+
+export const SellerLivestreamsListCommentsResponse = zod.object({
+  items: zod
+    .array(
+      zod.object({
+        commentId: zod
+          .string()
+          .regex(sellerLivestreamsListCommentsResponseItemsItemCommentIdRegExp),
+        authorName: zod.string(),
+        content: zod.string(),
+        hidden: zod
+          .boolean()
+          .describe("Người bán đã ẩn; người xem không còn thấy."),
+        createdAt: zod.iso.datetime({ offset: true }),
+      })
+    )
+    .describe(
+      "Bình luận cũ → mới. Không gửi after: 50 bình luận mới nhất; có after: bình luận sau commentId đó (tối đa 100)."
+    ),
+})
+
+/**
+ * S-057 ẩn bình luận vi phạm; ẩn lại bình luận đã ẩn vẫn trả 204.
+ */
+export const sellerLivestreamsHideCommentPathStoreIdRegExp = new RegExp(
+  "^[1-9][0-9]{0,18}$"
+)
+export const sellerLivestreamsHideCommentPathStreamIdRegExp = new RegExp(
+  "^[1-9][0-9]{0,18}$"
+)
+export const sellerLivestreamsHideCommentPathCommentIdRegExp = new RegExp(
+  "^[1-9][0-9]{0,18}$"
+)
+
+export const SellerLivestreamsHideCommentParams = zod.object({
+  storeId: zod.string().regex(sellerLivestreamsHideCommentPathStoreIdRegExp),
+  streamId: zod.string().regex(sellerLivestreamsHideCommentPathStreamIdRegExp),
+  commentId: zod
+    .string()
+    .regex(sellerLivestreamsHideCommentPathCommentIdRegExp),
+})
+
+/**
+ * S-058 kết thúc: ngắt luồng đang phát; stream key của phiên hết hiệu lực nên phần mềm phát tự kết nối lại cũng không phát tiếp. Không lưu video. Phiên đã kết thúc trả 409 LIVESTREAM_ENDED.
+ */
+export const sellerLivestreamsEndPathStoreIdRegExp = new RegExp(
+  "^[1-9][0-9]{0,18}$"
+)
+export const sellerLivestreamsEndPathStreamIdRegExp = new RegExp(
+  "^[1-9][0-9]{0,18}$"
+)
+
+export const SellerLivestreamsEndParams = zod.object({
+  storeId: zod.string().regex(sellerLivestreamsEndPathStoreIdRegExp),
+  streamId: zod.string().regex(sellerLivestreamsEndPathStreamIdRegExp),
+})
+
+export const sellerLivestreamsEndResponseStreamIdRegExp = new RegExp(
+  "^[1-9][0-9]{0,18}$"
+)
+export const sellerLivestreamsEndResponsePinnedProductIdOneRegExp = new RegExp(
+  "^[1-9][0-9]{0,18}$"
+)
+export const sellerLivestreamsEndResponseProductsItemProductIdRegExp =
+  new RegExp("^[1-9][0-9]{0,18}$")
+
+export const SellerLivestreamsEndResponse = zod.object({
+  streamId: zod.string().regex(sellerLivestreamsEndResponseStreamIdRegExp),
+  title: zod.string(),
+  coverImageUrl: zod.string(),
+  source: zod
+    .enum(["OBS", "Camera"])
+    .describe(
+      "OBS: người bán phát bằng phần mềm qua RTMP; Camera: phát từ trình duyệt qua WebRTC (WHIP)."
+    ),
+  status: zod
+    .enum(["ChuanBi", "DangPhat", "DaKetThuc"])
+    .describe(
+      "ChuanBi: đã tạo, chưa phát; DangPhat: đang phát cho người xem; DaKetThuc: đã kết thúc."
+    ),
+  pinnedProductId: zod
+    .string()
+    .regex(sellerLivestreamsEndResponsePinnedProductIdOneRegExp)
+    .nullable(),
+  viewerCount: zod
+    .number()
+    .describe(
+      "Số kết nối đang xem (720p và 480p) theo máy chủ media, làm mới tối đa 10 giây một lần; 0 khi không phát."
+    ),
+  peakViewerCount: zod
+    .number()
+    .describe("Số người xem cao nhất ghi nhận trong phiên."),
+  commentCount: zod
+    .number()
+    .describe("Tổng bình luận, gồm cả bình luận đã ẩn."),
+  startedAt: zod.iso.datetime({ offset: true }).nullable(),
+  endedAt: zod.iso.datetime({ offset: true }).nullable(),
+  createdAt: zod.iso.datetime({ offset: true }),
+  products: zod.array(
+    zod.object({
+      productId: zod
+        .string()
+        .regex(sellerLivestreamsEndResponseProductsItemProductIdRegExp),
+      productCode: zod
+        .string()
+        .nullable()
+        .describe(
+          "Mã sản phẩm công khai (SP…) dùng trên URL; null với dữ liệu cũ chưa có mã."
+        ),
+      name: zod.string(),
+      imageUrl: zod
+        .string()
+        .nullable()
+        .describe("Ảnh đầu tiên hiện tại; null nếu không có."),
+      minPrice: zod
+        .string()
+        .nullable()
+        .describe(
+          "Giá thấp nhất trong các biến thể (VND, chuỗi số nguyên); null khi chưa có biến thể."
+        ),
+      status: zod
+        .enum(["Hien", "An", "Khoa"])
+        .describe(
+          "Trạng thái hiện tại; người xem chỉ thấy sản phẩm còn công khai."
+        ),
+    })
+  ),
+})
+
+/**
+ * Thông tin phát (server URL, stream key) cho OBS hoặc camera trình duyệt. Phiên đã kết thúc trả 409 LIVESTREAM_ENDED.
+ */
+export const sellerLivestreamsGetIngestPathStoreIdRegExp = new RegExp(
+  "^[1-9][0-9]{0,18}$"
+)
+export const sellerLivestreamsGetIngestPathStreamIdRegExp = new RegExp(
+  "^[1-9][0-9]{0,18}$"
+)
+
+export const SellerLivestreamsGetIngestParams = zod.object({
+  storeId: zod.string().regex(sellerLivestreamsGetIngestPathStoreIdRegExp),
+  streamId: zod.string().regex(sellerLivestreamsGetIngestPathStreamIdRegExp),
+})
+
+export const SellerLivestreamsGetIngestResponse = zod.object({
+  rtmpUrl: zod
+    .string()
+    .describe("Server URL cho OBS, ví dụ rtmp:\/\/live.example.com:1935\/."),
+  streamKey: zod
+    .string()
+    .describe(
+      "Stream key cho OBS (tên luồng kèm thông tin xác thực); chỉ dùng được cho phiên này."
+    ),
+  whipUrl: zod.string().describe("URL WHIP cho camera trình duyệt."),
+  publishPassword: zod
+    .string()
+    .describe(
+      "Mật khẩu phát qua WHIP (Authorization: Basic với tên đăng nhập publishUser)."
+    ),
+  publishUser: zod.string(),
+  width: zod
+    .number()
+    .describe("Cấu hình phát khuyến nghị: 1280×720, 30 fps, CBR."),
+  height: zod.number(),
+  maxFramerate: zod.number(),
+  maxBitrateKbps: zod.number(),
+})
+
+/**
+ * S-056 thay danh sách sản phẩm và sản phẩm ghim. Sản phẩm sai cửa hàng, đã xóa hoặc không hiển thị trả 400; phiên đã kết thúc trả 409.
+ */
+export const sellerLivestreamsSetProductsPathStoreIdRegExp = new RegExp(
+  "^[1-9][0-9]{0,18}$"
+)
+export const sellerLivestreamsSetProductsPathStreamIdRegExp = new RegExp(
+  "^[1-9][0-9]{0,18}$"
+)
+
+export const SellerLivestreamsSetProductsParams = zod.object({
+  storeId: zod.string().regex(sellerLivestreamsSetProductsPathStoreIdRegExp),
+  streamId: zod.string().regex(sellerLivestreamsSetProductsPathStreamIdRegExp),
+})
+
+export const sellerLivestreamsSetProductsBodyProductIdsItemRegExp = new RegExp(
+  "^[1-9][0-9]{0,18}$"
+)
+export const sellerLivestreamsSetProductsBodyProductIdsMax = 20
+
+export const sellerLivestreamsSetProductsBodyPinnedProductIdOneRegExp =
+  new RegExp("^[1-9][0-9]{0,18}$")
+
+export const SellerLivestreamsSetProductsBody = zod.object({
+  productIds: zod
+    .array(
+      zod.string().regex(sellerLivestreamsSetProductsBodyProductIdsItemRegExp)
+    )
+    .max(sellerLivestreamsSetProductsBodyProductIdsMax)
+    .describe(
+      "Thay toàn bộ danh sách sản phẩm của phiên; mảng rỗng là bỏ hết."
+    ),
+  pinnedProductId: zod
+    .string()
+    .regex(sellerLivestreamsSetProductsBodyPinnedProductIdOneRegExp)
+    .nullish()
+    .describe(
+      "Sản phẩm ghim nổi bật, phải nằm trong productIds; null hoặc bỏ trống là không ghim."
+    ),
+})
+
+export const sellerLivestreamsSetProductsResponseStreamIdRegExp = new RegExp(
+  "^[1-9][0-9]{0,18}$"
+)
+export const sellerLivestreamsSetProductsResponsePinnedProductIdOneRegExp =
+  new RegExp("^[1-9][0-9]{0,18}$")
+export const sellerLivestreamsSetProductsResponseProductsItemProductIdRegExp =
+  new RegExp("^[1-9][0-9]{0,18}$")
+
+export const SellerLivestreamsSetProductsResponse = zod.object({
+  streamId: zod
+    .string()
+    .regex(sellerLivestreamsSetProductsResponseStreamIdRegExp),
+  title: zod.string(),
+  coverImageUrl: zod.string(),
+  source: zod
+    .enum(["OBS", "Camera"])
+    .describe(
+      "OBS: người bán phát bằng phần mềm qua RTMP; Camera: phát từ trình duyệt qua WebRTC (WHIP)."
+    ),
+  status: zod
+    .enum(["ChuanBi", "DangPhat", "DaKetThuc"])
+    .describe(
+      "ChuanBi: đã tạo, chưa phát; DangPhat: đang phát cho người xem; DaKetThuc: đã kết thúc."
+    ),
+  pinnedProductId: zod
+    .string()
+    .regex(sellerLivestreamsSetProductsResponsePinnedProductIdOneRegExp)
+    .nullable(),
+  viewerCount: zod
+    .number()
+    .describe(
+      "Số kết nối đang xem (720p và 480p) theo máy chủ media, làm mới tối đa 10 giây một lần; 0 khi không phát."
+    ),
+  peakViewerCount: zod
+    .number()
+    .describe("Số người xem cao nhất ghi nhận trong phiên."),
+  commentCount: zod
+    .number()
+    .describe("Tổng bình luận, gồm cả bình luận đã ẩn."),
+  startedAt: zod.iso.datetime({ offset: true }).nullable(),
+  endedAt: zod.iso.datetime({ offset: true }).nullable(),
+  createdAt: zod.iso.datetime({ offset: true }),
+  products: zod.array(
+    zod.object({
+      productId: zod
+        .string()
+        .regex(sellerLivestreamsSetProductsResponseProductsItemProductIdRegExp),
+      productCode: zod
+        .string()
+        .nullable()
+        .describe(
+          "Mã sản phẩm công khai (SP…) dùng trên URL; null với dữ liệu cũ chưa có mã."
+        ),
+      name: zod.string(),
+      imageUrl: zod
+        .string()
+        .nullable()
+        .describe("Ảnh đầu tiên hiện tại; null nếu không có."),
+      minPrice: zod
+        .string()
+        .nullable()
+        .describe(
+          "Giá thấp nhất trong các biến thể (VND, chuỗi số nguyên); null khi chưa có biến thể."
+        ),
+      status: zod
+        .enum(["Hien", "An", "Khoa"])
+        .describe(
+          "Trạng thái hiện tại; người xem chỉ thấy sản phẩm còn công khai."
+        ),
+    })
+  ),
+})
+
+/**
+ * S-055 bắt đầu: yêu cầu máy chủ media đã nhận luồng (409 STREAM_NOT_RECEIVED nếu chưa). Luồng cao hơn 720p bị ngắt và trả 409 STREAM_QUALITY_EXCEEDED. Gọi lại khi đang phát trả phiên hiện tại.
+ */
+export const sellerLivestreamsStartPathStoreIdRegExp = new RegExp(
+  "^[1-9][0-9]{0,18}$"
+)
+export const sellerLivestreamsStartPathStreamIdRegExp = new RegExp(
+  "^[1-9][0-9]{0,18}$"
+)
+
+export const SellerLivestreamsStartParams = zod.object({
+  storeId: zod.string().regex(sellerLivestreamsStartPathStoreIdRegExp),
+  streamId: zod.string().regex(sellerLivestreamsStartPathStreamIdRegExp),
+})
+
+export const sellerLivestreamsStartResponseStreamIdRegExp = new RegExp(
+  "^[1-9][0-9]{0,18}$"
+)
+export const sellerLivestreamsStartResponsePinnedProductIdOneRegExp =
+  new RegExp("^[1-9][0-9]{0,18}$")
+export const sellerLivestreamsStartResponseProductsItemProductIdRegExp =
+  new RegExp("^[1-9][0-9]{0,18}$")
+
+export const SellerLivestreamsStartResponse = zod.object({
+  streamId: zod.string().regex(sellerLivestreamsStartResponseStreamIdRegExp),
+  title: zod.string(),
+  coverImageUrl: zod.string(),
+  source: zod
+    .enum(["OBS", "Camera"])
+    .describe(
+      "OBS: người bán phát bằng phần mềm qua RTMP; Camera: phát từ trình duyệt qua WebRTC (WHIP)."
+    ),
+  status: zod
+    .enum(["ChuanBi", "DangPhat", "DaKetThuc"])
+    .describe(
+      "ChuanBi: đã tạo, chưa phát; DangPhat: đang phát cho người xem; DaKetThuc: đã kết thúc."
+    ),
+  pinnedProductId: zod
+    .string()
+    .regex(sellerLivestreamsStartResponsePinnedProductIdOneRegExp)
+    .nullable(),
+  viewerCount: zod
+    .number()
+    .describe(
+      "Số kết nối đang xem (720p và 480p) theo máy chủ media, làm mới tối đa 10 giây một lần; 0 khi không phát."
+    ),
+  peakViewerCount: zod
+    .number()
+    .describe("Số người xem cao nhất ghi nhận trong phiên."),
+  commentCount: zod
+    .number()
+    .describe("Tổng bình luận, gồm cả bình luận đã ẩn."),
+  startedAt: zod.iso.datetime({ offset: true }).nullable(),
+  endedAt: zod.iso.datetime({ offset: true }).nullable(),
+  createdAt: zod.iso.datetime({ offset: true }),
+  products: zod.array(
+    zod.object({
+      productId: zod
+        .string()
+        .regex(sellerLivestreamsStartResponseProductsItemProductIdRegExp),
+      productCode: zod
+        .string()
+        .nullable()
+        .describe(
+          "Mã sản phẩm công khai (SP…) dùng trên URL; null với dữ liệu cũ chưa có mã."
+        ),
+      name: zod.string(),
+      imageUrl: zod
+        .string()
+        .nullable()
+        .describe("Ảnh đầu tiên hiện tại; null nếu không có."),
+      minPrice: zod
+        .string()
+        .nullable()
+        .describe(
+          "Giá thấp nhất trong các biến thể (VND, chuỗi số nguyên); null khi chưa có biến thể."
+        ),
+      status: zod
+        .enum(["Hien", "An", "Khoa"])
+        .describe(
+          "Trạng thái hiện tại; người xem chỉ thấy sản phẩm còn công khai."
+        ),
+    })
+  ),
+})
 
 /**
  * S-062 hiệu quả voucher theo kỳ và số video ngắn hiện có; không có chỉ số lượt xem (R-23), livestream hoãn theo R-18.
@@ -14825,7 +15768,7 @@ export const StoreVouchersEndResponse = zod.object({
 })
 
 /**
- * S-064: số dư khả dụng, tiền tạm giữ và trạng thái ví của người bán trong phiên. Chưa có ví thì trả 200 với available = 0 (R-22).
+ * S-064: số dư khả dụng, tiền tạm giữ, trạng thái ví và mã PIN của người bán trong phiên. Chưa có ví thì trả 200 với available = 0 (R-22).
  */
 export const sellerWalletGetSummaryResponseAvailableOneRegExp = new RegExp(
   "^(0|[1-9][0-9]{0,14})$"
@@ -14833,6 +15776,16 @@ export const sellerWalletGetSummaryResponseAvailableOneRegExp = new RegExp(
 export const sellerWalletGetSummaryResponseHeldOneRegExp = new RegExp(
   "^(0|[1-9][0-9]{0,14})$"
 )
+export const sellerWalletGetSummaryResponseLastPayoutOneBankNameMin = 2
+export const sellerWalletGetSummaryResponseLastPayoutOneBankNameMax = 100
+
+export const sellerWalletGetSummaryResponseLastPayoutOneAccountNumberRegExp =
+  new RegExp("^[0-9]{6,19}$")
+export const sellerWalletGetSummaryResponseLastPayoutOneAccountNameMin = 2
+export const sellerWalletGetSummaryResponseLastPayoutOneAccountNameMax = 100
+
+export const sellerWalletGetSummaryResponseLastPayoutOneAccountNameRegExp =
+  new RegExp("^[A-Za-zÀ-ỹ ]{2,100}$")
 
 export const SellerWalletGetSummaryResponse = zod.object({
   available: zod
@@ -14847,10 +15800,85 @@ export const SellerWalletGetSummaryResponse = zod.object({
     .regex(sellerWalletGetSummaryResponseHeldOneRegExp)
     .describe("Số tiền VND nguyên, không âm, dạng chuỗi thập phân.")
     .describe(
-      "Tiền tạm giữ: tổng tiền hàng ròng (sau giảm giá voucher, không gồm phí giao) của các đơn shop thuộc mọi gian hàng của người bán đã thanh toán (VNPay\/Ví thành công, COD từ khi DaGiao) nhưng chưa giải ngân và chưa DaHuy\/DaHoanTien (R-22). Không nằm trong available."
+      "Tiền tạm giữ: tổng tiền hàng ròng (sau giảm giá voucher, không gồm phí giao) của các đơn shop thuộc mọi gian hàng của người bán đã thanh toán (VNPay\/Ví thành công, COD từ khi DaGiao) nhưng chưa giải ngân và chưa DaHuy\/DaHoanTien (R-22). Không nằm trong available và không rút được."
     ),
   status: zod.enum(["HoatDong", "BiKhoa"]),
+  pinSet: zod
+    .boolean()
+    .describe("Đã đặt mã PIN chưa. Chưa đặt thì không rút được tiền."),
+  pinLockedUntil: zod.iso
+    .datetime({ offset: true })
+    .describe("Thời điểm ISO 8601 có offset; hiển thị theo Asia\/Ho_Chi_Minh.")
+    .nullable()
+    .describe(
+      "Thời điểm hết khóa do nhập sai PIN 5 lần; null khi không bị khóa."
+    ),
+  lastPayout: zod
+    .object({
+      bankName: zod
+        .string()
+        .min(sellerWalletGetSummaryResponseLastPayoutOneBankNameMin)
+        .max(sellerWalletGetSummaryResponseLastPayoutOneBankNameMax)
+        .describe("Tên ngân hàng nhận do người dùng chọn."),
+      accountNumber: zod
+        .string()
+        .regex(sellerWalletGetSummaryResponseLastPayoutOneAccountNumberRegExp)
+        .describe("Số tài khoản ngân hàng nhận, 6–19 chữ số."),
+      accountName: zod
+        .string()
+        .min(sellerWalletGetSummaryResponseLastPayoutOneAccountNameMin)
+        .max(sellerWalletGetSummaryResponseLastPayoutOneAccountNameMax)
+        .regex(sellerWalletGetSummaryResponseLastPayoutOneAccountNameRegExp)
+        .describe(
+          "Tên chủ tài khoản: chữ cái (gồm tiếng Việt) và khoảng trắng; server lưu dạng chữ in hoa."
+        ),
+    })
+    .describe("Tài khoản ngân hàng nhận tiền rút; nhập lại mỗi lần rút.")
+    .nullable()
+    .describe(
+      "Tài khoản nhận của lần rút gần nhất để điền sẵn form; null khi chưa rút lần nào."
+    ),
 })
+
+/**
+ * Đặt hoặc đổi mã PIN ví người bán. Tạo bản ghi ví nếu chưa có.
+ */
+export const sellerWalletSetPinBodyPinRegExp = new RegExp("^[0-9]{6}$")
+export const sellerWalletSetPinBodyCurrentPinRegExp = new RegExp("^[0-9]{6}$")
+
+export const SellerWalletSetPinBody = zod
+  .object({
+    pin: zod
+      .string()
+      .regex(sellerWalletSetPinBodyPinRegExp)
+      .describe("Mã PIN ví gồm đúng 6 chữ số."),
+    currentPin: zod
+      .string()
+      .regex(sellerWalletSetPinBodyCurrentPinRegExp)
+      .optional()
+      .describe("Mã PIN ví gồm đúng 6 chữ số."),
+  })
+  .describe(
+    "Đặt mã PIN lần đầu (không gửi currentPin) hoặc đổi mã PIN (bắt buộc currentPin). Nhập sai currentPin được tính vào số lần sai; sai 5 lần liên tiếp thì khóa thao tác cần PIN trong 30 phút."
+  )
+
+/**
+ * Đặt mã PIN mới bằng mã xác nhận email. Mã sai hoặc hết hạn trả 400 INVALID_RECOVERY_CODE.
+ */
+export const sellerWalletResetPinBodyCodeRegExp = new RegExp("^[0-9]{6}$")
+export const sellerWalletResetPinBodyPinRegExp = new RegExp("^[0-9]{6}$")
+
+export const SellerWalletResetPinBody = zod
+  .object({
+    code: zod.string().regex(sellerWalletResetPinBodyCodeRegExp),
+    pin: zod
+      .string()
+      .regex(sellerWalletResetPinBodyPinRegExp)
+      .describe("Mã PIN ví gồm đúng 6 chữ số."),
+  })
+  .describe(
+    "Đặt mã PIN mới bằng mã xác nhận 6 số đã gửi tới email tài khoản (hiệu lực 10 phút, sai 5 lần thì mã bị hủy). Thành công thì gỡ khóa do nhập sai PIN."
+  )
 
 /**
  * S-064: lịch sử đối soát, mới nhất trước (createdAt giảm dần, rồi transactionId giảm dần).
@@ -14879,9 +15907,9 @@ export const SellerWalletListTransactionsQueryParams = zod.object({
     .regex(sellerWalletListTransactionsQueryStoreIdRegExp)
     .optional()
     .describe(
-      "Chỉ giao dịch của gian hàng này; gian hàng phải thuộc người bán."
+      "Chỉ giao dịch của gian hàng này (không gồm Rut); gian hàng phải thuộc người bán."
     ),
-  type: zod.enum(["NhanTien"]).optional(),
+  type: zod.enum(["NhanTien", "Rut"]).optional(),
   from: zod
     .string()
     .optional()
@@ -14896,9 +15924,9 @@ export const sellerWalletListTransactionsResponseItemsItemTransactionIdRegExp =
   new RegExp("^[1-9][0-9]{0,18}$")
 export const sellerWalletListTransactionsResponseItemsItemAmountRegExp =
   new RegExp("^-?(0|[1-9][0-9]{0,14})$")
-export const sellerWalletListTransactionsResponseItemsItemStoreIdRegExp =
+export const sellerWalletListTransactionsResponseItemsItemStoreIdOneRegExp =
   new RegExp("^[1-9][0-9]{0,18}$")
-export const sellerWalletListTransactionsResponseItemsItemOrderIdRegExp =
+export const sellerWalletListTransactionsResponseItemsItemOrderIdOneRegExp =
   new RegExp("^[1-9][0-9]{0,18}$")
 
 export const SellerWalletListTransactionsResponse = zod.object({
@@ -14913,9 +15941,9 @@ export const SellerWalletListTransactionsResponse = zod.object({
         ),
       code: zod.string().nullable(),
       type: zod
-        .enum(["NhanTien"])
+        .enum(["NhanTien", "Rut"])
         .describe(
-          "NhanTien: giải ngân đơn shop khi đơn chuyển DaNhan (ghi có), số tiền đã trừ phí sàn; không có giao dịch phí sàn riêng (R-22). Mỗi đơn shop có tối đa một giao dịch NhanTien."
+          "NhanTien: giải ngân đơn shop khi đơn chuyển DaNhan (ghi có), số tiền đã trừ phí sàn; không có giao dịch phí sàn riêng (R-22). Mỗi đơn shop có tối đa một giao dịch NhanTien. Rut: rút tiền về ngân hàng (ghi nợ)."
         ),
       amount: zod
         .string()
@@ -14937,16 +15965,94 @@ export const SellerWalletListTransactionsResponse = zod.object({
         .nullable(),
       storeId: zod
         .string()
-        .regex(sellerWalletListTransactionsResponseItemsItemStoreIdRegExp),
-      storeName: zod.string(),
+        .regex(sellerWalletListTransactionsResponseItemsItemStoreIdOneRegExp)
+        .nullable()
+        .describe("Gian hàng của đơn shop với NhanTien; null với Rut."),
+      storeName: zod.string().nullable(),
       orderId: zod
         .string()
-        .regex(sellerWalletListTransactionsResponseItemsItemOrderIdRegExp),
+        .regex(sellerWalletListTransactionsResponseItemsItemOrderIdOneRegExp)
+        .nullable(),
       storeOrderCode: zod.string().nullable(),
       note: zod.string().nullable(),
+      payout: zod
+        .object({
+          bankName: zod.string(),
+          accountLast4: zod.string(),
+          accountName: zod.string(),
+          transferNote: zod
+            .string()
+            .nullable()
+            .describe("Nội dung chuyển khoản ghi trên giao dịch ngân hàng."),
+          reference: zod
+            .string()
+            .nullable()
+            .describe(
+              "Mã tham chiếu ngân hàng; bản dev là mã giả lập bắt đầu bằng SIM."
+            ),
+        })
+        .describe(
+          "Thông tin chuyển khoản của giao dịch rút. Số tài khoản chỉ giữ 4 số cuối."
+        )
+        .nullable()
+        .describe(
+          "Thông tin chuyển khoản với giao dịch Rut; null với NhanTien."
+        ),
     })
   ),
 })
+
+/**
+ * Rút số dư khả dụng về tài khoản ngân hàng, xác thực bằng mã PIN. Tiền tạm giữ không rút được. Bản dev giả lập chuyển khoản thành công tức thì.
+ */
+export const sellerWalletWithdrawBodyAmountRegExp = new RegExp(
+  "^(0|[1-9][0-9]{0,14})$"
+)
+export const sellerWalletWithdrawBodyBankNameMin = 2
+export const sellerWalletWithdrawBodyBankNameMax = 100
+
+export const sellerWalletWithdrawBodyAccountNumberRegExp = new RegExp(
+  "^[0-9]{6,19}$"
+)
+export const sellerWalletWithdrawBodyAccountNameMin = 2
+export const sellerWalletWithdrawBodyAccountNameMax = 100
+
+export const sellerWalletWithdrawBodyAccountNameRegExp = new RegExp(
+  "^[A-Za-zÀ-ỹ ]{2,100}$"
+)
+export const sellerWalletWithdrawBodyPinRegExp = new RegExp("^[0-9]{6}$")
+
+export const SellerWalletWithdrawBody = zod
+  .object({
+    amount: zod
+      .string()
+      .regex(sellerWalletWithdrawBodyAmountRegExp)
+      .describe("Số tiền VND nguyên, không âm, dạng chuỗi thập phân."),
+    bankName: zod
+      .string()
+      .min(sellerWalletWithdrawBodyBankNameMin)
+      .max(sellerWalletWithdrawBodyBankNameMax)
+      .describe("Tên ngân hàng nhận do người dùng chọn."),
+    accountNumber: zod
+      .string()
+      .regex(sellerWalletWithdrawBodyAccountNumberRegExp)
+      .describe("Số tài khoản ngân hàng nhận, 6–19 chữ số."),
+    accountName: zod
+      .string()
+      .min(sellerWalletWithdrawBodyAccountNameMin)
+      .max(sellerWalletWithdrawBodyAccountNameMax)
+      .regex(sellerWalletWithdrawBodyAccountNameRegExp)
+      .describe(
+        "Tên chủ tài khoản: chữ cái (gồm tiếng Việt) và khoảng trắng; server lưu dạng chữ in hoa."
+      ),
+    pin: zod
+      .string()
+      .regex(sellerWalletWithdrawBodyPinRegExp)
+      .describe("Mã PIN ví gồm đúng 6 chữ số."),
+  })
+  .describe(
+    "Yêu cầu rút tiền: tối thiểu 10.000đ và không vượt quá số dư khả dụng; xác thực bằng mã PIN ví."
+  )
 
 /**
  * Trang cửa hàng công khai theo mã gian hàng cho URL trình duyệt; cùng quy tắc với getPublicStore, mã không phân biệt hoa thường. Gian hàng không tồn tại, chưa duyệt, TamDong hoặc BiKhoa trả 404 (R-23).
@@ -16176,11 +17282,21 @@ export const ShopUploadsCreateUploadSignatureResponse = zod
   )
 
 /**
- * C-060: số dư và trạng thái Ví Anhà của người mua trong phiên. Chưa có ví thì trả 200 với available = 0, không trả 404 (R-22).
+ * C-060: số dư, trạng thái và mã PIN Ví Anhà của người mua trong phiên. Chưa có ví thì trả 200 với available = 0, không trả 404 (R-22).
  */
 export const buyerWalletGetSummaryResponseAvailableOneRegExp = new RegExp(
   "^(0|[1-9][0-9]{0,14})$"
 )
+export const buyerWalletGetSummaryResponseLastPayoutOneBankNameMin = 2
+export const buyerWalletGetSummaryResponseLastPayoutOneBankNameMax = 100
+
+export const buyerWalletGetSummaryResponseLastPayoutOneAccountNumberRegExp =
+  new RegExp("^[0-9]{6,19}$")
+export const buyerWalletGetSummaryResponseLastPayoutOneAccountNameMin = 2
+export const buyerWalletGetSummaryResponseLastPayoutOneAccountNameMax = 100
+
+export const buyerWalletGetSummaryResponseLastPayoutOneAccountNameRegExp =
+  new RegExp("^[A-Za-zÀ-ỹ ]{2,100}$")
 
 export const BuyerWalletGetSummaryResponse = zod.object({
   available: zod
@@ -16190,8 +17306,154 @@ export const BuyerWalletGetSummaryResponse = zod.object({
     .describe("Số dư khả dụng; 0 khi người mua chưa có bản ghi ví (R-22)."),
   status: zod
     .enum(["HoatDong", "BiKhoa"])
-    .describe("HoatDong hoặc BiKhoa. Ví bị khóa không được dùng thanh toán."),
+    .describe(
+      "HoatDong hoặc BiKhoa. Ví bị khóa không được dùng thanh toán, nạp hay rút."
+    ),
+  pinSet: zod
+    .boolean()
+    .describe("Đã đặt mã PIN chưa. Chưa đặt thì không rút được tiền."),
+  pinLockedUntil: zod.iso
+    .datetime({ offset: true })
+    .describe("Thời điểm ISO 8601 có offset; hiển thị theo Asia\/Ho_Chi_Minh.")
+    .nullable()
+    .describe(
+      "Thời điểm hết khóa do nhập sai PIN 5 lần; null khi không bị khóa."
+    ),
+  lastPayout: zod
+    .object({
+      bankName: zod
+        .string()
+        .min(buyerWalletGetSummaryResponseLastPayoutOneBankNameMin)
+        .max(buyerWalletGetSummaryResponseLastPayoutOneBankNameMax)
+        .describe("Tên ngân hàng nhận do người dùng chọn."),
+      accountNumber: zod
+        .string()
+        .regex(buyerWalletGetSummaryResponseLastPayoutOneAccountNumberRegExp)
+        .describe("Số tài khoản ngân hàng nhận, 6–19 chữ số."),
+      accountName: zod
+        .string()
+        .min(buyerWalletGetSummaryResponseLastPayoutOneAccountNameMin)
+        .max(buyerWalletGetSummaryResponseLastPayoutOneAccountNameMax)
+        .regex(buyerWalletGetSummaryResponseLastPayoutOneAccountNameRegExp)
+        .describe(
+          "Tên chủ tài khoản: chữ cái (gồm tiếng Việt) và khoảng trắng; server lưu dạng chữ in hoa."
+        ),
+    })
+    .describe("Tài khoản ngân hàng nhận tiền rút; nhập lại mỗi lần rút.")
+    .nullable()
+    .describe(
+      "Tài khoản nhận của lần rút gần nhất để điền sẵn form; null khi chưa rút lần nào."
+    ),
 })
+
+/**
+ * Đặt hoặc đổi mã PIN ví. Tạo bản ghi ví nếu chưa có.
+ */
+export const buyerWalletSetPinBodyPinRegExp = new RegExp("^[0-9]{6}$")
+export const buyerWalletSetPinBodyCurrentPinRegExp = new RegExp("^[0-9]{6}$")
+
+export const BuyerWalletSetPinBody = zod
+  .object({
+    pin: zod
+      .string()
+      .regex(buyerWalletSetPinBodyPinRegExp)
+      .describe("Mã PIN ví gồm đúng 6 chữ số."),
+    currentPin: zod
+      .string()
+      .regex(buyerWalletSetPinBodyCurrentPinRegExp)
+      .optional()
+      .describe("Mã PIN ví gồm đúng 6 chữ số."),
+  })
+  .describe(
+    "Đặt mã PIN lần đầu (không gửi currentPin) hoặc đổi mã PIN (bắt buộc currentPin). Nhập sai currentPin được tính vào số lần sai; sai 5 lần liên tiếp thì khóa thao tác cần PIN trong 30 phút."
+  )
+
+/**
+ * Đặt mã PIN mới bằng mã xác nhận email. Mã sai hoặc hết hạn trả 400 INVALID_RECOVERY_CODE.
+ */
+export const buyerWalletResetPinBodyCodeRegExp = new RegExp("^[0-9]{6}$")
+export const buyerWalletResetPinBodyPinRegExp = new RegExp("^[0-9]{6}$")
+
+export const BuyerWalletResetPinBody = zod
+  .object({
+    code: zod.string().regex(buyerWalletResetPinBodyCodeRegExp),
+    pin: zod
+      .string()
+      .regex(buyerWalletResetPinBodyPinRegExp)
+      .describe("Mã PIN ví gồm đúng 6 chữ số."),
+  })
+  .describe(
+    "Đặt mã PIN mới bằng mã xác nhận 6 số đã gửi tới email tài khoản (hiệu lực 10 phút, sai 5 lần thì mã bị hủy). Thành công thì gỡ khóa do nhập sai PIN."
+  )
+
+/**
+ * Tạo phiên nạp tiền VNPay sandbox (giao dịch Nap DangXuLy). 503 PAYMENT_UNAVAILABLE khi chưa cấu hình VNPay.
+ */
+export const buyerWalletCreateTopUpBodyAmountRegExp = new RegExp(
+  "^(0|[1-9][0-9]{0,14})$"
+)
+
+export const BuyerWalletCreateTopUpBody = zod
+  .object({
+    amount: zod
+      .string()
+      .regex(buyerWalletCreateTopUpBodyAmountRegExp)
+      .describe("Số tiền VND nguyên, không âm, dạng chuỗi thập phân."),
+  })
+  .describe(
+    "Nạp tiền vào ví qua VNPay sandbox: từ 10.000đ đến 50.000.000đ mỗi lần."
+  )
+
+/**
+ * Xác minh tham số VNPay ở Return URL của phiên nạp tiền; áp kết quả idempotent như IPN khi IPN chưa tới.
+ */
+export const BuyerWalletVerifyTopUpReturnQueryParams = zod.object({
+  vnp_TmnCode: zod.string().optional(),
+  vnp_Amount: zod.string().optional(),
+  vnp_BankCode: zod.string().optional(),
+  vnp_BankTranNo: zod.string().optional(),
+  vnp_CardType: zod.string().optional(),
+  vnp_PayDate: zod.string().optional(),
+  vnp_OrderInfo: zod.string().optional(),
+  vnp_TransactionNo: zod.string().optional(),
+  vnp_ResponseCode: zod.string().optional(),
+  vnp_TransactionStatus: zod.string().optional(),
+  vnp_TxnRef: zod.string().optional(),
+  vnp_SecureHashType: zod.string().optional(),
+  vnp_SecureHash: zod.string().optional(),
+})
+
+export const buyerWalletVerifyTopUpReturnResponseTransactionIdRegExp =
+  new RegExp("^[1-9][0-9]{0,18}$")
+export const buyerWalletVerifyTopUpReturnResponseAmountRegExp = new RegExp(
+  "^(0|[1-9][0-9]{0,14})$"
+)
+export const buyerWalletVerifyTopUpReturnResponseAvailableOneRegExp =
+  new RegExp("^(0|[1-9][0-9]{0,14})$")
+
+export const BuyerWalletVerifyTopUpReturnResponse = zod
+  .object({
+    transactionId: zod
+      .string()
+      .regex(buyerWalletVerifyTopUpReturnResponseTransactionIdRegExp),
+    code: zod.string(),
+    amount: zod
+      .string()
+      .regex(buyerWalletVerifyTopUpReturnResponseAmountRegExp)
+      .describe("Số tiền VND nguyên, không âm, dạng chuỗi thập phân."),
+    status: zod.enum(["DangXuLy", "ThanhCong", "ThatBai"]),
+    available: zod
+      .string()
+      .regex(buyerWalletVerifyTopUpReturnResponseAvailableOneRegExp)
+      .describe("Số tiền VND nguyên, không âm, dạng chuỗi thập phân.")
+      .describe("Số dư khả dụng hiện tại."),
+    responseCode: zod
+      .string()
+      .describe("vnp_ResponseCode nhận được, chỉ để hiển thị."),
+  })
+  .describe(
+    "Kết quả nạp tiền sau khi VNPay chuyển người mua về storefront. Trạng thái lấy từ dữ liệu backend đã ghi nhận."
+  )
 
 /**
  * C-060: lịch sử giao dịch, mới nhất trước (createdAt giảm dần, rồi transactionId giảm dần).
@@ -16211,7 +17473,7 @@ export const BuyerWalletListTransactionsQueryParams = zod.object({
     .max(buyerWalletListTransactionsQueryLimitMax)
     .optional()
     .describe("Mặc định 20, tối đa 100."),
-  type: zod.enum(["ThanhToan", "HoanTien"]).optional(),
+  type: zod.enum(["Nap", "Rut", "ThanhToan", "HoanTien"]).optional(),
   from: zod
     .string()
     .optional()
@@ -16244,9 +17506,9 @@ export const BuyerWalletListTransactionsResponse = zod.object({
         .nullable()
         .describe("Mã giao dịch hiển thị; null nếu chưa cấp."),
       type: zod
-        .enum(["ThanhToan", "HoanTien"])
+        .enum(["Nap", "Rut", "ThanhToan", "HoanTien"])
         .describe(
-          "Loại giao dịch ví người mua trong bản dev: ThanhToan là ghi nợ khi trả toàn bộ checkout bằng ví; HoanTien là ghi có khi hoàn tiền đơn shop (mọi phương thức, R-15)."
+          "Loại giao dịch ví người mua: Nap là ghi có khi nạp qua VNPay; Rut là ghi nợ khi rút về ngân hàng; ThanhToan là ghi nợ khi trả toàn bộ checkout bằng ví; HoanTien là ghi có khi hoàn tiền đơn shop (mọi phương thức, R-15)."
         ),
       amount: zod
         .string()
@@ -16270,18 +17532,93 @@ export const BuyerWalletListTransactionsResponse = zod.object({
         .string()
         .regex(buyerWalletListTransactionsResponseItemsItemOrderIdOneRegExp)
         .nullable()
-        .describe("Đơn chính liên quan."),
+        .describe("Đơn chính liên quan; null với Nap và Rut."),
       orderCode: zod.string().nullable(),
       storeId: zod
         .string()
         .regex(buyerWalletListTransactionsResponseItemsItemStoreIdOneRegExp)
         .nullable()
         .describe(
-          "Gian hàng của đơn shop với giao dịch HoanTien; null với ThanhToan."
+          "Gian hàng của đơn shop với giao dịch HoanTien; null với loại khác."
         ),
       storeName: zod.string().nullable(),
       storeOrderCode: zod.string().nullable(),
       note: zod.string().nullable(),
+      payout: zod
+        .object({
+          bankName: zod.string(),
+          accountLast4: zod.string(),
+          accountName: zod.string(),
+          transferNote: zod
+            .string()
+            .nullable()
+            .describe("Nội dung chuyển khoản ghi trên giao dịch ngân hàng."),
+          reference: zod
+            .string()
+            .nullable()
+            .describe(
+              "Mã tham chiếu ngân hàng; bản dev là mã giả lập bắt đầu bằng SIM."
+            ),
+        })
+        .describe(
+          "Thông tin chuyển khoản của giao dịch rút. Số tài khoản chỉ giữ 4 số cuối."
+        )
+        .nullable()
+        .describe(
+          "Thông tin chuyển khoản với giao dịch Rut; null với loại khác."
+        ),
     })
   ),
 })
+
+/**
+ * Rút tiền về tài khoản ngân hàng, xác thực bằng mã PIN. Trừ số dư ngay; bản dev giả lập chuyển khoản thành công tức thì.
+ */
+export const buyerWalletWithdrawBodyAmountRegExp = new RegExp(
+  "^(0|[1-9][0-9]{0,14})$"
+)
+export const buyerWalletWithdrawBodyBankNameMin = 2
+export const buyerWalletWithdrawBodyBankNameMax = 100
+
+export const buyerWalletWithdrawBodyAccountNumberRegExp = new RegExp(
+  "^[0-9]{6,19}$"
+)
+export const buyerWalletWithdrawBodyAccountNameMin = 2
+export const buyerWalletWithdrawBodyAccountNameMax = 100
+
+export const buyerWalletWithdrawBodyAccountNameRegExp = new RegExp(
+  "^[A-Za-zÀ-ỹ ]{2,100}$"
+)
+export const buyerWalletWithdrawBodyPinRegExp = new RegExp("^[0-9]{6}$")
+
+export const BuyerWalletWithdrawBody = zod
+  .object({
+    amount: zod
+      .string()
+      .regex(buyerWalletWithdrawBodyAmountRegExp)
+      .describe("Số tiền VND nguyên, không âm, dạng chuỗi thập phân."),
+    bankName: zod
+      .string()
+      .min(buyerWalletWithdrawBodyBankNameMin)
+      .max(buyerWalletWithdrawBodyBankNameMax)
+      .describe("Tên ngân hàng nhận do người dùng chọn."),
+    accountNumber: zod
+      .string()
+      .regex(buyerWalletWithdrawBodyAccountNumberRegExp)
+      .describe("Số tài khoản ngân hàng nhận, 6–19 chữ số."),
+    accountName: zod
+      .string()
+      .min(buyerWalletWithdrawBodyAccountNameMin)
+      .max(buyerWalletWithdrawBodyAccountNameMax)
+      .regex(buyerWalletWithdrawBodyAccountNameRegExp)
+      .describe(
+        "Tên chủ tài khoản: chữ cái (gồm tiếng Việt) và khoảng trắng; server lưu dạng chữ in hoa."
+      ),
+    pin: zod
+      .string()
+      .regex(buyerWalletWithdrawBodyPinRegExp)
+      .describe("Mã PIN ví gồm đúng 6 chữ số."),
+  })
+  .describe(
+    "Yêu cầu rút tiền: tối thiểu 10.000đ và không vượt quá số dư khả dụng; xác thực bằng mã PIN ví."
+  )

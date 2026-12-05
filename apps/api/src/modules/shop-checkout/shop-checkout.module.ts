@@ -13,6 +13,7 @@ import {
 import { VnpayConfigService } from "./vnpay-config.service.js"
 import { VnpayPaymentService } from "./vnpay-payment.service.js"
 import { ShippingModule } from "../shipping/shipping.module.js"
+import { ShopWalletModule } from "../shop-wallet/shop-wallet.module.js"
 
 @Module({
   imports: [
@@ -21,6 +22,7 @@ import { ShippingModule } from "../shipping/shipping.module.js"
     ConfigModule,
     ShopOrdersModule,
     ShippingModule,
+    ShopWalletModule,
   ],
   controllers: [
     CheckoutController,

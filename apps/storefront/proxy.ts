@@ -13,8 +13,8 @@ const PUBLIC_PATHS = [
 ]
 
 // Trang khách xem được không cần đăng nhập: catalog, tìm kiếm, chi tiết sản
-// phẩm, trang shop. Giỏ hàng, đặt hàng và tài khoản vẫn cần phiên.
-const PUBLIC_PREFIXES = ["/search", "/products/", "/stores/"]
+// phẩm, trang shop, livestream. Giỏ hàng, đặt hàng và tài khoản vẫn cần phiên.
+const PUBLIC_PREFIXES = ["/search", "/products/", "/stores/", "/live", "/live/"]
 
 const intlMiddleware = createMiddleware(routing)
 

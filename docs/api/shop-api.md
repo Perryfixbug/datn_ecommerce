@@ -20,7 +20,7 @@ Các quyết định mới nhất nằm trong [biên bản review 29/11/2026](sh
 
 ## Tổng quan tiến độ
 
-**55/66 mã đã triển khai đầy đủ.** Có 2 mã có hợp đồng dùng chung operation của C-030, 1 mã hoãn và 8 mã đã bỏ hoặc ngoài phạm vi dev. Không còn mã ở trạng thái **CHƯA LÀM** hoặc **CẦN XÁC NHẬN**.
+**58/69 mã đã triển khai đầy đủ.** Có 2 mã có hợp đồng dùng chung operation của C-030, 1 mã hoãn và 8 mã đã bỏ hoặc ngoài phạm vi dev. Không còn mã ở trạng thái **CHƯA LÀM** hoặc **CẦN XÁC NHẬN**.
 
 | Mã          | Phạm vi                        | Đã làm | Có hợp đồng | Cần xác nhận | Hoãn | Bỏ/ngoài phạm vi dev |
 | ----------- | ------------------------------ | -----: | ----------: | -----------: | ---: | -------------------: |
@@ -32,7 +32,7 @@ Các quyết định mới nhất nằm trong [biên bản review 29/11/2026](sh
 | C-044–C-045 | Đánh giá                       |      2 |           0 |            0 |    0 |                    0 |
 | C-046–C-054 | Nhắn tin, thông báo và chatbot |      8 |           0 |            0 |    1 |                    0 |
 | C-055–C-058 | Khiếu nại và báo cáo           |      4 |           0 |            0 |    0 |                    0 |
-| C-059–C-066 | Ví điện tử có điều kiện        |      1 |           0 |            0 |    0 |                    7 |
+| C-059–C-066 | Ví điện tử có điều kiện        |      5 |           0 |            0 |    0 |                    3 |
 
 Điểm nghiệp vụ còn mở ảnh hưởng Shop: công thức phí giao (R-21, hợp đồng vẫn giữ trường phí giao), cơ chế đếm thời gian cho các mốc tự chuyển trạng thái và hết hạn VNPay (R-13, R-16), quy tắc gợi ý sản phẩm C-013 (R-17) và chatbot C-054 (R-18).
 
@@ -101,7 +101,7 @@ Các quyết định mới nhất nằm trong [biên bản review 29/11/2026](sh
 | [C-031 Chọn địa chỉ nhận hàng](shop/C031-select-checkout-address.md)    | `PATCH /api/v1/checkout/{checkoutId}/address`                                                                                                                               | **ĐÃ LÀM** |
 | [C-032 Thêm địa chỉ khi đặt hàng](shop/C032-create-checkout-address.md) | `POST /api/v1/me/addresses`<br>`PATCH /api/v1/checkout/{checkoutId}/address`                                                                                                | **ĐÃ LÀM** |
 | [C-033 Áp dụng voucher cửa hàng](shop/C033-apply-store-voucher.md)      | `GET /api/v1/checkout/{checkoutId}/stores/{storeId}/vouchers`<br>`POST /api/v1/checkout/{checkoutId}/vouchers`<br>`DELETE /api/v1/checkout/{checkoutId}/vouchers/{storeId}` | **ĐÃ LÀM** |
-| [C-034 Thanh toán bằng ví](shop/C034-pay-with-wallet.md)                | `POST /api/v1/orders` với `paymentMethod = "Vi"`                                                                                                                            | **ĐÃ LÀM** |
+| [C-034 Thanh toán bằng ví](shop/C034-pay-with-wallet.md)                | `POST /api/v1/orders` với `paymentMethod = "Vi"` và `walletPin`                                                                                                             | **ĐÃ LÀM** |
 | [C-035 Thanh toán chuyển khoản QR](shop/C035-pay-with-qr.md)            | `POST /api/v1/orders` với `paymentMethod = "QR"`<br>`GET /api/v1/checkout/vnpay/return`<br>`GET /api/v1/payments/vnpay/ipn`                                                 | **ĐÃ LÀM** |
 | [C-036 Thanh toán khi nhận hàng](shop/C036-select-cod.md)               | `POST /api/v1/orders` với `paymentMethod = "COD"`                                                                                                                           | **ĐÃ LÀM** |
 | [C-037 Xác nhận đặt hàng](shop/C037-place-order.md)                     | `POST /api/v1/orders`                                                                                                                                                       | **ĐÃ LÀM** |
@@ -149,15 +149,25 @@ Các quyết định mới nhất nằm trong [biên bản review 29/11/2026](sh
 
 ## 9. Ví điện tử có điều kiện
 
-Bản dev dùng COD, VNPay sandbox và Ví Anhà. Ví trả toàn bộ đơn tiếp theo khi số dư khả dụng đủ. Nếu thiếu, người mua chọn COD hoặc VNPay. Hoàn tiền với mọi phương thức đều vào Ví Anhà (R-15); người mua theo dõi hoàn tiền trong chi tiết đơn. Rút tiền, nạp tiền và thanh toán kết hợp ngoài phạm vi bản dev. [Quyết định R-09](shop-seller-alignment.md#quyết-định-sau-review-ngày-29112026)
+Bản dev dùng COD, VNPay sandbox và Ví Anhà. Ví trả toàn bộ đơn tiếp theo khi số dư khả dụng đủ. Nếu thiếu, người mua chọn COD hoặc VNPay. Hoàn tiền với mọi phương thức đều vào Ví Anhà (R-15); người mua theo dõi hoàn tiền trong chi tiết đơn. Người mua nạp tiền qua VNPay sandbox (`vnp_TxnRef` là mã giao dịch tiền tố `NAP`, dùng chung IPN và Return URL với thanh toán đơn). Rút tiền xác thực bằng mã PIN 6 số (sai 5 lần khóa 30 phút), nhập tài khoản nhận mỗi lần rút và được giả lập chuyển khoản thành công ngay, không chuyển tiền thật. Thanh toán đơn bằng ví cũng cần mã PIN (`walletPin`, không tính vào khóa chống ghi trùng). Quên PIN thì nhận mã xác nhận 6 số qua email tài khoản (hiệu lực 10 phút) để đặt PIN mới. Thanh toán kết hợp và liên kết ngân hàng cố định ngoài phạm vi bản dev. [Quyết định R-09](shop-seller-alignment.md#quyết-định-sau-review-ngày-29112026)
 
-| Mã và chức năng                                               | Method/path                                               | Trạng thái            |
-| ------------------------------------------------------------- | --------------------------------------------------------- | --------------------- |
-| [C-059 Kích hoạt ví](shop/C059-activate-wallet.md)            | —                                                         | **NGOÀI PHẠM VI DEV** |
-| [C-060 Xem số dư, lịch sử giao dịch](shop/C060-get-wallet.md) | `GET /api/v1/wallet`<br>`GET /api/v1/wallet/transactions` | **ĐÃ LÀM**            |
-| [C-061 Liên kết ngân hàng](shop/C061-link-bank-account.md)    | —                                                         | **NGOÀI PHẠM VI DEV** |
-| [C-062 Nạp tiền vào ví](shop/C062-deposit-wallet.md)          | —                                                         | **NGOÀI PHẠM VI DEV** |
-| [C-063 Rút tiền khỏi ví](shop/C063-withdraw-wallet.md)        | —                                                         | **BỎ KHỎI THIẾT KẾ**  |
-| [C-064 Đổi PIN](shop/C064-change-wallet-pin.md)               | —                                                         | **NGOÀI PHẠM VI DEV** |
-| [C-065 Khôi phục PIN](shop/C065-reset-wallet-pin.md)          | —                                                         | **NGOÀI PHẠM VI DEV** |
-| [C-066 Chủ động khóa ví](shop/C066-lock-wallet.md)            | —                                                         | **NGOÀI PHẠM VI DEV** |
+| Mã và chức năng                                               | Method/path                                                                | Trạng thái            |
+| ------------------------------------------------------------- | -------------------------------------------------------------------------- | --------------------- |
+| [C-059 Kích hoạt ví](shop/C059-activate-wallet.md)            | —                                                                          | **NGOÀI PHẠM VI DEV** |
+| [C-060 Xem số dư, lịch sử giao dịch](shop/C060-get-wallet.md) | `GET /api/v1/wallet`<br>`GET /api/v1/wallet/transactions`                  | **ĐÃ LÀM**            |
+| [C-061 Liên kết ngân hàng](shop/C061-link-bank-account.md)    | —                                                                          | **NGOÀI PHẠM VI DEV** |
+| [C-062 Nạp tiền vào ví](shop/C062-deposit-wallet.md)          | `POST /api/v1/wallet/top-ups`<br>`GET /api/v1/wallet/top-ups/vnpay-return` | **ĐÃ LÀM**            |
+| [C-063 Rút tiền khỏi ví](shop/C063-withdraw-wallet.md)        | `POST /api/v1/wallet/withdrawals` (giả lập chuyển khoản)                   | **ĐÃ LÀM**            |
+| [C-064 Đổi PIN](shop/C064-change-wallet-pin.md)               | `PUT /api/v1/wallet/pin`                                                   | **ĐÃ LÀM**            |
+| [C-065 Khôi phục PIN](shop/C065-reset-wallet-pin.md)          | `POST /api/v1/wallet/pin/recovery`<br>`POST /api/v1/wallet/pin/reset`      | **ĐÃ LÀM**            |
+| [C-066 Chủ động khóa ví](shop/C066-lock-wallet.md)            | —                                                                          | **NGOÀI PHẠM VI DEV** |
+
+## 10. Livestream
+
+Người xem xem phiên đang phát qua WebRTC từ máy chủ MediaMTX, chọn chất lượng 720p hoặc 480p, xem sản phẩm ghim và bình luận khi đã đăng nhập. Trạng thái, lượt xem và bình luận làm mới bằng polling. Không lưu video sau buổi live. [Quyết định R-26](shop-seller-alignment.md#quyết-định-sau-review-ngày-29112026)
+
+| Mã và chức năng                                                 | Method/path                                                                                     | Trạng thái |
+| --------------------------------------------------------------- | ----------------------------------------------------------------------------------------------- | ---------- |
+| [C-067 Xem danh sách livestream](shop/C067-list-livestreams.md) | `GET /api/v1/livestreams`                                                                       | **ĐÃ LÀM** |
+| [C-068 Xem livestream](shop/C068-watch-livestream.md)           | `GET /api/v1/livestreams/{streamId}`                                                            | **ĐÃ LÀM** |
+| [C-069 Bình luận livestream](shop/C069-livestream-comments.md)  | `GET /api/v1/livestreams/{streamId}/comments`<br>`POST /api/v1/livestreams/{streamId}/comments` | **ĐÃ LÀM** |

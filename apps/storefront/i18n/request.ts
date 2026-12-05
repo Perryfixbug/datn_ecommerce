@@ -7,7 +7,13 @@ import { routing } from "./routing"
 // (`messages/<locale>/<namespace>.json`, khóa gốc trùng tên namespace) để
 // tránh sửa chồng lên một file lớn. File gốc `messages/<locale>.json` giữ các
 // khóa dùng chung đã có.
-const NAMESPACE_FILES = ["shop", "account", "commerce", "engage"] as const
+const NAMESPACE_FILES = [
+  "shop",
+  "account",
+  "commerce",
+  "engage",
+  "live",
+] as const
 
 export async function loadMessages(locale: string) {
   const [base, ...namespaces] = await Promise.all([

@@ -7,6 +7,7 @@
 import type { BuyerAccountAddressId } from "./buyerAccountAddressId.js"
 import type { CommonVietnamDateTime } from "./commonVietnamDateTime.js"
 import type { ShopWalletBuyerTransactionType } from "./shopWalletBuyerTransactionType.js"
+import type { ShopWalletPayoutInfo } from "./shopWalletPayoutInfo.js"
 import type { ShopWalletSignedAmount } from "./shopWalletSignedAmount.js"
 import type { ShopWalletTransactionStatus } from "./shopWalletTransactionStatus.js"
 
@@ -24,14 +25,14 @@ export interface ShopWalletBuyerWalletTransaction {
   /** @nullable */
   completedAt: string | null
   /**
-   * Đơn chính liên quan.
+   * Đơn chính liên quan; null với Nap và Rut.
    * @nullable
    */
   orderId: string | null
   /** @nullable */
   orderCode: string | null
   /**
-   * Gian hàng của đơn shop với giao dịch HoanTien; null với ThanhToan.
+   * Gian hàng của đơn shop với giao dịch HoanTien; null với loại khác.
    * @nullable
    */
   storeId: string | null
@@ -41,4 +42,9 @@ export interface ShopWalletBuyerWalletTransaction {
   storeOrderCode: string | null
   /** @nullable */
   note: string | null
+  /**
+   * Thông tin chuyển khoản với giao dịch Rut; null với loại khác.
+   * @nullable
+   */
+  payout: ShopWalletPayoutInfo | null
 }

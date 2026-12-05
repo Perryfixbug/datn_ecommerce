@@ -131,7 +131,7 @@
       "held": "Held funds",
       "heldHint": "Paid orders not yet settled",
       "lockedNotice": "The wallet is locked; new transactions are paused.",
-      "viewOnly": "Seller wallets are view-only: sales income is settled automatically when orders complete.",
+      "viewOnly": "Sales are paid out automatically when orders complete. Withdrawals are simulated and move no real money.",
       "history": "Transaction history",
       "historyTotal": "{count} transactions",
       "scopeLabel": "Store scope",
@@ -151,13 +151,71 @@
         "time": "Time"
       },
       "types": {
-        "NhanTien": "Sales income"
+        "NhanTien": "Sales income",
+        "Rut": "Withdrawal"
       },
       "content": "Order {order}",
       "statuses": {
         "DangXuLy": "Processing",
         "ThanhCong": "Succeeded",
         "ThatBai": "Failed"
+      },
+      "payoutTo": "Withdrawn to {bank} •••• {last4}",
+      "pinLocked": "Too many wrong PIN attempts. PIN actions are locked until {time}.",
+      "cancel": "Cancel",
+      "close": "Close",
+      "actions": {
+        "withdraw": "Withdraw",
+        "setPin": "Set PIN",
+        "changePin": "Change PIN"
+      },
+      "withdraw": {
+        "title": "Withdraw to bank",
+        "description": "Available balance: {available}. Held funds cannot be withdrawn yet.",
+        "needPin": "Set a wallet PIN before withdrawing.",
+        "amount": "Amount",
+        "all": "Withdraw all",
+        "bank": "Bank",
+        "chooseBank": "Choose a bank",
+        "accountNumber": "Account number",
+        "accountName": "Account holder name",
+        "min": "The minimum withdrawal is 10,000đ.",
+        "insufficient": "Your wallet balance is not enough.",
+        "bankRequired": "Please choose a bank.",
+        "accountNumberInvalid": "Account numbers have 6–19 digits.",
+        "accountNameInvalid": "Account holder names contain letters and spaces only.",
+        "simulated": "Test environment: withdrawals are simulated as an instant successful transfer; no real money moves.",
+        "submit": "Withdraw",
+        "pending": "Processing…",
+        "failed": "Could not withdraw. Please try again.",
+        "success": "Withdrew {amount}",
+        "successTo": "Sent to {bank} •••• {last4}",
+        "remaining": "Remaining balance: {available}"
+      },
+      "pin": {
+        "setTitle": "Set wallet PIN",
+        "changeTitle": "Change wallet PIN",
+        "description": "A 6-digit PIN confirms withdrawals. Five wrong attempts in a row lock it for 30 minutes.",
+        "label": "PIN",
+        "current": "Current PIN",
+        "new": "New PIN",
+        "confirm": "Repeat new PIN",
+        "invalid": "The PIN must be exactly 6 digits.",
+        "mismatch": "The PINs do not match.",
+        "submit": "Save PIN",
+        "failed": "Could not save the PIN. Please try again.",
+        "saved": "Wallet PIN saved."
+      },
+      "forgot": {
+        "link": "Forgot PIN?",
+        "title": "Forgot wallet PIN",
+        "description": "Anhà will send a 6-digit verification code to your account email. The code is valid for 10 minutes.",
+        "send": "Send code",
+        "sent": "We sent a verification code to your email. Enter it with your new PIN.",
+        "resend": "Resend code",
+        "code": "Verification code",
+        "codeInvalid": "The verification code has 6 digits.",
+        "failed": "Could not send the code. Please try again."
       }
     },
     "marketing": {
@@ -301,6 +359,137 @@
       "created": "Video posted.",
       "updated": "Video saved.",
       "failed": "Could not save the video."
+    },
+    "livestreams": {
+      "title": "Livestream",
+      "description": "Go live to showcase products. Viewers choose 720p or 480p.",
+      "create": "New livestream",
+      "openRoom": "Open control room",
+      "openNotice": "“{title}” has not ended yet. End it before creating a new livestream.",
+      "history": "Livestream history",
+      "empty": "No livestreams yet.",
+      "status": {
+        "ChuanBi": "Preparing",
+        "DangPhat": "Live",
+        "DaKetThuc": "Ended"
+      },
+      "source": {
+        "OBS": "OBS stream",
+        "Camera": "Browser camera"
+      },
+      "startedAt": "Started {date}",
+      "createdAt": "Created {date}",
+      "duration": "Duration {value}",
+      "peakViewers": "{count} peak viewers",
+      "comments": "{count} comments"
+    },
+    "livestreamForm": {
+      "title": "New livestream",
+      "description": "Enter the details, pick how you will stream and the products to feature.",
+      "back": "Back to livestreams",
+      "content": "Livestream details",
+      "titleLabel": "Title",
+      "cover": "Cover image",
+      "coverHint": "A 16:9 image shown when viewers browse livestreams.",
+      "source": "Streaming method",
+      "sources": {
+        "Camera": {
+          "label": "Browser camera",
+          "hint": "Stream straight from your webcam or phone camera, no software needed."
+        },
+        "OBS": {
+          "label": "OBS or other software",
+          "hint": "Use the Server URL and Stream key to stream from OBS Studio."
+        }
+      },
+      "qualityNote": "You stream at 720p; viewers choose 720p or 480p.",
+      "tooManyProducts": "Select up to {max} products.",
+      "productBlocked": {
+        "Khoa": "Product locked",
+        "An": "Product hidden"
+      },
+      "cancel": "Cancel",
+      "submit": "Create livestream",
+      "created": "Livestream created.",
+      "failed": "Could not create the livestream."
+    },
+    "livestreamRoom": {
+      "title": "Livestream control room",
+      "back": "Back to livestreams",
+      "status": {
+        "ChuanBi": "Preparing",
+        "DangPhat": "Live",
+        "DaKetThuc": "Ended"
+      },
+      "source": {
+        "OBS": "OBS stream",
+        "Camera": "Browser camera"
+      },
+      "viewers": "{count} watching",
+      "duration": "Live for {value}",
+      "end": "End livestream",
+      "confirmEndTitle": "End this livestream?",
+      "confirmEndBody": "The stream will be cut and the stream key replaced. Viewers can no longer watch it.",
+      "endedToast": "Livestream ended.",
+      "endFailed": "Could not end the livestream.",
+      "endedNotice": "Livestream ended · {peak} peak viewers · {comments} comments.",
+      "started": "Your livestream is now open to viewers.",
+      "startFailed": "Could not start the livestream.",
+      "obs": {
+        "title": "Stream with OBS",
+        "server": "Server URL",
+        "key": "Stream key",
+        "keyHint": "Keep the stream key secret. It changes after every livestream.",
+        "showKey": "Show",
+        "hideKey": "Hide",
+        "copy": "Copy",
+        "copied": "Copied.",
+        "copyFailed": "Could not copy; select and copy it manually.",
+        "settingsTitle": "Suggested OBS settings",
+        "settingResolution": "Resolution {width}×{height}, {fps} fps",
+        "settingBitrate": "CBR bitrate {kbps} kbps",
+        "settingProfile": "x264, baseline profile, no B-frames (bframes=0); AAC or Opus audio",
+        "settingKeyframe": "Keyframe interval 2 seconds",
+        "startHint": "Click “Start Streaming” in OBS, wait a few seconds, then start to open the livestream to viewers.",
+        "start": "Start",
+        "onAir": "You are live. Viewers can see your livestream."
+      },
+      "camera": {
+        "title": "Stream with camera",
+        "preview": "Camera preview",
+        "off": "Camera is off",
+        "onAir": "Live",
+        "enable": "Turn on camera",
+        "goLive": "Go live",
+        "pause": "Pause streaming",
+        "cameraDevice": "Camera",
+        "micDevice": "Microphone",
+        "hint": "Broadcasts 1280×720 over WebRTC. Keep this tab open during the livestream.",
+        "unsupported": "This browser cannot stream. Use a recent Chrome, Edge, Firefox or Safari.",
+        "permission": "Could not open the camera or microphone. Allow access and try again.",
+        "startFailed": "Could not reach the livestream server. Please try again."
+      },
+      "products": {
+        "title": "Products in this livestream",
+        "hint": "{count}/{max} products · pin one to feature it for viewers",
+        "add": "Add products",
+        "closePicker": "Close",
+        "empty": "No products in this livestream yet.",
+        "pinned": "Pinned",
+        "hidden": "No longer visible to viewers",
+        "pin": "Pin {name}",
+        "unpin": "Unpin {name}",
+        "remove": "Remove {name} from the livestream",
+        "failed": "Could not update products."
+      },
+      "comments": {
+        "title": "Comments",
+        "loading": "Loading comments…",
+        "empty": "No comments yet.",
+        "hide": "Hide comment from {name}",
+        "hiddenLabel": "(hidden)",
+        "hideFailed": "Could not hide the comment."
+      }
     }
   }
 }

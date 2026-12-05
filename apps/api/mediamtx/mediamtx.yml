@@ -1,0 +1,45 @@
+# Cấu hình MediaMTX cho livestream (R-26). Chỉ ghi các khóa khác mặc định.
+# Luồng: người bán phát vào `live<idPhien>` (OBS qua RTMP, camera qua WHIP); transcode.sh
+# tạo `live<idPhien>_hd` (720p, chép video) và `live<idPhien>_sd` (480p) cho người xem
+# đọc bằng WHEP. Quyền phát/xem do API quyết định qua hook xác thực HTTP.
+
+logLevel: info
+
+# Hook xác thực: đặt bằng biến môi trường MTX_AUTHHTTPADDRESS, ví dụ
+# http://api:4000/api/v1/media/auth?secret=<MEDIA_SECRET>
+authMethod: http
+authHTTPAddress: http://127.0.0.1:4000/api/v1/media/auth
+# API điều khiển chỉ mở trong mạng nội bộ nên không đi qua hook.
+authHTTPExclude:
+  - action: api
+  - action: metrics
+  - action: pprof
+
+api: true
+apiAddress: :9997
+
+# RTSP chỉ dùng nội bộ cho ffmpeg chuyển mã; TCP để không cần mở dải UDP.
+rtspTransports: [tcp]
+rtmp: true
+hls: false
+srt: false
+moq: false
+
+webrtc: true
+webrtcAddress: :8889
+webrtcLocalUDPAddress: :8189
+# IP công khai (Elastic IP) hoặc 127.0.0.1 ở local, đặt qua MTX_WEBRTCADDITIONALHOSTS.
+webrtcAdditionalHosts: []
+webrtcAllowOrigins: ["*"]
+
+pathDefaults:
+  # Không cho kết nối khác chiếm luồng đang phát.
+  overridePublisher: false
+
+paths:
+  # Luồng gốc của người bán: chuyển mã khi có tín hiệu, dừng khi mất tín hiệu.
+  "~^live[0-9]+$":
+    runOnAvailable: sh /transcode.sh
+    runOnAvailableRestart: true
+  # Luồng do transcode.sh phát lại cho người xem.
+  "~^live[0-9]+_(hd|sd)$": {}

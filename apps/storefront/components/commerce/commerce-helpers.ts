@@ -214,8 +214,9 @@ export function failureText(
     case "forbidden":
       return failure.message ?? text("forbidden")
     case "server":
-      // GHN chưa tính được phí giao: hiện lý do cụ thể để người mua thử lại.
-      return failure.code === "SHIPPING_UNAVAILABLE"
+      // GHN chưa tính được phí giao hoặc VNPay chưa cấu hình: hiện lý do cụ thể.
+      return failure.code === "SHIPPING_UNAVAILABLE" ||
+        failure.code === "PAYMENT_UNAVAILABLE"
         ? (failure.message ?? text("failed"))
         : text("failed")
     case "network":

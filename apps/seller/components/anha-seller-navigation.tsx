@@ -76,7 +76,7 @@ const groups: { key?: string; items: NavItem[] }[] = [
     key: "marketing",
     items: [
       { key: "vouchers", icon: Ticket, path: "/vouchers" },
-      { key: "livestream", icon: CirclePlay },
+      { key: "livestream", icon: CirclePlay, path: "/livestreams" },
       { key: "shortVideos", icon: Clapperboard, path: "/videos" },
     ],
   },

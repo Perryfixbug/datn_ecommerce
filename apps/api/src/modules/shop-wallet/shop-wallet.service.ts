@@ -13,6 +13,8 @@ import {
   vietnamDayStart,
   vnd,
 } from "../shop-orders/order-values.js"
+import { WalletFundsService, payoutInfo } from "./wallet-funds.service.js"
+import { WalletTopUpService } from "./wallet-top-up.service.js"
 
 export type WalletTransactionQuery = z.infer<
   typeof BuyerWalletListTransactionsQueryParams
@@ -23,7 +25,9 @@ type TransactionItem = z.infer<
 
 const DEFAULT_LIMIT = 20
 const DAY_MS = 86_400_000
-const BUYER_TYPES = ["ThanhToan", "HoanTien"] as const
+const BUYER_TYPES = ["Nap", "Rut", "ThanhToan", "HoanTien"] as const
+// Loại ghi nợ hiển thị số tiền âm.
+const DEBIT_TYPES = new Set(["ThanhToan", "Rut"])
 
 function invalid(message: string): never {
   throw new BadRequestException({ code: "VALIDATION_ERROR", message })
@@ -47,7 +51,7 @@ function item(row: TransactionRow): TransactionItem {
     transactionId: row.idGiaoDich.toString(),
     code: row.maGiaoDich,
     type: row.loai as TransactionItem["type"],
-    amount: (row.loai === "ThanhToan" ? -amount : amount).toString(),
+    amount: (DEBIT_TYPES.has(row.loai) ? -amount : amount).toString(),
     status: row.trangThai as TransactionItem["status"],
     createdAt: row.thoiGian.toISOString(),
     completedAt: iso(row.thoiGianHoanTat),
@@ -57,27 +61,36 @@ function item(row: TransactionRow): TransactionItem {
     storeName: store?.cuaHang.tenShop ?? null,
     storeOrderCode: store?.maDonHangRieng ?? null,
     note: row.ghiChu,
+    payout: row.loai === "Rut" ? payoutInfo(row) : null,
   }
 }
 
-/** Ví Anhà người mua chỉ đọc (C-060, R-09, R-15, R-22). */
+/** Số dư và lịch sử Ví Anhà người mua (C-060, R-09, R-15, R-22). */
 @Injectable()
 export class ShopWalletService {
-  constructor(private readonly db: PrismaService) {}
+  constructor(
+    private readonly db: PrismaService,
+    private readonly funds: WalletFundsService,
+    private readonly topUps: WalletTopUpService
+  ) {}
 
   async summary(buyerId: bigint) {
-    const wallet = await this.db.viDienTu.findUnique({
-      where: { idNguoiDung: buyerId },
-      select: { soDu: true, trangThai: true },
-    })
-    if (!wallet) return { available: "0", status: "HoatDong" as const }
+    const [wallet, pin] = await Promise.all([
+      this.db.viDienTu.findUnique({
+        where: { idNguoiDung: buyerId },
+        select: { soDu: true, trangThai: true },
+      }),
+      this.funds.pinState(buyerId),
+    ])
     return {
-      available: vnd(wallet.soDu).toString(),
-      status: wallet.trangThai as "HoatDong" | "BiKhoa",
+      available: wallet ? vnd(wallet.soDu).toString() : "0",
+      status: (wallet?.trangThai ?? "HoatDong") as "HoatDong" | "BiKhoa",
+      ...pin,
     }
   }
 
   async transactions(buyerId: bigint, query: WalletTransactionQuery) {
+    await this.topUps.expireStale(buyerId)
     const from = query.from ? vietnamDayStart(query.from) : undefined
     const to = query.to ? vietnamDayStart(query.to) : undefined
     if (from === null || to === null) invalid("Ngày không hợp lệ")

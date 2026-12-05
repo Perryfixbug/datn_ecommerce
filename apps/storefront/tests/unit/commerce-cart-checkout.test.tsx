@@ -318,3 +318,79 @@ it("GHN chưa tính được phí: báo lý do, thử lại thì hiện phí gia
   expect(calls).toBe(2)
   expect(screen.getAllByText(/35\.000/).length).toBeGreaterThan(0)
 })
+
+it("thanh toán bằng ví cần PIN 6 số; sai PIN thì xóa ô và gửi lại cùng khóa", async () => {
+  const placed: { body: unknown; key: string | null }[] = []
+  server.use(
+    http.get(`${API}/me/addresses`, () => HttpResponse.json(addressBook)),
+    http.post(`${API}/checkout/preview`, () =>
+      HttpResponse.json({
+        ...quote("c1", "4990000"),
+        methods: ["COD", "Vi"],
+        walletBalance: "6000000",
+      })
+    ),
+    http.get(`${API}/checkout/:checkoutId/stores/1/vouchers`, () =>
+      HttpResponse.json({ items: [] })
+    ),
+    http.post(`${API}/orders`, async ({ request }) => {
+      placed.push({
+        body: await request.json(),
+        key: request.headers.get("Idempotency-Key"),
+      })
+      if (placed.length === 1)
+        return HttpResponse.json(
+          {
+            error: {
+              code: "WALLET_PIN_INVALID",
+              message: "Mã PIN không đúng, còn 4 lần thử",
+            },
+          },
+          { status: 400 }
+        )
+      if (placed.length === 2)
+        return HttpResponse.json(
+          {
+            error: {
+              code: "WALLET_PIN_LOCKED",
+              message: "Nhập sai mã PIN quá 5 lần, ví tạm khóa 30 phút",
+            },
+          },
+          { status: 409 }
+        )
+      return HttpResponse.json({}, { status: 500 })
+    })
+  )
+  renderCheckout({ kind: "cart", cartItemIds: ["11"] })
+  expect(await screen.findByText("Ghế bành Ôm")).toBeInTheDocument()
+  fireEvent.click(screen.getByRole("button", { name: "Tiếp tục đến địa chỉ" }))
+  fireEvent.click(screen.getByRole("button", { name: "Lưu và tiếp tục" }))
+  fireEvent.click(await screen.findByRole("radio", { name: /Ví Anhà/ }))
+
+  const button = screen.getByRole("button", { name: "Đặt hàng" })
+  const pin = screen.getByLabelText(/Mã PIN Ví Anhà/)
+  expect(button).toBeDisabled()
+  fireEvent.change(pin, { target: { value: "12a345" } })
+  expect(pin).toHaveValue("12345")
+  expect(button).toBeDisabled()
+  fireEvent.change(pin, { target: { value: "000000" } })
+  fireEvent.click(button)
+  expect(
+    await screen.findByText("Mã PIN không đúng, còn 4 lần thử")
+  ).toBeInTheDocument()
+  expect(pin).toHaveValue("")
+
+  fireEvent.change(pin, { target: { value: "123456" } })
+  fireEvent.click(screen.getByRole("button", { name: "Đặt hàng" }))
+  expect(
+    await screen.findByRole("link", {
+      name: commerce.commerce.checkout.openWalletPin,
+    })
+  ).toHaveAttribute("href", "/wallet")
+  expect(placed.map((item) => item.body)).toEqual([
+    { checkoutId: "c1", paymentMethod: "Vi", walletPin: "000000" },
+    { checkoutId: "c1", paymentMethod: "Vi", walletPin: "123456" },
+  ])
+  // PIN không thuộc dấu vân tay nên lần gửi lại dùng cùng khóa chống ghi trùng.
+  expect(placed[1]!.key).toBe(placed[0]!.key)
+})

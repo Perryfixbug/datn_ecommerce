@@ -1032,6 +1032,170 @@ paths:
             application/json:
               schema:
                 $ref: "#/components/schemas/ShopCatalog.PublicHomepage"
+  /api/v1/livestreams:
+    get:
+      operationId: PublicLivestreams_listLivestreams
+      description: "C-067: phiên đang phát, mới bắt đầu trước. Lọc theo gian hàng khi có storeId."
+      parameters:
+        - name: storeId
+          in: query
+          required: false
+          schema:
+            $ref: "#/components/schemas/BuyerAccount.AddressId"
+          explode: false
+        - name: cursor
+          in: query
+          required: false
+          schema:
+            type: string
+          explode: false
+        - name: limit
+          in: query
+          required: false
+          description: Mặc định 20.
+          schema:
+            type: integer
+            format: int32
+            minimum: 1
+            maximum: 50
+          explode: false
+      responses:
+        "200":
+          description: The request has succeeded.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ShopLivestreams.PublicLivestreamPage"
+        "400":
+          description: The server could not understand the request due to invalid syntax.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Common.ErrorResponse"
+  /api/v1/livestreams/{streamId}:
+    get:
+      operationId: PublicLivestreams_getLivestream
+      description: "C-068: chi tiết phiên cho trang xem. Phiên chưa phát hoặc gian hàng không công khai trả 404; phiên đã kết thúc vẫn đọc được (playback null)."
+      parameters:
+        - name: streamId
+          in: path
+          required: true
+          schema:
+            $ref: "#/components/schemas/BuyerAccount.AddressId"
+      responses:
+        "200":
+          description: The request has succeeded.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ShopLivestreams.PublicLivestream"
+        "400":
+          description: The server could not understand the request due to invalid syntax.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Common.ErrorResponse"
+        "404":
+          description: The server cannot find the requested resource.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Common.ErrorResponse"
+  /api/v1/livestreams/{streamId}/comments:
+    get:
+      operationId: PublicLivestreams_listLivestreamComments
+      description: "C-069: bình luận hiển thị (không gồm bình luận người bán đã ẩn)."
+      parameters:
+        - name: streamId
+          in: path
+          required: true
+          schema:
+            $ref: "#/components/schemas/BuyerAccount.AddressId"
+        - name: after
+          in: query
+          required: false
+          schema:
+            $ref: "#/components/schemas/BuyerAccount.AddressId"
+          explode: false
+      responses:
+        "200":
+          description: The request has succeeded.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ShopLivestreams.PublicLiveCommentList"
+        "400":
+          description: The server could not understand the request due to invalid syntax.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Common.ErrorResponse"
+        "404":
+          description: The server cannot find the requested resource.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Common.ErrorResponse"
+    post:
+      operationId: PublicLivestreams_createLivestreamComment
+      description: "C-069: người mua gửi bình luận khi phiên đang phát; tối đa 1 bình luận mỗi 2 giây (429 TOO_MANY_REQUESTS). Phiên không phát trả 409 LIVESTREAM_NOT_LIVE."
+      parameters:
+        - name: streamId
+          in: path
+          required: true
+          schema:
+            $ref: "#/components/schemas/BuyerAccount.AddressId"
+      responses:
+        "201":
+          description: The request has succeeded and a new resource has been created as a result.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ShopLivestreams.PublicLiveComment"
+        "400":
+          description: The server could not understand the request due to invalid syntax.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Common.ErrorResponse"
+        "401":
+          description: Access is unauthorized.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Common.ErrorResponse"
+        "403":
+          description: Access is forbidden.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Common.ErrorResponse"
+        "404":
+          description: The server cannot find the requested resource.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Common.ErrorResponse"
+        "409":
+          description: The request conflicts with the current state of the server.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Common.ErrorResponse"
+        "429":
+          description: Client error
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Common.ErrorResponse"
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/ShopLivestreams.LiveCommentInput"
+      security:
+        - BearerAuth: []
   /api/v1/locations/provinces:
     get:
       operationId: BuyerLocations_listProvinces
@@ -1407,6 +1571,33 @@ paths:
               $ref: "#/components/schemas/BuyerAccount.PasswordChange"
       security:
         - BearerAuth: []
+  /api/v1/media/auth:
+    post:
+      operationId: MediaAuth_authorize
+      description: Cho phép (200) hoặc từ chối (401). Phát vào live<id> cần stream key của phiên chưa kết thúc; xem live<id>_hd/_sd chỉ khi phiên đang phát; tài khoản nội bộ transcoder dùng MEDIA_SECRET. Sai hoặc thiếu secret trả 401.
+      parameters:
+        - name: secret
+          in: query
+          required: false
+          description: MEDIA_SECRET cấu hình chung cho API và MediaMTX.
+          schema:
+            type: string
+          explode: false
+      responses:
+        "200":
+          description: The request has succeeded.
+        "401":
+          description: Access is unauthorized.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Common.ErrorResponse"
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/MediaHooks.MediaAuthRequest"
   /api/v1/notifications:
     get:
       operationId: ShopNotifications_listNotifications
@@ -2218,7 +2409,7 @@ paths:
   /api/v1/payments/vnpay/ipn:
     get:
       operationId: VnpayIpn_receive
-      description: IPN máy chủ VNPay gọi. Không dùng phiên người dùng; xác thực bằng chữ ký vnp_SecureHash. Xử lý idempotent. Thanh toán thất bại thì hủy đơn, trả tồn và đưa sản phẩm về giỏ (R-20).
+      description: IPN máy chủ VNPay gọi. Không dùng phiên người dùng; xác thực bằng chữ ký vnp_SecureHash. Xử lý idempotent. vnp_TxnRef là ID đơn chính với thanh toán đơn hàng, hoặc mã giao dịch bắt đầu bằng NAP với nạp tiền Ví Anhà. Thanh toán đơn thất bại thì hủy đơn, trả tồn và đưa sản phẩm về giỏ (R-20); nạp ví thất bại thì giao dịch Nap chuyển ThatBai.
       parameters:
         - $ref: "#/components/parameters/ShopCheckout.VnpayParams.vnp_TmnCode"
         - $ref: "#/components/parameters/ShopCheckout.VnpayParams.vnp_Amount"
@@ -4427,6 +4618,546 @@ paths:
                 $ref: "#/components/schemas/Common.ErrorResponse"
       security:
         - BearerAuth: []
+  /api/v1/seller/stores/{storeId}/livestreams:
+    get:
+      operationId: SellerLivestreams_list
+      description: Danh sách và lịch sử phiên live của cửa hàng, mới tạo trước.
+      parameters:
+        - name: storeId
+          in: path
+          required: true
+          schema:
+            $ref: "#/components/schemas/BuyerAccount.AddressId"
+        - name: cursor
+          in: query
+          required: false
+          schema:
+            type: string
+          explode: false
+        - name: limit
+          in: query
+          required: false
+          description: Mặc định 20.
+          schema:
+            type: integer
+            format: int32
+            minimum: 1
+            maximum: 50
+          explode: false
+      responses:
+        "200":
+          description: The request has succeeded.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/SellerLivestreams.SellerLivestreamList"
+        "400":
+          description: The server could not understand the request due to invalid syntax.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Common.ErrorResponse"
+        "401":
+          description: Access is unauthorized.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Common.ErrorResponse"
+        "403":
+          description: Access is forbidden.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Common.ErrorResponse"
+        "404":
+          description: The server cannot find the requested resource.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Common.ErrorResponse"
+        "409":
+          description: The request conflicts with the current state of the server.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Common.ErrorResponse"
+      security:
+        - BearerAuth: []
+    post:
+      operationId: SellerLivestreams_create
+      description: S-055 tạo phiên (trạng thái ChuanBi). Mỗi phiên có stream key riêng. Gian hàng chưa được bán trả 409 STORE_NOT_SELLING; đã có phiên chưa kết thúc trả 409 LIVESTREAM_ALREADY_OPEN.
+      parameters:
+        - name: storeId
+          in: path
+          required: true
+          schema:
+            $ref: "#/components/schemas/BuyerAccount.AddressId"
+      responses:
+        "201":
+          description: The request has succeeded and a new resource has been created as a result.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/SellerLivestreams.SellerLivestream"
+        "400":
+          description: The server could not understand the request due to invalid syntax.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Common.ErrorResponse"
+        "401":
+          description: Access is unauthorized.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Common.ErrorResponse"
+        "403":
+          description: Access is forbidden.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Common.ErrorResponse"
+        "404":
+          description: The server cannot find the requested resource.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Common.ErrorResponse"
+        "409":
+          description: The request conflicts with the current state of the server.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Common.ErrorResponse"
+        "503":
+          description: Service unavailable.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Common.ErrorResponse"
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/SellerLivestreams.LivestreamInput"
+      security:
+        - BearerAuth: []
+  /api/v1/seller/stores/{storeId}/livestreams/{streamId}:
+    get:
+      operationId: SellerLivestreams_getLivestream
+      description: Chi tiết phiên; khi đang phát thì cập nhật lượt xem và tự kết thúc nếu máy chủ media mất tín hiệu quá 2 phút.
+      parameters:
+        - name: storeId
+          in: path
+          required: true
+          schema:
+            $ref: "#/components/schemas/BuyerAccount.AddressId"
+        - name: streamId
+          in: path
+          required: true
+          schema:
+            $ref: "#/components/schemas/BuyerAccount.AddressId"
+      responses:
+        "200":
+          description: The request has succeeded.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/SellerLivestreams.SellerLivestream"
+        "400":
+          description: The server could not understand the request due to invalid syntax.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Common.ErrorResponse"
+        "401":
+          description: Access is unauthorized.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Common.ErrorResponse"
+        "403":
+          description: Access is forbidden.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Common.ErrorResponse"
+        "404":
+          description: The server cannot find the requested resource.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Common.ErrorResponse"
+        "409":
+          description: The request conflicts with the current state of the server.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Common.ErrorResponse"
+        "503":
+          description: Service unavailable.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Common.ErrorResponse"
+      security:
+        - BearerAuth: []
+  /api/v1/seller/stores/{storeId}/livestreams/{streamId}/comments:
+    get:
+      operationId: SellerLivestreams_listComments
+      description: S-057 bình luận của phiên, gồm cả bình luận đã ẩn.
+      parameters:
+        - name: storeId
+          in: path
+          required: true
+          schema:
+            $ref: "#/components/schemas/BuyerAccount.AddressId"
+        - name: streamId
+          in: path
+          required: true
+          schema:
+            $ref: "#/components/schemas/BuyerAccount.AddressId"
+        - name: after
+          in: query
+          required: false
+          schema:
+            $ref: "#/components/schemas/BuyerAccount.AddressId"
+          explode: false
+      responses:
+        "200":
+          description: The request has succeeded.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/SellerLivestreams.SellerLiveCommentList"
+        "400":
+          description: The server could not understand the request due to invalid syntax.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Common.ErrorResponse"
+        "401":
+          description: Access is unauthorized.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Common.ErrorResponse"
+        "403":
+          description: Access is forbidden.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Common.ErrorResponse"
+        "404":
+          description: The server cannot find the requested resource.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Common.ErrorResponse"
+        "409":
+          description: The request conflicts with the current state of the server.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Common.ErrorResponse"
+      security:
+        - BearerAuth: []
+  /api/v1/seller/stores/{storeId}/livestreams/{streamId}/comments/{commentId}/hide:
+    post:
+      operationId: SellerLivestreams_hideComment
+      description: S-057 ẩn bình luận vi phạm; ẩn lại bình luận đã ẩn vẫn trả 204.
+      parameters:
+        - name: storeId
+          in: path
+          required: true
+          schema:
+            $ref: "#/components/schemas/BuyerAccount.AddressId"
+        - name: streamId
+          in: path
+          required: true
+          schema:
+            $ref: "#/components/schemas/BuyerAccount.AddressId"
+        - name: commentId
+          in: path
+          required: true
+          schema:
+            $ref: "#/components/schemas/BuyerAccount.AddressId"
+      responses:
+        "204":
+          description: "There is no content to send for this request, but the headers may be useful. "
+        "400":
+          description: The server could not understand the request due to invalid syntax.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Common.ErrorResponse"
+        "401":
+          description: Access is unauthorized.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Common.ErrorResponse"
+        "403":
+          description: Access is forbidden.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Common.ErrorResponse"
+        "404":
+          description: The server cannot find the requested resource.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Common.ErrorResponse"
+        "409":
+          description: The request conflicts with the current state of the server.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Common.ErrorResponse"
+      security:
+        - BearerAuth: []
+  /api/v1/seller/stores/{storeId}/livestreams/{streamId}/end:
+    post:
+      operationId: SellerLivestreams_end
+      description: "S-058 kết thúc: ngắt luồng đang phát; stream key của phiên hết hiệu lực nên phần mềm phát tự kết nối lại cũng không phát tiếp. Không lưu video. Phiên đã kết thúc trả 409 LIVESTREAM_ENDED."
+      parameters:
+        - name: storeId
+          in: path
+          required: true
+          schema:
+            $ref: "#/components/schemas/BuyerAccount.AddressId"
+        - name: streamId
+          in: path
+          required: true
+          schema:
+            $ref: "#/components/schemas/BuyerAccount.AddressId"
+      responses:
+        "200":
+          description: The request has succeeded.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/SellerLivestreams.SellerLivestream"
+        "400":
+          description: The server could not understand the request due to invalid syntax.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Common.ErrorResponse"
+        "401":
+          description: Access is unauthorized.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Common.ErrorResponse"
+        "403":
+          description: Access is forbidden.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Common.ErrorResponse"
+        "404":
+          description: The server cannot find the requested resource.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Common.ErrorResponse"
+        "409":
+          description: The request conflicts with the current state of the server.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Common.ErrorResponse"
+        "503":
+          description: Service unavailable.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Common.ErrorResponse"
+      security:
+        - BearerAuth: []
+  /api/v1/seller/stores/{storeId}/livestreams/{streamId}/ingest:
+    get:
+      operationId: SellerLivestreams_getIngest
+      description: Thông tin phát (server URL, stream key) cho OBS hoặc camera trình duyệt. Phiên đã kết thúc trả 409 LIVESTREAM_ENDED.
+      parameters:
+        - name: storeId
+          in: path
+          required: true
+          schema:
+            $ref: "#/components/schemas/BuyerAccount.AddressId"
+        - name: streamId
+          in: path
+          required: true
+          schema:
+            $ref: "#/components/schemas/BuyerAccount.AddressId"
+      responses:
+        "200":
+          description: The request has succeeded.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/SellerLivestreams.LivestreamIngest"
+        "400":
+          description: The server could not understand the request due to invalid syntax.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Common.ErrorResponse"
+        "401":
+          description: Access is unauthorized.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Common.ErrorResponse"
+        "403":
+          description: Access is forbidden.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Common.ErrorResponse"
+        "404":
+          description: The server cannot find the requested resource.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Common.ErrorResponse"
+        "409":
+          description: The request conflicts with the current state of the server.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Common.ErrorResponse"
+        "503":
+          description: Service unavailable.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Common.ErrorResponse"
+      security:
+        - BearerAuth: []
+  /api/v1/seller/stores/{storeId}/livestreams/{streamId}/products:
+    put:
+      operationId: SellerLivestreams_setProducts
+      description: S-056 thay danh sách sản phẩm và sản phẩm ghim. Sản phẩm sai cửa hàng, đã xóa hoặc không hiển thị trả 400; phiên đã kết thúc trả 409.
+      parameters:
+        - name: storeId
+          in: path
+          required: true
+          schema:
+            $ref: "#/components/schemas/BuyerAccount.AddressId"
+        - name: streamId
+          in: path
+          required: true
+          schema:
+            $ref: "#/components/schemas/BuyerAccount.AddressId"
+      responses:
+        "200":
+          description: The request has succeeded.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/SellerLivestreams.SellerLivestream"
+        "400":
+          description: The server could not understand the request due to invalid syntax.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Common.ErrorResponse"
+        "401":
+          description: Access is unauthorized.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Common.ErrorResponse"
+        "403":
+          description: Access is forbidden.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Common.ErrorResponse"
+        "404":
+          description: The server cannot find the requested resource.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Common.ErrorResponse"
+        "409":
+          description: The request conflicts with the current state of the server.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Common.ErrorResponse"
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/SellerLivestreams.LivestreamProductsInput"
+      security:
+        - BearerAuth: []
+  /api/v1/seller/stores/{storeId}/livestreams/{streamId}/start:
+    post:
+      operationId: SellerLivestreams_start
+      description: "S-055 bắt đầu: yêu cầu máy chủ media đã nhận luồng (409 STREAM_NOT_RECEIVED nếu chưa). Luồng cao hơn 720p bị ngắt và trả 409 STREAM_QUALITY_EXCEEDED. Gọi lại khi đang phát trả phiên hiện tại."
+      parameters:
+        - name: storeId
+          in: path
+          required: true
+          schema:
+            $ref: "#/components/schemas/BuyerAccount.AddressId"
+        - name: streamId
+          in: path
+          required: true
+          schema:
+            $ref: "#/components/schemas/BuyerAccount.AddressId"
+      responses:
+        "200":
+          description: The request has succeeded.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/SellerLivestreams.SellerLivestream"
+        "400":
+          description: The server could not understand the request due to invalid syntax.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Common.ErrorResponse"
+        "401":
+          description: Access is unauthorized.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Common.ErrorResponse"
+        "403":
+          description: Access is forbidden.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Common.ErrorResponse"
+        "404":
+          description: The server cannot find the requested resource.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Common.ErrorResponse"
+        "409":
+          description: The request conflicts with the current state of the server.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Common.ErrorResponse"
+        "503":
+          description: Service unavailable.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Common.ErrorResponse"
+      security:
+        - BearerAuth: []
   /api/v1/seller/stores/{storeId}/marketing/analytics:
     get:
       operationId: SellerMarketingAnalytics_getMarketing
@@ -6372,7 +7103,7 @@ paths:
   /api/v1/seller/wallet:
     get:
       operationId: SellerWallet_getSummary
-      description: "S-064: số dư khả dụng, tiền tạm giữ và trạng thái ví của người bán trong phiên. Chưa có ví thì trả 200 với available = 0 (R-22)."
+      description: "S-064: số dư khả dụng, tiền tạm giữ, trạng thái ví và mã PIN của người bán trong phiên. Chưa có ví thì trả 200 với available = 0 (R-22)."
       parameters: []
       responses:
         "200":
@@ -6401,6 +7132,138 @@ paths:
                 $ref: "#/components/schemas/Common.ErrorResponse"
       security:
         - BearerAuth: []
+  /api/v1/seller/wallet/pin:
+    put:
+      operationId: SellerWallet_setPin
+      description: Đặt hoặc đổi mã PIN ví người bán. Tạo bản ghi ví nếu chưa có.
+      parameters: []
+      responses:
+        "204":
+          description: "There is no content to send for this request, but the headers may be useful. "
+        "400":
+          description: The server could not understand the request due to invalid syntax.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Common.ErrorResponse"
+        "401":
+          description: Access is unauthorized.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Common.ErrorResponse"
+        "403":
+          description: Access is forbidden.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Common.ErrorResponse"
+        "404":
+          description: The server cannot find the requested resource.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Common.ErrorResponse"
+        "409":
+          description: The request conflicts with the current state of the server.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Common.ErrorResponse"
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/ShopWallet.WalletPinInput"
+      security:
+        - BearerAuth: []
+  /api/v1/seller/wallet/pin/recovery:
+    post:
+      operationId: SellerWallet_requestPinRecovery
+      description: "Quên mã PIN: gửi mã xác nhận 6 số tới email tài khoản người bán. Tối đa 1 lần mỗi phút (429); 503 khi chưa cấu hình gửi email."
+      parameters: []
+      responses:
+        "202":
+          description: The request has been accepted for processing, but processing has not yet completed.
+        "401":
+          description: Access is unauthorized.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Common.ErrorResponse"
+        "403":
+          description: Access is forbidden.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Common.ErrorResponse"
+        "404":
+          description: The server cannot find the requested resource.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Common.ErrorResponse"
+        "429":
+          description: Client error
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Common.ErrorResponse"
+        "503":
+          description: Service unavailable.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Common.ErrorResponse"
+      security:
+        - BearerAuth: []
+  /api/v1/seller/wallet/pin/reset:
+    post:
+      operationId: SellerWallet_resetPin
+      description: Đặt mã PIN mới bằng mã xác nhận email. Mã sai hoặc hết hạn trả 400 INVALID_RECOVERY_CODE.
+      parameters: []
+      responses:
+        "204":
+          description: "There is no content to send for this request, but the headers may be useful. "
+        "400":
+          description: The server could not understand the request due to invalid syntax.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Common.ErrorResponse"
+        "401":
+          description: Access is unauthorized.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Common.ErrorResponse"
+        "403":
+          description: Access is forbidden.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Common.ErrorResponse"
+        "404":
+          description: The server cannot find the requested resource.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Common.ErrorResponse"
+        "409":
+          description: The request conflicts with the current state of the server.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Common.ErrorResponse"
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/ShopWallet.WalletPinResetInput"
+      security:
+        - BearerAuth: []
   /api/v1/seller/wallet/transactions:
     get:
       operationId: SellerWallet_listTransactions
@@ -6426,7 +7289,7 @@ paths:
         - name: storeId
           in: query
           required: false
-          description: Chỉ giao dịch của gian hàng này; gian hàng phải thuộc người bán.
+          description: Chỉ giao dịch của gian hàng này (không gồm Rut); gian hàng phải thuộc người bán.
           schema:
             $ref: "#/components/schemas/BuyerAccount.AddressId"
           explode: false
@@ -6498,6 +7361,56 @@ paths:
             application/json:
               schema:
                 $ref: "#/components/schemas/Common.ErrorResponse"
+      security:
+        - BearerAuth: []
+  /api/v1/seller/wallet/withdrawals:
+    post:
+      operationId: SellerWallet_withdraw
+      description: Rút số dư khả dụng về tài khoản ngân hàng, xác thực bằng mã PIN. Tiền tạm giữ không rút được. Bản dev giả lập chuyển khoản thành công tức thì.
+      parameters: []
+      responses:
+        "201":
+          description: The request has succeeded and a new resource has been created as a result.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ShopWallet.WithdrawalResult"
+        "400":
+          description: The server could not understand the request due to invalid syntax.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Common.ErrorResponse"
+        "401":
+          description: Access is unauthorized.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Common.ErrorResponse"
+        "403":
+          description: Access is forbidden.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Common.ErrorResponse"
+        "404":
+          description: The server cannot find the requested resource.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Common.ErrorResponse"
+        "409":
+          description: The request conflicts with the current state of the server.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Common.ErrorResponse"
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/ShopWallet.WithdrawalInput"
       security:
         - BearerAuth: []
   /api/v1/stores/by-code/{code}:
@@ -6903,7 +7816,7 @@ paths:
   /api/v1/wallet:
     get:
       operationId: BuyerWallet_getSummary
-      description: "C-060: số dư và trạng thái Ví Anhà của người mua trong phiên. Chưa có ví thì trả 200 với available = 0, không trả 404 (R-22)."
+      description: "C-060: số dư, trạng thái và mã PIN Ví Anhà của người mua trong phiên. Chưa có ví thì trả 200 với available = 0, không trả 404 (R-22)."
       parameters: []
       responses:
         "200":
@@ -6912,6 +7825,263 @@ paths:
             application/json:
               schema:
                 $ref: "#/components/schemas/ShopWallet.BuyerWalletSummary"
+        "401":
+          description: Access is unauthorized.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Common.ErrorResponse"
+        "403":
+          description: Access is forbidden.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Common.ErrorResponse"
+        "404":
+          description: The server cannot find the requested resource.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Common.ErrorResponse"
+      security:
+        - BearerAuth: []
+  /api/v1/wallet/pin:
+    put:
+      operationId: BuyerWallet_setPin
+      description: Đặt hoặc đổi mã PIN ví. Tạo bản ghi ví nếu chưa có.
+      parameters: []
+      responses:
+        "204":
+          description: "There is no content to send for this request, but the headers may be useful. "
+        "400":
+          description: The server could not understand the request due to invalid syntax.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Common.ErrorResponse"
+        "401":
+          description: Access is unauthorized.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Common.ErrorResponse"
+        "403":
+          description: Access is forbidden.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Common.ErrorResponse"
+        "404":
+          description: The server cannot find the requested resource.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Common.ErrorResponse"
+        "409":
+          description: The request conflicts with the current state of the server.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Common.ErrorResponse"
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/ShopWallet.WalletPinInput"
+      security:
+        - BearerAuth: []
+  /api/v1/wallet/pin/recovery:
+    post:
+      operationId: BuyerWallet_requestPinRecovery
+      description: "Quên mã PIN: gửi mã xác nhận 6 số tới email tài khoản trong phiên. Tối đa 1 lần mỗi phút (429 TOO_MANY_REQUESTS); 503 RECOVERY_UNAVAILABLE khi chưa cấu hình gửi email."
+      parameters: []
+      responses:
+        "202":
+          description: The request has been accepted for processing, but processing has not yet completed.
+        "401":
+          description: Access is unauthorized.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Common.ErrorResponse"
+        "403":
+          description: Access is forbidden.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Common.ErrorResponse"
+        "404":
+          description: The server cannot find the requested resource.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Common.ErrorResponse"
+        "429":
+          description: Client error
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Common.ErrorResponse"
+        "503":
+          description: Service unavailable.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Common.ErrorResponse"
+      security:
+        - BearerAuth: []
+  /api/v1/wallet/pin/reset:
+    post:
+      operationId: BuyerWallet_resetPin
+      description: Đặt mã PIN mới bằng mã xác nhận email. Mã sai hoặc hết hạn trả 400 INVALID_RECOVERY_CODE.
+      parameters: []
+      responses:
+        "204":
+          description: "There is no content to send for this request, but the headers may be useful. "
+        "400":
+          description: The server could not understand the request due to invalid syntax.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Common.ErrorResponse"
+        "401":
+          description: Access is unauthorized.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Common.ErrorResponse"
+        "403":
+          description: Access is forbidden.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Common.ErrorResponse"
+        "404":
+          description: The server cannot find the requested resource.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Common.ErrorResponse"
+        "409":
+          description: The request conflicts with the current state of the server.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Common.ErrorResponse"
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/ShopWallet.WalletPinResetInput"
+      security:
+        - BearerAuth: []
+  /api/v1/wallet/top-ups:
+    post:
+      operationId: BuyerWallet_createTopUp
+      description: Tạo phiên nạp tiền VNPay sandbox (giao dịch Nap DangXuLy). 503 PAYMENT_UNAVAILABLE khi chưa cấu hình VNPay.
+      parameters: []
+      responses:
+        "201":
+          description: Phiên nạp tiền đã tạo; client chuyển hướng tới paymentUrl. Hết hạn sau 15 phút, quá hạn chưa thanh toán thì giao dịch chuyển ThatBai.
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  transactionId:
+                    $ref: "#/components/schemas/BuyerAccount.AddressId"
+                  code:
+                    type: string
+                  amount:
+                    $ref: "#/components/schemas/OrderCommon.Vnd"
+                  paymentUrl:
+                    type: string
+                    format: uri
+                  expiresAt:
+                    $ref: "#/components/schemas/Common.VietnamDateTime"
+                required:
+                  - transactionId
+                  - code
+                  - amount
+                  - paymentUrl
+                  - expiresAt
+        "400":
+          description: The server could not understand the request due to invalid syntax.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Common.ErrorResponse"
+        "401":
+          description: Access is unauthorized.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Common.ErrorResponse"
+        "403":
+          description: Access is forbidden.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Common.ErrorResponse"
+        "404":
+          description: The server cannot find the requested resource.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Common.ErrorResponse"
+        "409":
+          description: The request conflicts with the current state of the server.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Common.ErrorResponse"
+        "503":
+          description: Service unavailable.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Common.ErrorResponse"
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/ShopWallet.TopUpInput"
+      security:
+        - BearerAuth: []
+  /api/v1/wallet/top-ups/vnpay-return:
+    get:
+      operationId: BuyerWallet_verifyTopUpReturn
+      description: Xác minh tham số VNPay ở Return URL của phiên nạp tiền; áp kết quả idempotent như IPN khi IPN chưa tới.
+      parameters:
+        - $ref: "#/components/parameters/ShopCheckout.VnpayParams.vnp_TmnCode"
+        - $ref: "#/components/parameters/ShopCheckout.VnpayParams.vnp_Amount"
+        - $ref: "#/components/parameters/ShopCheckout.VnpayParams.vnp_BankCode"
+        - $ref: "#/components/parameters/ShopCheckout.VnpayParams.vnp_BankTranNo"
+        - $ref: "#/components/parameters/ShopCheckout.VnpayParams.vnp_CardType"
+        - $ref: "#/components/parameters/ShopCheckout.VnpayParams.vnp_PayDate"
+        - $ref: "#/components/parameters/ShopCheckout.VnpayParams.vnp_OrderInfo"
+        - $ref: "#/components/parameters/ShopCheckout.VnpayParams.vnp_TransactionNo"
+        - $ref: "#/components/parameters/ShopCheckout.VnpayParams.vnp_ResponseCode"
+        - $ref: "#/components/parameters/ShopCheckout.VnpayParams.vnp_TransactionStatus"
+        - $ref: "#/components/parameters/ShopCheckout.VnpayParams.vnp_TxnRef"
+        - $ref: "#/components/parameters/ShopCheckout.VnpayParams.vnp_SecureHashType"
+        - $ref: "#/components/parameters/ShopCheckout.VnpayParams.vnp_SecureHash"
+      responses:
+        "200":
+          description: The request has succeeded.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ShopWallet.TopUpResult"
+        "400":
+          description: The server could not understand the request due to invalid syntax.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Common.ErrorResponse"
         "401":
           description: Access is unauthorized.
           content:
@@ -7022,6 +8192,56 @@ paths:
             application/json:
               schema:
                 $ref: "#/components/schemas/Common.ErrorResponse"
+      security:
+        - BearerAuth: []
+  /api/v1/wallet/withdrawals:
+    post:
+      operationId: BuyerWallet_withdraw
+      description: Rút tiền về tài khoản ngân hàng, xác thực bằng mã PIN. Trừ số dư ngay; bản dev giả lập chuyển khoản thành công tức thì.
+      parameters: []
+      responses:
+        "201":
+          description: The request has succeeded and a new resource has been created as a result.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ShopWallet.WithdrawalResult"
+        "400":
+          description: The server could not understand the request due to invalid syntax.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Common.ErrorResponse"
+        "401":
+          description: Access is unauthorized.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Common.ErrorResponse"
+        "403":
+          description: Access is forbidden.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Common.ErrorResponse"
+        "404":
+          description: The server cannot find the requested resource.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Common.ErrorResponse"
+        "409":
+          description: The request conflicts with the current state of the server.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Common.ErrorResponse"
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/ShopWallet.WithdrawalInput"
       security:
         - BearerAuth: []
 components:
@@ -7996,6 +9216,35 @@ components:
     Common.VndAmount:
       type: string
       description: Số tiền nguyên theo đơn vị đồng Việt Nam, không dùng số thực trong JSON.
+    MediaHooks.MediaAuthRequest:
+      type: object
+      required:
+        - action
+      properties:
+        user:
+          type: string
+        password:
+          type: string
+        token:
+          type: string
+        ip:
+          type: string
+        action:
+          type: string
+          description: publish | read | playback | api | metrics | pprof
+        path:
+          type: string
+        protocol:
+          type: string
+          description: rtsp | rtmp | hls | webrtc | srt | moq
+        id:
+          type: string
+          nullable: true
+        query:
+          type: string
+        userAgent:
+          type: string
+      description: Thân yêu cầu xác thực HTTP của MediaMTX; các trường không gửi coi như rỗng.
     OrderCommon.DisputeId:
       type: string
       pattern: ^dispute:[1-9][0-9]{0,18}:[1-9][0-9]{0,18}$
@@ -9558,6 +10807,195 @@ components:
             $ref: "#/components/schemas/BuyerAccount.AddressId"
           maxItems: 100
           description: Danh sách đầy đủ sản phẩm gắn trực tiếp vào danh mục (thay thế khi sửa). Với danh mục con, sản phẩm cũng được gắn vào danh mục cha; bỏ khỏi danh mục cha cũng bỏ khỏi các danh mục con.
+    SellerLivestreams.LivestreamIngest:
+      type: object
+      required:
+        - rtmpUrl
+        - streamKey
+        - whipUrl
+        - publishPassword
+        - publishUser
+        - width
+        - height
+        - maxFramerate
+        - maxBitrateKbps
+      properties:
+        rtmpUrl:
+          type: string
+          description: Server URL cho OBS, ví dụ rtmp://live.example.com:1935/.
+        streamKey:
+          type: string
+          description: Stream key cho OBS (tên luồng kèm thông tin xác thực); chỉ dùng được cho phiên này.
+        whipUrl:
+          type: string
+          description: URL WHIP cho camera trình duyệt.
+        publishPassword:
+          type: string
+          description: "Mật khẩu phát qua WHIP (Authorization: Basic với tên đăng nhập publishUser)."
+        publishUser:
+          type: string
+        width:
+          type: integer
+          format: int32
+          description: "Cấu hình phát khuyến nghị: 1280×720, 30 fps, CBR."
+        height:
+          type: integer
+          format: int32
+        maxFramerate:
+          type: integer
+          format: int32
+        maxBitrateKbps:
+          type: integer
+          format: int32
+    SellerLivestreams.LivestreamInput:
+      type: object
+      required:
+        - title
+        - coverImageUrl
+        - source
+      properties:
+        title:
+          allOf:
+            - $ref: "#/components/schemas/SellerLivestreams.LivestreamTitle"
+          description: Tiêu đề hiển thị cho người xem.
+        coverImageUrl:
+          allOf:
+            - $ref: "#/components/schemas/SellerAccount.StoreMediaUrl"
+          description: URL ảnh bìa (tải qua POST /api/v1/uploads/signature với purpose video-cover).
+        source:
+          $ref: "#/components/schemas/ShopLivestreams.LivestreamSource"
+        productIds:
+          type: array
+          items:
+            $ref: "#/components/schemas/BuyerAccount.AddressId"
+          maxItems: 20
+          description: "Sản phẩm giới thiệu: không trùng, thuộc chính cửa hàng, chưa xóa, đang hiển thị; thứ tự là thứ tự hiển thị."
+    SellerLivestreams.LivestreamProductsInput:
+      type: object
+      required:
+        - productIds
+      properties:
+        productIds:
+          type: array
+          items:
+            $ref: "#/components/schemas/BuyerAccount.AddressId"
+          maxItems: 20
+          description: Thay toàn bộ danh sách sản phẩm của phiên; mảng rỗng là bỏ hết.
+        pinnedProductId:
+          type: string
+          allOf:
+            - $ref: "#/components/schemas/BuyerAccount.AddressId"
+          nullable: true
+          description: Sản phẩm ghim nổi bật, phải nằm trong productIds; null hoặc bỏ trống là không ghim.
+    SellerLivestreams.LivestreamTitle:
+      type: string
+      minLength: 1
+      maxLength: 150
+      pattern: \S
+    SellerLivestreams.SellerLiveComment:
+      type: object
+      required:
+        - commentId
+        - authorName
+        - content
+        - hidden
+        - createdAt
+      properties:
+        commentId:
+          $ref: "#/components/schemas/BuyerAccount.AddressId"
+        authorName:
+          type: string
+        content:
+          type: string
+        hidden:
+          type: boolean
+          description: Người bán đã ẩn; người xem không còn thấy.
+        createdAt:
+          type: string
+          format: date-time
+    SellerLivestreams.SellerLiveCommentList:
+      type: object
+      required:
+        - items
+      properties:
+        items:
+          type: array
+          items:
+            $ref: "#/components/schemas/SellerLivestreams.SellerLiveComment"
+          description: "Bình luận cũ → mới. Không gửi after: 50 bình luận mới nhất; có after: bình luận sau commentId đó (tối đa 100)."
+    SellerLivestreams.SellerLivestream:
+      type: object
+      required:
+        - streamId
+        - title
+        - coverImageUrl
+        - source
+        - status
+        - pinnedProductId
+        - viewerCount
+        - peakViewerCount
+        - commentCount
+        - startedAt
+        - endedAt
+        - createdAt
+        - products
+      properties:
+        streamId:
+          $ref: "#/components/schemas/BuyerAccount.AddressId"
+        title:
+          type: string
+        coverImageUrl:
+          type: string
+        source:
+          $ref: "#/components/schemas/ShopLivestreams.LivestreamSource"
+        status:
+          $ref: "#/components/schemas/ShopLivestreams.LivestreamStatus"
+        pinnedProductId:
+          type: string
+          allOf:
+            - $ref: "#/components/schemas/BuyerAccount.AddressId"
+          nullable: true
+        viewerCount:
+          type: integer
+          format: int32
+          description: Số kết nối đang xem (720p và 480p) theo máy chủ media, làm mới tối đa 10 giây một lần; 0 khi không phát.
+        peakViewerCount:
+          type: integer
+          format: int32
+          description: Số người xem cao nhất ghi nhận trong phiên.
+        commentCount:
+          type: integer
+          format: int32
+          description: Tổng bình luận, gồm cả bình luận đã ẩn.
+        startedAt:
+          type: string
+          format: date-time
+          nullable: true
+        endedAt:
+          type: string
+          format: date-time
+          nullable: true
+        createdAt:
+          type: string
+          format: date-time
+        products:
+          type: array
+          items:
+            $ref: "#/components/schemas/ShopLivestreams.LiveProduct"
+    SellerLivestreams.SellerLivestreamList:
+      type: object
+      required:
+        - nextCursor
+        - items
+      properties:
+        nextCursor:
+          type: string
+          nullable: true
+          description: Cursor trang sau; null khi hết.
+        items:
+          type: array
+          items:
+            $ref: "#/components/schemas/SellerLivestreams.SellerLivestream"
     SellerMessaging.AutoReply:
       type: object
       required:
@@ -10716,13 +12154,17 @@ components:
       type: string
       enum:
         - NhanTien
-      description: "NhanTien: giải ngân đơn shop khi đơn chuyển DaNhan (ghi có), số tiền đã trừ phí sàn; không có giao dịch phí sàn riêng (R-22). Mỗi đơn shop có tối đa một giao dịch NhanTien."
+        - Rut
+      description: "NhanTien: giải ngân đơn shop khi đơn chuyển DaNhan (ghi có), số tiền đã trừ phí sàn; không có giao dịch phí sàn riêng (R-22). Mỗi đơn shop có tối đa một giao dịch NhanTien. Rut: rút tiền về ngân hàng (ghi nợ)."
     SellerWallets.SellerWalletSummary:
       type: object
       required:
         - available
         - held
         - status
+        - pinSet
+        - pinLockedUntil
+        - lastPayout
       properties:
         available:
           allOf:
@@ -10731,12 +12173,27 @@ components:
         held:
           allOf:
             - $ref: "#/components/schemas/OrderCommon.Vnd"
-          description: "Tiền tạm giữ: tổng tiền hàng ròng (sau giảm giá voucher, không gồm phí giao) của các đơn shop thuộc mọi gian hàng của người bán đã thanh toán (VNPay/Ví thành công, COD từ khi DaGiao) nhưng chưa giải ngân và chưa DaHuy/DaHoanTien (R-22). Không nằm trong available."
+          description: "Tiền tạm giữ: tổng tiền hàng ròng (sau giảm giá voucher, không gồm phí giao) của các đơn shop thuộc mọi gian hàng của người bán đã thanh toán (VNPay/Ví thành công, COD từ khi DaGiao) nhưng chưa giải ngân và chưa DaHuy/DaHoanTien (R-22). Không nằm trong available và không rút được."
         status:
           type: string
           enum:
             - HoatDong
             - BiKhoa
+        pinSet:
+          type: boolean
+          description: Đã đặt mã PIN chưa. Chưa đặt thì không rút được tiền.
+        pinLockedUntil:
+          type: string
+          allOf:
+            - $ref: "#/components/schemas/Common.VietnamDateTime"
+          nullable: true
+          description: Thời điểm hết khóa do nhập sai PIN 5 lần; null khi không bị khóa.
+        lastPayout:
+          type: object
+          allOf:
+            - $ref: "#/components/schemas/ShopWallet.PayoutAccount"
+          nullable: true
+          description: Tài khoản nhận của lần rút gần nhất để điền sẵn form; null khi chưa rút lần nào.
     SellerWallets.SellerWalletTransaction:
       type: object
       required:
@@ -10752,6 +12209,7 @@ components:
         - orderId
         - storeOrderCode
         - note
+        - payout
       properties:
         transactionId:
           $ref: "#/components/schemas/BuyerAccount.AddressId"
@@ -10772,17 +12230,31 @@ components:
             - $ref: "#/components/schemas/Common.VietnamDateTime"
           nullable: true
         storeId:
-          $ref: "#/components/schemas/BuyerAccount.AddressId"
+          type: string
+          allOf:
+            - $ref: "#/components/schemas/BuyerAccount.AddressId"
+          nullable: true
+          description: Gian hàng của đơn shop với NhanTien; null với Rut.
         storeName:
           type: string
+          nullable: true
         orderId:
-          $ref: "#/components/schemas/BuyerAccount.AddressId"
+          type: string
+          allOf:
+            - $ref: "#/components/schemas/BuyerAccount.AddressId"
+          nullable: true
         storeOrderCode:
           type: string
           nullable: true
         note:
           type: string
           nullable: true
+        payout:
+          type: object
+          allOf:
+            - $ref: "#/components/schemas/ShopWallet.PayoutInfo"
+          nullable: true
+          description: Thông tin chuyển khoản với giao dịch Rut; null với NhanTien.
     SellerWallets.SignedAmount:
       type: string
       pattern: ^-?(0|[1-9][0-9]{0,14})$
@@ -11837,6 +13309,10 @@ components:
           $ref: "#/components/schemas/ShopCheckout.CheckoutId"
         paymentMethod:
           $ref: "#/components/schemas/OrderCommon.PaymentMethod"
+        walletPin:
+          type: string
+          pattern: ^[0-9]{6}$
+          description: Mã PIN Ví Anhà 6 số, bắt buộc khi paymentMethod = Vi; bỏ qua với phương thức khác và không tính vào khóa chống ghi trùng. Chưa đặt PIN trả 409 WALLET_PIN_REQUIRED; sai PIN trả 400 WALLET_PIN_INVALID; sai 5 lần liên tiếp khóa 30 phút (409 WALLET_PIN_LOCKED).
         storeNotes:
           type: array
           items:
@@ -12077,6 +13553,217 @@ components:
           maxLength: 30
           pattern: ^[A-Za-z0-9]+$
           description: Mã voucher của gian hàng, không phân biệt hoa thường; backend chuẩn hóa thành chữ hoa.
+    ShopLivestreams.LiveCommentContent:
+      type: string
+      minLength: 1
+      maxLength: 200
+      pattern: \S
+    ShopLivestreams.LiveCommentInput:
+      type: object
+      required:
+        - content
+      properties:
+        content:
+          $ref: "#/components/schemas/ShopLivestreams.LiveCommentContent"
+    ShopLivestreams.LivePlayback:
+      type: object
+      required:
+        - hdUrl
+        - sdUrl
+      properties:
+        hdUrl:
+          type: string
+          description: WHEP 720p (video gốc của người bán).
+        sdUrl:
+          type: string
+          description: WHEP 480p do máy chủ chuyển mã.
+    ShopLivestreams.LiveProduct:
+      type: object
+      required:
+        - productId
+        - productCode
+        - name
+        - imageUrl
+        - minPrice
+        - status
+      properties:
+        productId:
+          $ref: "#/components/schemas/BuyerAccount.AddressId"
+        productCode:
+          type: string
+          nullable: true
+          description: Mã sản phẩm công khai (SP…) dùng trên URL; null với dữ liệu cũ chưa có mã.
+        name:
+          type: string
+        imageUrl:
+          type: string
+          nullable: true
+          description: Ảnh đầu tiên hiện tại; null nếu không có.
+        minPrice:
+          type: string
+          nullable: true
+          description: Giá thấp nhất trong các biến thể (VND, chuỗi số nguyên); null khi chưa có biến thể.
+        status:
+          type: string
+          enum:
+            - Hien
+            - An
+            - Khoa
+          description: Trạng thái hiện tại; người xem chỉ thấy sản phẩm còn công khai.
+    ShopLivestreams.LiveStoreRef:
+      type: object
+      required:
+        - storeId
+        - code
+        - name
+        - imageUrl
+      properties:
+        storeId:
+          $ref: "#/components/schemas/BuyerAccount.AddressId"
+        code:
+          type: string
+          nullable: true
+          description: Mã gian hàng công khai (CH…).
+        name:
+          type: string
+        imageUrl:
+          type: string
+          nullable: true
+    ShopLivestreams.LivestreamSource:
+      type: string
+      enum:
+        - OBS
+        - Camera
+      description: "OBS: người bán phát bằng phần mềm qua RTMP; Camera: phát từ trình duyệt qua WebRTC (WHIP)."
+    ShopLivestreams.LivestreamStatus:
+      type: string
+      enum:
+        - ChuanBi
+        - DangPhat
+        - DaKetThuc
+      description: "ChuanBi: đã tạo, chưa phát; DangPhat: đang phát cho người xem; DaKetThuc: đã kết thúc."
+    ShopLivestreams.PublicLiveComment:
+      type: object
+      required:
+        - commentId
+        - authorName
+        - content
+        - createdAt
+      properties:
+        commentId:
+          $ref: "#/components/schemas/BuyerAccount.AddressId"
+        authorName:
+          type: string
+          description: Tên người bình luận đã che, ví dụ "N***n".
+        content:
+          type: string
+        createdAt:
+          type: string
+          format: date-time
+    ShopLivestreams.PublicLiveCommentList:
+      type: object
+      required:
+        - items
+      properties:
+        items:
+          type: array
+          items:
+            $ref: "#/components/schemas/ShopLivestreams.PublicLiveComment"
+          description: "Bình luận cũ → mới. Không gửi after: 50 bình luận mới nhất; có after: bình luận sau commentId đó (tối đa 100)."
+    ShopLivestreams.PublicLivestream:
+      type: object
+      required:
+        - streamId
+        - title
+        - coverImageUrl
+        - viewerCount
+        - startedAt
+        - store
+        - status
+        - playback
+        - endedAt
+        - pinnedProduct
+        - products
+      properties:
+        streamId:
+          $ref: "#/components/schemas/BuyerAccount.AddressId"
+        title:
+          type: string
+        coverImageUrl:
+          type: string
+        viewerCount:
+          type: integer
+          format: int32
+          description: Số kết nối đang xem theo máy chủ media, làm mới tối đa 10 giây một lần.
+        startedAt:
+          type: string
+          format: date-time
+          nullable: true
+        store:
+          $ref: "#/components/schemas/ShopLivestreams.LiveStoreRef"
+        status:
+          $ref: "#/components/schemas/ShopLivestreams.LivestreamStatus"
+        playback:
+          type: object
+          allOf:
+            - $ref: "#/components/schemas/ShopLivestreams.LivePlayback"
+          nullable: true
+          description: URL WHEP để xem; chỉ có khi phiên đang phát.
+        endedAt:
+          type: string
+          format: date-time
+          nullable: true
+        pinnedProduct:
+          type: object
+          allOf:
+            - $ref: "#/components/schemas/ShopLivestreams.LiveProduct"
+          nullable: true
+          description: Sản phẩm đang ghim nổi bật; null khi không ghim hoặc sản phẩm không còn công khai.
+        products:
+          type: array
+          items:
+            $ref: "#/components/schemas/ShopLivestreams.LiveProduct"
+          description: Sản phẩm của phiên theo thứ tự người bán sắp; chỉ gồm sản phẩm còn công khai.
+    ShopLivestreams.PublicLivestreamPage:
+      type: object
+      required:
+        - nextCursor
+        - items
+      properties:
+        nextCursor:
+          type: string
+          nullable: true
+          description: Cursor trang sau; null khi hết.
+        items:
+          type: array
+          items:
+            $ref: "#/components/schemas/ShopLivestreams.PublicLivestreamSummary"
+    ShopLivestreams.PublicLivestreamSummary:
+      type: object
+      required:
+        - streamId
+        - title
+        - coverImageUrl
+        - viewerCount
+        - startedAt
+        - store
+      properties:
+        streamId:
+          $ref: "#/components/schemas/BuyerAccount.AddressId"
+        title:
+          type: string
+        coverImageUrl:
+          type: string
+        viewerCount:
+          type: integer
+          format: int32
+          description: Số kết nối đang xem theo máy chủ media, làm mới tối đa 10 giây một lần.
+        startedAt:
+          type: string
+          format: date-time
+          nullable: true
+        store:
+          $ref: "#/components/schemas/ShopLivestreams.LiveStoreRef"
     ShopMessaging.BuyerConversation:
       type: object
       required:
@@ -13116,17 +14803,37 @@ components:
         Mục đích tải lên quyết định thư mục, loại tài nguyên và quyền: người bán dùng store-image, store-banner, product-image, variant-image, video (video ngắn), video-cover, identity (ảnh CCCD, riêng tư) và evidence; người mua dùng evidence, review-image và avatar (ảnh đại diện, luôn vào thư mục anha/nguoi-mua/<chuỗi ổn định theo tài khoản>/, không nhận ngữ cảnh). Mục đích ngoài vai trò trả 403.
 
         Ngữ cảnh tùy chọn đặt file thẳng vào thư mục cuối theo mã nghiệp vụ: store-image/store-banner dùng storeCode; product-image/variant-image dùng productCode (storeCode nếu gửi phải khớp); video/video-cover dùng videoId (storeCode nếu gửi phải khớp); evidence dùng caseCode; review-image dùng orderCode; identity luôn vào thư mục riêng của người bán. Trường ngữ cảnh không thuộc purpose trả 400 UPLOAD_CONTEXT_MISMATCH; mã không tồn tại hoặc không thuộc người gọi trả 404. Thiếu ngữ cảnh thì file vào thư mục tạm anha/tam/<id người dùng>/… và được chuyển vào thư mục cuối khi lưu bản ghi.
+    ShopWallet.BankAccountName:
+      type: string
+      minLength: 2
+      maxLength: 100
+      pattern: ^[A-Za-zÀ-ỹ ]{2,100}$
+      description: "Tên chủ tài khoản: chữ cái (gồm tiếng Việt) và khoảng trắng; server lưu dạng chữ in hoa."
+    ShopWallet.BankAccountNumber:
+      type: string
+      pattern: ^[0-9]{6,19}$
+      description: Số tài khoản ngân hàng nhận, 6–19 chữ số.
+    ShopWallet.BankName:
+      type: string
+      minLength: 2
+      maxLength: 100
+      description: Tên ngân hàng nhận do người dùng chọn.
     ShopWallet.BuyerTransactionType:
       type: string
       enum:
+        - Nap
+        - Rut
         - ThanhToan
         - HoanTien
-      description: "Loại giao dịch ví người mua trong bản dev: ThanhToan là ghi nợ khi trả toàn bộ checkout bằng ví; HoanTien là ghi có khi hoàn tiền đơn shop (mọi phương thức, R-15)."
+      description: "Loại giao dịch ví người mua: Nap là ghi có khi nạp qua VNPay; Rut là ghi nợ khi rút về ngân hàng; ThanhToan là ghi nợ khi trả toàn bộ checkout bằng ví; HoanTien là ghi có khi hoàn tiền đơn shop (mọi phương thức, R-15)."
     ShopWallet.BuyerWalletSummary:
       type: object
       required:
         - available
         - status
+        - pinSet
+        - pinLockedUntil
+        - lastPayout
       properties:
         available:
           allOf:
@@ -13137,7 +14844,22 @@ components:
           enum:
             - HoatDong
             - BiKhoa
-          description: HoatDong hoặc BiKhoa. Ví bị khóa không được dùng thanh toán.
+          description: HoatDong hoặc BiKhoa. Ví bị khóa không được dùng thanh toán, nạp hay rút.
+        pinSet:
+          type: boolean
+          description: Đã đặt mã PIN chưa. Chưa đặt thì không rút được tiền.
+        pinLockedUntil:
+          type: string
+          allOf:
+            - $ref: "#/components/schemas/Common.VietnamDateTime"
+          nullable: true
+          description: Thời điểm hết khóa do nhập sai PIN 5 lần; null khi không bị khóa.
+        lastPayout:
+          type: object
+          allOf:
+            - $ref: "#/components/schemas/ShopWallet.PayoutAccount"
+          nullable: true
+          description: Tài khoản nhận của lần rút gần nhất để điền sẵn form; null khi chưa rút lần nào.
     ShopWallet.BuyerWalletTransaction:
       type: object
       required:
@@ -13154,6 +14876,7 @@ components:
         - storeName
         - storeOrderCode
         - note
+        - payout
       properties:
         transactionId:
           $ref: "#/components/schemas/BuyerAccount.AddressId"
@@ -13179,7 +14902,7 @@ components:
           allOf:
             - $ref: "#/components/schemas/BuyerAccount.AddressId"
           nullable: true
-          description: Đơn chính liên quan.
+          description: Đơn chính liên quan; null với Nap và Rut.
         orderCode:
           type: string
           nullable: true
@@ -13188,7 +14911,7 @@ components:
           allOf:
             - $ref: "#/components/schemas/BuyerAccount.AddressId"
           nullable: true
-          description: Gian hàng của đơn shop với giao dịch HoanTien; null với ThanhToan.
+          description: Gian hàng của đơn shop với giao dịch HoanTien; null với loại khác.
         storeName:
           type: string
           nullable: true
@@ -13198,16 +14921,174 @@ components:
         note:
           type: string
           nullable: true
+        payout:
+          type: object
+          allOf:
+            - $ref: "#/components/schemas/ShopWallet.PayoutInfo"
+          nullable: true
+          description: Thông tin chuyển khoản với giao dịch Rut; null với loại khác.
+    ShopWallet.PayoutAccount:
+      type: object
+      required:
+        - bankName
+        - accountNumber
+        - accountName
+      properties:
+        bankName:
+          $ref: "#/components/schemas/ShopWallet.BankName"
+        accountNumber:
+          $ref: "#/components/schemas/ShopWallet.BankAccountNumber"
+        accountName:
+          $ref: "#/components/schemas/ShopWallet.BankAccountName"
+      description: Tài khoản ngân hàng nhận tiền rút; nhập lại mỗi lần rút.
+    ShopWallet.PayoutInfo:
+      type: object
+      required:
+        - bankName
+        - accountLast4
+        - accountName
+        - transferNote
+        - reference
+      properties:
+        bankName:
+          type: string
+        accountLast4:
+          type: string
+        accountName:
+          type: string
+        transferNote:
+          type: string
+          nullable: true
+          description: Nội dung chuyển khoản ghi trên giao dịch ngân hàng.
+        reference:
+          type: string
+          nullable: true
+          description: Mã tham chiếu ngân hàng; bản dev là mã giả lập bắt đầu bằng SIM.
+      description: Thông tin chuyển khoản của giao dịch rút. Số tài khoản chỉ giữ 4 số cuối.
     ShopWallet.SignedAmount:
       type: string
       pattern: ^-?(0|[1-9][0-9]{0,14})$
       description: "Số tiền VND nguyên có dấu: dương là ghi có vào ví, âm là ghi nợ."
+    ShopWallet.TopUpInput:
+      type: object
+      required:
+        - amount
+      properties:
+        amount:
+          $ref: "#/components/schemas/OrderCommon.Vnd"
+      description: "Nạp tiền vào ví qua VNPay sandbox: từ 10.000đ đến 50.000.000đ mỗi lần."
+    ShopWallet.TopUpResult:
+      type: object
+      required:
+        - transactionId
+        - code
+        - amount
+        - status
+        - available
+        - responseCode
+      properties:
+        transactionId:
+          $ref: "#/components/schemas/BuyerAccount.AddressId"
+        code:
+          type: string
+        amount:
+          $ref: "#/components/schemas/OrderCommon.Vnd"
+        status:
+          $ref: "#/components/schemas/ShopWallet.TransactionStatus"
+        available:
+          allOf:
+            - $ref: "#/components/schemas/OrderCommon.Vnd"
+          description: Số dư khả dụng hiện tại.
+        responseCode:
+          type: string
+          description: vnp_ResponseCode nhận được, chỉ để hiển thị.
+      description: Kết quả nạp tiền sau khi VNPay chuyển người mua về storefront. Trạng thái lấy từ dữ liệu backend đã ghi nhận.
     ShopWallet.TransactionStatus:
       type: string
       enum:
         - DangXuLy
         - ThanhCong
         - ThatBai
+    ShopWallet.WalletPin:
+      type: string
+      pattern: ^[0-9]{6}$
+      description: Mã PIN ví gồm đúng 6 chữ số.
+    ShopWallet.WalletPinInput:
+      type: object
+      required:
+        - pin
+      properties:
+        pin:
+          $ref: "#/components/schemas/ShopWallet.WalletPin"
+        currentPin:
+          $ref: "#/components/schemas/ShopWallet.WalletPin"
+      description: Đặt mã PIN lần đầu (không gửi currentPin) hoặc đổi mã PIN (bắt buộc currentPin). Nhập sai currentPin được tính vào số lần sai; sai 5 lần liên tiếp thì khóa thao tác cần PIN trong 30 phút.
+    ShopWallet.WalletPinResetInput:
+      type: object
+      required:
+        - code
+        - pin
+      properties:
+        code:
+          type: string
+          pattern: ^[0-9]{6}$
+        pin:
+          $ref: "#/components/schemas/ShopWallet.WalletPin"
+      description: Đặt mã PIN mới bằng mã xác nhận 6 số đã gửi tới email tài khoản (hiệu lực 10 phút, sai 5 lần thì mã bị hủy). Thành công thì gỡ khóa do nhập sai PIN.
+    ShopWallet.WithdrawalInput:
+      type: object
+      required:
+        - amount
+        - bankName
+        - accountNumber
+        - accountName
+        - pin
+      properties:
+        amount:
+          $ref: "#/components/schemas/OrderCommon.Vnd"
+        bankName:
+          $ref: "#/components/schemas/ShopWallet.BankName"
+        accountNumber:
+          $ref: "#/components/schemas/ShopWallet.BankAccountNumber"
+        accountName:
+          $ref: "#/components/schemas/ShopWallet.BankAccountName"
+        pin:
+          $ref: "#/components/schemas/ShopWallet.WalletPin"
+      description: "Yêu cầu rút tiền: tối thiểu 10.000đ và không vượt quá số dư khả dụng; xác thực bằng mã PIN ví."
+    ShopWallet.WithdrawalResult:
+      type: object
+      required:
+        - transactionId
+        - code
+        - amount
+        - status
+        - createdAt
+        - completedAt
+        - available
+        - payout
+      properties:
+        transactionId:
+          $ref: "#/components/schemas/BuyerAccount.AddressId"
+        code:
+          type: string
+        amount:
+          $ref: "#/components/schemas/OrderCommon.Vnd"
+        status:
+          $ref: "#/components/schemas/ShopWallet.TransactionStatus"
+        createdAt:
+          $ref: "#/components/schemas/Common.VietnamDateTime"
+        completedAt:
+          type: string
+          allOf:
+            - $ref: "#/components/schemas/Common.VietnamDateTime"
+          nullable: true
+        available:
+          allOf:
+            - $ref: "#/components/schemas/OrderCommon.Vnd"
+          description: Số dư khả dụng sau khi rút.
+        payout:
+          $ref: "#/components/schemas/ShopWallet.PayoutInfo"
+      description: "Kết quả rút tiền. Bản dev giả lập chuyển khoản tự động: giao dịch ThanhCong ngay, không có tiền thật được chuyển."
   securitySchemes:
     BearerAuth:
       type: http

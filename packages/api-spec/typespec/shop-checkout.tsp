@@ -185,6 +185,9 @@ model StoreNote {
 model PlaceOrderInput {
   checkoutId: CheckoutId;
   paymentMethod: PaymentMethod;
+  @doc("Mã PIN Ví Anhà 6 số, bắt buộc khi paymentMethod = Vi; bỏ qua với phương thức khác và không tính vào khóa chống ghi trùng. Chưa đặt PIN trả 409 WALLET_PIN_REQUIRED; sai PIN trả 400 WALLET_PIN_INVALID; sai 5 lần liên tiếp khóa 30 phút (409 WALLET_PIN_LOCKED).")
+  @pattern("^[0-9]{6}$")
+  walletPin?: string;
   @doc("Ghi chú riêng cho từng đơn shop (R-03).")
   @maxItems(100)
   storeNotes?: StoreNote[];
@@ -303,6 +306,6 @@ interface CheckoutOrders {
 
 @route("/api/v1/payments/vnpay/ipn")
 interface VnpayIpn {
-  @doc("IPN máy chủ VNPay gọi. Không dùng phiên người dùng; xác thực bằng chữ ký vnp_SecureHash. Xử lý idempotent. Thanh toán thất bại thì hủy đơn, trả tồn và đưa sản phẩm về giỏ (R-20).")
+  @doc("IPN máy chủ VNPay gọi. Không dùng phiên người dùng; xác thực bằng chữ ký vnp_SecureHash. Xử lý idempotent. vnp_TxnRef là ID đơn chính với thanh toán đơn hàng, hoặc mã giao dịch bắt đầu bằng NAP với nạp tiền Ví Anhà. Thanh toán đơn thất bại thì hủy đơn, trả tồn và đưa sản phẩm về giỏ (R-20); nạp ví thất bại thì giao dịch Nap chuyển ThatBai.")
   @get receive(...VnpayParams): VnpayIpnAck;
 }

@@ -80,7 +80,10 @@
       "quoteChangedReason": "giá, tồn kho, voucher hoặc phí giao vừa được cập nhật.",
       "alreadyPlaced": "Báo giá này đã được đặt thành đơn.",
       "expiresAt": "Báo giá hiệu lực đến {time}.",
-      "successWallet": "Đơn hàng đã được thanh toán bằng Ví Anhà."
+      "successWallet": "Đơn hàng đã được thanh toán bằng Ví Anhà.",
+      "walletPin": "Mã PIN Ví Anhà",
+      "walletPinHint": "Nhập mã PIN 6 số để xác nhận thanh toán bằng ví.",
+      "openWalletPin": "Mở Ví Anhà"
     },
     "addressForm": {
       "title": "Thêm địa chỉ mới",
@@ -354,7 +357,7 @@
       "balanceLabel": "Số dư Ví Anhà",
       "available": "Số dư khả dụng",
       "loading": "Đang tải số dư…",
-      "note": "Tiền hoàn của mọi đơn hàng được ghi có vào Ví Anhà. Bản hiện tại chỉ hỗ trợ xem số dư và thanh toán đơn bằng ví.",
+      "note": "Tiền hoàn của mọi đơn hàng được ghi có vào Ví Anhà. Nạp tiền qua VNPay sandbox; rút tiền đang giả lập, không chuyển tiền thật.",
       "status": {
         "HoatDong": "Đang hoạt động",
         "BiKhoa": "Đã khóa"
@@ -363,6 +366,8 @@
       "type": "Loại giao dịch",
       "allTypes": "Tất cả",
       "types": {
+        "Nap": "Nạp tiền",
+        "Rut": "Rút tiền",
         "ThanhToan": "Thanh toán đơn hàng",
         "HoanTien": "Hoàn tiền"
       },
@@ -379,6 +384,83 @@
         "DangXuLy": "Đang xử lý",
         "ThanhCong": "Thành công",
         "ThatBai": "Thất bại"
+      },
+      "payoutTo": "Về {bank} •••• {last4}",
+      "pinLocked": "Nhập sai mã PIN quá 5 lần. Thao tác cần PIN bị khóa đến {time}.",
+      "cancel": "Hủy",
+      "close": "Đóng",
+      "actions": {
+        "topUp": "Nạp tiền",
+        "withdraw": "Rút tiền",
+        "setPin": "Đặt mã PIN",
+        "changePin": "Đổi mã PIN"
+      },
+      "topUp": {
+        "title": "Nạp tiền vào Ví Anhà",
+        "description": "Bạn sẽ được chuyển sang VNPay để thanh toán. Số dư được cộng ngay khi VNPay xác nhận.",
+        "amount": "Số tiền nạp",
+        "range": "Số tiền nạp từ 10.000đ đến 50.000.000đ.",
+        "note": "Môi trường thử nghiệm VNPay sandbox: dùng thẻ test của VNPay, không trừ tiền thật.",
+        "submit": "Tiếp tục với VNPay",
+        "redirecting": "Đang chuyển sang VNPay…",
+        "untrusted": "Liên kết thanh toán không hợp lệ. Vui lòng thử lại."
+      },
+      "withdraw": {
+        "title": "Rút tiền về ngân hàng",
+        "description": "Số dư khả dụng: {available}",
+        "needPin": "Bạn cần đặt mã PIN ví trước khi rút tiền.",
+        "amount": "Số tiền rút",
+        "all": "Rút tất cả",
+        "bank": "Ngân hàng nhận",
+        "chooseBank": "Chọn ngân hàng",
+        "accountNumber": "Số tài khoản",
+        "accountName": "Tên chủ tài khoản",
+        "min": "Số tiền rút tối thiểu là 10.000đ.",
+        "insufficient": "Số dư ví không đủ để rút.",
+        "bankRequired": "Vui lòng chọn ngân hàng nhận.",
+        "accountNumberInvalid": "Số tài khoản gồm 6–19 chữ số.",
+        "accountNameInvalid": "Tên chủ tài khoản chỉ gồm chữ cái và khoảng trắng.",
+        "simulated": "Môi trường thử nghiệm: rút tiền được giả lập chuyển khoản thành công ngay, không có tiền thật được chuyển.",
+        "submit": "Rút tiền",
+        "pending": "Đang xử lý…",
+        "success": "Đã rút {amount}",
+        "successTo": "Chuyển về {bank} •••• {last4}",
+        "remaining": "Số dư còn lại: {available}"
+      },
+      "pin": {
+        "setTitle": "Đặt mã PIN ví",
+        "changeTitle": "Đổi mã PIN ví",
+        "description": "Mã PIN gồm 6 chữ số, dùng để xác nhận rút tiền và thanh toán bằng ví. Nhập sai 5 lần liên tiếp sẽ bị khóa 30 phút.",
+        "label": "Mã PIN",
+        "current": "Mã PIN hiện tại",
+        "new": "Mã PIN mới",
+        "confirm": "Nhập lại mã PIN mới",
+        "invalid": "Mã PIN gồm đúng 6 chữ số.",
+        "mismatch": "Mã PIN nhập lại không khớp.",
+        "submit": "Lưu mã PIN",
+        "saved": "Đã lưu mã PIN ví."
+      },
+      "topUpReturn": {
+        "title": "Kết quả nạp tiền",
+        "verifying": "Đang xác minh kết quả nạp tiền…",
+        "amount": "Số tiền nạp: {amount}",
+        "available": "Số dư hiện tại: {available}",
+        "backWallet": "Về Ví Anhà",
+        "status": {
+          "ThanhCong": "Nạp tiền thành công",
+          "DangXuLy": "Đang chờ xác nhận từ VNPay",
+          "ThatBai": "Nạp tiền không thành công"
+        }
+      },
+      "forgot": {
+        "link": "Quên mã PIN?",
+        "title": "Quên mã PIN ví",
+        "description": "Anhà sẽ gửi mã xác nhận 6 số tới email tài khoản của bạn. Mã có hiệu lực 10 phút.",
+        "send": "Gửi mã xác nhận",
+        "sent": "Đã gửi mã xác nhận tới email của bạn. Nhập mã và mã PIN mới.",
+        "resend": "Gửi lại mã",
+        "code": "Mã xác nhận",
+        "codeInvalid": "Mã xác nhận gồm 6 chữ số."
       }
     }
   }

@@ -17,6 +17,7 @@
         "NEXT_PUBLIC_SELLER_URL",
         "NEXT_PUBLIC_STOREFRONT_URL",
         "BACKEND_URL",
+        "LIVE_MEDIA_ORIGIN",
         "LOG_LEVEL"
       ],
       "outputs": [".next/**", "!.next/cache/**", "dist/**"]
@@ -27,6 +28,7 @@
         "NEXT_PUBLIC_SELLER_URL",
         "NEXT_PUBLIC_STOREFRONT_URL",
         "BACKEND_URL",
+        "LIVE_MEDIA_ORIGIN",
         "LOG_LEVEL",
         "PLAYWRIGHT_BASE_URL",
         "PLAYWRIGHT_SKIP_WEBSERVER"
@@ -61,6 +63,7 @@
         "NEXT_PUBLIC_SELLER_URL",
         "NEXT_PUBLIC_STOREFRONT_URL",
         "BACKEND_URL",
+        "LIVE_MEDIA_ORIGIN",
         "LOG_LEVEL",
         "PLAYWRIGHT_BASE_URL",
         "PLAYWRIGHT_SKIP_WEBSERVER"
@@ -75,6 +78,7 @@
         "NEXT_PUBLIC_SELLER_URL",
         "NEXT_PUBLIC_STOREFRONT_URL",
         "BACKEND_URL",
+        "LIVE_MEDIA_ORIGIN",
         "LOG_LEVEL"
       ]
     },

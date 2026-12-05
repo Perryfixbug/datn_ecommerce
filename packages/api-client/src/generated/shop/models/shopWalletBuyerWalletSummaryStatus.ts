@@ -6,7 +6,7 @@
  */
 
 /**
- * HoatDong hoặc BiKhoa. Ví bị khóa không được dùng thanh toán.
+ * HoatDong hoặc BiKhoa. Ví bị khóa không được dùng thanh toán, nạp hay rút.
  */
 export type ShopWalletBuyerWalletSummaryStatus =
   (typeof ShopWalletBuyerWalletSummaryStatus)[keyof typeof ShopWalletBuyerWalletSummaryStatus]

@@ -8,7 +8,12 @@ import {
 import { AnhaSelect } from "@shared/ui/components/anha-select"
 import { useInfiniteQuery } from "@tanstack/react-query"
 import { orderPath } from "@shared/ui/lib/public-refs"
-import { Wallet } from "lucide-react"
+import {
+  ArrowDownToLine,
+  ArrowUpFromLine,
+  KeyRound,
+  Wallet,
+} from "lucide-react"
 import { useTranslations } from "next-intl"
 import { useState } from "react"
 
@@ -21,7 +26,8 @@ import {
   readFailure,
 } from "./commerce-helpers"
 import type { WalletTransaction } from "./commerce-types"
-import { BackLink, LoadError, outlineButton } from "./commerce-ui"
+import { BackLink, LoadError, outlineButton, pillButton } from "./commerce-ui"
+import { type WalletAction, WalletActions } from "./wallet-actions"
 import {
   WALLET_TYPE_FILTERS,
   signedMoney,
@@ -29,7 +35,7 @@ import {
   type WalletFilter,
 } from "./wallet-helpers"
 
-// Ví Anhà của người mua (C-060): chỉ đọc số dư và lịch sử giao dịch.
+// Ví Anhà của người mua (C-060): số dư, lịch sử, nạp qua VNPay, rút tiền (giả lập) và mã PIN.
 
 type CommonKey = "apiUnavailable" | "unauthorized" | "forbidden" | "failed"
 
@@ -49,6 +55,7 @@ const input =
 export function BuyerWallet() {
   const t = useTranslations("commerce")
   const text = (key: CommonKey) => t(`common.${key}`)
+  const [action, setAction] = useState<WalletAction>()
   const [filter, setFilter] = useState<WalletFilter>({
     type: "",
     from: "",
@@ -111,8 +118,55 @@ export function BuyerWallet() {
             {t(`wallet.status.${summary.data.status}`)}
           </span>
         )}
+        {summary.data && (
+          <div className="flex w-full flex-wrap gap-3">
+            <button
+              type="button"
+              className={pillButton}
+              disabled={summary.data.status === "BiKhoa"}
+              onClick={() => setAction("topUp")}
+            >
+              <ArrowDownToLine size={16} aria-hidden className="mr-2" />
+              {t("wallet.actions.topUp")}
+            </button>
+            <button
+              type="button"
+              className={outlineButton}
+              disabled={summary.data.status === "BiKhoa"}
+              onClick={() => setAction("withdraw")}
+            >
+              <ArrowUpFromLine size={16} aria-hidden className="mr-2" />
+              {t("wallet.actions.withdraw")}
+            </button>
+            <button
+              type="button"
+              className="inline-flex h-11 items-center px-2 text-sm font-semibold text-[#247456] hover:underline"
+              onClick={() => setAction("pin")}
+            >
+              <KeyRound size={16} aria-hidden className="mr-2" />
+              {summary.data.pinSet
+                ? t("wallet.actions.changePin")
+                : t("wallet.actions.setPin")}
+            </button>
+          </div>
+        )}
+        {summary.data?.pinLockedUntil && (
+          <p role="alert" className="w-full text-xs text-[#b42318]">
+            {t("wallet.pinLocked", {
+              time: formatDateTime(summary.data.pinLockedUntil),
+            })}
+          </p>
+        )}
         <p className="w-full text-xs text-[#6b6863]">{t("wallet.note")}</p>
       </section>
+      {summary.data && (
+        <WalletActions
+          action={action}
+          summary={summary.data}
+          onClose={() => setAction(undefined)}
+          onOpen={setAction}
+        />
+      )}
 
       <section className="space-y-4">
         <h2 className="text-lg font-semibold">{t("wallet.history")}</h2>
@@ -240,6 +294,11 @@ function TransactionRow({ item }: { item: WalletTransaction }) {
           {[
             formatDateTime(item.createdAt),
             item.code && t("code", { code: item.code }),
+            item.payout &&
+              t("payoutTo", {
+                bank: item.payout.bankName,
+                last4: item.payout.accountLast4,
+              }),
             item.note,
           ]
             .filter(Boolean)

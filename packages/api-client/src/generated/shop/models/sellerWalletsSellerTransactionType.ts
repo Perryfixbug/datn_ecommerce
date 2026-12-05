@@ -6,11 +6,12 @@
  */
 
 /**
- * NhanTien: giải ngân đơn shop khi đơn chuyển DaNhan (ghi có), số tiền đã trừ phí sàn; không có giao dịch phí sàn riêng (R-22). Mỗi đơn shop có tối đa một giao dịch NhanTien.
+ * NhanTien: giải ngân đơn shop khi đơn chuyển DaNhan (ghi có), số tiền đã trừ phí sàn; không có giao dịch phí sàn riêng (R-22). Mỗi đơn shop có tối đa một giao dịch NhanTien. Rut: rút tiền về ngân hàng (ghi nợ).
  */
 export type SellerWalletsSellerTransactionType =
   (typeof SellerWalletsSellerTransactionType)[keyof typeof SellerWalletsSellerTransactionType]
 
 export const SellerWalletsSellerTransactionType = {
   NhanTien: "NhanTien",
+  Rut: "Rut",
 } as const

@@ -20,7 +20,7 @@ Các quyết định mới nhất nằm trong [biên bản review 29/11/2026](sh
 
 ## Tổng quan tiến độ
 
-**56/70 mã đã triển khai.** Có 4 mã livestream hoãn, 3 mã bỏ khỏi thiết kế (S-041, S-042, S-053) và 7 mã ví ngoài phạm vi dev. Không còn mã ở trạng thái **CHƯA LÀM**, **CÓ HỢP ĐỒNG** hoặc **CẦN XÁC NHẬN**.
+**60/70 mã đã triển khai.** Có 3 mã bỏ khỏi thiết kế (S-041, S-042, S-053) và 7 mã ví ngoài phạm vi dev. Không còn mã ở trạng thái **CHƯA LÀM**, **CÓ HỢP ĐỒNG** hoặc **CẦN XÁC NHẬN**.
 
 | Mã          | Phạm vi                         | Đã làm | Có hợp đồng | Cần xác nhận | Hoãn | Bỏ/ngoài phạm vi dev |
 | ----------- | ------------------------------- | -----: | ----------: | -----------: | ---: | -------------------: |
@@ -33,9 +33,9 @@ Các quyết định mới nhất nằm trong [biên bản review 29/11/2026](sh
 | S-038–S-044 | Thông báo và yêu cầu hỗ trợ     |      5 |           0 |            0 |    0 |                    2 |
 | S-045–S-051 | Doanh thu và thống kê           |      7 |           0 |            0 |    0 |                    0 |
 | S-052–S-062 | Marketing                       |      6 |           0 |            0 |    4 |                    1 |
-| S-063–S-070 | Ví điện tử có điều kiện         |      1 |           0 |            0 |    0 |                    7 |
+| S-063–S-070 | Ví điện tử có điều kiện         |      4 |           0 |            0 |    0 |                    4 |
 
-Điểm nghiệp vụ còn mở ảnh hưởng Seller: tỷ lệ phí sàn khi giải ngân (R-22; thực nhận đã trừ phí sàn, không có giao dịch phí riêng), cơ chế đếm thời gian cho các mốc tự chuyển trạng thái (R-13) và dịch vụ stream cho livestream (R-18).
+Điểm nghiệp vụ còn mở ảnh hưởng Seller: tỷ lệ phí sàn khi giải ngân (R-22; thực nhận đã trừ phí sàn, không có giao dịch phí riêng), cơ chế đếm thời gian cho các mốc tự chuyển trạng thái (R-13). Livestream dùng MediaMTX tự vận hành (R-26).
 
 ## Mức kiểm chứng
 
@@ -146,10 +146,10 @@ Các quyết định mới nhất nằm trong [biên bản review 29/11/2026](sh
 | [S-052 Tạo voucher](seller/S052-create-voucher.md)                                | `POST /api/v1/seller/stores/{storeId}/vouchers`<br>`GET /api/v1/seller/stores/{storeId}/vouchers`<br>`GET /api/v1/seller/stores/{storeId}/vouchers/{voucherId}`           | **ĐÃ LÀM**           |
 | [S-053 Cập nhật voucher](seller/S053-update-voucher.md)                           | Không có (bỏ theo R-21: kết thúc rồi tạo voucher mới)                                                                                                                     | **BỎ KHỎI THIẾT KẾ** |
 | [S-054 Kết thúc voucher](seller/S054-end-voucher.md)                              | `POST /api/v1/seller/stores/{storeId}/vouchers/{voucherId}/end`                                                                                                           | **ĐÃ LÀM**           |
-| [S-055 Thiết lập, bắt đầu livestream](seller/S055-start-livestream.md)            | Không có (hoãn theo R-18; đề xuất cũ `POST /api/v1/seller/stores/{storeId}/livestreams`, `…/livestreams/{streamId}/start`)                                                | **HOÃN**             |
-| [S-056 Gắn sản phẩm livestream](seller/S056-pin-livestream-products.md)           | Không có (hoãn theo R-18; đề xuất cũ `PUT /api/v1/seller/stores/{storeId}/livestreams/{streamId}/products`)                                                               | **HOÃN**             |
-| [S-057 Quản lý bình luận livestream](seller/S057-moderate-livestream-comments.md) | Không có (hoãn theo R-18; đề xuất cũ `GET …/livestreams/{streamId}/comments`, `POST …/comments/{commentId}/hide`)                                                         | **HOÃN**             |
-| [S-058 Kết thúc livestream](seller/S058-end-livestream.md)                        | Không có (hoãn theo R-18; đề xuất cũ `POST /api/v1/seller/stores/{storeId}/livestreams/{streamId}/end`)                                                                   | **HOÃN**             |
+| [S-055 Thiết lập, bắt đầu livestream](seller/S055-start-livestream.md)            | `POST /api/v1/seller/stores/{storeId}/livestreams`<br>`GET …/livestreams/{streamId}/ingest`<br>`POST …/livestreams/{streamId}/start`                                      | **ĐÃ LÀM**           |
+| [S-056 Gắn sản phẩm livestream](seller/S056-pin-livestream-products.md)           | `PUT /api/v1/seller/stores/{storeId}/livestreams/{streamId}/products`                                                                                                     | **ĐÃ LÀM**           |
+| [S-057 Quản lý bình luận livestream](seller/S057-moderate-livestream-comments.md) | `GET …/livestreams/{streamId}/comments`<br>`POST …/comments/{commentId}/hide`                                                                                             | **ĐÃ LÀM**           |
+| [S-058 Kết thúc livestream](seller/S058-end-livestream.md)                        | `POST /api/v1/seller/stores/{storeId}/livestreams/{streamId}/end`                                                                                                         | **ĐÃ LÀM**           |
 | [S-059 Đăng video ngắn](seller/S059-create-post.md)                               | `POST /api/v1/seller/stores/{storeId}/short-videos`<br>`GET /api/v1/seller/stores/{storeId}/short-videos`<br>`GET /api/v1/seller/stores/{storeId}/short-videos/{videoId}` | **ĐÃ LÀM**           |
 | [S-060 Cập nhật video ngắn](seller/S060-update-post.md)                           | `PATCH /api/v1/seller/stores/{storeId}/short-videos/{videoId}`                                                                                                            | **ĐÃ LÀM**           |
 | [S-061 Gỡ video ngắn](seller/S061-delete-post.md)                                 | `DELETE /api/v1/seller/stores/{storeId}/short-videos/{videoId}`                                                                                                           | **ĐÃ LÀM**           |
@@ -157,15 +157,15 @@ Các quyết định mới nhất nằm trong [biên bản review 29/11/2026](sh
 
 ## 10. Ví điện tử có điều kiện
 
-Bản dev chỉ mở S-064 ở chế độ xem số dư khả dụng, tiền tạm giữ và lịch sử đối soát; chưa có ví thì trả số dư 0 (R-22). S-063 và S-065–S-070 nằm ngoài phạm vi dev. [Quyết định R-09](shop-seller-alignment.md#quyết-định-sau-review-ngày-29112026)
+Bản dev mở S-064 (số dư khả dụng, tiền tạm giữ và lịch sử đối soát; chưa có ví thì trả số dư 0, R-22), S-067 rút số dư khả dụng, S-068 đặt/đổi mã PIN và S-069 khôi phục PIN qua mã email. Rút tiền xác thực bằng PIN 6 số, nhập tài khoản nhận mỗi lần rút và được giả lập chuyển khoản thành công ngay; tiền tạm giữ không rút được. S-063, S-065, S-066 và S-070 nằm ngoài phạm vi dev. [Quyết định R-09](shop-seller-alignment.md#quyết-định-sau-review-ngày-29112026)
 
-| Mã và chức năng                                                 | Method/path                                                             | Trạng thái            |
-| --------------------------------------------------------------- | ----------------------------------------------------------------------- | --------------------- |
-| [S-063 Kích hoạt ví](seller/S063-activate-wallet.md)            | —                                                                       | **NGOÀI PHẠM VI DEV** |
-| [S-064 Xem số dư, lịch sử giao dịch](seller/S064-get-wallet.md) | `GET /api/v1/seller/wallet`<br>`GET /api/v1/seller/wallet/transactions` | **ĐÃ LÀM**            |
-| [S-065 Liên kết ngân hàng](seller/S065-link-bank-account.md)    | —                                                                       | **NGOÀI PHẠM VI DEV** |
-| [S-066 Nạp tiền](seller/S066-deposit-wallet.md)                 | —                                                                       | **NGOÀI PHẠM VI DEV** |
-| [S-067 Rút tiền](seller/S067-withdraw-wallet.md)                | —                                                                       | **NGOÀI PHẠM VI DEV** |
-| [S-068 Đổi PIN](seller/S068-change-wallet-pin.md)               | —                                                                       | **NGOÀI PHẠM VI DEV** |
-| [S-069 Khôi phục PIN](seller/S069-reset-wallet-pin.md)          | —                                                                       | **NGOÀI PHẠM VI DEV** |
-| [S-070 Chủ động khóa ví](seller/S070-lock-wallet.md)            | —                                                                       | **NGOÀI PHẠM VI DEV** |
+| Mã và chức năng                                                 | Method/path                                                                         | Trạng thái            |
+| --------------------------------------------------------------- | ----------------------------------------------------------------------------------- | --------------------- |
+| [S-063 Kích hoạt ví](seller/S063-activate-wallet.md)            | —                                                                                   | **NGOÀI PHẠM VI DEV** |
+| [S-064 Xem số dư, lịch sử giao dịch](seller/S064-get-wallet.md) | `GET /api/v1/seller/wallet`<br>`GET /api/v1/seller/wallet/transactions`             | **ĐÃ LÀM**            |
+| [S-065 Liên kết ngân hàng](seller/S065-link-bank-account.md)    | —                                                                                   | **NGOÀI PHẠM VI DEV** |
+| [S-066 Nạp tiền](seller/S066-deposit-wallet.md)                 | —                                                                                   | **NGOÀI PHẠM VI DEV** |
+| [S-067 Rút tiền](seller/S067-withdraw-wallet.md)                | `POST /api/v1/seller/wallet/withdrawals` (giả lập chuyển khoản)                     | **ĐÃ LÀM**            |
+| [S-068 Đổi PIN](seller/S068-change-wallet-pin.md)               | `PUT /api/v1/seller/wallet/pin`                                                     | **ĐÃ LÀM**            |
+| [S-069 Khôi phục PIN](seller/S069-reset-wallet-pin.md)          | `POST /api/v1/seller/wallet/pin/recovery`<br>`POST /api/v1/seller/wallet/pin/reset` | **ĐÃ LÀM**            |
+| [S-070 Chủ động khóa ví](seller/S070-lock-wallet.md)            | —                                                                                   | **NGOÀI PHẠM VI DEV** |

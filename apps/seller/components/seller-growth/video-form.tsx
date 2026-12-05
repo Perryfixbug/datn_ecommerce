@@ -100,7 +100,7 @@ function VideoEditLoader({
   )
 }
 
-type ProductLabel = { name: string; imageUrl: string | null }
+export type ProductLabel = { name: string; imageUrl: string | null }
 
 function Field({
   id,
@@ -417,14 +417,20 @@ function VideoForm({
   )
 }
 
-/** Chọn tối đa 6 sản phẩm của cửa hàng; sản phẩm bị khóa không gắn được. */
-function ProductPicker({
+/**
+ * Chọn sản phẩm của cửa hàng (mặc định tối đa 6 cho video ngắn); sản phẩm bị khóa
+ * không gắn được. Livestream truyền giới hạn riêng và chặn thêm sản phẩm đang ẩn.
+ */
+export function ProductPicker({
   storeId,
   selected,
   labels,
   error,
   serverError,
   onToggle,
+  max = MAX_VIDEO_PRODUCTS,
+  idPrefix = "video",
+  blockedLabel,
 }: {
   storeId: string
   selected: string[]
@@ -432,6 +438,10 @@ function ProductPicker({
   error?: FormErrorCode
   serverError?: string
   onToggle: (productId: string, label: ProductLabel) => void
+  max?: number
+  idPrefix?: string
+  /** Nhãn lý do không chọn được theo trạng thái; null là chọn được. */
+  blockedLabel?: (status: string) => string | null
 }) {
   const t = useTranslations("sellerGrowth.videoForm")
   const [searchDraft, setSearchDraft] = useState("")
@@ -442,14 +452,16 @@ function ProductPicker({
     { query: { placeholderData: keepPreviousData } }
   )
   const items = query.data?.items
-  const full = selected.length >= MAX_VIDEO_PRODUCTS
+  const full = selected.length >= max
+  const blocked = (status: string) =>
+    blockedLabel ? blockedLabel(status) : status === "Khoa" ? t("locked") : null
 
   return (
     <SellerCard
       title={t("products")}
       description={t("productsHint", {
         count: selected.length,
-        max: MAX_VIDEO_PRODUCTS,
+        max,
       })}
     >
       {selected.length > 0 && (
@@ -477,7 +489,7 @@ function ProductPicker({
         </ul>
       )}
       <FieldMessage
-        id="video-productIds-error"
+        id={`${idPrefix}-productIds-error`}
         code={error}
         message={serverError}
       />
@@ -514,8 +526,8 @@ function ProductPicker({
         <ul className="grid max-h-80 gap-2 overflow-y-auto sm:grid-cols-2">
           {items.map((product) => {
             const checked = selected.includes(product.productId)
-            const locked = product.status === "Khoa"
-            const disabled = locked || (!checked && full)
+            const reason = blocked(product.status)
+            const disabled = (reason !== null && !checked) || (!checked && full)
             return (
               <li key={product.productId}>
                 <label
@@ -543,10 +555,8 @@ function ProductPicker({
                     <span className="block truncate font-medium">
                       {product.name}
                     </span>
-                    {locked && (
-                      <span className="text-xs text-[#b42318]">
-                        {t("locked")}
-                      </span>
+                    {reason && (
+                      <span className="text-xs text-[#b42318]">{reason}</span>
                     )}
                   </span>
                 </label>

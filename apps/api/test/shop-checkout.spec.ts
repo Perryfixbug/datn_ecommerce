@@ -1,4 +1,5 @@
 import "reflect-metadata"
+import { PasswordService } from "../src/modules/auth/password.service.js"
 import type { INestApplication } from "@nestjs/common"
 import request from "supertest"
 import {
@@ -35,6 +36,7 @@ import {
   SELLER,
   VNPAY_SECRET,
   VNPAY_URL,
+  walletProviders,
   createShopApp,
   seed,
 } from "./shop-test-app.js"
@@ -178,6 +180,7 @@ describe("API checkout người mua (C-030–C-037)", () => {
         VnpayConfigService,
         VnpayPaymentService,
         OrderLifecycleService,
+        ...walletProviders,
       ],
       {
         VNPAY_TMN_CODE: "TMNTEST",
@@ -620,15 +623,46 @@ describe("API checkout người mua (C-030–C-037)", () => {
     expect(fake.table("phienThanhToan")[0]!.idDonHang).toBeNull()
   })
 
-  it("thanh toán Ví Anhà ghi nợ một lần; số dư thiếu trả báo giá mới không có Vi", async () => {
+  it("thanh toán Ví Anhà cần PIN, ghi nợ một lần; số dư thiếu trả báo giá mới không có Vi", async () => {
     const { body: quote } = await preview({
       cartItemIds: ["1001"],
       addressId: "20",
     })
+    const noPinSet = await place({
+      checkoutId: quote.checkoutId,
+      paymentMethod: "Vi",
+      walletPin: "123456",
+    }).expect(409)
+    expect(noPinSet.body.error.code).toBe("WALLET_PIN_REQUIRED")
+    fake.table("viDienTu")[0]!.maPinHash = await new PasswordService().hash(
+      "123456"
+    )
+    fake.table("viDienTu")[0]!.soLanNhapSaiPin = 0
+    const missing = await place({
+      checkoutId: quote.checkoutId,
+      paymentMethod: "Vi",
+    }).expect(400)
+    expect(missing.body.error.code).toBe("VALIDATION_ERROR")
+    await place({
+      checkoutId: quote.checkoutId,
+      paymentMethod: "Vi",
+      walletPin: "12345",
+    }).expect(400)
+    const wrong = await place({
+      checkoutId: quote.checkoutId,
+      paymentMethod: "Vi",
+      walletPin: "000000",
+    }).expect(400)
+    expect(wrong.body.error.code).toBe("WALLET_PIN_INVALID")
+    expect(fake.table("viDienTu")[0]!.soLanNhapSaiPin).toBe(1)
+    expect(fake.table("donHang")).toHaveLength(0)
+
     const paid = await place({
       checkoutId: quote.checkoutId,
       paymentMethod: "Vi",
+      walletPin: "123456",
     }).expect(201)
+    expect(fake.table("viDienTu")[0]!.soLanNhapSaiPin).toBe(0)
     expect(paid.body).toMatchObject({
       paymentStatus: "ThanhCong",
       paymentUrl: null,
@@ -641,9 +675,12 @@ describe("API checkout người mua (C-030–C-037)", () => {
         idCuaHang: null,
       }),
     ])
-    await place({ checkoutId: quote.checkoutId, paymentMethod: "Vi" }).expect(
-      201
-    )
+    // Gửi lặp cùng khóa trả kết quả cũ; PIN không thuộc khóa chống ghi trùng.
+    await place({
+      checkoutId: quote.checkoutId,
+      paymentMethod: "Vi",
+      walletPin: "999999",
+    }).expect(201)
     expect(fake.table("viDienTu")[0]!.soDu).toBe("950000")
 
     const { body: second } = await preview({
@@ -652,13 +689,21 @@ describe("API checkout người mua (C-030–C-037)", () => {
     })
     fake.table("viDienTu")[0]!.soDu = "10"
     const short = await place(
-      { checkoutId: second.checkoutId, paymentMethod: "Vi" },
+      {
+        checkoutId: second.checkoutId,
+        paymentMethod: "Vi",
+        walletPin: "123456",
+      },
       "key-eeeeeeeeeeeeeeee"
     ).expect(409)
     expect(short.body.error.code).toBe("WALLET_INSUFFICIENT")
     expect(short.body.quote.methods).toEqual(["COD", "QR"])
     const notOffered = await place(
-      { checkoutId: second.checkoutId, paymentMethod: "Vi" },
+      {
+        checkoutId: second.checkoutId,
+        paymentMethod: "Vi",
+        walletPin: "123456",
+      },
       "key-ffffffffffffffff"
     ).expect(400)
     expect(notOffered.body.error.code).toBe("VALIDATION_ERROR")
@@ -793,5 +838,53 @@ describe("API checkout người mua (C-030–C-037)", () => {
     expect(fake.table("thongBao")).toEqual([
       expect.objectContaining({ idNguoiDung: SELLER, loaiDoiTuong: "order" }),
     ])
+  })
+
+  it("IPN VNPay với mã NAP ghi nhận nạp Ví Anhà, không đụng tới đơn hàng", async () => {
+    fake.tables.giaoDichVi = [
+      {
+        idGiaoDich: 501n,
+        maGiaoDich: "NAPTEST1",
+        idNguoiDung: BUYER_A,
+        idDonHang: null,
+        idCuaHang: null,
+        loai: "Nap",
+        soTien: "150000",
+        trangThai: "DangXuLy",
+        thoiGian: new Date(),
+        thoiGianHoanTat: null,
+        ghiChu: null,
+      },
+    ]
+    const ipn = (params: Record<string, string>) =>
+      http()
+        .get("/api/v1/payments/vnpay/ipn")
+        .query({ ...params, vnp_SecureHash: vnpaySign(params, VNPAY_SECRET) })
+    const params = {
+      vnp_TxnRef: "NAPTEST1",
+      vnp_Amount: "15000000",
+      vnp_ResponseCode: "00",
+      vnp_TransactionStatus: "00",
+      vnp_TransactionNo: "16000001",
+    }
+    expect(
+      (await ipn({ ...params, vnp_Amount: "1" }).expect(200)).body.RspCode
+    ).toBe("04")
+    expect(
+      (await ipn({ ...params, vnp_TxnRef: "NAPKHONGCO" }).expect(200)).body
+        .RspCode
+    ).toBe("01")
+    expect((await ipn(params).expect(200)).body.RspCode).toBe("00")
+    expect(fake.table("giaoDichVi")[0]).toMatchObject({
+      trangThai: "ThanhCong",
+      maThamChieuNganHang: "16000001",
+    })
+    expect(
+      fake.table("viDienTu").find((row) => row.idNguoiDung === BUYER_A)!.soDu
+    ).toBe("1150000")
+    expect((await ipn(params).expect(200)).body.RspCode).toBe("02")
+    expect(
+      fake.table("viDienTu").find((row) => row.idNguoiDung === BUYER_A)!.soDu
+    ).toBe("1150000")
   })
 })

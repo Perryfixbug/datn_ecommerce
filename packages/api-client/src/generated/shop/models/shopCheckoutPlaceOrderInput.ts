@@ -12,6 +12,11 @@ export interface ShopCheckoutPlaceOrderInput {
   checkoutId: ShopCheckoutCheckoutId
   paymentMethod: OrderCommonPaymentMethod
   /**
+   * Mã PIN Ví Anhà 6 số, bắt buộc khi paymentMethod = Vi; bỏ qua với phương thức khác và không tính vào khóa chống ghi trùng. Chưa đặt PIN trả 409 WALLET_PIN_REQUIRED; sai PIN trả 400 WALLET_PIN_INVALID; sai 5 lần liên tiếp khóa 30 phút (409 WALLET_PIN_LOCKED).
+   * @pattern ^[0-9]{6}$
+   */
+  walletPin?: string
+  /**
    * Ghi chú riêng cho từng đơn shop (R-03).
    * @maxItems 100
    */

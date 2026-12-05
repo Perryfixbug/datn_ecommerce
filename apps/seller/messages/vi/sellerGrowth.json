@@ -131,7 +131,7 @@
       "held": "Tiền tạm giữ",
       "heldHint": "Đơn đã thanh toán nhưng chưa giải ngân",
       "lockedNotice": "Ví đang bị khóa, giao dịch mới tạm dừng.",
-      "viewOnly": "Ví người bán ở chế độ xem: tiền bán hàng được giải ngân tự động khi đơn hoàn tất.",
+      "viewOnly": "Tiền bán hàng được giải ngân tự động khi đơn hoàn tất. Rút tiền đang giả lập, không chuyển tiền thật.",
       "history": "Lịch sử giao dịch",
       "historyTotal": "{count} giao dịch",
       "scopeLabel": "Phạm vi gian hàng",
@@ -151,13 +151,71 @@
         "time": "Thời gian"
       },
       "types": {
-        "NhanTien": "Nhận tiền bán hàng"
+        "NhanTien": "Nhận tiền bán hàng",
+        "Rut": "Rút tiền"
       },
       "content": "Đơn {order}",
       "statuses": {
         "DangXuLy": "Đang xử lý",
         "ThanhCong": "Thành công",
         "ThatBai": "Thất bại"
+      },
+      "payoutTo": "Rút về {bank} •••• {last4}",
+      "pinLocked": "Nhập sai mã PIN quá 5 lần. Thao tác cần PIN bị khóa đến {time}.",
+      "cancel": "Hủy",
+      "close": "Đóng",
+      "actions": {
+        "withdraw": "Rút tiền",
+        "setPin": "Đặt mã PIN",
+        "changePin": "Đổi mã PIN"
+      },
+      "withdraw": {
+        "title": "Rút tiền về ngân hàng",
+        "description": "Số dư khả dụng: {available}. Tiền tạm giữ chưa rút được.",
+        "needPin": "Bạn cần đặt mã PIN ví trước khi rút tiền.",
+        "amount": "Số tiền rút",
+        "all": "Rút tất cả",
+        "bank": "Ngân hàng nhận",
+        "chooseBank": "Chọn ngân hàng",
+        "accountNumber": "Số tài khoản",
+        "accountName": "Tên chủ tài khoản",
+        "min": "Số tiền rút tối thiểu là 10.000đ.",
+        "insufficient": "Số dư ví không đủ để rút.",
+        "bankRequired": "Vui lòng chọn ngân hàng nhận.",
+        "accountNumberInvalid": "Số tài khoản gồm 6–19 chữ số.",
+        "accountNameInvalid": "Tên chủ tài khoản chỉ gồm chữ cái và khoảng trắng.",
+        "simulated": "Môi trường thử nghiệm: rút tiền được giả lập chuyển khoản thành công ngay, không có tiền thật được chuyển.",
+        "submit": "Rút tiền",
+        "pending": "Đang xử lý…",
+        "failed": "Không rút được tiền. Vui lòng thử lại.",
+        "success": "Đã rút {amount}",
+        "successTo": "Chuyển về {bank} •••• {last4}",
+        "remaining": "Số dư còn lại: {available}"
+      },
+      "pin": {
+        "setTitle": "Đặt mã PIN ví",
+        "changeTitle": "Đổi mã PIN ví",
+        "description": "Mã PIN gồm 6 chữ số, dùng để xác nhận rút tiền. Nhập sai 5 lần liên tiếp sẽ bị khóa 30 phút.",
+        "label": "Mã PIN",
+        "current": "Mã PIN hiện tại",
+        "new": "Mã PIN mới",
+        "confirm": "Nhập lại mã PIN mới",
+        "invalid": "Mã PIN gồm đúng 6 chữ số.",
+        "mismatch": "Mã PIN nhập lại không khớp.",
+        "submit": "Lưu mã PIN",
+        "failed": "Không lưu được mã PIN. Vui lòng thử lại.",
+        "saved": "Đã lưu mã PIN ví."
+      },
+      "forgot": {
+        "link": "Quên mã PIN?",
+        "title": "Quên mã PIN ví",
+        "description": "Anhà sẽ gửi mã xác nhận 6 số tới email tài khoản của bạn. Mã có hiệu lực 10 phút.",
+        "send": "Gửi mã xác nhận",
+        "sent": "Đã gửi mã xác nhận tới email của bạn. Nhập mã và mã PIN mới.",
+        "resend": "Gửi lại mã",
+        "code": "Mã xác nhận",
+        "codeInvalid": "Mã xác nhận gồm 6 chữ số.",
+        "failed": "Không gửi được mã xác nhận. Vui lòng thử lại."
       }
     },
     "marketing": {
@@ -301,6 +359,137 @@
       "created": "Đã đăng video.",
       "updated": "Đã lưu video.",
       "failed": "Không thể lưu video."
+    },
+    "livestreams": {
+      "title": "Livestream",
+      "description": "Phát trực tiếp giới thiệu sản phẩm. Người xem chọn chất lượng 720p hoặc 480p.",
+      "create": "Tạo phiên live",
+      "openRoom": "Mở phòng điều khiển",
+      "openNotice": "Phiên “{title}” chưa kết thúc. Hãy kết thúc phiên này trước khi tạo phiên mới.",
+      "history": "Lịch sử phiên live",
+      "empty": "Chưa có phiên livestream nào.",
+      "status": {
+        "ChuanBi": "Chuẩn bị",
+        "DangPhat": "Đang phát",
+        "DaKetThuc": "Đã kết thúc"
+      },
+      "source": {
+        "OBS": "Phát bằng OBS",
+        "Camera": "Phát bằng camera"
+      },
+      "startedAt": "Bắt đầu {date}",
+      "createdAt": "Tạo lúc {date}",
+      "duration": "Thời lượng {value}",
+      "peakViewers": "{count} người xem cao nhất",
+      "comments": "{count} bình luận"
+    },
+    "livestreamForm": {
+      "title": "Tạo phiên livestream",
+      "description": "Nhập thông tin phiên, chọn cách phát và sản phẩm muốn giới thiệu.",
+      "back": "Quay lại livestream",
+      "content": "Thông tin phiên",
+      "titleLabel": "Tiêu đề",
+      "cover": "Ảnh bìa",
+      "coverHint": "Ảnh ngang 16:9 hiển thị khi người xem tìm phiên live.",
+      "source": "Cách phát",
+      "sources": {
+        "Camera": {
+          "label": "Camera trên trình duyệt",
+          "hint": "Phát ngay từ webcam hoặc camera điện thoại, không cần cài phần mềm."
+        },
+        "OBS": {
+          "label": "OBS hoặc phần mềm phát",
+          "hint": "Dùng Server URL và Stream key để phát từ OBS Studio."
+        }
+      },
+      "qualityNote": "Phát ở 720p; người xem tự chọn 720p hoặc 480p.",
+      "tooManyProducts": "Chỉ chọn tối đa {max} sản phẩm.",
+      "productBlocked": {
+        "Khoa": "Sản phẩm bị khóa",
+        "An": "Sản phẩm đang ẩn"
+      },
+      "cancel": "Hủy",
+      "submit": "Tạo phiên",
+      "created": "Đã tạo phiên livestream.",
+      "failed": "Không thể tạo phiên livestream."
+    },
+    "livestreamRoom": {
+      "title": "Phòng điều khiển livestream",
+      "back": "Quay lại livestream",
+      "status": {
+        "ChuanBi": "Chuẩn bị",
+        "DangPhat": "Đang phát",
+        "DaKetThuc": "Đã kết thúc"
+      },
+      "source": {
+        "OBS": "Phát bằng OBS",
+        "Camera": "Phát bằng camera"
+      },
+      "viewers": "{count} người đang xem",
+      "duration": "Đã phát {value}",
+      "end": "Kết thúc live",
+      "confirmEndTitle": "Kết thúc phiên livestream?",
+      "confirmEndBody": "Luồng phát sẽ bị ngắt và stream key được đổi mới. Người xem không còn xem được phiên này.",
+      "endedToast": "Đã kết thúc phiên livestream.",
+      "endFailed": "Không thể kết thúc phiên livestream.",
+      "endedNotice": "Phiên đã kết thúc · {peak} người xem cao nhất · {comments} bình luận.",
+      "started": "Phiên livestream đã mở cho người xem.",
+      "startFailed": "Không thể bắt đầu phiên livestream.",
+      "obs": {
+        "title": "Phát bằng OBS",
+        "server": "Server URL",
+        "key": "Stream key",
+        "keyHint": "Giữ bí mật stream key. Key được đổi mới sau mỗi phiên.",
+        "showKey": "Hiện",
+        "hideKey": "Ẩn",
+        "copy": "Sao chép",
+        "copied": "Đã sao chép.",
+        "copyFailed": "Không sao chép được, hãy chọn và sao chép thủ công.",
+        "settingsTitle": "Cấu hình OBS gợi ý",
+        "settingResolution": "Độ phân giải {width}×{height}, {fps} fps",
+        "settingBitrate": "Bitrate CBR {kbps} kbps",
+        "settingProfile": "x264, profile baseline, tắt B-frame (bframes=0); âm thanh AAC hoặc Opus",
+        "settingKeyframe": "Keyframe interval 2 giây",
+        "startHint": "Bấm “Start Streaming” trong OBS, đợi vài giây rồi bấm bắt đầu để mở phiên cho người xem.",
+        "start": "Bắt đầu",
+        "onAir": "Đang phát. Người xem đã thấy phiên của bạn."
+      },
+      "camera": {
+        "title": "Phát bằng camera",
+        "preview": "Xem trước camera",
+        "off": "Camera đang tắt",
+        "onAir": "Đang phát",
+        "enable": "Bật camera",
+        "goLive": "Phát trực tiếp",
+        "pause": "Tạm dừng phát",
+        "cameraDevice": "Camera",
+        "micDevice": "Micro",
+        "hint": "Phát 1280×720 qua WebRTC. Giữ tab này mở trong suốt buổi live.",
+        "unsupported": "Trình duyệt không hỗ trợ phát trực tiếp. Hãy dùng Chrome, Edge, Firefox hoặc Safari bản mới.",
+        "permission": "Không mở được camera hoặc micro. Hãy cho phép quyền truy cập rồi thử lại.",
+        "startFailed": "Không phát được lên máy chủ livestream. Vui lòng thử lại."
+      },
+      "products": {
+        "title": "Sản phẩm trong phiên",
+        "hint": "{count}/{max} sản phẩm · ghim một sản phẩm để người xem thấy nổi bật",
+        "add": "Thêm sản phẩm",
+        "closePicker": "Đóng",
+        "empty": "Chưa có sản phẩm nào trong phiên.",
+        "pinned": "Đang ghim",
+        "hidden": "Không còn hiển thị với người xem",
+        "pin": "Ghim {name}",
+        "unpin": "Bỏ ghim {name}",
+        "remove": "Bỏ {name} khỏi phiên",
+        "failed": "Không thể cập nhật sản phẩm."
+      },
+      "comments": {
+        "title": "Bình luận",
+        "loading": "Đang tải bình luận…",
+        "empty": "Chưa có bình luận.",
+        "hide": "Ẩn bình luận của {name}",
+        "hiddenLabel": "(đã ẩn)",
+        "hideFailed": "Không thể ẩn bình luận."
+      }
     }
   }
 }
