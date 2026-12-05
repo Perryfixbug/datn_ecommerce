@@ -15,8 +15,8 @@ import { ConfigService } from "@nestjs/config"
 // - MEDIA_SECRET: secret của hook xác thực và mật khẩu tài khoản chuyển mã nội bộ.
 
 /** Tên luồng trong MediaMTX theo phiên: gốc của người bán và hai luồng cho người xem. */
-export const livePath = (id: bigint) => `live${id}`
-export const PUBLISH_USER = "anha"
+const livePath = (id: bigint) => `live${id}`
+const PUBLISH_USER = "anha"
 export const TRANSCODER_USER = "transcoder"
 
 export type MediaStreamState = {

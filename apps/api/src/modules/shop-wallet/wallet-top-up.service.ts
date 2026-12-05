@@ -22,9 +22,9 @@ import { nextId, toSecond, vnd } from "../shop-orders/order-values.js"
 // Nạp tiền Ví Anhà người mua qua VNPay sandbox. vnp_TxnRef là mã giao dịch (tiền tố NAP)
 // để IPN dùng chung với thanh toán đơn hàng (vnp_TxnRef là ID đơn dạng số).
 
-export const TOP_UP_PREFIX = "NAP"
-export const MIN_TOP_UP = 10_000n
-export const MAX_TOP_UP = 50_000_000n
+const TOP_UP_PREFIX = "NAP"
+const MIN_TOP_UP = 10_000n
+const MAX_TOP_UP = 50_000_000n
 // Phiên quá hạn thêm thời gian chờ IPN đến muộn rồi mới coi là thất bại.
 const STALE_AFTER_MS = VNPAY_PAYMENT_TTL_MS + 15 * 60_000
 

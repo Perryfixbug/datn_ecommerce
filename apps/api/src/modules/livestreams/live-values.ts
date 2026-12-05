@@ -16,8 +16,6 @@ export type LiveProduct = z.infer<
 >["products"][number]
 type Db = Pick<Prisma.TransactionClient, "sanPham" | "bienThe" | "nguoiDung">
 
-/** Tối đa sản phẩm mỗi phiên (thuTu 0–19). */
-export const MAX_LIVE_PRODUCTS = 20
 /** Phiên đang phát mà máy chủ media mất tín hiệu quá 2 phút thì tự kết thúc. */
 export const OFFLINE_GRACE_MS = 2 * 60_000
 /** Khoảng tối thiểu giữa hai lần hỏi máy chủ media cho cùng một phiên. */
@@ -30,8 +28,8 @@ export const INGEST_PROFILE = {
   maxFramerate: 30,
   maxBitrateKbps: 3500,
 }
-export const LATEST_COMMENTS = 50
-export const COMMENTS_AFTER = 100
+const LATEST_COMMENTS = 50
+const COMMENTS_AFTER = 100
 /** Mỗi người mua tối đa một bình luận trong khoảng này (giây). */
 export const COMMENT_INTERVAL_SECONDS = 2
 

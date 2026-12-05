@@ -22,7 +22,7 @@ export type WithdrawalInput = z.infer<typeof BuyerWalletWithdrawBody>
 // Mã PIN và rút tiền dùng chung cho ví người mua và người bán (một ví mỗi tài khoản).
 // Rút tiền là giả lập: trừ số dư và ghi giao dịch ThanhCong ngay, không chuyển tiền thật.
 
-export const MIN_WITHDRAWAL = 10_000n
+const MIN_WITHDRAWAL = 10_000n
 const MAX_PIN_ATTEMPTS = 5
 const PIN_LOCK_MS = 30 * 60_000
 
