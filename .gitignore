@@ -77,4 +77,8 @@ ml/data/artifacts/*
 !.vscode/extensions.json
 !.vscode/settings.json
 
-cloudflared/**.json
+
+# Cấu hình thật của môi trường (account, subnet, bucket, tunnel); chỉ commit bản *.example.
+ml/configs/sagemaker.yaml
+ml/configs/production.yaml
+cloudflared/

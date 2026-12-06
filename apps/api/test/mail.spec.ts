@@ -37,6 +37,24 @@ describe("MailService", () => {
       ...message,
     })
   })
+  it("does not force STARTTLS on an unauthenticated relay such as Mailpit", () => {
+    const createTransport = jest
+      .spyOn(nodemailer, "createTransport")
+      .mockReturnValue({ sendMail: jest.fn() } as never)
+    new MailService(
+      new ConfigService({
+        SMTP_HOST: "mailpit",
+        SMTP_PORT: "1025",
+        SMTP_FROM: "no-reply@example.test",
+      })
+    )
+    expect(createTransport).toHaveBeenCalledWith({
+      host: "mailpit",
+      port: 1025,
+      secure: false,
+      requireTLS: false,
+    })
+  })
   it("rejects incomplete SMTP configuration", () => {
     expect(() => new MailService(new ConfigService({}))).toThrow()
     expect(
