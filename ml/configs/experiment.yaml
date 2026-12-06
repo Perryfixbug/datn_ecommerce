@@ -1,0 +1,20 @@
+seed: 42
+category_filter:
+  amazon: Home_and_Kitchen
+  behavior: furniture
+split:
+  strategy: temporal
+  train_ratio: 0.7
+  validation_ratio: 0.15
+  test_ratio: 0.15
+recommendation:
+  k: [5, 10, 20]
+  exclude_out_of_stock: true
+  exclude_context_product: true
+weights:
+  view: 1.0
+  search_click: 2.0
+  favorite: 3.0
+  cart: 4.0
+  purchase: 8.0
+  review: 6.0

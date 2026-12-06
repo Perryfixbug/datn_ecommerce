@@ -6,3 +6,4 @@ coverage/
 pnpm-lock.yaml
 .pnpm-store/
 apps/api/generated/prisma/
+.pytest_cache/

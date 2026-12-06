@@ -11,6 +11,7 @@ export default [
       "**/coverage/**",
       "**/dist/**",
       "**/src/generated/**",
+      "**/.pytest_cache/**",
     ],
   },
   ...config,

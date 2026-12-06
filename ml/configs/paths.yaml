@@ -1,0 +1,14 @@
+raw:
+  amazon_reviews: data/raw/amazon-reviews
+  amazon_metadata: data/raw/amazon-metadata
+  ecommerce_behavior: data/raw/ecommerce-behavior
+  amazon_qa: data/raw/amazon-qa
+interim: data/interim
+processed: data/processed
+artifacts: data/artifacts
+
+domain:
+  catalog: data/processed/catalog.parquet
+  interactions: data/processed/interactions.parquet
+  behavior: data/processed/behavior-interactions.parquet
+  product_mapping: data/processed/product-mapping.csv

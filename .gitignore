@@ -57,8 +57,28 @@ playwright/.cache/
 # Logs
 *.log
 
+# Machine learning data and model artifacts. Keep only directory placeholders.
+ml/.venv**/
+ml/.uv-cache/
+ml/.pytest_cache/
+ml/**/__pycache__/
+ml/data/raw/*
+ml/data/interim/*
+ml/data/processed/*
+ml/data/artifacts/*
+!ml/data/raw/.gitkeep
+!ml/data/interim/.gitkeep
+!ml/data/processed/.gitkeep
+!ml/data/artifacts/.gitkeep
+
 # IDE
 .idea/
 .vscode/*
 !.vscode/extensions.json
 !.vscode/settings.json
+
+
+# Cấu hình thật của môi trường (account, subnet, bucket, tunnel); chỉ commit bản *.example.
+ml/configs/sagemaker.yaml
+ml/configs/production.yaml
+cloudflared/
