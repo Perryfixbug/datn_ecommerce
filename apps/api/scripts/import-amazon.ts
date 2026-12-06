@@ -15,6 +15,21 @@ import {
 } from "@aws-sdk/client-s3"
 import { Prisma, PrismaClient } from "../generated/prisma/client.js"
 import { PasswordService } from "../src/modules/auth/password.service.js"
+import { administrativeUnits } from "../src/modules/buyer-account/administrative-units.js"
+import {
+  assignSeedStores,
+  brandName,
+  categorySegments,
+  cleanText,
+  imageUrls,
+  isFurniture,
+  parseUsdPrice,
+  reviewerName,
+  reviewText,
+  seedStoreProfile,
+  truncate,
+  usdToVnd,
+} from "./amazon-import-values.js"
 
 const envPath = fileURLToPath(new URL("../.env", import.meta.url))
 if (existsSync(envPath)) loadEnvFile(envPath)
@@ -48,9 +63,18 @@ const reviewLimit = isProduction
     : undefined
   : (configuredReviewLimit ?? devReviewLimit)
 
+// Mặc định import cả review (đơn mô phỏng); đặt "false" để chỉ import sản phẩm.
+const importReviews = process.env.AMAZON_IMPORT_REVIEWS !== "false"
+// Chỉ nhận sản phẩm có review trong file review (sản phẩm model có thể gợi ý).
+const requireReviewed = process.env.AMAZON_REQUIRE_REVIEWED !== "false"
+const seedStoreSize = Number(process.env.AMAZON_SEED_STORE_SIZE ?? "100")
+// Mật khẩu chung cho tài khoản người bán của cửa hàng seed; không đặt thì
+// không đăng nhập được. Không ghi giá trị vào code hay log.
+const seedStorePassword = process.env.AMAZON_SEED_STORE_PASSWORD
+
 if (!dbUrl) throw new Error("DATABASE_URL chưa được cấu hình")
-if (!importPassword)
-  throw new Error("AMAZON_IMPORT_PASSWORD chưa được cấu hình")
+if (!Number.isInteger(seedStoreSize) || seedStoreSize < 1)
+  throw new Error("AMAZON_SEED_STORE_SIZE phải là số nguyên dương")
 if (!metadataSource || !reviewsSource) {
   throw new Error(
     "Cần AMAZON_METADATA_S3_URI/AMAZON_REVIEWS_S3_URI hoặc đường dẫn local tương ứng"
@@ -83,6 +107,17 @@ for (const path of Object.values(categoryMap)) {
     throw new Error("Category mapping không hợp lệ")
 }
 type AmazonRecord = Record<string, unknown>
+type ProductDraft = {
+  asin: string
+  brand: string
+  title: string
+  usd: number
+  vnd: number
+  images: string[]
+  categoryNames: string[]
+  description: string
+  rawCategory: unknown
+}
 
 function parseLimit(value: string | undefined) {
   if (value === undefined || value.trim() === "") return undefined
@@ -100,21 +135,6 @@ function stableId(value: string) {
 
 function key(value: unknown) {
   return String(value ?? "").trim()
-}
-
-function text(value: unknown) {
-  if (Array.isArray(value)) return value.filter(Boolean).map(String).join(" | ")
-  if (value && typeof value === "object") return JSON.stringify(value)
-  return key(value)
-}
-
-function parsePrice(value: unknown) {
-  const raw = key(value).replace(/[$,\s]/g, "")
-  if (!/^\d+(\.\d{1,2})?$/.test(raw)) return null
-  const usd = new Prisma.Decimal(raw)
-  const vnd = usd.mul(exchangeRate).toDecimalPlaces(0)
-  if (usd.lte(0) || vnd.lte(0) || vnd.gte("1000000000000000")) return null
-  return { usd: usd.toString(), vnd }
 }
 
 function parseReviewTime(record: AmazonRecord) {
@@ -154,15 +174,7 @@ async function phoneFor(value: string, role: string) {
 }
 
 function categoryPath(record: AmazonRecord) {
-  const raw = record.category ?? record.categories ?? record.main_cat
-  const values = Array.isArray(raw)
-    ? raw.flat(Infinity).map(String)
-    : [text(raw)]
-  const parts = values
-    .flatMap((value) => value.split(/[>/|]/g))
-    .map((value) => value.trim())
-    .filter(Boolean)
-  for (const part of parts.reverse())
+  for (const part of categorySegments(record).reverse())
     if (categoryMap[part]) return categoryMap[part]!
   return ["Chưa phân loại Amazon"]
 }
@@ -250,10 +262,10 @@ async function ensureStaff() {
 async function ensurePlatformCategory(names: string[]) {
   let parentId: bigint | null = null
   for (const name of names) {
-    const existing = await db.danhMuc.findFirst({
+    const existing: { idDanhMuc: bigint } | null = await db.danhMuc.findFirst({
       where: { idDanhMucCha: parentId, tenDanhMuc: name },
     })
-    const row =
+    const row: { idDanhMuc: bigint } =
       existing ??
       (await db.danhMuc.create({
         data: {
@@ -270,58 +282,77 @@ async function ensurePlatformCategory(names: string[]) {
   return parentId!
 }
 
-async function ensureSeller(brand: string, passwordHash: string) {
-  const name =
-    brand.trim().replace(/\s+/g, " ").toLowerCase() ||
-    "Amazon Unbranded Furniture"
-  const email = emailFor("amazon-seller", name)
-  const userId = stableId(`seller-user:${name}`)
+// Cửa hàng seed số `index` (0-based): người bán đăng nhập được khi có
+// AMAZON_SEED_STORE_PASSWORD; thông tin ngẫu nhiên nhưng cố định theo số thứ tự.
+async function ensureSeedStore(index: number, passwordHash: string | null) {
+  const profile = seedStoreProfile(index, administrativeUnits)
+  const userId = stableId(`seed-seller:${profile.code}`)
   const existing = await db.nguoiDung.findUnique({
     where: { idNguoiDung: userId },
   })
-  if (existing && existing.email !== email)
-    throw new Error("Xung đột ID người bán")
+  if (existing && existing.email !== profile.email)
+    throw new Error("Xung đột ID người bán seed")
   const phone =
-    existing?.soDienThoai ?? (await phoneFor(`seller:${name}`, "NguoiBan"))
+    existing?.soDienThoai ??
+    (await phoneFor(`seed-seller:${profile.code}`, "NguoiBan"))
+  const now = new Date()
   const user = await db.nguoiDung.upsert({
     where: { idNguoiDung: userId },
     create: {
       idNguoiDung: userId,
-      email,
+      email: profile.email,
       soDienThoai: phone,
-      matKhauHash: passwordHash,
-      hoTen: `Chủ shop ${name}`.slice(0, 100),
+      matKhauHash: passwordHash ?? "amazon-import-no-login",
+      hoTen: profile.ownerName,
       vaiTro: "NguoiBan",
       trangThai: "HoatDong",
       nguoiBan: {
         create: {
-          loaiThue: "DoanhNghiep",
-          tenDoanhNghiep: name.slice(0, 255),
-          trangThaiXacMinh: "ChuaNop",
+          loaiThue: "HoKinhDoanh",
+          trangThaiXacMinh: "DaXacMinh",
+          thoiGianNop: now,
+          thoiGianDuyet: now,
         },
       },
     },
-    update: {},
+    // Chạy lại với mật khẩu mới thì cập nhật; không đặt thì giữ nguyên.
+    update: passwordHash ? { matKhauHash: passwordHash } : {},
   })
-  const storeCode = `AMZ${hashText(name).slice(0, 12).toUpperCase()}`
   return db.cuaHang.upsert({
-    where: { maShop: storeCode },
+    where: { maShop: profile.code },
     create: {
-      idCuaHang: stableId(`store:${name}`),
+      idCuaHang: stableId(`seed-store:${profile.code}`),
       idNguoiBan: user.idNguoiDung,
-      maShop: storeCode,
-      tenShop: name.slice(0, 100),
-      tinh: "Thành phố Hồ Chí Minh",
-      xa: "Địa chỉ mô phỏng",
-      diaChiChiTiet: "Địa chỉ mô phỏng",
+      maShop: profile.code,
+      tenShop: profile.storeName,
+      tinh: profile.provinceName,
+      maTinh: profile.provinceCode,
+      xa: profile.wardName,
+      diaChiChiTiet: profile.street,
       soDienThoai: phone,
-      moTa: `Cửa hàng mô phỏng theo brand Amazon: ${name}`,
-      ngayMoCuaHang: new Date(),
+      moTa: profile.description,
+      ngayMoCuaHang: profile.openedAt,
       trangThai: "HoatDong",
       trangThaiXacMinh: "DaXacMinh",
+      thoiGianNop: now,
+      thoiGianDuyet: now,
     },
     update: {},
   })
+}
+
+// Tập ASIN có ít nhất một review trong file review.
+async function reviewedAsins(source: string) {
+  const asins = new Set<string>()
+  let rows = 0
+  for await (const record of records(source)) {
+    const asin = key(record.asin)
+    if (asin) asins.add(asin)
+    if (++rows % 500000 === 0)
+      console.log(`[reviews] Đã quét ${rows} dòng, ${asins.size} ASIN`)
+  }
+  console.log(`[reviews] ${asins.size} ASIN có review trong ${rows} dòng`)
+  return asins
 }
 
 async function ensureShopCategory(storeId: bigint, name: string) {
@@ -359,10 +390,7 @@ async function ensureBuyer(record: AmazonRecord, passwordHash: string) {
       email: emailFor("amazon-buyer", reviewerId),
       soDienThoai: phone,
       matKhauHash: passwordHash,
-      hoTen: (
-        key(record.reviewerName ?? record.review_name) ||
-        `Amazon User ${reviewerId}`
-      ).slice(0, 100),
+      hoTen: reviewerName(record, reviewerId),
       vaiTro: "NguoiMua",
       trangThai: "HoatDong",
       nguoiMua: { create: {} },
@@ -374,7 +402,11 @@ async function ensureBuyer(record: AmazonRecord, passwordHash: string) {
 
 async function main() {
   const runId = `amazon-${randomUUID()}`
-  const passwordHash = await passwords.hash(importPassword!)
+  // Không đặt AMAZON_IMPORT_PASSWORD thì tài khoản import không đăng nhập được
+  // (hash không hợp lệ); chỉ đặt khi cần đăng nhập thử bằng tài khoản mô phỏng.
+  const passwordHash = importPassword
+    ? await passwords.hash(importPassword)
+    : "amazon-import-no-login"
   await ensureStaff()
   const [metadataInfo, reviewsInfo] = await Promise.all([
     sourceMetadata(metadataSource!),
@@ -393,21 +425,115 @@ async function main() {
   activeRun = runId
   const products = new Map<
     string,
-    { productId: bigint; variantId: bigint; storeId: bigint }
+    {
+      productId: bigint
+      variantId?: bigint
+      storeId: bigint
+      title: string
+      price: Prisma.Decimal | number
+    }
   >()
   let metadataCount = 0
+  let skippedProducts = 0
+  let skippedNonFurniture = 0
+  let skippedUnreviewed = 0
+  let skippedDuplicate = 0
+  const reviewed = requireReviewed ? await reviewedAsins(reviewsSource!) : null
+  // Pha 1: gom sản phẩm đủ điều kiện để biết tổng số trước khi chia cửa hàng.
+  const drafts = new Map<string, ProductDraft>()
   for await (const record of records(metadataSource!)) {
-    if (metadataLimit !== undefined && metadataCount >= metadataLimit) break
+    // Giới hạn tính theo số sản phẩm nội thất đủ điều kiện, không theo số dòng đọc.
+    if (metadataLimit !== undefined && drafts.size >= metadataLimit) break
     const asin = key(record.asin)
     if (!asin) continue
     metadataCount++
-    const brand = text(record.brand)
-    const store = await ensureSeller(brand, passwordHash)
-    const categoryNames = categoryPath(record).map((value) =>
-      value === "Furniture" ? "Nội thất" : value
-    )
+    if (metadataCount % 10000 === 0)
+      console.log(
+        `[metadata] Đã đọc ${metadataCount} dòng, giữ ${drafts.size} sản phẩm nội thất`
+      )
+    if (!isFurniture(record)) {
+      skippedNonFurniture++
+      continue
+    }
+    if (reviewed && !reviewed.has(asin)) {
+      skippedUnreviewed++
+      continue
+    }
+    if (drafts.has(asin)) {
+      skippedDuplicate++
+      continue
+    }
+    // Sản phẩm thiếu tên hoặc giá đọc được thì bỏ qua: hiển thị 0đ hay tên là
+    // mã ASIN đều sai với người mua.
+    const title = truncate(cleanText(record.title), 200)
+    const usd = parseUsdPrice(record.price)
+    const vnd = usd === null ? null : usdToVnd(usd, exchangeRate)
+    if (!title || usd === null || vnd === null) {
+      skippedProducts++
+      continue
+    }
+    const features = (Array.isArray(record.feature) ? record.feature : [])
+      .map((value) => cleanText(value))
+      .filter(Boolean)
+    drafts.set(asin, {
+      asin,
+      brand: brandName(record.brand),
+      title,
+      usd,
+      vnd,
+      images: imageUrls(record),
+      categoryNames: categoryPath(record).map((value) =>
+        value === "Furniture" ? "Nội thất" : value
+      ),
+      description: [
+        cleanText(record.description, { multiline: true }),
+        features.map((value) => `• ${value}`).join("\n"),
+      ]
+        .filter(Boolean)
+        .join("\n\n"),
+      rawCategory: record.category ?? record.categories ?? null,
+    })
+  }
+  console.log(
+    `[metadata] Đọc ${metadataCount} dòng, giữ ${drafts.size} sản phẩm; bỏ ${skippedNonFurniture} ngoài nội thất, ${skippedUnreviewed} không có review, ${skippedDuplicate} trùng ASIN, ${skippedProducts} thiếu tên hoặc giá`
+  )
+  // Pha 2: chia cửa hàng seed rồi ghi sản phẩm.
+  const assignment = assignSeedStores([...drafts.values()], seedStoreSize)
+  const sellerPasswordHash = seedStorePassword
+    ? await passwords.hash(seedStorePassword)
+    : null
+  const stores: { idCuaHang: bigint }[] = []
+  for (let index = 0; index < assignment.storeCount; index++)
+    stores.push(await ensureSeedStore(index, sellerPasswordHash))
+  console.log(
+    `[stores] ${stores.length} cửa hàng seed, tối đa ${seedStoreSize} sản phẩm mỗi cửa hàng`
+  )
+  for (const { item: draft, storeIndex } of assignment.items) {
+    const store = stores[storeIndex]!
+    const { asin, categoryNames, images } = draft
     const categoryId = await ensurePlatformCategory(categoryNames)
-    const price = parsePrice(record.price)
+    const content = {
+      tenSanPham: draft.title,
+      moTa: draft.description || null,
+      phanLoai: categoryNames.at(-1)?.slice(0, 100),
+      anh: images[0] ?? null,
+      // Sàn đặt hàng loạt từ nguồn đã chọn lọc nên coi như đã duyệt, tránh dồn
+      // hàng nghìn sản phẩm vào hàng chờ kiểm duyệt của admin.
+      moderationStatus: "DaDuyet",
+      details: {
+        imageUrls: images,
+        tags: [],
+        specifications: [],
+        source: "amazon",
+        asin,
+        brand: draft.brand || null,
+        originalPrice: draft.usd.toFixed(2),
+        originalCurrency: "USD",
+        convertedCurrency: "VND",
+        exchangeRate,
+        rawCategory: draft.rawCategory as Prisma.InputJsonValue,
+      },
+    }
     const product = await db.sanPham.upsert({
       where: { amazonAsin: asin },
       create: {
@@ -416,36 +542,23 @@ async function main() {
         maSanPham: productCode(asin),
         idCuaHang: store.idCuaHang,
         idDanhMuc: categoryId,
-        tenSanPham: (text(record.title) || asin).slice(0, 200),
-        moTa: text(record.description) || null,
-        phanLoai: categoryNames.at(-1)?.slice(0, 100),
-        anh: text(record.imageURL ?? record.image ?? record.images) || null,
-        details: {
-          source: "amazon",
-          asin,
-          brand: brand || null,
-          originalPrice: price?.usd ?? null,
-          originalCurrency: "USD",
-          convertedCurrency: "VND",
-          exchangeRate,
-          feature: record.feature ?? null,
-          rawCategory: record.category ?? record.categories ?? null,
-        },
+        ...content,
       },
       update: {
         maSanPham: productCode(asin),
-        tenSanPham: (text(record.title) || asin).slice(0, 200),
         idCuaHang: store.idCuaHang,
         idDanhMuc: categoryId,
+        ...content,
       },
     })
+    const variantImage = images.find((url) => url.length <= 255) ?? null
     const existingVariant = await db.bienThe.findFirst({
       where: { idSanPham: product.idSanPham, tenBienThe: "Mặc định" },
     })
     const variant = existingVariant
       ? await db.bienThe.update({
           where: { idBienThe: existingVariant.idBienThe },
-          data: { gia: price?.vnd ?? existingVariant.gia },
+          data: { gia: draft.vnd, anh: variantImage },
         })
       : await db.bienThe.create({
           data: {
@@ -453,10 +566,18 @@ async function main() {
             idSanPham: product.idSanPham,
             thuocTinh: "{}",
             tenBienThe: "Mặc định",
-            gia: price?.vnd ?? 0,
+            anh: variantImage,
+            gia: draft.vnd,
             tonKho: 100,
           },
         })
+    // Sản phẩm đổi cửa hàng giữa hai lần import: bỏ liên kết danh mục shop cũ.
+    await db.chiTietDanhMuc.deleteMany({
+      where: {
+        idSanPham: product.idSanPham,
+        NOT: { idCuaHang: store.idCuaHang },
+      },
+    })
     const shopCategory = await ensureShopCategory(
       store.idCuaHang,
       categoryNames.at(-1) ?? "Nội thất"
@@ -479,16 +600,20 @@ async function main() {
       productId: product.idSanPham,
       variantId: variant.idBienThe,
       storeId: store.idCuaHang,
+      title: draft.title,
+      price: draft.vnd,
     })
-    if (metadataCount === 1 || metadataCount % 100 === 0)
-      console.log(
-        `[metadata] Đã lưu ${metadataCount}${metadataLimit === undefined ? "" : `/${metadataLimit}`} sản phẩm`
-      )
+    if (products.size === 1 || products.size % 100 === 0)
+      console.log(`[metadata] Đã lưu ${products.size}/${drafts.size} sản phẩm`)
   }
-  console.log(`[metadata] Hoàn tất: ${metadataCount} sản phẩm`)
+  console.log(`[metadata] Hoàn tất: lưu ${products.size} sản phẩm nội thất`)
   let reviewCount = 0
   let reviewRowsRead = 0
-  for await (const record of records(reviewsSource!)) {
+  const missingAsins = new Set<string>()
+  // Chế độ chỉ sản phẩm (AMAZON_IMPORT_REVIEWS=false) bỏ qua toàn bộ pha review.
+  const reviewRecords: AsyncIterable<AmazonRecord> | AmazonRecord[] =
+    importReviews ? records(reviewsSource!) : []
+  for await (const record of reviewRecords) {
     reviewRowsRead++
     if (reviewRowsRead === 1 || reviewRowsRead % 10000 === 0)
       console.log(
@@ -496,6 +621,9 @@ async function main() {
       )
     if (reviewLimit !== undefined && reviewCount >= reviewLimit) break
     const asin = key(record.asin)
+    // Phần lớn review thuộc sản phẩm ngoài nhóm nội thất; nhớ ASIN đã tra không
+    // thấy để không truy vấn lại database cho từng review.
+    if (missingAsins.has(asin)) continue
     const product =
       products.get(asin) ??
       (await db.sanPham
@@ -509,16 +637,23 @@ async function main() {
               productId: row.idSanPham,
               variantId: row.danhSachBienThe[0]?.idBienThe,
               storeId: row.idCuaHang,
+              title: row.tenSanPham,
+              price: row.danhSachBienThe[0]?.gia ?? 0,
             }
         ))
-    if (!product?.variantId) continue
+    const variantId = product?.variantId
+    if (!product || !variantId) {
+      missingAsins.add(asin)
+      continue
+    }
     const when = parseReviewTime(record)
     const reviewer = key(record.reviewerID)
     if (!when || !reviewer) continue
     const rating = Number(record.overall)
     if (!Number.isInteger(rating) || rating < 1 || rating > 5) continue
+    const content = reviewText(record)
     const reviewKey = hashText(
-      `${reviewer}|${asin}|${when.toISOString()}|${rating}|${text(record.reviewText)}`
+      `${reviewer}|${asin}|${when.toISOString()}|${rating}|${content}`
     )
     if (await db.danhGia.findUnique({ where: { amazonReviewKey: reviewKey } }))
       continue
@@ -532,14 +667,14 @@ async function main() {
           idDonHang: orderId,
           idNguoiMua: buyerId,
           thoiGianDat: orderTime,
-          tenNguoiNhan:
-            key(record.reviewerName).slice(0, 100) || "Amazon buyer",
+          tenNguoiNhan: reviewerName(record, reviewer),
           soDienThoaiNhan: "0900000000",
           tinh: "Thành phố Hồ Chí Minh",
           xa: "Phường Bến Nghé",
           diaChiChiTiet: "Địa chỉ mô phỏng",
           phuongThuc: "COD",
-          soTien: 0,
+          // Đơn mô phỏng mua 1 sản phẩm theo giá đã quy đổi, miễn phí vận chuyển.
+          soTien: product.price,
           trangThai: "ThanhCong",
           thoiGianThanhCong: orderTime,
           danhSachDonHangRieng: {
@@ -550,11 +685,11 @@ async function main() {
               thoiGianNhan: deliveryTime,
               danhSachChiTietDonHang: {
                 create: {
-                  idBienThe: product.variantId,
-                  tenSanPham: asin,
+                  idBienThe: variantId,
+                  tenSanPham: product.title,
                   tenBienThe: "Mặc định",
                   soLuong: 1,
-                  donGia: 0,
+                  donGia: product.price,
                 },
               },
             },
@@ -565,10 +700,11 @@ async function main() {
         data: {
           idDonHang: orderId,
           idCuaHang: product.storeId,
-          idBienThe: product.variantId,
+          idBienThe: variantId,
           amazonReviewKey: reviewKey,
           soSao: rating,
-          noiDung: text(record.reviewText) || null,
+          noiDung: content || null,
+          anh: imageUrls({ image: record.image }).slice(0, 5),
           thoiGianDanhGia: when,
         },
       })
@@ -579,7 +715,11 @@ async function main() {
         `[reviews] Đã xử lý ${reviewCount}${reviewLimit === undefined ? "" : `/${reviewLimit}`} bản ghi`
       )
   }
-  console.log(`[reviews] Hoàn tất: ${reviewCount} đánh giá`)
+  console.log(
+    importReviews
+      ? `[reviews] Hoàn tất: ${reviewCount} đánh giá`
+      : "[reviews] Bỏ qua (AMAZON_IMPORT_REVIEWS=false)"
+  )
   await db.amazonImportRun.update({
     where: { id: runId },
     data: {
@@ -601,6 +741,13 @@ async function main() {
         metadataCount,
         reviewCount,
         products: products.size,
+        importReviews,
+        seedStores: assignment.storeCount,
+        seedStoreSize,
+        skippedNonFurniture,
+        skippedUnreviewed,
+        skippedDuplicate,
+        skippedProducts,
         metadataSource: metadataInfo,
         reviewsSource: reviewsInfo,
       },

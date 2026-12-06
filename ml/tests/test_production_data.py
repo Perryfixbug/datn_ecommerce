@@ -306,7 +306,7 @@ def test_row_cap_fails_at_extra_row_without_truncation(config, tmp_path, monkeyp
 
 def test_error_redaction_cleanup_and_no_partial_snapshot(config, tmp_path, monkeypatch):
     connection, _ = install_services(monkeypatch, [event(i) for i in range(4)], fail=True)
-    with pytest.raises(RuntimeError, match="EXTRACTION_FAILED") as error:
+    with pytest.raises(RuntimeError, match="EXTRACTION_FAILED: ") as error:
         extract_snapshot(config, END, tmp_path)
     assert "must-not-echo" not in "".join(traceback.format_exception(error.value))
     assert not list(tmp_path.iterdir())
@@ -384,3 +384,17 @@ def test_utc_source_bounds_are_exact(config, tmp_path, monkeypatch):
     _, params = next(item for item in connection.queries if item[0] == INTERACTIONS_SQL)
     assert params["source_start"] == (END - timedelta(days=180)).replace(tzinfo=None)
     assert params["source_end"] == END.replace(tzinfo=None)
+
+
+def test_error_category_uses_codes_not_messages():
+    from furniture_recommendation.production.data import _error_category
+
+    class AwsError(Exception):
+        response = {"Error": {"Code": "AccessDeniedException", "Message": "must-not-echo"}}
+
+    class DbError(Exception):
+        sqlstate = "28P01"
+
+    assert _error_category(AwsError("must-not-echo")) == "aws:AccessDeniedException"
+    assert _error_category(DbError("must-not-echo")) == "db:28P01"
+    assert _error_category(FileNotFoundError("must-not-echo")) == "py:FileNotFoundError"

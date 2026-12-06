@@ -1,0 +1,179 @@
+import {
+  assignSeedStores,
+  brandKey,
+  brandName,
+  categorySegments,
+  cleanText,
+  imageUrls,
+  isFurniture,
+  parseUsdPrice,
+  reviewerName,
+  reviewText,
+  seedStoreProfile,
+  truncate,
+  usdToVnd,
+} from "../scripts/amazon-import-values.js"
+
+describe("Amazon import values", () => {
+  it("strips HTML and decodes entities", () => {
+    expect(cleanText("Sofa &amp; Chair &quot;Oak&quot; &#8211; 2&#x2F;3")).toBe(
+      'Sofa & Chair "Oak" – 2/3'
+    )
+    expect(cleanText("<b>Solid</b>   wood<script>x()</script>")).toBe(
+      "Solid wood"
+    )
+    expect(
+      cleanText(["Line one", "", "Line <br/>two"], { multiline: true })
+    ).toBe("Line one\nLine\ntwo")
+    expect(cleanText(["A", "B"])).toBe("A B")
+    expect(cleanText({ nested: true })).toBe("")
+    expect(cleanText("&unknown; &#0;")).toBe("&unknown; &#0;")
+  })
+
+  it("truncates with an ellipsis only when needed", () => {
+    expect(truncate("short", 10)).toBe("short")
+    expect(truncate("abcdefghij", 5)).toBe("abcd…")
+  })
+
+  it("parses USD prices and ignores garbage", () => {
+    expect(parseUsdPrice("$24.99")).toBe(24.99)
+    expect(parseUsdPrice("$1,299.00")).toBe(1299)
+    expect(parseUsdPrice("$10.00 - $20.00")).toBe(10)
+    expect(parseUsdPrice("15.5")).toBe(15.5)
+    expect(parseUsdPrice("")).toBeNull()
+    expect(parseUsdPrice("$0.00")).toBeNull()
+    expect(parseUsdPrice(".a-box-inner{background-color:#fff;}")).toBeNull()
+    expect(parseUsdPrice(undefined)).toBeNull()
+  })
+
+  it("converts USD to VND rounded to thousands", () => {
+    expect(usdToVnd(24.99, 25000)).toBe(625000)
+    expect(usdToVnd(0.01, 25000)).toBeNull()
+  })
+
+  it("collects unique https image URLs, high resolution first", () => {
+    expect(
+      imageUrls({
+        imageURLHighRes: ["https://img/a-large.jpg", "not a url"],
+        imageURL: ["http://img/a.jpg", "https://img/a-large.jpg"],
+        image: 42,
+      })
+    ).toEqual(["https://img/a-large.jpg", "https://img/a.jpg"])
+    expect(imageUrls({})).toEqual([])
+    expect(
+      imageUrls({
+        images: Array.from({ length: 20 }, (_, i) => `https://i/${i}`),
+      })
+    ).toHaveLength(9)
+  })
+
+  it("normalizes brand names without lowercasing them", () => {
+    expect(brandName("Visit the Ashley Furniture Store")).toBe(
+      "Ashley Furniture"
+    )
+    expect(brandName("by  Zinus")).toBe("Zinus")
+    expect(brandName("Brand: IKEA")).toBe("IKEA")
+    expect(brandName("Unknown")).toBe("")
+    expect(brandKey("  Ashley   Furniture ")).toBe("ashley furniture")
+  })
+
+  it("splits Amazon category paths into clean segments", () => {
+    expect(
+      categorySegments({
+        category: [["Home &amp; Kitchen", "Furniture"], "Sofas & Couches"],
+      })
+    ).toEqual(["Home & Kitchen", "Furniture", "Sofas & Couches"])
+    expect(
+      categorySegments({ categories: "Home > Furniture | Beds/Frames" })
+    ).toEqual(["Home", "Furniture", "Beds", "Frames"])
+    expect(categorySegments({ main_cat: "Amazon Home" })).toEqual([
+      "Amazon Home",
+    ])
+    expect(categorySegments({ category: { bad: true } })).toEqual([])
+  })
+
+  it("keeps only products under the Furniture branch", () => {
+    expect(
+      isFurniture({
+        category: ["Home & Kitchen", "Furniture", "Living Room Furniture"],
+      })
+    ).toBe(true)
+    expect(isFurniture({ categories: "Home > FURNITURE > Beds" })).toBe(true)
+    expect(
+      isFurniture({ category: ["Home & Kitchen", "Kitchen & Dining", "Pans"] })
+    ).toBe(false)
+    expect(
+      isFurniture({ category: ["Home & Kitchen", "Living Room Furniture"] })
+    ).toBe(false)
+    expect(isFurniture({})).toBe(false)
+  })
+
+  it("replaces generic reviewer names", () => {
+    expect(reviewerName({ reviewerName: "Jane D." }, "A2XYZ123")).toBe(
+      "Jane D."
+    )
+    expect(reviewerName({ reviewerName: "Amazon Customer" }, "A2XYZ123")).toBe(
+      "Khách hàng XYZ123"
+    )
+    expect(reviewerName({}, "abc")).toBe("Khách hàng ABC")
+  })
+
+  it("combines review summary and body", () => {
+    expect(
+      reviewText({ summary: "Great", reviewText: "Sturdy &amp; nice" })
+    ).toBe("Great\nSturdy & nice")
+    expect(reviewText({ summary: "Great", reviewText: "Great chair" })).toBe(
+      "Great chair"
+    )
+    expect(reviewText({ summary: "Only summary" })).toBe("Only summary")
+    expect(reviewText({})).toBe("")
+  })
+  it("splits products into seed stores grouped by brand", () => {
+    const items = [
+      { asin: "B3", brand: "Zinus" },
+      { asin: "B1", brand: "ashley" },
+      { asin: "B4", brand: "Zinus" },
+      { asin: "B2", brand: "Ashley " },
+      { asin: "B5", brand: "" },
+    ]
+    const result = assignSeedStores(items, 2)
+    expect(result.storeCount).toBe(3)
+    expect(
+      result.items.map(({ item, storeIndex }) => [item.asin, storeIndex])
+    ).toEqual([
+      ["B5", 0],
+      ["B1", 0],
+      ["B2", 1],
+      ["B3", 1],
+      ["B4", 2],
+    ])
+    expect(assignSeedStores([...items].reverse(), 2)).toEqual(result)
+    expect(assignSeedStores([], 100)).toEqual({ storeCount: 0, items: [] })
+    expect(() => assignSeedStores(items, 0)).toThrow()
+    expect(() => assignSeedStores(items, 1.5)).toThrow()
+  })
+
+  it("builds stable, unique seed store profiles", () => {
+    const provinces = [
+      { code: "01", name: "Hà Nội", wards: [["00001", "Phường Ba Đình"]] },
+      {
+        code: "79",
+        name: "TP. Hồ Chí Minh",
+        wards: [["26734", "Phường Sài Gòn"]],
+      },
+      { code: "99", name: "Trống", wards: [] },
+    ] as { code: string; name: string; wards: [string, string][] }[]
+    const first = seedStoreProfile(0, provinces)
+    expect(seedStoreProfile(0, provinces)).toEqual(first)
+    expect(first.code).toBe("SEED001")
+    expect(first.email).toBe("seed-shop-001@anha.test")
+    expect(["01", "79"]).toContain(first.provinceCode)
+    expect(first.description).toContain("Sản phẩm mẫu")
+    const names = Array.from(
+      { length: 80 },
+      (_, index) => seedStoreProfile(index, provinces).storeName
+    )
+    expect(new Set(names).size).toBe(80)
+    expect(() => seedStoreProfile(0, [])).toThrow()
+  })
+})

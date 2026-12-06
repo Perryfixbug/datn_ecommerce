@@ -9,4 +9,6 @@ tqdm>=4.66,<5
 pytest>=8.0,<9
 implicit>=0.7,<1
 boto3>=1.42,<2
+# Windows không có IANA tz database; thiếu gói này thì kiểm tra source.timezone luôn lỗi.
+tzdata>=2024.1
 # lightfm>=1.17,<2
