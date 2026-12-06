@@ -77,3 +77,29 @@ pnpm --filter api exec prisma migrate diff --from-empty --to-schema prisma/schem
 ```
 
 Migration đã được áp dụng trên PostgreSQL local bằng `prisma migrate deploy` và đối chiếu 27 bảng, 271 cột, 42 FK, 49 CHECK cùng các index. Không dùng `migrate reset`, `db push` hoặc áp dụng migration này lên database có sẵn bảng khi chưa đánh giá baseline. `test/database-migration.spec.ts` kiểm tra cấu trúc migration so với đặc tả.
+
+# Import dữ liệu Amazon
+
+Importer đọc JSON Lines theo stream và ghi vào PostgreSQL qua Prisma. Cần chạy migration và generate client trước khi import.
+
+````powershell
+$env:AMAZON_METADATA_PATH = "../../ml/data/raw/amazon-metadata/metadata.json.gz"
+$env:AMAZON_REVIEWS_PATH = "../../ml/data/raw/amazon-reviews/reviews.json.gz"
+$env:AMAZON_IMPORT_PASSWORD = "mat-khau-demo-cua-ban"
+$env:AMAZON_USD_TO_VND = "25000"
+pnpm --filter api prisma:generate
+pnpm --filter api import:amazon
+Trong development, importer mặc định chỉ đọc 100 metadata và 100 review. Có thể đổi bằng `AMAZON_DEV_METADATA_LIMIT` và `AMAZON_DEV_REVIEW_LIMIT`. Production mặc định không giới hạn; không đặt `AMAZON_ALLOW_PRODUCTION_LIMIT=true` nếu muốn import toàn bộ dữ liệu.
+
+```powershell
+$env:NODE_ENV = "development"
+$env:AMAZON_DEV_METADATA_LIMIT = "100"
+$env:AMAZON_DEV_REVIEW_LIMIT = "100"
+pnpm --filter api import:amazon
+````
+
+Khi import production đầy đủ, dùng `NODE_ENV=production` và để trống `AMAZON_METADATA_LIMIT`, `AMAZON_REVIEW_LIMIT`.
+
+`reviewerName` hoặc `review_name` được dùng làm tên hiển thị, `reviewerID` làm khóa user, `asin` làm khóa sản phẩm. Giá USD được đổi sang VND theo tỷ giá cố định của biến môi trường. `DanhMuc` là category sàn; `DanhMucShop` được tạo riêng theo brand/shop. Import tạo đơn hàng mô phỏng trước khi tạo đánh giá để giữ đúng quan hệ nghiệp vụ.
+
+File đầu vào cần là JSON Lines, mỗi dòng một object; hỗ trợ `.jsonl`, `.json`, `.gz` và `.json.gz` khi nội dung bên trong là JSON Lines.

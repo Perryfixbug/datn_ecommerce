@@ -1,0 +1,20 @@
+# Cấu hình controller; bucket/prefix chỉ giữ request, input và claim.
+# output_uri trong production config là base S3 riêng cho worker: base/runs/<jobname>/.
+# Không đặt mật khẩu/DSN ở đây; worker tự resolve RDS từ secret ARN.
+region: ap-southeast-1
+bucket: example-recommendation-control
+prefix: recommendation-control
+scope: staging-recommendation
+role_arn: arn:aws:iam::000000000000:role/example-processing-role
+image_uri: 000000000000.dkr.ecr.ap-southeast-1.amazonaws.com/example-processing@sha256:REPLACE_WITH_IMAGE_DIGEST
+subnets:
+  - subnet-REPLACE
+security_group_ids:
+  - sg-REPLACE
+instance_type: ml.m5.xlarge
+volume_size_gb: 50
+max_runtime_seconds: 7200
+# Image chứa source /opt/program/ml và dependencies; không cài trong job.
+# Worker ghi /opt/ml/processing/output rồi upload bằng boto3; không ProcessingOutput.
+# Recovery: dừng controller cũ, gọi recover --job-name ... --controller-stopped.
+# Recovery giữ tên job/request/input cũ, không xóa claim của job chưa rõ trạng thái.

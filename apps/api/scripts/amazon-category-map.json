@@ -1,0 +1,15 @@
+{
+  "Home & Kitchen": ["Nhà cửa và đời sống"],
+  "Furniture": ["Nội thất", "Nội thất khác"],
+  "Chairs": ["Nội thất", "Ghế"],
+  "Dining Chairs": ["Nội thất", "Ghế", "Ghế ăn"],
+  "Tables": ["Nội thất", "Bàn"],
+  "Coffee Tables": ["Nội thất", "Bàn", "Bàn trà"],
+  "Desks": ["Nội thất", "Bàn", "Bàn làm việc"],
+  "Beds": ["Nội thất", "Giường"],
+  "Sofas & Couches": ["Nội thất", "Sofa"],
+  "Sofas": ["Nội thất", "Sofa"],
+  "Cabinets": ["Nội thất", "Tủ"],
+  "Bookcases": ["Nội thất", "Kệ sách"],
+  "Mattresses": ["Nội thất", "Nệm"]
+}

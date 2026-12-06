@@ -1,0 +1,41 @@
+# Thay ARN, Region, CA và S3 prefix bằng tham số của môi trường đã được duyệt.
+seed: 42
+mode: fixed
+window:
+  days: 180
+  max_rows: 5000000
+source:
+  secret_arn: arn:aws:secretsmanager:ap-southeast-2:996009836609:secret:anha/recommendation/postgres-vdQcsG
+  region: ap-southeast-2
+  # Phải xác nhận timezone của các cột Prisma Timestamp trước khi chạy.
+  timezone: UTC
+  sslrootcert: /opt/program/certs/global-bundle.pem
+  purchase_statuses: [DaGiao, DaNhan]
+  # Chọn amazon và window_end lịch sử để đánh giá DB import; không tự lùi cửa sổ.
+  cohort: native
+  batch_size: 50000
+  statement_timeout_ms: 120000
+split:
+  validation_ratio: 0.15
+  test_ratio: 0.15
+model:
+  name: als
+  # Ví dụ cấu hình cố định, không khẳng định đây là tham số tối ưu.
+  params: { factors: 32, regularization: 0.05, iterations: 30, alpha: 20 }
+# Chỉ dùng danh sách này khi mode: search.
+search:
+  - name: als
+    params: { factors: 32, regularization: 0.05, iterations: 20, alpha: 10 }
+evaluation:
+  ks: [10]
+  min_user_history: 10
+  min_item_users: 10
+  max_users: 2000
+  min_candidate_coverage: 0.0
+  positive_rating_min: 4
+  min_ndcg: 0.0
+resources:
+  max_users: 1000000
+  max_items: 200000
+  max_nnz: 5000000
+output_uri: s3://anha-recommendation-storage/recommendation

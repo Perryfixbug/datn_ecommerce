@@ -1,0 +1,20 @@
+tunnel: e2cb35d5-bcaf-4be9-b9ac-e444510ca878
+credentials-file: /etc/cloudflared/e2cb35d5-bcaf-4be9-b9ac-e444510ca878.json
+
+ingress:
+  - hostname: anha.space
+    service: http://host.docker.internal:3000
+
+  - hostname: www.anha.space
+    service: http://host.docker.internal:3000
+
+  - hostname: seller.anha.space
+    service: http://host.docker.internal:3001
+
+  - hostname: admin.anha.space
+    service: http://host.docker.internal:3002
+
+  - hostname: api.anha.space
+    service: http://host.docker.internal:4000
+
+  - service: http_status:404

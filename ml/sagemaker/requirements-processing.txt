@@ -1,0 +1,12 @@
+# Môi trường CPU Python 3.11 riêng, theo notebook AWS; không dùng uv.lock nghiên cứu.
+numpy==1.26.4
+scipy==1.13.1
+pandas==2.2.3
+pyarrow==18.1.0
+scikit-learn==1.5.2
+joblib==1.4.2
+PyYAML==6.0.2
+implicit==0.7.2
+psycopg[binary]==3.2.3
+boto3==1.42.0
+tzdata==2025.2
