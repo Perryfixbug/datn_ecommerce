@@ -129,7 +129,7 @@ lưu bền vững. Sau job, dùng S3 và CloudWatch, không trông chờ ổ t�
 
 ## Chạy từ máy điều phối
 
-Cần Python có `boto3==1.42.0`, PyYAML và source dự án; credentials dùng AWS profile
+Cần Python có `boto3==1.42.0`, PyYAML, `tzdata` (bắt buộc trên Windows) và source dự án; credentials dùng AWS profile
 hoặc IAM role có sẵn. Script CLI tự thêm `ml/src` vào Python path. Ví dụ sau chạy
 từ root repository, sau khi đã thay các giá trị mẫu và có image:
 

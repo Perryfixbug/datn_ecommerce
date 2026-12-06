@@ -11,7 +11,10 @@ from urllib.parse import urlsplit
 
 
 TERMINAL = {"Completed", "Failed", "Stopped"}
-CREATE_REJECTIONS = {"ValidationException", "AccessDeniedException", "PARAM_VALIDATION_FAILED"}
+# AWS từ chối hẳn (job không được tạo) nên có thể ghi marker và nhả claim.
+# ResourceLimitExceeded: quota instance của tài khoản không đủ (mặc định có thể là 0).
+CREATE_REJECTIONS = {"ValidationException", "AccessDeniedException", "ResourceLimitExceeded",
+                     "PARAM_VALIDATION_FAILED"}
 
 
 class RetrainError(RuntimeError):
@@ -236,7 +239,10 @@ class RetrainService:
                             raise RetrainError("Chưa xác nhận failure marker; giữ claim") from None
                     self._release(job)
                     return
-                raise RetrainError("Create chưa xác nhận; giữ claim, dùng recover với cùng job") from None
+                # Giữ mã lỗi AWS để người vận hành biết vì sao Create không thành công.
+                raise RetrainError("Create chưa xác nhận; giữ claim, dùng recover với cùng job",
+                                   step="sagemaker.create_processing_job",
+                                   code=_safe_code(error) or rejection_code or None) from None
 
     def _request(self, job):
         stored = self._get(self.bucket, self._request_key(job))

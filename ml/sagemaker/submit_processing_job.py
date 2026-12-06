@@ -10,7 +10,7 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "src"))
 
-from furniture_recommendation.production.retrain import RetrainService
+from furniture_recommendation.production.retrain import RetrainError, RetrainService
 # from ..src.furniture_recommendation.production.retrain import RetrainService
 
 def load_config(path):
@@ -77,9 +77,12 @@ def main(argv=None):
         # Chỉ xuất mã lỗi từ SDK; thông điệp gốc có thể chứa DSN hoặc secret.
         raw_code = getattr(error, "response", {}).get("Error", {}).get("Code")
         code = raw_code if isinstance(raw_code, str) and raw_code.isidentifier() else None
+        # Lỗi cấu hình và lỗi điều phối có thông điệp cố định, không chứa secret;
+        # in ra để biết sai ở đâu thay vì chỉ thấy "ValueError".
+        message = str(error) if isinstance(error, (ValueError, RetrainError)) else None
         print(json.dumps({"job_name": job, "error_type": type(error).__name__,
                           "error_code": code or getattr(error, "code", None),
-                          "step": getattr(error, "step", None),
+                          "step": getattr(error, "step", None), "message": message,
                           "hint": "Kiểm tra trạng thái job và request trên S3 trước khi recovery."}), file=sys.stderr)
         return 1
 

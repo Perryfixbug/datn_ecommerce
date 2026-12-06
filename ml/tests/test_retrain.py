@@ -237,7 +237,7 @@ def test_create_timeout_preserves_claim_and_recovers(setup, timeout):
     assert {p["ProcessingJobName"] for p in sm.creates} == {job}
 
 
-@pytest.mark.parametrize("code", ["ValidationException", "AccessDeniedException"])
+@pytest.mark.parametrize("code", ["ValidationException", "AccessDeniedException", "ResourceLimitExceeded"])
 def test_definitive_create_rejection_releases_scope_without_resubmitting(setup, code):
     service, config, s3, sm = setup
     sm.create_error = AwsError(code, "Không lưu thông tin nhạy cảm từ AWS")

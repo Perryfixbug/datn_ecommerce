@@ -85,7 +85,6 @@ Importer đọc JSON Lines theo stream và ghi vào PostgreSQL qua Prisma. Cần
 ````powershell
 $env:AMAZON_METADATA_PATH = "../../ml/data/raw/amazon-metadata/metadata.json.gz"
 $env:AMAZON_REVIEWS_PATH = "../../ml/data/raw/amazon-reviews/reviews.json.gz"
-$env:AMAZON_IMPORT_PASSWORD = "mat-khau-demo-cua-ban"
 $env:AMAZON_USD_TO_VND = "25000"
 pnpm --filter api prisma:generate
 pnpm --filter api import:amazon
@@ -101,5 +100,7 @@ pnpm --filter api import:amazon
 Khi import production đầy đủ, dùng `NODE_ENV=production` và để trống `AMAZON_METADATA_LIMIT`, `AMAZON_REVIEW_LIMIT`.
 
 `reviewerName` hoặc `review_name` được dùng làm tên hiển thị, `reviewerID` làm khóa user, `asin` làm khóa sản phẩm. Giá USD được đổi sang VND theo tỷ giá cố định của biến môi trường. `DanhMuc` là category sàn; `DanhMucShop` được tạo riêng theo brand/shop. Import tạo đơn hàng mô phỏng trước khi tạo đánh giá để giữ đúng quan hệ nghiệp vụ.
+
+Giá trị được chuẩn hóa trước khi ghi (`scripts/amazon-import-values.ts`): bỏ thẻ HTML và giải mã entity ở tên, mô tả, review; giữ hoa/thường của brand (bỏ dạng "Visit the X Store"); ảnh lấy danh sách URL https không trùng vào `details.imageUrls`, ảnh đầu vào `anh`; giá lấy mức thấp nhất của khoảng giá rồi làm tròn tới 1.000đ. Sản phẩm thiếu tên hoặc giá bị bỏ qua. Sản phẩm import có `moderationStatus = DaDuyet`; đơn mô phỏng ghi đúng giá và tên sản phẩm. Không đặt `AMAZON_IMPORT_PASSWORD` thì tài khoản người bán/người mua mô phỏng không đăng nhập được.
 
 File đầu vào cần là JSON Lines, mỗi dòng một object; hỗ trợ `.jsonl`, `.json`, `.gz` và `.json.gz` khi nội dung bên trong là JSON Lines.
