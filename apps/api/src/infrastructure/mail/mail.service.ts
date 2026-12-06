@@ -33,11 +33,13 @@ export class MailService {
       )
     }
     this.from = from
+    // Có tài khoản SMTP thì bắt buộc TLS để không lộ mật khẩu. Relay không đăng nhập
+    // (Mailpit) không hỗ trợ STARTTLS nên không ép, nodemailer vẫn tự nâng cấp nếu có.
     this.transport = nodemailer.createTransport({
       host,
       port,
       secure: port === 465,
-      requireTLS: port !== 465,
+      requireTLS: Boolean(user) && port !== 465,
       ...(user ? { auth: { user, pass: password } } : {}),
     })
   }
