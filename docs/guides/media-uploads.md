@@ -217,7 +217,9 @@ SHA-1 hex. Kiểm thử dùng vector trong tài liệu Cloudinary (`apps/api/tes
 ## 6. Frontend
 
 - CSP của ba app cần cho phép `https://res.cloudinary.com` trong `img-src` và
-  `media-src`, `https://api.cloudinary.com` trong `connect-src`.
+  `media-src`, `https://api.cloudinary.com` trong `connect-src`. `img-src` cho
+  phép thêm `https://images-na.ssl-images-amazon.com` để hiện ảnh sản phẩm mẫu
+  nhập từ dataset Amazon.
 - Proxy storefront/seller cần gắn access token cho đường dẫn `uploads`; admin đã
   gắn token cho `v1/admin/*`.
 

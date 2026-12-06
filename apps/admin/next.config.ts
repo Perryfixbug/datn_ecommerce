@@ -15,7 +15,8 @@ const contentSecurityPolicy = [
   "default-src 'self'",
   "script-src 'self' 'unsafe-inline' 'unsafe-eval'",
   "style-src 'self' 'unsafe-inline'",
-  "img-src 'self' data: blob: https://res.cloudinary.com",
+  // Ảnh sản phẩm mẫu nhập từ dataset Amazon dùng CDN của Amazon.
+  "img-src 'self' data: blob: https://res.cloudinary.com https://images-na.ssl-images-amazon.com",
   "media-src 'self' blob: https://res.cloudinary.com",
   "font-src 'self'",
   "connect-src 'self' https://api.cloudinary.com",
