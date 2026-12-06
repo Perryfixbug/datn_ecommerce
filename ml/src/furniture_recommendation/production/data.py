@@ -5,6 +5,7 @@ from __future__ import annotations
 import hashlib
 import json
 import math
+import re
 import shutil
 import time
 from datetime import datetime, timedelta, timezone
@@ -265,4 +266,17 @@ def extract_snapshot(config: dict, window_end: datetime, output_dir: Path) -> di
                 pass
         if isinstance(error, SnapshotError):
             raise
-        raise SnapshotError("EXTRACTION_FAILED") from None
+        raise SnapshotError(f"EXTRACTION_FAILED: {_error_category(error)}") from None
+
+
+def _error_category(error: Exception) -> str:
+    """Phân loại lỗi bằng mã cố định (mã AWS, SQLSTATE, tên lớp); không dùng thông điệp gốc."""
+    aws_code = getattr(error, "response", {}).get("Error", {}).get("Code")
+    if isinstance(aws_code, str) and aws_code.isidentifier():
+        return f"aws:{aws_code}"
+    sqlstate = getattr(error, "sqlstate", None)
+    if isinstance(sqlstate, str) and re.fullmatch(r"[0-9A-Z]{5}", sqlstate):
+        return f"db:{sqlstate}"
+    module = type(error).__module__.split(".")[0]
+    prefix = "db" if module == "psycopg" else "aws" if module in {"botocore", "boto3"} else "py"
+    return f"{prefix}:{type(error).__name__}"

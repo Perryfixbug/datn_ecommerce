@@ -1,11 +1,15 @@
 import {
+  assignSeedStores,
   brandKey,
   brandName,
+  categorySegments,
   cleanText,
   imageUrls,
+  isFurniture,
   parseUsdPrice,
   reviewerName,
   reviewText,
+  seedStoreProfile,
   truncate,
   usdToVnd,
 } from "../scripts/amazon-import-values.js"
@@ -73,6 +77,37 @@ describe("Amazon import values", () => {
     expect(brandKey("  Ashley   Furniture ")).toBe("ashley furniture")
   })
 
+  it("splits Amazon category paths into clean segments", () => {
+    expect(
+      categorySegments({
+        category: [["Home &amp; Kitchen", "Furniture"], "Sofas & Couches"],
+      })
+    ).toEqual(["Home & Kitchen", "Furniture", "Sofas & Couches"])
+    expect(
+      categorySegments({ categories: "Home > Furniture | Beds/Frames" })
+    ).toEqual(["Home", "Furniture", "Beds", "Frames"])
+    expect(categorySegments({ main_cat: "Amazon Home" })).toEqual([
+      "Amazon Home",
+    ])
+    expect(categorySegments({ category: { bad: true } })).toEqual([])
+  })
+
+  it("keeps only products under the Furniture branch", () => {
+    expect(
+      isFurniture({
+        category: ["Home & Kitchen", "Furniture", "Living Room Furniture"],
+      })
+    ).toBe(true)
+    expect(isFurniture({ categories: "Home > FURNITURE > Beds" })).toBe(true)
+    expect(
+      isFurniture({ category: ["Home & Kitchen", "Kitchen & Dining", "Pans"] })
+    ).toBe(false)
+    expect(
+      isFurniture({ category: ["Home & Kitchen", "Living Room Furniture"] })
+    ).toBe(false)
+    expect(isFurniture({})).toBe(false)
+  })
+
   it("replaces generic reviewer names", () => {
     expect(reviewerName({ reviewerName: "Jane D." }, "A2XYZ123")).toBe(
       "Jane D."
@@ -92,5 +127,53 @@ describe("Amazon import values", () => {
     )
     expect(reviewText({ summary: "Only summary" })).toBe("Only summary")
     expect(reviewText({})).toBe("")
+  })
+  it("splits products into seed stores grouped by brand", () => {
+    const items = [
+      { asin: "B3", brand: "Zinus" },
+      { asin: "B1", brand: "ashley" },
+      { asin: "B4", brand: "Zinus" },
+      { asin: "B2", brand: "Ashley " },
+      { asin: "B5", brand: "" },
+    ]
+    const result = assignSeedStores(items, 2)
+    expect(result.storeCount).toBe(3)
+    expect(
+      result.items.map(({ item, storeIndex }) => [item.asin, storeIndex])
+    ).toEqual([
+      ["B5", 0],
+      ["B1", 0],
+      ["B2", 1],
+      ["B3", 1],
+      ["B4", 2],
+    ])
+    expect(assignSeedStores([...items].reverse(), 2)).toEqual(result)
+    expect(assignSeedStores([], 100)).toEqual({ storeCount: 0, items: [] })
+    expect(() => assignSeedStores(items, 0)).toThrow()
+    expect(() => assignSeedStores(items, 1.5)).toThrow()
+  })
+
+  it("builds stable, unique seed store profiles", () => {
+    const provinces = [
+      { code: "01", name: "Hà Nội", wards: [["00001", "Phường Ba Đình"]] },
+      {
+        code: "79",
+        name: "TP. Hồ Chí Minh",
+        wards: [["26734", "Phường Sài Gòn"]],
+      },
+      { code: "99", name: "Trống", wards: [] },
+    ] as { code: string; name: string; wards: [string, string][] }[]
+    const first = seedStoreProfile(0, provinces)
+    expect(seedStoreProfile(0, provinces)).toEqual(first)
+    expect(first.code).toBe("SEED001")
+    expect(first.email).toBe("seed-shop-001@anha.test")
+    expect(["01", "79"]).toContain(first.provinceCode)
+    expect(first.description).toContain("Sản phẩm mẫu")
+    const names = Array.from(
+      { length: 80 },
+      (_, index) => seedStoreProfile(index, provinces).storeName
+    )
+    expect(new Set(names).size).toBe(80)
+    expect(() => seedStoreProfile(0, [])).toThrow()
   })
 })

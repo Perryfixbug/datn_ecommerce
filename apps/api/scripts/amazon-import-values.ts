@@ -145,6 +145,26 @@ export function brandKey(name: string) {
   return name.replace(/\s+/g, " ").trim().toLowerCase()
 }
 
+// Danh mục Amazon có thể là chuỗi "A > B", list hoặc list lồng nhau; trả về
+// từng cấp đã làm sạch theo thứ tự từ chung tới cụ thể.
+export function categorySegments(record: AmazonRecord) {
+  const raw = record.category ?? record.categories ?? record.main_cat
+  return (Array.isArray(raw) ? raw.flat(Infinity) : [raw])
+    .filter((item) => typeof item === "string" || typeof item === "number")
+    .flatMap((item) => cleanText(item).split(/[>/|]/g))
+    .map((segment) => segment.trim())
+    .filter(Boolean)
+}
+
+// Chỉ nhận sản phẩm nằm dưới nhánh "Furniture" của cây danh mục Amazon
+// (Home & Kitchen > Furniture > ...). Đồ bếp, trang trí, gia dụng bị loại để
+// sàn nội thất không lẫn hàng ngoài phạm vi.
+export function isFurniture(record: AmazonRecord) {
+  return categorySegments(record).some(
+    (segment) => segment.toLowerCase() === "furniture"
+  )
+}
+
 export function reviewerName(record: AmazonRecord, reviewerId: string) {
   const name = cleanText(record.reviewerName ?? record.review_name)
   if (name && !GENERIC_REVIEWER_NAMES.has(name.toLowerCase()))
@@ -157,4 +177,157 @@ export function reviewText(record: AmazonRecord) {
   const body = cleanText(record.reviewText, { multiline: true })
   if (summary && body && !body.startsWith(summary)) return `${summary}\n${body}`
   return body || summary
+}
+
+// Chia sản phẩm cho các cửa hàng seed, mỗi cửa hàng tối đa `size` sản phẩm.
+// Sắp theo brand rồi ASIN để cùng brand nằm liền nhau (mỗi brand trải qua tối
+// đa vài cửa hàng kề nhau) và kết quả không đổi giữa các lần chạy cùng dữ liệu.
+export function assignSeedStores<T extends { asin: string; brand: string }>(
+  items: T[],
+  size: number
+) {
+  if (!Number.isInteger(size) || size < 1)
+    throw new Error("Số sản phẩm mỗi cửa hàng phải là số nguyên dương")
+  const sorted = [...items].sort(
+    (a, b) =>
+      brandKey(a.brand).localeCompare(brandKey(b.brand)) ||
+      a.asin.localeCompare(b.asin)
+  )
+  return {
+    storeCount: Math.ceil(sorted.length / size),
+    items: sorted.map((item, index) => ({
+      item,
+      storeIndex: Math.floor(index / size),
+    })),
+  }
+}
+
+// Sinh số giả ngẫu nhiên ổn định theo khóa (không dùng Math.random).
+function seeded(key: string) {
+  let state = 2166136261
+  for (const char of key)
+    state = Math.imul(state ^ char.charCodeAt(0), 16777619)
+  return () => {
+    state = Math.imul(state ^ (state >>> 15), 2246822507)
+    state = Math.imul(state ^ (state >>> 13), 3266489909)
+    state ^= state >>> 16
+    return (state >>> 0) / 4294967296
+  }
+}
+
+const STORE_PREFIXES = [
+  "Nội Thất",
+  "Nhà Xinh",
+  "Mộc",
+  "Không Gian",
+  "Xưởng Gỗ",
+  "Góc Nhà",
+]
+const STORE_NAMES = [
+  "An Gia",
+  "Mộc Lam",
+  "Tâm An",
+  "Minh Khang",
+  "Thiên Phúc",
+  "Bảo Châu",
+  "Lam Phương",
+  "Gia Hưng",
+  "Hạ Vy",
+  "Phúc Lộc",
+  "Quang Vinh",
+  "Thảo Nguyên",
+]
+const FAMILY_NAMES = [
+  "Nguyễn",
+  "Trần",
+  "Lê",
+  "Phạm",
+  "Hoàng",
+  "Vũ",
+  "Đặng",
+  "Bùi",
+  "Đỗ",
+  "Ngô",
+]
+const MIDDLE_NAMES = [
+  "Văn",
+  "Thị",
+  "Minh",
+  "Thanh",
+  "Ngọc",
+  "Đức",
+  "Quốc",
+  "Hải",
+]
+const GIVEN_NAMES = [
+  "An",
+  "Bình",
+  "Châu",
+  "Dũng",
+  "Hà",
+  "Hùng",
+  "Lan",
+  "Long",
+  "Mai",
+  "Nam",
+  "Phương",
+  "Tuấn",
+]
+const STREETS = [
+  "Lê Lợi",
+  "Trần Hưng Đạo",
+  "Nguyễn Trãi",
+  "Hai Bà Trưng",
+  "Lý Thường Kiệt",
+  "Phan Chu Trinh",
+  "Quang Trung",
+  "Võ Thị Sáu",
+]
+const STORE_TAGLINES = [
+  "Chuyên nội thất phòng khách và phòng ngủ, giao lắp tận nơi.",
+  "Đồ gỗ và nội thất hiện đại cho căn hộ.",
+  "Nội thất văn phòng, bàn ghế làm việc tại nhà.",
+  "Nội thất gia đình phong cách tối giản.",
+]
+
+type Province = { code: string; name: string; wards: [string, string][] }
+
+// Thông tin cửa hàng seed ngẫu nhiên nhưng cố định theo số thứ tự.
+export function seedStoreProfile(index: number, provinces: Province[]) {
+  const random = seeded(`seed-store:${index}`)
+  const pick = <T>(values: T[]) => values[Math.floor(random() * values.length)]!
+  const combos = STORE_PREFIXES.flatMap((prefix) =>
+    STORE_NAMES.map((name) => `${prefix} ${name}`)
+  )
+  // Hoán vị cố định để tên không trùng cho tới khi dùng hết tổ hợp.
+  const order = combos
+    .map((name, position) => ({
+      name,
+      rank: seeded(`seed-name:${position}`)(),
+    }))
+    .sort((a, b) => a.rank - b.rank)
+  const base = order[index % order.length]!.name
+  const storeName =
+    index < order.length
+      ? base
+      : `${base} ${Math.floor(index / order.length) + 1}`
+  const usable = provinces.filter((province) => province.wards.length)
+  if (!usable.length) throw new Error("Thiếu danh mục hành chính")
+  const province = pick(usable)
+  const [, ward] = pick(province.wards)
+  const opened = new Date(
+    Date.UTC(2021, 0, 1) + Math.floor(random() * 1400) * 86400000
+  )
+  return {
+    code: `SEED${String(index + 1).padStart(3, "0")}`,
+    email: `seed-shop-${String(index + 1).padStart(3, "0")}@anha.test`,
+    storeName,
+    ownerName: `${pick(FAMILY_NAMES)} ${pick(MIDDLE_NAMES)} ${pick(GIVEN_NAMES)}`,
+    description: `${storeName}. ${pick(STORE_TAGLINES)} Sản phẩm mẫu nhập từ dữ liệu Amazon.`,
+    provinceCode: province.code,
+    provinceName: province.name,
+    wardName: ward,
+    street: `${1 + Math.floor(random() * 299)} ${pick(STREETS)}`,
+    openedAt: opened,
+  }
 }
