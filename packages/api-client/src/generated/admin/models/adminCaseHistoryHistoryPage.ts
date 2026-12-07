@@ -4,7 +4,7 @@
  * Furniture admin API
  * OpenAPI spec version: 0.0.0
  */
-import type { AdminCaseHistoryHistoryItem } from "./adminCaseHistoryHistoryItem.js"
+import type { AdminCaseHistoryHistoryItem } from "./adminCaseHistoryHistoryItem"
 
 export interface AdminCaseHistoryHistoryPage {
   items: AdminCaseHistoryHistoryItem[]

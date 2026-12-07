@@ -4,7 +4,7 @@
  * Furniture admin API
  * OpenAPI spec version: 0.0.0
  */
-import type { AdminCaseHistoryHistoryCursor } from "./adminCaseHistoryHistoryCursor.js"
+import type { AdminCaseHistoryHistoryCursor } from "./adminCaseHistoryHistoryCursor"
 
 export type AdminCaseHistoryHistoryQueryCursorParameter =
   AdminCaseHistoryHistoryCursor

@@ -4,14 +4,14 @@
  * Furniture shop API
  * OpenAPI spec version: 0.0.0
  */
-import type { OrderCommonEntityId } from "./orderCommonEntityId.js"
-import type { OrderCommonOrderEvent } from "./orderCommonOrderEvent.js"
-import type { OrderCommonOrderLine } from "./orderCommonOrderLine.js"
-import type { OrderCommonPaymentMethod } from "./orderCommonPaymentMethod.js"
-import type { OrderCommonPaymentStatus } from "./orderCommonPaymentStatus.js"
-import type { OrderCommonReturnStatus } from "./orderCommonReturnStatus.js"
-import type { OrderCommonShopOrderStatus } from "./orderCommonShopOrderStatus.js"
-import type { OrderCommonVnd } from "./orderCommonVnd.js"
+import type { OrderCommonEntityId } from "./orderCommonEntityId"
+import type { OrderCommonOrderEvent } from "./orderCommonOrderEvent"
+import type { OrderCommonOrderLine } from "./orderCommonOrderLine"
+import type { OrderCommonPaymentMethod } from "./orderCommonPaymentMethod"
+import type { OrderCommonPaymentStatus } from "./orderCommonPaymentStatus"
+import type { OrderCommonReturnStatus } from "./orderCommonReturnStatus"
+import type { OrderCommonShopOrderStatus } from "./orderCommonShopOrderStatus"
+import type { OrderCommonVnd } from "./orderCommonVnd"
 
 /**
  * Một đơn shop (cặp orderId/storeId) trong lịch sử của người mua.

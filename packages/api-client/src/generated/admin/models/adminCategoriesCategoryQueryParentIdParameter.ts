@@ -4,7 +4,7 @@
  * Furniture admin API
  * OpenAPI spec version: 0.0.0
  */
-import type { AdminCategoriesCategoryId } from "./adminCategoriesCategoryId.js"
+import type { AdminCategoriesCategoryId } from "./adminCategoriesCategoryId"
 
 export type AdminCategoriesCategoryQueryParentIdParameter =
   AdminCategoriesCategoryId

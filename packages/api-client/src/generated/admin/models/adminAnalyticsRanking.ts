@@ -4,8 +4,8 @@
  * Furniture admin API
  * OpenAPI spec version: 0.0.0
  */
-import type { AdminAnalyticsRankedProduct } from "./adminAnalyticsRankedProduct.js"
-import type { AdminAnalyticsRankedStore } from "./adminAnalyticsRankedStore.js"
+import type { AdminAnalyticsRankedProduct } from "./adminAnalyticsRankedProduct"
+import type { AdminAnalyticsRankedStore } from "./adminAnalyticsRankedStore"
 
 export interface AdminAnalyticsRanking {
   /** @nullable */

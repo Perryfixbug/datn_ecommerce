@@ -4,9 +4,9 @@
  * Furniture admin API
  * OpenAPI spec version: 0.0.0
  */
-import type { AdminStoresStoreDetailVerification } from "./adminStoresStoreDetailVerification.js"
-import type { AdminStoresStoreInfoChangeReview } from "./adminStoresStoreInfoChangeReview.js"
-import type { AdminStoresStoreSummary } from "./adminStoresStoreSummary.js"
+import type { AdminStoresStoreDetailVerification } from "./adminStoresStoreDetailVerification"
+import type { AdminStoresStoreInfoChangeReview } from "./adminStoresStoreInfoChangeReview"
+import type { AdminStoresStoreSummary } from "./adminStoresStoreSummary"
 
 export type AdminStoresStoreDetail = AdminStoresStoreSummary & {
   /** @nullable */

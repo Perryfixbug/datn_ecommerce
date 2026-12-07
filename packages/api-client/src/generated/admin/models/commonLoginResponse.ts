@@ -4,7 +4,7 @@
  * Furniture admin API
  * OpenAPI spec version: 0.0.0
  */
-import type { CommonAuthUser } from "./commonAuthUser.js"
+import type { CommonAuthUser } from "./commonAuthUser"
 
 export interface CommonLoginResponse {
   accessToken: string

@@ -4,8 +4,8 @@
  * Furniture shop API
  * OpenAPI spec version: 0.0.0
  */
-import type { BuyerAccountAddressId } from "./buyerAccountAddressId.js"
-import type { SellerCatalogCategoryName } from "./sellerCatalogCategoryName.js"
+import type { BuyerAccountAddressId } from "./buyerAccountAddressId"
+import type { SellerCatalogCategoryName } from "./sellerCatalogCategoryName"
 
 export interface SellerCatalogCategoryInput {
   name: SellerCatalogCategoryName

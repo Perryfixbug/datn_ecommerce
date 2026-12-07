@@ -4,7 +4,7 @@
  * Furniture shop API
  * OpenAPI spec version: 0.0.0
  */
-import type { OrderCommonEvidenceUrl } from "./orderCommonEvidenceUrl.js"
+import type { OrderCommonEvidenceUrl } from "./orderCommonEvidenceUrl"
 
 /**
  * Lời từ chối hoàn của shop, mở tranh chấp cho sàn phân xử; hai bên tham gia đều xem được (R-05, R-24).

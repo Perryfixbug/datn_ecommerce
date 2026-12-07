@@ -4,7 +4,7 @@
  * Furniture shop API
  * OpenAPI spec version: 0.0.0
  */
-import type { OrderCommonOrderActor } from "./orderCommonOrderActor.js"
+import type { OrderCommonOrderActor } from "./orderCommonOrderActor"
 
 /**
  * Lý do hủy/từ chối đơn shop. Hủy do gian hàng TamDong/BiKhoa (R-20) hoặc VNPay thất bại/hết hạn có cancelledBy = HeThong.

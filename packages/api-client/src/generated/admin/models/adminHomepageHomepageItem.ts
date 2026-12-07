@@ -4,9 +4,9 @@
  * Furniture admin API
  * OpenAPI spec version: 0.0.0
  */
-import type { AdminHomepageHomepageItemKind } from "./adminHomepageHomepageItemKind.js"
-import type { AdminHomepageItemId } from "./adminHomepageItemId.js"
-import type { AdminHomepageTitle } from "./adminHomepageTitle.js"
+import type { AdminHomepageHomepageItemKind } from "./adminHomepageHomepageItemKind"
+import type { AdminHomepageItemId } from "./adminHomepageItemId"
+import type { AdminHomepageTitle } from "./adminHomepageTitle"
 
 export interface AdminHomepageHomepageItem {
   itemId: AdminHomepageItemId

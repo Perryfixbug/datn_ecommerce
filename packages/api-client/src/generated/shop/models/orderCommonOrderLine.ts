@@ -4,8 +4,8 @@
  * Furniture shop API
  * OpenAPI spec version: 0.0.0
  */
-import type { OrderCommonEntityId } from "./orderCommonEntityId.js"
-import type { OrderCommonVnd } from "./orderCommonVnd.js"
+import type { OrderCommonEntityId } from "./orderCommonEntityId"
+import type { OrderCommonVnd } from "./orderCommonVnd"
 
 /**
  * Dòng hàng snapshot tại thời điểm đặt; giữ nguyên khi sản phẩm/biến thể bị ẩn hoặc xóa.

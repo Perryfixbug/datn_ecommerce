@@ -4,9 +4,9 @@
  * Furniture admin API
  * OpenAPI spec version: 0.0.0
  */
-import type { AdminCasesCaseReturnRefusal } from "./adminCasesCaseReturnRefusal.js"
-import type { AdminCasesCaseReturnRequestReturnShippingFeeBearer } from "./adminCasesCaseReturnRequestReturnShippingFeeBearer.js"
-import type { AdminCasesCaseReturnRequestStatus } from "./adminCasesCaseReturnRequestStatus.js"
+import type { AdminCasesCaseReturnRefusal } from "./adminCasesCaseReturnRefusal"
+import type { AdminCasesCaseReturnRequestReturnShippingFeeBearer } from "./adminCasesCaseReturnRequestReturnShippingFeeBearer"
+import type { AdminCasesCaseReturnRequestStatus } from "./adminCasesCaseReturnRequestStatus"
 
 /**
  * Phiếu hoàn hàng gắn với tranh chấp (HoanHang, R-19, R-24).

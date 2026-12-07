@@ -4,9 +4,9 @@
  * Furniture shop API
  * OpenAPI spec version: 0.0.0
  */
-import type { SellerAccountCitizenIdNumber } from "./sellerAccountCitizenIdNumber.js"
-import type { SellerAccountOwnerProfileInputTaxType } from "./sellerAccountOwnerProfileInputTaxType.js"
-import type { SellerAccountStoreMediaUrl } from "./sellerAccountStoreMediaUrl.js"
+import type { SellerAccountCitizenIdNumber } from "./sellerAccountCitizenIdNumber"
+import type { SellerAccountOwnerProfileInputTaxType } from "./sellerAccountOwnerProfileInputTaxType"
+import type { SellerAccountStoreMediaUrl } from "./sellerAccountStoreMediaUrl"
 
 /**
  * Hồ sơ chủ cửa hàng (thuế, CCCD hai mặt) lưu ở cấp người bán, dùng chung mọi cửa hàng. companyName bắt buộc khi taxType là DoanhNghiep; taxCode bắt buộc trừ CaNhan. Sai ràng buộc liên trường trả 400 VALIDATION_ERROR. Ảnh CCCD tải qua POST /api/v1/uploads/signature với purpose identity (Cloudinary authenticated); phần chữ ký s--…-- trong URL Cloudinary được bỏ trước khi lưu.

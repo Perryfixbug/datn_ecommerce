@@ -4,15 +4,15 @@
  * Furniture shop API
  * OpenAPI spec version: 0.0.0
  */
-import type { BuyerAccountAddressId } from "./buyerAccountAddressId.js"
-import type { SellerReviewsSellerReviewQueryCursorParameter } from "./sellerReviewsSellerReviewQueryCursorParameter.js"
-import type { SellerReviewsSellerReviewQueryKindParameter } from "./sellerReviewsSellerReviewQueryKindParameter.js"
-import type { SellerReviewsSellerReviewQueryLimitParameter } from "./sellerReviewsSellerReviewQueryLimitParameter.js"
-import type { SellerReviewsSellerReviewQueryProductIdParameter } from "./sellerReviewsSellerReviewQueryProductIdParameter.js"
-import type { SellerReviewsSellerReviewQueryRatingParameter } from "./sellerReviewsSellerReviewQueryRatingParameter.js"
-import type { SellerReviewsSellerReviewQueryRepliedParameter } from "./sellerReviewsSellerReviewQueryRepliedParameter.js"
-import type { ShopReviewsRating } from "./shopReviewsRating.js"
-import type { ShopReviewsReviewCursor } from "./shopReviewsReviewCursor.js"
+import type { BuyerAccountAddressId } from "./buyerAccountAddressId"
+import type { SellerReviewsSellerReviewQueryCursorParameter } from "./sellerReviewsSellerReviewQueryCursorParameter"
+import type { SellerReviewsSellerReviewQueryKindParameter } from "./sellerReviewsSellerReviewQueryKindParameter"
+import type { SellerReviewsSellerReviewQueryLimitParameter } from "./sellerReviewsSellerReviewQueryLimitParameter"
+import type { SellerReviewsSellerReviewQueryProductIdParameter } from "./sellerReviewsSellerReviewQueryProductIdParameter"
+import type { SellerReviewsSellerReviewQueryRatingParameter } from "./sellerReviewsSellerReviewQueryRatingParameter"
+import type { SellerReviewsSellerReviewQueryRepliedParameter } from "./sellerReviewsSellerReviewQueryRepliedParameter"
+import type { ShopReviewsRating } from "./shopReviewsRating"
+import type { ShopReviewsReviewCursor } from "./shopReviewsReviewCursor"
 
 export type SellerStoreReviewsListSellerReviewsParams = {
   /**

@@ -4,7 +4,7 @@
  * Furniture shop API
  * OpenAPI spec version: 0.0.0
  */
-import type { BuyerAccountAdministrativeUnit } from "./buyerAccountAdministrativeUnit.js"
+import type { BuyerAccountAdministrativeUnit } from "./buyerAccountAdministrativeUnit"
 
 export interface BuyerAccountAdministrativeUnits {
   items: BuyerAccountAdministrativeUnit[]

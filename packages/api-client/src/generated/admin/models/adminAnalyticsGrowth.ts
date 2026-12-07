@@ -4,7 +4,7 @@
  * Furniture admin API
  * OpenAPI spec version: 0.0.0
  */
-import type { AdminAnalyticsGrowthPoint } from "./adminAnalyticsGrowthPoint.js"
+import type { AdminAnalyticsGrowthPoint } from "./adminAnalyticsGrowthPoint"
 
 export interface AdminAnalyticsGrowth {
   /** Đầu kỳ UTC; mặc định 7 ngày trước thời điểm request. */

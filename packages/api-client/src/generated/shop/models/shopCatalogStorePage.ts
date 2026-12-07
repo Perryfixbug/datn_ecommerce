@@ -4,7 +4,7 @@
  * Furniture shop API
  * OpenAPI spec version: 0.0.0
  */
-import type { ShopCatalogStoreCard } from "./shopCatalogStoreCard.js"
+import type { ShopCatalogStoreCard } from "./shopCatalogStoreCard"
 
 export interface ShopCatalogStorePage {
   /** @nullable */

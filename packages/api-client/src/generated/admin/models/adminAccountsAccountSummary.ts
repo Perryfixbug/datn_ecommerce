@@ -4,9 +4,9 @@
  * Furniture admin API
  * OpenAPI spec version: 0.0.0
  */
-import type { AdminAccountsAccountId } from "./adminAccountsAccountId.js"
-import type { AdminAccountsAccountSummaryRole } from "./adminAccountsAccountSummaryRole.js"
-import type { AdminAccountsAccountSummaryStatus } from "./adminAccountsAccountSummaryStatus.js"
+import type { AdminAccountsAccountId } from "./adminAccountsAccountId"
+import type { AdminAccountsAccountSummaryRole } from "./adminAccountsAccountSummaryRole"
+import type { AdminAccountsAccountSummaryStatus } from "./adminAccountsAccountSummaryStatus"
 
 export interface AdminAccountsAccountSummary {
   accountId: AdminAccountsAccountId

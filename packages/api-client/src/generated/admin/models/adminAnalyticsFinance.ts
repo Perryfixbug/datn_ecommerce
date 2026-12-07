@@ -4,7 +4,7 @@
  * Furniture admin API
  * OpenAPI spec version: 0.0.0
  */
-import type { AdminAnalyticsWalletBalances } from "./adminAnalyticsWalletBalances.js"
+import type { AdminAnalyticsWalletBalances } from "./adminAnalyticsWalletBalances"
 
 export interface AdminAnalyticsFinance {
   /**

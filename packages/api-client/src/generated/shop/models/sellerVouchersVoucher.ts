@@ -4,12 +4,12 @@
  * Furniture shop API
  * OpenAPI spec version: 0.0.0
  */
-import type { BuyerAccountAddressId } from "./buyerAccountAddressId.js"
-import type { CommonVietnamDateTime } from "./commonVietnamDateTime.js"
-import type { OrderCommonVnd } from "./orderCommonVnd.js"
-import type { SellerVouchersDiscountType } from "./sellerVouchersDiscountType.js"
-import type { SellerVouchersDiscountValue } from "./sellerVouchersDiscountValue.js"
-import type { SellerVouchersVoucherStatus } from "./sellerVouchersVoucherStatus.js"
+import type { BuyerAccountAddressId } from "./buyerAccountAddressId"
+import type { CommonVietnamDateTime } from "./commonVietnamDateTime"
+import type { OrderCommonVnd } from "./orderCommonVnd"
+import type { SellerVouchersDiscountType } from "./sellerVouchersDiscountType"
+import type { SellerVouchersDiscountValue } from "./sellerVouchersDiscountValue"
+import type { SellerVouchersVoucherStatus } from "./sellerVouchersVoucherStatus"
 
 export interface SellerVouchersVoucher {
   voucherId: BuyerAccountAddressId

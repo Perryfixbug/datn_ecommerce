@@ -4,7 +4,7 @@
  * Furniture shop API
  * OpenAPI spec version: 0.0.0
  */
-import type { ShopLivestreamsLiveCommentContent } from "./shopLivestreamsLiveCommentContent.js"
+import type { ShopLivestreamsLiveCommentContent } from "./shopLivestreamsLiveCommentContent"
 
 export interface ShopLivestreamsLiveCommentInput {
   content: ShopLivestreamsLiveCommentContent

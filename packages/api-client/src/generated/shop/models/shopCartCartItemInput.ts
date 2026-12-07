@@ -4,8 +4,8 @@
  * Furniture shop API
  * OpenAPI spec version: 0.0.0
  */
-import type { BuyerAccountAddressId } from "./buyerAccountAddressId.js"
-import type { ShopCartCartQuantity } from "./shopCartCartQuantity.js"
+import type { BuyerAccountAddressId } from "./buyerAccountAddressId"
+import type { ShopCartCartQuantity } from "./shopCartCartQuantity"
 
 export interface ShopCartCartItemInput {
   productId: BuyerAccountAddressId

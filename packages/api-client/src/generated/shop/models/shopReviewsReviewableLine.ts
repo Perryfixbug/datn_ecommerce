@@ -4,8 +4,8 @@
  * Furniture shop API
  * OpenAPI spec version: 0.0.0
  */
-import type { BuyerAccountAddressId } from "./buyerAccountAddressId.js"
-import type { ShopReviewsOwnReview } from "./shopReviewsOwnReview.js"
+import type { BuyerAccountAddressId } from "./buyerAccountAddressId"
+import type { ShopReviewsOwnReview } from "./shopReviewsOwnReview"
 
 /**
  * Một dòng biến thể của đơn shop; mỗi dòng được đánh giá riêng một lần (R-25).

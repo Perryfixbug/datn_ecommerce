@@ -4,7 +4,7 @@
  * Furniture shop API
  * OpenAPI spec version: 0.0.0
  */
-import type { OrderCommonOrderTimestampsReceiptConfirmedBy } from "./orderCommonOrderTimestampsReceiptConfirmedBy.js"
+import type { OrderCommonOrderTimestampsReceiptConfirmedBy } from "./orderCommonOrderTimestampsReceiptConfirmedBy"
 
 /**
  * Mốc thời gian đơn shop (R-13, R-19). Cơ chế đếm thời gian còn mở; các mốc hạn là giá trị server đã tính.

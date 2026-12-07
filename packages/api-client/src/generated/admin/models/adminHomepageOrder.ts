@@ -4,8 +4,8 @@
  * Furniture admin API
  * OpenAPI spec version: 0.0.0
  */
-import type { AdminHomepageChange } from "./adminHomepageChange.js"
-import type { AdminHomepageItemId } from "./adminHomepageItemId.js"
+import type { AdminHomepageChange } from "./adminHomepageChange"
+import type { AdminHomepageItemId } from "./adminHomepageItemId"
 
 export type AdminHomepageOrder = AdminHomepageChange & {
   /** @maxItems 100 */

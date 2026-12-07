@@ -4,7 +4,7 @@
  * Furniture shop API
  * OpenAPI spec version: 0.0.0
  */
-import type { ShopWalletWalletPin } from "./shopWalletWalletPin.js"
+import type { ShopWalletWalletPin } from "./shopWalletWalletPin"
 
 /**
  * Đặt mã PIN mới bằng mã xác nhận 6 số đã gửi tới email tài khoản (hiệu lực 10 phút, sai 5 lần thì mã bị hủy). Thành công thì gỡ khóa do nhập sai PIN.

@@ -4,8 +4,8 @@
  * Furniture admin API
  * OpenAPI spec version: 0.0.0
  */
-import type { AdminModerationProductSummary } from "./adminModerationProductSummary.js"
-import type { AdminModerationVariant } from "./adminModerationVariant.js"
+import type { AdminModerationProductSummary } from "./adminModerationProductSummary"
+import type { AdminModerationVariant } from "./adminModerationVariant"
 
 export type AdminModerationProductDetail = AdminModerationProductSummary & {
   /** @nullable */

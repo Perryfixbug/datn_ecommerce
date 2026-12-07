@@ -4,6 +4,6 @@
  * Furniture shop API
  * OpenAPI spec version: 0.0.0
  */
-import type { ShopReviewsRating } from "./shopReviewsRating.js"
+import type { ShopReviewsRating } from "./shopReviewsRating"
 
 export type SellerReviewsSellerReviewQueryRatingParameter = ShopReviewsRating

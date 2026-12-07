@@ -4,12 +4,12 @@
  * Furniture admin API
  * OpenAPI spec version: 0.0.0
  */
-import type { AdminAccountsAccountId } from "./adminAccountsAccountId.js"
-import type { AdminAccountsAccountQueryCursorParameter } from "./adminAccountsAccountQueryCursorParameter.js"
-import type { AdminAccountsAccountQueryLimitParameter } from "./adminAccountsAccountQueryLimitParameter.js"
-import type { AdminAccountsAccountQueryRoleParameter } from "./adminAccountsAccountQueryRoleParameter.js"
-import type { AdminAccountsAccountQuerySearchParameter } from "./adminAccountsAccountQuerySearchParameter.js"
-import type { AdminAccountsAccountQueryStatusParameter } from "./adminAccountsAccountQueryStatusParameter.js"
+import type { AdminAccountsAccountId } from "./adminAccountsAccountId"
+import type { AdminAccountsAccountQueryCursorParameter } from "./adminAccountsAccountQueryCursorParameter"
+import type { AdminAccountsAccountQueryLimitParameter } from "./adminAccountsAccountQueryLimitParameter"
+import type { AdminAccountsAccountQueryRoleParameter } from "./adminAccountsAccountQueryRoleParameter"
+import type { AdminAccountsAccountQuerySearchParameter } from "./adminAccountsAccountQuerySearchParameter"
+import type { AdminAccountsAccountQueryStatusParameter } from "./adminAccountsAccountQueryStatusParameter"
 
 export type AccountsListAdminAccountsParams = {
   /**

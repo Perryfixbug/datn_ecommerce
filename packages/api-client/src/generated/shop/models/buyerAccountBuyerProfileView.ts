@@ -4,7 +4,7 @@
  * Furniture shop API
  * OpenAPI spec version: 0.0.0
  */
-import type { CommonApiId } from "./commonApiId.js"
+import type { CommonApiId } from "./commonApiId"
 
 /**
  * Hồ sơ người mua: thêm ảnh đại diện (null khi chưa có).

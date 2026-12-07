@@ -4,7 +4,7 @@
  * Furniture admin API
  * OpenAPI spec version: 0.0.0
  */
-import type { AdminReturnDisputesDecisionOutcome } from "./adminReturnDisputesDecisionOutcome.js"
+import type { AdminReturnDisputesDecisionOutcome } from "./adminReturnDisputesDecisionOutcome"
 
 export interface AdminReturnDisputesDecision {
   outcome: AdminReturnDisputesDecisionOutcome

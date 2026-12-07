@@ -4,7 +4,7 @@
  * Furniture admin API
  * OpenAPI spec version: 0.0.0
  */
-import type { AdminCategoriesCategoryInput } from "./adminCategoriesCategoryInput.js"
+import type { AdminCategoriesCategoryInput } from "./adminCategoriesCategoryInput"
 
 /**
  * PATCH gửi tên và cha mong muốn; null đưa danh mục về gốc.

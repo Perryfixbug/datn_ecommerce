@@ -4,8 +4,8 @@
  * Furniture shop API
  * OpenAPI spec version: 0.0.0
  */
-import type { CommonErrorBody } from "./commonErrorBody.js"
-import type { ShopCheckoutCheckoutQuote } from "./shopCheckoutCheckoutQuote.js"
+import type { CommonErrorBody } from "./commonErrorBody"
+import type { ShopCheckoutCheckoutQuote } from "./shopCheckoutCheckoutQuote"
 
 /**
  * Lỗi 409 khi đặt đơn. quote khác null khi giá, tồn, voucher, phí giao hoặc khả năng thanh toán ví thay đổi; người mua xác nhận lại báo giá mới.

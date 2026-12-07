@@ -4,9 +4,9 @@
  * Furniture shop API
  * OpenAPI spec version: 0.0.0
  */
-import type { BuyerAccountAddressId } from "./buyerAccountAddressId.js"
-import type { ShopMessagingMessageQueryCursorParameter } from "./shopMessagingMessageQueryCursorParameter.js"
-import type { ShopMessagingMessageQueryLimitParameter } from "./shopMessagingMessageQueryLimitParameter.js"
+import type { BuyerAccountAddressId } from "./buyerAccountAddressId"
+import type { ShopMessagingMessageQueryCursorParameter } from "./shopMessagingMessageQueryCursorParameter"
+import type { ShopMessagingMessageQueryLimitParameter } from "./shopMessagingMessageQueryLimitParameter"
 
 export type SellerConversationsListSellerMessagesParams = {
   /**

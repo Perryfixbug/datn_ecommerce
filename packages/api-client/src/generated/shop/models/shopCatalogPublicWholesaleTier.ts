@@ -4,7 +4,7 @@
  * Furniture shop API
  * OpenAPI spec version: 0.0.0
  */
-import type { ShopCatalogPrice } from "./shopCatalogPrice.js"
+import type { ShopCatalogPrice } from "./shopCatalogPrice"
 
 /**
  * Bậc giá sỉ theo số lượng của một biến thể.

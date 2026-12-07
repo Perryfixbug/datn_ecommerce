@@ -4,9 +4,9 @@
  * Furniture shop API
  * OpenAPI spec version: 0.0.0
  */
-import type { BuyerAccountAddressId } from "./buyerAccountAddressId.js"
-import type { SellerProductsVariantInput } from "./sellerProductsVariantInput.js"
-import type { SellerProductsWholesaleTier } from "./sellerProductsWholesaleTier.js"
+import type { BuyerAccountAddressId } from "./buyerAccountAddressId"
+import type { SellerProductsVariantInput } from "./sellerProductsVariantInput"
+import type { SellerProductsWholesaleTier } from "./sellerProductsWholesaleTier"
 
 export type SellerProductsVariant = SellerProductsVariantInput & {
   variantId: BuyerAccountAddressId

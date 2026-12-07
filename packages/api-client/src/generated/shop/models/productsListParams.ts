@@ -4,9 +4,9 @@
  * Furniture shop API
  * OpenAPI spec version: 0.0.0
  */
-import type { BuyerAccountAddressId } from "./buyerAccountAddressId.js"
-import type { ProductsListInStock } from "./productsListInStock.js"
-import type { ProductsListStatus } from "./productsListStatus.js"
+import type { BuyerAccountAddressId } from "./buyerAccountAddressId"
+import type { ProductsListInStock } from "./productsListInStock"
+import type { ProductsListStatus } from "./productsListStatus"
 
 export type ProductsListParams = {
   cursor?: BuyerAccountAddressId

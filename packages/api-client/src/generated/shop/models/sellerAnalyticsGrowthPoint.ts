@@ -4,8 +4,8 @@
  * Furniture shop API
  * OpenAPI spec version: 0.0.0
  */
-import type { CommonVietnamDate } from "./commonVietnamDate.js"
-import type { SellerAnalyticsSignedVnd } from "./sellerAnalyticsSignedVnd.js"
+import type { CommonVietnamDate } from "./commonVietnamDate"
+import type { SellerAnalyticsSignedVnd } from "./sellerAnalyticsSignedVnd"
 
 export interface SellerAnalyticsGrowthPoint {
   /** Ngày lịch Asia/Ho_Chi_Minh, YYYY-MM-DD; ngày đầu/cuối có thể chỉ là phần giao với kỳ. */

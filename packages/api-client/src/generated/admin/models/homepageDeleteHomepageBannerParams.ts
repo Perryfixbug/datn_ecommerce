@@ -4,7 +4,7 @@
  * Furniture admin API
  * OpenAPI spec version: 0.0.0
  */
-import type { AdminHomepageVersion } from "./adminHomepageVersion.js"
+import type { AdminHomepageVersion } from "./adminHomepageVersion"
 
 export type HomepageDeleteHomepageBannerParams = {
   version: AdminHomepageVersion

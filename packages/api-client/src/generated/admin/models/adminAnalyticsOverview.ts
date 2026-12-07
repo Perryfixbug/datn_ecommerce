@@ -4,7 +4,7 @@
  * Furniture admin API
  * OpenAPI spec version: 0.0.0
  */
-import type { AdminAnalyticsOrdersByStatus } from "./adminAnalyticsOrdersByStatus.js"
+import type { AdminAnalyticsOrdersByStatus } from "./adminAnalyticsOrdersByStatus"
 
 export interface AdminAnalyticsOverview {
   /**

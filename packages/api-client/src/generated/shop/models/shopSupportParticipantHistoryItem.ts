@@ -4,7 +4,7 @@
  * Furniture shop API
  * OpenAPI spec version: 0.0.0
  */
-import type { ShopSupportParticipantHistoryItemAction } from "./shopSupportParticipantHistoryItemAction.js"
+import type { ShopSupportParticipantHistoryItemAction } from "./shopSupportParticipantHistoryItemAction"
 
 /**
  * Mục lịch sử được phép hiển thị cho bên tham gia; không gồm ID nhân viên, ghi chú nội bộ hoặc dữ liệu của bên khác ngoài phạm vi R-05.

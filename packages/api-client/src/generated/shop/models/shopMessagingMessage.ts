@@ -4,8 +4,8 @@
  * Furniture shop API
  * OpenAPI spec version: 0.0.0
  */
-import type { BuyerAccountAddressId } from "./buyerAccountAddressId.js"
-import type { ShopMessagingMessageSender } from "./shopMessagingMessageSender.js"
+import type { BuyerAccountAddressId } from "./buyerAccountAddressId"
+import type { ShopMessagingMessageSender } from "./shopMessagingMessageSender"
 
 export interface ShopMessagingMessage {
   messageId: BuyerAccountAddressId

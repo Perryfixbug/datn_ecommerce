@@ -4,17 +4,17 @@
  * Furniture shop API
  * OpenAPI spec version: 0.0.0
  */
-import type { CommonVietnamDate } from "./commonVietnamDate.js"
-import type { OrderCommonOrderCursor } from "./orderCommonOrderCursor.js"
-import type { OrderCommonPaymentMethod } from "./orderCommonPaymentMethod.js"
-import type { OrderCommonShopOrderStatus } from "./orderCommonShopOrderStatus.js"
-import type { SellerOrdersSellerOrderQueryCursorParameter } from "./sellerOrdersSellerOrderQueryCursorParameter.js"
-import type { SellerOrdersSellerOrderQueryFromParameter } from "./sellerOrdersSellerOrderQueryFromParameter.js"
-import type { SellerOrdersSellerOrderQueryLimitParameter } from "./sellerOrdersSellerOrderQueryLimitParameter.js"
-import type { SellerOrdersSellerOrderQueryPaymentMethodParameter } from "./sellerOrdersSellerOrderQueryPaymentMethodParameter.js"
-import type { SellerOrdersSellerOrderQuerySearchParameter } from "./sellerOrdersSellerOrderQuerySearchParameter.js"
-import type { SellerOrdersSellerOrderQueryStatusParameter } from "./sellerOrdersSellerOrderQueryStatusParameter.js"
-import type { SellerOrdersSellerOrderQueryToParameter } from "./sellerOrdersSellerOrderQueryToParameter.js"
+import type { CommonVietnamDate } from "./commonVietnamDate"
+import type { OrderCommonOrderCursor } from "./orderCommonOrderCursor"
+import type { OrderCommonPaymentMethod } from "./orderCommonPaymentMethod"
+import type { OrderCommonShopOrderStatus } from "./orderCommonShopOrderStatus"
+import type { SellerOrdersSellerOrderQueryCursorParameter } from "./sellerOrdersSellerOrderQueryCursorParameter"
+import type { SellerOrdersSellerOrderQueryFromParameter } from "./sellerOrdersSellerOrderQueryFromParameter"
+import type { SellerOrdersSellerOrderQueryLimitParameter } from "./sellerOrdersSellerOrderQueryLimitParameter"
+import type { SellerOrdersSellerOrderQueryPaymentMethodParameter } from "./sellerOrdersSellerOrderQueryPaymentMethodParameter"
+import type { SellerOrdersSellerOrderQuerySearchParameter } from "./sellerOrdersSellerOrderQuerySearchParameter"
+import type { SellerOrdersSellerOrderQueryStatusParameter } from "./sellerOrdersSellerOrderQueryStatusParameter"
+import type { SellerOrdersSellerOrderQueryToParameter } from "./sellerOrdersSellerOrderQueryToParameter"
 
 export type SellerOrdersListSellerOrdersParams = {
   /**

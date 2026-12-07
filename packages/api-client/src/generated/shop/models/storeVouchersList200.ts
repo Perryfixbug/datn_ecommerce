@@ -4,7 +4,7 @@
  * Furniture shop API
  * OpenAPI spec version: 0.0.0
  */
-import type { SellerVouchersVoucher } from "./sellerVouchersVoucher.js"
+import type { SellerVouchersVoucher } from "./sellerVouchersVoucher"
 
 export type StoreVouchersList200 = {
   /** @nullable */

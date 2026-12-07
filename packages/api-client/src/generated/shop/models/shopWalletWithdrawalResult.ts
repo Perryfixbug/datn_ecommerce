@@ -4,11 +4,11 @@
  * Furniture shop API
  * OpenAPI spec version: 0.0.0
  */
-import type { BuyerAccountAddressId } from "./buyerAccountAddressId.js"
-import type { CommonVietnamDateTime } from "./commonVietnamDateTime.js"
-import type { OrderCommonVnd } from "./orderCommonVnd.js"
-import type { ShopWalletPayoutInfo } from "./shopWalletPayoutInfo.js"
-import type { ShopWalletTransactionStatus } from "./shopWalletTransactionStatus.js"
+import type { BuyerAccountAddressId } from "./buyerAccountAddressId"
+import type { CommonVietnamDateTime } from "./commonVietnamDateTime"
+import type { OrderCommonVnd } from "./orderCommonVnd"
+import type { ShopWalletPayoutInfo } from "./shopWalletPayoutInfo"
+import type { ShopWalletTransactionStatus } from "./shopWalletTransactionStatus"
 
 /**
  * Kết quả rút tiền. Bản dev giả lập chuyển khoản tự động: giao dịch ThanhCong ngay, không có tiền thật được chuyển.

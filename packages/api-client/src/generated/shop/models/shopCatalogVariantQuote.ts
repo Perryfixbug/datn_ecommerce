@@ -4,9 +4,9 @@
  * Furniture shop API
  * OpenAPI spec version: 0.0.0
  */
-import type { BuyerAccountAddressId } from "./buyerAccountAddressId.js"
-import type { ShopCatalogPrice } from "./shopCatalogPrice.js"
-import type { ShopCatalogPublicWholesaleTier } from "./shopCatalogPublicWholesaleTier.js"
+import type { BuyerAccountAddressId } from "./buyerAccountAddressId"
+import type { ShopCatalogPrice } from "./shopCatalogPrice"
+import type { ShopCatalogPublicWholesaleTier } from "./shopCatalogPublicWholesaleTier"
 
 /**
  * Kết quả chọn biến thể và số lượng (C-022): đơn giá đã áp giá sỉ theo số lượng.

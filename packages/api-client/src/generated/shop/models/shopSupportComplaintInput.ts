@@ -4,9 +4,9 @@
  * Furniture shop API
  * OpenAPI spec version: 0.0.0
  */
-import type { BuyerAccountAddressId } from "./buyerAccountAddressId.js"
-import type { OrderCommonEvidenceUrl } from "./orderCommonEvidenceUrl.js"
-import type { ShopSupportCaseText } from "./shopSupportCaseText.js"
+import type { BuyerAccountAddressId } from "./buyerAccountAddressId"
+import type { OrderCommonEvidenceUrl } from "./orderCommonEvidenceUrl"
+import type { ShopSupportCaseText } from "./shopSupportCaseText"
 
 export interface ShopSupportComplaintInput {
   /** Đơn chính thuộc người mua. */

@@ -4,7 +4,7 @@
  * Furniture admin API
  * OpenAPI spec version: 0.0.0
  */
-import type { AdminModerationProductId } from "./adminModerationProductId.js"
+import type { AdminModerationProductId } from "./adminModerationProductId"
 
 export type AdminModerationModerationQueryStoreIdParameter =
   AdminModerationProductId

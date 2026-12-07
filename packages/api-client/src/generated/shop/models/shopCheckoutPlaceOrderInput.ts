@@ -4,9 +4,9 @@
  * Furniture shop API
  * OpenAPI spec version: 0.0.0
  */
-import type { OrderCommonPaymentMethod } from "./orderCommonPaymentMethod.js"
-import type { ShopCheckoutCheckoutId } from "./shopCheckoutCheckoutId.js"
-import type { ShopCheckoutStoreNote } from "./shopCheckoutStoreNote.js"
+import type { OrderCommonPaymentMethod } from "./orderCommonPaymentMethod"
+import type { ShopCheckoutCheckoutId } from "./shopCheckoutCheckoutId"
+import type { ShopCheckoutStoreNote } from "./shopCheckoutStoreNote"
 
 export interface ShopCheckoutPlaceOrderInput {
   checkoutId: ShopCheckoutCheckoutId

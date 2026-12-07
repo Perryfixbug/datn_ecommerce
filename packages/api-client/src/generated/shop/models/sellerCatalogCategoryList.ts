@@ -4,7 +4,7 @@
  * Furniture shop API
  * OpenAPI spec version: 0.0.0
  */
-import type { SellerCatalogCategory } from "./sellerCatalogCategory.js"
+import type { SellerCatalogCategory } from "./sellerCatalogCategory"
 
 export interface SellerCatalogCategoryList {
   items: SellerCatalogCategory[]

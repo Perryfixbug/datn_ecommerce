@@ -4,6 +4,6 @@
  * Furniture shop API
  * OpenAPI spec version: 0.0.0
  */
-import type { CommonVietnamDate } from "./commonVietnamDate.js"
+import type { CommonVietnamDate } from "./commonVietnamDate"
 
 export type SellerOrdersSellerOrderQueryToParameter = CommonVietnamDate

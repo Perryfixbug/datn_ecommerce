@@ -4,12 +4,12 @@
  * Furniture shop API
  * OpenAPI spec version: 0.0.0
  */
-import type { ShopReviewsRating } from "./shopReviewsRating.js"
-import type { ShopReviewsReviewCursor } from "./shopReviewsReviewCursor.js"
-import type { ShopReviewsReviewListQueryCursorParameter } from "./shopReviewsReviewListQueryCursorParameter.js"
-import type { ShopReviewsReviewListQueryLimitParameter } from "./shopReviewsReviewListQueryLimitParameter.js"
-import type { ShopReviewsReviewListQueryRatingParameter } from "./shopReviewsReviewListQueryRatingParameter.js"
-import type { ShopReviewsReviewListQueryWithImagesParameter } from "./shopReviewsReviewListQueryWithImagesParameter.js"
+import type { ShopReviewsRating } from "./shopReviewsRating"
+import type { ShopReviewsReviewCursor } from "./shopReviewsReviewCursor"
+import type { ShopReviewsReviewListQueryCursorParameter } from "./shopReviewsReviewListQueryCursorParameter"
+import type { ShopReviewsReviewListQueryLimitParameter } from "./shopReviewsReviewListQueryLimitParameter"
+import type { ShopReviewsReviewListQueryRatingParameter } from "./shopReviewsReviewListQueryRatingParameter"
+import type { ShopReviewsReviewListQueryWithImagesParameter } from "./shopReviewsReviewListQueryWithImagesParameter"
 
 export type ShopProductReviewsListProductReviewsParams = {
   /**

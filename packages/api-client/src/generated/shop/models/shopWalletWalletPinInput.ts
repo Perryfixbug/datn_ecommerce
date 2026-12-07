@@ -4,7 +4,7 @@
  * Furniture shop API
  * OpenAPI spec version: 0.0.0
  */
-import type { ShopWalletWalletPin } from "./shopWalletWalletPin.js"
+import type { ShopWalletWalletPin } from "./shopWalletWalletPin"
 
 /**
  * Đặt mã PIN lần đầu (không gửi currentPin) hoặc đổi mã PIN (bắt buộc currentPin). Nhập sai currentPin được tính vào số lần sai; sai 5 lần liên tiếp thì khóa thao tác cần PIN trong 30 phút.

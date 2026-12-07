@@ -4,10 +4,10 @@
  * Furniture shop API
  * OpenAPI spec version: 0.0.0
  */
-import type { CommonErrorResponse } from "./commonErrorResponse.js"
-import type { CommonPermission } from "./commonPermission.js"
-import type { CommonTokenPair } from "./commonTokenPair.js"
-import type { GetCommonConventions200List } from "./getCommonConventions200List.js"
+import type { CommonErrorResponse } from "./commonErrorResponse"
+import type { CommonPermission } from "./commonPermission"
+import type { CommonTokenPair } from "./commonTokenPair"
+import type { GetCommonConventions200List } from "./getCommonConventions200List"
 
 export type GetCommonConventions200 = {
   tokens: CommonTokenPair

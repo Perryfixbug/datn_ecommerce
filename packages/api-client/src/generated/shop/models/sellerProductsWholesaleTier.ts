@@ -4,7 +4,7 @@
  * Furniture shop API
  * OpenAPI spec version: 0.0.0
  */
-import type { SellerProductsPrice } from "./sellerProductsPrice.js"
+import type { SellerProductsPrice } from "./sellerProductsPrice"
 
 export interface SellerProductsWholesaleTier {
   /**

@@ -4,8 +4,8 @@
  * Furniture shop API
  * OpenAPI spec version: 0.0.0
  */
-import type { BuyerAccountAddressId } from "./buyerAccountAddressId.js"
-import type { ShopShortVideosVideoProductStatus } from "./shopShortVideosVideoProductStatus.js"
+import type { BuyerAccountAddressId } from "./buyerAccountAddressId"
+import type { ShopShortVideosVideoProductStatus } from "./shopShortVideosVideoProductStatus"
 
 export interface ShopShortVideosVideoProduct {
   productId: BuyerAccountAddressId

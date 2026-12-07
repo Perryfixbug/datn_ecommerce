@@ -4,6 +4,6 @@
  * Furniture admin API
  * OpenAPI spec version: 0.0.0
  */
-import type { AdminCasesCaseId } from "./adminCasesCaseId.js"
+import type { AdminCasesCaseId } from "./adminCasesCaseId"
 
 export type AdminCasesCaseQueryCursorParameter = AdminCasesCaseId

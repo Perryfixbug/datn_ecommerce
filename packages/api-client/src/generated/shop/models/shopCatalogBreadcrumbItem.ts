@@ -4,7 +4,7 @@
  * Furniture shop API
  * OpenAPI spec version: 0.0.0
  */
-import type { BuyerAccountAddressId } from "./buyerAccountAddressId.js"
+import type { BuyerAccountAddressId } from "./buyerAccountAddressId"
 
 /**
  * Một nút breadcrumb: chỉ gồm các cấp danh mục sàn từ gốc tới danh mục của sản phẩm; không có danh mục shop (R-23).

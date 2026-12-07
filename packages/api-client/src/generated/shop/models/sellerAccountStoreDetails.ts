@@ -4,8 +4,8 @@
  * Furniture shop API
  * OpenAPI spec version: 0.0.0
  */
-import type { SellerAccountStoreInfoChange } from "./sellerAccountStoreInfoChange.js"
-import type { SellerAccountStoreSummary } from "./sellerAccountStoreSummary.js"
+import type { SellerAccountStoreInfoChange } from "./sellerAccountStoreInfoChange"
+import type { SellerAccountStoreSummary } from "./sellerAccountStoreSummary"
 
 export type SellerAccountStoreDetails = SellerAccountStoreSummary & {
   /** @nullable */

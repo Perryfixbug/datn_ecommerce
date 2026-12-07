@@ -4,7 +4,7 @@
  * Furniture shop API
  * OpenAPI spec version: 0.0.0
  */
-import type { OrderCommonPaymentMethod } from "./orderCommonPaymentMethod.js"
+import type { OrderCommonPaymentMethod } from "./orderCommonPaymentMethod"
 
 export type SellerOrdersSellerOrderQueryPaymentMethodParameter =
   OrderCommonPaymentMethod

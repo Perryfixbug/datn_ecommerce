@@ -4,7 +4,7 @@
  * Furniture shop API
  * OpenAPI spec version: 0.0.0
  */
-import type { ShopCatalogStockFilter } from "./shopCatalogStockFilter.js"
+import type { ShopCatalogStockFilter } from "./shopCatalogStockFilter"
 
 export type ShopCatalogProductFiltersStockStatusParameter =
   ShopCatalogStockFilter

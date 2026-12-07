@@ -4,9 +4,9 @@
  * Furniture shop API
  * OpenAPI spec version: 0.0.0
  */
-import type { BuyerAccountAddressId } from "./buyerAccountAddressId.js"
-import type { ShopCatalogHomepageCategoryRef } from "./shopCatalogHomepageCategoryRef.js"
-import type { ShopCatalogPublicHomepageItemKind } from "./shopCatalogPublicHomepageItemKind.js"
+import type { BuyerAccountAddressId } from "./buyerAccountAddressId"
+import type { ShopCatalogHomepageCategoryRef } from "./shopCatalogHomepageCategoryRef"
+import type { ShopCatalogPublicHomepageItemKind } from "./shopCatalogPublicHomepageItemKind"
 
 /**
  * Phần tử trang chủ đã xuất bản, chỉ gồm phần tử đang bật và nằm trong khung thời gian hiệu lực.

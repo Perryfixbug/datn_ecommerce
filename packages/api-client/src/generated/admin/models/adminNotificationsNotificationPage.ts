@@ -4,7 +4,7 @@
  * Furniture admin API
  * OpenAPI spec version: 0.0.0
  */
-import type { AdminNotificationsNotificationItem } from "./adminNotificationsNotificationItem.js"
+import type { AdminNotificationsNotificationItem } from "./adminNotificationsNotificationItem"
 
 export interface AdminNotificationsNotificationPage {
   items: AdminNotificationsNotificationItem[]

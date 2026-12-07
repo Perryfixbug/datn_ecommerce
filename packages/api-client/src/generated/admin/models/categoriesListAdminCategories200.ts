@@ -4,7 +4,7 @@
  * Furniture admin API
  * OpenAPI spec version: 0.0.0
  */
-import type { AdminCategoriesCategory } from "./adminCategoriesCategory.js"
+import type { AdminCategoriesCategory } from "./adminCategoriesCategory"
 
 export type CategoriesListAdminCategories200 = {
   /** @nullable */

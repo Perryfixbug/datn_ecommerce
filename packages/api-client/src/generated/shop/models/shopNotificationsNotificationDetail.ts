@@ -4,8 +4,8 @@
  * Furniture shop API
  * OpenAPI spec version: 0.0.0
  */
-import type { ShopNotificationsNotificationItem } from "./shopNotificationsNotificationItem.js"
-import type { ShopNotificationsNotificationTarget } from "./shopNotificationsNotificationTarget.js"
+import type { ShopNotificationsNotificationItem } from "./shopNotificationsNotificationItem"
+import type { ShopNotificationsNotificationTarget } from "./shopNotificationsNotificationTarget"
 
 export type ShopNotificationsNotificationDetail =
   ShopNotificationsNotificationItem & {

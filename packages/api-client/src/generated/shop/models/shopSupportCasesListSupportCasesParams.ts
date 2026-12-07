@@ -4,11 +4,11 @@
  * Furniture shop API
  * OpenAPI spec version: 0.0.0
  */
-import type { ShopSupportCaseCursor } from "./shopSupportCaseCursor.js"
-import type { ShopSupportCaseListQueryCursorParameter } from "./shopSupportCaseListQueryCursorParameter.js"
-import type { ShopSupportCaseListQueryKindParameter } from "./shopSupportCaseListQueryKindParameter.js"
-import type { ShopSupportCaseListQueryLimitParameter } from "./shopSupportCaseListQueryLimitParameter.js"
-import type { ShopSupportCaseListQueryStatusParameter } from "./shopSupportCaseListQueryStatusParameter.js"
+import type { ShopSupportCaseCursor } from "./shopSupportCaseCursor"
+import type { ShopSupportCaseListQueryCursorParameter } from "./shopSupportCaseListQueryCursorParameter"
+import type { ShopSupportCaseListQueryKindParameter } from "./shopSupportCaseListQueryKindParameter"
+import type { ShopSupportCaseListQueryLimitParameter } from "./shopSupportCaseListQueryLimitParameter"
+import type { ShopSupportCaseListQueryStatusParameter } from "./shopSupportCaseListQueryStatusParameter"
 
 export type ShopSupportCasesListSupportCasesParams = {
   /**

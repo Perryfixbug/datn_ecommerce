@@ -4,7 +4,7 @@
  * Furniture shop API
  * OpenAPI spec version: 0.0.0
  */
-import type { SellerAnalyticsVnd } from "./sellerAnalyticsVnd.js"
+import type { SellerAnalyticsVnd } from "./sellerAnalyticsVnd"
 
 export interface SellerAnalyticsHeldFunds {
   /** Tiền tạm giữ: Σ tiền hàng ròng (donGia × soLuong − giamGiaPhanBo, không gồm phí giao) của đơn shop đã thanh toán (VNPay/Ví thành công, COD từ khi DaGiao), không DaHuy/DaHoanTien và chưa có NhanTien/ThanhCong (R-22). Snapshot hiện tại, không lọc theo kỳ. */

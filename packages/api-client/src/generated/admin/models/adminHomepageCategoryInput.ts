@@ -4,9 +4,9 @@
  * Furniture admin API
  * OpenAPI spec version: 0.0.0
  */
-import type { AdminHomepageChange } from "./adminHomepageChange.js"
-import type { AdminHomepageItemId } from "./adminHomepageItemId.js"
-import type { AdminHomepageTitle } from "./adminHomepageTitle.js"
+import type { AdminHomepageChange } from "./adminHomepageChange"
+import type { AdminHomepageItemId } from "./adminHomepageItemId"
+import type { AdminHomepageTitle } from "./adminHomepageTitle"
 
 export type AdminHomepageCategoryInput = AdminHomepageChange & {
   title: AdminHomepageTitle

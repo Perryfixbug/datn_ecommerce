@@ -4,9 +4,9 @@
  * Furniture admin API
  * OpenAPI spec version: 0.0.0
  */
-import type { AdminStoresStoreId } from "./adminStoresStoreId.js"
-import type { AdminStoresStoreInfoRequested } from "./adminStoresStoreInfoRequested.js"
-import type { AdminStoresStoreInfoValues } from "./adminStoresStoreInfoValues.js"
+import type { AdminStoresStoreId } from "./adminStoresStoreId"
+import type { AdminStoresStoreInfoRequested } from "./adminStoresStoreInfoRequested"
+import type { AdminStoresStoreInfoValues } from "./adminStoresStoreInfoValues"
 
 /**
  * Yêu cầu đổi tên/SĐT/địa chỉ của cửa hàng đã xác minh đang chờ duyệt; cửa hàng vẫn bán với giá trị hiện tại cho tới khi duyệt.

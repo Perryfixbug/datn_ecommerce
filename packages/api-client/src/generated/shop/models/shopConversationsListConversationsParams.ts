@@ -4,10 +4,10 @@
  * Furniture shop API
  * OpenAPI spec version: 0.0.0
  */
-import type { ShopMessagingConversationCursor } from "./shopMessagingConversationCursor.js"
-import type { ShopMessagingConversationQueryCursorParameter } from "./shopMessagingConversationQueryCursorParameter.js"
-import type { ShopMessagingConversationQueryLimitParameter } from "./shopMessagingConversationQueryLimitParameter.js"
-import type { ShopMessagingConversationQueryUnreadParameter } from "./shopMessagingConversationQueryUnreadParameter.js"
+import type { ShopMessagingConversationCursor } from "./shopMessagingConversationCursor"
+import type { ShopMessagingConversationQueryCursorParameter } from "./shopMessagingConversationQueryCursorParameter"
+import type { ShopMessagingConversationQueryLimitParameter } from "./shopMessagingConversationQueryLimitParameter"
+import type { ShopMessagingConversationQueryUnreadParameter } from "./shopMessagingConversationQueryUnreadParameter"
 
 export type ShopConversationsListConversationsParams = {
   /**

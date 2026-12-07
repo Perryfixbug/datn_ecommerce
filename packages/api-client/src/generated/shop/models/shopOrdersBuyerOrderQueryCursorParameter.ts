@@ -4,6 +4,6 @@
  * Furniture shop API
  * OpenAPI spec version: 0.0.0
  */
-import type { OrderCommonOrderCursor } from "./orderCommonOrderCursor.js"
+import type { OrderCommonOrderCursor } from "./orderCommonOrderCursor"
 
 export type ShopOrdersBuyerOrderQueryCursorParameter = OrderCommonOrderCursor

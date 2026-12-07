@@ -223,7 +223,7 @@ import type {
   VnpayIpnReceiveParams,
 } from "./models"
 
-import { customAxiosInstance } from "../../lib/axios-instance.js"
+import { customAxiosInstance } from "../../lib/axios-instance"
 type SecondParameter<T extends (...args: never) => unknown> = Parameters<T>[1]
 
 const withQueryKey = <T extends object, K>(

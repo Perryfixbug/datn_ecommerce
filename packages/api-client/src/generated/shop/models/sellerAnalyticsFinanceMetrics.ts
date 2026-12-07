@@ -4,8 +4,8 @@
  * Furniture shop API
  * OpenAPI spec version: 0.0.0
  */
-import type { SellerAnalyticsSignedVnd } from "./sellerAnalyticsSignedVnd.js"
-import type { SellerAnalyticsVnd } from "./sellerAnalyticsVnd.js"
+import type { SellerAnalyticsSignedVnd } from "./sellerAnalyticsSignedVnd"
+import type { SellerAnalyticsVnd } from "./sellerAnalyticsVnd"
 
 export interface SellerAnalyticsFinanceMetrics {
   /** Doanh thu gộp: Σ(donGia × soLuong − giamGiaPhanBo) của DonHangRieng không DaHuy được tính là đã thanh toán trong kỳ, trừ GiaoDichVi HoanTien/ThanhCong của cửa hàng hoàn tất trong kỳ; không gồm phí giao (R-22). Đơn VNPay/Ví tính theo thời điểm GiaoDichVi ThanhToan/ThanhCong hoàn tất; đơn COD tính đã thanh toán từ thời điểm DaGiao (deliveredAt). Công thức A-041 lọc theo storeId. */

@@ -4,8 +4,8 @@
  * Furniture shop API
  * OpenAPI spec version: 0.0.0
  */
-import type { SellerAnalyticsShopOrdersByStatus } from "./sellerAnalyticsShopOrdersByStatus.js"
-import type { SellerAnalyticsTodoCounts } from "./sellerAnalyticsTodoCounts.js"
+import type { SellerAnalyticsShopOrdersByStatus } from "./sellerAnalyticsShopOrdersByStatus"
+import type { SellerAnalyticsTodoCounts } from "./sellerAnalyticsTodoCounts"
 
 export interface SellerAnalyticsOverview {
   /** Đầu kỳ UTC, bao gồm. */

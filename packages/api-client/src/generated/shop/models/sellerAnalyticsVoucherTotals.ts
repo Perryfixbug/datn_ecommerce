@@ -4,7 +4,7 @@
  * Furniture shop API
  * OpenAPI spec version: 0.0.0
  */
-import type { SellerAnalyticsVnd } from "./sellerAnalyticsVnd.js"
+import type { SellerAnalyticsVnd } from "./sellerAnalyticsVnd"
 
 export interface SellerAnalyticsVoucherTotals {
   /** Số DonHangRieng không DaHuy có idVoucher, đặt trong kỳ. */

@@ -4,8 +4,8 @@
  * Furniture shop API
  * OpenAPI spec version: 0.0.0
  */
-import type { SellerAnalyticsFinanceMetrics } from "./sellerAnalyticsFinanceMetrics.js"
-import type { SellerAnalyticsHeldFunds } from "./sellerAnalyticsHeldFunds.js"
+import type { SellerAnalyticsFinanceMetrics } from "./sellerAnalyticsFinanceMetrics"
+import type { SellerAnalyticsHeldFunds } from "./sellerAnalyticsHeldFunds"
 
 export interface SellerAnalyticsFinance {
   /** Đầu kỳ UTC, bao gồm. */

@@ -4,9 +4,9 @@
  * Furniture shop API
  * OpenAPI spec version: 0.0.0
  */
-import type { BuyerAccountProvinceCode } from "./buyerAccountProvinceCode.js"
-import type { BuyerAccountWardCode } from "./buyerAccountWardCode.js"
-import type { CommonApiId } from "./commonApiId.js"
+import type { BuyerAccountProvinceCode } from "./buyerAccountProvinceCode"
+import type { BuyerAccountWardCode } from "./buyerAccountWardCode"
+import type { CommonApiId } from "./commonApiId"
 
 export interface BuyerAccountAddress {
   addressId: CommonApiId

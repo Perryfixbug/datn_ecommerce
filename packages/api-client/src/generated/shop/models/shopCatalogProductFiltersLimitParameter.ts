@@ -4,6 +4,6 @@
  * Furniture shop API
  * OpenAPI spec version: 0.0.0
  */
-import type { ShopCatalogPageSize } from "./shopCatalogPageSize.js"
+import type { ShopCatalogPageSize } from "./shopCatalogPageSize"
 
 export type ShopCatalogProductFiltersLimitParameter = ShopCatalogPageSize

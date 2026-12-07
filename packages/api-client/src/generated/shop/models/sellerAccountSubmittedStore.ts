@@ -4,8 +4,8 @@
  * Furniture shop API
  * OpenAPI spec version: 0.0.0
  */
-import type { CommonApiId } from "./commonApiId.js"
-import type { SellerAccountSubmittedStoreVerificationStatus } from "./sellerAccountSubmittedStoreVerificationStatus.js"
+import type { CommonApiId } from "./commonApiId"
+import type { SellerAccountSubmittedStoreVerificationStatus } from "./sellerAccountSubmittedStoreVerificationStatus"
 
 export interface SellerAccountSubmittedStore {
   storeId: CommonApiId

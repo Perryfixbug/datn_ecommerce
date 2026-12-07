@@ -4,6 +4,6 @@
  * Furniture shop API
  * OpenAPI spec version: 0.0.0
  */
-import type { ShopReviewsReviewCursor } from "./shopReviewsReviewCursor.js"
+import type { ShopReviewsReviewCursor } from "./shopReviewsReviewCursor"
 
 export type ShopReviewsReviewListQueryCursorParameter = ShopReviewsReviewCursor

@@ -4,8 +4,8 @@
  * Furniture shop API
  * OpenAPI spec version: 0.0.0
  */
-import type { OrderCommonEvidenceUrl } from "./orderCommonEvidenceUrl.js"
-import type { OrderCommonReturnShippingFeeBearer } from "./orderCommonReturnShippingFeeBearer.js"
+import type { OrderCommonEvidenceUrl } from "./orderCommonEvidenceUrl"
+import type { OrderCommonReturnShippingFeeBearer } from "./orderCommonReturnShippingFeeBearer"
 
 export interface OrderCommonReturnRequestInput {
   /**

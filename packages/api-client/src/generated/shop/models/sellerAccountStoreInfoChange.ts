@@ -4,9 +4,9 @@
  * Furniture shop API
  * OpenAPI spec version: 0.0.0
  */
-import type { CommonApiId } from "./commonApiId.js"
-import type { SellerAccountStoreInfoChangeStatus } from "./sellerAccountStoreInfoChangeStatus.js"
-import type { SellerAccountStoreInfoChangeValues } from "./sellerAccountStoreInfoChangeValues.js"
+import type { CommonApiId } from "./commonApiId"
+import type { SellerAccountStoreInfoChangeStatus } from "./sellerAccountStoreInfoChangeStatus"
+import type { SellerAccountStoreInfoChangeValues } from "./sellerAccountStoreInfoChangeValues"
 
 export interface SellerAccountStoreInfoChange {
   changeId: CommonApiId

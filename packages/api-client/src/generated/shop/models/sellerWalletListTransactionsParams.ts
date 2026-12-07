@@ -4,9 +4,9 @@
  * Furniture shop API
  * OpenAPI spec version: 0.0.0
  */
-import type { BuyerAccountAddressId } from "./buyerAccountAddressId.js"
-import type { CommonVietnamDate } from "./commonVietnamDate.js"
-import type { SellerWalletsSellerTransactionType } from "./sellerWalletsSellerTransactionType.js"
+import type { BuyerAccountAddressId } from "./buyerAccountAddressId"
+import type { CommonVietnamDate } from "./commonVietnamDate"
+import type { SellerWalletsSellerTransactionType } from "./sellerWalletsSellerTransactionType"
 
 export type SellerWalletListTransactionsParams = {
   /**

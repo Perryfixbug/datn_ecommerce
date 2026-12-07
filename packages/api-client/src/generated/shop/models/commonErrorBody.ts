@@ -4,7 +4,7 @@
  * Furniture shop API
  * OpenAPI spec version: 0.0.0
  */
-import type { CommonErrorDetail } from "./commonErrorDetail.js"
+import type { CommonErrorDetail } from "./commonErrorDetail"
 
 export interface CommonErrorBody {
   code: string

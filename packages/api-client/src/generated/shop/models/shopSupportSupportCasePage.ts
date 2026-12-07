@@ -4,7 +4,7 @@
  * Furniture shop API
  * OpenAPI spec version: 0.0.0
  */
-import type { ShopSupportSupportCaseSummary } from "./shopSupportSupportCaseSummary.js"
+import type { ShopSupportSupportCaseSummary } from "./shopSupportSupportCaseSummary"
 
 export interface ShopSupportSupportCasePage {
   items: ShopSupportSupportCaseSummary[]

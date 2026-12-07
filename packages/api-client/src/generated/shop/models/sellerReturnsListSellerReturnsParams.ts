@@ -4,12 +4,12 @@
  * Furniture shop API
  * OpenAPI spec version: 0.0.0
  */
-import type { OrderCommonOrderCursor } from "./orderCommonOrderCursor.js"
-import type { OrderCommonReturnStatus } from "./orderCommonReturnStatus.js"
-import type { SellerOrdersSellerReturnQueryCursorParameter } from "./sellerOrdersSellerReturnQueryCursorParameter.js"
-import type { SellerOrdersSellerReturnQueryLimitParameter } from "./sellerOrdersSellerReturnQueryLimitParameter.js"
-import type { SellerOrdersSellerReturnQuerySearchParameter } from "./sellerOrdersSellerReturnQuerySearchParameter.js"
-import type { SellerOrdersSellerReturnQueryStatusParameter } from "./sellerOrdersSellerReturnQueryStatusParameter.js"
+import type { OrderCommonOrderCursor } from "./orderCommonOrderCursor"
+import type { OrderCommonReturnStatus } from "./orderCommonReturnStatus"
+import type { SellerOrdersSellerReturnQueryCursorParameter } from "./sellerOrdersSellerReturnQueryCursorParameter"
+import type { SellerOrdersSellerReturnQueryLimitParameter } from "./sellerOrdersSellerReturnQueryLimitParameter"
+import type { SellerOrdersSellerReturnQuerySearchParameter } from "./sellerOrdersSellerReturnQuerySearchParameter"
+import type { SellerOrdersSellerReturnQueryStatusParameter } from "./sellerOrdersSellerReturnQueryStatusParameter"
 
 export type SellerReturnsListSellerReturnsParams = {
   /**

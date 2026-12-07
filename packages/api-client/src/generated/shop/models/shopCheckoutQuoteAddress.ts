@@ -4,9 +4,9 @@
  * Furniture shop API
  * OpenAPI spec version: 0.0.0
  */
-import type { BuyerAccountAddressId } from "./buyerAccountAddressId.js"
-import type { BuyerAccountProvinceCode } from "./buyerAccountProvinceCode.js"
-import type { BuyerAccountWardCode } from "./buyerAccountWardCode.js"
+import type { BuyerAccountAddressId } from "./buyerAccountAddressId"
+import type { BuyerAccountProvinceCode } from "./buyerAccountProvinceCode"
+import type { BuyerAccountWardCode } from "./buyerAccountWardCode"
 
 /**
  * Snapshot địa chỉ giao dùng cho báo giá; đơn lưu lại snapshot khi đặt.

@@ -4,12 +4,12 @@
  * Furniture admin API
  * OpenAPI spec version: 0.0.0
  */
-import type { AdminStoresStoreId } from "./adminStoresStoreId.js"
-import type { AdminStoresStoreQueryCursorParameter } from "./adminStoresStoreQueryCursorParameter.js"
-import type { AdminStoresStoreQueryLimitParameter } from "./adminStoresStoreQueryLimitParameter.js"
-import type { AdminStoresStoreQuerySearchParameter } from "./adminStoresStoreQuerySearchParameter.js"
-import type { AdminStoresStoreQueryStatusParameter } from "./adminStoresStoreQueryStatusParameter.js"
-import type { AdminStoresStoreQueryVerificationStatusParameter } from "./adminStoresStoreQueryVerificationStatusParameter.js"
+import type { AdminStoresStoreId } from "./adminStoresStoreId"
+import type { AdminStoresStoreQueryCursorParameter } from "./adminStoresStoreQueryCursorParameter"
+import type { AdminStoresStoreQueryLimitParameter } from "./adminStoresStoreQueryLimitParameter"
+import type { AdminStoresStoreQuerySearchParameter } from "./adminStoresStoreQuerySearchParameter"
+import type { AdminStoresStoreQueryStatusParameter } from "./adminStoresStoreQueryStatusParameter"
+import type { AdminStoresStoreQueryVerificationStatusParameter } from "./adminStoresStoreQueryVerificationStatusParameter"
 
 export type StoresListAdminStoresParams = {
   /**

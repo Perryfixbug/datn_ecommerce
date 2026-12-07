@@ -4,10 +4,10 @@
  * Furniture shop API
  * OpenAPI spec version: 0.0.0
  */
-import type { BuyerAccountAddressId } from "./buyerAccountAddressId.js"
-import type { OrderCommonVnd } from "./orderCommonVnd.js"
-import type { ShopCheckoutAppliedVoucher } from "./shopCheckoutAppliedVoucher.js"
-import type { ShopCheckoutQuoteLine } from "./shopCheckoutQuoteLine.js"
+import type { BuyerAccountAddressId } from "./buyerAccountAddressId"
+import type { OrderCommonVnd } from "./orderCommonVnd"
+import type { ShopCheckoutAppliedVoucher } from "./shopCheckoutAppliedVoucher"
+import type { ShopCheckoutQuoteLine } from "./shopCheckoutQuoteLine"
 
 /**
  * Nhóm theo gian hàng; khi đặt sẽ thành một đơn shop.

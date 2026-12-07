@@ -4,15 +4,15 @@
  * Furniture shop API
  * OpenAPI spec version: 0.0.0
  */
-import type { OrderCommonOrderCancellation } from "./orderCommonOrderCancellation.js"
-import type { OrderCommonOrderEvent } from "./orderCommonOrderEvent.js"
-import type { OrderCommonOrderRefund } from "./orderCommonOrderRefund.js"
-import type { OrderCommonOrderTimestamps } from "./orderCommonOrderTimestamps.js"
-import type { OrderCommonReturnSummary } from "./orderCommonReturnSummary.js"
-import type { OrderCommonShippingAddress } from "./orderCommonShippingAddress.js"
-import type { OrderCommonVnd } from "./orderCommonVnd.js"
-import type { ShopOrdersBuyerOrderAction } from "./shopOrdersBuyerOrderAction.js"
-import type { ShopOrdersBuyerOrderSummary } from "./shopOrdersBuyerOrderSummary.js"
+import type { OrderCommonOrderCancellation } from "./orderCommonOrderCancellation"
+import type { OrderCommonOrderEvent } from "./orderCommonOrderEvent"
+import type { OrderCommonOrderRefund } from "./orderCommonOrderRefund"
+import type { OrderCommonOrderTimestamps } from "./orderCommonOrderTimestamps"
+import type { OrderCommonReturnSummary } from "./orderCommonReturnSummary"
+import type { OrderCommonShippingAddress } from "./orderCommonShippingAddress"
+import type { OrderCommonVnd } from "./orderCommonVnd"
+import type { ShopOrdersBuyerOrderAction } from "./shopOrdersBuyerOrderAction"
+import type { ShopOrdersBuyerOrderSummary } from "./shopOrdersBuyerOrderSummary"
 
 export type ShopOrdersBuyerOrderDetail = ShopOrdersBuyerOrderSummary & {
   shippingAddress: OrderCommonShippingAddress

@@ -4,8 +4,8 @@
  * Furniture admin API
  * OpenAPI spec version: 0.0.0
  */
-import type { AdminCasesCaseEvidenceSource } from "./adminCasesCaseEvidenceSource.js"
-import type { AdminCasesCaseEvidenceSubmittedBy } from "./adminCasesCaseEvidenceSubmittedBy.js"
+import type { AdminCasesCaseEvidenceSource } from "./adminCasesCaseEvidenceSource"
+import type { AdminCasesCaseEvidenceSubmittedBy } from "./adminCasesCaseEvidenceSubmittedBy"
 
 /**
  * Một lần gửi bằng chứng trong BangChungHoSo (R-05, R-24). Admin xem toàn bộ bằng chứng của mọi bên.

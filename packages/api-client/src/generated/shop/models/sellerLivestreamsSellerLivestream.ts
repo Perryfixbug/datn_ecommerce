@@ -4,10 +4,10 @@
  * Furniture shop API
  * OpenAPI spec version: 0.0.0
  */
-import type { BuyerAccountAddressId } from "./buyerAccountAddressId.js"
-import type { ShopLivestreamsLiveProduct } from "./shopLivestreamsLiveProduct.js"
-import type { ShopLivestreamsLivestreamSource } from "./shopLivestreamsLivestreamSource.js"
-import type { ShopLivestreamsLivestreamStatus } from "./shopLivestreamsLivestreamStatus.js"
+import type { BuyerAccountAddressId } from "./buyerAccountAddressId"
+import type { ShopLivestreamsLiveProduct } from "./shopLivestreamsLiveProduct"
+import type { ShopLivestreamsLivestreamSource } from "./shopLivestreamsLivestreamSource"
+import type { ShopLivestreamsLivestreamStatus } from "./shopLivestreamsLivestreamStatus"
 
 export interface SellerLivestreamsSellerLivestream {
   streamId: BuyerAccountAddressId

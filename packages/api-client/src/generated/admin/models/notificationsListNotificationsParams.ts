@@ -4,10 +4,10 @@
  * Furniture admin API
  * OpenAPI spec version: 0.0.0
  */
-import type { AdminNotificationsListQueryCursorParameter } from "./adminNotificationsListQueryCursorParameter.js"
-import type { AdminNotificationsListQueryLimitParameter } from "./adminNotificationsListQueryLimitParameter.js"
-import type { AdminNotificationsListQueryReadParameter } from "./adminNotificationsListQueryReadParameter.js"
-import type { AdminNotificationsNotificationCursor } from "./adminNotificationsNotificationCursor.js"
+import type { AdminNotificationsListQueryCursorParameter } from "./adminNotificationsListQueryCursorParameter"
+import type { AdminNotificationsListQueryLimitParameter } from "./adminNotificationsListQueryLimitParameter"
+import type { AdminNotificationsListQueryReadParameter } from "./adminNotificationsListQueryReadParameter"
+import type { AdminNotificationsNotificationCursor } from "./adminNotificationsNotificationCursor"
 
 export type NotificationsListNotificationsParams = {
   /**

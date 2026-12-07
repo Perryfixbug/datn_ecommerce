@@ -4,9 +4,9 @@
  * Furniture shop API
  * OpenAPI spec version: 0.0.0
  */
-import type { BuyerAccountAddressId } from "./buyerAccountAddressId.js"
-import type { OrderCommonVnd } from "./orderCommonVnd.js"
-import type { ShopWalletTransactionStatus } from "./shopWalletTransactionStatus.js"
+import type { BuyerAccountAddressId } from "./buyerAccountAddressId"
+import type { OrderCommonVnd } from "./orderCommonVnd"
+import type { ShopWalletTransactionStatus } from "./shopWalletTransactionStatus"
 
 /**
  * Kết quả nạp tiền sau khi VNPay chuyển người mua về storefront. Trạng thái lấy từ dữ liệu backend đã ghi nhận.

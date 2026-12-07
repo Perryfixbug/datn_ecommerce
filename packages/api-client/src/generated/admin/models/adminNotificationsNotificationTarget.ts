@@ -4,7 +4,7 @@
  * Furniture admin API
  * OpenAPI spec version: 0.0.0
  */
-import type { AdminNotificationsNotificationTargetKind } from "./adminNotificationsNotificationTargetKind.js"
+import type { AdminNotificationsNotificationTargetKind } from "./adminNotificationsNotificationTargetKind"
 
 /**
  * Đích điều hướng đã biết của thông báo nhân viên. store: hồ sơ cửa hàng chờ duyệt, client mở trang duyệt cửa hàng theo id; quyền xem vẫn do API đích kiểm tra.

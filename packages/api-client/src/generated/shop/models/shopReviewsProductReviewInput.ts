@@ -4,10 +4,10 @@
  * Furniture shop API
  * OpenAPI spec version: 0.0.0
  */
-import type { BuyerAccountAddressId } from "./buyerAccountAddressId.js"
-import type { SellerAccountStoreMediaUrl } from "./sellerAccountStoreMediaUrl.js"
-import type { ShopReviewsRating } from "./shopReviewsRating.js"
-import type { ShopReviewsReviewContent } from "./shopReviewsReviewContent.js"
+import type { BuyerAccountAddressId } from "./buyerAccountAddressId"
+import type { SellerAccountStoreMediaUrl } from "./sellerAccountStoreMediaUrl"
+import type { ShopReviewsRating } from "./shopReviewsRating"
+import type { ShopReviewsReviewContent } from "./shopReviewsReviewContent"
 
 /**
  * Đánh giá lưu theo biến thể (R-25): mỗi dòng biến thể của đơn shop một đánh giá, khóa DanhGia (idDonHang, idCuaHang, idBienThe).

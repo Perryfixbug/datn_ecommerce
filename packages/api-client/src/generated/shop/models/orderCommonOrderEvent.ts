@@ -4,9 +4,9 @@
  * Furniture shop API
  * OpenAPI spec version: 0.0.0
  */
-import type { OrderCommonEntityId } from "./orderCommonEntityId.js"
-import type { OrderCommonOrderActor } from "./orderCommonOrderActor.js"
-import type { OrderCommonOrderEventType } from "./orderCommonOrderEventType.js"
+import type { OrderCommonEntityId } from "./orderCommonEntityId"
+import type { OrderCommonOrderActor } from "./orderCommonOrderActor"
+import type { OrderCommonOrderEventType } from "./orderCommonOrderEventType"
 
 /**
  * Một mốc trên dòng thời gian, sắp tăng dần theo occurredAt.

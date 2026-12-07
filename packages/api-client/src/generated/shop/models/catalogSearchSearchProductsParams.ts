@@ -4,18 +4,18 @@
  * Furniture shop API
  * OpenAPI spec version: 0.0.0
  */
-import type { BuyerAccountAddressId } from "./buyerAccountAddressId.js"
-import type { BuyerAccountProvinceCode } from "./buyerAccountProvinceCode.js"
-import type { ShopCatalogCursor } from "./shopCatalogCursor.js"
-import type { ShopCatalogPrice } from "./shopCatalogPrice.js"
-import type { ShopCatalogProductFiltersCategoryIdParameter } from "./shopCatalogProductFiltersCategoryIdParameter.js"
-import type { ShopCatalogProductFiltersCursorParameter } from "./shopCatalogProductFiltersCursorParameter.js"
-import type { ShopCatalogProductFiltersLimitParameter } from "./shopCatalogProductFiltersLimitParameter.js"
-import type { ShopCatalogProductFiltersMaxPriceParameter } from "./shopCatalogProductFiltersMaxPriceParameter.js"
-import type { ShopCatalogProductFiltersMinPriceParameter } from "./shopCatalogProductFiltersMinPriceParameter.js"
-import type { ShopCatalogProductFiltersProvinceCodeParameter } from "./shopCatalogProductFiltersProvinceCodeParameter.js"
-import type { ShopCatalogProductFiltersStockStatusParameter } from "./shopCatalogProductFiltersStockStatusParameter.js"
-import type { ShopCatalogProductSort } from "./shopCatalogProductSort.js"
+import type { BuyerAccountAddressId } from "./buyerAccountAddressId"
+import type { BuyerAccountProvinceCode } from "./buyerAccountProvinceCode"
+import type { ShopCatalogCursor } from "./shopCatalogCursor"
+import type { ShopCatalogPrice } from "./shopCatalogPrice"
+import type { ShopCatalogProductFiltersCategoryIdParameter } from "./shopCatalogProductFiltersCategoryIdParameter"
+import type { ShopCatalogProductFiltersCursorParameter } from "./shopCatalogProductFiltersCursorParameter"
+import type { ShopCatalogProductFiltersLimitParameter } from "./shopCatalogProductFiltersLimitParameter"
+import type { ShopCatalogProductFiltersMaxPriceParameter } from "./shopCatalogProductFiltersMaxPriceParameter"
+import type { ShopCatalogProductFiltersMinPriceParameter } from "./shopCatalogProductFiltersMinPriceParameter"
+import type { ShopCatalogProductFiltersProvinceCodeParameter } from "./shopCatalogProductFiltersProvinceCodeParameter"
+import type { ShopCatalogProductFiltersStockStatusParameter } from "./shopCatalogProductFiltersStockStatusParameter"
+import type { ShopCatalogProductSort } from "./shopCatalogProductSort"
 
 export type CatalogSearchSearchProductsParams = {
   /**

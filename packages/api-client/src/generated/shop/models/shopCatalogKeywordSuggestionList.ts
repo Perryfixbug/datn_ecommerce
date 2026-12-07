@@ -4,7 +4,7 @@
  * Furniture shop API
  * OpenAPI spec version: 0.0.0
  */
-import type { ShopCatalogKeywordSuggestion } from "./shopCatalogKeywordSuggestion.js"
+import type { ShopCatalogKeywordSuggestion } from "./shopCatalogKeywordSuggestion"
 
 export interface ShopCatalogKeywordSuggestionList {
   items: ShopCatalogKeywordSuggestion[]

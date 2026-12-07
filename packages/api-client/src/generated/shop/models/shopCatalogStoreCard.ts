@@ -4,7 +4,7 @@
  * Furniture shop API
  * OpenAPI spec version: 0.0.0
  */
-import type { BuyerAccountAddressId } from "./buyerAccountAddressId.js"
+import type { BuyerAccountAddressId } from "./buyerAccountAddressId"
 
 /**
  * Thẻ cửa hàng trong kết quả tìm kiếm (C-015). Chỉ gồm gian hàng đã duyệt và HoatDong; gian hàng TamDong/BiKhoa bị ẩn (R-23).

@@ -4,7 +4,7 @@
  * Furniture shop API
  * OpenAPI spec version: 0.0.0
  */
-import type { ShopMessagingMessage } from "./shopMessagingMessage.js"
+import type { ShopMessagingMessage } from "./shopMessagingMessage"
 
 export interface ShopMessagingMessagePage {
   /** Mới nhất trước, theo messageId giảm dần. */

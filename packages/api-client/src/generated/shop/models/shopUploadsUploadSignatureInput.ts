@@ -4,10 +4,10 @@
  * Furniture shop API
  * OpenAPI spec version: 0.0.0
  */
-import type { CommonPublicCode } from "./commonPublicCode.js"
-import type { OrderCommonEntityId } from "./orderCommonEntityId.js"
-import type { ShopSupportCaseCode } from "./shopSupportCaseCode.js"
-import type { ShopUploadsUploadSignatureInputPurpose } from "./shopUploadsUploadSignatureInputPurpose.js"
+import type { CommonPublicCode } from "./commonPublicCode"
+import type { OrderCommonEntityId } from "./orderCommonEntityId"
+import type { ShopSupportCaseCode } from "./shopSupportCaseCode"
+import type { ShopUploadsUploadSignatureInputPurpose } from "./shopUploadsUploadSignatureInputPurpose"
 
 /**
  * Mục đích tải lên quyết định thư mục, loại tài nguyên và quyền: người bán dùng store-image, store-banner, product-image, variant-image, video (video ngắn), video-cover, identity (ảnh CCCD, riêng tư) và evidence; người mua dùng evidence, review-image và avatar (ảnh đại diện, luôn vào thư mục anha/nguoi-mua/<chuỗi ổn định theo tài khoản>/, không nhận ngữ cảnh). Mục đích ngoài vai trò trả 403.

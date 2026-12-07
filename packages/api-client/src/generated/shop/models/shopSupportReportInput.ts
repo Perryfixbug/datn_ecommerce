@@ -4,10 +4,10 @@
  * Furniture shop API
  * OpenAPI spec version: 0.0.0
  */
-import type { BuyerAccountAddressId } from "./buyerAccountAddressId.js"
-import type { OrderCommonEvidenceUrl } from "./orderCommonEvidenceUrl.js"
-import type { ShopSupportCaseText } from "./shopSupportCaseText.js"
-import type { ShopSupportReportInputReason } from "./shopSupportReportInputReason.js"
+import type { BuyerAccountAddressId } from "./buyerAccountAddressId"
+import type { OrderCommonEvidenceUrl } from "./orderCommonEvidenceUrl"
+import type { ShopSupportCaseText } from "./shopSupportCaseText"
+import type { ShopSupportReportInputReason } from "./shopSupportReportInputReason"
 
 /**
  * Báo cáo vi phạm chỉ nhắm vào sản phẩm; không có báo cáo gian hàng (R-23).

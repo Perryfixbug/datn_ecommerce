@@ -4,7 +4,7 @@
  * Furniture shop API
  * OpenAPI spec version: 0.0.0
  */
-import type { BuyerAccountAddressId } from "./buyerAccountAddressId.js"
+import type { BuyerAccountAddressId } from "./buyerAccountAddressId"
 
 /**
  * Danh mục sàn công khai (nguồn A-017), dạng phẳng có parentId.

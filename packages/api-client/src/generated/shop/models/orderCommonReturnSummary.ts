@@ -4,7 +4,7 @@
  * Furniture shop API
  * OpenAPI spec version: 0.0.0
  */
-import type { OrderCommonReturnStatus } from "./orderCommonReturnStatus.js"
+import type { OrderCommonReturnStatus } from "./orderCommonReturnStatus"
 
 /**
  * Tóm tắt hoàn hàng nhúng trong chi tiết đơn.

@@ -4,6 +4,6 @@
  * Furniture shop API
  * OpenAPI spec version: 0.0.0
  */
-import type { ShopCatalogCursor } from "./shopCatalogCursor.js"
+import type { ShopCatalogCursor } from "./shopCatalogCursor"
 
 export type ShopCatalogProductFiltersCursorParameter = ShopCatalogCursor

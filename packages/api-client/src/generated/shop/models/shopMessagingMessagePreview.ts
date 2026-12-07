@@ -4,7 +4,7 @@
  * Furniture shop API
  * OpenAPI spec version: 0.0.0
  */
-import type { ShopMessagingMessagePreviewSender } from "./shopMessagingMessagePreviewSender.js"
+import type { ShopMessagingMessagePreviewSender } from "./shopMessagingMessagePreviewSender"
 
 export interface ShopMessagingMessagePreview {
   content: string

@@ -4,7 +4,7 @@
  * Furniture shop API
  * OpenAPI spec version: 0.0.0
  */
-import type { ShopCatalogPublicCategory } from "./shopCatalogPublicCategory.js"
+import type { ShopCatalogPublicCategory } from "./shopCatalogPublicCategory"
 
 export interface ShopCatalogPublicCategoryList {
   items: ShopCatalogPublicCategory[]

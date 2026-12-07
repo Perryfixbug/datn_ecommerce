@@ -4,7 +4,7 @@
  * Furniture shop API
  * OpenAPI spec version: 0.0.0
  */
-import type { SellerLivestreamsSellerLivestream } from "./sellerLivestreamsSellerLivestream.js"
+import type { SellerLivestreamsSellerLivestream } from "./sellerLivestreamsSellerLivestream"
 
 export interface SellerLivestreamsSellerLivestreamList {
   /**

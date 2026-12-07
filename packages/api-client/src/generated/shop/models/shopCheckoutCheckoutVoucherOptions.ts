@@ -4,7 +4,7 @@
  * Furniture shop API
  * OpenAPI spec version: 0.0.0
  */
-import type { ShopCheckoutCheckoutVoucherOption } from "./shopCheckoutCheckoutVoucherOption.js"
+import type { ShopCheckoutCheckoutVoucherOption } from "./shopCheckoutCheckoutVoucherOption"
 
 export interface ShopCheckoutCheckoutVoucherOptions {
   items: ShopCheckoutCheckoutVoucherOption[]

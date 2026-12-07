@@ -4,10 +4,10 @@
  * Furniture shop API
  * OpenAPI spec version: 0.0.0
  */
-import type { BuyerAccountAddressId } from "./buyerAccountAddressId.js"
-import type { ShopCatalogProductCard } from "./shopCatalogProductCard.js"
-import type { ShopCatalogPublicStoreAppearance } from "./shopCatalogPublicStoreAppearance.js"
-import type { ShopCatalogPublicStoreCategory } from "./shopCatalogPublicStoreCategory.js"
+import type { BuyerAccountAddressId } from "./buyerAccountAddressId"
+import type { ShopCatalogProductCard } from "./shopCatalogProductCard"
+import type { ShopCatalogPublicStoreAppearance } from "./shopCatalogPublicStoreAppearance"
+import type { ShopCatalogPublicStoreCategory } from "./shopCatalogPublicStoreCategory"
 
 /**
  * Trang cửa hàng công khai; chỉ trả khi gian hàng đã duyệt và HoatDong. Gian hàng TamDong/BiKhoa bị ẩn hoàn toàn và trả 404 (R-23).

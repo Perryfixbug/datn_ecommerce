@@ -4,14 +4,14 @@
  * Furniture shop API
  * OpenAPI spec version: 0.0.0
  */
-import type { CommonVietnamDate } from "./commonVietnamDate.js"
-import type { OrderCommonOrderCursor } from "./orderCommonOrderCursor.js"
-import type { OrderCommonShopOrderStatus } from "./orderCommonShopOrderStatus.js"
-import type { ShopOrdersBuyerOrderQueryCursorParameter } from "./shopOrdersBuyerOrderQueryCursorParameter.js"
-import type { ShopOrdersBuyerOrderQueryFromParameter } from "./shopOrdersBuyerOrderQueryFromParameter.js"
-import type { ShopOrdersBuyerOrderQueryLimitParameter } from "./shopOrdersBuyerOrderQueryLimitParameter.js"
-import type { ShopOrdersBuyerOrderQueryStatusParameter } from "./shopOrdersBuyerOrderQueryStatusParameter.js"
-import type { ShopOrdersBuyerOrderQueryToParameter } from "./shopOrdersBuyerOrderQueryToParameter.js"
+import type { CommonVietnamDate } from "./commonVietnamDate"
+import type { OrderCommonOrderCursor } from "./orderCommonOrderCursor"
+import type { OrderCommonShopOrderStatus } from "./orderCommonShopOrderStatus"
+import type { ShopOrdersBuyerOrderQueryCursorParameter } from "./shopOrdersBuyerOrderQueryCursorParameter"
+import type { ShopOrdersBuyerOrderQueryFromParameter } from "./shopOrdersBuyerOrderQueryFromParameter"
+import type { ShopOrdersBuyerOrderQueryLimitParameter } from "./shopOrdersBuyerOrderQueryLimitParameter"
+import type { ShopOrdersBuyerOrderQueryStatusParameter } from "./shopOrdersBuyerOrderQueryStatusParameter"
+import type { ShopOrdersBuyerOrderQueryToParameter } from "./shopOrdersBuyerOrderQueryToParameter"
 
 export type BuyerOrdersListBuyerOrdersParams = {
   /**

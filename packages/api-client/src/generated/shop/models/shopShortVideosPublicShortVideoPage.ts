@@ -4,7 +4,7 @@
  * Furniture shop API
  * OpenAPI spec version: 0.0.0
  */
-import type { ShopShortVideosPublicShortVideo } from "./shopShortVideosPublicShortVideo.js"
+import type { ShopShortVideosPublicShortVideo } from "./shopShortVideosPublicShortVideo"
 
 export interface ShopShortVideosPublicShortVideoPage {
   /**

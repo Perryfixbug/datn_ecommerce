@@ -4,7 +4,7 @@
  * Furniture shop API
  * OpenAPI spec version: 0.0.0
  */
-import type { ShopOrdersBuyerOrderSummary } from "./shopOrdersBuyerOrderSummary.js"
+import type { ShopOrdersBuyerOrderSummary } from "./shopOrdersBuyerOrderSummary"
 
 export type BuyerOrdersListBuyerOrders200 = {
   /** @nullable */

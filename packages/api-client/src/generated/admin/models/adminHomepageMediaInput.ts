@@ -4,10 +4,10 @@
  * Furniture admin API
  * OpenAPI spec version: 0.0.0
  */
-import type { AdminHomepageChange } from "./adminHomepageChange.js"
-import type { AdminHomepageInternalLink } from "./adminHomepageInternalLink.js"
-import type { AdminHomepageMediaUrl } from "./adminHomepageMediaUrl.js"
-import type { AdminHomepageTitle } from "./adminHomepageTitle.js"
+import type { AdminHomepageChange } from "./adminHomepageChange"
+import type { AdminHomepageInternalLink } from "./adminHomepageInternalLink"
+import type { AdminHomepageMediaUrl } from "./adminHomepageMediaUrl"
+import type { AdminHomepageTitle } from "./adminHomepageTitle"
 
 export type AdminHomepageMediaInput = AdminHomepageChange & {
   title: AdminHomepageTitle

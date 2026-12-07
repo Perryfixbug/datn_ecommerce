@@ -4,7 +4,7 @@
  * Furniture shop API
  * OpenAPI spec version: 0.0.0
  */
-import type { ShopSupportEvidenceEntrySubmittedBy } from "./shopSupportEvidenceEntrySubmittedBy.js"
+import type { ShopSupportEvidenceEntrySubmittedBy } from "./shopSupportEvidenceEntrySubmittedBy"
 
 export interface ShopSupportEvidenceEntry {
   /** Bên gửi; NhanVien chỉ xuất hiện với ghi chú yêu cầu bổ sung công khai. */

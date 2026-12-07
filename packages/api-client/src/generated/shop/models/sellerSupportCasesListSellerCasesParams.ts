@@ -4,10 +4,10 @@
  * Furniture shop API
  * OpenAPI spec version: 0.0.0
  */
-import type { SellerSupportSellerCaseQueryCursorParameter } from "./sellerSupportSellerCaseQueryCursorParameter.js"
-import type { SellerSupportSellerCaseQueryLimitParameter } from "./sellerSupportSellerCaseQueryLimitParameter.js"
-import type { SellerSupportSellerCaseQueryStatusParameter } from "./sellerSupportSellerCaseQueryStatusParameter.js"
-import type { ShopSupportCaseCursor } from "./shopSupportCaseCursor.js"
+import type { SellerSupportSellerCaseQueryCursorParameter } from "./sellerSupportSellerCaseQueryCursorParameter"
+import type { SellerSupportSellerCaseQueryLimitParameter } from "./sellerSupportSellerCaseQueryLimitParameter"
+import type { SellerSupportSellerCaseQueryStatusParameter } from "./sellerSupportSellerCaseQueryStatusParameter"
+import type { ShopSupportCaseCursor } from "./shopSupportCaseCursor"
 
 export type SellerSupportCasesListSellerCasesParams = {
   /**

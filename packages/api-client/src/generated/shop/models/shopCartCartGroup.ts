@@ -4,8 +4,8 @@
  * Furniture shop API
  * OpenAPI spec version: 0.0.0
  */
-import type { BuyerAccountAddressId } from "./buyerAccountAddressId.js"
-import type { ShopCartCartLine } from "./shopCartCartLine.js"
+import type { BuyerAccountAddressId } from "./buyerAccountAddressId"
+import type { ShopCartCartLine } from "./shopCartCartLine"
 
 /**
  * Nhóm dòng giỏ theo gian hàng. Phí giao không tính ở giỏ; báo giá theo địa chỉ tại checkout (C-030).

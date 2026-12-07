@@ -4,7 +4,7 @@
  * Furniture shop API
  * OpenAPI spec version: 0.0.0
  */
-import type { SellerAnalyticsOperationsMetrics } from "./sellerAnalyticsOperationsMetrics.js"
+import type { SellerAnalyticsOperationsMetrics } from "./sellerAnalyticsOperationsMetrics"
 
 export interface SellerAnalyticsOperations {
   /** Đầu kỳ UTC, bao gồm. */

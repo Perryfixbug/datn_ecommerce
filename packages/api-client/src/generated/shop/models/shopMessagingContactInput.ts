@@ -4,7 +4,7 @@
  * Furniture shop API
  * OpenAPI spec version: 0.0.0
  */
-import type { BuyerAccountAddressId } from "./buyerAccountAddressId.js"
+import type { BuyerAccountAddressId } from "./buyerAccountAddressId"
 
 /**
  * Mở hội thoại từ trang cửa hàng (storeId) hoặc trang sản phẩm (productId). Truyền đúng một trong hai trường; truyền cả hai hoặc không trường nào trả 400.

@@ -4,6 +4,6 @@
  * Furniture admin API
  * OpenAPI spec version: 0.0.0
  */
-import type { AdminAccountsAccountId } from "./adminAccountsAccountId.js"
+import type { AdminAccountsAccountId } from "./adminAccountsAccountId"
 
 export type AdminAccountsAccountQueryCursorParameter = AdminAccountsAccountId

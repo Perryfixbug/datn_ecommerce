@@ -4,7 +4,7 @@
  * Furniture shop API
  * OpenAPI spec version: 0.0.0
  */
-import type { ShopMessagingBuyerConversation } from "./shopMessagingBuyerConversation.js"
+import type { ShopMessagingBuyerConversation } from "./shopMessagingBuyerConversation"
 
 export interface ShopMessagingBuyerConversationPage {
   items: ShopMessagingBuyerConversation[]

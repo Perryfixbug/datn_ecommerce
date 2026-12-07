@@ -4,11 +4,11 @@
  * Furniture shop API
  * OpenAPI spec version: 0.0.0
  */
-import type { OrderCommonVnd } from "./orderCommonVnd.js"
-import type { ShopWalletBankAccountName } from "./shopWalletBankAccountName.js"
-import type { ShopWalletBankAccountNumber } from "./shopWalletBankAccountNumber.js"
-import type { ShopWalletBankName } from "./shopWalletBankName.js"
-import type { ShopWalletWalletPin } from "./shopWalletWalletPin.js"
+import type { OrderCommonVnd } from "./orderCommonVnd"
+import type { ShopWalletBankAccountName } from "./shopWalletBankAccountName"
+import type { ShopWalletBankAccountNumber } from "./shopWalletBankAccountNumber"
+import type { ShopWalletBankName } from "./shopWalletBankName"
+import type { ShopWalletWalletPin } from "./shopWalletWalletPin"
 
 /**
  * Yêu cầu rút tiền: tối thiểu 10.000đ và không vượt quá số dư khả dụng; xác thực bằng mã PIN ví.

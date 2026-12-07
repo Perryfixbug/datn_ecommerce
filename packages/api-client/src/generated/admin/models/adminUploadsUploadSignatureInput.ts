@@ -4,7 +4,7 @@
  * Furniture admin API
  * OpenAPI spec version: 0.0.0
  */
-import type { AdminUploadsUploadSignatureInputPurpose } from "./adminUploadsUploadSignatureInputPurpose.js"
+import type { AdminUploadsUploadSignatureInputPurpose } from "./adminUploadsUploadSignatureInputPurpose"
 
 /**
  * Mục đích tải lên của quản trị: homepage-media là ảnh banner/quảng cáo trang chủ.

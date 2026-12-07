@@ -4,12 +4,12 @@
  * Furniture shop API
  * OpenAPI spec version: 0.0.0
  */
-import type { BuyerAccountAddressId } from "./buyerAccountAddressId.js"
-import type { CommonVietnamDateTime } from "./commonVietnamDateTime.js"
-import type { SellerWalletsSellerTransactionStatus } from "./sellerWalletsSellerTransactionStatus.js"
-import type { SellerWalletsSellerTransactionType } from "./sellerWalletsSellerTransactionType.js"
-import type { SellerWalletsSignedAmount } from "./sellerWalletsSignedAmount.js"
-import type { ShopWalletPayoutInfo } from "./shopWalletPayoutInfo.js"
+import type { BuyerAccountAddressId } from "./buyerAccountAddressId"
+import type { CommonVietnamDateTime } from "./commonVietnamDateTime"
+import type { SellerWalletsSellerTransactionStatus } from "./sellerWalletsSellerTransactionStatus"
+import type { SellerWalletsSellerTransactionType } from "./sellerWalletsSellerTransactionType"
+import type { SellerWalletsSignedAmount } from "./sellerWalletsSignedAmount"
+import type { ShopWalletPayoutInfo } from "./shopWalletPayoutInfo"
 
 export interface SellerWalletsSellerWalletTransaction {
   transactionId: BuyerAccountAddressId

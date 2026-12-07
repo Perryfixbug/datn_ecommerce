@@ -4,7 +4,7 @@
  * Furniture admin API
  * OpenAPI spec version: 0.0.0
  */
-import type { AdminAccountsAccountSummary } from "./adminAccountsAccountSummary.js"
+import type { AdminAccountsAccountSummary } from "./adminAccountsAccountSummary"
 
 export type AdminAccountsAccountDetail = AdminAccountsAccountSummary & {
   updatedAt: string

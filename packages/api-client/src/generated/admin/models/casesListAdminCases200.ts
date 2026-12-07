@@ -4,7 +4,7 @@
  * Furniture admin API
  * OpenAPI spec version: 0.0.0
  */
-import type { AdminCasesCaseSummary } from "./adminCasesCaseSummary.js"
+import type { AdminCasesCaseSummary } from "./adminCasesCaseSummary"
 
 export type CasesListAdminCases200 = {
   /** @nullable */

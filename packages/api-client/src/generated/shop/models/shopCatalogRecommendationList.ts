@@ -4,7 +4,7 @@
  * Furniture shop API
  * OpenAPI spec version: 0.0.0
  */
-import type { ShopCatalogProductCard } from "./shopCatalogProductCard.js"
+import type { ShopCatalogProductCard } from "./shopCatalogProductCard"
 
 export interface ShopCatalogRecommendationList {
   /** Danh sách theo thứ tự xếp hạng; có thể rỗng. */

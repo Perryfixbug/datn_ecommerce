@@ -4,7 +4,7 @@
  * Furniture shop API
  * OpenAPI spec version: 0.0.0
  */
-import type { ShopNotificationsNotificationCursor } from "./shopNotificationsNotificationCursor.js"
+import type { ShopNotificationsNotificationCursor } from "./shopNotificationsNotificationCursor"
 
 export type ShopNotificationsNotificationQueryCursorParameter =
   ShopNotificationsNotificationCursor

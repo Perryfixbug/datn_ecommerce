@@ -4,12 +4,12 @@
  * Furniture shop API
  * OpenAPI spec version: 0.0.0
  */
-import type { CommonVietnamDateTime } from "./commonVietnamDateTime.js"
-import type { OrderCommonPaymentMethod } from "./orderCommonPaymentMethod.js"
-import type { OrderCommonVnd } from "./orderCommonVnd.js"
-import type { ShopCheckoutCheckoutId } from "./shopCheckoutCheckoutId.js"
-import type { ShopCheckoutQuoteAddress } from "./shopCheckoutQuoteAddress.js"
-import type { ShopCheckoutQuoteStoreGroup } from "./shopCheckoutQuoteStoreGroup.js"
+import type { CommonVietnamDateTime } from "./commonVietnamDateTime"
+import type { OrderCommonPaymentMethod } from "./orderCommonPaymentMethod"
+import type { OrderCommonVnd } from "./orderCommonVnd"
+import type { ShopCheckoutCheckoutId } from "./shopCheckoutCheckoutId"
+import type { ShopCheckoutQuoteAddress } from "./shopCheckoutQuoteAddress"
+import type { ShopCheckoutQuoteStoreGroup } from "./shopCheckoutQuoteStoreGroup"
 
 /**
  * Báo giá checkout. Không giữ tồn kho (R-16); hiệu lực 15 phút kể từ lần tính gần nhất (R-21).

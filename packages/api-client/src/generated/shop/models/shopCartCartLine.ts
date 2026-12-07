@@ -4,9 +4,9 @@
  * Furniture shop API
  * OpenAPI spec version: 0.0.0
  */
-import type { BuyerAccountAddressId } from "./buyerAccountAddressId.js"
-import type { ShopCartCartLineStatus } from "./shopCartCartLineStatus.js"
-import type { ShopCartPrice } from "./shopCartPrice.js"
+import type { BuyerAccountAddressId } from "./buyerAccountAddressId"
+import type { ShopCartCartLineStatus } from "./shopCartCartLineStatus"
+import type { ShopCartPrice } from "./shopCartPrice"
 
 export interface ShopCartCartLine {
   /** ID dòng giỏ, mờ với client. Mỗi giỏ có tối đa một dòng cho một biến thể; đổi biến thể có thể đổi itemId. */

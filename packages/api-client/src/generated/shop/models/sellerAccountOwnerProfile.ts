@@ -4,7 +4,7 @@
  * Furniture shop API
  * OpenAPI spec version: 0.0.0
  */
-import type { SellerAccountOwnerProfileTaxType } from "./sellerAccountOwnerProfileTaxType.js"
+import type { SellerAccountOwnerProfileTaxType } from "./sellerAccountOwnerProfileTaxType"
 
 /**
  * Hồ sơ chủ cửa hàng của chính người bán. Số CCCD chỉ trả dạng che, không bao giờ trả số đầy đủ.

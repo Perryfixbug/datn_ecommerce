@@ -4,10 +4,10 @@
  * Furniture shop API
  * OpenAPI spec version: 0.0.0
  */
-import type { SellerSupportSellerDisputeDetailOutcome } from "./sellerSupportSellerDisputeDetailOutcome.js"
-import type { SellerSupportSellerDisputeSummary } from "./sellerSupportSellerDisputeSummary.js"
-import type { ShopSupportEvidenceEntry } from "./shopSupportEvidenceEntry.js"
-import type { ShopSupportParticipantHistoryItem } from "./shopSupportParticipantHistoryItem.js"
+import type { SellerSupportSellerDisputeDetailOutcome } from "./sellerSupportSellerDisputeDetailOutcome"
+import type { SellerSupportSellerDisputeSummary } from "./sellerSupportSellerDisputeSummary"
+import type { ShopSupportEvidenceEntry } from "./shopSupportEvidenceEntry"
+import type { ShopSupportParticipantHistoryItem } from "./shopSupportParticipantHistoryItem"
 
 export type SellerSupportSellerDisputeDetail =
   SellerSupportSellerDisputeSummary & {

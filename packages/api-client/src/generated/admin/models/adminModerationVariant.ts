@@ -4,8 +4,8 @@
  * Furniture admin API
  * OpenAPI spec version: 0.0.0
  */
-import type { AdminModerationProductId } from "./adminModerationProductId.js"
-import type { CommonVndAmount } from "./commonVndAmount.js"
+import type { AdminModerationProductId } from "./adminModerationProductId"
+import type { CommonVndAmount } from "./commonVndAmount"
 
 export interface AdminModerationVariant {
   variantId: AdminModerationProductId

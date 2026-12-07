@@ -4,7 +4,7 @@
  * Furniture shop API
  * OpenAPI spec version: 0.0.0
  */
-import type { ShopCheckoutVnpayIpnAckRspCode } from "./shopCheckoutVnpayIpnAckRspCode.js"
+import type { ShopCheckoutVnpayIpnAckRspCode } from "./shopCheckoutVnpayIpnAckRspCode"
 
 /**
  * Phản hồi IPN theo định dạng VNPay, luôn HTTP 200.

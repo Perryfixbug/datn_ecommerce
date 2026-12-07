@@ -4,7 +4,7 @@
  * Furniture shop API
  * OpenAPI spec version: 0.0.0
  */
-import type { SellerNotificationsSellerNotificationItem } from "./sellerNotificationsSellerNotificationItem.js"
+import type { SellerNotificationsSellerNotificationItem } from "./sellerNotificationsSellerNotificationItem"
 
 export interface SellerNotificationsSellerNotificationPage {
   items: SellerNotificationsSellerNotificationItem[]

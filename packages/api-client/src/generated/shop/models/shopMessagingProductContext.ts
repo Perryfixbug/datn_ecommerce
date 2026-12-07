@@ -4,8 +4,8 @@
  * Furniture shop API
  * OpenAPI spec version: 0.0.0
  */
-import type { BuyerAccountAddressId } from "./buyerAccountAddressId.js"
-import type { CommonVndAmount } from "./commonVndAmount.js"
+import type { BuyerAccountAddressId } from "./buyerAccountAddressId"
+import type { CommonVndAmount } from "./commonVndAmount"
 
 export interface ShopMessagingProductContext {
   productId: BuyerAccountAddressId

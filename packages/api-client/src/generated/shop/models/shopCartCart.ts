@@ -4,7 +4,7 @@
  * Furniture shop API
  * OpenAPI spec version: 0.0.0
  */
-import type { ShopCartCartGroup } from "./shopCartCartGroup.js"
+import type { ShopCartCartGroup } from "./shopCartCartGroup"
 
 export interface ShopCartCart {
   /** Nhóm theo gian hàng, gian hàng có dòng thêm gần nhất đứng trước. Giỏ trống trả groups rỗng. */

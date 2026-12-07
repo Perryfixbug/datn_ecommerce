@@ -4,19 +4,19 @@
  * Furniture shop API
  * OpenAPI spec version: 0.0.0
  */
-import type { ShopCheckoutVnpayParamsVnpAmountParameter } from "./shopCheckoutVnpayParamsVnpAmountParameter.js"
-import type { ShopCheckoutVnpayParamsVnpBankCodeParameter } from "./shopCheckoutVnpayParamsVnpBankCodeParameter.js"
-import type { ShopCheckoutVnpayParamsVnpBankTranNoParameter } from "./shopCheckoutVnpayParamsVnpBankTranNoParameter.js"
-import type { ShopCheckoutVnpayParamsVnpCardTypeParameter } from "./shopCheckoutVnpayParamsVnpCardTypeParameter.js"
-import type { ShopCheckoutVnpayParamsVnpOrderInfoParameter } from "./shopCheckoutVnpayParamsVnpOrderInfoParameter.js"
-import type { ShopCheckoutVnpayParamsVnpPayDateParameter } from "./shopCheckoutVnpayParamsVnpPayDateParameter.js"
-import type { ShopCheckoutVnpayParamsVnpResponseCodeParameter } from "./shopCheckoutVnpayParamsVnpResponseCodeParameter.js"
-import type { ShopCheckoutVnpayParamsVnpSecureHashParameter } from "./shopCheckoutVnpayParamsVnpSecureHashParameter.js"
-import type { ShopCheckoutVnpayParamsVnpSecureHashTypeParameter } from "./shopCheckoutVnpayParamsVnpSecureHashTypeParameter.js"
-import type { ShopCheckoutVnpayParamsVnpTmnCodeParameter } from "./shopCheckoutVnpayParamsVnpTmnCodeParameter.js"
-import type { ShopCheckoutVnpayParamsVnpTransactionNoParameter } from "./shopCheckoutVnpayParamsVnpTransactionNoParameter.js"
-import type { ShopCheckoutVnpayParamsVnpTransactionStatusParameter } from "./shopCheckoutVnpayParamsVnpTransactionStatusParameter.js"
-import type { ShopCheckoutVnpayParamsVnpTxnRefParameter } from "./shopCheckoutVnpayParamsVnpTxnRefParameter.js"
+import type { ShopCheckoutVnpayParamsVnpAmountParameter } from "./shopCheckoutVnpayParamsVnpAmountParameter"
+import type { ShopCheckoutVnpayParamsVnpBankCodeParameter } from "./shopCheckoutVnpayParamsVnpBankCodeParameter"
+import type { ShopCheckoutVnpayParamsVnpBankTranNoParameter } from "./shopCheckoutVnpayParamsVnpBankTranNoParameter"
+import type { ShopCheckoutVnpayParamsVnpCardTypeParameter } from "./shopCheckoutVnpayParamsVnpCardTypeParameter"
+import type { ShopCheckoutVnpayParamsVnpOrderInfoParameter } from "./shopCheckoutVnpayParamsVnpOrderInfoParameter"
+import type { ShopCheckoutVnpayParamsVnpPayDateParameter } from "./shopCheckoutVnpayParamsVnpPayDateParameter"
+import type { ShopCheckoutVnpayParamsVnpResponseCodeParameter } from "./shopCheckoutVnpayParamsVnpResponseCodeParameter"
+import type { ShopCheckoutVnpayParamsVnpSecureHashParameter } from "./shopCheckoutVnpayParamsVnpSecureHashParameter"
+import type { ShopCheckoutVnpayParamsVnpSecureHashTypeParameter } from "./shopCheckoutVnpayParamsVnpSecureHashTypeParameter"
+import type { ShopCheckoutVnpayParamsVnpTmnCodeParameter } from "./shopCheckoutVnpayParamsVnpTmnCodeParameter"
+import type { ShopCheckoutVnpayParamsVnpTransactionNoParameter } from "./shopCheckoutVnpayParamsVnpTransactionNoParameter"
+import type { ShopCheckoutVnpayParamsVnpTransactionStatusParameter } from "./shopCheckoutVnpayParamsVnpTransactionStatusParameter"
+import type { ShopCheckoutVnpayParamsVnpTxnRefParameter } from "./shopCheckoutVnpayParamsVnpTxnRefParameter"
 
 export type CheckoutVerifyVnpayReturnParams = {
   vnp_TmnCode?: ShopCheckoutVnpayParamsVnpTmnCodeParameter

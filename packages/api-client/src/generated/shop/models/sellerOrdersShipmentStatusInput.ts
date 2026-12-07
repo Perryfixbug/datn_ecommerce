@@ -4,7 +4,7 @@
  * Furniture shop API
  * OpenAPI spec version: 0.0.0
  */
-import type { SellerOrdersShipmentStatusInputStatus } from "./sellerOrdersShipmentStatusInputStatus.js"
+import type { SellerOrdersShipmentStatusInputStatus } from "./sellerOrdersShipmentStatusInputStatus"
 
 export interface SellerOrdersShipmentStatusInput {
   /** Người bán chỉ được chuyển sang DangGiao; DaGiao do hệ thống giả lập (R-13). */

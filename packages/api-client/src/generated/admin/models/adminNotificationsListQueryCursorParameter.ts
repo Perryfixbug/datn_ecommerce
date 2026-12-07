@@ -4,7 +4,7 @@
  * Furniture admin API
  * OpenAPI spec version: 0.0.0
  */
-import type { AdminNotificationsNotificationCursor } from "./adminNotificationsNotificationCursor.js"
+import type { AdminNotificationsNotificationCursor } from "./adminNotificationsNotificationCursor"
 
 export type AdminNotificationsListQueryCursorParameter =
   AdminNotificationsNotificationCursor

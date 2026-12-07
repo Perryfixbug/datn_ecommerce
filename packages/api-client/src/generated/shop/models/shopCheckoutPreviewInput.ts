@@ -4,8 +4,8 @@
  * Furniture shop API
  * OpenAPI spec version: 0.0.0
  */
-import type { ShopCheckoutBuyNowPreviewInput } from "./shopCheckoutBuyNowPreviewInput.js"
-import type { ShopCheckoutCartPreviewInput } from "./shopCheckoutCartPreviewInput.js"
+import type { ShopCheckoutBuyNowPreviewInput } from "./shopCheckoutBuyNowPreviewInput"
+import type { ShopCheckoutCartPreviewInput } from "./shopCheckoutCartPreviewInput"
 
 /**
  * Nguồn báo giá: đúng một trong cartItemIds (giỏ) hoặc buyNow (mua ngay). Gửi cả hai hoặc không có trường nào trả 400.

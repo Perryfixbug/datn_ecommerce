@@ -4,7 +4,7 @@
  * Furniture admin API
  * OpenAPI spec version: 0.0.0
  */
-import type { CommonHealthStatusStatus } from "./commonHealthStatusStatus.js"
+import type { CommonHealthStatusStatus } from "./commonHealthStatusStatus"
 
 export interface CommonHealthStatus {
   status: CommonHealthStatusStatus

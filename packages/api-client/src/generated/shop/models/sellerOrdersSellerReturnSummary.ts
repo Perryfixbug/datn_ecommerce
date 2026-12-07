@@ -4,10 +4,10 @@
  * Furniture shop API
  * OpenAPI spec version: 0.0.0
  */
-import type { OrderCommonEntityId } from "./orderCommonEntityId.js"
-import type { OrderCommonReturnDispute } from "./orderCommonReturnDispute.js"
-import type { OrderCommonReturnStatus } from "./orderCommonReturnStatus.js"
-import type { OrderCommonVnd } from "./orderCommonVnd.js"
+import type { OrderCommonEntityId } from "./orderCommonEntityId"
+import type { OrderCommonReturnDispute } from "./orderCommonReturnDispute"
+import type { OrderCommonReturnStatus } from "./orderCommonReturnStatus"
+import type { OrderCommonVnd } from "./orderCommonVnd"
 
 /**
  * Tóm tắt phiếu hoàn hàng trong danh sách của gian hàng.

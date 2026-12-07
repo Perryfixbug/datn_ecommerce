@@ -4,8 +4,8 @@
  * Furniture shop API
  * OpenAPI spec version: 0.0.0
  */
-import type { BuyerAccountProvinceCode } from "./buyerAccountProvinceCode.js"
-import type { BuyerAccountWardCode } from "./buyerAccountWardCode.js"
+import type { BuyerAccountProvinceCode } from "./buyerAccountProvinceCode"
+import type { BuyerAccountWardCode } from "./buyerAccountWardCode"
 
 export interface SellerAccountStoreAddressInput {
   provinceCode: BuyerAccountProvinceCode

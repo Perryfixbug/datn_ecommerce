@@ -4,11 +4,11 @@
  * Furniture shop API
  * OpenAPI spec version: 0.0.0
  */
-import type { BuyerAccountAddressId } from "./buyerAccountAddressId.js"
-import type { SellerAccountStoreMediaUrl } from "./sellerAccountStoreMediaUrl.js"
-import type { SellerProductsProductSummary } from "./sellerProductsProductSummary.js"
-import type { SellerProductsSpecification } from "./sellerProductsSpecification.js"
-import type { SellerProductsVariant } from "./sellerProductsVariant.js"
+import type { BuyerAccountAddressId } from "./buyerAccountAddressId"
+import type { SellerAccountStoreMediaUrl } from "./sellerAccountStoreMediaUrl"
+import type { SellerProductsProductSummary } from "./sellerProductsProductSummary"
+import type { SellerProductsSpecification } from "./sellerProductsSpecification"
+import type { SellerProductsVariant } from "./sellerProductsVariant"
 
 export type SellerProductsProduct = SellerProductsProductSummary & {
   /** @nullable */

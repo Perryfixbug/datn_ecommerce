@@ -4,11 +4,11 @@
  * Furniture admin API
  * OpenAPI spec version: 0.0.0
  */
-import type { AdminReturnDisputesDecisionResultOutcome } from "./adminReturnDisputesDecisionResultOutcome.js"
-import type { AdminReturnDisputesDecisionResultReturnStatus } from "./adminReturnDisputesDecisionResultReturnStatus.js"
-import type { AdminReturnDisputesDecisionResultStatus } from "./adminReturnDisputesDecisionResultStatus.js"
-import type { AdminReturnDisputesDecisionResultStoreOrderStatus } from "./adminReturnDisputesDecisionResultStoreOrderStatus.js"
-import type { AdminReturnDisputesDisputeId } from "./adminReturnDisputesDisputeId.js"
+import type { AdminReturnDisputesDecisionResultOutcome } from "./adminReturnDisputesDecisionResultOutcome"
+import type { AdminReturnDisputesDecisionResultReturnStatus } from "./adminReturnDisputesDecisionResultReturnStatus"
+import type { AdminReturnDisputesDecisionResultStatus } from "./adminReturnDisputesDecisionResultStatus"
+import type { AdminReturnDisputesDecisionResultStoreOrderStatus } from "./adminReturnDisputesDecisionResultStoreOrderStatus"
+import type { AdminReturnDisputesDisputeId } from "./adminReturnDisputesDisputeId"
 
 export interface AdminReturnDisputesDecisionResult {
   disputeId: AdminReturnDisputesDisputeId

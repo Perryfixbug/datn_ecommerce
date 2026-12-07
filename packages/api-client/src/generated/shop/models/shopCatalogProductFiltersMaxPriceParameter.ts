@@ -4,6 +4,6 @@
  * Furniture shop API
  * OpenAPI spec version: 0.0.0
  */
-import type { ShopCatalogPrice } from "./shopCatalogPrice.js"
+import type { ShopCatalogPrice } from "./shopCatalogPrice"
 
 export type ShopCatalogProductFiltersMaxPriceParameter = ShopCatalogPrice

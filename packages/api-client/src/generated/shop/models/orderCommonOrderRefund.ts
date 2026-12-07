@@ -4,9 +4,9 @@
  * Furniture shop API
  * OpenAPI spec version: 0.0.0
  */
-import type { OrderCommonOrderRefundDestination } from "./orderCommonOrderRefundDestination.js"
-import type { OrderCommonRefundStatus } from "./orderCommonRefundStatus.js"
-import type { OrderCommonVnd } from "./orderCommonVnd.js"
+import type { OrderCommonOrderRefundDestination } from "./orderCommonOrderRefundDestination"
+import type { OrderCommonRefundStatus } from "./orderCommonRefundStatus"
+import type { OrderCommonVnd } from "./orderCommonVnd"
 
 /**
  * Hoàn tiền của đơn shop; luôn vào Ví Anhà của người mua (R-15). null khi không phát sinh hoàn tiền.

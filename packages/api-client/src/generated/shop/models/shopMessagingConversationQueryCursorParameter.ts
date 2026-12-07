@@ -4,7 +4,7 @@
  * Furniture shop API
  * OpenAPI spec version: 0.0.0
  */
-import type { ShopMessagingConversationCursor } from "./shopMessagingConversationCursor.js"
+import type { ShopMessagingConversationCursor } from "./shopMessagingConversationCursor"
 
 export type ShopMessagingConversationQueryCursorParameter =
   ShopMessagingConversationCursor

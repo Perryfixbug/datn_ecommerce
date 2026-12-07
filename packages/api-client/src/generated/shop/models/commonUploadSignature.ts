@@ -4,8 +4,8 @@
  * Furniture shop API
  * OpenAPI spec version: 0.0.0
  */
-import type { CommonUploadSignatureDeliveryType } from "./commonUploadSignatureDeliveryType.js"
-import type { CommonUploadSignatureResourceType } from "./commonUploadSignatureResourceType.js"
+import type { CommonUploadSignatureDeliveryType } from "./commonUploadSignatureDeliveryType"
+import type { CommonUploadSignatureResourceType } from "./commonUploadSignatureResourceType"
 
 /**
  * Chữ ký tải trực tiếp lên Cloudinary (signed direct upload): trình duyệt POST multipart tới uploadUrl với các trường file, api_key = apiKey, timestamp, signature, public_id = publicId, allowed_formats = allowedFormats nối bằng dấu phẩy và type = deliveryType, giữ nguyên giá trị đã ký. API chỉ ký, không nhận file; chữ ký hết hạn khoảng 1 giờ sau timestamp. Sau khi tải xong, client gửi secure_url Cloudinary trả về vào trường URL của API nghiệp vụ như trước.

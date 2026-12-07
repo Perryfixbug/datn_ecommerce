@@ -4,8 +4,8 @@
  * Furniture shop API
  * OpenAPI spec version: 0.0.0
  */
-import type { SellerAccountStoreAddressInput } from "./sellerAccountStoreAddressInput.js"
-import type { SellerAccountStorePhone } from "./sellerAccountStorePhone.js"
+import type { SellerAccountStoreAddressInput } from "./sellerAccountStoreAddressInput"
+import type { SellerAccountStorePhone } from "./sellerAccountStorePhone"
 
 /**
  * Đổi tên, SĐT hoặc địa chỉ cửa hàng; cần ít nhất một trường khác giá trị hiện tại (400 NOTHING_TO_CHANGE).

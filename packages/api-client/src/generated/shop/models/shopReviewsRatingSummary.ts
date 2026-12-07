@@ -4,7 +4,7 @@
  * Furniture shop API
  * OpenAPI spec version: 0.0.0
  */
-import type { ShopReviewsRatingBreakdown } from "./shopReviewsRatingBreakdown.js"
+import type { ShopReviewsRatingBreakdown } from "./shopReviewsRatingBreakdown"
 
 export interface ShopReviewsRatingSummary {
   /**

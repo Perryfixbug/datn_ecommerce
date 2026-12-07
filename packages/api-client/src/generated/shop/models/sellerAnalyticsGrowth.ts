@@ -4,8 +4,8 @@
  * Furniture shop API
  * OpenAPI spec version: 0.0.0
  */
-import type { SellerAnalyticsGrowthPoint } from "./sellerAnalyticsGrowthPoint.js"
-import type { SellerAnalyticsSignedVnd } from "./sellerAnalyticsSignedVnd.js"
+import type { SellerAnalyticsGrowthPoint } from "./sellerAnalyticsGrowthPoint"
+import type { SellerAnalyticsSignedVnd } from "./sellerAnalyticsSignedVnd"
 
 export interface SellerAnalyticsGrowth {
   /** Đầu kỳ UTC, bao gồm. */

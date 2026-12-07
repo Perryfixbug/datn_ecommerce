@@ -4,9 +4,9 @@
  * Furniture shop API
  * OpenAPI spec version: 0.0.0
  */
-import type { BuyerAccountAddressId } from "./buyerAccountAddressId.js"
-import type { OrderCommonVnd } from "./orderCommonVnd.js"
-import type { ShopCheckoutAppliedVoucherDiscountType } from "./shopCheckoutAppliedVoucherDiscountType.js"
+import type { BuyerAccountAddressId } from "./buyerAccountAddressId"
+import type { OrderCommonVnd } from "./orderCommonVnd"
+import type { ShopCheckoutAppliedVoucherDiscountType } from "./shopCheckoutAppliedVoucherDiscountType"
 
 /**
  * Voucher shop đang áp cho đơn shop. Mỗi đơn shop tối đa một voucher (R-16).

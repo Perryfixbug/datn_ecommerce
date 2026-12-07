@@ -4,9 +4,9 @@
  * Furniture shop API
  * OpenAPI spec version: 0.0.0
  */
-import type { BuyerAccountAddressId } from "./buyerAccountAddressId.js"
-import type { OrderCommonPaymentStatus } from "./orderCommonPaymentStatus.js"
-import type { OrderCommonVnd } from "./orderCommonVnd.js"
+import type { BuyerAccountAddressId } from "./buyerAccountAddressId"
+import type { OrderCommonPaymentStatus } from "./orderCommonPaymentStatus"
+import type { OrderCommonVnd } from "./orderCommonVnd"
 
 /**
  * Kết quả hiển thị sau khi VNPay chuyển người mua về storefront. Trạng thái lấy từ dữ liệu backend đã ghi nhận. Khi paymentStatus là ThatBai/Huy, đơn đã bị hủy, tồn đã trả và sản phẩm đã về giỏ (R-20).

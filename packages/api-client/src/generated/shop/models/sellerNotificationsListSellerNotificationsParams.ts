@@ -4,12 +4,12 @@
  * Furniture shop API
  * OpenAPI spec version: 0.0.0
  */
-import type { BuyerAccountAddressId } from "./buyerAccountAddressId.js"
-import type { SellerNotificationsSellerNotificationQueryStoreIdParameter } from "./sellerNotificationsSellerNotificationQueryStoreIdParameter.js"
-import type { ShopNotificationsNotificationCursor } from "./shopNotificationsNotificationCursor.js"
-import type { ShopNotificationsNotificationQueryCursorParameter } from "./shopNotificationsNotificationQueryCursorParameter.js"
-import type { ShopNotificationsNotificationQueryLimitParameter } from "./shopNotificationsNotificationQueryLimitParameter.js"
-import type { ShopNotificationsNotificationQueryReadParameter } from "./shopNotificationsNotificationQueryReadParameter.js"
+import type { BuyerAccountAddressId } from "./buyerAccountAddressId"
+import type { SellerNotificationsSellerNotificationQueryStoreIdParameter } from "./sellerNotificationsSellerNotificationQueryStoreIdParameter"
+import type { ShopNotificationsNotificationCursor } from "./shopNotificationsNotificationCursor"
+import type { ShopNotificationsNotificationQueryCursorParameter } from "./shopNotificationsNotificationQueryCursorParameter"
+import type { ShopNotificationsNotificationQueryLimitParameter } from "./shopNotificationsNotificationQueryLimitParameter"
+import type { ShopNotificationsNotificationQueryReadParameter } from "./shopNotificationsNotificationQueryReadParameter"
 
 export type SellerNotificationsListSellerNotificationsParams = {
   /**

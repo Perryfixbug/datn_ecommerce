@@ -4,9 +4,9 @@
  * Furniture shop API
  * OpenAPI spec version: 0.0.0
  */
-import type { BuyerAccountAddressId } from "./buyerAccountAddressId.js"
-import type { CommonVietnamDateTime } from "./commonVietnamDateTime.js"
-import type { OrderCommonVnd } from "./orderCommonVnd.js"
+import type { BuyerAccountAddressId } from "./buyerAccountAddressId"
+import type { CommonVietnamDateTime } from "./commonVietnamDateTime"
+import type { OrderCommonVnd } from "./orderCommonVnd"
 
 export type BuyerWalletCreateTopUp201 = {
   transactionId: BuyerAccountAddressId

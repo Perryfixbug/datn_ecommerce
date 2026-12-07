@@ -4,9 +4,9 @@
  * Furniture admin API
  * OpenAPI spec version: 0.0.0
  */
-import type { AdminAnalyticsOverviewQueryFromParameter } from "./adminAnalyticsOverviewQueryFromParameter.js"
-import type { AdminAnalyticsOverviewQueryPeriodParameter } from "./adminAnalyticsOverviewQueryPeriodParameter.js"
-import type { AdminAnalyticsOverviewQueryToParameter } from "./adminAnalyticsOverviewQueryToParameter.js"
+import type { AdminAnalyticsOverviewQueryFromParameter } from "./adminAnalyticsOverviewQueryFromParameter"
+import type { AdminAnalyticsOverviewQueryPeriodParameter } from "./adminAnalyticsOverviewQueryPeriodParameter"
+import type { AdminAnalyticsOverviewQueryToParameter } from "./adminAnalyticsOverviewQueryToParameter"
 
 export type AnalyticsGetGrowthParams = {
   /**

@@ -4,7 +4,7 @@
  * Furniture shop API
  * OpenAPI spec version: 0.0.0
  */
-import type { BuyerAccountAddress } from "./buyerAccountAddress.js"
+import type { BuyerAccountAddress } from "./buyerAccountAddress"
 
 export interface BuyerAccountAddressBook {
   items: BuyerAccountAddress[]

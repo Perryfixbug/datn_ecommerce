@@ -4,8 +4,8 @@
  * Furniture admin API
  * OpenAPI spec version: 0.0.0
  */
-import type { AdminHomepageHomepageItem } from "./adminHomepageHomepageItem.js"
-import type { AdminHomepageVersion } from "./adminHomepageVersion.js"
+import type { AdminHomepageHomepageItem } from "./adminHomepageHomepageItem"
+import type { AdminHomepageVersion } from "./adminHomepageVersion"
 
 export interface AdminHomepagePreview {
   version: AdminHomepageVersion

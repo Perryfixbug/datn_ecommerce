@@ -11,6 +11,14 @@ const client = (audience: string) => ({
     // Sinh tham số header (vd. Idempotency-Key của POST /orders) thành đối số có kiểu.
     headers: true,
     prettier: true,
+    // Mã sinh ra được Next (Turbopack) bundle: khai báo Bundler để orval không tự thêm đuôi
+    // `.js` theo tsconfig NodeNext ở root (Turbopack không ánh xạ `.js` sang tệp `.ts`).
+    tsconfig: {
+      compilerOptions: {
+        module: "ESNext" as const,
+        moduleResolution: "Bundler" as const,
+      },
+    },
     override: {
       mutator: {
         path: "./src/lib/axios-instance.ts",

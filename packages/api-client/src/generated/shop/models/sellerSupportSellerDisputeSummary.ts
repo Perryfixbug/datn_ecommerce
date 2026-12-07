@@ -4,9 +4,9 @@
  * Furniture shop API
  * OpenAPI spec version: 0.0.0
  */
-import type { OrderCommonDisputeId } from "./orderCommonDisputeId.js"
-import type { SellerSupportSellerDisputeSummaryStatus } from "./sellerSupportSellerDisputeSummaryStatus.js"
-import type { ShopSupportCaseSubject } from "./shopSupportCaseSubject.js"
+import type { OrderCommonDisputeId } from "./orderCommonDisputeId"
+import type { SellerSupportSellerDisputeSummaryStatus } from "./sellerSupportSellerDisputeSummaryStatus"
+import type { ShopSupportCaseSubject } from "./shopSupportCaseSubject"
 
 export interface SellerSupportSellerDisputeSummary {
   caseId: OrderCommonDisputeId

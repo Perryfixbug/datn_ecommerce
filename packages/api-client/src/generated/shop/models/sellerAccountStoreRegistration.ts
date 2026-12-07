@@ -4,8 +4,8 @@
  * Furniture shop API
  * OpenAPI spec version: 0.0.0
  */
-import type { SellerAccountOwnerProfileInput } from "./sellerAccountOwnerProfileInput.js"
-import type { SellerAccountStoreProfileInput } from "./sellerAccountStoreProfileInput.js"
+import type { SellerAccountOwnerProfileInput } from "./sellerAccountOwnerProfileInput"
+import type { SellerAccountStoreProfileInput } from "./sellerAccountStoreProfileInput"
 
 /**
  * S-003, đặc tả 1.75: đăng ký cửa hàng mới. owner bắt buộc khi người bán chưa lưu hồ sơ chủ (400 OWNER_PROFILE_REQUIRED); gửi kèm owner thì ghi đè hồ sơ chủ đã lưu.

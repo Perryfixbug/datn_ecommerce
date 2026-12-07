@@ -4,16 +4,16 @@
  * Furniture shop API
  * OpenAPI spec version: 0.0.0
  */
-import type { OrderCommonEntityId } from "./orderCommonEntityId.js"
-import type { OrderCommonEvidenceUrl } from "./orderCommonEvidenceUrl.js"
-import type { OrderCommonOrderEvent } from "./orderCommonOrderEvent.js"
-import type { OrderCommonOrderRefund } from "./orderCommonOrderRefund.js"
-import type { OrderCommonReturnDispute } from "./orderCommonReturnDispute.js"
-import type { OrderCommonReturnRefusal } from "./orderCommonReturnRefusal.js"
-import type { OrderCommonReturnResolution } from "./orderCommonReturnResolution.js"
-import type { OrderCommonReturnShippingFeeBearer } from "./orderCommonReturnShippingFeeBearer.js"
-import type { OrderCommonReturnStatus } from "./orderCommonReturnStatus.js"
-import type { OrderCommonVnd } from "./orderCommonVnd.js"
+import type { OrderCommonEntityId } from "./orderCommonEntityId"
+import type { OrderCommonEvidenceUrl } from "./orderCommonEvidenceUrl"
+import type { OrderCommonOrderEvent } from "./orderCommonOrderEvent"
+import type { OrderCommonOrderRefund } from "./orderCommonOrderRefund"
+import type { OrderCommonReturnDispute } from "./orderCommonReturnDispute"
+import type { OrderCommonReturnRefusal } from "./orderCommonReturnRefusal"
+import type { OrderCommonReturnResolution } from "./orderCommonReturnResolution"
+import type { OrderCommonReturnShippingFeeBearer } from "./orderCommonReturnShippingFeeBearer"
+import type { OrderCommonReturnStatus } from "./orderCommonReturnStatus"
+import type { OrderCommonVnd } from "./orderCommonVnd"
 
 /**
  * Chi tiết phiếu hoàn hàng của một đơn shop, cùng tập trường cho người mua và người bán tham gia; hai bên xem được bằng chứng của nhau (R-19).

@@ -4,8 +4,8 @@
  * Furniture shop API
  * OpenAPI spec version: 0.0.0
  */
-import type { BuyerAccountAddressId } from "./buyerAccountAddressId.js"
-import type { ShopCatalogPrice } from "./shopCatalogPrice.js"
+import type { BuyerAccountAddressId } from "./buyerAccountAddressId"
+import type { ShopCatalogPrice } from "./shopCatalogPrice"
 
 /**
  * Thẻ sản phẩm công khai dùng ở trang chủ, tìm kiếm, gian hàng và gợi ý.

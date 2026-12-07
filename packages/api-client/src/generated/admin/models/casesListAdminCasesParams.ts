@@ -4,11 +4,11 @@
  * Furniture admin API
  * OpenAPI spec version: 0.0.0
  */
-import type { AdminCasesCaseId } from "./adminCasesCaseId.js"
-import type { AdminCasesCaseQueryCursorParameter } from "./adminCasesCaseQueryCursorParameter.js"
-import type { AdminCasesCaseQueryKindParameter } from "./adminCasesCaseQueryKindParameter.js"
-import type { AdminCasesCaseQueryLimitParameter } from "./adminCasesCaseQueryLimitParameter.js"
-import type { AdminCasesCaseQueryStatusParameter } from "./adminCasesCaseQueryStatusParameter.js"
+import type { AdminCasesCaseId } from "./adminCasesCaseId"
+import type { AdminCasesCaseQueryCursorParameter } from "./adminCasesCaseQueryCursorParameter"
+import type { AdminCasesCaseQueryKindParameter } from "./adminCasesCaseQueryKindParameter"
+import type { AdminCasesCaseQueryLimitParameter } from "./adminCasesCaseQueryLimitParameter"
+import type { AdminCasesCaseQueryStatusParameter } from "./adminCasesCaseQueryStatusParameter"
 
 export type CasesListAdminCasesParams = {
   /**

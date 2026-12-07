@@ -4,9 +4,9 @@
  * Furniture shop API
  * OpenAPI spec version: 0.0.0
  */
-import type { SellerAnalyticsShortVideoMarketing } from "./sellerAnalyticsShortVideoMarketing.js"
-import type { SellerAnalyticsVoucherMarketing } from "./sellerAnalyticsVoucherMarketing.js"
-import type { SellerAnalyticsVoucherTotals } from "./sellerAnalyticsVoucherTotals.js"
+import type { SellerAnalyticsShortVideoMarketing } from "./sellerAnalyticsShortVideoMarketing"
+import type { SellerAnalyticsVoucherMarketing } from "./sellerAnalyticsVoucherMarketing"
+import type { SellerAnalyticsVoucherTotals } from "./sellerAnalyticsVoucherTotals"
 
 export interface SellerAnalyticsMarketingAnalytics {
   /** Đầu kỳ UTC, bao gồm. */

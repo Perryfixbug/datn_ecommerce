@@ -4,12 +4,12 @@
  * Furniture shop API
  * OpenAPI spec version: 0.0.0
  */
-import type { BuyerAccountAddressId } from "./buyerAccountAddressId.js"
-import type { CommonVietnamDateTime } from "./commonVietnamDateTime.js"
-import type { OrderCommonPaymentMethod } from "./orderCommonPaymentMethod.js"
-import type { OrderCommonPaymentStatus } from "./orderCommonPaymentStatus.js"
-import type { OrderCommonVnd } from "./orderCommonVnd.js"
-import type { ShopCheckoutPlacedStoreOrder } from "./shopCheckoutPlacedStoreOrder.js"
+import type { BuyerAccountAddressId } from "./buyerAccountAddressId"
+import type { CommonVietnamDateTime } from "./commonVietnamDateTime"
+import type { OrderCommonPaymentMethod } from "./orderCommonPaymentMethod"
+import type { OrderCommonPaymentStatus } from "./orderCommonPaymentStatus"
+import type { OrderCommonVnd } from "./orderCommonVnd"
+import type { ShopCheckoutPlacedStoreOrder } from "./shopCheckoutPlacedStoreOrder"
 
 /**
  * Kết quả đặt hàng: một đơn chính và một đơn shop cho mỗi gian hàng (R-03).

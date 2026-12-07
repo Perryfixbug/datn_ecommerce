@@ -4,8 +4,8 @@
  * Furniture shop API
  * OpenAPI spec version: 0.0.0
  */
-import type { BuyerAccountAddressId } from "./buyerAccountAddressId.js"
-import type { ShopCartCartQuantity } from "./shopCartCartQuantity.js"
+import type { BuyerAccountAddressId } from "./buyerAccountAddressId"
+import type { ShopCartCartQuantity } from "./shopCartCartQuantity"
 
 /**
  * Cập nhật dòng giỏ: cần ít nhất một trường. quantity là giá trị tuyệt đối (C-026); variantId đổi phân loại cùng sản phẩm (C-027).

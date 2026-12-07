@@ -4,7 +4,7 @@
  * Furniture shop API
  * OpenAPI spec version: 0.0.0
  */
-import type { ShopNotificationsNotificationTargetKind } from "./shopNotificationsNotificationTargetKind.js"
+import type { ShopNotificationsNotificationTargetKind } from "./shopNotificationsNotificationTargetKind"
 
 /**
  * Đích điều hướng chỉ được trả khi backend đã xác minh người gọi còn quyền xem đối tượng; ngược lại trả null. id có định dạng theo kind: order dùng orderId:storeId, conversation dùng ConversationId, case dùng ID hồ sơ dạng complaint:id, report:id hoặc dispute:orderId:storeId, còn lại là bigint dạng chuỗi.

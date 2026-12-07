@@ -4,7 +4,7 @@
  * Furniture shop API
  * OpenAPI spec version: 0.0.0
  */
-import type { OrderCommonVnd } from "./orderCommonVnd.js"
+import type { OrderCommonVnd } from "./orderCommonVnd"
 
 /**
  * Nạp tiền vào ví qua VNPay sandbox: từ 10.000đ đến 50.000.000đ mỗi lần.

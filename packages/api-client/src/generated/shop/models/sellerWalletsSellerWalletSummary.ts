@@ -4,9 +4,9 @@
  * Furniture shop API
  * OpenAPI spec version: 0.0.0
  */
-import type { OrderCommonVnd } from "./orderCommonVnd.js"
-import type { SellerWalletsSellerWalletSummaryStatus } from "./sellerWalletsSellerWalletSummaryStatus.js"
-import type { ShopWalletPayoutAccount } from "./shopWalletPayoutAccount.js"
+import type { OrderCommonVnd } from "./orderCommonVnd"
+import type { SellerWalletsSellerWalletSummaryStatus } from "./sellerWalletsSellerWalletSummaryStatus"
+import type { ShopWalletPayoutAccount } from "./shopWalletPayoutAccount"
 
 export interface SellerWalletsSellerWalletSummary {
   /** Số dư khả dụng của ví tài khoản người bán; 0 khi chưa có bản ghi ví (R-22). */

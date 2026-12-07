@@ -4,7 +4,7 @@
  * Furniture shop API
  * OpenAPI spec version: 0.0.0
  */
-import type { SellerAccountStoreSummary } from "./sellerAccountStoreSummary.js"
+import type { SellerAccountStoreSummary } from "./sellerAccountStoreSummary"
 
 export interface SellerAccountStoreList {
   items: SellerAccountStoreSummary[]

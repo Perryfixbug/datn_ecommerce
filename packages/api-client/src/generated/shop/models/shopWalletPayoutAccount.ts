@@ -4,9 +4,9 @@
  * Furniture shop API
  * OpenAPI spec version: 0.0.0
  */
-import type { ShopWalletBankAccountName } from "./shopWalletBankAccountName.js"
-import type { ShopWalletBankAccountNumber } from "./shopWalletBankAccountNumber.js"
-import type { ShopWalletBankName } from "./shopWalletBankName.js"
+import type { ShopWalletBankAccountName } from "./shopWalletBankAccountName"
+import type { ShopWalletBankAccountNumber } from "./shopWalletBankAccountNumber"
+import type { ShopWalletBankName } from "./shopWalletBankName"
 
 /**
  * Tài khoản ngân hàng nhận tiền rút; nhập lại mỗi lần rút.

@@ -4,7 +4,7 @@
  * Furniture shop API
  * OpenAPI spec version: 0.0.0
  */
-import type { SellerAnalyticsTopProduct } from "./sellerAnalyticsTopProduct.js"
+import type { SellerAnalyticsTopProduct } from "./sellerAnalyticsTopProduct"
 
 export interface SellerAnalyticsTopProducts {
   /** Đầu kỳ UTC, bao gồm. */

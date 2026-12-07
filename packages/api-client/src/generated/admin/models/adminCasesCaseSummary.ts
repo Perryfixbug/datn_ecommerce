@@ -4,9 +4,9 @@
  * Furniture admin API
  * OpenAPI spec version: 0.0.0
  */
-import type { AdminCasesCaseId } from "./adminCasesCaseId.js"
-import type { AdminCasesCaseSummaryKind } from "./adminCasesCaseSummaryKind.js"
-import type { AdminCasesCaseSummaryStatus } from "./adminCasesCaseSummaryStatus.js"
+import type { AdminCasesCaseId } from "./adminCasesCaseId"
+import type { AdminCasesCaseSummaryKind } from "./adminCasesCaseSummaryKind"
+import type { AdminCasesCaseSummaryStatus } from "./adminCasesCaseSummaryStatus"
 
 export interface AdminCasesCaseSummary {
   caseId: AdminCasesCaseId

@@ -4,11 +4,11 @@
  * Furniture admin API
  * OpenAPI spec version: 0.0.0
  */
-import type { AdminCategoriesCategoryId } from "./adminCategoriesCategoryId.js"
-import type { AdminCategoriesCategoryQueryCursorParameter } from "./adminCategoriesCategoryQueryCursorParameter.js"
-import type { AdminCategoriesCategoryQueryLimitParameter } from "./adminCategoriesCategoryQueryLimitParameter.js"
-import type { AdminCategoriesCategoryQueryParentIdParameter } from "./adminCategoriesCategoryQueryParentIdParameter.js"
-import type { AdminCategoriesCategoryQuerySearchParameter } from "./adminCategoriesCategoryQuerySearchParameter.js"
+import type { AdminCategoriesCategoryId } from "./adminCategoriesCategoryId"
+import type { AdminCategoriesCategoryQueryCursorParameter } from "./adminCategoriesCategoryQueryCursorParameter"
+import type { AdminCategoriesCategoryQueryLimitParameter } from "./adminCategoriesCategoryQueryLimitParameter"
+import type { AdminCategoriesCategoryQueryParentIdParameter } from "./adminCategoriesCategoryQueryParentIdParameter"
+import type { AdminCategoriesCategoryQuerySearchParameter } from "./adminCategoriesCategoryQuerySearchParameter"
 
 export type CategoriesListAdminCategoriesParams = {
   /**

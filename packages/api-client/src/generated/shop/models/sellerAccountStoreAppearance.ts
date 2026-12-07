@@ -4,8 +4,8 @@
  * Furniture shop API
  * OpenAPI spec version: 0.0.0
  */
-import type { BuyerAccountAddressId } from "./buyerAccountAddressId.js"
-import type { SellerAccountDeviceAppearance } from "./sellerAccountDeviceAppearance.js"
+import type { BuyerAccountAddressId } from "./buyerAccountAddressId"
+import type { SellerAccountDeviceAppearance } from "./sellerAccountDeviceAppearance"
 
 export interface SellerAccountStoreAppearance {
   desktop: SellerAccountDeviceAppearance

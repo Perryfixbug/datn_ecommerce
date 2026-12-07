@@ -4,12 +4,12 @@
  * Furniture admin API
  * OpenAPI spec version: 0.0.0
  */
-import type { AdminModerationModerationQueryCursorParameter } from "./adminModerationModerationQueryCursorParameter.js"
-import type { AdminModerationModerationQueryLimitParameter } from "./adminModerationModerationQueryLimitParameter.js"
-import type { AdminModerationModerationQuerySearchParameter } from "./adminModerationModerationQuerySearchParameter.js"
-import type { AdminModerationModerationQueryStatusParameter } from "./adminModerationModerationQueryStatusParameter.js"
-import type { AdminModerationModerationQueryStoreIdParameter } from "./adminModerationModerationQueryStoreIdParameter.js"
-import type { AdminModerationProductId } from "./adminModerationProductId.js"
+import type { AdminModerationModerationQueryCursorParameter } from "./adminModerationModerationQueryCursorParameter"
+import type { AdminModerationModerationQueryLimitParameter } from "./adminModerationModerationQueryLimitParameter"
+import type { AdminModerationModerationQuerySearchParameter } from "./adminModerationModerationQuerySearchParameter"
+import type { AdminModerationModerationQueryStatusParameter } from "./adminModerationModerationQueryStatusParameter"
+import type { AdminModerationModerationQueryStoreIdParameter } from "./adminModerationModerationQueryStoreIdParameter"
+import type { AdminModerationProductId } from "./adminModerationProductId"
 
 export type ProductModerationListProductModerationParams = {
   /**

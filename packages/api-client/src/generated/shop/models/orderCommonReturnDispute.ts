@@ -4,9 +4,9 @@
  * Furniture shop API
  * OpenAPI spec version: 0.0.0
  */
-import type { OrderCommonDisputeId } from "./orderCommonDisputeId.js"
-import type { OrderCommonDisputeOutcome } from "./orderCommonDisputeOutcome.js"
-import type { OrderCommonReturnDisputeStatus } from "./orderCommonReturnDisputeStatus.js"
+import type { OrderCommonDisputeId } from "./orderCommonDisputeId"
+import type { OrderCommonDisputeOutcome } from "./orderCommonDisputeOutcome"
+import type { OrderCommonReturnDisputeStatus } from "./orderCommonReturnDisputeStatus"
 
 /**
  * Phần tranh chấp công khai với hai bên; chỉ nhân viên xem qua Admin mới có người xử lý.

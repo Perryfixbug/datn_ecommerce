@@ -4,7 +4,7 @@
  * Furniture shop API
  * OpenAPI spec version: 0.0.0
  */
-import type { ShopWalletBuyerWalletTransaction } from "./shopWalletBuyerWalletTransaction.js"
+import type { ShopWalletBuyerWalletTransaction } from "./shopWalletBuyerWalletTransaction"
 
 export type BuyerWalletListTransactions200 = {
   /** @nullable */

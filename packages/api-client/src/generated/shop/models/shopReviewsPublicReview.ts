@@ -4,8 +4,8 @@
  * Furniture shop API
  * OpenAPI spec version: 0.0.0
  */
-import type { ShopReviewsReviewId } from "./shopReviewsReviewId.js"
-import type { ShopReviewsSellerReply } from "./shopReviewsSellerReply.js"
+import type { ShopReviewsReviewId } from "./shopReviewsReviewId"
+import type { ShopReviewsSellerReply } from "./shopReviewsSellerReply"
 
 /**
  * Đánh giá công khai: chỉ lộ tên hiển thị đã che của người mua, không lộ ID tài khoản hay mã đơn.

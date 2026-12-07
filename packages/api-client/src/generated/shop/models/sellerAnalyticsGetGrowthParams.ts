@@ -4,9 +4,9 @@
  * Furniture shop API
  * OpenAPI spec version: 0.0.0
  */
-import type { SellerAnalyticsPeriodQueryFromParameter } from "./sellerAnalyticsPeriodQueryFromParameter.js"
-import type { SellerAnalyticsPeriodQueryPeriodParameter } from "./sellerAnalyticsPeriodQueryPeriodParameter.js"
-import type { SellerAnalyticsPeriodQueryToParameter } from "./sellerAnalyticsPeriodQueryToParameter.js"
+import type { SellerAnalyticsPeriodQueryFromParameter } from "./sellerAnalyticsPeriodQueryFromParameter"
+import type { SellerAnalyticsPeriodQueryPeriodParameter } from "./sellerAnalyticsPeriodQueryPeriodParameter"
+import type { SellerAnalyticsPeriodQueryToParameter } from "./sellerAnalyticsPeriodQueryToParameter"
 
 export type SellerAnalyticsGetGrowthParams = {
   /**

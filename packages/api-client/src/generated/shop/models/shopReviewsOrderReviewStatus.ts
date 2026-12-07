@@ -4,9 +4,9 @@
  * Furniture shop API
  * OpenAPI spec version: 0.0.0
  */
-import type { BuyerAccountAddressId } from "./buyerAccountAddressId.js"
-import type { ShopReviewsOwnReview } from "./shopReviewsOwnReview.js"
-import type { ShopReviewsReviewableLine } from "./shopReviewsReviewableLine.js"
+import type { BuyerAccountAddressId } from "./buyerAccountAddressId"
+import type { ShopReviewsOwnReview } from "./shopReviewsOwnReview"
+import type { ShopReviewsReviewableLine } from "./shopReviewsReviewableLine"
 
 /**
  * Tình trạng đánh giá của một đơn shop thuộc người mua.

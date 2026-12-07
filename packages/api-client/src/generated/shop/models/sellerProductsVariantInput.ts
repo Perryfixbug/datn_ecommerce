@@ -4,10 +4,10 @@
  * Furniture shop API
  * OpenAPI spec version: 0.0.0
  */
-import type { SellerProductsDimensionCm } from "./sellerProductsDimensionCm.js"
-import type { SellerProductsPrice } from "./sellerProductsPrice.js"
-import type { SellerProductsStock } from "./sellerProductsStock.js"
-import type { SellerProductsWeightGrams } from "./sellerProductsWeightGrams.js"
+import type { SellerProductsDimensionCm } from "./sellerProductsDimensionCm"
+import type { SellerProductsPrice } from "./sellerProductsPrice"
+import type { SellerProductsStock } from "./sellerProductsStock"
+import type { SellerProductsWeightGrams } from "./sellerProductsWeightGrams"
 
 export interface SellerProductsVariantInput {
   /**

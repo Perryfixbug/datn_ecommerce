@@ -4,12 +4,12 @@
  * Furniture shop API
  * OpenAPI spec version: 0.0.0
  */
-import type { BuyerAccountAddressId } from "./buyerAccountAddressId.js"
-import type { ShopCatalogBreadcrumbItem } from "./shopCatalogBreadcrumbItem.js"
-import type { ShopCatalogPrice } from "./shopCatalogPrice.js"
-import type { ShopCatalogProductStore } from "./shopCatalogProductStore.js"
-import type { ShopCatalogPublicVariant } from "./shopCatalogPublicVariant.js"
-import type { ShopCatalogSpecification } from "./shopCatalogSpecification.js"
+import type { BuyerAccountAddressId } from "./buyerAccountAddressId"
+import type { ShopCatalogBreadcrumbItem } from "./shopCatalogBreadcrumbItem"
+import type { ShopCatalogPrice } from "./shopCatalogPrice"
+import type { ShopCatalogProductStore } from "./shopCatalogProductStore"
+import type { ShopCatalogPublicVariant } from "./shopCatalogPublicVariant"
+import type { ShopCatalogSpecification } from "./shopCatalogSpecification"
 
 export interface ShopCatalogProductDetail {
   productId: BuyerAccountAddressId

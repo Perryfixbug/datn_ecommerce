@@ -4,8 +4,8 @@
  * Furniture shop API
  * OpenAPI spec version: 0.0.0
  */
-import type { SellerAccountStoreAddressInput } from "./sellerAccountStoreAddressInput.js"
-import type { SellerAccountStorePhone } from "./sellerAccountStorePhone.js"
+import type { SellerAccountStoreAddressInput } from "./sellerAccountStoreAddressInput"
+import type { SellerAccountStorePhone } from "./sellerAccountStorePhone"
 
 export interface SellerAccountStoreProfileInput {
   /**

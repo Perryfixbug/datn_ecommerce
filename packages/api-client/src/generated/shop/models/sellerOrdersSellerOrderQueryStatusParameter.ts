@@ -4,7 +4,7 @@
  * Furniture shop API
  * OpenAPI spec version: 0.0.0
  */
-import type { OrderCommonShopOrderStatus } from "./orderCommonShopOrderStatus.js"
+import type { OrderCommonShopOrderStatus } from "./orderCommonShopOrderStatus"
 
 export type SellerOrdersSellerOrderQueryStatusParameter =
   OrderCommonShopOrderStatus

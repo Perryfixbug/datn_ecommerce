@@ -4,9 +4,9 @@
  * Furniture shop API
  * OpenAPI spec version: 0.0.0
  */
-import type { BuyerAccountProvinceCode } from "./buyerAccountProvinceCode.js"
-import type { ShopCatalogCursor } from "./shopCatalogCursor.js"
-import type { ShopCatalogPageSize } from "./shopCatalogPageSize.js"
+import type { BuyerAccountProvinceCode } from "./buyerAccountProvinceCode"
+import type { ShopCatalogCursor } from "./shopCatalogCursor"
+import type { ShopCatalogPageSize } from "./shopCatalogPageSize"
 
 export type CatalogSearchSearchStoresParams = {
   /**
