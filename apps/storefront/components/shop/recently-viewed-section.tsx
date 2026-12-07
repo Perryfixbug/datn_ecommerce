@@ -10,7 +10,7 @@ import type { ProductCard, ProductDetail } from "@/components/shop/shop-types"
 import { readRecentProducts } from "@/lib/recent-products"
 
 /** Số sản phẩm vừa xem hiển thị mặc định (mỗi sản phẩm một request chi tiết). */
-export const RECENTLY_VIEWED_LIMIT = 8
+const RECENTLY_VIEWED_LIMIT = 8
 
 /** Chi tiết sản phẩm công khai → thẻ sản phẩm dùng chung. */
 export function detailToCard(detail: ProductDetail): ProductCard {
