@@ -122,7 +122,15 @@ Công thức đầy đủ ở [C-013](../api/shop/C013-get-recommendations.md#qu
 
 ## Bước 8. Đánh giá offline (tách khỏi web)
 
-Thư mục `ml/` huấn luyện và so sánh các mô hình (content-based, collaborative, LightFM, …) trên cùng bộ dữ liệu Amazon bằng SageMaker Processing Job (`ml/sagemaker/offline/`). Job đọc dữ liệu raw trên S3 và ghi kết quả lên S3, không kết nối database của web. Kết quả dùng để chọn và biện luận trọng số cho công thức trên web.
+Thư mục `ml/` huấn luyện và so sánh các mô hình trên cùng bộ dữ liệu Amazon bằng SageMaker Processing Job (`ml/sagemaker/offline/`). Job đọc dữ liệu raw trên S3 và ghi kết quả lên S3, không kết nối database của web. Kết quả dùng để chọn và biện luận trọng số cho công thức trên web. Các bước trong notebook `ml/notebooks/01-amazon-baseline-content-collaborative-aws.ipynb`:
+
+1. **Làm sạch metadata:** bỏ HTML, giải mã ký tự, gộp khoảng trắng; ASIN viết hoa, đúng 10 ký tự chữ/số; chuẩn hóa category thành danh sách đường dẫn; ASIN trùng thì giữ bản ghi đủ trường nhất; thiếu ASIN hoặc tiêu đề thì loại.
+2. **Làm sạch review:** loại bản ghi thiếu user/ASIN, số sao ngoài 1–5, timestamp không hợp lệ hoặc ở tương lai; bỏ trùng theo (user, sản phẩm, thời gian, số sao). Chỉ review ≥ 4 sao là tín hiệu thích. Chỉ giữ sản phẩm có review, ghép theo ASIN.
+3. **Chia tập theo thời gian cho từng user:** gộp mỗi cặp user–sản phẩm về lần thích đầu tiên; 2 tương tác cuối là test, 2 tương tác liền trước là validation, phần còn lại là train. User cần ít nhất `MIN_USER_HISTORY` (5 hoặc 10) + 4 tương tác để được đánh giá.
+4. **Chống rò rỉ:** ứng viên chỉ lấy từ thống kê train (`MIN_ITEM_USERS` 5 hoặc 10); chọn cấu hình bằng NDCG@10 trên validation, train lại trên train + validation rồi đánh giá test một lần.
+5. **Mô hình so sánh:** Popularity, Item-CF, ALS, BPR, LightFM WARP và LightFM BPR; chỉ số Precision, Recall, HitRate, MRR, NDCG ở K = 10.
+
+Pipeline retrain từ dữ liệu website (`ml/src/furniture_recommendation/production/`) chia theo mốc thời gian chung trong cửa sổ 180 ngày: 15% thời gian cuối là test, 15% liền trước là validation.
 
 ## Bước 9. Triển khai và kiểm tra
 
