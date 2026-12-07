@@ -14,7 +14,7 @@ import type { ShopCatalogProductFiltersFacetsParameter } from "./shopCatalogProd
 import type { ShopCatalogProductFiltersLimitParameter } from "./shopCatalogProductFiltersLimitParameter"
 import type { ShopCatalogProductFiltersMaxPriceParameter } from "./shopCatalogProductFiltersMaxPriceParameter"
 import type { ShopCatalogProductFiltersMinPriceParameter } from "./shopCatalogProductFiltersMinPriceParameter"
-import type { ShopCatalogProductFiltersMinRatingParameter } from "./shopCatalogProductFiltersMinRatingParameter"
+import type { ShopCatalogProductFiltersPageParameter } from "./shopCatalogProductFiltersPageParameter"
 import type { ShopCatalogProductFiltersProvinceCodeParameter } from "./shopCatalogProductFiltersProvinceCodeParameter"
 import type { ShopCatalogProductFiltersStockStatusParameter } from "./shopCatalogProductFiltersStockStatusParameter"
 import type { ShopCatalogProductSort } from "./shopCatalogProductSort"
@@ -32,6 +32,12 @@ export type CatalogSearchSearchProductsParams = {
    * @maxLength 512
    */
   cursor?: ShopCatalogProductFiltersCursorParameter
+  /**
+   * Trang thứ N (bắt đầu từ 1, mỗi trang limit sản phẩm) để nhảy trang theo số; không gửi cùng cursor.
+   * @minimum 1
+   * @maximum 10000
+   */
+  page?: ShopCatalogProductFiltersPageParameter
   limit?: ShopCatalogProductFiltersLimitParameter
   /**
    * Danh mục sàn; bao gồm cả danh mục con.
@@ -55,13 +61,7 @@ export type CatalogSearchSearchProductsParams = {
   provinceCode?: ShopCatalogProductFiltersProvinceCodeParameter
   stockStatus?: ShopCatalogProductFiltersStockStatusParameter
   /**
-   * Chỉ lấy sản phẩm có điểm đánh giá trung bình (làm tròn một chữ số) từ N sao trở lên; sản phẩm chưa có đánh giá bị loại.
-   * @minimum 1
-   * @maximum 5
-   */
-  minRating?: ShopCatalogProductFiltersMinRatingParameter
-  /**
-   * "true": kèm số sản phẩm theo danh mục sàn và theo mức sao (facets) cho bộ lọc.
+   * "true": kèm số sản phẩm theo danh mục sàn (facets) cho bộ lọc.
    */
   facets?: ShopCatalogProductFiltersFacetsParameter
   sort?: ShopCatalogProductSort

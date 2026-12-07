@@ -50,18 +50,18 @@ enum ProductSort {
 @doc("Bộ lọc dùng chung cho danh sách sản phẩm công khai (C-016, C-017, R-02, R-17).")
 model ProductFilters {
   @query cursor?: Cursor;
+  @doc("Trang thứ N (bắt đầu từ 1, mỗi trang limit sản phẩm) để nhảy trang theo số; không gửi cùng cursor.")
+  @query
+  @minValue(1)
+  @maxValue(10000)
+  page?: int32;
   @query limit?: PageSize = 30;
   @doc("Danh mục sàn; bao gồm cả danh mục con.") @query categoryId?: Id;
   @doc("Giá thấp nhất (VND), so với giá thấp nhất của sản phẩm.") @query minPrice?: Price;
   @doc("Giá cao nhất (VND); phải lớn hơn hoặc bằng minPrice.") @query maxPrice?: Price;
   @doc("Mã tỉnh/thành của gian hàng, thuộc danh mục 34 đơn vị cấp tỉnh.") @query provinceCode?: Account.ProvinceCode;
   @query stockStatus?: StockFilter = StockFilter.ConHang;
-  @doc("Chỉ lấy sản phẩm có điểm đánh giá trung bình (làm tròn một chữ số) từ N sao trở lên; sản phẩm chưa có đánh giá bị loại.")
-  @query
-  @minValue(1)
-  @maxValue(5)
-  minRating?: int32;
-  @doc("\"true\": kèm số sản phẩm theo danh mục sàn và theo mức sao (facets) cho bộ lọc.")
+  @doc("\"true\": kèm số sản phẩm theo danh mục sàn (facets) cho bộ lọc.")
   @query
   facets?: "true" | "false";
 }
@@ -97,16 +97,9 @@ model CategoryFacet {
   count: int32;
 }
 
-@doc("Số sản phẩm có điểm trung bình từ minRating sao trở lên; áp mọi bộ lọc trừ số sao.")
-model RatingFacet {
-  @minValue(1) @maxValue(5) minRating: int32;
-  count: int32;
-}
-
-@doc("Số đếm cho bộ lọc tìm kiếm: danh mục chỉ liệt kê mục có sản phẩm; mức sao từ 5 xuống 1.")
+@doc("Số đếm cho bộ lọc tìm kiếm: danh mục chỉ liệt kê mục có sản phẩm.")
 model ProductFacets {
   categories: CategoryFacet[];
-  ratings: RatingFacet[];
 }
 
 @doc("Thẻ cửa hàng trong kết quả tìm kiếm (C-015). Chỉ gồm gian hàng đã duyệt và HoatDong; gian hàng TamDong/BiKhoa bị ẩn (R-23).")

@@ -159,11 +159,23 @@ export function ReviewsBoard({
             resetTo(() => setRating(next ? Number(next) : undefined))
           }
           options={[
-            { value: "", label: t("allRatings") },
-            ...[5, 4, 3, 2, 1].map((value) => ({
-              value: String(value),
-              label: t("ratingOption", { value }),
-            })),
+            {
+              value: "",
+              label: summary
+                ? `${t("allRatings")} (${summary.total})`
+                : t("allRatings"),
+            },
+            // Số đánh giá cạnh mỗi mức sao lấy từ thống kê toàn bộ (không đổi
+            // theo bộ lọc) để người mua biết trước mức nào có đánh giá.
+            ...(summary
+              ? ratingRows(summary.breakdown).map((row) => ({
+                  value: String(row.stars),
+                  label: `${t("ratingOption", { value: row.stars })} (${row.count})`,
+                }))
+              : [5, 4, 3, 2, 1].map((value) => ({
+                  value: String(value),
+                  label: t("ratingOption", { value }),
+                }))),
           ]}
         />
       </div>

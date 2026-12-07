@@ -59,15 +59,11 @@ function optionalIntegerQuery<T extends z.ZodType<number | undefined>>(
 
 const listQuery = PublicProductsListProductsQueryParams.strict().extend({
   limit: integerQuery(PublicProductsListProductsQueryParams.shape.limit),
-  minRating: optionalIntegerQuery(
-    PublicProductsListProductsQueryParams.shape.minRating
-  ),
+  page: optionalIntegerQuery(PublicProductsListProductsQueryParams.shape.page),
 })
 const searchQuery = CatalogSearchSearchProductsQueryParams.strict().extend({
   limit: integerQuery(CatalogSearchSearchProductsQueryParams.shape.limit),
-  minRating: optionalIntegerQuery(
-    CatalogSearchSearchProductsQueryParams.shape.minRating
-  ),
+  page: optionalIntegerQuery(CatalogSearchSearchProductsQueryParams.shape.page),
 })
 // Schema được sinh cho searchStores đang thiếu cursor/limit dù OpenAPI có khai báo;
 // dùng lại kiểu Cursor/PageSize được sinh của cùng hợp đồng cho tới khi sửa codegen.

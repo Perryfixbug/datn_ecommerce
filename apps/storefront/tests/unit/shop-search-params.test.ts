@@ -3,6 +3,8 @@ import { describe, expect, it } from "vitest"
 import {
   categoryQuery,
   filtersToQuery,
+  pageItems,
+  pageOf,
   parseCatalogFilters,
   productSource,
   SEARCH_PAGE_SIZE,
@@ -56,22 +58,30 @@ describe("bộ lọc tìm kiếm", () => {
     })
   })
 
-  it("lọc theo số sao 1–5, giữ trên URL và gửi minRating lên API", () => {
-    const filters = parseCatalogFilters({ minRating: "4" })
-    expect(filters.minRating).toBe(4)
-    expect(filtersToQuery(filters)).toEqual({ minRating: "4" })
-    expect(productSource(filters, SEARCH_PAGE_SIZE).params).toEqual({
-      limit: SEARCH_PAGE_SIZE,
-      minRating: 4,
-    })
-    for (const value of ["0", "6", "4.5", "abc", ""])
-      expect(parseCatalogFilters({ minRating: value }).minRating).toBe(
-        undefined
-      )
+  it("tìm kiếm 20 sản phẩm mỗi trang", () => {
+    expect(SEARCH_PAGE_SIZE).toBe(20)
   })
 
-  it("mỗi lần tải chia hết cho lưới 2, 3 và 4 cột", () => {
-    for (const columns of [2, 3, 4]) expect(SEARCH_PAGE_SIZE % columns).toBe(0)
+  it("đọc số trang trên URL, giá trị sai về trang 1", () => {
+    expect(pageOf("3")).toBe(3)
+    expect(pageOf(" 12 ")).toBe(12)
+    expect(pageOf("99999")).toBe(10000)
+    for (const value of [undefined, "", "0", "-1", "1.5", "abc", ["2"]])
+      expect(pageOf(value)).toBe(1)
+  })
+
+  it("thanh phân trang: ba trang đầu, dấu … và hai trang cuối", () => {
+    expect(pageItems(1, 0)).toEqual([])
+    expect(pageItems(1, 1)).toEqual([1])
+    expect(pageItems(1, 3)).toEqual([1, 2, 3])
+    expect(pageItems(1, 5)).toEqual([1, 2, 3, 4, 5])
+    expect(pageItems(1, 6)).toEqual([1, 2, 3, 4, 5, 6])
+    expect(pageItems(1, 10)).toEqual([1, 2, 3, "gap", 9, 10])
+    expect(pageItems(10, 10)).toEqual([1, 2, 3, "gap", 9, 10])
+    expect(pageItems(4, 10)).toEqual([1, 2, 3, 4, 5, "gap", 9, 10])
+    expect(pageItems(6, 20)).toEqual([1, 2, 3, 4, 5, 6, 7, "gap", 19, 20])
+    expect(pageItems(9, 20)).toEqual([1, 2, 3, "gap", 8, 9, 10, "gap", 19, 20])
+    expect(pageItems(18, 20)).toEqual([1, 2, 3, "gap", 17, 18, 19, 20])
   })
 
   it("đổi chỗ khoảng giá ngược chiều và giới hạn độ dài từ khóa", () => {

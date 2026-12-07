@@ -5,12 +5,10 @@
  * OpenAPI spec version: 0.0.0
  */
 import type { ShopCatalogCategoryFacet } from "./shopCatalogCategoryFacet"
-import type { ShopCatalogRatingFacet } from "./shopCatalogRatingFacet"
 
 /**
- * Số đếm cho bộ lọc tìm kiếm: danh mục chỉ liệt kê mục có sản phẩm; mức sao từ 5 xuống 1.
+ * Số đếm cho bộ lọc tìm kiếm: danh mục chỉ liệt kê mục có sản phẩm.
  */
 export interface ShopCatalogProductFacets {
   categories: ShopCatalogCategoryFacet[]
-  ratings: ShopCatalogRatingFacet[]
 }

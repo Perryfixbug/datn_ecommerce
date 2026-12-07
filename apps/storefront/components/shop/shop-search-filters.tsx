@@ -15,7 +15,6 @@ import {
   filtersToQuery,
   parseCatalogFilters,
   PRODUCT_SORTS,
-  RATING_FILTERS,
   STOCK_FILTERS,
   type CatalogFilters,
 } from "./shop-search-params"
@@ -34,7 +33,7 @@ export function ShopSearchFilters({
   facets = null,
 }: {
   filters: CatalogFilters
-  /** Số đếm theo danh mục và mức sao của kết quả hiện tại; null khi chưa có. */
+  /** Số đếm theo danh mục của kết quả hiện tại; null khi chưa có. */
   facets?: ProductFacets | null
 }) {
   const t = useTranslations("shop.search")
@@ -51,7 +50,6 @@ export function ShopSearchFilters({
     minPrice: filters.minPrice ?? "",
     maxPrice: filters.maxPrice ?? "",
     stock: filters.stock as string,
-    minRating: filters.minRating ? String(filters.minRating) : "",
     sort: filters.sort ?? "",
   })
   const stores = filters.tab === "stores"
@@ -83,8 +81,6 @@ export function ShopSearchFilters({
   )
   const withCount = (name: string, id: string) =>
     facets ? `${name} (${categoryCounts.get(id) ?? 0})` : name
-  const ratingCount = (least: number) =>
-    facets?.ratings.find((row) => row.minRating === least)?.count
 
   return (
     <form
@@ -224,49 +220,6 @@ export function ShopSearchFilters({
                 {t(`stockOptions.${value}`)}
               </label>
             ))}
-          </fieldset>
-          <fieldset className="grid gap-2">
-            <legend className="text-sm font-semibold text-[#252821]">
-              {t("rating")}
-            </legend>
-            {["", ...RATING_FILTERS.map(String)].map((value) => {
-              const count = value ? ratingCount(Number(value)) : undefined
-              return (
-                <label
-                  key={value || "all"}
-                  className="flex items-center gap-2 text-sm text-[#252821]"
-                >
-                  <input
-                    type="radio"
-                    name="minRating"
-                    value={value}
-                    checked={draft.minRating === value}
-                    onChange={() =>
-                      setDraft((d) => ({ ...d, minRating: value }))
-                    }
-                    className="accent-[#247456]"
-                  />
-                  {value ? (
-                    <span className="flex items-center gap-1.5">
-                      <span aria-hidden className="text-[#e0a526]">
-                        {"★".repeat(Number(value))}
-                        <span className="text-[#d8ccbe]">
-                          {"★".repeat(5 - Number(value))}
-                        </span>
-                      </span>
-                      {value === "5"
-                        ? t("ratingFive")
-                        : t("ratingAtLeast", { stars: Number(value) })}
-                      {count !== undefined && (
-                        <span className="text-[#6b6863]">({count})</span>
-                      )}
-                    </span>
-                  ) : (
-                    t("ratingAll")
-                  )}
-                </label>
-              )
-            })}
           </fieldset>
           <label className={label}>
             {t("sort")}

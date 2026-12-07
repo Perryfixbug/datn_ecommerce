@@ -187,14 +187,16 @@ export function paginate<T extends Ranked>(
   direction: Direction,
   print: string,
   limit: number,
-  cursor?: string
+  cursor?: string,
+  /** Số bản ghi bỏ qua khi nhảy trang theo số; dùng khi không có cursor. */
+  offset = 0
 ) {
   const sorted = [...rows].sort((a, b) => compareRanked(a, b, direction))
   const after = cursor ? decodeCursor(cursor, print) : undefined
   const found = after
     ? sorted.findIndex((row) => compareRanked(row, after, direction) > 0)
-    : 0
-  const start = found < 0 ? sorted.length : found
+    : offset
+  const start = found < 0 || found > sorted.length ? sorted.length : found
   const page = sorted.slice(start, start + limit)
   const last = page.at(-1)
   return {

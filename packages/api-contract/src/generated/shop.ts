@@ -6662,6 +6662,8 @@ export const VnpayIpnReceiveResponse = zod
  */
 export const publicProductsListProductsQueryCursorMax = 512
 
+export const publicProductsListProductsQueryPageMax = 10000
+
 export const publicProductsListProductsQueryLimitOneMax = 60
 
 export const publicProductsListProductsQueryLimitDefault = 30
@@ -6678,7 +6680,6 @@ export const publicProductsListProductsQueryProvinceCodeRegExp = new RegExp(
   "^[0-9]{2}$"
 )
 export const publicProductsListProductsQueryStockStatusDefault = `ConHang`
-export const publicProductsListProductsQueryMinRatingMax = 5
 
 export const PublicProductsListProductsQueryParams = zod.object({
   cursor: zod
@@ -6686,6 +6687,14 @@ export const PublicProductsListProductsQueryParams = zod.object({
     .min(1)
     .max(publicProductsListProductsQueryCursorMax)
     .optional(),
+  page: zod
+    .number()
+    .min(1)
+    .max(publicProductsListProductsQueryPageMax)
+    .optional()
+    .describe(
+      "Trang thứ N (bắt đầu từ 1, mỗi trang limit sản phẩm) để nhảy trang theo số; không gửi cùng cursor."
+    ),
   limit: zod
     .number()
     .min(1)
@@ -6722,19 +6731,11 @@ export const PublicProductsListProductsQueryParams = zod.object({
       "Trạng thái tồn kho dùng để lọc. Mặc định ConHang: ẩn sản phẩm hết hàng (R-17); HetHang chỉ trả sản phẩm hết hàng; TatCa trả cả hai."
     )
     .default(publicProductsListProductsQueryStockStatusDefault),
-  minRating: zod
-    .number()
-    .min(1)
-    .max(publicProductsListProductsQueryMinRatingMax)
-    .optional()
-    .describe(
-      "Chỉ lấy sản phẩm có điểm đánh giá trung bình (làm tròn một chữ số) từ N sao trở lên; sản phẩm chưa có đánh giá bị loại."
-    ),
   facets: zod
     .enum(["true", "false"])
     .optional()
     .describe(
-      '\"true\": kèm số sản phẩm theo danh mục sàn và theo mức sao (facets) cho bộ lọc.'
+      '\"true\": kèm số sản phẩm theo danh mục sàn (facets) cho bộ lọc.'
     ),
   sort: zod.enum(["relevance", "priceAsc", "priceDesc", "newest"]).optional(),
 })
@@ -6754,7 +6755,6 @@ export const publicProductsListProductsResponseItemsItemRatingAverageOneMax = 5
 
 export const publicProductsListProductsResponseFacetsOneCategoriesItemCategoryIdRegExp =
   new RegExp("^[1-9][0-9]{0,18}$")
-export const publicProductsListProductsResponseFacetsOneRatingsItemMinRatingMax = 5
 
 export const PublicProductsListProductsResponse = zod.object({
   nextCursor: zod
@@ -6834,24 +6834,9 @@ export const PublicProductsListProductsResponse = zod.object({
             "Số sản phẩm theo danh mục sàn, tính cả danh mục con; áp mọi bộ lọc trừ danh mục."
           )
       ),
-      ratings: zod.array(
-        zod
-          .object({
-            minRating: zod
-              .number()
-              .min(1)
-              .max(
-                publicProductsListProductsResponseFacetsOneRatingsItemMinRatingMax
-              ),
-            count: zod.number(),
-          })
-          .describe(
-            "Số sản phẩm có điểm trung bình từ minRating sao trở lên; áp mọi bộ lọc trừ số sao."
-          )
-      ),
     })
     .describe(
-      "Số đếm cho bộ lọc tìm kiếm: danh mục chỉ liệt kê mục có sản phẩm; mức sao từ 5 xuống 1."
+      "Số đếm cho bộ lọc tìm kiếm: danh mục chỉ liệt kê mục có sản phẩm."
     )
     .optional()
     .describe("Chỉ có khi gửi facets=true."),
@@ -7740,6 +7725,8 @@ export const catalogSearchSearchProductsQueryQMax = 200
 export const catalogSearchSearchProductsQueryQRegExp = new RegExp("\\S")
 export const catalogSearchSearchProductsQueryCursorMax = 512
 
+export const catalogSearchSearchProductsQueryPageMax = 10000
+
 export const catalogSearchSearchProductsQueryLimitOneMax = 60
 
 export const catalogSearchSearchProductsQueryLimitDefault = 30
@@ -7756,7 +7743,6 @@ export const catalogSearchSearchProductsQueryProvinceCodeRegExp = new RegExp(
   "^[0-9]{2}$"
 )
 export const catalogSearchSearchProductsQueryStockStatusDefault = `ConHang`
-export const catalogSearchSearchProductsQueryMinRatingMax = 5
 
 export const CatalogSearchSearchProductsQueryParams = zod.object({
   q: zod
@@ -7769,6 +7755,14 @@ export const CatalogSearchSearchProductsQueryParams = zod.object({
     .min(1)
     .max(catalogSearchSearchProductsQueryCursorMax)
     .optional(),
+  page: zod
+    .number()
+    .min(1)
+    .max(catalogSearchSearchProductsQueryPageMax)
+    .optional()
+    .describe(
+      "Trang thứ N (bắt đầu từ 1, mỗi trang limit sản phẩm) để nhảy trang theo số; không gửi cùng cursor."
+    ),
   limit: zod
     .number()
     .min(1)
@@ -7805,19 +7799,11 @@ export const CatalogSearchSearchProductsQueryParams = zod.object({
       "Trạng thái tồn kho dùng để lọc. Mặc định ConHang: ẩn sản phẩm hết hàng (R-17); HetHang chỉ trả sản phẩm hết hàng; TatCa trả cả hai."
     )
     .default(catalogSearchSearchProductsQueryStockStatusDefault),
-  minRating: zod
-    .number()
-    .min(1)
-    .max(catalogSearchSearchProductsQueryMinRatingMax)
-    .optional()
-    .describe(
-      "Chỉ lấy sản phẩm có điểm đánh giá trung bình (làm tròn một chữ số) từ N sao trở lên; sản phẩm chưa có đánh giá bị loại."
-    ),
   facets: zod
     .enum(["true", "false"])
     .optional()
     .describe(
-      '\"true\": kèm số sản phẩm theo danh mục sàn và theo mức sao (facets) cho bộ lọc.'
+      '\"true\": kèm số sản phẩm theo danh mục sàn (facets) cho bộ lọc.'
     ),
   sort: zod.enum(["relevance", "priceAsc", "priceDesc", "newest"]).optional(),
 })
@@ -7837,7 +7823,6 @@ export const catalogSearchSearchProductsResponseItemsItemRatingAverageOneMax = 5
 
 export const catalogSearchSearchProductsResponseFacetsOneCategoriesItemCategoryIdRegExp =
   new RegExp("^[1-9][0-9]{0,18}$")
-export const catalogSearchSearchProductsResponseFacetsOneRatingsItemMinRatingMax = 5
 
 export const CatalogSearchSearchProductsResponse = zod.object({
   nextCursor: zod
@@ -7917,24 +7902,9 @@ export const CatalogSearchSearchProductsResponse = zod.object({
             "Số sản phẩm theo danh mục sàn, tính cả danh mục con; áp mọi bộ lọc trừ danh mục."
           )
       ),
-      ratings: zod.array(
-        zod
-          .object({
-            minRating: zod
-              .number()
-              .min(1)
-              .max(
-                catalogSearchSearchProductsResponseFacetsOneRatingsItemMinRatingMax
-              ),
-            count: zod.number(),
-          })
-          .describe(
-            "Số sản phẩm có điểm trung bình từ minRating sao trở lên; áp mọi bộ lọc trừ số sao."
-          )
-      ),
     })
     .describe(
-      "Số đếm cho bộ lọc tìm kiếm: danh mục chỉ liệt kê mục có sản phẩm; mức sao từ 5 xuống 1."
+      "Số đếm cho bộ lọc tìm kiếm: danh mục chỉ liệt kê mục có sản phẩm."
     )
     .optional()
     .describe("Chỉ có khi gửi facets=true."),
@@ -18289,7 +18259,6 @@ export const publicStoresListStoreProductsResponseItemsItemRatingAverageOneMax =
 
 export const publicStoresListStoreProductsResponseFacetsOneCategoriesItemCategoryIdRegExp =
   new RegExp("^[1-9][0-9]{0,18}$")
-export const publicStoresListStoreProductsResponseFacetsOneRatingsItemMinRatingMax = 5
 
 export const PublicStoresListStoreProductsResponse = zod.object({
   nextCursor: zod
@@ -18375,24 +18344,9 @@ export const PublicStoresListStoreProductsResponse = zod.object({
             "Số sản phẩm theo danh mục sàn, tính cả danh mục con; áp mọi bộ lọc trừ danh mục."
           )
       ),
-      ratings: zod.array(
-        zod
-          .object({
-            minRating: zod
-              .number()
-              .min(1)
-              .max(
-                publicStoresListStoreProductsResponseFacetsOneRatingsItemMinRatingMax
-              ),
-            count: zod.number(),
-          })
-          .describe(
-            "Số sản phẩm có điểm trung bình từ minRating sao trở lên; áp mọi bộ lọc trừ số sao."
-          )
-      ),
     })
     .describe(
-      "Số đếm cho bộ lọc tìm kiếm: danh mục chỉ liệt kê mục có sản phẩm; mức sao từ 5 xuống 1."
+      "Số đếm cho bộ lọc tìm kiếm: danh mục chỉ liệt kê mục có sản phẩm."
     )
     .optional()
     .describe("Chỉ có khi gửi facets=true."),
