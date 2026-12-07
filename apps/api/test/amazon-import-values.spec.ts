@@ -6,13 +6,17 @@ import {
   cleanText,
   imageUrls,
   isFurniture,
+  measurementSpecs,
+  packageFromMeasurements,
   parseCategoryOverrides,
   parseTitleOverrides,
   parseUsdPrice,
+  productMeasurements,
   reviewQuota,
   reviewerName,
   reviewText,
   seedStoreProfile,
+  toMetricText,
   truncate,
   usdToVnd,
 } from "../scripts/amazon-import-values.js"
@@ -221,5 +225,69 @@ describe("Amazon import values", () => {
     expect(() => parseCategoryOverrides({ B001: "A > B > C" })).toThrow()
     expect(() => parseCategoryOverrides({ B001: "Phòng khách > " })).toThrow()
     expect(() => parseCategoryOverrides(null)).toThrow()
+  })
+
+  it("converts US units in text to metric", () => {
+    expect(toMetricText("Chân đế loa 24 inch")).toBe("Chân đế loa 61 cm")
+    expect(toMetricText("Bình phong 71 x 70 inch")).toBe(
+      "Bình phong 180 x 178 cm"
+    )
+    expect(toMetricText("Xe đẩy 32,5 inch")).toBe("Xe đẩy 83 cm")
+    expect(toMetricText("Bàn đứng 35-49 inch")).toBe("Bàn đứng 89-124 cm")
+    expect(toMetricText("Kệ 34-1/2 inch, dày 1/2 inch")).toBe(
+      "Kệ 88 cm, dày 1,3 cm"
+    )
+    expect(toMetricText('TV up to 60" wide')).toBe("TV up to 152 cm wide")
+    expect(toMetricText("Bàn gấp 4 feet, cao 7 ft")).toBe(
+      "Bàn gấp 1,2 m, cao 2,1 m"
+    )
+    expect(toMetricText("holds 50 lbs and 12 oz; rated 1,000 pounds")).toBe(
+      "holds 23 kg and 340 g; rated 454 kg"
+    )
+    expect(toMetricText("Giường cỡ Queen")).toBe("Giường cỡ Queen")
+  })
+
+  it("reads dimensions and weight from the Amazon spec table", () => {
+    const measurements = productMeasurements({
+      tech1:
+        "<tr><th class=x> Item Weight </th><td> 18.74 pounds </td></tr>" +
+        "<tr><th>Product Dimensions</th><td>21.6 x 21.6 x 36.6 inches</td></tr>",
+    })
+    expect(measurementSpecs(measurements)).toEqual([
+      { name: "Kích thước", value: "55 x 55 x 93 cm" },
+      { name: "Khối lượng", value: "8,5 kg" },
+    ])
+    expect(packageFromMeasurements(measurements)).toEqual({
+      khoiLuong: 8500,
+      chieuDai: 93,
+      chieuRong: 55,
+      chieuCao: 55,
+    })
+    expect(
+      productMeasurements({
+        details: {
+          "Product Dimensions:": "19.8 x 15.7 x 25.7 inches ; 22 pounds",
+        },
+      }).weightKg
+    ).toBeCloseTo(9.98, 2)
+    expect(
+      productMeasurements({
+        tech1:
+          "<tr><th>Assembled Width</th><td>55 centimeters</td></tr>" +
+          "<tr><th>Assembled Height</th><td>93 centimeters</td></tr>" +
+          "<tr><th>Assembled Length</th><td>55 centimeters</td></tr>",
+      }).dimensionsCm
+    ).toEqual([55, 55, 93])
+  })
+
+  it("clamps the shipping package and skips it without full measurements", () => {
+    expect(
+      packageFromMeasurements({ dimensionsCm: [250, 90, 80], weightKg: 70 })
+    ).toEqual({ khoiLuong: 50000, chieuDai: 200, chieuRong: 90, chieuCao: 80 })
+    expect(packageFromMeasurements({ dimensionsCm: [50, 50, 50] })).toBe(
+      undefined
+    )
+    expect(packageFromMeasurements({ weightKg: 5 })).toBe(undefined)
+    expect(measurementSpecs({})).toEqual([])
   })
 })

@@ -23,13 +23,17 @@ import {
   cleanText,
   imageUrls,
   isFurniture,
+  measurementSpecs,
+  packageFromMeasurements,
   parseCategoryOverrides,
   parseTitleOverrides,
   parseUsdPrice,
+  productMeasurements,
   reviewQuota,
   reviewerName,
   reviewText,
   seedStoreProfile,
+  toMetricText,
   truncate,
   usdToVnd,
 } from "./amazon-import-values.js"
@@ -143,6 +147,7 @@ type ProductDraft = {
   images: string[]
   categoryNames: string[]
   description: string
+  measurements: ReturnType<typeof productMeasurements>
   rawCategory: unknown
 }
 
@@ -536,6 +541,7 @@ async function main() {
       ]
         .filter(Boolean)
         .join("\n\n"),
+      measurements: productMeasurements(record),
       rawCategory: record.category ?? record.categories ?? null,
     })
   }
@@ -557,10 +563,11 @@ async function main() {
     const store = stores[storeIndex]!
     const { asin, categoryNames, images } = draft
     const categoryId = await ensurePlatformCategory(categoryNames)
-    const name = viTitles.get(asin) ?? draft.title
+    // Nguồn Amazon dùng inch/pound; đổi sang cm/kg cho người mua Việt Nam.
+    const name = truncate(toMetricText(viTitles.get(asin) ?? draft.title), 200)
     const content = {
       tenSanPham: name,
-      moTa: draft.description || null,
+      moTa: toMetricText(draft.description) || null,
       phanLoai: categoryNames.at(-1)?.slice(0, 100),
       anh: images[0] ?? null,
       // Sàn đặt hàng loạt từ nguồn đã chọn lọc nên coi như đã duyệt, tránh dồn
@@ -569,7 +576,7 @@ async function main() {
       details: {
         imageUrls: images,
         tags: [],
-        specifications: [],
+        specifications: measurementSpecs(draft.measurements),
         source: "amazon",
         asin,
         originalTitle: draft.title,
@@ -599,13 +606,15 @@ async function main() {
       },
     })
     const variantImage = images.find((url) => url.length <= 255) ?? null
+    // Thiếu kích thước hoặc khối lượng thì giữ kiện mặc định của biến thể.
+    const shippingPackage = packageFromMeasurements(draft.measurements) ?? {}
     const existingVariant = await db.bienThe.findFirst({
       where: { idSanPham: product.idSanPham, tenBienThe: "Mặc định" },
     })
     const variant = existingVariant
       ? await db.bienThe.update({
           where: { idBienThe: existingVariant.idBienThe },
-          data: { gia: draft.vnd, anh: variantImage },
+          data: { gia: draft.vnd, anh: variantImage, ...shippingPackage },
         })
       : await db.bienThe.create({
           data: {
@@ -616,6 +625,7 @@ async function main() {
             anh: variantImage,
             gia: draft.vnd,
             tonKho: 100,
+            ...shippingPackage,
           },
         })
     // Sản phẩm đổi cửa hàng giữa hai lần import: bỏ liên kết danh mục shop cũ.
