@@ -85,7 +85,7 @@ it("GET navigation refreshes and redirects to a local path only", async () => {
   const response = await GET(request("GET"))
   expect(response.status).toBe(307)
   expect(response.headers.get("location")).toBe(
-    "http://localhost:3002/en/dashboard?__session_refreshed=1"
+    "/en/dashboard?__session_refreshed=1"
   )
   expect(response.cookies.get("anha-admin.session")?.value).toBe("new")
 })
@@ -105,10 +105,35 @@ it("GET clears revoked cookies before sending the browser to login", async () =>
     vi.fn().mockResolvedValue(new Response(null, { status: 401 }))
   )
   const response = await GET(request("GET"))
-  expect(response.headers.get("location")).toBe(
-    "http://localhost:3002/vi/login"
-  )
+  expect(response.headers.get("location")).toBe("/vi/login")
   const cleared = response.headers.get("set-cookie") ?? ""
   expect(cleared).toContain("anha-admin.session=;")
   expect(cleared).toContain("anha-admin.refresh=;")
+})
+
+// Hồi quy: sau tunnel, URL request của route handler là địa chỉ bind nội bộ;
+// Location phải là đường dẫn tương đối để không đưa trình duyệt tới 0.0.0.0.
+it("redirects with relative paths even when bound to an internal address", async () => {
+  vi.stubGlobal(
+    "fetch",
+    vi
+      .fn()
+      .mockResolvedValueOnce(new Response(null, { status: 401 }))
+      .mockResolvedValueOnce(
+        Response.json({ user, accessToken: "new", refreshToken: "next" })
+      )
+      .mockResolvedValue(new Response(null, { status: 401 }))
+  )
+  const refreshed = await GET(
+    request(
+      "GET",
+      "https://0.0.0.0:3000/api/admin-session/refresh?next=%2F.%2F%2Fevil.example"
+    )
+  )
+  expect(refreshed.status).toBe(307)
+  expect(refreshed.headers.get("location")).toBe("/?__session_refreshed=1")
+  const rejected = await GET(
+    request("GET", "https://0.0.0.0:3000/api/admin-session/refresh?next=%2F")
+  )
+  expect(rejected.headers.get("location")).toBe("/vi/login")
 })

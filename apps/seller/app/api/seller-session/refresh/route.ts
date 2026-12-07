@@ -11,6 +11,13 @@ import { env } from "@/lib/env"
 // `/api/seller-session`.
 const SELLER_ROLE = "NguoiBan"
 
+// Chuyển hướng bằng đường dẫn tương đối: sau tunnel/Docker, URL của request
+// trong route handler mang địa chỉ bind nội bộ (vd. https://0.0.0.0:3000) chứ
+// không phải domain công khai. Trình duyệt tự ghép đường dẫn với origin hiện tại.
+function redirectTo(path: string) {
+  return new NextResponse(null, { status: 307, headers: { location: path } })
+}
+
 function destination(request: NextRequest) {
   const next = request.nextUrl.searchParams.get("next")
   const url = new URL(
@@ -20,10 +27,12 @@ function destination(request: NextRequest) {
       next[1] !== String.fromCharCode(92)
       ? next
       : "/",
-    request.url
+    "http://internal.invalid"
   )
   url.searchParams.set("__session_refreshed", "1")
-  return url
+  // Chuẩn hóa có thể tạo "//host" (vd. "/.//evil"): chặn để không thành chuyển hướng ra ngoài.
+  const path = url.pathname.startsWith("//") ? "/" : url.pathname
+  return path + url.search
 }
 
 // Route handler không có cấu hình i18n nên `nextUrl.locale` là chuỗi rỗng; dùng
@@ -31,9 +40,7 @@ function destination(request: NextRequest) {
 // Xoá luôn cookie phiên cũ: phiên đã bị thu hồi (vd. sau khi đặt lại mật khẩu)
 // thì giữ cookie chỉ khiến lần điều hướng sau lại vòng qua route này.
 function loginRedirect(request: NextRequest) {
-  const response = NextResponse.redirect(
-    new URL(`/${request.nextUrl.locale || "vi"}/login`, request.url)
-  )
+  const response = redirectTo(`/${request.nextUrl.locale || "vi"}/login`)
   response.cookies.delete(sellerAccessCookie)
   response.cookies.delete(sellerRefreshCookie)
   return response
@@ -95,7 +102,7 @@ export async function GET(request: NextRequest) {
       })
       if (current.ok)
         return (await current.json()).role === SELLER_ROLE
-          ? NextResponse.redirect(destination(request))
+          ? redirectTo(destination(request))
           : loginRedirect(request)
       if (current.status !== 401)
         return new NextResponse(null, { status: current.status })
@@ -105,10 +112,7 @@ export async function GET(request: NextRequest) {
   }
   const result = await rotate(request)
   if (result.session)
-    return setSession(
-      NextResponse.redirect(destination(request)),
-      result.session
-    )
+    return setSession(redirectTo(destination(request)), result.session)
   if (result.status === 401 || result.status === 403)
     return loginRedirect(request)
   return new NextResponse(
