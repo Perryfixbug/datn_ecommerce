@@ -8,6 +8,7 @@ import {
   parseCodeRef,
 } from "@shared/ui/lib/public-refs"
 import { notFound } from "next/navigation"
+import { cache } from "react"
 
 import { permanentRedirect } from "@/i18n/navigation"
 import { loadCatalog, type CatalogResult } from "@/lib/catalog"
@@ -56,11 +57,12 @@ export async function loadByPublicRef<T extends Named>({
 
 /**
  * Chỉ mục slug ↔ id danh mục sàn từ `GET /categories` cho tham số `danh-muc`.
- * Lỗi tải trả chỉ mục rỗng: trang bỏ lọc thay vì hỏng.
+ * Lỗi tải trả chỉ mục rỗng: trang bỏ lọc thay vì hỏng. Gộp các lần gọi trong
+ * cùng một lần render (trang chủ dùng ở nhiều khối).
  */
-export async function loadCategoryIndex() {
+export const loadCategoryIndex = cache(async () => {
   const result = await loadCatalog((options) =>
     publicCategoriesListPublicCategories(options)
   )
   return categorySlugIndex(result.status === "ready" ? result.data.items : [])
-}
+})

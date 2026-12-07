@@ -45,12 +45,12 @@ export type ProductListInput = {
   minPrice?: string
   maxPrice?: string
   stockStatus: StockFilter
-  /** Điểm trung bình tối thiểu (1–5); sản phẩm chưa có đánh giá bị loại. */
-  minRating?: number
-  /** "true": kèm số đếm theo danh mục sàn và mức sao cho bộ lọc. */
+  /** "true": kèm số đếm theo danh mục sàn cho bộ lọc. */
   facets?: "true" | "false"
   sort: Sort
   cursor?: string
+  /** Trang số (từ 1) khi nhảy trang; không dùng cùng cursor. */
+  page?: number
   limit: number
 }
 
@@ -154,7 +154,10 @@ export class ShopCatalogService {
     }
     // facets chỉ thêm số đếm, không đổi kết quả: bỏ khỏi dấu vân tay để cursor
     // của trang đầu (có facets) dùng tiếp được cho các trang sau.
-    const { cursor, limit, facets, ...scope } = input
+    // page cũng chỉ chọn vị trí trong cùng kết quả nên không vào dấu vân tay.
+    const { cursor, limit, facets, page, ...scope } = input
+    if (cursor && page !== undefined)
+      invalid("Không gửi đồng thời cursor và page")
     const wantFacets = facets === "true"
     const print = fingerprint({
       ...scope,
@@ -204,19 +207,8 @@ export class ShopCatalogService {
       if (score <= 0) return []
       return [{ row, range, score }]
     })
-    const ratings =
-      wantFacets || input.minRating !== undefined
-        ? await this.reviewStats(base.map(({ row }) => row.idSanPham))
-        : new Map<bigint, { ratingAverage: number | null }>()
-    const meetsRating = (id: bigint, least: number | undefined) => {
-      if (least === undefined) return true
-      const average = ratings.get(id)?.ratingAverage
-      return average != null && average >= least
-    }
-    const inCategory = (category: bigint) => !branch || branch.has(category)
     const ranked = base.flatMap(({ row, range, score }) => {
-      if (!inCategory(row.idDanhMuc)) return []
-      if (!meetsRating(row.idSanPham, input.minRating)) return []
+      if (branch && !branch.has(row.idDanhMuc)) return []
       const key =
         input.sort === "relevance"
           ? BigInt(score)
@@ -226,7 +218,14 @@ export class ShopCatalogService {
       return [{ id: row.idSanPham, key }]
     })
     const direction: Direction = input.sort === "priceAsc" ? "asc" : "desc"
-    const result = paginate(ranked, direction, print, limit, cursor)
+    const result = paginate(
+      ranked,
+      direction,
+      print,
+      limit,
+      cursor,
+      page === undefined ? 0 : (page - 1) * limit
+    )
     return {
       nextCursor: result.nextCursor,
       total: result.total,
@@ -234,17 +233,8 @@ export class ShopCatalogService {
       ...(wantFacets && {
         facets: {
           categories: await this.categoryFacets(
-            base
-              .filter(({ row }) => meetsRating(row.idSanPham, input.minRating))
-              .map(({ row }) => row.idDanhMuc)
+            base.map(({ row }) => row.idDanhMuc)
           ),
-          ratings: [5, 4, 3, 2, 1].map((least) => ({
-            minRating: least,
-            count: base.filter(
-              ({ row }) =>
-                inCategory(row.idDanhMuc) && meetsRating(row.idSanPham, least)
-            ).length,
-          })),
         },
       }),
     }

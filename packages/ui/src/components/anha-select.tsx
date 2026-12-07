@@ -77,6 +77,10 @@ export function AnhaSelect({
       defaultOpen={defaultOpen}
       onOpenChange={onOpenChange}
       onValueChange={(next) => {
+        // Radix tự phát "" khi giá trị hiện tại chưa có trong danh sách (vd.
+        // lựa chọn còn đang tải); mọi lựa chọn thật đều khác rỗng (kể cả
+        // "Tất cả" là EMPTY), nên bỏ qua để không xóa giá trị đang chọn.
+        if (next === "") return
         const real = fromItem(next)
         if (value === undefined) setInner(real)
         onValueChange?.(real)

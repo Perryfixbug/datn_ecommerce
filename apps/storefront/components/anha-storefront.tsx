@@ -13,7 +13,7 @@ import {
   safeInternalPath,
 } from "./shop/shop-helpers"
 import { ShopProductFeed, type FeedSource } from "./shop/shop-product-feed"
-import { shopRooms } from "./shop/shop-rooms"
+import { roomQuery, shopRooms } from "./shop/shop-rooms"
 import { categoryQuery } from "./shop/shop-search-params"
 import { ShopState, type ShopStateKind } from "./shop/shop-state"
 import { ShopProductCard } from "./shop/shop-product-card"
@@ -168,18 +168,20 @@ const benefits = [
 
 function RoomTile({
   label,
+  query,
   image,
   className,
   sizes,
 }: {
   label: string
+  query: Record<string, string>
   image: string
   className: string
   sizes: string
 }) {
   return (
     <Link
-      href={{ pathname: "/search", query: { q: label } }}
+      href={{ pathname: "/search", query }}
       className={`group relative block overflow-hidden rounded-md ${className}`}
     >
       <Image
@@ -198,8 +200,15 @@ function RoomTile({
 
 /** Khối dịch vụ + "Danh mục nổi bật" theo khung Figma trang-chu. */
 export async function HighlightedRooms() {
-  const t = await getTranslations("shop")
+  const [t, { idBySlug }] = await Promise.all([
+    getTranslations("shop"),
+    loadCategoryIndex(),
+  ])
   const [living, bedroom, dining] = shopRooms
+  const tile = (room: (typeof shopRooms)[number]) => {
+    const label = t(`rooms.${room.key}`)
+    return { label, query: roomQuery(room, label, idBySlug) }
+  }
 
   return (
     <section className="anha-shop-width relative mt-5">
@@ -229,13 +238,13 @@ export async function HighlightedRooms() {
       <div className="relative grid gap-6 pb-12 lg:grid-cols-[350px_1fr] lg:pr-0">
         <div className="grid grid-cols-2 gap-4 max-lg:order-2 max-lg:px-4 lg:grid-cols-1 lg:gap-5 lg:pt-4">
           <RoomTile
-            label={t(`rooms.${bedroom.key}`)}
+            {...tile(bedroom)}
             image="/anha-feature-bedroom.jpg"
             className="aspect-[350/220]"
             sizes="(max-width: 1024px) 45vw, 350px"
           />
           <RoomTile
-            label={t(`rooms.${dining.key}`)}
+            {...tile(dining)}
             image="/anha-feature-dining.jpg"
             className="aspect-[350/220]"
             sizes="(max-width: 1024px) 45vw, 350px"
@@ -246,7 +255,7 @@ export async function HighlightedRooms() {
             {t("home.featured")}
           </h2>
           <RoomTile
-            label={t(`rooms.${living.key}`)}
+            {...tile(living)}
             image="/anha-feature-living.jpg"
             className="aspect-[874/390]"
             sizes="(max-width: 1024px) 92vw, 874px"
@@ -259,7 +268,10 @@ export async function HighlightedRooms() {
 
 /** Dải vòng tròn "Khám phá danh mục sản phẩm". */
 export async function RoomNavigation() {
-  const t = await getTranslations("shop")
+  const [t, { idBySlug }] = await Promise.all([
+    getTranslations("shop"),
+    loadCategoryIndex(),
+  ])
   return (
     <section className="anha-shop-width mt-12 border-t border-[#ddd5cb] pt-8">
       <h2 className="text-[28px] font-semibold text-[#252821]">
@@ -267,12 +279,16 @@ export async function RoomNavigation() {
       </h2>
       <div className="relative mt-5">
         <ul className="flex snap-x gap-6 overflow-x-auto pb-2 [scrollbar-width:none] lg:justify-between">
-          {shopRooms.map(({ key, image }) => {
+          {shopRooms.map((room) => {
+            const { key, image } = room
             const label = t(`rooms.${key}`)
             return (
               <li key={key} className="shrink-0 snap-start">
                 <Link
-                  href={{ pathname: "/search", query: { q: label } }}
+                  href={{
+                    pathname: "/search",
+                    query: roomQuery(room, label, idBySlug),
+                  }}
                   className="group grid w-[clamp(110px,14vw,180px)] justify-items-center gap-3 text-center"
                 >
                   <span className="relative block aspect-square w-full overflow-hidden rounded-full bg-[#ece5da]">

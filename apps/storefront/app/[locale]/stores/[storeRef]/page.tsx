@@ -18,7 +18,7 @@ import { ShopProductFeed } from "@/components/shop/shop-product-feed"
 import {
   categoryQuery,
   PRODUCT_SORTS,
-  SEARCH_PAGE_SIZE,
+  STORE_PAGE_SIZE,
   storeProductParams,
   type RawSearchParams,
 } from "@/components/shop/shop-search-params"
@@ -100,7 +100,7 @@ export default async function StorePage({
   const base = storePath(data)
   // Danh mục shop trên URL theo slug-path tên (`danh-muc=`), không theo id.
   const { slugById, idBySlug } = categorySlugIndex(data.categories)
-  const productParams = storeProductParams(query, SEARCH_PAGE_SIZE, idBySlug)
+  const productParams = storeProductParams(query, STORE_PAGE_SIZE, idBySlug)
   const [products, lives, videos] = await Promise.all([
     loadCatalog((options) =>
       publicStoresListStoreProducts(id, productParams, options)

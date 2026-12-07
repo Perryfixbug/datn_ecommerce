@@ -2438,13 +2438,13 @@ paths:
       description: "C-012, C-016, C-017: duyệt sản phẩm công khai. Mặc định sort=newest, limit 30 (tối đa 60); trang chủ gửi limit=8. Không gồm sản phẩm của gian hàng TamDong/BiKhoa (R-17, R-23)."
       parameters:
         - $ref: "#/components/parameters/ShopCatalog.ProductFilters.cursor"
+        - $ref: "#/components/parameters/ShopCatalog.ProductFilters.page"
         - $ref: "#/components/parameters/ShopCatalog.ProductFilters.limit"
         - $ref: "#/components/parameters/ShopCatalog.ProductFilters.categoryId"
         - $ref: "#/components/parameters/ShopCatalog.ProductFilters.minPrice"
         - $ref: "#/components/parameters/ShopCatalog.ProductFilters.maxPrice"
         - $ref: "#/components/parameters/ShopCatalog.ProductFilters.provinceCode"
         - $ref: "#/components/parameters/ShopCatalog.ProductFilters.stockStatus"
-        - $ref: "#/components/parameters/ShopCatalog.ProductFilters.minRating"
         - $ref: "#/components/parameters/ShopCatalog.ProductFilters.facets"
         - name: sort
           in: query
@@ -2751,13 +2751,13 @@ paths:
             maxLength: 200
           explode: false
         - $ref: "#/components/parameters/ShopCatalog.ProductFilters.cursor"
+        - $ref: "#/components/parameters/ShopCatalog.ProductFilters.page"
         - $ref: "#/components/parameters/ShopCatalog.ProductFilters.limit"
         - $ref: "#/components/parameters/ShopCatalog.ProductFilters.categoryId"
         - $ref: "#/components/parameters/ShopCatalog.ProductFilters.minPrice"
         - $ref: "#/components/parameters/ShopCatalog.ProductFilters.maxPrice"
         - $ref: "#/components/parameters/ShopCatalog.ProductFilters.provinceCode"
         - $ref: "#/components/parameters/ShopCatalog.ProductFilters.stockStatus"
-        - $ref: "#/components/parameters/ShopCatalog.ProductFilters.minRating"
         - $ref: "#/components/parameters/ShopCatalog.ProductFilters.facets"
         - name: sort
           in: query
@@ -8592,7 +8592,7 @@ components:
       name: facets
       in: query
       required: false
-      description: '"true": kèm số sản phẩm theo danh mục sàn và theo mức sao (facets) cho bộ lọc.'
+      description: '"true": kèm số sản phẩm theo danh mục sàn (facets) cho bộ lọc.'
       schema:
         type: string
         enum:
@@ -8624,16 +8624,16 @@ components:
       schema:
         $ref: "#/components/schemas/ShopCatalog.Price"
       explode: false
-    ShopCatalog.ProductFilters.minRating:
-      name: minRating
+    ShopCatalog.ProductFilters.page:
+      name: page
       in: query
       required: false
-      description: Chỉ lấy sản phẩm có điểm đánh giá trung bình (làm tròn một chữ số) từ N sao trở lên; sản phẩm chưa có đánh giá bị loại.
+      description: Trang thứ N (bắt đầu từ 1, mỗi trang limit sản phẩm) để nhảy trang theo số; không gửi cùng cursor.
       schema:
         type: integer
         format: int32
         minimum: 1
-        maximum: 5
+        maximum: 10000
       explode: false
     ShopCatalog.ProductFilters.provinceCode:
       name: provinceCode
@@ -12711,17 +12711,12 @@ components:
       type: object
       required:
         - categories
-        - ratings
       properties:
         categories:
           type: array
           items:
             $ref: "#/components/schemas/ShopCatalog.CategoryFacet"
-        ratings:
-          type: array
-          items:
-            $ref: "#/components/schemas/ShopCatalog.RatingFacet"
-      description: "Số đếm cho bộ lọc tìm kiếm: danh mục chỉ liệt kê mục có sản phẩm; mức sao từ 5 xuống 1."
+      description: "Số đếm cho bộ lọc tìm kiếm: danh mục chỉ liệt kê mục có sản phẩm."
     ShopCatalog.ProductPage:
       type: object
       required:
@@ -13035,21 +13030,6 @@ components:
       minimum: 0
       maximum: 5
       description: Điểm đánh giá trung bình từ 1 đến 5, làm tròn một chữ số thập phân; null khi chưa có đánh giá.
-    ShopCatalog.RatingFacet:
-      type: object
-      required:
-        - minRating
-        - count
-      properties:
-        minRating:
-          type: integer
-          format: int32
-          minimum: 1
-          maximum: 5
-        count:
-          type: integer
-          format: int32
-      description: Số sản phẩm có điểm trung bình từ minRating sao trở lên; áp mọi bộ lọc trừ số sao.
     ShopCatalog.RecommendationList:
       type: object
       required:

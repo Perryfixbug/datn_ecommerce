@@ -6,10 +6,12 @@ import {
 import { getTranslations } from "next-intl/server"
 import { AnhaStorefront } from "@/components/anha-storefront"
 import { searchActionFor } from "@/components/shop/shop-helpers"
-import { ShopProductFeed } from "@/components/shop/shop-product-feed"
+import { ShopPagination } from "@/components/shop/shop-pagination"
+import { ShopProductCard } from "@/components/shop/shop-product-card"
 import { ShopSearchFilters } from "@/components/shop/shop-search-filters"
 import {
   filtersToQuery,
+  pageOf,
   parseCatalogFilters,
   productSource,
   SEARCH_PAGE_SIZE,
@@ -36,6 +38,8 @@ export default async function SearchPage({
   const [{ locale }, query] = await Promise.all([params, searchParams])
   const t = await getTranslations("shop.search")
   const filters = parseCatalogFilters(query)
+  // Trang số chỉ áp cho tab sản phẩm; đổi bộ lọc thì quay về trang 1.
+  const page = pageOf(query.page)
   const stores = storeSearchParams(filters, SEARCH_PAGE_SIZE)
   // Chỉ tra slug danh mục khi URL có lọc danh mục.
   const categories = filters.category ? await loadCategoryIndex() : null
@@ -45,19 +49,20 @@ export default async function SearchPage({
     filters.tab === "stores" && stores
       ? loadCatalog((options) => catalogSearchSearchStores(stores, options))
       : null,
-    // Trang đầu xin kèm số đếm cho bộ lọc; các trang tải thêm thì không.
+    // Mỗi trang số là một lần render ở server, kèm số đếm cho bộ lọc.
     filters.tab === "products"
-      ? loadCatalog((options) =>
-          source.kind === "search"
+      ? loadCatalog((options) => {
+          const extra = { facets: "true" as const, ...(page > 1 && { page }) }
+          return source.kind === "search"
             ? catalogSearchSearchProducts(
-                { ...source.params, facets: "true" },
+                { ...source.params, ...extra },
                 options
               )
             : publicProductsListProducts(
-                { ...source.params, facets: "true" },
+                { ...source.params, ...extra },
                 options
               )
-        )
+        })
       : null,
   ])
   const total =
@@ -126,18 +131,38 @@ export default async function SearchPage({
                   }
                 />
               )
-            ) : productResult?.status === "unavailable" ? (
-              <ShopState kind="unavailable" />
-            ) : (
-              <ShopProductFeed
-                source={source}
-                initialPage={
-                  productResult?.status === "ready" ? productResult.data : null
+            ) : productResult?.status !== "ready" ? (
+              <ShopState
+                kind={
+                  productResult?.status === "unavailable"
+                    ? "unavailable"
+                    : "error"
                 }
-                emptyMessage={
+              />
+            ) : productResult.data.items.length === 0 ? (
+              <ShopState
+                kind="empty"
+                message={
                   filters.stock === "ConHang" ? t("emptyInStock") : undefined
                 }
               />
+            ) : (
+              <>
+                <ul className="grid grid-cols-2 gap-4 md:grid-cols-3 lg:grid-cols-4 lg:gap-6">
+                  {productResult.data.items.map((product) => (
+                    <li key={product.productId}>
+                      <ShopProductCard product={product} />
+                    </li>
+                  ))}
+                </ul>
+                <ShopPagination
+                  current={page}
+                  totalPages={Math.ceil(
+                    productResult.data.total / SEARCH_PAGE_SIZE
+                  )}
+                  query={filtersToQuery(filters)}
+                />
+              </>
             )}
           </div>
         </div>
