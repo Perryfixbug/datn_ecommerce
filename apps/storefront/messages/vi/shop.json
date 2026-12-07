@@ -190,7 +190,8 @@
       "notEnoughData": "Chưa đủ dữ liệu",
       "storeProducts": "Sản phẩm cửa hàng",
       "suggestions": "Có thể bạn sẽ thích",
-      "more": "Xem thêm"
+      "more": "Xem thêm",
+      "less": "Thu gọn"
     },
     "store": {
       "unavailableTitle": "Không xem được gian hàng",

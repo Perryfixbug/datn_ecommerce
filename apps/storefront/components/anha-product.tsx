@@ -22,6 +22,7 @@ import { useEffect, useState } from "react"
 import { toast } from "sonner"
 import { ContactStoreButton } from "@/components/engage/contact-store-button"
 import { ReportProductButton } from "@/components/engage/report-product-button"
+import { ProductDescription } from "@/components/shop/product-description"
 import { categorySlugPath, storePath } from "@shared/ui/lib/public-refs"
 import { Link, useRouter } from "@/i18n/navigation"
 import { useCheckoutStore } from "@/lib/stores/checkout-store"
@@ -509,9 +510,7 @@ export function AnhaProduct({ product }: { product: ProductDetail }) {
             <h2 className="text-base font-semibold text-[#252821]">
               {t("description")}
             </h2>
-            <p className="mt-2 text-sm leading-6 whitespace-pre-wrap text-[#4a4741]">
-              {product.description ?? t("noDescription")}
-            </p>
+            <ProductDescription text={product.description ?? null} />
           </section>
           {product.specifications.length > 0 && (
             <section className="mt-6">
