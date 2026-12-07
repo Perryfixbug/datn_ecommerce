@@ -103,3 +103,13 @@ reason = "tar@7 chỉ dùng trong @typespec/compiler lúc codegen; bản vá ch�
 id = "GHSA-xm6h-2993-3ch9"
 ignoreUntil = 2027-03-07T00:00:00Z
 reason = "tar@7 chỉ dùng trong @typespec/compiler lúc codegen; bản vá chỉ có ở tar 8 mà TypeSpec chưa hỗ trợ."
+
+[[IgnoredVulns]]
+id = "GHSA-343g-5v7x-x325"
+ignoreUntil = 2027-03-07T00:00:00Z
+reason = "tar@7 chỉ dùng trong @typespec/compiler lúc codegen; bản vá chỉ có ở tar 8 mà TypeSpec chưa hỗ trợ."
+
+[[IgnoredVulns]]
+id = "GHSA-5qxq-cgm8-6j7r"
+ignoreUntil = 2027-03-07T00:00:00Z
+reason = "tar@7 chỉ dùng trong @typespec/compiler lúc codegen; bản vá chỉ có ở tar 8 mà TypeSpec chưa hỗ trợ."
