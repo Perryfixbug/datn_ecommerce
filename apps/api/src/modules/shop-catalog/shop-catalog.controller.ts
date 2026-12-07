@@ -1,4 +1,13 @@
-import { Controller, Get, Param, Query, UseGuards } from "@nestjs/common"
+import {
+  Controller,
+  Get,
+  HttpCode,
+  Param,
+  Post,
+  Query,
+  Req,
+  UseGuards,
+} from "@nestjs/common"
 import { z } from "zod"
 import {
   CatalogSearchSearchProductsQueryParams,
@@ -10,6 +19,7 @@ import {
   PublicProductsGetVariantQuoteQueryParams,
   PublicProductsListProductsQueryParams,
   PublicProductsListRecommendationsQueryParams,
+  PublicProductsRecordProductViewParams,
   PublicStoresByCodeGetPublicStoreByCodeParams,
   PublicStoresGetPublicStoreParams,
   PublicStoresListStoreProductsParams,
@@ -19,7 +29,9 @@ import { ZodValidationPipe } from "../../common/pipes/zod-validation.pipe.js"
 import { storeId as checkId } from "../../common/store-id.js"
 import { OptionalAccessTokenGuard } from "./optional-access-token.guard.js"
 import { PublicHomepageService } from "./public-homepage.service.js"
+import type { AuthRequest } from "../auth/auth.types.js"
 import { PublicStoreService } from "./public-store.service.js"
+import { RecommendationService } from "./recommendation.service.js"
 import { ShopCatalogService } from "./shop-catalog.service.js"
 
 /** Query là chuỗi: chỉ đổi chuỗi chữ số sang số, còn lại để schema được sinh từ chối. */
@@ -52,6 +64,13 @@ const recommendationQuery =
       PublicProductsListRecommendationsQueryParams.shape.limit
     ),
   })
+const viewParams = PublicProductsRecordProductViewParams.strict()
+
+/** Chỉ người mua đăng nhập có lịch sử cá nhân; khách và vai trò khác coi như ẩn danh. */
+function buyerOf(request: Partial<AuthRequest>) {
+  return request.user?.role === "NguoiMua" ? BigInt(request.user.id) : undefined
+}
+
 const quoteQuery = PublicProductsGetVariantQuoteQueryParams.strict().extend({
   quantity: integerQuery(
     PublicProductsGetVariantQuoteQueryParams.shape.quantity
@@ -90,7 +109,10 @@ export class PublicCategoriesController {
 
 @Controller("products")
 export class PublicProductsController {
-  constructor(private readonly service: ShopCatalogService) {}
+  constructor(
+    private readonly service: ShopCatalogService,
+    private readonly recommender: RecommendationService
+  ) {}
 
   @Get()
   list(
@@ -103,12 +125,37 @@ export class PublicProductsController {
   // Khai báo trước /:productId để "recommendations" không bị hiểu là ID.
   @Get("recommendations")
   @UseGuards(OptionalAccessTokenGuard)
-  recommendations(
+  async recommendations(
     @Query(new ZodValidationPipe(recommendationQuery))
-    query: z.infer<typeof recommendationQuery>
+    query: z.infer<typeof recommendationQuery>,
+    @Req() request: Partial<AuthRequest>
   ) {
     ids({ productId: query.productId })
-    return this.service.recommendations(query.productId, query.limit)
+    const recent = query.recentProductIds?.split(",") ?? []
+    recent.forEach((id) => ids({ recentProductIds: id }))
+    const ranked = await this.recommender.recommend({
+      productId:
+        query.productId === undefined ? undefined : BigInt(query.productId),
+      recentProductIds: recent.map(BigInt),
+      buyerId: buyerOf(request),
+      limit: query.limit,
+    })
+    return { items: await this.service.cards(ranked) }
+  }
+
+  @Post(":productId/views")
+  @HttpCode(204)
+  @UseGuards(OptionalAccessTokenGuard)
+  async recordView(
+    @Param(new ZodValidationPipe(viewParams))
+    params: z.infer<typeof viewParams>,
+    @Req() request: Partial<AuthRequest>
+  ) {
+    ids({ productId: params.productId })
+    await this.recommender.recordView(
+      BigInt(params.productId),
+      buyerOf(request)
+    )
   }
 
   @Get(":productId")

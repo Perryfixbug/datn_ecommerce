@@ -9,7 +9,6 @@ import type {
   PublicProductsGetProductDetailResponse,
   PublicProductsGetVariantQuoteResponse,
   PublicProductsListProductsResponse,
-  PublicProductsListRecommendationsResponse,
 } from "../../../../../packages/api-contract/src/generated/shop.js"
 import type { Prisma } from "../../../generated/prisma/client.js"
 import { normalizeCode, requireCode } from "../../common/public-code.js"
@@ -246,36 +245,6 @@ export class ShopCatalogService {
         },
       ]
     })
-  }
-
-  /**
-   * C-013 – quy tắc tạm (R-17 còn mở): cùng danh mục sàn với sản phẩm ngữ cảnh,
-   * mới nhất trước; không có ngữ cảnh hợp lệ thì lấy sản phẩm công khai mới nhất.
-   * Chỉ gồm sản phẩm còn hàng, chưa cá nhân hóa theo người mua.
-   */
-  async recommendations(
-    productId: string | undefined,
-    limit: number
-  ): Promise<z.infer<typeof PublicProductsListRecommendationsResponse>> {
-    const context = productId ? BigInt(productId) : undefined
-    const current = context
-      ? await this.db.sanPham.findFirst({
-          where: { ...publicProductWhere, idSanPham: context },
-          select: { idDanhMuc: true },
-        })
-      : null
-    const rows = await this.db.sanPham.findMany({
-      where: {
-        ...publicProductWhere,
-        danhSachBienThe: { some: inStockVariant },
-        idDanhMuc: current?.idDanhMuc,
-        idSanPham: context ? { not: context } : undefined,
-      },
-      select: { idSanPham: true },
-      orderBy: [{ createdAt: "desc" }, { idSanPham: "desc" }],
-      take: limit,
-    })
-    return { items: await this.cards(rows.map((row) => row.idSanPham)) }
   }
 
   /**

@@ -1,7 +1,6 @@
 import {
   publicProductsByCodeGetProductDetailByCode,
   publicProductsGetProductDetail,
-  publicProductsListRecommendations,
   publicStoresListStoreProducts,
 } from "@shared/api-client/shop"
 import { productPath, storePath } from "@shared/ui/lib/public-refs"
@@ -12,10 +11,13 @@ import {
   ProductListSection,
 } from "@/components/anha-storefront"
 import { AnhaProduct } from "@/components/anha-product"
+import { ProductViewTracker } from "@/components/shop/product-view-tracker"
+import { RecentlyViewedSection } from "@/components/shop/recently-viewed-section"
 import { ProductReviewsSection } from "@/components/engage/product-reviews-section"
 import { searchActionFor } from "@/components/shop/shop-helpers"
 import { Link } from "@/i18n/navigation"
 import { loadCatalog } from "@/lib/catalog"
+import { loadRecommendations } from "@/lib/recommendations"
 import { loadByPublicRef } from "@/lib/public-ref"
 
 const STORE_PRODUCTS = 4
@@ -49,12 +51,10 @@ export default async function ProductPage({
             options
           )
         ),
-        loadCatalog((options) =>
-          publicProductsListRecommendations(
-            { productId: ready.productId, limit: SUGGESTIONS },
-            options
-          )
-        ),
+        loadRecommendations({
+          productId: ready.productId,
+          limit: SUGGESTIONS,
+        }),
       ])
     : [null, null]
 
@@ -70,6 +70,7 @@ export default async function ProductPage({
         </Link>
         {ready ? (
           <div className="mt-5">
+            <ProductViewTracker productId={ready.productId} />
             <AnhaProduct product={ready} />
           </div>
         ) : (
@@ -127,6 +128,7 @@ export default async function ProductPage({
           more={{ href: "/search", label: t("more") }}
         />
       )}
+      {ready && <RecentlyViewedSection excludeProductId={ready.productId} />}
     </AnhaStorefront>
   )
 }

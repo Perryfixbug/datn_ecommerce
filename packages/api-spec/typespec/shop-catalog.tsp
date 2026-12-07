@@ -265,13 +265,22 @@ interface PublicProducts {
   @doc("C-012, C-016, C-017: duyệt sản phẩm công khai. Mặc định sort=newest, limit 30 (tối đa 60); trang chủ gửi limit=8. Không gồm sản phẩm của gian hàng TamDong/BiKhoa (R-17, R-23).")
   @get listProducts(...ProductFilters, @query sort?: ProductSort): ProductPage | Account.Failure<400>;
 
-  @doc("C-013: sản phẩm gợi ý, mặc định 12 (R-23). Quy tắc xếp hạng còn mở theo R-17; khách chưa đăng nhập nhận gợi ý không cá nhân hóa.")
+  @doc("C-013: sản phẩm gợi ý lai, mặc định 12 (R-23). Điểm gộp độ tương đồng nội dung, đồng tương tác có co (shrinkage) và độ phổ biến giảm theo thời gian; ngữ cảnh gồm sản phẩm đang xem, các sản phẩm vừa xem trong phiên và lịch sử của người mua đăng nhập. Sản phẩm trong ngữ cảnh bị loại khỏi kết quả.")
   @route("/recommendations")
   @useAuth(NoAuth | BearerAuth)
   @get listRecommendations(
-    @doc("Sản phẩm đang xem làm ngữ cảnh; sản phẩm này bị loại khỏi kết quả.") @query productId?: Id,
+    @doc("Sản phẩm đang xem làm ngữ cảnh chính.") @query productId?: Id,
+    @doc("Tối đa 20 ID sản phẩm vừa xem trong phiên, mới nhất trước, phân tách bằng dấu phẩy.")
+    @query
+    @pattern("^[0-9]{1,19}(,[0-9]{1,19}){0,19}$")
+    recentProductIds?: string,
     @query @minValue(1) @maxValue(30) limit?: int32 = 12,
   ): RecommendationList | Account.Failure<400> | Account.Failure<401>;
+
+  @doc("C-013: ghi nhận một lượt xem sản phẩm cho gợi ý. Người mua đăng nhập được cộng lượt xem; khách hoặc vai trò khác nhận 204 mà không ghi gì. Sản phẩm không công khai trả 404.")
+  @route("/{productId}/views")
+  @useAuth(NoAuth | BearerAuth)
+  @post recordProductView(@path productId: Id): Account.NoContent | PublicErrors | Account.Failure<401>;
 
   @doc("C-020: chi tiết sản phẩm công khai. Sản phẩm của gian hàng TamDong/BiKhoa trả 404 (R-23).")
   @route("/{productId}")

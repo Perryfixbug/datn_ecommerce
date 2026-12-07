@@ -32,6 +32,7 @@ import {
   PublicStoresController,
   ShopHomepageController,
 } from "../src/modules/shop-catalog/shop-catalog.controller.js"
+import { RecommendationService } from "../src/modules/shop-catalog/recommendation.service.js"
 import { ShopCatalogService } from "../src/modules/shop-catalog/shop-catalog.service.js"
 
 type Row = Record<string, unknown>
@@ -295,16 +296,23 @@ const orderLines = [
   {
     idBienThe: 1000n,
     soLuong: 3,
+    createdAt: date("2026-05-01"),
     bienThe: variantRow(1000n),
-    donHangRieng: { trangThaiDon: "DaNhan" },
+    donHangRieng: { trangThaiDon: "DaNhan", donHang: { idNguoiMua: 2n } },
   },
   {
     idBienThe: 1000n,
     soLuong: 2,
+    createdAt: date("2026-05-02"),
     bienThe: variantRow(1000n),
-    donHangRieng: { trangThaiDon: "DangGiao" },
+    donHangRieng: { trangThaiDon: "DangGiao", donHang: { idNguoiMua: 3n } },
   },
 ]
+// Người mua 1 (token trong test) đã thêm bàn trà 101 vào giỏ.
+const cartLines = [
+  { idNguoiMua: 1n, ngayThem: date("2026-05-03"), bienThe: variantRow(1010n) },
+]
+const views: Row[] = []
 
 describe("Quy tắc thuần của catalog công khai", () => {
   it("áp bậc giá sỉ theo số lượng, ngoài bậc dùng giá lẻ", () => {
@@ -444,6 +452,15 @@ describe("Shop API catalog công khai", () => {
     chiTietDonHang: {
       groupBy: async (args: { by: string[]; where: Row }) =>
         groupBy(orderLines, args),
+      findMany: async () => orderLines,
+    },
+    chiTietGioHang: { findMany: async () => cartLines },
+    luotXemSanPham: {
+      findMany: async () => [],
+      upsert: async (args: Row) => {
+        views.push(args)
+        return {}
+      },
     },
     homepageConfig: { findUnique: async () => homepage },
   }
@@ -461,6 +478,7 @@ describe("Shop API catalog công khai", () => {
       ],
       providers: [
         ShopCatalogService,
+        RecommendationService,
         PublicStoreService,
         PublicHomepageService,
         PublicCatalogPolicy,
@@ -748,27 +766,73 @@ describe("Shop API catalog công khai", () => {
       )
   })
 
-  it("gợi ý sản phẩm cùng danh mục sàn, cho phép khách và từ chối token sai", async () => {
+  it("gợi ý lai: nội dung theo ngữ cảnh, phổ biến khi không có ngữ cảnh, từ chối token sai", async () => {
+    // Cùng danh mục Sofa > danh mục cha Phòng khách > bàn khác nhánh; 102 hết hàng.
     expect(
       ids(
         (await get("/products/recommendations?productId=100").expect(200)).body
       )
-    ).toEqual(["108"])
+    ).toEqual(["108", "103", "101"])
+    // Không ngữ cảnh: 100 có đơn và đánh giá, rồi 101 đang nằm trong giỏ.
     expect(
       ids((await get("/products/recommendations?limit=2").expect(200)).body)
-    ).toEqual(["108", "103"])
+    ).toEqual(["100", "101"])
+    // Sản phẩm ngữ cảnh không công khai thì bỏ qua, chỉ dùng độ phổ biến.
     expect(
       ids(
         (await get("/products/recommendations?productId=104").expect(200)).body
       )
-    ).toEqual(["108", "103", "101", "100"])
+    ).toEqual(["100", "101", "108", "103"])
     await get("/products/recommendations")
       .auth("sai", { type: "bearer" })
       .expect(401)
-    await get("/products/recommendations")
-      .auth(access, { type: "bearer" })
-      .expect(200)
     await get("/products/recommendations?limit=31").expect(400)
+  })
+
+  it("dùng sản phẩm vừa xem và lịch sử người mua làm ngữ cảnh, loại khỏi kết quả", async () => {
+    const recent = ids(
+      (
+        await get(
+          "/products/recommendations?productId=108&recentProductIds=103,100"
+        ).expect(200)
+      ).body
+    )
+    expect(recent).toEqual(["101"])
+    // Người mua 1 có bàn trà 101 trong giỏ nên không được gợi ý lại.
+    const history = ids(
+      (
+        await get("/products/recommendations")
+          .auth(access, { type: "bearer" })
+          .expect(200)
+      ).body
+    )
+    expect(history).not.toContain("101")
+    expect(history).toHaveLength(3)
+    for (const query of ["abc", "1,,2", "1," + "9".repeat(20)])
+      await get("/products/recommendations?recentProductIds=" + query).expect(
+        400
+      )
+  })
+
+  it("ghi lượt xem cho người mua, bỏ qua khách và trả 404 khi sản phẩm không công khai", async () => {
+    const post = (path: string) =>
+      request(app.getHttpServer()).post("/api/v1" + path)
+    views.length = 0
+    await post("/products/100/views").expect(204)
+    expect(views).toHaveLength(0)
+    await post("/products/100/views")
+      .auth(access, { type: "bearer" })
+      .expect(204)
+    expect(views).toEqual([
+      expect.objectContaining({
+        where: { idNguoiMua_idSanPham: { idNguoiMua: 1n, idSanPham: 100n } },
+        update: expect.objectContaining({ soLan: { increment: 1 } }),
+      }),
+    ])
+    expect(
+      (await post("/products/104/views").expect(404)).body.error.code
+    ).toBe("PRODUCT_NOT_FOUND")
+    await post("/products/abc/views").expect(400)
   })
 
   it("trả trang chủ đã xuất bản theo khung thời gian và danh mục còn tồn tại", async () => {

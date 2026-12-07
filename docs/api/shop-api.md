@@ -34,7 +34,7 @@ Các quyết định mới nhất nằm trong [biên bản review 29/11/2026](sh
 | C-055–C-058 | Khiếu nại và báo cáo           |      4 |           0 |            0 |    0 |                    0 |
 | C-059–C-066 | Ví điện tử có điều kiện        |      5 |           0 |            0 |    0 |                    3 |
 
-Điểm nghiệp vụ còn mở ảnh hưởng Shop: công thức phí giao (R-21, hợp đồng vẫn giữ trường phí giao), cơ chế đếm thời gian cho các mốc tự chuyển trạng thái và hết hạn VNPay (R-13, R-16), quy tắc gợi ý sản phẩm C-013 (R-17) và chatbot C-054 (R-18).
+Điểm nghiệp vụ còn mở ảnh hưởng Shop: công thức phí giao (R-21, hợp đồng vẫn giữ trường phí giao), cơ chế đếm thời gian cho các mốc tự chuyển trạng thái và hết hạn VNPay (R-13, R-16) và chatbot C-054 (R-18). Quy tắc gợi ý C-013 đã chốt là điểm lai nội dung, đồng tương tác có co, phổ biến và phiên (xem C-013).
 
 ## Mức kiểm chứng
 

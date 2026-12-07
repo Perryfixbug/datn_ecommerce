@@ -8,7 +8,11 @@ import {
 } from "@/lib/proxy-headers"
 import { hasSessionCookie, isPreviewAuth } from "@/lib/session-cookie"
 import { anhaAccessCookie, isSameOrigin } from "@/lib/anha-session"
-import { forwardsAccessToken, isPublicPath } from "@/lib/proxy-access"
+import {
+  forwardsAccessToken,
+  isPublicPath,
+  retriesAsGuest,
+} from "@/lib/proxy-access"
 
 export const dynamic = "force-dynamic"
 export const runtime = "nodejs"
@@ -80,6 +84,17 @@ async function proxy(
   let upstream: Response
   try {
     upstream = await fetch(target, init)
+    if (
+      upstream.status === 401 &&
+      accessToken &&
+      retriesAsGuest(path, method)
+    ) {
+      // Token hết hạn ở endpoint xác thực tùy chọn: gọi lại như khách.
+      await upstream.body?.cancel()
+      const guestHeaders = filterRequestHeaders(request.headers)
+      guestHeaders.delete("cookie")
+      upstream = await fetch(target, { ...init, headers: guestHeaders })
+    }
   } catch (error) {
     logger.error({ path: logPath, method, err: error }, "proxy upstream failed")
     return NextResponse.json({ message: "Bad gateway" }, { status: 502 })

@@ -7772,7 +7772,7 @@ export function usePublicProductsByCodeGetProductDetailByCode<
 }
 
 /**
- * C-013: sản phẩm gợi ý, mặc định 12 (R-23). Quy tắc xếp hạng còn mở theo R-17; khách chưa đăng nhập nhận gợi ý không cá nhân hóa.
+ * C-013: sản phẩm gợi ý lai, mặc định 12 (R-23). Điểm gộp độ tương đồng nội dung, đồng tương tác có co (shrinkage) và độ phổ biến giảm theo thời gian; ngữ cảnh gồm sản phẩm đang xem, các sản phẩm vừa xem trong phiên và lịch sử của người mua đăng nhập. Sản phẩm trong ngữ cảnh bị loại khỏi kết quả.
  */
 export const publicProductsListRecommendations = (
   params?: PublicProductsListRecommendationsParams,
@@ -8502,6 +8502,90 @@ export function usePublicProductsGetVariantQuote<
   > & { queryKey: DataTag<QueryKey, TData, TError> }
 
   return { ...query, queryKey: queryOptions.queryKey }
+}
+
+/**
+ * C-013: ghi nhận một lượt xem sản phẩm cho gợi ý. Người mua đăng nhập được cộng lượt xem; khách hoặc vai trò khác nhận 204 mà không ghi gì. Sản phẩm không công khai trả 404.
+ */
+export const publicProductsRecordProductView = (
+  productId: BuyerAccountAddressId,
+  options?: SecondParameter<typeof customAxiosInstance>,
+  signal?: AbortSignal
+) => {
+  return customAxiosInstance<void>(
+    { url: `/api/v1/products/${productId}/views`, method: "POST", signal },
+    options
+  )
+}
+
+export const getPublicProductsRecordProductViewMutationOptions = <
+  TError = CommonErrorResponse,
+  TContext = unknown,
+>(options?: {
+  mutation?: UseMutationOptions<
+    Awaited<ReturnType<typeof publicProductsRecordProductView>>,
+    TError,
+    { productId: BuyerAccountAddressId },
+    TContext
+  >
+  request?: SecondParameter<typeof customAxiosInstance>
+}): UseMutationOptions<
+  Awaited<ReturnType<typeof publicProductsRecordProductView>>,
+  TError,
+  { productId: BuyerAccountAddressId },
+  TContext
+> => {
+  const mutationKey = ["publicProductsRecordProductView"]
+  const { mutation: mutationOptions, request: requestOptions } = options
+    ? options.mutation &&
+      "mutationKey" in options.mutation &&
+      options.mutation.mutationKey
+      ? options
+      : { ...options, mutation: { ...options.mutation, mutationKey } }
+    : { mutation: { mutationKey }, request: undefined }
+
+  const mutationFn: MutationFunction<
+    Awaited<ReturnType<typeof publicProductsRecordProductView>>,
+    { productId: BuyerAccountAddressId }
+  > = (props) => {
+    const { productId } = props ?? {}
+
+    return publicProductsRecordProductView(productId, requestOptions)
+  }
+
+  return { mutationFn, ...mutationOptions }
+}
+
+export type PublicProductsRecordProductViewMutationResult = NonNullable<
+  Awaited<ReturnType<typeof publicProductsRecordProductView>>
+>
+
+export type PublicProductsRecordProductViewMutationError = CommonErrorResponse
+
+export const usePublicProductsRecordProductView = <
+  TError = CommonErrorResponse,
+  TContext = unknown,
+>(
+  options?: {
+    mutation?: UseMutationOptions<
+      Awaited<ReturnType<typeof publicProductsRecordProductView>>,
+      TError,
+      { productId: BuyerAccountAddressId },
+      TContext
+    >
+    request?: SecondParameter<typeof customAxiosInstance>
+  },
+  queryClient?: QueryClient
+): UseMutationResult<
+  Awaited<ReturnType<typeof publicProductsRecordProductView>>,
+  TError,
+  { productId: BuyerAccountAddressId },
+  TContext
+> => {
+  return useMutation(
+    getPublicProductsRecordProductViewMutationOptions(options),
+    queryClient
+  )
 }
 
 /**
