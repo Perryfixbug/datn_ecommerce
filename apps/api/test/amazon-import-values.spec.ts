@@ -6,7 +6,10 @@ import {
   cleanText,
   imageUrls,
   isFurniture,
+  parseCategoryOverrides,
+  parseTitleOverrides,
   parseUsdPrice,
+  reviewQuota,
   reviewerName,
   reviewText,
   seedStoreProfile,
@@ -175,5 +178,48 @@ describe("Amazon import values", () => {
     )
     expect(new Set(names).size).toBe(80)
     expect(() => seedStoreProfile(0, [])).toThrow()
+  })
+
+  it("caps reviews per product, counting reviews from earlier runs", () => {
+    const quota = reviewQuota(3)
+    expect(quota.known("A")).toBe(false)
+    quota.start("A", 2)
+    quota.start("A", 0)
+    expect(quota.known("A")).toBe(true)
+    expect(quota.full("A")).toBe(false)
+    quota.add("A")
+    expect(quota.full("A")).toBe(true)
+    quota.start("B", 0)
+    expect(quota.full("B")).toBe(false)
+  })
+
+  it("does not cap reviews when no per-product limit is set", () => {
+    const quota = reviewQuota(undefined)
+    quota.start("A", 10_000)
+    expect(quota.full("A")).toBe(false)
+  })
+
+  it("reads Vietnamese title overrides by ASIN", () => {
+    const titles = parseTitleOverrides({ B001: "  Ghế sofa vải 3 chỗ  " })
+    expect(titles.get("B001")).toBe("Ghế sofa vải 3 chỗ")
+  })
+
+  it("rejects malformed Vietnamese title files", () => {
+    expect(() => parseTitleOverrides([])).toThrow()
+    expect(() => parseTitleOverrides({ B001: "" })).toThrow()
+    expect(() => parseTitleOverrides({ B001: 3 })).toThrow()
+    expect(() => parseTitleOverrides({ B001: "x".repeat(201) })).toThrow()
+  })
+
+  it("reads room > type category overrides by ASIN", () => {
+    const paths = parseCategoryOverrides({ B001: "Phòng khách > Bàn trà" })
+    expect(paths.get("B001")).toEqual(["Phòng khách", "Bàn trà"])
+  })
+
+  it("rejects category overrides that are not exactly room > type", () => {
+    expect(() => parseCategoryOverrides({ B001: "Bàn trà" })).toThrow()
+    expect(() => parseCategoryOverrides({ B001: "A > B > C" })).toThrow()
+    expect(() => parseCategoryOverrides({ B001: "Phòng khách > " })).toThrow()
+    expect(() => parseCategoryOverrides(null)).toThrow()
   })
 })

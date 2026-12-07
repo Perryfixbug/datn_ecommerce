@@ -113,7 +113,18 @@ it("creates real demo accounts and module seed data only once", async () => {
         async ({ where }: { where: { idDanhMuc: bigint } }) =>
           danhMuc.get(where.idDanhMuc) ?? null
       ),
-      findFirst: jest.fn(async () => null),
+      findFirst: jest.fn(
+        async ({
+          where,
+        }: {
+          where: { idDanhMucCha: bigint | null; tenDanhMuc: string }
+        }) =>
+          [...danhMuc.values()].find(
+            (row) =>
+              row.idDanhMucCha === where.idDanhMucCha &&
+              row.tenDanhMuc === where.tenDanhMuc
+          ) ?? null
+      ),
       create: create(danhMuc, "idDanhMuc"),
     },
     sanPham: {
@@ -155,7 +166,8 @@ it("creates real demo accounts and module seed data only once", async () => {
 
   expect(nguoiDung.size).toBe(3)
   expect(nhanVienSan.size).toBe(1)
-  expect(danhMuc.size).toBe(3)
+  // Phòng ăn > Bàn ăn và Phòng khách > Ghế thư giãn của hai sản phẩm demo.
+  expect(danhMuc.size).toBe(4)
   expect(cuaHang.size).toBe(1)
   expect(sanPham.size).toBe(2)
   expect(bienThe.size).toBe(1)

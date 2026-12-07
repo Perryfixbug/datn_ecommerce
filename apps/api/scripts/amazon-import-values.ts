@@ -331,3 +331,57 @@ export function seedStoreProfile(index: number, provinces: Province[]) {
     openedAt: opened,
   }
 }
+
+// Hạn mức đánh giá mỗi sản phẩm: file review xếp theo ASIN nên nếu chỉ giới hạn
+// tổng số, vài sản phẩm đầu file chiếm hết hạn mức và phần còn lại không có
+// đánh giá nào (lệch độ phổ biến của gợi ý). `max` không đặt thì không giới hạn.
+export function reviewQuota(max: number | undefined) {
+  const counts = new Map<string, number>()
+  return {
+    // Đã biết số đánh giá sẵn có trong database của sản phẩm này chưa.
+    known: (key: string) => counts.has(key),
+    // Ghi nhận số đánh giá sẵn có (lần chạy trước) trước khi thêm mới.
+    start: (key: string, existing: number) => {
+      if (!counts.has(key)) counts.set(key, existing)
+    },
+    full: (key: string) => max !== undefined && (counts.get(key) ?? 0) >= max,
+    add: (key: string) => counts.set(key, (counts.get(key) ?? 0) + 1),
+  }
+}
+
+// Đọc file tên tiếng Việt `{ "<asin>": "<tên>" }`; tên phải vừa cột
+// tenSanPham (200 ký tự) và không rỗng, sai thì dừng import thay vì ghi tên hỏng.
+export function parseTitleOverrides(value: unknown) {
+  if (!value || typeof value !== "object" || Array.isArray(value))
+    throw new Error("File tên tiếng Việt phải là object { asin: tên }")
+  const titles = new Map<string, string>()
+  for (const [asin, raw] of Object.entries(value)) {
+    const title = typeof raw === "string" ? cleanText(raw) : ""
+    if (!asin.trim() || !title || title.length > 200)
+      throw new Error(`Tên tiếng Việt không hợp lệ cho ASIN ${asin}`)
+    titles.set(asin.trim(), title)
+  }
+  return titles
+}
+
+// Đọc file danh mục theo ASIN `{ "<asin>": "<phòng> > <loại>" }` thành đường
+// dẫn [phòng, loại]; tên phải vừa cột tenDanhMuc (100 ký tự).
+export function parseCategoryOverrides(value: unknown) {
+  if (!value || typeof value !== "object" || Array.isArray(value))
+    throw new Error(
+      "File danh mục theo ASIN phải là object { asin: đường dẫn }"
+    )
+  const paths = new Map<string, string[]>()
+  for (const [asin, raw] of Object.entries(value)) {
+    const path =
+      typeof raw === "string" ? raw.split(">").map((part) => part.trim()) : []
+    if (
+      !asin.trim() ||
+      path.length !== 2 ||
+      path.some((name) => !name || name.length > 100)
+    )
+      throw new Error(`Danh mục không hợp lệ cho ASIN ${asin}`)
+    paths.set(asin.trim(), path)
+  }
+  return paths
+}

@@ -2,6 +2,7 @@ import { pathToFileURL } from "node:url"
 import { PrismaPg } from "@prisma/adapter-pg"
 import { PrismaClient } from "../generated/prisma/client.js"
 import { PasswordService } from "../src/modules/auth/password.service.js"
+import { ensureCategoryPath, seedProductCategory } from "./seed-categories.js"
 
 export const DEMO_PASSWORD = "Demo@12345"
 
@@ -16,17 +17,10 @@ const sellerEmail = "seed-seller@example.test"
 const sellerPhone = "0000000003"
 const storeId = 900000000201n
 
-const categories = [
-  { idDanhMuc: 900000000101n, tenDanhMuc: "Bàn" },
-  { idDanhMuc: 900000000102n, tenDanhMuc: "Ghế" },
-  { idDanhMuc: 900000000103n, tenDanhMuc: "Tủ" },
-]
-
 const products = [
   {
     idSanPham: 900000000301n,
     maSanPham: "DEMOBAN01",
-    idDanhMuc: 900000000101n,
     tenSanPham: "Bàn ăn gỗ Oak",
     moTa: "Bàn ăn gỗ sồi demo cho màn hình kiểm duyệt sản phẩm.",
     phanLoai: "Bàn ăn",
@@ -37,7 +31,6 @@ const products = [
   {
     idSanPham: 900000000302n,
     maSanPham: "DEMOGHE01",
-    idDanhMuc: 900000000102n,
     tenSanPham: "Ghế thư giãn Linen",
     moTa: "Ghế thư giãn demo đã được duyệt.",
     phanLoai: "Ghế thư giãn",
@@ -212,23 +205,6 @@ export async function seedDemoData(db: SeedDb) {
     })
   }
 
-  for (const category of categories) {
-    const existing = await db.danhMuc.findUnique({
-      where: { idDanhMuc: category.idDanhMuc },
-    })
-    if (
-      existing &&
-      (existing.tenDanhMuc !== category.tenDanhMuc ||
-        existing.idNhanVien !== staffId ||
-        existing.idDanhMucCha !== null)
-    ) {
-      throw new Error("ID danh muc demo da duoc su dung")
-    }
-    if (!existing) {
-      await db.danhMuc.create({ data: { ...category, idNhanVien: staffId } })
-    }
-  }
-
   const store = await db.cuaHang.findUnique({ where: { idCuaHang: storeId } })
   if (!store) {
     await db.cuaHang.create({
@@ -252,9 +228,26 @@ export async function seedDemoData(db: SeedDb) {
     const existing = await db.sanPham.findUnique({
       where: { idSanPham: product.idSanPham },
     })
+    const idDanhMuc = await ensureCategoryPath(
+      db,
+      staffId,
+      seedProductCategory(product.maSanPham)
+    )
+    if (existing && existing.idDanhMuc !== idDanhMuc) {
+      // DB seed trước khi đổi sang cây danh mục theo phòng: chuyển sang mục mới.
+      await db.sanPham.update({
+        where: { idSanPham: product.idSanPham },
+        data: { idDanhMuc },
+      })
+    }
     if (!existing) {
       await db.sanPham.create({
-        data: { ...product, idCuaHang: storeId, moderationVersion: 0 },
+        data: {
+          ...product,
+          idDanhMuc,
+          idCuaHang: storeId,
+          moderationVersion: 0,
+        },
       })
     }
   }
@@ -308,6 +301,11 @@ export async function seedDemoData(db: SeedDb) {
     })
   }
 
+  // Mục trang chủ "Nội thất phòng khách" trỏ tới danh mục cha Phòng khách.
+  await ensureCategoryPath(db, staffId, ["Phòng khách", "Ghế thư giãn"])
+  const livingRoom = (await db.danhMuc.findFirst({
+    where: { idDanhMucCha: null, tenDanhMuc: "Phòng khách" },
+  }))!.idDanhMuc
   const homepage = await db.homepageConfig.findUnique({ where: { id: 1 } })
   const draft = {
     items: [
@@ -317,7 +315,7 @@ export async function seedDemoData(db: SeedDb) {
         title: "Nội thất phòng khách",
         imageUrl: null,
         targetUrl: null,
-        categoryIds: ["900000000102"],
+        categoryIds: [livingRoom.toString()],
         enabled: true,
         startsAt: null,
         endsAt: null,
