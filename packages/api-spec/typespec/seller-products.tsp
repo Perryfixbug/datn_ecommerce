@@ -10,10 +10,10 @@ alias Errors = Account.PrivateErrors | Account.Failure<400> | Account.Failure<40
 
 @pattern("^(0|[1-9][0-9]{0,14})$") scalar Price extends string;
 @minValue(0) scalar Stock extends int32;
-@doc("Khối lượng một sản phẩm đã đóng gói (gram) để tính phí GHN; tối đa 50 kg theo API tạo đơn GHN.")
-@minValue(1) @maxValue(50000) scalar WeightGrams extends int32;
-@doc("Một cạnh kiện hàng đã đóng gói (cm); tối đa 200 cm theo API tạo đơn GHN.")
-@minValue(1) @maxValue(200) scalar DimensionCm extends int32;
+@doc("Khối lượng một sản phẩm đã đóng gói (gram); tối đa 1 tấn để chặn nhập nhầm. Vượt 50 kg thì khi gửi GHN chỉ khai mức tối đa GHN nhận.")
+@minValue(1) @maxValue(1000000) scalar WeightGrams extends int32;
+@doc("Một cạnh kiện hàng đã đóng gói (cm); tối đa 10 m để chặn nhập nhầm. Vượt 200 cm thì khi gửi GHN chỉ khai mức tối đa GHN nhận.")
+@minValue(1) @maxValue(1000) scalar DimensionCm extends int32;
 model VariantInput {
   @maxLength(200) @pattern("\\S") name: string;
   @maxLength(255) @pattern("\\S") attributes: string;

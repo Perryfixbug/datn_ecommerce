@@ -35,8 +35,8 @@
       "wholesaleNotLower": "Giá sỉ phải thấp hơn giá lẻ của biến thể.",
       "tooMany": "Tối đa 50 bậc giá sỉ.",
       "productsMax": "Tối đa 100 sản phẩm cho một lần lưu.",
-      "weightInvalid": "Khối lượng 0,001–50 kg.",
-      "sizeInvalid": "Mỗi cạnh 1–200 cm."
+      "weightInvalid": "Khối lượng 0,001–1.000 kg.",
+      "sizeInvalid": "Mỗi cạnh 1–1.000 cm."
     },
     "status": {
       "selling": "Đang bán",

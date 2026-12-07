@@ -361,7 +361,7 @@ describe("Seller API sản phẩm và biến thể", () => {
       price: "1500",
       stock: 2,
       ...pack,
-      weightGrams: 60000,
+      weightGrams: 1000001,
     }).expect(400)
     await patch(first, { stock: -1, version: 0 }).expect(400)
     expect(
@@ -384,7 +384,8 @@ describe("Seller API sản phẩm và biến thể", () => {
       lengthCm: 60,
       version: 2,
     })
-    await patch(first, { lengthCm: 201, version: 2 }).expect(400)
+    await patch(first, { lengthCm: 250, version: 2 }).expect(200)
+    await patch(first, { lengthCm: 1001, version: 3 }).expect(400)
     openOrder = true
     await del(collection + "/" + second.body.variantId).expect(409)
     openOrder = false

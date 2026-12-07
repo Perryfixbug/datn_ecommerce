@@ -337,16 +337,16 @@ describe("sản phẩm", () => {
 
     fireEvent.click(screen.getByRole("button", { name: "Thêm biến thể" }))
     fireEvent.change(screen.getByLabelText("Khối lượng (kg)"), {
-      target: { value: "60" },
+      target: { value: "1001" },
     })
     fireEvent.change(screen.getByLabelText("Cao (cm)"), {
-      target: { value: "250" },
+      target: { value: "1001" },
     })
     fireEvent.click(screen.getByRole("button", { name: "Thêm" }))
     expect(
-      await screen.findByText("Khối lượng 0,001–50 kg.")
+      await screen.findByText("Khối lượng 0,001–1.000 kg.")
     ).toBeInTheDocument()
-    expect(screen.getByText("Mỗi cạnh 1–200 cm.")).toBeInTheDocument()
+    expect(screen.getByText("Mỗi cạnh 1–1.000 cm.")).toBeInTheDocument()
     expect(screen.getByLabelText("Cao (cm)")).toHaveAttribute(
       "aria-invalid",
       "true"
@@ -370,10 +370,10 @@ describe("sản phẩm", () => {
     const save = screen.getByRole("button", { name: "Lưu" })
     expect(save).toBeDisabled()
 
-    fireEvent.change(weight, { target: { value: "201" } })
+    fireEvent.change(weight, { target: { value: "1001" } })
     fireEvent.click(save)
     expect(
-      await screen.findByText("Khối lượng 0,001–50 kg.")
+      await screen.findByText("Khối lượng 0,001–1.000 kg.")
     ).toBeInTheDocument()
     expect(bodies).toHaveLength(0)
 

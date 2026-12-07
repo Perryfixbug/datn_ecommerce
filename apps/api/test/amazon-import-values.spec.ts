@@ -280,10 +280,18 @@ describe("Amazon import values", () => {
     ).toEqual([55, 55, 93])
   })
 
-  it("clamps the shipping package and skips it without full measurements", () => {
+  it("keeps real package sizes within the DB bounds and skips missing ones", () => {
     expect(
       packageFromMeasurements({ dimensionsCm: [250, 90, 80], weightKg: 70 })
-    ).toEqual({ khoiLuong: 50000, chieuDai: 200, chieuRong: 90, chieuCao: 80 })
+    ).toEqual({ khoiLuong: 70000, chieuDai: 250, chieuRong: 90, chieuCao: 80 })
+    expect(
+      packageFromMeasurements({ dimensionsCm: [1200, 90, 0.2], weightKg: 2000 })
+    ).toEqual({
+      khoiLuong: 1_000_000,
+      chieuDai: 1000,
+      chieuRong: 90,
+      chieuCao: 1,
+    })
     expect(packageFromMeasurements({ dimensionsCm: [50, 50, 50] })).toBe(
       undefined
     )

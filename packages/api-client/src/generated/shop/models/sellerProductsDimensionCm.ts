@@ -6,8 +6,8 @@
  */
 
 /**
- * Một cạnh kiện hàng đã đóng gói (cm); tối đa 200 cm theo API tạo đơn GHN.
+ * Một cạnh kiện hàng đã đóng gói (cm); tối đa 10 m để chặn nhập nhầm. Vượt 200 cm thì khi gửi GHN chỉ khai mức tối đa GHN nhận.
  * @minimum 1
- * @maximum 200
+ * @maximum 1000
  */
 export type SellerProductsDimensionCm = number

@@ -6,8 +6,8 @@
  */
 
 /**
- * Khối lượng một sản phẩm đã đóng gói (gram) để tính phí GHN; tối đa 50 kg theo API tạo đơn GHN.
+ * Khối lượng một sản phẩm đã đóng gói (gram); tối đa 1 tấn để chặn nhập nhầm. Vượt 50 kg thì khi gửi GHN chỉ khai mức tối đa GHN nhận.
  * @minimum 1
- * @maximum 50000
+ * @maximum 1000000
  */
 export type SellerProductsWeightGrams = number

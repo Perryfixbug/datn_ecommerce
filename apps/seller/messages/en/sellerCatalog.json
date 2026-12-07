@@ -35,8 +35,8 @@
       "wholesaleNotLower": "Wholesale price must be lower than the variant's retail price.",
       "tooMany": "Up to 50 wholesale tiers.",
       "productsMax": "Up to 100 products per save.",
-      "weightInvalid": "Weight must be 0.001–50 kg.",
-      "sizeInvalid": "Each side must be 1–200 cm."
+      "weightInvalid": "Weight must be 0.001–1,000 kg.",
+      "sizeInvalid": "Each side must be 1–1,000 cm."
     },
     "status": {
       "selling": "Selling",

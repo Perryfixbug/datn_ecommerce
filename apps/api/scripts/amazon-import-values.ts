@@ -573,7 +573,7 @@ export function measurementSpecs(measurements: Measurements) {
 
 /**
  * Kiện hàng để tính phí vận chuyển (gram, cm), kẹp theo ràng buộc của BienThe
- * (1–50.000 g, mỗi cạnh 1–200 cm). Thiếu số đo thì trả undefined để giữ mặc định.
+ * (1–1.000.000 g, mỗi cạnh 1–1.000 cm). Thiếu số đo thì trả undefined để giữ mặc định.
  */
 export function packageFromMeasurements(measurements: Measurements) {
   const sides = measurements.packageCm ?? measurements.dimensionsCm
@@ -582,9 +582,9 @@ export function packageFromMeasurements(measurements: Measurements) {
     Math.min(max, Math.max(1, Math.round(value)))
   const [chieuDai, chieuRong, chieuCao] = [...sides]
     .sort((a, b) => b - a)
-    .map((side) => clamp(side, 200))
+    .map((side) => clamp(side, 1000))
   return {
-    khoiLuong: clamp(measurements.weightKg * 1000, 50000),
+    khoiLuong: clamp(measurements.weightKg * 1000, 1_000_000),
     chieuDai: chieuDai!,
     chieuRong: chieuRong!,
     chieuCao: chieuCao!,

@@ -50,7 +50,8 @@ export function parseStock(input: string): number | null {
 
 /**
  * Khối lượng đóng gói: người bán nhập kg (cho phép "8,5" hoặc "8.5"), trả về
- * gram làm tròn, hợp lệ trong 1…50.000 g theo giới hạn GHN của hợp đồng.
+ * gram làm tròn, hợp lệ trong 1…1.000.000 g theo hợp đồng (GHN chỉ nhận
+ * đến 50 kg, API tự kẹp khi báo phí).
  */
 export function parseWeightKg(input: string): number | null {
   const value = input.replace(/\s/g, "").replace(",", ".")
@@ -61,7 +62,7 @@ export function parseWeightKg(input: string): number | null {
     : null
 }
 
-/** Một cạnh kiện hàng đã đóng gói: số nguyên 1…200 cm. */
+/** Một cạnh kiện hàng đã đóng gói: số nguyên 1…1.000 cm. */
 export function parseSideCm(input: string): number | null {
   const value = input.replace(/\s/g, "")
   if (!/^\d+$/.test(value)) return null

@@ -23,7 +23,11 @@ export type ShippingLine = {
 
 /** Ngưỡng dịch vụ hàng nặng của GHN (service_type_id 5). */
 const HEAVY_GRAMS = 20_000
-/** Giới hạn mỗi cạnh và khai giá theo API tạo đơn GHN. */
+/**
+ * Giới hạn khối lượng, mỗi cạnh và khai giá theo API tạo đơn GHN. Người bán
+ * được nhập số thật lớn hơn; khi gửi GHN chỉ khai đến mức tối đa này.
+ */
+const MAX_WEIGHT_GRAMS = 50_000
 const MAX_SIDE_CM = 200
 const MAX_INSURANCE = 5_000_000
 const CACHE_TTL_MS = 30 * 60 * 1000
@@ -46,7 +50,7 @@ export function packageOf(lines: readonly ShippingLine[]) {
   const heavy = weight >= HEAVY_GRAMS
   return {
     serviceTypeId: (heavy ? 5 : 2) as 2 | 5,
-    weight: Math.max(1, weight),
+    weight: Math.min(MAX_WEIGHT_GRAMS, Math.max(1, weight)),
     length: Math.min(MAX_SIDE_CM, length),
     width: Math.min(MAX_SIDE_CM, width),
     height: Math.min(MAX_SIDE_CM, Math.max(1, height)),
@@ -57,10 +61,10 @@ export function packageOf(lines: readonly ShippingLine[]) {
       ? lines.map((line) => ({
           name: line.name.slice(0, 512),
           quantity: line.quantity,
-          weight: line.weightGrams,
-          length: line.lengthCm,
-          width: line.widthCm,
-          height: line.heightCm,
+          weight: Math.min(MAX_WEIGHT_GRAMS, line.weightGrams),
+          length: Math.min(MAX_SIDE_CM, line.lengthCm),
+          width: Math.min(MAX_SIDE_CM, line.widthCm),
+          height: Math.min(MAX_SIDE_CM, line.heightCm),
         }))
       : undefined,
   }
