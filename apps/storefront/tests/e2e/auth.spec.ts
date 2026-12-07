@@ -15,7 +15,11 @@ test.describe("auth flow", () => {
     page,
   }) => {
     await page.goto("/login")
-    await page.locator('button[type="submit"]').click()
+    // Trang còn form tìm kiếm và hỗ trợ ở header/footer: chỉ bấm nút của form đăng nhập.
+    await page
+      .locator("form", { has: page.locator("#login-email") })
+      .locator('button[type="submit"]')
+      .click()
     // react-hook-form marks the offending field aria-invalid — locale-agnostic.
     await expect(page.locator('[aria-invalid="true"]').first()).toBeVisible()
   })

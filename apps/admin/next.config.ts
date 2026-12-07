@@ -45,11 +45,8 @@ const securityHeaders = [
 const nextConfig: NextConfig = {
   output: "standalone",
   outputFileTracingRoot: path.join(__dirname, "../.."),
-  experimental: {
-    // Trình cuộn cũ lấy phần tử đầu của trang mới để cuộn lên đầu; khi đó là thẻ
-    // <link> CSS đã bị React đưa lên <head> thì nó bỏ qua, đổi trang không về đầu.
-    appNewScrollHandler: true,
-  },
+  // Next 16.3+ dùng trình cuộn mới mặc định (cuộn về đầu cả khi phần tử đầu trang là thẻ
+  // <link> CSS bị React đưa lên <head>), nên không cần cờ experimental.appNewScrollHandler.
   async headers() {
     return [{ source: "/:path*", headers: securityHeaders }]
   },
