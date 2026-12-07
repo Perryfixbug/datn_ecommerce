@@ -11,6 +11,13 @@ import { env } from "@/lib/env"
 // apps/seller với cookie riêng.
 const BUYER_ROLE = "NguoiMua"
 
+// Chuyển hướng bằng đường dẫn tương đối: sau tunnel/Docker, URL của request
+// trong route handler mang địa chỉ bind nội bộ (vd. https://0.0.0.0:3000) chứ
+// không phải domain công khai. Trình duyệt tự ghép đường dẫn với origin hiện tại.
+function redirectTo(path: string) {
+  return new NextResponse(null, { status: 307, headers: { location: path } })
+}
+
 function destination(request: NextRequest) {
   const next = request.nextUrl.searchParams.get("next")
   const url = new URL(
@@ -20,10 +27,12 @@ function destination(request: NextRequest) {
       next[1] !== String.fromCharCode(92)
       ? next
       : "/",
-    request.url
+    "http://internal.invalid"
   )
   url.searchParams.set("__session_refreshed", "1")
-  return url
+  // Chuẩn hóa có thể tạo "//host" (vd. "/.//evil"): chặn để không thành chuyển hướng ra ngoài.
+  const path = url.pathname.startsWith("//") ? "/" : url.pathname
+  return path + url.search
 }
 
 async function rotate(request: NextRequest) {
@@ -81,7 +90,7 @@ export async function GET(request: NextRequest) {
         cache: "no-store",
       })
       if (current.ok && (await current.json()).role === BUYER_ROLE)
-        return NextResponse.redirect(destination(request))
+        return redirectTo(destination(request))
       if (current.status !== 401)
         return new NextResponse(null, { status: current.status })
     } catch {
@@ -90,16 +99,11 @@ export async function GET(request: NextRequest) {
   }
   const result = await rotate(request)
   if (result.session)
-    return setSession(
-      NextResponse.redirect(destination(request)),
-      result.session
-    )
+    return setSession(redirectTo(destination(request)), result.session)
   if (result.status === 401 || result.status === 403) {
     // Phiên đã bị thu hồi: xoá cookie cũ, nếu không trang đăng nhập sẽ lại thấy
     // cookie và chuyển về đây lần nữa.
-    const response = NextResponse.redirect(
-      new URL(`/${request.nextUrl.locale || "vi"}/login`, request.url)
-    )
+    const response = redirectTo(`/${request.nextUrl.locale || "vi"}/login`)
     response.cookies.delete(anhaAccessCookie)
     response.cookies.delete(anhaRefreshCookie)
     return response

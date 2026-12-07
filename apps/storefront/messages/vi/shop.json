@@ -258,6 +258,9 @@
       "continueShopping": "Tiếp tục mua sắm",
       "suggestions": "Có thể bạn sẽ thích",
       "more": "Xem thêm"
+    },
+    "recentlyViewed": {
+      "title": "Sản phẩm bạn đã xem"
     }
   }
 }

@@ -1,6 +1,5 @@
 import {
   publicProductsListProducts,
-  publicProductsListRecommendations,
   shopHomepageGetPublicHomepage,
 } from "@shared/api-client/shop"
 import { getTranslations } from "next-intl/server"
@@ -22,6 +21,7 @@ import {
 } from "@/components/shop/shop-search-params"
 import { redirect } from "@/i18n/navigation"
 import { loadCatalog } from "@/lib/catalog"
+import { loadRecommendations } from "@/lib/recommendations"
 
 export default async function HomePage({
   params,
@@ -46,9 +46,7 @@ export default async function HomePage({
     loadCatalog((options) =>
       publicProductsListProducts(productParams, options)
     ),
-    loadCatalog((options) =>
-      publicProductsListRecommendations({ limit: HOME_PAGE_SIZE }, options)
-    ),
+    loadRecommendations({ limit: HOME_PAGE_SIZE }),
   ])
 
   const items = homepage.status === "ready" ? homepage.data.items : []

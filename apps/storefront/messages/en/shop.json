@@ -258,6 +258,9 @@
       "continueShopping": "Continue shopping",
       "suggestions": "You may also like",
       "more": "See more"
+    },
+    "recentlyViewed": {
+      "title": "Recently viewed"
     }
   }
 }

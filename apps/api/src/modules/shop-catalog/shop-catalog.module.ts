@@ -5,6 +5,7 @@ import { OptionalAccessTokenGuard } from "./optional-access-token.guard.js"
 import { PublicCatalogPolicy } from "./public-catalog.policy.js"
 import { PublicHomepageService } from "./public-homepage.service.js"
 import { PublicStoreService } from "./public-store.service.js"
+import { RecommendationService } from "./recommendation.service.js"
 import {
   CatalogSearchController,
   PublicCategoriesController,
@@ -29,6 +30,7 @@ import { ShopCatalogService } from "./shop-catalog.service.js"
   ],
   providers: [
     ShopCatalogService,
+    RecommendationService,
     PublicStoreService,
     PublicHomepageService,
     PublicCatalogPolicy,

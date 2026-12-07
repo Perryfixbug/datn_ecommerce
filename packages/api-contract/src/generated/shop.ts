@@ -6347,11 +6347,13 @@ export const PublicProductsByCodeGetProductDetailByCodeResponse = zod.object({
 })
 
 /**
- * C-013: sản phẩm gợi ý, mặc định 12 (R-23). Quy tắc xếp hạng còn mở theo R-17; khách chưa đăng nhập nhận gợi ý không cá nhân hóa.
+ * C-013: sản phẩm gợi ý lai, mặc định 12 (R-23). Điểm gộp độ tương đồng nội dung, đồng tương tác có co (shrinkage) và độ phổ biến giảm theo thời gian; ngữ cảnh gồm sản phẩm đang xem, các sản phẩm vừa xem trong phiên và lịch sử của người mua đăng nhập. Sản phẩm trong ngữ cảnh bị loại khỏi kết quả.
  */
 export const publicProductsListRecommendationsQueryProductIdRegExp = new RegExp(
   "^[1-9][0-9]{0,18}$"
 )
+export const publicProductsListRecommendationsQueryRecentProductIdsRegExp =
+  new RegExp("^[0-9]{1,19}(,[0-9]{1,19}){0,19}$")
 export const publicProductsListRecommendationsQueryLimitDefault = 12
 export const publicProductsListRecommendationsQueryLimitMax = 30
 
@@ -6360,8 +6362,13 @@ export const PublicProductsListRecommendationsQueryParams = zod.object({
     .string()
     .regex(publicProductsListRecommendationsQueryProductIdRegExp)
     .optional()
+    .describe("Sản phẩm đang xem làm ngữ cảnh chính."),
+  recentProductIds: zod
+    .string()
+    .regex(publicProductsListRecommendationsQueryRecentProductIdsRegExp)
+    .optional()
     .describe(
-      "Sản phẩm đang xem làm ngữ cảnh; sản phẩm này bị loại khỏi kết quả."
+      "Tối đa 20 ID sản phẩm vừa xem trong phiên, mới nhất trước, phân tách bằng dấu phẩy."
     ),
   limit: zod
     .number()
@@ -6839,6 +6846,19 @@ export const PublicProductsGetVariantQuoteResponse = zod
   .describe(
     "Kết quả chọn biến thể và số lượng (C-022): đơn giá đã áp giá sỉ theo số lượng."
   )
+
+/**
+ * C-013: ghi nhận một lượt xem sản phẩm cho gợi ý. Người mua đăng nhập được cộng lượt xem; khách hoặc vai trò khác nhận 204 mà không ghi gì. Sản phẩm không công khai trả 404.
+ */
+export const publicProductsRecordProductViewPathProductIdRegExp = new RegExp(
+  "^[1-9][0-9]{0,18}$"
+)
+
+export const PublicProductsRecordProductViewParams = zod.object({
+  productId: zod
+    .string()
+    .regex(publicProductsRecordProductViewPathProductIdRegExp),
+})
 
 /**
  * C-055 người mua báo cáo sản phẩm vi phạm; không có báo cáo gian hàng (R-23), người bán không báo cáo. Đã có báo cáo ChoXuLy của cùng người mua cho cùng sản phẩm trả 409. Sản phẩm không công khai trả 404.

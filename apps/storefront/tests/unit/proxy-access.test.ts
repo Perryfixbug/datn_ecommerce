@@ -1,6 +1,10 @@
 import { describe, expect, it } from "vitest"
 
-import { forwardsAccessToken, isPublicPath } from "@/lib/proxy-access"
+import {
+  forwardsAccessToken,
+  isPublicPath,
+  retriesAsGuest,
+} from "@/lib/proxy-access"
 
 const seg = (path: string) => path.split("/")
 
@@ -78,12 +82,25 @@ describe("forwardsAccessToken", () => {
   })
 
   it("không gắn token cho GET công khai", () => {
-    expect(forwardsAccessToken(seg("v1/products/recommendations"))).toBe(false)
     expect(forwardsAccessToken(seg("v1/homepage"))).toBe(false)
+    expect(forwardsAccessToken(seg("v1/products"))).toBe(false)
+    expect(forwardsAccessToken(seg("v1/products/12"))).toBe(false)
   })
 
   it("không gắn token phiên người mua cho endpoint kênh người bán", () => {
     expect(forwardsAccessToken(seg("v1/seller/stores"))).toBe(false)
+  })
+})
+
+describe("ghi lượt xem sản phẩm", () => {
+  it("cho khách gọi và gắn token khi có phiên, chỉ đúng đường dẫn views", () => {
+    const view = seg("v1/products/12/views")
+    expect(isPublicPath(view, "POST")).toBe(true)
+    expect(forwardsAccessToken(view)).toBe(true)
+    expect(isPublicPath(seg("v1/products/12/views"), "DELETE")).toBe(false)
+    expect(isPublicPath(seg("v1/products/abc/views"), "POST")).toBe(false)
+    expect(isPublicPath(seg("v1/products/12/views/x"), "POST")).toBe(false)
+    expect(forwardsAccessToken(seg("v1/products/12"))).toBe(false)
   })
 })
 
@@ -92,5 +109,16 @@ describe("xin chữ ký tải ảnh", () => {
     const signature = seg("v1/uploads/signature")
     expect(isPublicPath(signature, "POST")).toBe(false)
     expect(forwardsAccessToken(signature)).toBe(true)
+  })
+})
+
+describe("gợi ý sản phẩm", () => {
+  it("gắn token để cá nhân hóa và gọi lại như khách khi token hết hạn", () => {
+    const rec = seg("v1/products/recommendations")
+    expect(isPublicPath(rec, "GET")).toBe(true)
+    expect(forwardsAccessToken(rec)).toBe(true)
+    expect(retriesAsGuest(rec, "GET")).toBe(true)
+    expect(retriesAsGuest(rec, "POST")).toBe(false)
+    expect(retriesAsGuest(seg("v1/cart"), "GET")).toBe(false)
   })
 })

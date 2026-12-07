@@ -106,6 +106,7 @@ model NguoiMua {
   danhSachPhienThanhToan  PhienThanhToan[]  @relation("PhienThanhToan_NguoiMua_idNguoiMua")
   danhSachKhoaChongTrung  KhoaChongTrung[]  @relation("KhoaChongTrung_NguoiMua_idNguoiMua")
   danhSachLuotDungVoucher LuotDungVoucher[] @relation("LuotDungVoucher_NguoiMua_idNguoiMua")
+  danhSachLuotXem         LuotXemSanPham[]  @relation("LuotXemSanPham_NguoiMua_idNguoiMua")
 
   @@index([hangThanhVien], map: "ix_nguoimua_hang")
 }
@@ -278,6 +279,7 @@ model SanPham {
   danhSachBaoCao         BaoCao[]         @relation("BaoCao_SanPham_idSanPham")
   danhSachSanPhamVideo   SanPhamVideo[]   @relation("SanPhamVideo_SanPham_idSanPham_idCuaHang")
   danhSachSanPhamLive    SanPhamLive[]    @relation("SanPhamLive_SanPham_idSanPham_idCuaHang")
+  danhSachLuotXem        LuotXemSanPham[] @relation("LuotXemSanPham_SanPham_idSanPham")
 
   @@unique([idSanPham, idCuaHang], map: "uq_sanpham_idsanpham")
   @@index([idCuaHang, trangThai], map: "ix_sanpham_cuahang_tt")
@@ -1098,4 +1100,22 @@ model SanPhamLive {
 
   @@id([idPhien, idSanPham], map: "pk_sanphamlive")
   @@unique([idPhien, thuTu], map: "uq_sanphamlive_thutu")
+}
+
+/// Lượt xem sản phẩm của người mua đăng nhập, gộp theo cặp (người mua, sản phẩm)
+/// cho gợi ý C-013. Khách chưa đăng nhập chỉ dùng danh sách vừa xem trong cookie.
+model LuotXemSanPham {
+  // CHECK ck_luotxem_solan: soLan > 0
+  idNguoiMua BigInt   @db.BigInt
+  idSanPham  BigInt   @db.BigInt
+  soLan      Int      @default(1) @db.Integer
+  xemLanDau  DateTime @default(now()) @db.Timestamptz(3)
+  xemLanCuoi DateTime @default(now()) @db.Timestamptz(3)
+
+  nguoiMua NguoiMua @relation("LuotXemSanPham_NguoiMua_idNguoiMua", fields: [idNguoiMua], references: [idNguoiMua], onDelete: Cascade, onUpdate: NoAction, map: "LuotXemSanPham_idNguoiMua_fkey")
+  sanPham  SanPham  @relation("LuotXemSanPham_SanPham_idSanPham", fields: [idSanPham], references: [idSanPham], onDelete: Cascade, onUpdate: NoAction, map: "LuotXemSanPham_idSanPham_fkey")
+
+  @@id([idNguoiMua, idSanPham], map: "pk_luotxemsanpham")
+  @@index([idSanPham], map: "ix_luotxem_sanpham")
+  @@index([xemLanCuoi], map: "ix_luotxem_thoigian")
 }

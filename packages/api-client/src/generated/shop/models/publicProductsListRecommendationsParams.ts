@@ -8,9 +8,14 @@ import type { BuyerAccountAddressId } from "./buyerAccountAddressId.js"
 
 export type PublicProductsListRecommendationsParams = {
   /**
-   * Sản phẩm đang xem làm ngữ cảnh; sản phẩm này bị loại khỏi kết quả.
+   * Sản phẩm đang xem làm ngữ cảnh chính.
    */
   productId?: BuyerAccountAddressId
+  /**
+   * Tối đa 20 ID sản phẩm vừa xem trong phiên, mới nhất trước, phân tách bằng dấu phẩy.
+   * @pattern ^[0-9]{1,19}(,[0-9]{1,19}){0,19}$
+   */
+  recentProductIds?: string
   /**
    * @minimum 1
    * @maximum 30

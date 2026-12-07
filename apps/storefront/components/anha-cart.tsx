@@ -16,6 +16,12 @@ import { useState } from "react"
 import { toast } from "sonner"
 
 import { productPath, storePath } from "@shared/ui/lib/public-refs"
+import {
+  mergeContextProducts,
+  readRecentProducts,
+  recentProductsParam,
+} from "@/lib/recent-products"
+import { RecentlyViewedSection } from "@/components/shop/recently-viewed-section"
 import { Link, useRouter } from "@/i18n/navigation"
 import { useCheckoutStore } from "@/lib/stores/checkout-store"
 
@@ -225,7 +231,8 @@ export function AnhaCart() {
         )}
         <BackLink href="/">{t("continueShopping")}</BackLink>
       </section>
-      <CartSuggestions />
+      <CartSuggestions cart={cart.data} ready={!cart.isPending} />
+      <RecentlyViewedSection />
     </>
   )
 }
@@ -480,11 +487,29 @@ function VariantPicker({
 }
 
 /** Gợi ý "Có thể bạn sẽ thích" dưới giỏ hàng (C-013). */
-function CartSuggestions() {
+function CartSuggestions({
+  cart,
+  ready,
+}: {
+  cart: ShopCart | undefined
+  ready: boolean
+}) {
   const t = useTranslations("shop.cart")
+  // Cookie "vừa xem" chỉ đọc được ở trình duyệt; giỏ là client component.
+  const [recent] = useState(() =>
+    typeof document === "undefined" ? [] : readRecentProducts()
+  )
+  // Sản phẩm trong giỏ làm ngữ cảnh "mua kèm" và bị loại khỏi kết quả.
+  const inCart = (cart?.groups ?? []).flatMap((group) =>
+    group.items.map((item) => item.productId)
+  )
+  const recentProductIds = recentProductsParam(
+    mergeContextProducts(inCart, recent)
+  )
   const suggestions = usePublicProductsListRecommendations(
-    { limit: 4 },
-    { query: { retry: false, staleTime: 60_000 } }
+    { limit: 4, recentProductIds },
+    // Chờ giỏ tải xong để không gọi hai lần (trước và sau khi có ngữ cảnh giỏ).
+    { query: { retry: false, staleTime: 60_000, enabled: ready } }
   )
   // Gợi ý là phần phụ: lỗi hoặc rỗng thì ẩn để không lấn át giỏ hàng.
   if (!suggestions.data?.items.length) return null
