@@ -20,7 +20,8 @@
     "prisma:generate": "prisma generate",
     "prisma:seed": "prisma generate && prisma db seed",
     "prisma:validate": "prisma validate",
-    "import:amazon": "tsx scripts/import-amazon.ts"
+    "import:amazon": "tsx scripts/import-amazon.ts",
+    "move:seed-categories": "tsx scripts/move-seed-categories.ts"
   },
   "dependencies": {
     "@nestjs/common": "^12.5.1",

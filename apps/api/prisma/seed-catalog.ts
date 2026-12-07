@@ -8,73 +8,58 @@ import { PrismaPg } from "@prisma/adapter-pg"
 import { PrismaClient } from "../generated/prisma/client.js"
 import { PasswordService } from "../src/modules/auth/password.service.js"
 import { DEMO_PASSWORD, assertLocalSeedTarget, seedDemoData } from "./seed.js"
+import { ensureCategoryPath, seedProductCategory } from "./seed-categories.js"
 
 type Db = Parameters<Parameters<PrismaClient["$transaction"]>[0]>[0]
 
 const STAFF_ID = 900000000001n
 const DEMO_STORE_ID = 900000000201n
 
-const extraCategories = [
-  { idDanhMuc: 900000000104n, tenDanhMuc: "Sofa" },
-  { idDanhMuc: 900000000105n, tenDanhMuc: "Đèn" },
-  { idDanhMuc: 900000000106n, tenDanhMuc: "Kệ" },
-  { idDanhMuc: 900000000107n, tenDanhMuc: "Thảm" },
-]
-const CAT = {
-  ban: 900000000101n,
-  ghe: 900000000102n,
-  tu: 900000000103n,
-  sofa: 900000000104n,
-  den: 900000000105n,
-  ke: 900000000106n,
-  tham: 900000000107n,
-}
-
 /**
- * Kiện hàng đã đóng gói theo danh mục (gram, cm) để tính phí GHN cho dữ liệu
+ * Kiện hàng đã đóng gói theo loại sản phẩm (gram, cm) để tính phí GHN cho dữ liệu
  * mẫu; người bán nhập thông số thật cho từng biến thể.
  */
 const PACK: Record<
   string,
   { khoiLuong: number; chieuDai: number; chieuRong: number; chieuCao: number }
 > = {
-  [CAT.ban.toString()]: {
+  ban: {
     khoiLuong: 18000,
     chieuDai: 130,
     chieuRong: 75,
     chieuCao: 20,
   },
-  [CAT.ghe.toString()]: {
+  ghe: {
     khoiLuong: 9000,
     chieuDai: 70,
     chieuRong: 65,
     chieuCao: 60,
   },
-  [CAT.tu.toString()]: {
+  tu: {
     khoiLuong: 32000,
     chieuDai: 120,
     chieuRong: 60,
     chieuCao: 35,
   },
-  [CAT.sofa.toString()]: {
+  sofa: {
     khoiLuong: 45000,
     chieuDai: 200,
     chieuRong: 90,
     chieuCao: 85,
   },
-  [CAT.den.toString()]: {
+  den: {
     khoiLuong: 2500,
     chieuDai: 45,
     chieuRong: 45,
     chieuCao: 40,
   },
-  [CAT.ke.toString()]: {
+  ke: {
     khoiLuong: 22000,
     chieuDai: 180,
     chieuRong: 45,
     chieuCao: 25,
   },
-  [CAT.tham.toString()]: {
+  tham: {
     khoiLuong: 6000,
     chieuDai: 180,
     chieuRong: 30,
@@ -149,7 +134,8 @@ type DemoVariant = {
 type DemoProduct = {
   code: string
   store: bigint
-  category: bigint
+  /** Loại hàng để chọn kiện đóng gói (PACK); danh mục lấy theo mã sản phẩm. */
+  kind: string
   name: string
   type: string
   image: string
@@ -165,7 +151,7 @@ const catalog: DemoProduct[] = [
   {
     code: "DMSOFAMAY",
     store: 900000000203n,
-    category: CAT.sofa,
+    kind: "sofa",
     name: "Ghế sofa Mây",
     type: "Sofa",
     image: "ghe-sofa-may",
@@ -182,7 +168,7 @@ const catalog: DemoProduct[] = [
   {
     code: "DMGHENEP",
     store: 900000000203n,
-    category: CAT.ghe,
+    kind: "ghe",
     name: "Ghế thư giãn Nếp",
     type: "Ghế thư giãn",
     image: "ghe-thu-gian-nep",
@@ -196,7 +182,7 @@ const catalog: DemoProduct[] = [
   {
     code: "DMBANTRASOI",
     store: 900000000202n,
-    category: CAT.ban,
+    kind: "ban",
     name: "Bàn trà Gỗ Sồi",
     type: "Bàn trà",
     image: "ban-tra-go-soi",
@@ -218,7 +204,7 @@ const catalog: DemoProduct[] = [
   {
     code: "DMDENSUONG",
     store: 900000000203n,
-    category: CAT.den,
+    kind: "den",
     name: "Đèn đứng Sương",
     type: "Đèn sàn",
     image: "den-dung-suong",
@@ -229,7 +215,7 @@ const catalog: DemoProduct[] = [
   {
     code: "DMKETANG",
     store: 900000000202n,
-    category: CAT.ke,
+    kind: "ke",
     name: "Kệ gỗ Tầng",
     type: "Kệ trang trí",
     image: "ke-go-tang",
@@ -240,7 +226,7 @@ const catalog: DemoProduct[] = [
   {
     code: "DMTHAMVAN",
     store: 900000000204n,
-    category: CAT.tham,
+    kind: "tham",
     name: "Thảm dệt Vân",
     type: "Thảm",
     image: "tham-det-van",
@@ -254,7 +240,7 @@ const catalog: DemoProduct[] = [
   {
     code: "DMGHEANCONG",
     store: 900000000202n,
-    category: CAT.ghe,
+    kind: "ghe",
     name: "Ghế ăn Lưng Cong",
     type: "Ghế ăn",
     image: "ghe-an-lung-cong",
@@ -273,7 +259,7 @@ const catalog: DemoProduct[] = [
   {
     code: "DMTUTHAPMOC",
     store: 900000000204n,
-    category: CAT.tu,
+    kind: "tu",
     name: "Tủ thấp Mộc",
     type: "Tủ tivi",
     image: "tu-thap-moc",
@@ -284,7 +270,7 @@ const catalog: DemoProduct[] = [
   {
     code: "DMSOFAGOCLUA",
     store: 900000000204n,
-    category: CAT.sofa,
+    kind: "sofa",
     name: "Sofa góc Lụa",
     type: "Sofa góc",
     image: "sofa-goc-lua",
@@ -297,7 +283,7 @@ const catalog: DemoProduct[] = [
   {
     code: "DMBANANTRON",
     store: 900000000202n,
-    category: CAT.ban,
+    kind: "ban",
     name: "Bàn ăn Tròn",
     type: "Bàn ăn",
     image: "ban-an-tron",
@@ -311,7 +297,7 @@ const catalog: DemoProduct[] = [
   {
     code: "DMGHEBANHOM",
     store: DEMO_STORE_ID,
-    category: CAT.ghe,
+    kind: "ghe",
     name: "Ghế bành Ôm",
     type: "Ghế bành",
     image: "ghe-banh-om",
@@ -325,7 +311,7 @@ const catalog: DemoProduct[] = [
   {
     code: "DMDENBANNANG",
     store: 900000000203n,
-    category: CAT.den,
+    kind: "den",
     name: "Đèn bàn Nắng",
     type: "Đèn bàn",
     image: "den-ban-nang",
@@ -336,7 +322,7 @@ const catalog: DemoProduct[] = [
   {
     code: "DMKESACHTHEM",
     store: DEMO_STORE_ID,
-    category: CAT.ke,
+    kind: "ke",
     name: "Kệ sách Thềm",
     type: "Kệ sách",
     image: "ke-sach-them",
@@ -347,7 +333,7 @@ const catalog: DemoProduct[] = [
   {
     code: "DMBANPHUNAU",
     store: 900000000204n,
-    category: CAT.ban,
+    kind: "ban",
     name: "Bàn phụ Nâu",
     type: "Bàn phụ",
     image: "ban-phu-nau",
@@ -358,7 +344,7 @@ const catalog: DemoProduct[] = [
   {
     code: "DMGHEDONDEM",
     store: DEMO_STORE_ID,
-    category: CAT.ghe,
+    kind: "ghe",
     name: "Ghế đôn Đệm",
     type: "Ghế đôn",
     image: "ghe-don-dem",
@@ -369,7 +355,7 @@ const catalog: DemoProduct[] = [
   {
     code: "DMTUDAUGIUONG",
     store: 900000000202n,
-    category: CAT.tu,
+    kind: "tu",
     name: "Tủ đầu giường Nhã",
     type: "Tủ đầu giường",
     image: "tu-dau-giuong-nha",
@@ -389,15 +375,6 @@ const catalog: DemoProduct[] = [
 
 export async function seedDemoCatalog(db: Db) {
   const passwordHash = await new PasswordService().hash(DEMO_PASSWORD)
-
-  for (const category of extraCategories) {
-    const existing = await db.danhMuc.findUnique({
-      where: { idDanhMuc: category.idDanhMuc },
-    })
-    if (!existing) {
-      await db.danhMuc.create({ data: { ...category, idNhanVien: STAFF_ID } })
-    }
-  }
 
   // Gian hàng demo có sẵn: xác minh để hiện trên storefront, thêm mã tỉnh.
   await db.cuaHang.update({
@@ -467,13 +444,18 @@ export async function seedDemoCatalog(db: Db) {
     const existing = await db.sanPham.findUnique({
       where: { idSanPham: productId },
     })
+    const idDanhMuc = await ensureCategoryPath(
+      db,
+      STAFF_ID,
+      seedProductCategory(item.code)
+    )
     if (!existing) {
       await db.sanPham.create({
         data: {
           idSanPham: productId,
           maSanPham: item.code,
           idCuaHang: item.store,
-          idDanhMuc: item.category,
+          idDanhMuc,
           tenSanPham: item.name,
           moTa: item.description,
           phanLoai: item.type,
@@ -499,7 +481,7 @@ export async function seedDemoCatalog(db: Db) {
             gia: variant.price,
             tonKho: variant.stock,
             wholesaleTiers: variant.tiers ?? [],
-            ...PACK[item.category.toString()],
+            ...PACK[item.kind],
           },
         })
         variantId += 1n
@@ -514,8 +496,14 @@ export async function seedDemoCatalog(db: Db) {
           chieuRong: 50,
           chieuCao: 50,
         },
-        data: PACK[item.category.toString()] ?? {},
+        data: PACK[item.kind] ?? {},
       })
+      // DB seed trước khi đổi sang cây danh mục theo phòng: chuyển sang mục mới.
+      if (existing.idDanhMuc !== idDanhMuc)
+        await db.sanPham.update({
+          where: { idSanPham: productId },
+          data: { idDanhMuc },
+        })
       variantId += BigInt(item.variants.length)
     }
     productId += 1n

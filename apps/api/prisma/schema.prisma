@@ -290,8 +290,8 @@ model SanPham {
 model BienThe {
   // CHECK ck_bienthe_gia: gia >= 0
   // CHECK ck_bienthe_tonkho: tonKho >= 0
-  // CHECK ck_bienthe_khoiluong: khoiLuong BETWEEN 1 AND 50000 (gram)
-  // CHECK ck_bienthe_kichthuoc: chieuDai/chieuRong/chieuCao BETWEEN 1 AND 200 (cm)
+  // CHECK ck_bienthe_khoiluong: khoiLuong BETWEEN 1 AND 1000000 (gram)
+  // CHECK ck_bienthe_kichthuoc: chieuDai/chieuRong/chieuCao BETWEEN 1 AND 1000 (cm)
 
   idBienThe      BigInt    @id(map: "pk_bienthe") @db.BigInt
   idSanPham      BigInt    @db.BigInt

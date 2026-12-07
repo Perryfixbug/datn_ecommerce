@@ -39,9 +39,9 @@ Site demo chưa có đủ đơn hàng thật, nên dùng bộ dữ liệu Amazon
 1. Đọc file JSON Lines (local hoặc S3) theo stream.
 2. Chỉ giữ sản phẩm thuộc nhánh `Furniture`, có tên, giá và ít nhất một review.
 3. Chuẩn hóa giá trị: bỏ HTML, giữ brand, lọc URL ảnh https, đổi USD sang VND rồi làm tròn tới 1.000đ.
-4. Ánh xạ danh mục Amazon sang danh mục sàn (`scripts/amazon-category-map.json`).
+4. Gán danh mục sàn hai cấp "phòng > loại sản phẩm" (vd. "Phòng khách > Bàn trà") theo `scripts/amazon-category-by-asin.json` (đã phân loại theo tên từng sản phẩm). ASIN chưa có trong file thì dùng `scripts/amazon-category-map.json` theo danh mục Amazon. Tên tiếng Việt rút gọn lấy từ `scripts/amazon-title-vi.json`, tên gốc lưu ở `details.originalTitle`. Danh mục cũ của importer không còn sản phẩm sẽ bị xóa.
 5. Chia sản phẩm vào các cửa hàng seed `SEED001`, `SEED002`, … (mặc định 100 sản phẩm mỗi cửa hàng).
-6. Tạo người mua mô phỏng từ `reviewerID`, tạo đơn hàng mô phỏng rồi mới tạo đánh giá, để giữ đúng ràng buộc "đã mua mới được đánh giá".
+6. Tạo người mua mô phỏng từ `reviewerID`, tạo đơn hàng mô phỏng rồi mới tạo đánh giá, để giữ đúng ràng buộc "đã mua mới được đánh giá". Mỗi sản phẩm nhận tối đa `AMAZON_MAX_REVIEWS_PER_PRODUCT` đánh giá (mặc định 50, tính cả lần chạy trước) để đánh giá trải đều, không dồn vào vài sản phẩm đầu file.
 
 Script dùng ID ổn định nên chạy lại không tạo trùng. Biến môi trường và lưu ý bảo mật xem [README của API](../../apps/api/README.md#import-dữ-liệu-amazon). Dữ liệu mẫu chỉ dùng cho môi trường demo (local, anha.company).
 

@@ -123,6 +123,22 @@ describe("kiện hàng GHN", () => {
       ],
     })
   })
+
+  it("số đo thật vượt giới hạn GHN thì chỉ khai mức tối đa", () => {
+    const pack = packageOf([
+      line({ weightGrams: 80000, lengthCm: 250, widthCm: 90, heightCm: 300 }),
+    ])
+    expect(pack).toMatchObject({
+      serviceTypeId: 5,
+      weight: 50000,
+      length: 200,
+      width: 90,
+      height: 200,
+      items: [
+        { quantity: 1, weight: 50000, length: 200, width: 90, height: 200 },
+      ],
+    })
+  })
 })
 
 describe("dịch vụ GHN", () => {

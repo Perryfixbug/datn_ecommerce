@@ -14679,13 +14679,13 @@ export const productsCreateBodyVariantsItemImageUrlOneMax = 255
 export const productsCreateBodyVariantsItemImageUrlOneRegExp = new RegExp(
   "^(?!.*\\x5c)(https://[^/\\s]+/|/(?!/))[^\\s]*$"
 )
-export const productsCreateBodyVariantsItemWeightGramsMax = 50000
+export const productsCreateBodyVariantsItemWeightGramsMax = 1000000
 
-export const productsCreateBodyVariantsItemLengthCmMax = 200
+export const productsCreateBodyVariantsItemLengthCmMax = 1000
 
-export const productsCreateBodyVariantsItemWidthCmMax = 200
+export const productsCreateBodyVariantsItemWidthCmMax = 1000
 
-export const productsCreateBodyVariantsItemHeightCmMax = 200
+export const productsCreateBodyVariantsItemHeightCmMax = 1000
 
 export const productsCreateBodyVariantsMax = 100
 
@@ -14757,28 +14757,28 @@ export const ProductsCreateBody = zod.object({
           .min(1)
           .max(productsCreateBodyVariantsItemWeightGramsMax)
           .describe(
-            "Khối lượng một sản phẩm đã đóng gói (gram) để tính phí GHN; tối đa 50 kg theo API tạo đơn GHN."
+            "Khối lượng một sản phẩm đã đóng gói (gram); tối đa 1 tấn để chặn nhập nhầm. Vượt 50 kg thì khi gửi GHN chỉ khai mức tối đa GHN nhận."
           ),
         lengthCm: zod
           .number()
           .min(1)
           .max(productsCreateBodyVariantsItemLengthCmMax)
           .describe(
-            "Một cạnh kiện hàng đã đóng gói (cm); tối đa 200 cm theo API tạo đơn GHN."
+            "Một cạnh kiện hàng đã đóng gói (cm); tối đa 10 m để chặn nhập nhầm. Vượt 200 cm thì khi gửi GHN chỉ khai mức tối đa GHN nhận."
           ),
         widthCm: zod
           .number()
           .min(1)
           .max(productsCreateBodyVariantsItemWidthCmMax)
           .describe(
-            "Một cạnh kiện hàng đã đóng gói (cm); tối đa 200 cm theo API tạo đơn GHN."
+            "Một cạnh kiện hàng đã đóng gói (cm); tối đa 10 m để chặn nhập nhầm. Vượt 200 cm thì khi gửi GHN chỉ khai mức tối đa GHN nhận."
           ),
         heightCm: zod
           .number()
           .min(1)
           .max(productsCreateBodyVariantsItemHeightCmMax)
           .describe(
-            "Một cạnh kiện hàng đã đóng gói (cm); tối đa 200 cm theo API tạo đơn GHN."
+            "Một cạnh kiện hàng đã đóng gói (cm); tối đa 10 m để chặn nhập nhầm. Vượt 200 cm thì khi gửi GHN chỉ khai mức tối đa GHN nhận."
           ),
       })
     )
@@ -14830,13 +14830,13 @@ export const productsCreateResponseTwoVariantsItemOneImageUrlOneMax = 255
 
 export const productsCreateResponseTwoVariantsItemOneImageUrlOneRegExp =
   new RegExp("^(?!.*\\x5c)(https://[^/\\s]+/|/(?!/))[^\\s]*$")
-export const productsCreateResponseTwoVariantsItemOneWeightGramsMax = 50000
+export const productsCreateResponseTwoVariantsItemOneWeightGramsMax = 1000000
 
-export const productsCreateResponseTwoVariantsItemOneLengthCmMax = 200
+export const productsCreateResponseTwoVariantsItemOneLengthCmMax = 1000
 
-export const productsCreateResponseTwoVariantsItemOneWidthCmMax = 200
+export const productsCreateResponseTwoVariantsItemOneWidthCmMax = 1000
 
-export const productsCreateResponseTwoVariantsItemOneHeightCmMax = 200
+export const productsCreateResponseTwoVariantsItemOneHeightCmMax = 1000
 
 export const productsCreateResponseTwoVariantsItemTwoVariantIdRegExp =
   new RegExp("^[1-9][0-9]{0,18}$")
@@ -14915,28 +14915,28 @@ export const ProductsCreateResponse = zod
               .min(1)
               .max(productsCreateResponseTwoVariantsItemOneWeightGramsMax)
               .describe(
-                "Khối lượng một sản phẩm đã đóng gói (gram) để tính phí GHN; tối đa 50 kg theo API tạo đơn GHN."
+                "Khối lượng một sản phẩm đã đóng gói (gram); tối đa 1 tấn để chặn nhập nhầm. Vượt 50 kg thì khi gửi GHN chỉ khai mức tối đa GHN nhận."
               ),
             lengthCm: zod
               .number()
               .min(1)
               .max(productsCreateResponseTwoVariantsItemOneLengthCmMax)
               .describe(
-                "Một cạnh kiện hàng đã đóng gói (cm); tối đa 200 cm theo API tạo đơn GHN."
+                "Một cạnh kiện hàng đã đóng gói (cm); tối đa 10 m để chặn nhập nhầm. Vượt 200 cm thì khi gửi GHN chỉ khai mức tối đa GHN nhận."
               ),
             widthCm: zod
               .number()
               .min(1)
               .max(productsCreateResponseTwoVariantsItemOneWidthCmMax)
               .describe(
-                "Một cạnh kiện hàng đã đóng gói (cm); tối đa 200 cm theo API tạo đơn GHN."
+                "Một cạnh kiện hàng đã đóng gói (cm); tối đa 10 m để chặn nhập nhầm. Vượt 200 cm thì khi gửi GHN chỉ khai mức tối đa GHN nhận."
               ),
             heightCm: zod
               .number()
               .min(1)
               .max(productsCreateResponseTwoVariantsItemOneHeightCmMax)
               .describe(
-                "Một cạnh kiện hàng đã đóng gói (cm); tối đa 200 cm theo API tạo đơn GHN."
+                "Một cạnh kiện hàng đã đóng gói (cm); tối đa 10 m để chặn nhập nhầm. Vượt 200 cm thì khi gửi GHN chỉ khai mức tối đa GHN nhận."
               ),
           })
           .and(
@@ -15025,13 +15025,13 @@ export const productsGetProductResponseTwoVariantsItemOneImageUrlOneMax = 255
 
 export const productsGetProductResponseTwoVariantsItemOneImageUrlOneRegExp =
   new RegExp("^(?!.*\\x5c)(https://[^/\\s]+/|/(?!/))[^\\s]*$")
-export const productsGetProductResponseTwoVariantsItemOneWeightGramsMax = 50000
+export const productsGetProductResponseTwoVariantsItemOneWeightGramsMax = 1000000
 
-export const productsGetProductResponseTwoVariantsItemOneLengthCmMax = 200
+export const productsGetProductResponseTwoVariantsItemOneLengthCmMax = 1000
 
-export const productsGetProductResponseTwoVariantsItemOneWidthCmMax = 200
+export const productsGetProductResponseTwoVariantsItemOneWidthCmMax = 1000
 
-export const productsGetProductResponseTwoVariantsItemOneHeightCmMax = 200
+export const productsGetProductResponseTwoVariantsItemOneHeightCmMax = 1000
 
 export const productsGetProductResponseTwoVariantsItemTwoVariantIdRegExp =
   new RegExp("^[1-9][0-9]{0,18}$")
@@ -15118,28 +15118,28 @@ export const ProductsGetProductResponse = zod
               .min(1)
               .max(productsGetProductResponseTwoVariantsItemOneWeightGramsMax)
               .describe(
-                "Khối lượng một sản phẩm đã đóng gói (gram) để tính phí GHN; tối đa 50 kg theo API tạo đơn GHN."
+                "Khối lượng một sản phẩm đã đóng gói (gram); tối đa 1 tấn để chặn nhập nhầm. Vượt 50 kg thì khi gửi GHN chỉ khai mức tối đa GHN nhận."
               ),
             lengthCm: zod
               .number()
               .min(1)
               .max(productsGetProductResponseTwoVariantsItemOneLengthCmMax)
               .describe(
-                "Một cạnh kiện hàng đã đóng gói (cm); tối đa 200 cm theo API tạo đơn GHN."
+                "Một cạnh kiện hàng đã đóng gói (cm); tối đa 10 m để chặn nhập nhầm. Vượt 200 cm thì khi gửi GHN chỉ khai mức tối đa GHN nhận."
               ),
             widthCm: zod
               .number()
               .min(1)
               .max(productsGetProductResponseTwoVariantsItemOneWidthCmMax)
               .describe(
-                "Một cạnh kiện hàng đã đóng gói (cm); tối đa 200 cm theo API tạo đơn GHN."
+                "Một cạnh kiện hàng đã đóng gói (cm); tối đa 10 m để chặn nhập nhầm. Vượt 200 cm thì khi gửi GHN chỉ khai mức tối đa GHN nhận."
               ),
             heightCm: zod
               .number()
               .min(1)
               .max(productsGetProductResponseTwoVariantsItemOneHeightCmMax)
               .describe(
-                "Một cạnh kiện hàng đã đóng gói (cm); tối đa 200 cm theo API tạo đơn GHN."
+                "Một cạnh kiện hàng đã đóng gói (cm); tối đa 10 m để chặn nhập nhầm. Vượt 200 cm thì khi gửi GHN chỉ khai mức tối đa GHN nhận."
               ),
           })
           .and(
@@ -15316,13 +15316,13 @@ export const productsUpdateResponseTwoVariantsItemOneImageUrlOneMax = 255
 
 export const productsUpdateResponseTwoVariantsItemOneImageUrlOneRegExp =
   new RegExp("^(?!.*\\x5c)(https://[^/\\s]+/|/(?!/))[^\\s]*$")
-export const productsUpdateResponseTwoVariantsItemOneWeightGramsMax = 50000
+export const productsUpdateResponseTwoVariantsItemOneWeightGramsMax = 1000000
 
-export const productsUpdateResponseTwoVariantsItemOneLengthCmMax = 200
+export const productsUpdateResponseTwoVariantsItemOneLengthCmMax = 1000
 
-export const productsUpdateResponseTwoVariantsItemOneWidthCmMax = 200
+export const productsUpdateResponseTwoVariantsItemOneWidthCmMax = 1000
 
-export const productsUpdateResponseTwoVariantsItemOneHeightCmMax = 200
+export const productsUpdateResponseTwoVariantsItemOneHeightCmMax = 1000
 
 export const productsUpdateResponseTwoVariantsItemTwoVariantIdRegExp =
   new RegExp("^[1-9][0-9]{0,18}$")
@@ -15401,28 +15401,28 @@ export const ProductsUpdateResponse = zod
               .min(1)
               .max(productsUpdateResponseTwoVariantsItemOneWeightGramsMax)
               .describe(
-                "Khối lượng một sản phẩm đã đóng gói (gram) để tính phí GHN; tối đa 50 kg theo API tạo đơn GHN."
+                "Khối lượng một sản phẩm đã đóng gói (gram); tối đa 1 tấn để chặn nhập nhầm. Vượt 50 kg thì khi gửi GHN chỉ khai mức tối đa GHN nhận."
               ),
             lengthCm: zod
               .number()
               .min(1)
               .max(productsUpdateResponseTwoVariantsItemOneLengthCmMax)
               .describe(
-                "Một cạnh kiện hàng đã đóng gói (cm); tối đa 200 cm theo API tạo đơn GHN."
+                "Một cạnh kiện hàng đã đóng gói (cm); tối đa 10 m để chặn nhập nhầm. Vượt 200 cm thì khi gửi GHN chỉ khai mức tối đa GHN nhận."
               ),
             widthCm: zod
               .number()
               .min(1)
               .max(productsUpdateResponseTwoVariantsItemOneWidthCmMax)
               .describe(
-                "Một cạnh kiện hàng đã đóng gói (cm); tối đa 200 cm theo API tạo đơn GHN."
+                "Một cạnh kiện hàng đã đóng gói (cm); tối đa 10 m để chặn nhập nhầm. Vượt 200 cm thì khi gửi GHN chỉ khai mức tối đa GHN nhận."
               ),
             heightCm: zod
               .number()
               .min(1)
               .max(productsUpdateResponseTwoVariantsItemOneHeightCmMax)
               .describe(
-                "Một cạnh kiện hàng đã đóng gói (cm); tối đa 200 cm theo API tạo đơn GHN."
+                "Một cạnh kiện hàng đã đóng gói (cm); tối đa 10 m để chặn nhập nhầm. Vượt 200 cm thì khi gửi GHN chỉ khai mức tối đa GHN nhận."
               ),
           })
           .and(
@@ -15499,13 +15499,13 @@ export const productsAddVariantBodyImageUrlOneMax = 255
 export const productsAddVariantBodyImageUrlOneRegExp = new RegExp(
   "^(?!.*\\x5c)(https://[^/\\s]+/|/(?!/))[^\\s]*$"
 )
-export const productsAddVariantBodyWeightGramsMax = 50000
+export const productsAddVariantBodyWeightGramsMax = 1000000
 
-export const productsAddVariantBodyLengthCmMax = 200
+export const productsAddVariantBodyLengthCmMax = 1000
 
-export const productsAddVariantBodyWidthCmMax = 200
+export const productsAddVariantBodyWidthCmMax = 1000
 
-export const productsAddVariantBodyHeightCmMax = 200
+export const productsAddVariantBodyHeightCmMax = 1000
 
 export const ProductsAddVariantBody = zod.object({
   name: zod
@@ -15528,28 +15528,28 @@ export const ProductsAddVariantBody = zod.object({
     .min(1)
     .max(productsAddVariantBodyWeightGramsMax)
     .describe(
-      "Khối lượng một sản phẩm đã đóng gói (gram) để tính phí GHN; tối đa 50 kg theo API tạo đơn GHN."
+      "Khối lượng một sản phẩm đã đóng gói (gram); tối đa 1 tấn để chặn nhập nhầm. Vượt 50 kg thì khi gửi GHN chỉ khai mức tối đa GHN nhận."
     ),
   lengthCm: zod
     .number()
     .min(1)
     .max(productsAddVariantBodyLengthCmMax)
     .describe(
-      "Một cạnh kiện hàng đã đóng gói (cm); tối đa 200 cm theo API tạo đơn GHN."
+      "Một cạnh kiện hàng đã đóng gói (cm); tối đa 10 m để chặn nhập nhầm. Vượt 200 cm thì khi gửi GHN chỉ khai mức tối đa GHN nhận."
     ),
   widthCm: zod
     .number()
     .min(1)
     .max(productsAddVariantBodyWidthCmMax)
     .describe(
-      "Một cạnh kiện hàng đã đóng gói (cm); tối đa 200 cm theo API tạo đơn GHN."
+      "Một cạnh kiện hàng đã đóng gói (cm); tối đa 10 m để chặn nhập nhầm. Vượt 200 cm thì khi gửi GHN chỉ khai mức tối đa GHN nhận."
     ),
   heightCm: zod
     .number()
     .min(1)
     .max(productsAddVariantBodyHeightCmMax)
     .describe(
-      "Một cạnh kiện hàng đã đóng gói (cm); tối đa 200 cm theo API tạo đơn GHN."
+      "Một cạnh kiện hàng đã đóng gói (cm); tối đa 10 m để chặn nhập nhầm. Vượt 200 cm thì khi gửi GHN chỉ khai mức tối đa GHN nhận."
     ),
 })
 
@@ -15569,13 +15569,13 @@ export const productsAddVariantResponseOneImageUrlOneMax = 255
 export const productsAddVariantResponseOneImageUrlOneRegExp = new RegExp(
   "^(?!.*\\x5c)(https://[^/\\s]+/|/(?!/))[^\\s]*$"
 )
-export const productsAddVariantResponseOneWeightGramsMax = 50000
+export const productsAddVariantResponseOneWeightGramsMax = 1000000
 
-export const productsAddVariantResponseOneLengthCmMax = 200
+export const productsAddVariantResponseOneLengthCmMax = 1000
 
-export const productsAddVariantResponseOneWidthCmMax = 200
+export const productsAddVariantResponseOneWidthCmMax = 1000
 
-export const productsAddVariantResponseOneHeightCmMax = 200
+export const productsAddVariantResponseOneHeightCmMax = 1000
 
 export const productsAddVariantResponseTwoVariantIdRegExp = new RegExp(
   "^[1-9][0-9]{0,18}$"
@@ -15609,28 +15609,28 @@ export const ProductsAddVariantResponse = zod
       .min(1)
       .max(productsAddVariantResponseOneWeightGramsMax)
       .describe(
-        "Khối lượng một sản phẩm đã đóng gói (gram) để tính phí GHN; tối đa 50 kg theo API tạo đơn GHN."
+        "Khối lượng một sản phẩm đã đóng gói (gram); tối đa 1 tấn để chặn nhập nhầm. Vượt 50 kg thì khi gửi GHN chỉ khai mức tối đa GHN nhận."
       ),
     lengthCm: zod
       .number()
       .min(1)
       .max(productsAddVariantResponseOneLengthCmMax)
       .describe(
-        "Một cạnh kiện hàng đã đóng gói (cm); tối đa 200 cm theo API tạo đơn GHN."
+        "Một cạnh kiện hàng đã đóng gói (cm); tối đa 10 m để chặn nhập nhầm. Vượt 200 cm thì khi gửi GHN chỉ khai mức tối đa GHN nhận."
       ),
     widthCm: zod
       .number()
       .min(1)
       .max(productsAddVariantResponseOneWidthCmMax)
       .describe(
-        "Một cạnh kiện hàng đã đóng gói (cm); tối đa 200 cm theo API tạo đơn GHN."
+        "Một cạnh kiện hàng đã đóng gói (cm); tối đa 10 m để chặn nhập nhầm. Vượt 200 cm thì khi gửi GHN chỉ khai mức tối đa GHN nhận."
       ),
     heightCm: zod
       .number()
       .min(1)
       .max(productsAddVariantResponseOneHeightCmMax)
       .describe(
-        "Một cạnh kiện hàng đã đóng gói (cm); tối đa 200 cm theo API tạo đơn GHN."
+        "Một cạnh kiện hàng đã đóng gói (cm); tối đa 10 m để chặn nhập nhầm. Vượt 200 cm thì khi gửi GHN chỉ khai mức tối đa GHN nhận."
       ),
   })
   .and(
@@ -15681,13 +15681,13 @@ export const productsUpdateVariantBodyPriceRegExp = new RegExp(
 )
 export const productsUpdateVariantBodyStockMin = 0
 
-export const productsUpdateVariantBodyWeightGramsMax = 50000
+export const productsUpdateVariantBodyWeightGramsMax = 1000000
 
-export const productsUpdateVariantBodyLengthCmMax = 200
+export const productsUpdateVariantBodyLengthCmMax = 1000
 
-export const productsUpdateVariantBodyWidthCmMax = 200
+export const productsUpdateVariantBodyWidthCmMax = 1000
 
-export const productsUpdateVariantBodyHeightCmMax = 200
+export const productsUpdateVariantBodyHeightCmMax = 1000
 
 export const productsUpdateVariantBodyVersionMin = 0
 
@@ -15700,7 +15700,7 @@ export const ProductsUpdateVariantBody = zod.object({
     .max(productsUpdateVariantBodyWeightGramsMax)
     .optional()
     .describe(
-      "Khối lượng một sản phẩm đã đóng gói (gram) để tính phí GHN; tối đa 50 kg theo API tạo đơn GHN."
+      "Khối lượng một sản phẩm đã đóng gói (gram); tối đa 1 tấn để chặn nhập nhầm. Vượt 50 kg thì khi gửi GHN chỉ khai mức tối đa GHN nhận."
     ),
   lengthCm: zod
     .number()
@@ -15708,7 +15708,7 @@ export const ProductsUpdateVariantBody = zod.object({
     .max(productsUpdateVariantBodyLengthCmMax)
     .optional()
     .describe(
-      "Một cạnh kiện hàng đã đóng gói (cm); tối đa 200 cm theo API tạo đơn GHN."
+      "Một cạnh kiện hàng đã đóng gói (cm); tối đa 10 m để chặn nhập nhầm. Vượt 200 cm thì khi gửi GHN chỉ khai mức tối đa GHN nhận."
     ),
   widthCm: zod
     .number()
@@ -15716,7 +15716,7 @@ export const ProductsUpdateVariantBody = zod.object({
     .max(productsUpdateVariantBodyWidthCmMax)
     .optional()
     .describe(
-      "Một cạnh kiện hàng đã đóng gói (cm); tối đa 200 cm theo API tạo đơn GHN."
+      "Một cạnh kiện hàng đã đóng gói (cm); tối đa 10 m để chặn nhập nhầm. Vượt 200 cm thì khi gửi GHN chỉ khai mức tối đa GHN nhận."
     ),
   heightCm: zod
     .number()
@@ -15724,7 +15724,7 @@ export const ProductsUpdateVariantBody = zod.object({
     .max(productsUpdateVariantBodyHeightCmMax)
     .optional()
     .describe(
-      "Một cạnh kiện hàng đã đóng gói (cm); tối đa 200 cm theo API tạo đơn GHN."
+      "Một cạnh kiện hàng đã đóng gói (cm); tối đa 10 m để chặn nhập nhầm. Vượt 200 cm thì khi gửi GHN chỉ khai mức tối đa GHN nhận."
     ),
   version: zod.number().min(productsUpdateVariantBodyVersionMin),
 })
@@ -15747,13 +15747,13 @@ export const productsUpdateVariantResponseOneImageUrlOneMax = 255
 export const productsUpdateVariantResponseOneImageUrlOneRegExp = new RegExp(
   "^(?!.*\\x5c)(https://[^/\\s]+/|/(?!/))[^\\s]*$"
 )
-export const productsUpdateVariantResponseOneWeightGramsMax = 50000
+export const productsUpdateVariantResponseOneWeightGramsMax = 1000000
 
-export const productsUpdateVariantResponseOneLengthCmMax = 200
+export const productsUpdateVariantResponseOneLengthCmMax = 1000
 
-export const productsUpdateVariantResponseOneWidthCmMax = 200
+export const productsUpdateVariantResponseOneWidthCmMax = 1000
 
-export const productsUpdateVariantResponseOneHeightCmMax = 200
+export const productsUpdateVariantResponseOneHeightCmMax = 1000
 
 export const productsUpdateVariantResponseTwoVariantIdRegExp = new RegExp(
   "^[1-9][0-9]{0,18}$"
@@ -15787,28 +15787,28 @@ export const ProductsUpdateVariantResponse = zod
       .min(1)
       .max(productsUpdateVariantResponseOneWeightGramsMax)
       .describe(
-        "Khối lượng một sản phẩm đã đóng gói (gram) để tính phí GHN; tối đa 50 kg theo API tạo đơn GHN."
+        "Khối lượng một sản phẩm đã đóng gói (gram); tối đa 1 tấn để chặn nhập nhầm. Vượt 50 kg thì khi gửi GHN chỉ khai mức tối đa GHN nhận."
       ),
     lengthCm: zod
       .number()
       .min(1)
       .max(productsUpdateVariantResponseOneLengthCmMax)
       .describe(
-        "Một cạnh kiện hàng đã đóng gói (cm); tối đa 200 cm theo API tạo đơn GHN."
+        "Một cạnh kiện hàng đã đóng gói (cm); tối đa 10 m để chặn nhập nhầm. Vượt 200 cm thì khi gửi GHN chỉ khai mức tối đa GHN nhận."
       ),
     widthCm: zod
       .number()
       .min(1)
       .max(productsUpdateVariantResponseOneWidthCmMax)
       .describe(
-        "Một cạnh kiện hàng đã đóng gói (cm); tối đa 200 cm theo API tạo đơn GHN."
+        "Một cạnh kiện hàng đã đóng gói (cm); tối đa 10 m để chặn nhập nhầm. Vượt 200 cm thì khi gửi GHN chỉ khai mức tối đa GHN nhận."
       ),
     heightCm: zod
       .number()
       .min(1)
       .max(productsUpdateVariantResponseOneHeightCmMax)
       .describe(
-        "Một cạnh kiện hàng đã đóng gói (cm); tối đa 200 cm theo API tạo đơn GHN."
+        "Một cạnh kiện hàng đã đóng gói (cm); tối đa 10 m để chặn nhập nhầm. Vượt 200 cm thì khi gửi GHN chỉ khai mức tối đa GHN nhận."
       ),
   })
   .and(

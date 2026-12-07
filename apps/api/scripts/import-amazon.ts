@@ -23,10 +23,17 @@ import {
   cleanText,
   imageUrls,
   isFurniture,
+  measurementSpecs,
+  packageFromMeasurements,
+  parseCategoryOverrides,
+  parseTitleOverrides,
   parseUsdPrice,
+  productMeasurements,
+  reviewQuota,
   reviewerName,
   reviewText,
   seedStoreProfile,
+  toMetricText,
   truncate,
   usdToVnd,
 } from "./amazon-import-values.js"
@@ -62,6 +69,12 @@ const reviewLimit = isProduction
     ? configuredReviewLimit
     : undefined
   : (configuredReviewLimit ?? devReviewLimit)
+
+// Tối đa số đánh giá mỗi sản phẩm (tính cả đánh giá của lần chạy trước) để
+// đánh giá trải đều thay vì dồn vào vài sản phẩm đầu file. Mặc định 50.
+const maxReviewsPerProduct = parseLimit(
+  process.env.AMAZON_MAX_REVIEWS_PER_PRODUCT ?? "50"
+)
 
 // Mặc định import cả review (đơn mô phỏng); đặt "false" để chỉ import sản phẩm.
 const importReviews = process.env.AMAZON_IMPORT_REVIEWS !== "false"
@@ -106,6 +119,24 @@ for (const path of Object.values(categoryMap)) {
   )
     throw new Error("Category mapping không hợp lệ")
 }
+// Tên tiếng Việt đã rút gọn theo ASIN. Sản phẩm không có trong file giữ tên
+// gốc tiếng Anh; tên gốc luôn lưu ở details.originalTitle.
+const titlePath =
+  process.env.AMAZON_TITLE_VI_PATH ??
+  fileURLToPath(new URL("amazon-title-vi.json", import.meta.url))
+const viTitles = existsSync(titlePath)
+  ? parseTitleOverrides(JSON.parse(readFileSync(titlePath, "utf8")))
+  : new Map<string, string>()
+// Danh mục [phòng, loại] đã phân loại theo tên cho từng ASIN; ưu tiên hơn
+// category map (map theo danh mục Amazon, quá chung cho nhiều sản phẩm).
+const categoryOverridePath =
+  process.env.AMAZON_CATEGORY_BY_ASIN_PATH ??
+  fileURLToPath(new URL("amazon-category-by-asin.json", import.meta.url))
+const categoryOverrides = existsSync(categoryOverridePath)
+  ? parseCategoryOverrides(
+      JSON.parse(readFileSync(categoryOverridePath, "utf8"))
+    )
+  : new Map<string, string[]>()
 type AmazonRecord = Record<string, unknown>
 type ProductDraft = {
   asin: string
@@ -116,6 +147,7 @@ type ProductDraft = {
   images: string[]
   categoryNames: string[]
   description: string
+  measurements: ReturnType<typeof productMeasurements>
   rawCategory: unknown
 }
 
@@ -259,6 +291,8 @@ async function ensureStaff() {
   })
 }
 
+// Danh mục sàn theo đường dẫn [phòng, loại sản phẩm]; dùng lại danh mục cùng
+// tên cùng cha nếu đã có (vd. do admin hoặc seed tạo).
 async function ensurePlatformCategory(names: string[]) {
   let parentId: bigint | null = null
   for (const name of names) {
@@ -280,6 +314,24 @@ async function ensurePlatformCategory(names: string[]) {
     parentId = row.idDanhMuc
   }
   return parentId!
+}
+
+// Xóa danh mục do importer tạo ở lần chạy trước (cây nhiều cấp) nay không còn
+// sản phẩm và không còn danh mục con; lặp để xóa dần từ lá lên gốc. Không đụng
+// danh mục do admin tạo.
+async function removeEmptyImportedCategories() {
+  let removed = 0
+  for (;;) {
+    const { count } = await db.danhMuc.deleteMany({
+      where: {
+        idNhanVien: STAFF_ID,
+        danhSachSanPham: { none: {} },
+        danhMucCon: { none: {} },
+      },
+    })
+    if (count === 0) return removed
+    removed += count
+  }
 }
 
 // Cửa hàng seed số `index` (0-based): người bán đăng nhập được khi có
@@ -482,15 +534,14 @@ async function main() {
       usd,
       vnd,
       images: imageUrls(record),
-      categoryNames: categoryPath(record).map((value) =>
-        value === "Furniture" ? "Nội thất" : value
-      ),
+      categoryNames: categoryOverrides.get(asin) ?? categoryPath(record),
       description: [
         cleanText(record.description, { multiline: true }),
         features.map((value) => `• ${value}`).join("\n"),
       ]
         .filter(Boolean)
         .join("\n\n"),
+      measurements: productMeasurements(record),
       rawCategory: record.category ?? record.categories ?? null,
     })
   }
@@ -512,9 +563,11 @@ async function main() {
     const store = stores[storeIndex]!
     const { asin, categoryNames, images } = draft
     const categoryId = await ensurePlatformCategory(categoryNames)
+    // Nguồn Amazon dùng inch/pound; đổi sang cm/kg cho người mua Việt Nam.
+    const name = truncate(toMetricText(viTitles.get(asin) ?? draft.title), 200)
     const content = {
-      tenSanPham: draft.title,
-      moTa: draft.description || null,
+      tenSanPham: name,
+      moTa: toMetricText(draft.description) || null,
       phanLoai: categoryNames.at(-1)?.slice(0, 100),
       anh: images[0] ?? null,
       // Sàn đặt hàng loạt từ nguồn đã chọn lọc nên coi như đã duyệt, tránh dồn
@@ -523,9 +576,10 @@ async function main() {
       details: {
         imageUrls: images,
         tags: [],
-        specifications: [],
+        specifications: measurementSpecs(draft.measurements),
         source: "amazon",
         asin,
+        originalTitle: draft.title,
         brand: draft.brand || null,
         originalPrice: draft.usd.toFixed(2),
         originalCurrency: "USD",
@@ -552,13 +606,15 @@ async function main() {
       },
     })
     const variantImage = images.find((url) => url.length <= 255) ?? null
+    // Thiếu kích thước hoặc khối lượng thì giữ kiện mặc định của biến thể.
+    const shippingPackage = packageFromMeasurements(draft.measurements) ?? {}
     const existingVariant = await db.bienThe.findFirst({
       where: { idSanPham: product.idSanPham, tenBienThe: "Mặc định" },
     })
     const variant = existingVariant
       ? await db.bienThe.update({
           where: { idBienThe: existingVariant.idBienThe },
-          data: { gia: draft.vnd, anh: variantImage },
+          data: { gia: draft.vnd, anh: variantImage, ...shippingPackage },
         })
       : await db.bienThe.create({
           data: {
@@ -569,6 +625,7 @@ async function main() {
             anh: variantImage,
             gia: draft.vnd,
             tonKho: 100,
+            ...shippingPackage,
           },
         })
     // Sản phẩm đổi cửa hàng giữa hai lần import: bỏ liên kết danh mục shop cũ.
@@ -600,16 +657,22 @@ async function main() {
       productId: product.idSanPham,
       variantId: variant.idBienThe,
       storeId: store.idCuaHang,
-      title: draft.title,
+      title: name,
       price: draft.vnd,
     })
     if (products.size === 1 || products.size % 100 === 0)
       console.log(`[metadata] Đã lưu ${products.size}/${drafts.size} sản phẩm`)
   }
   console.log(`[metadata] Hoàn tất: lưu ${products.size} sản phẩm nội thất`)
+  const removedCategories = await removeEmptyImportedCategories()
+  console.log(
+    `[categories] Xóa ${removedCategories} danh mục cũ của importer không còn sản phẩm`
+  )
   let reviewCount = 0
   let reviewRowsRead = 0
   const missingAsins = new Set<string>()
+  const quota = reviewQuota(maxReviewsPerProduct)
+  let skippedOverQuota = 0
   // Chế độ chỉ sản phẩm (AMAZON_IMPORT_REVIEWS=false) bỏ qua toàn bộ pha review.
   const reviewRecords: AsyncIterable<AmazonRecord> | AmazonRecord[] =
     importReviews ? records(reviewsSource!) : []
@@ -644,6 +707,15 @@ async function main() {
     const variantId = product?.variantId
     if (!product || !variantId) {
       missingAsins.add(asin)
+      continue
+    }
+    if (!quota.known(asin))
+      quota.start(
+        asin,
+        await db.danhGia.count({ where: { idBienThe: variantId } })
+      )
+    if (quota.full(asin)) {
+      skippedOverQuota++
       continue
     }
     const when = parseReviewTime(record)
@@ -709,6 +781,7 @@ async function main() {
         },
       })
     })
+    quota.add(asin)
     reviewCount++
     if (reviewCount === 1 || reviewCount % 100 === 0)
       console.log(
@@ -738,6 +811,9 @@ async function main() {
         nodeEnv,
         metadataLimit: metadataLimit ?? "unlimited",
         reviewLimit: reviewLimit ?? "unlimited",
+        maxReviewsPerProduct: maxReviewsPerProduct ?? "unlimited",
+        skippedOverQuota,
+        removedCategories,
         metadataCount,
         reviewCount,
         products: products.size,

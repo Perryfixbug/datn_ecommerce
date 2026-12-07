@@ -100,8 +100,11 @@ describe("tiện ích form sản phẩm", () => {
     expect(parseWeightKg("1 2")).toBe(12000)
     expect(parseWeightKg("0,001")).toBe(1)
     expect(parseWeightKg(",25")).toBe(250)
-    expect(parseWeightKg("50")).toBe(shop.productsAddVariantBodyWeightGramsMax)
-    expect(parseWeightKg("50,001")).toBeNull()
+    expect(parseWeightKg("60")).toBe(60000)
+    expect(parseWeightKg("1000")).toBe(
+      shop.productsAddVariantBodyWeightGramsMax
+    )
+    expect(parseWeightKg("1000,001")).toBeNull()
     expect(parseWeightKg("0")).toBeNull()
     expect(parseWeightKg("0,0004")).toBeNull()
     expect(parseWeightKg("-1")).toBeNull()
@@ -110,11 +113,12 @@ describe("tiện ích form sản phẩm", () => {
     expect(parseWeightKg("")).toBeNull()
   })
 
-  it("đọc cạnh kiện hàng là số nguyên 1–200 cm", () => {
+  it("đọc cạnh kiện hàng là số nguyên 1–1.000 cm", () => {
     expect(parseSideCm(" 120 ")).toBe(120)
     expect(parseSideCm("1")).toBe(1)
-    expect(parseSideCm("200")).toBe(shop.productsAddVariantBodyLengthCmMax)
-    expect(parseSideCm("201")).toBeNull()
+    expect(parseSideCm("250")).toBe(250)
+    expect(parseSideCm("1000")).toBe(shop.productsAddVariantBodyLengthCmMax)
+    expect(parseSideCm("1001")).toBeNull()
     expect(parseSideCm("0")).toBeNull()
     expect(parseSideCm("12,5")).toBeNull()
     expect(parseSideCm("")).toBeNull()
@@ -160,9 +164,9 @@ describe("productFormSchema", () => {
     const values = validForm()
     values.variants[0] = {
       ...values.variants[0]!,
-      weightKg: "60",
+      weightKg: "1001",
       lengthCm: "",
-      widthCm: "201",
+      widthCm: "1001",
       heightCm: "1,5",
     }
     const errors = issues(values)
@@ -371,10 +375,10 @@ describe("toVariantUpdate", () => {
     expect(
       toVariantUpdate(variant, {
         ...same,
-        weightKg: "51",
+        weightKg: "1001",
         lengthCm: "",
         widthCm: "0",
-        heightCm: "201",
+        heightCm: "1001",
       })
     ).toEqual({
       ok: false,

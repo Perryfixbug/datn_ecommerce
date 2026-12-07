@@ -6,10 +6,17 @@ import {
   cleanText,
   imageUrls,
   isFurniture,
+  measurementSpecs,
+  packageFromMeasurements,
+  parseCategoryOverrides,
+  parseTitleOverrides,
   parseUsdPrice,
+  productMeasurements,
+  reviewQuota,
   reviewerName,
   reviewText,
   seedStoreProfile,
+  toMetricText,
   truncate,
   usdToVnd,
 } from "../scripts/amazon-import-values.js"
@@ -175,5 +182,120 @@ describe("Amazon import values", () => {
     )
     expect(new Set(names).size).toBe(80)
     expect(() => seedStoreProfile(0, [])).toThrow()
+  })
+
+  it("caps reviews per product, counting reviews from earlier runs", () => {
+    const quota = reviewQuota(3)
+    expect(quota.known("A")).toBe(false)
+    quota.start("A", 2)
+    quota.start("A", 0)
+    expect(quota.known("A")).toBe(true)
+    expect(quota.full("A")).toBe(false)
+    quota.add("A")
+    expect(quota.full("A")).toBe(true)
+    quota.start("B", 0)
+    expect(quota.full("B")).toBe(false)
+  })
+
+  it("does not cap reviews when no per-product limit is set", () => {
+    const quota = reviewQuota(undefined)
+    quota.start("A", 10_000)
+    expect(quota.full("A")).toBe(false)
+  })
+
+  it("reads Vietnamese title overrides by ASIN", () => {
+    const titles = parseTitleOverrides({ B001: "  Ghế sofa vải 3 chỗ  " })
+    expect(titles.get("B001")).toBe("Ghế sofa vải 3 chỗ")
+  })
+
+  it("rejects malformed Vietnamese title files", () => {
+    expect(() => parseTitleOverrides([])).toThrow()
+    expect(() => parseTitleOverrides({ B001: "" })).toThrow()
+    expect(() => parseTitleOverrides({ B001: 3 })).toThrow()
+    expect(() => parseTitleOverrides({ B001: "x".repeat(201) })).toThrow()
+  })
+
+  it("reads room > type category overrides by ASIN", () => {
+    const paths = parseCategoryOverrides({ B001: "Phòng khách > Bàn trà" })
+    expect(paths.get("B001")).toEqual(["Phòng khách", "Bàn trà"])
+  })
+
+  it("rejects category overrides that are not exactly room > type", () => {
+    expect(() => parseCategoryOverrides({ B001: "Bàn trà" })).toThrow()
+    expect(() => parseCategoryOverrides({ B001: "A > B > C" })).toThrow()
+    expect(() => parseCategoryOverrides({ B001: "Phòng khách > " })).toThrow()
+    expect(() => parseCategoryOverrides(null)).toThrow()
+  })
+
+  it("converts US units in text to metric", () => {
+    expect(toMetricText("Chân đế loa 24 inch")).toBe("Chân đế loa 61 cm")
+    expect(toMetricText("Bình phong 71 x 70 inch")).toBe(
+      "Bình phong 180 x 178 cm"
+    )
+    expect(toMetricText("Xe đẩy 32,5 inch")).toBe("Xe đẩy 83 cm")
+    expect(toMetricText("Bàn đứng 35-49 inch")).toBe("Bàn đứng 89-124 cm")
+    expect(toMetricText("Kệ 34-1/2 inch, dày 1/2 inch")).toBe(
+      "Kệ 88 cm, dày 1,3 cm"
+    )
+    expect(toMetricText('TV up to 60" wide')).toBe("TV up to 152 cm wide")
+    expect(toMetricText("Bàn gấp 4 feet, cao 7 ft")).toBe(
+      "Bàn gấp 1,2 m, cao 2,1 m"
+    )
+    expect(toMetricText("holds 50 lbs and 12 oz; rated 1,000 pounds")).toBe(
+      "holds 23 kg and 340 g; rated 454 kg"
+    )
+    expect(toMetricText("Giường cỡ Queen")).toBe("Giường cỡ Queen")
+  })
+
+  it("reads dimensions and weight from the Amazon spec table", () => {
+    const measurements = productMeasurements({
+      tech1:
+        "<tr><th class=x> Item Weight </th><td> 18.74 pounds </td></tr>" +
+        "<tr><th>Product Dimensions</th><td>21.6 x 21.6 x 36.6 inches</td></tr>",
+    })
+    expect(measurementSpecs(measurements)).toEqual([
+      { name: "Kích thước", value: "55 x 55 x 93 cm" },
+      { name: "Khối lượng", value: "8,5 kg" },
+    ])
+    expect(packageFromMeasurements(measurements)).toEqual({
+      khoiLuong: 8500,
+      chieuDai: 93,
+      chieuRong: 55,
+      chieuCao: 55,
+    })
+    expect(
+      productMeasurements({
+        details: {
+          "Product Dimensions:": "19.8 x 15.7 x 25.7 inches ; 22 pounds",
+        },
+      }).weightKg
+    ).toBeCloseTo(9.98, 2)
+    expect(
+      productMeasurements({
+        tech1:
+          "<tr><th>Assembled Width</th><td>55 centimeters</td></tr>" +
+          "<tr><th>Assembled Height</th><td>93 centimeters</td></tr>" +
+          "<tr><th>Assembled Length</th><td>55 centimeters</td></tr>",
+      }).dimensionsCm
+    ).toEqual([55, 55, 93])
+  })
+
+  it("keeps real package sizes within the DB bounds and skips missing ones", () => {
+    expect(
+      packageFromMeasurements({ dimensionsCm: [250, 90, 80], weightKg: 70 })
+    ).toEqual({ khoiLuong: 70000, chieuDai: 250, chieuRong: 90, chieuCao: 80 })
+    expect(
+      packageFromMeasurements({ dimensionsCm: [1200, 90, 0.2], weightKg: 2000 })
+    ).toEqual({
+      khoiLuong: 1_000_000,
+      chieuDai: 1000,
+      chieuRong: 90,
+      chieuCao: 1,
+    })
+    expect(packageFromMeasurements({ dimensionsCm: [50, 50, 50] })).toBe(
+      undefined
+    )
+    expect(packageFromMeasurements({ weightKg: 5 })).toBe(undefined)
+    expect(measurementSpecs({})).toEqual([])
   })
 })

@@ -190,7 +190,8 @@
       "notEnoughData": "Not enough data",
       "storeProducts": "From this store",
       "suggestions": "You may also like",
-      "more": "See more"
+      "more": "See more",
+      "less": "Show less"
     },
     "store": {
       "unavailableTitle": "Store unavailable",

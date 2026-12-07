@@ -331,3 +331,262 @@ export function seedStoreProfile(index: number, provinces: Province[]) {
     openedAt: opened,
   }
 }
+
+// Hạn mức đánh giá mỗi sản phẩm: file review xếp theo ASIN nên nếu chỉ giới hạn
+// tổng số, vài sản phẩm đầu file chiếm hết hạn mức và phần còn lại không có
+// đánh giá nào (lệch độ phổ biến của gợi ý). `max` không đặt thì không giới hạn.
+export function reviewQuota(max: number | undefined) {
+  const counts = new Map<string, number>()
+  return {
+    // Đã biết số đánh giá sẵn có trong database của sản phẩm này chưa.
+    known: (key: string) => counts.has(key),
+    // Ghi nhận số đánh giá sẵn có (lần chạy trước) trước khi thêm mới.
+    start: (key: string, existing: number) => {
+      if (!counts.has(key)) counts.set(key, existing)
+    },
+    full: (key: string) => max !== undefined && (counts.get(key) ?? 0) >= max,
+    add: (key: string) => counts.set(key, (counts.get(key) ?? 0) + 1),
+  }
+}
+
+// Đọc file tên tiếng Việt `{ "<asin>": "<tên>" }`; tên phải vừa cột
+// tenSanPham (200 ký tự) và không rỗng, sai thì dừng import thay vì ghi tên hỏng.
+export function parseTitleOverrides(value: unknown) {
+  if (!value || typeof value !== "object" || Array.isArray(value))
+    throw new Error("File tên tiếng Việt phải là object { asin: tên }")
+  const titles = new Map<string, string>()
+  for (const [asin, raw] of Object.entries(value)) {
+    const title = typeof raw === "string" ? cleanText(raw) : ""
+    if (!asin.trim() || !title || title.length > 200)
+      throw new Error(`Tên tiếng Việt không hợp lệ cho ASIN ${asin}`)
+    titles.set(asin.trim(), title)
+  }
+  return titles
+}
+
+// Đọc file danh mục theo ASIN `{ "<asin>": "<phòng> > <loại>" }` thành đường
+// dẫn [phòng, loại]; tên phải vừa cột tenDanhMuc (100 ký tự).
+export function parseCategoryOverrides(value: unknown) {
+  if (!value || typeof value !== "object" || Array.isArray(value))
+    throw new Error(
+      "File danh mục theo ASIN phải là object { asin: đường dẫn }"
+    )
+  const paths = new Map<string, string[]>()
+  for (const [asin, raw] of Object.entries(value)) {
+    const path =
+      typeof raw === "string" ? raw.split(">").map((part) => part.trim()) : []
+    if (
+      !asin.trim() ||
+      path.length !== 2 ||
+      path.some((name) => !name || name.length > 100)
+    )
+      throw new Error(`Danh mục không hợp lệ cho ASIN ${asin}`)
+    paths.set(asin.trim(), path)
+  }
+  return paths
+}
+
+// ---------- Đổi đơn vị Mỹ (inch, ft, lb, oz) sang hệ mét ----------
+
+const QTY = String.raw`(?:\d+(?:[.,]\d+)?(?:[- ]\d+\/\d+)?|\d+\/\d+)`
+const UNITS = {
+  inch: String.raw`(?:\s*(?:inch(?:es)?\b|in\.)|")`,
+  foot: String.raw`\s*(?:ft\.?|feet|foot)\b`,
+  pound: String.raw`\s*(?:lbs?\.?|pounds?)\b`,
+  ounce: String.raw`\s*(?:oz\.?|ounces?)\b`,
+}
+
+/** "34-1/2" → 34,5; "1/2" → 0,5; "32,5" → 32,5; "1,000" → 1000. */
+export function parseQuantity(value: string): number {
+  const text = value.trim()
+  const fraction = /^(?:(\d+(?:[.,]\d+)?)[- ])?(\d+)\/(\d+)$/.exec(text)
+  if (fraction) {
+    const whole = fraction[1] ? parseQuantity(fraction[1]) : 0
+    return whole + Number(fraction[2]) / Number(fraction[3])
+  }
+  // Dấu phẩy + đúng 3 chữ số là phân cách hàng nghìn, còn lại là thập phân.
+  const normalized = /,\d{3}$/.test(text)
+    ? text.replace(",", "")
+    : text.replace(",", ".")
+  return Number(normalized)
+}
+
+function formatNumber(value: number, digits: number) {
+  const rounded = Number(value.toFixed(digits))
+  return String(rounded).replace(".", ",")
+}
+
+function formatCm(inches: number) {
+  const cm = inches * 2.54
+  return formatNumber(cm, cm < 10 ? 1 : 0)
+}
+
+/**
+ * Đổi số đo kiểu Mỹ trong văn bản sang hệ mét: inch (kể cả "60\"", dải
+ * "35-49 inch", kích thước "24 x 18 inch") → cm; ft → m; lb → kg; oz → g.
+ */
+export function toMetricText(text: string) {
+  const dims = new RegExp(
+    String.raw`(${QTY})((?:\s*[x×X]\s*${QTY}){1,2})${UNITS.inch}`,
+    "g"
+  )
+  const range = (unit: string) =>
+    new RegExp(String.raw`(${QTY})(?:\s*-\s*(${QTY}))?${unit}`, "gi")
+  return text
+    .replace(dims, (_, first: string, rest: string) => {
+      const parts = [first, ...rest.split(/[x×X]/).slice(1)]
+      return `${parts.map((part) => formatCm(parseQuantity(part))).join(" x ")} cm`
+    })
+    .replace(range(UNITS.inch), (_, a: string, b?: string) =>
+      b
+        ? `${formatCm(parseQuantity(a))}-${formatCm(parseQuantity(b))} cm`
+        : `${formatCm(parseQuantity(a))} cm`
+    )
+    .replace(range(UNITS.foot), (_, a: string, b?: string) => {
+      const m = (value: string) =>
+        formatNumber(parseQuantity(value) * 0.3048, 1)
+      return b ? `${m(a)}-${m(b)} m` : `${m(a)} m`
+    })
+    .replace(range(UNITS.pound), (_, a: string, b?: string) => {
+      const kg = (value: string) => {
+        const v = parseQuantity(value) * 0.45359237
+        return formatNumber(v, v < 10 ? 1 : 0)
+      }
+      return b ? `${kg(a)}-${kg(b)} kg` : `${kg(a)} kg`
+    })
+    .replace(range(UNITS.ounce), (_, a: string, b?: string) => {
+      const g = (value: string) =>
+        formatNumber(parseQuantity(value) * 28.349523125, 0)
+      return b ? `${g(a)}-${g(b)} g` : `${g(a)} g`
+    })
+}
+
+type Measurements = {
+  /** Kích thước sản phẩm (cm), theo thứ tự trong nguồn. */
+  dimensionsCm?: number[]
+  /** Kích thước kiện hàng (cm). */
+  packageCm?: number[]
+  weightKg?: number
+}
+
+function cleanCell(value: string) {
+  return value
+    .replace(/<[^>]+>/g, " ")
+    .replace(/&nbsp;/g, " ")
+    .replace(/\s+/g, " ")
+    .trim()
+}
+
+/** Bảng thông số Amazon: cột `tech1`/`tech2` (HTML) và `details` (object). */
+function specRows(record: AmazonRecord) {
+  const rows = new Map<string, string>()
+  for (const field of [record.tech1, record.tech2]) {
+    if (typeof field !== "string") continue
+    for (const [, th, td] of field.matchAll(
+      /<th[^>]*>([\s\S]*?)<\/th>\s*<td[^>]*>([\s\S]*?)<\/td>/g
+    )) {
+      const key = cleanCell(th!).replace(/:$/, "").toLowerCase()
+      if (key && !rows.has(key)) rows.set(key, cleanCell(td!))
+    }
+  }
+  if (record.details && typeof record.details === "object")
+    for (const [key, value] of Object.entries(record.details)) {
+      const name = key.trim().replace(/:$/, "").toLowerCase()
+      if (typeof value === "string" && name && !rows.has(name))
+        rows.set(name, value.trim())
+    }
+  return rows
+}
+
+function dimensionsIn(value: string | undefined) {
+  if (!value) return undefined
+  const match = new RegExp(
+    String.raw`(${QTY})\s*[x×X]\s*(${QTY})\s*[x×X]\s*(${QTY})\s*(inch|in\b|"|cm|centimet)`,
+    "i"
+  ).exec(value)
+  if (!match) return undefined
+  const factor = /^c/i.test(match[4]!) ? 1 : 2.54
+  const sides = [match[1]!, match[2]!, match[3]!].map(
+    (side) => parseQuantity(side) * factor
+  )
+  return sides.every((side) => side > 0) ? sides : undefined
+}
+
+function weightIn(value: string | undefined) {
+  if (!value) return undefined
+  const match = new RegExp(
+    String.raw`(${QTY})\s*(pounds?|lbs?|ounces?|oz|kilograms?|kg|grams?|g)\b`,
+    "i"
+  ).exec(value)
+  if (!match) return undefined
+  const amount = parseQuantity(match[1]!)
+  const unit = match[2]!.toLowerCase()
+  const kg =
+    unit.startsWith("p") || unit.startsWith("lb")
+      ? amount * 0.45359237
+      : unit.startsWith("o")
+        ? amount * 0.028349523125
+        : unit.startsWith("k")
+          ? amount
+          : amount / 1000
+  return kg > 0 ? kg : undefined
+}
+
+/** Kích thước và khối lượng từ bảng thông số Amazon (đơn vị gốc inch/lb). */
+export function productMeasurements(record: AmazonRecord): Measurements {
+  const rows = specRows(record)
+  const assembled = ["assembled length", "assembled width", "assembled height"]
+    .map((key) => rows.get(key))
+    .map((value) => (value ? /([\d.,]+)\s*centimet/i.exec(value) : null))
+  const dimensionsCm =
+    dimensionsIn(rows.get("product dimensions")) ??
+    (assembled.every(Boolean)
+      ? assembled.map((match) => parseQuantity(match![1]!))
+      : undefined)
+  return {
+    dimensionsCm,
+    packageCm: dimensionsIn(rows.get("package dimensions")),
+    weightKg:
+      weightIn(rows.get("item weight")) ??
+      weightIn(rows.get("weight")) ??
+      // "Product Dimensions" đôi khi kèm khối lượng: "19.8 x 15.7 x 25.7 inches ; 22 pounds".
+      weightIn(rows.get("product dimensions")?.split(";")[1]) ??
+      weightIn(rows.get("shipping weight")),
+  }
+}
+
+/** Thông số hiển thị trên trang sản phẩm, đã đổi sang cm và kg. */
+export function measurementSpecs(measurements: Measurements) {
+  const specs: { name: string; value: string }[] = []
+  if (measurements.dimensionsCm)
+    specs.push({
+      name: "Kích thước",
+      value: `${measurements.dimensionsCm.map((cm) => formatNumber(cm, cm < 10 ? 1 : 0)).join(" x ")} cm`,
+    })
+  if (measurements.weightKg)
+    specs.push({
+      name: "Khối lượng",
+      value: `${formatNumber(measurements.weightKg, measurements.weightKg < 10 ? 1 : 0)} kg`,
+    })
+  return specs
+}
+
+/**
+ * Kiện hàng để tính phí vận chuyển (gram, cm), kẹp theo ràng buộc của BienThe
+ * (1–1.000.000 g, mỗi cạnh 1–1.000 cm). Thiếu số đo thì trả undefined để giữ mặc định.
+ */
+export function packageFromMeasurements(measurements: Measurements) {
+  const sides = measurements.packageCm ?? measurements.dimensionsCm
+  if (!sides || !measurements.weightKg) return undefined
+  const clamp = (value: number, max: number) =>
+    Math.min(max, Math.max(1, Math.round(value)))
+  const [chieuDai, chieuRong, chieuCao] = [...sides]
+    .sort((a, b) => b - a)
+    .map((side) => clamp(side, 1000))
+  return {
+    khoiLuong: clamp(measurements.weightKg * 1000, 1_000_000),
+    chieuDai: chieuDai!,
+    chieuRong: chieuRong!,
+    chieuCao: chieuCao!,
+  }
+}

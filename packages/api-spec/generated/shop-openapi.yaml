@@ -11429,8 +11429,8 @@ components:
       type: integer
       format: int32
       minimum: 1
-      maximum: 200
-      description: Một cạnh kiện hàng đã đóng gói (cm); tối đa 200 cm theo API tạo đơn GHN.
+      maximum: 1000
+      description: Một cạnh kiện hàng đã đóng gói (cm); tối đa 10 m để chặn nhập nhầm. Vượt 200 cm thì khi gửi GHN chỉ khai mức tối đa GHN nhận.
     SellerProducts.Price:
       type: string
       pattern: ^(0|[1-9][0-9]{0,14})$
@@ -11714,8 +11714,8 @@ components:
       type: integer
       format: int32
       minimum: 1
-      maximum: 50000
-      description: Khối lượng một sản phẩm đã đóng gói (gram) để tính phí GHN; tối đa 50 kg theo API tạo đơn GHN.
+      maximum: 1000000
+      description: Khối lượng một sản phẩm đã đóng gói (gram); tối đa 1 tấn để chặn nhập nhầm. Vượt 50 kg thì khi gửi GHN chỉ khai mức tối đa GHN nhận.
     SellerProducts.WholesalePricing:
       type: object
       required:
