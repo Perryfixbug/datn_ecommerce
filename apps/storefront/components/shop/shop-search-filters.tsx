@@ -6,9 +6,9 @@ import {
 } from "@shared/api-client/shop"
 import { AnhaSelect } from "@shared/ui/components/anha-select"
 import { useTranslations } from "next-intl"
-import { categorySlugIndex } from "@shared/ui/lib/public-refs"
 import { useMemo, useState, type FormEvent } from "react"
 import { Link, useRouter } from "@/i18n/navigation"
+import { categoryTree } from "./category-tree"
 import {
   CATEGORY_PARAM,
   filtersToQuery,
@@ -59,17 +59,14 @@ export function ShopSearchFilters({ filters }: { filters: CatalogFilters }) {
     router.push({ pathname: "/search", query: filtersToQuery(next) })
   }
 
-  // Giá trị chọn là slug danh mục (tham số URL), không phải id.
-  const slugs = useMemo(
-    () => categorySlugIndex(categories.data?.items ?? []).slugById,
+  // Giá trị chọn là slug danh mục (tham số URL), không phải id. Lọc tách hai
+  // ô: phòng (danh mục cha) rồi loại sản phẩm thuộc phòng đó.
+  const tree = useMemo(
+    () => categoryTree(categories.data?.items ?? []),
     [categories.data]
   )
-  const slugOf = (id: string) => slugs.get(id) ?? ""
-  const topCategories = (categories.data?.items ?? []).filter(
-    (item) => item.parentId == null
-  )
-  const childrenOf = (id: string) =>
-    (categories.data?.items ?? []).filter((item) => item.parentId === id)
+  const picked = tree.selection(draft.category)
+  const types = tree.typesOfRoom(picked.room)
 
   return (
     <form
@@ -80,32 +77,52 @@ export function ShopSearchFilters({ filters }: { filters: CatalogFilters }) {
     >
       <h2 className="text-base font-semibold text-[#252821]">{t("filters")}</h2>
       {!stores && (
-        <label className={label}>
-          {t("category")}
-          <AnhaSelect
-            className={field}
-            value={draft.category}
-            disabled={!categories.isSuccess}
-            onValueChange={(next) =>
-              setDraft((d) => ({ ...d, category: next }))
-            }
-            options={[
-              {
-                value: "",
-                label: categories.isError
-                  ? t("categoriesUnavailable")
-                  : t("allCategories"),
-              },
-              ...topCategories.flatMap((category) => [
-                { value: slugOf(category.categoryId), label: category.name },
-                ...childrenOf(category.categoryId).map((child) => ({
-                  value: slugOf(child.categoryId),
-                  label: `— ${child.name}`,
+        <>
+          <label className={label}>
+            {t("room")}
+            <AnhaSelect
+              className={field}
+              value={picked.room}
+              disabled={!categories.isSuccess}
+              onValueChange={(next) =>
+                setDraft((d) => ({ ...d, category: next }))
+              }
+              options={[
+                {
+                  value: "",
+                  label: categories.isError
+                    ? t("categoriesUnavailable")
+                    : t("allCategories"),
+                },
+                ...tree.roots.map((room) => ({
+                  value: tree.slugOf(room.categoryId),
+                  label: room.name,
                 })),
-              ]),
-            ]}
-          />
-        </label>
+              ]}
+            />
+          </label>
+          <label className={label}>
+            {t("productType")}
+            <AnhaSelect
+              className={field}
+              value={picked.type}
+              disabled={!picked.room || types.length === 0}
+              onValueChange={(next) =>
+                setDraft((d) => ({ ...d, category: next || picked.room }))
+              }
+              options={[
+                {
+                  value: "",
+                  label: picked.room ? t("allTypes") : t("pickRoomFirst"),
+                },
+                ...types.map((type) => ({
+                  value: tree.slugOf(type.categoryId),
+                  label: type.name,
+                })),
+              ]}
+            />
+          </label>
+        </>
       )}
       <label className={label}>
         {t("province")}
