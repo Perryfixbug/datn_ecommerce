@@ -11,6 +11,7 @@ import type {
 
 export type ProductPage = Awaited<ReturnType<typeof publicProductsListProducts>>
 export type ProductCard = ProductPage["items"][number]
+export type ProductFacets = NonNullable<ProductPage["facets"]>
 export type ProductDetail = Awaited<
   ReturnType<typeof publicProductsGetProductDetail>
 >

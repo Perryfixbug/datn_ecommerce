@@ -45,6 +45,10 @@ export type ProductListInput = {
   minPrice?: string
   maxPrice?: string
   stockStatus: StockFilter
+  /** Điểm trung bình tối thiểu (1–5); sản phẩm chưa có đánh giá bị loại. */
+  minRating?: number
+  /** "true": kèm số đếm theo danh mục sàn và mức sao cho bộ lọc. */
+  facets?: "true" | "false"
   sort: Sort
   cursor?: string
   limit: number
@@ -148,7 +152,10 @@ export class ShopCatalogService {
       ...publicStoreWhere,
       ...(input.provinceCode ? provinceWhere(input.provinceCode) : {}),
     }
-    const { cursor, limit, ...scope } = input
+    // facets chỉ thêm số đếm, không đổi kết quả: bỏ khỏi dấu vân tay để cursor
+    // của trang đầu (có facets) dùng tiếp được cho các trang sau.
+    const { cursor, limit, facets, ...scope } = input
+    const wantFacets = facets === "true"
     const print = fingerprint({
       ...scope,
       q: input.q === undefined ? undefined : normalizeText(input.q),
@@ -160,10 +167,12 @@ export class ShopCatalogService {
       cuaHang: store,
       idCuaHang: input.storeId,
     }
-    if (input.categoryId)
-      where.idDanhMuc = {
-        in: await this.categoryBranch(BigInt(input.categoryId)),
-      }
+    const branch = input.categoryId
+      ? new Set(await this.categoryBranch(BigInt(input.categoryId)))
+      : null
+    // Số đếm theo danh mục áp mọi bộ lọc trừ danh mục, nên khi cần facets thì
+    // lọc danh mục trong bộ nhớ thay vì trong DB.
+    if (branch && !wantFacets) where.idDanhMuc = { in: [...branch] }
     if (input.shopCategoryIds)
       where.danhSachChiTietDanhMuc = {
         some: { idDanhMucShop: { in: input.shopCategoryIds } },
@@ -172,6 +181,7 @@ export class ShopCatalogService {
       where,
       select: {
         idSanPham: true,
+        idDanhMuc: true,
         tenSanPham: true,
         createdAt: true,
         danhSachBienThe: {
@@ -184,7 +194,7 @@ export class ShopCatalogService {
       input.minPrice === undefined ? undefined : BigInt(input.minPrice)
     const max =
       input.maxPrice === undefined ? undefined : BigInt(input.maxPrice)
-    const ranked = rows.flatMap((row) => {
+    const base = rows.flatMap((row) => {
       const range = priceRange(row.danhSachBienThe)
       if (input.stockStatus === "ConHang" && range.stock <= 0) return []
       if (input.stockStatus === "HetHang" && range.stock > 0) return []
@@ -192,6 +202,21 @@ export class ShopCatalogService {
       if (max !== undefined && range.min > max) return []
       const score = input.q ? relevanceScore(row.tenSanPham, input.q) : 1
       if (score <= 0) return []
+      return [{ row, range, score }]
+    })
+    const ratings =
+      wantFacets || input.minRating !== undefined
+        ? await this.reviewStats(base.map(({ row }) => row.idSanPham))
+        : new Map<bigint, { ratingAverage: number | null }>()
+    const meetsRating = (id: bigint, least: number | undefined) => {
+      if (least === undefined) return true
+      const average = ratings.get(id)?.ratingAverage
+      return average != null && average >= least
+    }
+    const inCategory = (category: bigint) => !branch || branch.has(category)
+    const ranked = base.flatMap(({ row, range, score }) => {
+      if (!inCategory(row.idDanhMuc)) return []
+      if (!meetsRating(row.idSanPham, input.minRating)) return []
       const key =
         input.sort === "relevance"
           ? BigInt(score)
@@ -206,7 +231,51 @@ export class ShopCatalogService {
       nextCursor: result.nextCursor,
       total: result.total,
       items: await this.cards(result.page.map((item) => item.id)),
+      ...(wantFacets && {
+        facets: {
+          categories: await this.categoryFacets(
+            base
+              .filter(({ row }) => meetsRating(row.idSanPham, input.minRating))
+              .map(({ row }) => row.idDanhMuc)
+          ),
+          ratings: [5, 4, 3, 2, 1].map((least) => ({
+            minRating: least,
+            count: base.filter(
+              ({ row }) =>
+                inCategory(row.idDanhMuc) && meetsRating(row.idSanPham, least)
+            ).length,
+          })),
+        },
+      }),
     }
+  }
+
+  /** Số sản phẩm theo danh mục sàn, cộng dồn lên các danh mục cha. */
+  private async categoryFacets(categoryOfEach: bigint[]) {
+    if (!categoryOfEach.length) return []
+    const rows = await this.db.danhMuc.findMany({
+      select: { idDanhMuc: true, idDanhMucCha: true },
+    })
+    const parentOf = new Map(
+      rows.map((row) => [row.idDanhMuc, row.idDanhMucCha])
+    )
+    const counts = new Map<bigint, number>()
+    for (const category of categoryOfEach) {
+      const seen = new Set<bigint>()
+      // Chặn vòng lặp khi dữ liệu cha-con lỗi.
+      for (
+        let node: bigint | null | undefined = category;
+        node != null && !seen.has(node);
+        node = parentOf.get(node)
+      ) {
+        seen.add(node)
+        counts.set(node, (counts.get(node) ?? 0) + 1)
+      }
+    }
+    return [...counts].map(([id, count]) => ({
+      categoryId: id.toString(),
+      count,
+    }))
   }
 
   /** Thẻ sản phẩm theo đúng thứ tự ids; id không còn công khai bị bỏ qua. */

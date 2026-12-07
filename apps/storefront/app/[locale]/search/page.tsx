@@ -45,11 +45,18 @@ export default async function SearchPage({
     filters.tab === "stores" && stores
       ? loadCatalog((options) => catalogSearchSearchStores(stores, options))
       : null,
+    // Trang đầu xin kèm số đếm cho bộ lọc; các trang tải thêm thì không.
     filters.tab === "products"
       ? loadCatalog((options) =>
           source.kind === "search"
-            ? catalogSearchSearchProducts(source.params, options)
-            : publicProductsListProducts(source.params, options)
+            ? catalogSearchSearchProducts(
+                { ...source.params, facets: "true" },
+                options
+              )
+            : publicProductsListProducts(
+                { ...source.params, facets: "true" },
+                options
+              )
         )
       : null,
   ])
@@ -98,7 +105,15 @@ export default async function SearchPage({
           </nav>
         )}
         <div className="mt-6 grid items-start gap-6 lg:grid-cols-[260px_minmax(0,1fr)]">
-          <ShopSearchFilters key={JSON.stringify(filters)} filters={filters} />
+          <ShopSearchFilters
+            key={JSON.stringify(filters)}
+            filters={filters}
+            facets={
+              productResult?.status === "ready"
+                ? (productResult.data.facets ?? null)
+                : null
+            }
+          />
           <div>
             {filters.tab === "stores" && stores ? (
               storeResult?.status === "unavailable" ? (

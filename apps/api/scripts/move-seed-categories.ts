@@ -20,6 +20,29 @@ if (!dbUrl) throw new Error("DATABASE_URL chưa được cấu hình")
 const apply = process.argv.includes("--apply")
 // Nhân viên seed tạo 7 danh mục gốc cũ (Bàn, Ghế, Tủ, Sofa, Đèn, Kệ, Thảm).
 const SEED_STAFF_ID = 900000000001n
+// id cố định do seed gán (seed.ts: 301, 302; seed-catalog.ts: 1001… theo thứ
+// tự catalog). DB cũ có thể đã đổi maSanPham sang mã công khai "SP…", nên tìm
+// theo id trước rồi mới theo mã.
+const SEED_PRODUCT_IDS: Record<string, bigint> = {
+  DEMOBAN01: 900000000301n,
+  DEMOGHE01: 900000000302n,
+  DMSOFAMAY: 900000001001n,
+  DMGHENEP: 900000001002n,
+  DMBANTRASOI: 900000001003n,
+  DMDENSUONG: 900000001004n,
+  DMKETANG: 900000001005n,
+  DMTHAMVAN: 900000001006n,
+  DMGHEANCONG: 900000001007n,
+  DMTUTHAPMOC: 900000001008n,
+  DMSOFAGOCLUA: 900000001009n,
+  DMBANANTRON: 900000001010n,
+  DMGHEBANHOM: 900000001011n,
+  DMDENBANNANG: 900000001012n,
+  DMKESACHTHEM: 900000001013n,
+  DMBANPHUNAU: 900000001014n,
+  DMGHEDONDEM: 900000001015n,
+  DMTUDAUGIUONG: 900000001016n,
+}
 
 const db = new PrismaClient({
   adapter: new PrismaPg({ connectionString: dbUrl }),
@@ -32,13 +55,20 @@ async function main() {
   if (!staff) throw new Error("Không có nhân viên seed; DB chưa chạy seed")
   let moved = 0
   for (const [code, path] of Object.entries(SEED_PRODUCT_CATEGORY)) {
-    const product = await db.sanPham.findUnique({
-      where: { maSanPham: code },
+    const id = SEED_PRODUCT_IDS[code]
+    const product = await db.sanPham.findFirst({
+      where: {
+        OR: [...(id ? [{ idSanPham: id }] : []), { maSanPham: code }],
+        amazonAsin: null,
+      },
       include: { danhMuc: true },
     })
-    if (!product) continue
+    if (!product) {
+      console.log(`${code}: không có trong DB, bỏ qua`)
+      continue
+    }
     console.log(
-      `${code}: ${product.danhMuc.tenDanhMuc} → ${path.join(" > ")}${apply ? "" : " (chưa ghi)"}`
+      `${code} (${product.maSanPham}, ${product.tenSanPham}): ${product.danhMuc.tenDanhMuc} → ${path.join(" > ")}${apply ? "" : " (chưa ghi)"}`
     )
     if (!apply) continue
     const idDanhMuc = await ensureCategoryPath(db, SEED_STAFF_ID, path)
