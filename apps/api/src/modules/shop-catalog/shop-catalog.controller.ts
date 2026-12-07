@@ -43,11 +43,31 @@ function integerQuery<T extends z.ZodType<number>>(schema: T) {
   )
 }
 
+/** Như integerQuery nhưng cho tham số không bắt buộc, không có mặc định. */
+function optionalIntegerQuery<T extends z.ZodType<number | undefined>>(
+  schema: T
+) {
+  return z.preprocess(
+    (value) =>
+      typeof value === "string" && /^\d+$/.test(value) ? Number(value) : value,
+    schema.refine(
+      (value) => value === undefined || Number.isInteger(value),
+      "Phải là số nguyên"
+    )
+  )
+}
+
 const listQuery = PublicProductsListProductsQueryParams.strict().extend({
   limit: integerQuery(PublicProductsListProductsQueryParams.shape.limit),
+  minRating: optionalIntegerQuery(
+    PublicProductsListProductsQueryParams.shape.minRating
+  ),
 })
 const searchQuery = CatalogSearchSearchProductsQueryParams.strict().extend({
   limit: integerQuery(CatalogSearchSearchProductsQueryParams.shape.limit),
+  minRating: optionalIntegerQuery(
+    CatalogSearchSearchProductsQueryParams.shape.minRating
+  ),
 })
 // Schema được sinh cho searchStores đang thiếu cursor/limit dù OpenAPI có khai báo;
 // dùng lại kiểu Cursor/PageSize được sinh của cùng hợp đồng cho tới khi sửa codegen.

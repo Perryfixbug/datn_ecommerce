@@ -5,6 +5,7 @@
  * OpenAPI spec version: 0.0.0
  */
 import type { ShopCatalogProductCard } from "./shopCatalogProductCard"
+import type { ShopCatalogProductFacets } from "./shopCatalogProductFacets"
 
 export interface ShopCatalogProductPage {
   /** @nullable */
@@ -12,4 +13,6 @@ export interface ShopCatalogProductPage {
   /** Tổng số sản phẩm sau khi áp bộ lọc. */
   total: number
   items: ShopCatalogProductCard[]
+  /** Chỉ có khi gửi facets=true. */
+  facets?: ShopCatalogProductFacets
 }

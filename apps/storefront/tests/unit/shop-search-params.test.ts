@@ -5,6 +5,7 @@ import {
   filtersToQuery,
   parseCatalogFilters,
   productSource,
+  SEARCH_PAGE_SIZE,
   storeProductParams,
   storeSearchParams,
 } from "@/components/shop/shop-search-params"
@@ -53,6 +54,24 @@ describe("bộ lọc tìm kiếm", () => {
       stock: "ConHang",
       sort: undefined,
     })
+  })
+
+  it("lọc theo số sao 1–5, giữ trên URL và gửi minRating lên API", () => {
+    const filters = parseCatalogFilters({ minRating: "4" })
+    expect(filters.minRating).toBe(4)
+    expect(filtersToQuery(filters)).toEqual({ minRating: "4" })
+    expect(productSource(filters, SEARCH_PAGE_SIZE).params).toEqual({
+      limit: SEARCH_PAGE_SIZE,
+      minRating: 4,
+    })
+    for (const value of ["0", "6", "4.5", "abc", ""])
+      expect(parseCatalogFilters({ minRating: value }).minRating).toBe(
+        undefined
+      )
+  })
+
+  it("mỗi lần tải chia hết cho lưới 2, 3 và 4 cột", () => {
+    for (const columns of [2, 3, 4]) expect(SEARCH_PAGE_SIZE % columns).toBe(0)
   })
 
   it("đổi chỗ khoảng giá ngược chiều và giới hạn độ dài từ khóa", () => {

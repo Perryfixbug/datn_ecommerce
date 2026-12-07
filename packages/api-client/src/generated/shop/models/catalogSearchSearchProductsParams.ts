@@ -10,9 +10,11 @@ import type { ShopCatalogCursor } from "./shopCatalogCursor"
 import type { ShopCatalogPrice } from "./shopCatalogPrice"
 import type { ShopCatalogProductFiltersCategoryIdParameter } from "./shopCatalogProductFiltersCategoryIdParameter"
 import type { ShopCatalogProductFiltersCursorParameter } from "./shopCatalogProductFiltersCursorParameter"
+import type { ShopCatalogProductFiltersFacetsParameter } from "./shopCatalogProductFiltersFacetsParameter"
 import type { ShopCatalogProductFiltersLimitParameter } from "./shopCatalogProductFiltersLimitParameter"
 import type { ShopCatalogProductFiltersMaxPriceParameter } from "./shopCatalogProductFiltersMaxPriceParameter"
 import type { ShopCatalogProductFiltersMinPriceParameter } from "./shopCatalogProductFiltersMinPriceParameter"
+import type { ShopCatalogProductFiltersMinRatingParameter } from "./shopCatalogProductFiltersMinRatingParameter"
 import type { ShopCatalogProductFiltersProvinceCodeParameter } from "./shopCatalogProductFiltersProvinceCodeParameter"
 import type { ShopCatalogProductFiltersStockStatusParameter } from "./shopCatalogProductFiltersStockStatusParameter"
 import type { ShopCatalogProductSort } from "./shopCatalogProductSort"
@@ -52,5 +54,15 @@ export type CatalogSearchSearchProductsParams = {
    */
   provinceCode?: ShopCatalogProductFiltersProvinceCodeParameter
   stockStatus?: ShopCatalogProductFiltersStockStatusParameter
+  /**
+   * Chỉ lấy sản phẩm có điểm đánh giá trung bình (làm tròn một chữ số) từ N sao trở lên; sản phẩm chưa có đánh giá bị loại.
+   * @minimum 1
+   * @maximum 5
+   */
+  minRating?: ShopCatalogProductFiltersMinRatingParameter
+  /**
+   * "true": kèm số sản phẩm theo danh mục sàn và theo mức sao (facets) cho bộ lọc.
+   */
+  facets?: ShopCatalogProductFiltersFacetsParameter
   sort?: ShopCatalogProductSort
 }

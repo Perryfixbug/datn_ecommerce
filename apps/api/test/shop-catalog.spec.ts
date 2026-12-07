@@ -589,6 +589,48 @@ describe("Shop API catalog công khai", () => {
     ).toEqual(["101", "100"])
   })
 
+  it("lọc theo số sao và trả số đếm theo danh mục, mức sao khi xin facets", async () => {
+    expect(ids((await get("/products?minRating=4").expect(200)).body)).toEqual([
+      "100",
+    ])
+    expect(ids((await get("/products?minRating=5").expect(200)).body)).toEqual(
+      []
+    )
+    await get("/products?minRating=0").expect(400)
+    await get("/products?minRating=abc").expect(400)
+    expect((await get("/products").expect(200)).body.facets).toBeUndefined()
+    const counts = (body: { facets: { categories: Row[] } }) =>
+      Object.fromEntries(
+        body.facets.categories.map((row) => [row.categoryId, row.count])
+      )
+    const all = (await get("/products?facets=true").expect(200)).body
+    expect(counts(all)).toEqual({ "1": 3, "2": 2, "3": 1 })
+    expect(all.facets.ratings).toEqual([
+      { minRating: 5, count: 0 },
+      { minRating: 4, count: 1 },
+      { minRating: 3, count: 1 },
+      { minRating: 2, count: 1 },
+      { minRating: 1, count: 1 },
+    ])
+    // Đang lọc danh mục: số đếm danh mục vẫn tính trên mọi danh mục, số đếm
+    // mức sao chỉ trong danh mục đang chọn.
+    const sofa = (await get("/products?categoryId=3&facets=true").expect(200))
+      .body
+    expect(ids(sofa)).toEqual(["101"])
+    expect(counts(sofa)).toEqual({ "1": 3, "2": 2, "3": 1 })
+    expect(sofa.facets.ratings[1]).toEqual({ minRating: 4, count: 0 })
+    // Đang lọc số sao: số đếm danh mục chỉ gồm sản phẩm đạt mức sao.
+    const rated = (await get("/products?minRating=4&facets=true").expect(200))
+      .body
+    expect(counts(rated)).toEqual({ "1": 1, "2": 1 })
+    // Trang đầu có facets, trang sau không: cursor vẫn hợp lệ.
+    const first = (await get("/products?limit=2&facets=true").expect(200)).body
+    const second = (
+      await get("/products?limit=2&cursor=" + first.nextCursor).expect(200)
+    ).body
+    expect(ids(second)).toEqual(["101", "100"])
+  })
+
   it("từ chối tham số sai định dạng hoặc ngoài miền", async () => {
     for (const query of [
       "provinceCode=99",

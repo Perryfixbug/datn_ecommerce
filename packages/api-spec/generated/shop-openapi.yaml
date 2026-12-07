@@ -2444,6 +2444,8 @@ paths:
         - $ref: "#/components/parameters/ShopCatalog.ProductFilters.maxPrice"
         - $ref: "#/components/parameters/ShopCatalog.ProductFilters.provinceCode"
         - $ref: "#/components/parameters/ShopCatalog.ProductFilters.stockStatus"
+        - $ref: "#/components/parameters/ShopCatalog.ProductFilters.minRating"
+        - $ref: "#/components/parameters/ShopCatalog.ProductFilters.facets"
         - name: sort
           in: query
           required: false
@@ -2755,6 +2757,8 @@ paths:
         - $ref: "#/components/parameters/ShopCatalog.ProductFilters.maxPrice"
         - $ref: "#/components/parameters/ShopCatalog.ProductFilters.provinceCode"
         - $ref: "#/components/parameters/ShopCatalog.ProductFilters.stockStatus"
+        - $ref: "#/components/parameters/ShopCatalog.ProductFilters.minRating"
+        - $ref: "#/components/parameters/ShopCatalog.ProductFilters.facets"
         - name: sort
           in: query
           required: false
@@ -8584,6 +8588,17 @@ components:
       schema:
         $ref: "#/components/schemas/ShopCatalog.Cursor"
       explode: false
+    ShopCatalog.ProductFilters.facets:
+      name: facets
+      in: query
+      required: false
+      description: '"true": kèm số sản phẩm theo danh mục sàn và theo mức sao (facets) cho bộ lọc.'
+      schema:
+        type: string
+        enum:
+          - "true"
+          - "false"
+      explode: false
     ShopCatalog.ProductFilters.limit:
       name: limit
       in: query
@@ -8608,6 +8623,17 @@ components:
       description: Giá thấp nhất (VND), so với giá thấp nhất của sản phẩm.
       schema:
         $ref: "#/components/schemas/ShopCatalog.Price"
+      explode: false
+    ShopCatalog.ProductFilters.minRating:
+      name: minRating
+      in: query
+      required: false
+      description: Chỉ lấy sản phẩm có điểm đánh giá trung bình (làm tròn một chữ số) từ N sao trở lên; sản phẩm chưa có đánh giá bị loại.
+      schema:
+        type: integer
+        format: int32
+        minimum: 1
+        maximum: 5
       explode: false
     ShopCatalog.ProductFilters.provinceCode:
       name: provinceCode
@@ -12494,6 +12520,18 @@ components:
         name:
           type: string
       description: "Một nút breadcrumb: chỉ gồm các cấp danh mục sàn từ gốc tới danh mục của sản phẩm; không có danh mục shop (R-23)."
+    ShopCatalog.CategoryFacet:
+      type: object
+      required:
+        - categoryId
+        - count
+      properties:
+        categoryId:
+          $ref: "#/components/schemas/BuyerAccount.AddressId"
+        count:
+          type: integer
+          format: int32
+      description: Số sản phẩm theo danh mục sàn, tính cả danh mục con; áp mọi bộ lọc trừ danh mục.
     ShopCatalog.Cursor:
       type: string
       minLength: 1
@@ -12669,6 +12707,21 @@ components:
           items:
             $ref: "#/components/schemas/ShopCatalog.PublicVariant"
           description: Chỉ gồm biến thể chưa xóa, kể cả biến thể hết hàng để hiển thị trạng thái.
+    ShopCatalog.ProductFacets:
+      type: object
+      required:
+        - categories
+        - ratings
+      properties:
+        categories:
+          type: array
+          items:
+            $ref: "#/components/schemas/ShopCatalog.CategoryFacet"
+        ratings:
+          type: array
+          items:
+            $ref: "#/components/schemas/ShopCatalog.RatingFacet"
+      description: "Số đếm cho bộ lọc tìm kiếm: danh mục chỉ liệt kê mục có sản phẩm; mức sao từ 5 xuống 1."
     ShopCatalog.ProductPage:
       type: object
       required:
@@ -12689,6 +12742,10 @@ components:
           type: array
           items:
             $ref: "#/components/schemas/ShopCatalog.ProductCard"
+        facets:
+          allOf:
+            - $ref: "#/components/schemas/ShopCatalog.ProductFacets"
+          description: Chỉ có khi gửi facets=true.
     ShopCatalog.ProductSort:
       type: string
       enum:
@@ -12978,6 +13035,21 @@ components:
       minimum: 0
       maximum: 5
       description: Điểm đánh giá trung bình từ 1 đến 5, làm tròn một chữ số thập phân; null khi chưa có đánh giá.
+    ShopCatalog.RatingFacet:
+      type: object
+      required:
+        - minRating
+        - count
+      properties:
+        minRating:
+          type: integer
+          format: int32
+          minimum: 1
+          maximum: 5
+        count:
+          type: integer
+          format: int32
+      description: Số sản phẩm có điểm trung bình từ minRating sao trở lên; áp mọi bộ lọc trừ số sao.
     ShopCatalog.RecommendationList:
       type: object
       required:
