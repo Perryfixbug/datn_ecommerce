@@ -15,7 +15,7 @@ export type Match = Omit<Entry, "vector"> & { score: number }
 /** Đọc lại bảng tri thức sau 5 phút để nhận kết quả của lần chạy index mới. */
 const CACHE_MS = 5 * 60_000
 /** Đoạn quá xa câu hỏi không đưa vào ngữ cảnh. */
-export const MIN_SCORE = 0.3
+const MIN_SCORE = 0.3
 
 /**
  * Kho vector trong bộ nhớ: nạp toàn bộ KienThucChatbot (vài nghìn đoạn × 768 số

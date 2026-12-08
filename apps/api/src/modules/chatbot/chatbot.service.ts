@@ -22,7 +22,7 @@ export type AskResult = z.infer<typeof ShopChatbotAskResponse>
 type ProductCard = AskResult["products"][number]
 
 export const PER_MINUTE = 10
-export const PER_DAY = 100
+const PER_DAY = 100
 /** Số vòng gọi công cụ tối đa trước khi buộc trả lời. */
 const MAX_TOOL_ROUNDS = 3
 const MAX_PRODUCT_CARDS = 4
@@ -102,7 +102,7 @@ function limited(message: string): never {
 const money = (value: string) => Number(value).toLocaleString("vi-VN") + "đ"
 
 /** Dòng ngữ cảnh của một sản phẩm: giá, tồn và đánh giá đọc mới từ DB. */
-export function productContext(card: ProductCard, match: Match | undefined) {
+function productContext(card: ProductCard, match: Match | undefined) {
   const price =
     card.price === card.maxPrice
       ? money(card.price)

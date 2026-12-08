@@ -18,10 +18,10 @@ export type IndexResult = {
 }
 
 /** Mỗi lần gọi embedding tối đa 50 đoạn để vừa giới hạn gói miễn phí. */
-export const EMBED_BATCH = 50
+const EMBED_BATCH = 50
 
 /** Đoạn tri thức của mọi sản phẩm đang công khai (R-17) và chính sách sàn. */
-export async function collectChunks(db: PrismaClient) {
+async function collectChunks(db: PrismaClient) {
   const [products, categories] = await Promise.all([
     db.sanPham.findMany({
       where: publicProductWhere,
