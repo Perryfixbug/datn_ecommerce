@@ -48,6 +48,8 @@ type Account = {
   vaiTro: string
   trangThai: string
   authVersion: number
+  ngaySinh?: Date | null
+  gioiTinh?: string | null
   nguoiMua?: { anhDaiDien: string | null }
 }
 
@@ -144,6 +146,8 @@ describe("API nhóm tài khoản và địa chỉ người mua", () => {
         where: { idNguoiDung: bigint; vaiTro: string }
         data: {
           hoTen?: string
+          ngaySinh?: Date | null
+          gioiTinh?: string | null
           nguoiMua?: { update: { anhDaiDien: string | null } }
         }
       }) => {
@@ -154,6 +158,8 @@ describe("API nhóm tài khoản và địa chỉ người mua", () => {
             item.vaiTro === where.vaiTro
         )!
         if (data.hoTen !== undefined) row.hoTen = data.hoTen
+        if (data.ngaySinh !== undefined) row.ngaySinh = data.ngaySinh
+        if (data.gioiTinh !== undefined) row.gioiTinh = data.gioiTinh
         if (data.nguoiMua)
           row.nguoiMua = { anhDaiDien: data.nguoiMua.update.anhDaiDien }
         return row
@@ -553,6 +559,8 @@ describe("API nhóm tài khoản và địa chỉ người mua", () => {
       name: "Tên mới",
       email: "account0@example.test",
       phone: "0900000000",
+      birthDate: null,
+      gender: null,
       avatarUrl: null,
     })
     const mine = await http
@@ -565,6 +573,31 @@ describe("API nhóm tài khoản và địa chỉ người mua", () => {
       .expect(200)
     expect(mine.body).toEqual(changed.body)
     expect(theirs.body).toMatchObject({ id: "2", name: "Tên 1" })
+  })
+
+  it("lưu, giữ nguyên và xóa ngày sinh, giới tính; chặn ngày không hợp lệ", async () => {
+    const http = request(app.getHttpServer())
+    const buyer = await token(0)
+    const patch = (body: object) =>
+      http.patch("/api/v1/me").auth(buyer, { type: "bearer" }).send(body)
+    const today = new Intl.DateTimeFormat("en-CA", {
+      timeZone: "Asia/Ho_Chi_Minh",
+    }).format(new Date())
+    for (const birthDate of [today, "2999-01-01", "1899-12-31", "2002-02-30"])
+      await patch({ birthDate }).expect(400)
+    await patch({ gender: "Nu " }).expect(400)
+    const saved = await patch({ birthDate: "2002-08-15", gender: "Nu" }).expect(
+      200
+    )
+    expect(saved.body).toMatchObject({ birthDate: "2002-08-15", gender: "Nu" })
+    const kept = await patch({ name: "Tên giữ" }).expect(200)
+    expect(kept.body).toMatchObject({
+      name: "Tên giữ",
+      birthDate: "2002-08-15",
+      gender: "Nu",
+    })
+    const cleared = await patch({ birthDate: null, gender: null }).expect(200)
+    expect(cleared.body).toMatchObject({ birthDate: null, gender: null })
   })
 
   it("ảnh đại diện mặc định null, đặt rồi xóa bằng null, không đổi tên và không ảnh hưởng người khác", async () => {
@@ -815,6 +848,20 @@ describe("API nhóm tài khoản và địa chỉ người mua", () => {
       .send({ name: "Tên mới" })
       .expect(200)
     expect(updated.body).toMatchObject({ name: "Tên mới", email: form.email })
+    await http
+      .patch(path)
+      .auth(login.body.accessToken, { type: "bearer" })
+      .send({ name: "Tên mới", birthDate: "2999-01-01" })
+      .expect(400)
+    const withBirth = await http
+      .patch(path)
+      .auth(login.body.accessToken, { type: "bearer" })
+      .send({ name: "Tên mới", birthDate: "1990-05-20", gender: "Nam" })
+      .expect(200)
+    expect(withBirth.body).toMatchObject({
+      birthDate: "1990-05-20",
+      gender: "Nam",
+    })
     expect(accounts[2]!.hoTen).toBe("Tên 2")
   })
 

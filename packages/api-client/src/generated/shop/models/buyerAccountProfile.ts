@@ -4,6 +4,7 @@
  * Furniture shop API
  * OpenAPI spec version: 0.0.0
  */
+import type { BuyerAccountProfileGender } from "./buyerAccountProfileGender"
 import type { CommonApiId } from "./commonApiId"
 
 export interface BuyerAccountProfile {
@@ -11,4 +12,14 @@ export interface BuyerAccountProfile {
   name: string
   email: string
   phone: string
+  /**
+   * Ngày sinh YYYY-MM-DD; null khi chưa khai báo.
+   * @nullable
+   */
+  birthDate: string | null
+  /**
+   * Giới tính Nam, Nu hoặc Khac; null khi chưa khai báo.
+   * @nullable
+   */
+  gender: BuyerAccountProfileGender
 }

@@ -69,7 +69,8 @@
       "tooMany": "Chỉ được nhập tối đa {max} mục.",
       "phone": "Số điện thoại gồm 10 chữ số, bắt đầu bằng 0.",
       "taxCode": "Mã số thuế gồm 10 hoặc 13 chữ số.",
-      "idNumber": "Số CCCD gồm 12 chữ số."
+      "idNumber": "Số CCCD gồm 12 chữ số.",
+      "birthDate": "Ngày sinh phải trước hôm nay và không trước năm 1900."
     },
     "mediaUpload": {
       "choose": "Chọn tệp",
@@ -221,6 +222,14 @@
       "saveFailed": "Không thể lưu thông tin tài khoản.",
       "avatarHint": "Ảnh đại diện tài khoản sẽ có khi API tải ảnh được mở.",
       "name": "Họ và tên",
+      "birthDate": "Ngày sinh",
+      "gender": "Giới tính",
+      "genderUnset": "Chưa chọn",
+      "genders": {
+        "Nam": "Nam",
+        "Nu": "Nữ",
+        "Khac": "Khác"
+      },
       "email": "Email",
       "phone": "Số điện thoại",
       "contactHint": "Email và số điện thoại dùng để đăng nhập; liên hệ hỗ trợ để thay đổi.",

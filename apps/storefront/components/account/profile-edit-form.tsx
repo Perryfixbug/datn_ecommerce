@@ -15,14 +15,18 @@ import {
 
 import { useRouter } from "@/i18n/navigation"
 import {
+  BIRTH_DATE_MIN,
+  GENDERS,
   profileFormSchema,
   toProfileRequest,
+  vietnamToday,
   type ProfileFormValues,
 } from "@/lib/validation/account"
 import {
   FormField,
   FormMessage,
   TextInput,
+  accountInputClass,
   applyApiFieldErrors,
   outlineButtonClass,
   primaryButtonClass,
@@ -32,8 +36,8 @@ import {
 import { AccountLoadError, AccountSkeleton } from "./query-state"
 import { useAccountProfile } from "./use-account"
 
-// "Chỉnh sửa hồ sơ" (PATCH /api/v1/me). API chỉ cho sửa họ tên; email và số
-// điện thoại hiển thị chỉ đọc. Ngày sinh/giới tính trong Figma chưa có trong API.
+// "Chỉnh sửa hồ sơ" (PATCH /api/v1/me): sửa họ tên, ngày sinh và giới tính;
+// email và số điện thoại hiển thị chỉ đọc. Để trống ngày sinh/giới tính là xóa.
 export function ProfileEditSection() {
   const t = useTranslations("account")
   const profile = useAccountProfile()
@@ -80,7 +84,11 @@ function ProfileEditForm({
     formState: { errors, isDirty },
   } = useForm<ProfileFormValues>({
     resolver: zodResolver(profileFormSchema),
-    defaultValues: { name: profile.name },
+    defaultValues: {
+      name: profile.name,
+      birthDate: profile.birthDate ?? "",
+      gender: profile.gender ?? "",
+    },
   })
 
   async function submit(values: ProfileFormValues) {
@@ -91,7 +99,7 @@ function ProfileEditForm({
       toast.success(t("success"))
       router.push("/account/profile")
     } catch (error) {
-      applyApiFieldErrors(error, setError, ["name"])
+      applyApiFieldErrors(error, setError, ["name", "birthDate", "gender"])
       const text = apiError(error, t("failed"))
       setMessage(text)
       toast.error(text)
@@ -125,6 +133,38 @@ function ProfileEditForm({
           />
         </div>
       </FormField>
+      <div className="grid gap-4 sm:grid-cols-2">
+        <FormField
+          id="profile-birth-date"
+          label={t("birthDate")}
+          error={fieldError(errors.birthDate?.message)}
+        >
+          <TextInput
+            id="profile-birth-date"
+            type="date"
+            autoComplete="bday"
+            min={BIRTH_DATE_MIN}
+            max={previousDay(vietnamToday())}
+            invalid={Boolean(errors.birthDate)}
+            {...register("birthDate")}
+          />
+        </FormField>
+        <FormField id="profile-gender" label={t("gender")}>
+          <select
+            id="profile-gender"
+            autoComplete="sex"
+            className={accountInputClass}
+            {...register("gender")}
+          >
+            <option value="">{t("genderUnset")}</option>
+            {GENDERS.map((gender) => (
+              <option key={gender} value={gender}>
+                {t(`genders.${gender}`)}
+              </option>
+            ))}
+          </select>
+        </FormField>
+      </div>
       <div className="grid gap-4 sm:grid-cols-2">
         <FormField id="profile-email" label={t("email")}>
           <TextInput
@@ -163,4 +203,11 @@ function ProfileEditForm({
       </div>
     </form>
   )
+}
+
+/** Ngày liền trước (YYYY-MM-DD), dùng làm giới hạn max của ô ngày sinh. */
+function previousDay(date: string) {
+  const value = new Date(`${date}T00:00:00Z`)
+  value.setUTCDate(value.getUTCDate() - 1)
+  return value.toISOString().slice(0, 10)
 }

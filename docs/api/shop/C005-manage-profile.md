@@ -12,7 +12,8 @@ Trạng thái **ĐÃ LÀM**. Xem [tiến độ Shop API](../shop-api.md#tổng-q
 
 ### Request
 
-- PATCH chỉ nhận tên từ 1 đến 100 ký tự và từ chối tên chỉ có khoảng trắng.
+- PATCH nhận tên từ 1 đến 100 ký tự và từ chối tên chỉ có khoảng trắng.
+- `birthDate` (YYYY-MM-DD) phải trước ngày hiện tại theo giờ Việt Nam và không trước 1900-01-01; `gender` là `Nam`, `Nu` hoặc `Khac`. Không gửi thì giữ nguyên, gửi `null` thì xóa.
 
 ### Response thành công
 
@@ -21,12 +22,12 @@ Trạng thái **ĐÃ LÀM**. Xem [tiến độ Shop API](../shop-api.md#tổng-q
 
 ### Lỗi
 
-- Trường không hợp lệ.
+- Trường không hợp lệ, gồm ngày sinh không trước hôm nay: 400 `VALIDATION_ERROR`.
 
 ### Quy tắc nghiệp vụ
 
 - Xem, chỉnh sửa thông tin hồ sơ theo biểu mẫu tài khoản.
-- GET /me trả ID, tên, email và điện thoại từ hồ sơ. GET /auth/me tiếp tục trả danh tính phiên.
+- GET /me trả ID, tên, email, điện thoại, ngày sinh, giới tính (null khi chưa khai báo) và ảnh đại diện. GET /auth/me tiếp tục trả danh tính phiên.
 
 ### Liên kết triển khai
 

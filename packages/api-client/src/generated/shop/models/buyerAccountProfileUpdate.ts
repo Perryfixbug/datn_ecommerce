@@ -4,7 +4,11 @@
  * Furniture shop API
  * OpenAPI spec version: 0.0.0
  */
+import type { BuyerAccountProfileUpdateGender } from "./buyerAccountProfileUpdateGender"
 
+/**
+ * Sửa hồ sơ. birthDate/gender không gửi thì giữ nguyên, gửi null thì xóa.
+ */
 export interface BuyerAccountProfileUpdate {
   /**
    * @minLength 1
@@ -12,4 +16,8 @@ export interface BuyerAccountProfileUpdate {
    * @pattern \S
    */
   name: string
+  /** @nullable */
+  birthDate?: string | null
+  /** @nullable */
+  gender?: BuyerAccountProfileUpdateGender
 }

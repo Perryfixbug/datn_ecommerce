@@ -27,6 +27,7 @@ export type AccountErrorKey =
   | "mismatch"
   | "province"
   | "ward"
+  | "birthDate"
 
 const err = (key: AccountErrorKey) => ({ message: key })
 
@@ -127,15 +128,50 @@ export function toResetRequest(
   }
 }
 
+/** Giới tính lấy từ hợp đồng sinh từ TypeSpec: Nam, Nu, Khac. */
+export const GENDERS =
+  shop.BuyerProfileGetProfileResponse.shape.gender.unwrap().options
+
+/** Ngày sinh sớm nhất API nhận (YYYY-MM-DD). */
+export const BIRTH_DATE_MIN = "1900-01-01"
+
+/** Ngày hiện tại theo giờ Việt Nam dạng YYYY-MM-DD, cùng mốc với API. */
+export function vietnamToday(now = new Date()) {
+  return new Intl.DateTimeFormat("en-CA", {
+    timeZone: "Asia/Ho_Chi_Minh",
+  }).format(now)
+}
+
+/** Ngày sinh trong form: rỗng (chưa khai báo) hoặc ngày hợp lệ trước hôm nay. */
+const birthDateField = z
+  .string()
+  .refine(
+    (value) =>
+      value === "" ||
+      (z.iso.date().safeParse(value).success &&
+        value >= BIRTH_DATE_MIN &&
+        value < vietnamToday()),
+    err("birthDate")
+  )
+
+/** Giới tính trong form: rỗng (chưa chọn) hoặc một giá trị hợp đồng. */
+const genderField = z.union([z.literal(""), z.enum(GENDERS)])
+
 export const profileFormSchema = z.object({
   name: requiredText(shop.buyerProfileUpdateProfileBodyNameMax),
+  birthDate: birthDateField,
+  gender: genderField,
 })
 export type ProfileFormValues = z.input<typeof profileFormSchema>
 
 export function toProfileRequest(
   values: ProfileFormValues
 ): BuyerAccountProfileUpdate {
-  return { name: values.name.trim() }
+  return {
+    name: values.name.trim(),
+    birthDate: values.birthDate || null,
+    gender: values.gender || null,
+  }
 }
 
 export const changePasswordFormSchema = z

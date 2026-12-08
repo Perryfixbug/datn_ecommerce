@@ -20,7 +20,8 @@
       "otp": "OTP must be 6 digits.",
       "mismatch": "Passwords do not match.",
       "province": "Please select a province / city.",
-      "ward": "Please select a ward / commune."
+      "ward": "Please select a ward / commune.",
+      "birthDate": "Date of birth must be before today and not before 1900."
     },
     "api": {
       "notOpen": "This business API is not available yet.",
@@ -116,6 +117,7 @@
       "pointsValue": "{points} points",
       "unavailable": "Not available",
       "birthday": "Date of birth",
+      "gender": "Gender",
       "stats": {
         "label": "Order statistics",
         "total": "Total orders",
@@ -135,6 +137,14 @@
       "title": "Edit profile",
       "name": "Full name",
       "namePlaceholder": "Enter your full name",
+      "birthDate": "Date of birth",
+      "gender": "Gender",
+      "genderUnset": "Not specified",
+      "genders": {
+        "Nam": "Male",
+        "Nu": "Female",
+        "Khac": "Other"
+      },
       "email": "Email",
       "phone": "Phone number",
       "readOnlyHint": "Email and phone number cannot be changed online yet.",

@@ -4,9 +4,10 @@
  * Furniture shop API
  * OpenAPI spec version: 0.0.0
  */
+import type { BuyerAccountBuyerProfileUpdateGender } from "./buyerAccountBuyerProfileUpdateGender"
 
 /**
- * Sửa hồ sơ người mua; trường không gửi giữ nguyên. avatarUrl là secure_url sau khi tải với purpose avatar; URL tạm anha/tam/<id người dùng>/… được chuyển vào thư mục ảnh đại diện anha/nguoi-mua/<chuỗi ổn định theo tài khoản>/ khi lưu. null xóa ảnh đại diện.
+ * Sửa hồ sơ người mua; trường không gửi giữ nguyên. birthDate/gender null thì xóa. avatarUrl là secure_url sau khi tải với purpose avatar; URL tạm anha/tam/<id người dùng>/… được chuyển vào thư mục ảnh đại diện anha/nguoi-mua/<chuỗi ổn định theo tài khoản>/ khi lưu. null xóa ảnh đại diện.
  */
 export interface BuyerAccountBuyerProfileUpdate {
   /**
@@ -17,4 +18,8 @@ export interface BuyerAccountBuyerProfileUpdate {
   name?: string
   /** @nullable */
   avatarUrl?: string | null
+  /** @nullable */
+  birthDate?: string | null
+  /** @nullable */
+  gender?: BuyerAccountBuyerProfileUpdateGender
 }

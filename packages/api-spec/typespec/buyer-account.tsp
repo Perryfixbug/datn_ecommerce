@@ -15,20 +15,35 @@ model Created { @statusCode statusCode: 201; @body body: Common.AuthUser; }
 @route("/api/v1/auth/register")
 @post op registerBuyer(@body body: RegisterInput): Created | Failure<400> | Failure<409>;
 
-model Profile { id: Common.ApiId; name: string; email: string; phone: string; }
+alias Gender = "Nam" | "Nu" | "Khac";
+@doc("Ngày sinh YYYY-MM-DD; phải trước ngày hiện tại theo giờ Việt Nam và không trước 1900-01-01 (sai trả 400 VALIDATION_ERROR, trường birthDate).")
+scalar BirthDate extends plainDate;
+model Profile {
+  id: Common.ApiId;
+  name: string;
+  email: string;
+  phone: string;
+  @doc("Ngày sinh YYYY-MM-DD; null khi chưa khai báo.") birthDate: plainDate | null;
+  @doc("Giới tính Nam, Nu hoặc Khac; null khi chưa khai báo.") gender: Gender | null;
+}
+@doc("Sửa hồ sơ. birthDate/gender không gửi thì giữ nguyên, gửi null thì xóa.")
 model ProfileUpdate {
   @minLength(1) @maxLength(100) @pattern("\\S") name: string;
+  birthDate?: BirthDate | null;
+  gender?: Gender | null;
 }
 @doc("URL ảnh đại diện: https tuyệt đối hoặc đường dẫn nội bộ, tối đa 255 ký tự (cùng quy tắc ảnh cửa hàng).")
 @maxLength(255) @pattern("^(?!.*\\x5c)(https://[^/\\s]+/|/(?!/))[^\\s]*$") scalar AvatarUrl extends string;
 @doc("Hồ sơ người mua: thêm ảnh đại diện (null khi chưa có).")
 model BuyerProfileView { ...Profile; avatarUrl: string | null; }
 @doc("""
-Sửa hồ sơ người mua; trường không gửi giữ nguyên. avatarUrl là secure_url sau khi tải với purpose avatar; URL tạm anha/tam/<id người dùng>/… được chuyển vào thư mục ảnh đại diện anha/nguoi-mua/<chuỗi ổn định theo tài khoản>/ khi lưu. null xóa ảnh đại diện.
+Sửa hồ sơ người mua; trường không gửi giữ nguyên. birthDate/gender null thì xóa. avatarUrl là secure_url sau khi tải với purpose avatar; URL tạm anha/tam/<id người dùng>/… được chuyển vào thư mục ảnh đại diện anha/nguoi-mua/<chuỗi ổn định theo tài khoản>/ khi lưu. null xóa ảnh đại diện.
 """)
 model BuyerProfileUpdate {
   @minLength(1) @maxLength(100) @pattern("\\S") name?: string;
   avatarUrl?: AvatarUrl | null;
+  birthDate?: BirthDate | null;
+  gender?: Gender | null;
 }
 model Address { addressId: Common.ApiId; recipientName: string; address: string; phone: string; isDefault: boolean; provinceCode?: ProvinceCode; wardCode?: WardCode; detail?: string; type?: string; }
 model AddressBook { items: Address[]; }

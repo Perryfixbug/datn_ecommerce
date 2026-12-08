@@ -32,6 +32,7 @@ import type { AuthRequest } from "../auth/auth.types.js"
 import { BuyerAccountService } from "./buyer-account.service.js"
 import { AccountRecoveryService } from "../account/account-recovery.service.js"
 import { AccountService } from "../account/account.service.js"
+import { withBirthDateRule } from "../account/profile-fields.js"
 import { provinces, wards } from "./buyer-locations.js"
 
 function buyerId(request: AuthRequest) {
@@ -112,7 +113,11 @@ export class BuyerAccountController {
   @Patch()
   update(
     @Req() request: AuthRequest,
-    @Body(new ZodValidationPipe(BuyerProfileUpdateProfileBody.strict()))
+    @Body(
+      new ZodValidationPipe(
+        withBirthDateRule(BuyerProfileUpdateProfileBody.strict())
+      )
+    )
     body: z.infer<typeof BuyerProfileUpdateProfileBody>
   ) {
     return this.service.updateProfile(buyerId(request), body)

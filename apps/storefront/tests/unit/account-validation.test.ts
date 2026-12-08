@@ -7,6 +7,7 @@ import {
   emptyAddressForm,
   loginFormSchema,
   profileFormSchema,
+  vietnamToday,
   recoveryFormSchema,
   registerFormSchema,
   resetFormSchema,
@@ -123,13 +124,33 @@ describe("khôi phục và đặt lại mật khẩu", () => {
 })
 
 describe("hồ sơ và đổi mật khẩu", () => {
-  it("chỉ gửi tên đã cắt khoảng trắng", () => {
-    expect(issues(profileFormSchema.safeParse({ name: "   " }))).toEqual({
-      name: "required",
-    })
-    expect(toProfileRequest({ name: " Minh Anh " })).toEqual({
-      name: "Minh Anh",
-    })
+  it("cắt khoảng trắng tên, ô trống ngày sinh/giới tính gửi null", () => {
+    expect(
+      issues(
+        profileFormSchema.safeParse({ name: "   ", birthDate: "", gender: "" })
+      )
+    ).toEqual({ name: "required" })
+    expect(
+      toProfileRequest({ name: " Minh Anh ", birthDate: "", gender: "" })
+    ).toEqual({ name: "Minh Anh", birthDate: null, gender: null })
+    expect(
+      toProfileRequest({ name: "A", birthDate: "2002-08-15", gender: "Nu" })
+    ).toEqual({ name: "A", birthDate: "2002-08-15", gender: "Nu" })
+  })
+
+  it("ngày sinh phải hợp lệ, trước hôm nay và không trước 1900", () => {
+    const parse = (birthDate: string) =>
+      issues(profileFormSchema.safeParse({ name: "A", birthDate, gender: "" }))
+    for (const birthDate of [
+      vietnamToday(),
+      "2999-01-01",
+      "1899-12-31",
+      "2002-02-30",
+      "15/08/2002",
+    ])
+      expect(parse(birthDate)).toEqual({ birthDate: "birthDate" })
+    expect(parse("1900-01-01")).toEqual({})
+    expect(vietnamToday(new Date("2026-12-07T18:30:00Z"))).toBe("2026-12-08")
   })
 
   it("đổi mật khẩu yêu cầu xác nhận khớp", () => {

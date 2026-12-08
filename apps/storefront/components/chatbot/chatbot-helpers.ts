@@ -16,6 +16,8 @@ export type ChatMessage = {
   role: "user" | "model"
   text: string
   products: ProductCard[]
+  /** Thời điểm gửi (ISO); tin lưu từ bản cũ có thể không có. */
+  at?: string
 }
 
 /** Câu hỏi sau khi bỏ khoảng trắng hai đầu; rỗng hoặc quá dài trả null. */
@@ -47,7 +49,8 @@ function isMessage(value: unknown): value is ChatMessage {
     typeof message.id === "string" &&
     (message.role === "user" || message.role === "model") &&
     typeof message.text === "string" &&
-    Array.isArray(message.products)
+    Array.isArray(message.products) &&
+    (message.at === undefined || typeof message.at === "string")
   )
 }
 

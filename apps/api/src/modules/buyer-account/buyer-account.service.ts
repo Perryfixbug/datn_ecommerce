@@ -17,6 +17,10 @@ import { buyerMediaToken, mediaPaths } from "../../common/media-path.js"
 import { PrismaService } from "../../infrastructure/database/prisma.service.js"
 import { CloudinaryConfigService } from "../media/cloudinary-config.service.js"
 import { MediaService } from "../media/media.service.js"
+import {
+  profileFieldsData,
+  profileFieldsView,
+} from "../account/profile-fields.js"
 
 import { addressCodes, resolveLocation } from "./buyer-locations.js"
 
@@ -29,6 +33,8 @@ const profileSelect = {
   hoTen: true,
   email: true,
   soDienThoai: true,
+  ngaySinh: true,
+  gioiTinh: true,
   nguoiMua: { select: { anhDaiDien: true } },
 } satisfies Prisma.NguoiDungSelect
 
@@ -40,6 +46,7 @@ function profileView(
     name: row.hoTen,
     email: row.email,
     phone: row.soDienThoai,
+    ...profileFieldsView(row),
     avatarUrl: row.nguoiMua?.anhDaiDien ?? null,
   }
 }
@@ -112,7 +119,7 @@ export class BuyerAccountService {
   }
 
   /**
-   * Sửa tên và/hoặc ảnh đại diện; trường không gửi giữ nguyên, avatarUrl null
+   * Sửa tên, ngày sinh, giới tính và/hoặc ảnh đại diện; trường không gửi giữ nguyên, avatarUrl null
    * xóa ảnh. URL tạm của chính người mua được chuyển vào thư mục ảnh đại diện
    * anha/nguoi-mua/<buyerMediaToken>/ trước khi ghi DB.
    */
@@ -136,6 +143,7 @@ export class BuyerAccountService {
             where: activeBuyer(id),
             data: {
               hoTen: input.name?.trim(),
+              ...profileFieldsData(input),
               updatedAt: now,
               ...(avatar !== undefined && {
                 nguoiMua: { update: { anhDaiDien: avatar, updatedAt: now } },

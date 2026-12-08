@@ -69,7 +69,8 @@
       "tooMany": "You can enter at most {max} items.",
       "phone": "Phone number must have 10 digits starting with 0.",
       "taxCode": "Tax code must have 10 or 13 digits.",
-      "idNumber": "Citizen ID must have 12 digits."
+      "idNumber": "Citizen ID must have 12 digits.",
+      "birthDate": "Date of birth must be before today and not before 1900."
     },
     "mediaUpload": {
       "choose": "Choose file",
@@ -221,6 +222,14 @@
       "saveFailed": "Could not save account information.",
       "avatarHint": "Account avatars will be available once the upload API is released.",
       "name": "Full name",
+      "birthDate": "Date of birth",
+      "gender": "Gender",
+      "genderUnset": "Not specified",
+      "genders": {
+        "Nam": "Male",
+        "Nu": "Female",
+        "Khac": "Other"
+      },
       "email": "Email",
       "phone": "Phone number",
       "contactHint": "Email and phone are used to sign in; contact support to change them.",
