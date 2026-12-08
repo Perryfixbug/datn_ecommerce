@@ -22,6 +22,7 @@
     "prisma:validate": "prisma validate",
     "import:amazon": "tsx scripts/import-amazon.ts",
     "move:seed-categories": "tsx scripts/move-seed-categories.ts",
+    "eval:chatbot": "tsx scripts/eval-chatbot.ts",
     "index:chatbot": "tsx scripts/index-chatbot.ts"
   },
   "dependencies": {

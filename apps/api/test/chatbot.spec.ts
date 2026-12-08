@@ -15,9 +15,21 @@ import {
   ChatbotIndexService,
   type Match,
 } from "../src/modules/chatbot/chatbot-index.service.js"
+import {
+  REWRITE_PROMPT,
+  buildKeywordIndex,
+  cleanRewrite,
+  fallbackQuery,
+  keywordScores,
+  rank,
+  tokenize,
+} from "../src/modules/chatbot/chatbot-retrieval.js"
 import { syncKnowledge } from "../src/modules/chatbot/chatbot-indexer.js"
 import {
+  PLATFORM_POLICIES,
   POLICIES,
+} from "../src/modules/chatbot/chatbot-policies.js"
+import {
   chunkHash,
   documentInput,
   normalize,
@@ -30,6 +42,7 @@ import {
   ChatbotService,
   PER_MINUTE,
   SYSTEM_PROMPT,
+  matchCategory,
   mentionedProducts,
 } from "../src/modules/chatbot/chatbot.service.js"
 import {
@@ -87,6 +100,8 @@ function fakes() {
   const ordersCalls: { buyer: bigint; query: unknown }[] = []
   const codeCalls: { buyer: bigint; code: string }[] = []
   const counters = new Map<string, number>()
+  const searches: { vector: number[]; text: string }[] = []
+  const listCalls: Record<string, unknown>[] = []
   const matches: Match[] = [
     {
       key: "product:101",
@@ -94,6 +109,8 @@ function fakes() {
       productId: 101n,
       text: "Sofa vải xám\nDanh mục: Phòng khách > Sofa\nMô tả: Sofa 3 chỗ",
       score: 0.8,
+      vectorScore: 0.5,
+      keywordScore: 0,
     },
     {
       key: "product:102",
@@ -101,6 +118,8 @@ function fakes() {
       productId: 102n,
       text: "Bàn trà gỗ sồi\nMô tả: Bàn trà",
       score: 0.6,
+      vectorScore: 0.5,
+      keywordScore: 0,
     },
     {
       key: "policy:hoan-hang",
@@ -108,6 +127,8 @@ function fakes() {
       productId: null,
       text: "Trả hàng và hoàn tiền\nTrong vòng 7 ngày",
       score: 0.5,
+      vectorScore: 0.5,
+      keywordScore: 0,
     },
   ]
   return {
@@ -118,6 +139,8 @@ function fakes() {
     codeCalls,
     counters,
     matches,
+    searches,
+    listCalls,
     gemini: {
       assertConfigured: () => "test-key",
       embed: async (texts: string[]) => {
@@ -130,10 +153,22 @@ function fakes() {
         return replies.shift() ?? { content: null, text: "Mặc định", calls: [] }
       },
     },
-    index: { search: async () => matches },
+    index: {
+      search: async (query: { vector: number[]; text: string }) => {
+        searches.push(query)
+        return matches
+      },
+    },
     catalog: {
       cards: async (ids: bigint[]) =>
         ids.map((id) => card(id === 101n ? "SPSOFA1" : "SPBAN2")),
+      listProducts: async (input: Record<string, unknown>) => {
+        listCalls.push(input)
+        return {
+          items: input.maxPrice ? [card("SPGHE3", { price: "900000" })] : [],
+          nextCursor: null,
+        }
+      },
     },
     orders: {
       list: async (buyer: bigint, query: unknown) => {
@@ -188,6 +223,13 @@ async function createApp(
         provide: PrismaService,
         // Guard đọc trạng thái tài khoản: 9 là người bán, còn lại người mua.
         useValue: {
+          danhMuc: {
+            findMany: async () => [
+              { idDanhMuc: 7n, tenDanhMuc: "Phòng khách" },
+              { idDanhMuc: 8n, tenDanhMuc: "Ghế" },
+              { idDanhMuc: 9n, tenDanhMuc: "Ghế văn phòng" },
+            ],
+          },
           nguoiDung: {
             findUnique: async ({
               where,
@@ -279,11 +321,15 @@ describe("C-054 chatbot", () => {
   })
 
   it("trả lời từ ngữ cảnh RAG và kèm thẻ sản phẩm được nhắc", async () => {
-    state.replies.push({
-      content: null,
-      text: "Bạn tham khảo [SPSOFA1] giá 4.500.000đ.",
-      calls: [],
-    })
+    // Lượt đầu là bước viết lại câu truy vấn theo lịch sử.
+    state.replies.push(
+      { content: null, text: '"Sofa vải cho phòng khách"\n', calls: [] },
+      {
+        content: null,
+        text: "Bạn tham khảo [SPSOFA1] giá 4.500.000đ.",
+        calls: [],
+      }
+    )
     const response = await request(app.getHttpServer())
       .post(PATH)
       .set("Authorization", await token(BUYER))
@@ -298,11 +344,20 @@ describe("C-054 chatbot", () => {
     const body = ShopChatbotAskResponse.parse(response.body)
     expect(body.reply).toContain("[SPSOFA1]")
     expect(body.products.map((product) => product.code)).toEqual(["SPSOFA1"])
-    expect(state.embedded).toEqual([[queryInput("Tư vấn sofa phòng khách")]])
+    const [rewrite, call] = state.generated
+    expect(rewrite!.system).toBe(REWRITE_PROMPT)
+    expect(rewrite!.tools).toEqual([])
+    expect(lastUserText(rewrite!.contents)).toContain(
+      "CÂU HỎI CUỐI: Tư vấn sofa phòng khách"
+    )
+    expect(state.embedded).toEqual([[queryInput("Sofa vải cho phòng khách")]])
+    expect(state.searches).toEqual([
+      { vector: [1, 0], text: "Sofa vải cho phòng khách" },
+    ])
 
-    const [call] = state.generated
     expect(call!.system).toBe(SYSTEM_PROMPT)
     expect(call!.tools.map((tool) => tool.name)).toEqual([
+      "search_products",
       "list_my_orders",
       "get_my_order",
     ])
@@ -318,6 +373,97 @@ describe("C-054 chatbot", () => {
     expect(prompt).toContain("Danh mục: Phòng khách > Sofa")
     expect(prompt).toContain("Trả hàng và hoàn tiền: Trong vòng 7 ngày")
     expect(prompt).toContain("CÂU HỎI: Tư vấn sofa phòng khách")
+  })
+
+  it("viết lại lỗi thì ghép câu người mua trước đó để truy xuất", async () => {
+    const generate = state.gemini.generate
+    state.gemini.generate = async (input: GenerateInput) => {
+      if (input.system === REWRITE_PROMPT) throw new Error("quá tải")
+      return generate(input)
+    }
+    await request(app.getHttpServer())
+      .post(PATH)
+      .set("Authorization", await token(BUYER))
+      .send({
+        message: "Còn màu khác không?",
+        history: [
+          { role: "user", text: "Sofa vải xám" },
+          { role: "model", text: "Có [SPSOFA1]" },
+        ],
+      })
+      .expect(200)
+    expect(state.searches[0]!.text).toBe("Sofa vải xám Còn màu khác không?")
+  })
+
+  it("search_products lọc theo danh mục, giá, còn hàng và hiện thẻ tìm được", async () => {
+    const modelTurn: Content = {
+      role: "model",
+      parts: [{ functionCall: { name: "search_products" } }],
+    }
+    state.replies.push(
+      {
+        content: modelTurn,
+        text: "",
+        calls: [
+          {
+            id: "s1",
+            name: "search_products",
+            args: {
+              query: "ghế xoay",
+              category: "ghe van phong",
+              minPrice: 1_000_000,
+              maxPrice: 500_000,
+              sort: "priceAsc",
+            },
+          },
+          { id: "s2", name: "search_products", args: { query: "xyz" } },
+        ],
+      },
+      { content: null, text: "Rẻ nhất là [SPGHE3].", calls: [] }
+    )
+    const response = await request(app.getHttpServer())
+      .post(PATH)
+      .set("Authorization", await token(BUYER))
+      .send({ message: "Ghế văn phòng dưới 1 triệu" })
+      .expect(200)
+    // Câu đầu không có lịch sử: không gọi bước viết lại.
+    expect(state.generated[0]!.system).toBe(SYSTEM_PROMPT)
+    // Hai lời gọi chạy song song nên không cố định thứ tự.
+    expect(state.listCalls).toHaveLength(2)
+    expect(state.listCalls).toEqual(
+      expect.arrayContaining([
+        {
+          q: "ghế xoay",
+          categoryId: "9",
+          minPrice: "500000",
+          maxPrice: "1000000",
+          stockStatus: "ConHang",
+          sort: "priceAsc",
+          limit: 5,
+        },
+        {
+          q: "xyz",
+          categoryId: undefined,
+          minPrice: undefined,
+          maxPrice: undefined,
+          stockStatus: "ConHang",
+          sort: "relevance",
+          limit: 5,
+        },
+      ])
+    )
+    const parts = state.generated[1]!.contents.at(-1)!.parts!
+    const outputs = parts.map(
+      (part) =>
+        (part.functionResponse!.response as { output: Record<string, unknown> })
+          .output
+    )
+    expect(outputs[0]).toMatchObject({ category: "Ghế văn phòng", count: 1 })
+    expect(String((outputs[0]!.products as string[])[0])).toContain("[SPGHE3]")
+    expect(outputs[1]).toMatchObject({ count: 0, hint: expect.any(String) })
+    expect(response.body.products.map((p: { code: string }) => p.code)).toEqual(
+      ["SPGHE3"]
+    )
   })
 
   it("tra đơn qua công cụ chỉ trong tài khoản của phiên", async () => {
@@ -584,13 +730,14 @@ describe("ChatbotIndexService", () => {
       },
     }
     const index = new ChatbotIndexService(db as unknown as PrismaService)
-    const found = await index.search([1, 0], { SanPham: 1, ChinhSach: 3 }, 1000)
+    const query = { vector: [1, 0], text: "" }
+    const found = await index.search(query, { SanPham: 1, ChinhSach: 3 }, 1000)
     expect(found.map((match) => match.key)).toEqual(["product:1", "policy:x"])
-    expect(found[0]!.score).toBeCloseTo(1)
-    await index.search([1, 0], { SanPham: 5, ChinhSach: 0 }, 2000)
+    expect(found[0]!.vectorScore).toBeCloseTo(1)
+    await index.search(query, { SanPham: 5, ChinhSach: 0 }, 2000)
     expect(reads).toBe(1)
     const after = await index.search(
-      [1, 0],
+      query,
       { SanPham: 5, ChinhSach: 0 },
       1000 + 5 * 60_000
     )
@@ -600,7 +747,112 @@ describe("ChatbotIndexService", () => {
   })
 })
 
+describe("truy xuất lai", () => {
+  const entry = (key: string, text: string, vector: number[]) => ({
+    key,
+    kind: (key.startsWith("policy") ? "ChinhSach" : "SanPham") as
+      | "ChinhSach"
+      | "SanPham",
+    productId: key.startsWith("policy") ? null : 1n,
+    text,
+    vector: Float32Array.from(vector),
+  })
+  const entries = [
+    entry("product:a", "Bàn ăn gỗ sồi 6 ghế", [1, 0]),
+    entry("product:b", "Sofa vải xám ba chỗ", [0.9, 0.44]),
+    entry("product:c", "Kệ sách mã KS-205", [0, 1]),
+    entry("policy:x", "Trả hàng và hoàn tiền trong 7 ngày", [0.7, 0.71]),
+  ]
+  const index = buildKeywordIndex(entries.map((item) => item.text))
+
+  it("tách âm tiết bỏ dấu, bỏ từ chức năng, thêm cặp âm tiết", () => {
+    expect(tokenize("Mình cần BÀN ĂN gỗ")).toEqual([
+      "can",
+      "ban",
+      "an",
+      "go",
+      "can_ban",
+      "ban_an",
+      "an_go",
+    ])
+  })
+
+  it("BM25 ưu tiên đoạn chứa từ hiếm, 0 khi không chung từ", () => {
+    const scores = keywordScores(index, "kệ sách KS-205")
+    expect(scores[2]).toBeGreaterThan(0)
+    expect(scores[0]).toBe(0)
+  })
+
+  it("hybrid giữ đoạn chỉ từ khóa tìm thấy, vector thì bỏ; cắt theo loại", () => {
+    const query = { vector: [1, 0], text: "mã KS-205" }
+    const limits = { SanPham: 3, ChinhSach: 1 }
+    const vector = rank(entries, index, query, limits, "vector")
+    expect(vector.map((match) => match.key)).toEqual([
+      "product:a",
+      "product:b",
+      "policy:x",
+    ])
+    const hybrid = rank(entries, index, query, limits, "hybrid")
+    expect(hybrid.map((match) => match.key)).toContain("product:c")
+    expect(hybrid.find((match) => match.key === "product:c")).toMatchObject({
+      vectorScore: 0,
+    })
+    const keyword = rank(entries, index, query, limits, "keyword")
+    expect(keyword.map((match) => match.key)).toEqual(["product:c"])
+    expect(
+      rank(entries, index, query, { SanPham: 1, ChinhSach: 0 }, "hybrid")
+    ).toHaveLength(1)
+  })
+
+  it("làm sạch câu viết lại và dự phòng ghép câu trước", () => {
+    expect(cleanRewrite('  "Sofa vải xám màu khác"\nGiải thích', "q")).toBe(
+      "Sofa vải xám màu khác"
+    )
+    expect(cleanRewrite("", "câu gốc")).toBe("câu gốc")
+    expect(cleanRewrite("x".repeat(501), "câu gốc")).toBe("câu gốc")
+    expect(fallbackQuery([], "Chào")).toBe("Chào")
+    expect(
+      fallbackQuery(
+        [
+          { role: "user", text: "Sofa xám" },
+          { role: "model", text: "Có" },
+        ],
+        "giá?"
+      )
+    ).toBe("Sofa xám giá?")
+  })
+
+  it("khớp danh mục: trùng hẳn trước, rồi tên dài nhất chứa nhau", () => {
+    const categories = ["Ghế", "Ghế văn phòng", "Phòng ngủ"].map((name, i) => ({
+      id: String(i),
+      name,
+      normalized: name
+        .toLowerCase()
+        .normalize("NFD")
+        .replace(/[\u0300-\u036f]/g, "")
+        .replace(/đ/g, "d"),
+    }))
+    expect(matchCategory(categories, "GHẾ")?.name).toBe("Ghế")
+    expect(matchCategory(categories, "ghế văn phòng xoay")?.name).toBe(
+      "Ghế văn phòng"
+    )
+    expect(matchCategory(categories, "bếp")).toBeNull()
+    expect(matchCategory(categories, "  ")).toBeNull()
+  })
+})
+
 describe("syncKnowledge", () => {
+  it("chỉ nạp quy định đã duyệt, khóa quy định không trùng", () => {
+    const keys = PLATFORM_POLICIES.map((policy) => policy.key)
+    expect(new Set(keys).size).toBe(keys.length)
+    expect(POLICIES.every((policy) => policy.reviewed)).toBe(true)
+    expect(PLATFORM_POLICIES.length).toBeGreaterThan(POLICIES.length)
+    // Ví bắt buộc mã PIN khi thanh toán (R-27).
+    expect(
+      POLICIES.find((policy) => policy.key === "thanh-toan")?.text
+    ).toMatch(/đã đặt mã PIN/)
+  })
+
   it("chỉ embedding đoạn mới hoặc đổi nội dung và xóa đoạn cũ", async () => {
     const policy = POLICIES[0]!
     const unchangedPolicy = {
