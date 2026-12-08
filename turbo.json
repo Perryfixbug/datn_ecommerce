@@ -8,7 +8,12 @@
     "HOST",
     "PORT"
   ],
-  "globalPassThroughEnv": ["CI", "NEXT_RUNTIME", "DATABASE_URL"],
+  "globalPassThroughEnv": [
+    "CI",
+    "NEXT_RUNTIME",
+    "DATABASE_URL",
+    "GEMINI_API_KEY"
+  ],
   "tasks": {
     "build": {
       "inputs": ["$TURBO_DEFAULT$", ".env*"],

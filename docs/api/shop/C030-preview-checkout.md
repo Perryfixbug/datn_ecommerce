@@ -16,7 +16,7 @@ Trạng thái **CẦN XÁC NHẬN**. Xem [tiến độ Shop API](../shop-api.md#
 
 ### Response thành công
 
-- Đề xuất trả `checkoutId`, tổng tiền hàng, phí giao, giảm giá và tổng thanh toán theo shop và toàn checkout. Kèm các phương thức khả dụng, trong đó Ví Anhà chỉ khả dụng khi số dư đủ. Schema và mã HTTP xác định trong TypeSpec.
+- Đề xuất trả `checkoutId`, tổng tiền hàng, phí giao, giảm giá và tổng thanh toán theo shop và toàn checkout. Kèm các phương thức khả dụng, trong đó Ví Anhà chỉ khả dụng khi ví đang hoạt động, đã đặt mã PIN (`walletPinSet`) và số dư đủ; chưa đặt PIN thì trang thanh toán hiện link sang trang Ví để đặt PIN. Nạp tiền vào ví không cần PIN. Schema và mã HTTP xác định trong TypeSpec.
 
 ### Lỗi
 

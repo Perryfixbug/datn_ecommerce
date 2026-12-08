@@ -40,6 +40,7 @@ import { SellerMessagingModule } from "./modules/seller-messaging/seller-messagi
 import { SellerNotificationsModule } from "./modules/seller-notifications/seller-notifications.module.js"
 import { SellerSupportModule } from "./modules/seller-support/seller-support.module.js"
 import { UploadsModule } from "./modules/uploads/uploads.module.js"
+import { ChatbotModule } from "./modules/chatbot/chatbot.module.js"
 
 @Module({
   imports: [
@@ -82,6 +83,7 @@ import { UploadsModule } from "./modules/uploads/uploads.module.js"
     SellerNotificationsModule,
     SellerSupportModule,
     UploadsModule,
+    ChatbotModule,
   ],
 })
 export class AppModule {}

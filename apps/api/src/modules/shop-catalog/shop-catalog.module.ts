@@ -36,6 +36,6 @@ import { ShopCatalogService } from "./shop-catalog.service.js"
     PublicCatalogPolicy,
     OptionalAccessTokenGuard,
   ],
-  exports: [PublicCatalogPolicy],
+  exports: [PublicCatalogPolicy, ShopCatalogService],
 })
 export class ShopCatalogModule {}

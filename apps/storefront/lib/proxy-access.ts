@@ -49,6 +49,8 @@ const ACCOUNT_SCOPES = new Set([
   "reports",
   "complaints",
   "uploads",
+  // Chatbot C-054 chỉ cho người mua đăng nhập.
+  "chatbot",
   // Gửi bình luận livestream cần phiên người mua; GET livestream không có guard nên
   // token hết hạn cũng không làm trang xem lỗi.
   "livestreams",

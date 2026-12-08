@@ -30,11 +30,11 @@ Các quyết định mới nhất nằm trong [biên bản review 29/11/2026](sh
 | C-030–C-037 | Đặt hàng và thanh toán         |      8 |           0 |            0 |    0 |                    0 |
 | C-038–C-043 | Theo dõi đơn và hoàn hàng      |      6 |           0 |            0 |    0 |                    0 |
 | C-044–C-045 | Đánh giá                       |      2 |           0 |            0 |    0 |                    0 |
-| C-046–C-054 | Nhắn tin, thông báo và chatbot |      8 |           0 |            0 |    1 |                    0 |
+| C-046–C-054 | Nhắn tin, thông báo và chatbot |      9 |           0 |            0 |    0 |                    0 |
 | C-055–C-058 | Khiếu nại và báo cáo           |      4 |           0 |            0 |    0 |                    0 |
 | C-059–C-066 | Ví điện tử có điều kiện        |      5 |           0 |            0 |    0 |                    3 |
 
-Điểm nghiệp vụ còn mở ảnh hưởng Shop: công thức phí giao (R-21, hợp đồng vẫn giữ trường phí giao), cơ chế đếm thời gian cho các mốc tự chuyển trạng thái và hết hạn VNPay (R-13, R-16) và chatbot C-054 (R-18). Quy tắc gợi ý C-013 đã chốt là điểm lai nội dung, đồng tương tác có co, phổ biến và phiên (xem C-013).
+Điểm nghiệp vụ còn mở ảnh hưởng Shop: công thức phí giao (R-21, hợp đồng vẫn giữ trường phí giao), cơ chế đếm thời gian cho các mốc tự chuyển trạng thái và hết hạn VNPay (R-13, R-16). Quy tắc gợi ý C-013 đã chốt là điểm lai nội dung, đồng tương tác có co, phổ biến và phiên (xem C-013).
 
 ## Mức kiểm chứng
 
@@ -136,7 +136,7 @@ Các quyết định mới nhất nằm trong [biên bản review 29/11/2026](sh
 | [C-051 Xem danh sách thông báo](shop/C051-list-notifications.md)     | `GET /api/v1/notifications`                                                                                 | **ĐÃ LÀM** |
 | [C-052 Xem chi tiết thông báo](shop/C052-read-notification.md)       | `GET /api/v1/notifications/{notificationId}`<br>`POST /api/v1/notifications/{notificationId}/read`          | **ĐÃ LÀM** |
 | [C-053 Đánh dấu tất cả đã đọc](shop/C053-mark-notifications-read.md) | `POST /api/v1/notifications/read-all`                                                                       | **ĐÃ LÀM** |
-| [C-054 Trao đổi với chatbot](shop/C054-ask-chatbot.md)               | Không có (hoãn theo R-18; đề xuất cũ `POST /api/v1/chatbot/messages`)                                       | **HOÃN**   |
+| [C-054 Trao đổi với chatbot](shop/C054-ask-chatbot.md)               | `POST /api/v1/chatbot/messages`                                                                             | **ĐÃ LÀM** |
 
 ## 8. Khiếu nại và báo cáo
 

@@ -13,6 +13,7 @@ const NAMESPACE_FILES = [
   "commerce",
   "engage",
   "live",
+  "chatbot",
 ] as const
 
 export async function loadMessages(locale: string) {

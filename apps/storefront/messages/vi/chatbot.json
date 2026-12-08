@@ -1,0 +1,24 @@
+{
+  "chatbot": {
+    "open": "Mở trợ lý Anhà",
+    "close": "Đóng trợ lý",
+    "title": "Trợ lý Anhà",
+    "subtitle": "Hỏi về sản phẩm, chính sách và đơn hàng của bạn",
+    "disclosure": "Trợ lý dùng Gemini API gói miễn phí của Google. Google có thể dùng nội dung trò chuyện để cải thiện sản phẩm của họ, vì vậy đừng nhập thông tin cá nhân nhạy cảm. Câu trả lời do AI tạo, có thể chưa chính xác.",
+    "welcome": "Chào bạn! Mình có thể gợi ý sản phẩm, giải thích chính sách đổi trả, thanh toán hoặc xem tình trạng đơn hàng của bạn.",
+    "placeholder": "Nhập câu hỏi…",
+    "send": "Gửi",
+    "thinking": "Đang trả lời…",
+    "clear": "Xóa cuộc trò chuyện",
+    "login": "Đăng nhập",
+    "loginHint": "để trò chuyện với trợ lý.",
+    "you": "Bạn",
+    "assistant": "Trợ lý",
+    "suggestions": "Sản phẩm được nhắc tới",
+    "errors": {
+      "rateLimited": "Bạn hỏi hơi nhanh hoặc đã hết lượt hôm nay. Vui lòng thử lại sau.",
+      "unavailable": "Trợ lý tạm thời không hoạt động. Vui lòng thử lại sau.",
+      "failed": "Không gửi được câu hỏi. Vui lòng thử lại."
+    }
+  }
+}

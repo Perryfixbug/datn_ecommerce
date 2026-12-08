@@ -28,6 +28,7 @@ import "./seller-short-videos.tsp";
 import "./seller-livestreams.tsp";
 import "./shop-livestreams.tsp";
 import "./shop-short-videos.tsp";
+import "./shop-chatbot.tsp";
 import "./media-hooks.tsp";
 import "./shop-uploads.tsp";
 using TypeSpec.Http;

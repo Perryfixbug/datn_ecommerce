@@ -149,10 +149,12 @@ model CheckoutQuote {
   discount: Amount;
   @doc("Tổng thanh toán toàn checkout.")
   total: Amount;
-  @doc("Phương thức khả dụng theo thứ tự hiển thị. Vi chỉ có khi Ví Anhà đang hoạt động và số dư khả dụng ≥ total (R-09).")
+  @doc("Phương thức khả dụng theo thứ tự hiển thị. Vi chỉ có khi Ví Anhà đang hoạt động, đã đặt mã PIN và số dư khả dụng ≥ total (R-09).")
   methods: PaymentMethod[];
   @doc("Số dư khả dụng Ví Anhà của người mua; 0 khi chưa có ví.")
   walletBalance: Amount;
+  @doc("Người mua đã đặt mã PIN ví chưa; chưa đặt thì methods không có Vi (ví phải có PIN mới dùng được).")
+  walletPinSet: boolean;
 }
 
 @doc("Voucher shop hiển thị trên màn chọn voucher. Chỉ gồm voucher đang trong thời gian hiệu lực, chưa kết thúc và còn lượt.")

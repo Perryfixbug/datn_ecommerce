@@ -11,7 +11,6 @@ import {
   useCheckoutRemoveVoucher,
   useCheckoutSelectAddress,
 } from "@shared/api-client/shop"
-import { digitsOnly, validPin } from "@shared/ui/lib/wallet-banks"
 import { useMutation, useQueryClient } from "@tanstack/react-query"
 import { Check, MapPin, Plus, Store } from "lucide-react"
 import { useTranslations } from "next-intl"
@@ -19,12 +18,14 @@ import { useEffect, useRef, useState } from "react"
 import { toast } from "sonner"
 
 import { Link } from "@/i18n/navigation"
+import { PaymentRedirect } from "./commerce/payment-redirect"
 import {
   hydrateCheckoutStore,
   useCheckoutStore,
 } from "@/lib/stores/checkout-store"
 
 import { AddAddressDialog } from "./commerce/add-address-dialog"
+import { WalletPinDialog } from "./commerce/wallet-pin-dialog"
 import {
   attemptKey,
   conflictQuote,
@@ -114,7 +115,10 @@ function CheckoutFlow({ source }: { source: CheckoutSource | null }) {
   const [notice, setNotice] = useState<string>()
   const [placeError, setPlaceError] = useState<CommerceFailure>()
   const [walletPin, setWalletPin] = useState("")
+  // Hộp thoại nhập PIN chỉ mở khi bấm "Đặt hàng" với phương thức ví.
+  const [pinOpen, setPinOpen] = useState(false)
   const [placement, setPlacement] = useState<OrderPlacement>()
+  const [redirect, setRedirect] = useState<{ url: string; orderCode: string }>()
   const attempt = useRef<PlaceAttempt | undefined>(undefined)
 
   function applyQuote(next: CheckoutQuote) {
@@ -240,6 +244,7 @@ function CheckoutFlow({ source }: { source: CheckoutSource | null }) {
           if (result.paymentMethod === "QR") {
             const url = trustedPaymentUrl(result.paymentUrl)
             if (url) {
+              setRedirect({ url: url.href, orderCode: result.orderCode })
               window.location.assign(url)
               return
             }
@@ -253,6 +258,7 @@ function CheckoutFlow({ source }: { source: CheckoutSource | null }) {
           if (next) {
             // Báo giá mới là một lần xác nhận mới: khóa chống trùng sinh lại.
             attempt.current = undefined
+            setPinOpen(false)
             applyQuote(next)
             setNotice(
               t("checkout.quoteChanged", {
@@ -261,7 +267,9 @@ function CheckoutFlow({ source }: { source: CheckoutSource | null }) {
             )
             return
           }
+          // Lỗi PIN hiện trong hộp thoại để nhập lại; lỗi khác đóng hộp thoại.
           if (failure.code?.startsWith("WALLET_PIN")) setWalletPin("")
+          else setPinOpen(false)
           if (failure.kind === "conflict") attempt.current = undefined
           if (isExpired(failure)) {
             repreview(quote.address.addressId)
@@ -273,7 +281,38 @@ function CheckoutFlow({ source }: { source: CheckoutSource | null }) {
     )
   }
 
+  const placeErrorText = placeError ? (
+    placeError.code === "CHECKOUT_ALREADY_PLACED" ? (
+      <>
+        {t("checkout.alreadyPlaced")}{" "}
+        <Link href="/orders" className="font-semibold underline">
+          {t("checkout.viewOrders")}
+        </Link>
+      </>
+    ) : placeError.code === "WALLET_PIN_REQUIRED" ||
+      placeError.code === "WALLET_PIN_LOCKED" ? (
+      <>
+        {failureText(placeError, text)}{" "}
+        <Link href="/wallet" className="font-semibold underline">
+          {t("checkout.openWalletPin")}
+        </Link>
+      </>
+    ) : (
+      failureText(placeError, text)
+    )
+  ) : null
+
   if (placement) return <PlacedOrder placement={placement} quote={quote} />
+
+  // Đơn QR đã tạo, đang chuyển sang VNPay: không cho đặt lại từ cùng báo giá.
+  if (redirect)
+    return (
+      <section className="anha-shop-width py-12">
+        <div className="mx-auto max-w-[600px]">
+          <PaymentRedirect url={redirect.url} orderCode={redirect.orderCode} />
+        </div>
+      </section>
+    )
 
   if (!source)
     return (
@@ -347,33 +386,22 @@ function CheckoutFlow({ source }: { source: CheckoutSource | null }) {
           <button
             type="button"
             className={`${pillButton} w-full`}
-            disabled={
-              busy || !method || (method === "Vi" && !validPin(walletPin))
-            }
-            onClick={placeOrder}
+            disabled={busy || !method}
+            onClick={() => {
+              if (method !== "Vi") {
+                placeOrder()
+                return
+              }
+              setWalletPin("")
+              setPlaceError(undefined)
+              setPinOpen(true)
+            }}
           >
             {place.isPending ? t("checkout.placing") : t("checkout.placeOrder")}
           </button>
-          {placeError && (
+          {placeError && !pinOpen && (
             <p role="alert" className="text-sm text-[#b42318]">
-              {placeError.code === "CHECKOUT_ALREADY_PLACED" ? (
-                <>
-                  {t("checkout.alreadyPlaced")}{" "}
-                  <Link href="/orders" className="font-semibold underline">
-                    {t("checkout.viewOrders")}
-                  </Link>
-                </>
-              ) : placeError.code === "WALLET_PIN_REQUIRED" ||
-                placeError.code === "WALLET_PIN_LOCKED" ? (
-                <>
-                  {failureText(placeError, text)}{" "}
-                  <Link href="/wallet" className="font-semibold underline">
-                    {t("checkout.openWalletPin")}
-                  </Link>
-                </>
-              ) : (
-                failureText(placeError, text)
-              )}
+              {placeErrorText}
             </p>
           )}
         </>
@@ -605,39 +633,32 @@ function CheckoutFlow({ source }: { source: CheckoutSource | null }) {
                           {t(`checkout.methods.${value}`)}
                         </strong>
                         <span className="text-xs text-[#6b6863]">
-                          {value === "Vi"
-                            ? enabled
-                              ? t("checkout.methods.ViBalance", {
-                                  balance: formatMoney(quote.walletBalance),
-                                })
-                              : t("checkout.methods.ViUnavailable", {
-                                  balance: formatMoney(quote.walletBalance),
-                                })
-                            : t(`checkout.methods.${value}Hint`)}
+                          {value !== "Vi" ? (
+                            t(`checkout.methods.${value}Hint`)
+                          ) : enabled ? (
+                            t("checkout.methods.ViBalance", {
+                              balance: formatMoney(quote.walletBalance),
+                            })
+                          ) : !quote.walletPinSet ? (
+                            <>
+                              {t("checkout.methods.ViNeedPin")}{" "}
+                              <Link
+                                href="/wallet"
+                                className="font-semibold text-[#247456] underline"
+                              >
+                                {t("checkout.methods.ViSetPin")}
+                              </Link>
+                            </>
+                          ) : (
+                            t("checkout.methods.ViUnavailable", {
+                              balance: formatMoney(quote.walletBalance),
+                            })
+                          )}
                         </span>
                       </span>
                     </label>
                   )
                 })}
-                {method === "Vi" && (
-                  <label className="grid gap-1 px-2 pt-2 text-sm font-medium">
-                    {t("checkout.walletPin")}
-                    <input
-                      type="password"
-                      inputMode="numeric"
-                      autoComplete="off"
-                      maxLength={6}
-                      className="h-10 w-40 rounded-sm border border-[#d8ccbe] bg-[#fbf8f3] px-3 tracking-[0.4em]"
-                      value={walletPin}
-                      onChange={(event) =>
-                        setWalletPin(digitsOnly(event.target.value))
-                      }
-                    />
-                    <span className="text-xs font-normal text-[#6b6863]">
-                      {t("checkout.walletPinHint")}
-                    </span>
-                  </label>
-                )}
               </fieldset>
               <section className={`${card} space-y-3 text-sm`}>
                 <h2 className="text-lg font-semibold">
@@ -690,6 +711,22 @@ function CheckoutFlow({ source }: { source: CheckoutSource | null }) {
         </div>
         {summary}
       </div>
+      {quote && (
+        <WalletPinDialog
+          open={pinOpen}
+          total={formatMoney(quote.total)}
+          pin={walletPin}
+          busy={place.isPending}
+          error={placeErrorText}
+          onPinChange={setWalletPin}
+          onConfirm={placeOrder}
+          onClose={() => {
+            setPinOpen(false)
+            setPlaceError(undefined)
+            setWalletPin("")
+          }}
+        />
+      )}
       <AddAddressDialog
         open={adding}
         onOpenChange={setAdding}

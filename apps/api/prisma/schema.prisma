@@ -1119,3 +1119,19 @@ model LuotXemSanPham {
   @@index([idSanPham], map: "ix_luotxem_sanpham")
   @@index([xemLanCuoi], map: "ix_luotxem_thoigian")
 }
+
+// Tri thức chatbot C-054 (RAG): đoạn văn bản sản phẩm/chính sách kèm vector embedding.
+// Vector lưu mảng real thường (không dùng pgvector); so khớp cosine trong API.
+model KienThucChatbot {
+  // CHECK ck_kienthuc_loai: loai IN ('SanPham','ChinhSach')
+  khoa      String   @id(map: "pk_kienthucchatbot") @db.VarChar(80)
+  loai      String   @db.VarChar(30)
+  idSanPham BigInt?  @db.BigInt
+  noiDung   String   @db.Text
+  // SHA-256 của mô hình + nội dung: không đổi thì không gọi embedding lại.
+  bam       String   @db.Char(64)
+  vector    Float[]  @db.Real
+  updatedAt DateTime @default(now()) @db.Timestamptz(3)
+
+  @@index([loai], map: "ix_kienthuc_loai")
+}

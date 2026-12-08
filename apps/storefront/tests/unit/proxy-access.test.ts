@@ -75,6 +75,7 @@ describe("forwardsAccessToken", () => {
       "reports",
       "complaints",
       "uploads",
+      "chatbot",
       "livestreams",
     ]) {
       expect(forwardsAccessToken(["v1", scope])).toBe(true)
