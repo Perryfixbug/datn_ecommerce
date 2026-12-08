@@ -1,4 +1,4 @@
-import { Injectable, ServiceUnavailableException } from "@nestjs/common"
+import { Injectable, Logger, ServiceUnavailableException } from "@nestjs/common"
 import { ConfigService } from "@nestjs/config"
 import {
   ApiError,
@@ -8,6 +8,12 @@ import {
   type FunctionDeclaration,
 } from "@google/genai"
 import { CHAT_MODEL } from "./chatbot-knowledge.js"
+
+/**
+ * Giới hạn mỗi lần gọi Gemini. Một câu hỏi gọi tối đa 5 lần (viết lại câu hỏi
+ * và 4 vòng công cụ), nên tổng vẫn dưới thời gian chờ 90 giây của widget.
+ */
+const GENERATE_TIMEOUT_MS = 15_000
 
 export type GenerateInput = {
   system: string
@@ -40,6 +46,7 @@ function unavailable(message: string): never {
  */
 @Injectable()
 export class GeminiClientService {
+  private readonly logger = new Logger(GeminiClientService.name)
   private client: GoogleGenAI | null = null
 
   constructor(private readonly config: ConfigService) {}
@@ -57,6 +64,10 @@ export class GeminiClientService {
   }
 
   private failed(error: unknown): never {
+    const status = error instanceof ApiError ? ` ${error.status}` : ""
+    this.logger.warn(
+      `Gemini lỗi${status}: ${error instanceof Error ? error.message : String(error)}`
+    )
     if (error instanceof ApiError && error.status === 429)
       unavailable("Chatbot đang quá tải, vui lòng thử lại sau ít phút")
     unavailable("Chatbot tạm thời không phản hồi, vui lòng thử lại sau")
@@ -74,6 +85,7 @@ export class GeminiClientService {
             : undefined,
           temperature: input.temperature ?? 0.3,
           maxOutputTokens: input.maxOutputTokens ?? 1024,
+          httpOptions: { timeout: GENERATE_TIMEOUT_MS },
         },
       })
       .catch((error: unknown) => this.failed(error))

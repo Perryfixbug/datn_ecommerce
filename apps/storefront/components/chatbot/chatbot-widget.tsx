@@ -46,6 +46,12 @@ import {
   type ChatMessage,
 } from "./chatbot-helpers"
 
+/**
+ * Một câu hỏi có thể gọi Gemini vài lượt (viết lại câu hỏi, gọi công cụ), lâu
+ * hơn mức 30 giây mặc định của axios; API giới hạn mỗi lượt 15 giây.
+ */
+const ASK_TIMEOUT_MS = 90_000
+
 let sequence = 0
 const nextId = () => `m${Date.now().toString(36)}${(sequence++).toString(36)}`
 const now = () => new Date().toISOString()
@@ -91,6 +97,7 @@ export function ChatbotWidget({ userId }: { userId: string | null }) {
   }
 
   const ask = useShopChatbotAsk({
+    request: { timeout: ASK_TIMEOUT_MS },
     mutation: {
       onSuccess: (reply) =>
         setMessages((current) =>
