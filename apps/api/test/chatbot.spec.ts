@@ -30,6 +30,7 @@ import {
   POLICIES,
 } from "../src/modules/chatbot/chatbot-policies.js"
 import {
+  EMBEDDING_DIMENSIONS,
   chunkHash,
   documentInput,
   normalize,
@@ -45,9 +46,10 @@ import {
   matchCategory,
   mentionedProducts,
 } from "../src/modules/chatbot/chatbot.service.js"
+import { EmbeddingService } from "../src/modules/chatbot/embedding.service.js"
+import { meanPool } from "../src/modules/chatbot/local-embedder.js"
 import {
   GeminiClientService,
-  embeddingContents,
   type GenerateInput,
   type GenerateResult,
 } from "../src/modules/chatbot/gemini-client.service.js"
@@ -141,12 +143,14 @@ function fakes() {
     matches,
     searches,
     listCalls,
-    gemini: {
-      assertConfigured: () => "test-key",
+    embedding: {
       embed: async (texts: string[]) => {
         embedded.push(texts)
         return texts.map(() => [1, 0])
       },
+    },
+    gemini: {
+      assertConfigured: () => "test-key",
       generate: async (input: GenerateInput) => {
         // Chụp lại contents tại thời điểm gọi vì service tiếp tục thêm lượt.
         generated.push({ ...input, contents: [...input.contents] })
@@ -154,7 +158,7 @@ function fakes() {
       },
     },
     index: {
-      search: async (query: { vector: number[]; text: string }) => {
+      search: async (query: { vector: number[] | null; text: string }) => {
         searches.push(query)
         return matches
       },
@@ -215,6 +219,7 @@ async function createApp(
       AccessTokenGuard,
       JwtService,
       { provide: GeminiClientService, useValue: state.gemini },
+      { provide: EmbeddingService, useValue: state.embedding },
       { provide: ChatbotIndexService, useValue: state.index },
       { provide: ShopCatalogService, useValue: state.catalog },
       { provide: ShopOrdersService, useValue: state.orders },
@@ -393,6 +398,20 @@ describe("C-054 chatbot", () => {
       })
       .expect(200)
     expect(state.searches[0]!.text).toBe("Sofa vải xám Còn màu khác không?")
+  })
+
+  it("model embedding lỗi thì vẫn trả lời, chỉ tìm theo từ khóa", async () => {
+    state.embedding.embed = async () => {
+      throw new Error("chưa tải được model")
+    }
+    state.replies.push({ content: null, text: "Có [SPSOFA1]", calls: [] })
+    const response = await request(app.getHttpServer())
+      .post(PATH)
+      .set("Authorization", await token(BUYER))
+      .send({ message: "Sofa vải" })
+      .expect(200)
+    expect(response.body.reply).toBe("Có [SPSOFA1]")
+    expect(state.searches[0]).toEqual({ vector: null, text: "Sofa vải" })
   })
 
   it("search_products lọc theo danh mục, giá, còn hàng và hiện thẻ tìm được", async () => {
@@ -661,14 +680,17 @@ describe("tri thức chatbot", () => {
     expect(chunk.text).toContain("Lựa chọn: Nâu; Trắng")
     expect(chunk.text).not.toMatch(/Giá|tồn/)
     expect(chunk.text.split("Mô tả: ")[1]!.length).toBeLessThanOrEqual(700)
-    expect(documentInput(chunk)).toMatch(/^title: Ghế ăn gỗ \| text: /)
+    expect(documentInput(chunk)).toMatch(/^passage: Ghế ăn gỗ\nDanh mục: /)
   })
 
-  it("mỗi chuỗi embedding là một Content riêng", () => {
-    expect(embeddingContents(["a", "b"])).toEqual([
-      { role: "user", parts: [{ text: "a" }] },
-      { role: "user", parts: [{ text: "b" }] },
-    ])
+  it("E5: tiền tố passage/query; mean pooling theo số token thật", () => {
+    expect(queryInput("ghế")).toBe("query: ghế")
+    // 2 câu × độ dài 2 × 2 chiều; câu thứ hai chỉ có 1 token thật.
+    const data = [3, 0, 0, 4, 0, 2, 9, 9]
+    const [first, second] = meanPool(data, 2, 2, [2, 1])
+    expect(first![0]).toBeCloseTo(0.6)
+    expect(first![1]).toBeCloseTo(0.8)
+    expect(second).toEqual([0, 1])
   })
 
   it("chuẩn hóa vector và so cosine", () => {
@@ -689,6 +711,12 @@ describe("tri thức chatbot", () => {
 })
 
 describe("ChatbotIndexService", () => {
+  // Vector đủ số chiều của model; vector sai số chiều (model cũ) bị bỏ qua.
+  const full = (...values: number[]) => [
+    ...values,
+    ...new Array<number>(EMBEDDING_DIMENSIONS - values.length).fill(0),
+  ]
+
   it("lọc ngưỡng, giới hạn theo loại và cache 5 phút", async () => {
     let reads = 0
     const rows = [
@@ -697,28 +725,35 @@ describe("ChatbotIndexService", () => {
         loai: "SanPham",
         idSanPham: 1n,
         noiDung: "A",
-        vector: [1, 0],
+        vector: full(1, 0),
       },
       {
         khoa: "product:2",
         loai: "SanPham",
         idSanPham: 2n,
         noiDung: "B",
-        vector: [0.8, 0.6],
+        vector: full(0.8, 0.6),
       },
       {
         khoa: "product:3",
         loai: "SanPham",
         idSanPham: 3n,
         noiDung: "C",
-        vector: [0, 1],
+        vector: full(0, 1),
       },
       {
         khoa: "policy:x",
         loai: "ChinhSach",
         idSanPham: null,
         noiDung: "P",
-        vector: [0.6, 0.8],
+        vector: full(0.8, 0.6),
+      },
+      {
+        khoa: "product:old",
+        loai: "SanPham",
+        idSanPham: 4n,
+        noiDung: "D",
+        vector: [1, 0],
       },
     ]
     const db = {
@@ -730,7 +765,7 @@ describe("ChatbotIndexService", () => {
       },
     }
     const index = new ChatbotIndexService(db as unknown as PrismaService)
-    const query = { vector: [1, 0], text: "" }
+    const query = { vector: full(1, 0), text: "" }
     const found = await index.search(query, { SanPham: 1, ChinhSach: 3 }, 1000)
     expect(found.map((match) => match.key)).toEqual(["product:1", "policy:x"])
     expect(found[0]!.vectorScore).toBeCloseTo(1)
@@ -761,7 +796,7 @@ describe("truy xuất lai", () => {
     entry("product:a", "Bàn ăn gỗ sồi 6 ghế", [1, 0]),
     entry("product:b", "Sofa vải xám ba chỗ", [0.9, 0.44]),
     entry("product:c", "Kệ sách mã KS-205", [0, 1]),
-    entry("policy:x", "Trả hàng và hoàn tiền trong 7 ngày", [0.7, 0.71]),
+    entry("policy:x", "Trả hàng và hoàn tiền trong 7 ngày", [0.8, 0.6]),
   ]
   const index = buildKeywordIndex(entries.map((item) => item.text))
 
@@ -802,6 +837,8 @@ describe("truy xuất lai", () => {
     expect(
       rank(entries, index, query, { SanPham: 1, ChinhSach: 0 }, "hybrid")
     ).toHaveLength(1)
+    const noVector = rank(entries, index, { ...query, vector: null }, limits)
+    expect(noVector.map((match) => match.key)).toEqual(["product:c"])
   })
 
   it("làm sạch câu viết lại và dự phòng ghép câu trước", () => {
@@ -918,7 +955,7 @@ describe("syncKnowledge", () => {
     const product = upserts.find((row) => row.where.khoa === "product:1")
     expect(product).toBeDefined()
     expect(batches.flat()).toContain(
-      "title: Sofa | text: Danh mục: Phòng khách > Sofa\nGian hàng: Anhà (Hà Nội)\nLựa chọn: Xám\nMô tả: Êm"
+      "passage: Sofa\nDanh mục: Phòng khách > Sofa\nGian hàng: Anhà (Hà Nội)\nLựa chọn: Xám\nMô tả: Êm"
     )
     expect(deleted).toEqual([{ where: { khoa: { in: ["product:99"] } } }])
   })

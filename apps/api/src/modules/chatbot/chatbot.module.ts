@@ -7,6 +7,7 @@ import { ShopOrdersModule } from "../shop-orders/shop-orders.module.js"
 import { ChatbotIndexService } from "./chatbot-index.service.js"
 import { ChatbotController } from "./chatbot.controller.js"
 import { ChatbotService } from "./chatbot.service.js"
+import { EmbeddingService } from "./embedding.service.js"
 import { GeminiClientService } from "./gemini-client.service.js"
 
 @Module({
@@ -18,6 +19,11 @@ import { GeminiClientService } from "./gemini-client.service.js"
     ShopOrdersModule,
   ],
   controllers: [ChatbotController],
-  providers: [ChatbotService, ChatbotIndexService, GeminiClientService],
+  providers: [
+    ChatbotService,
+    ChatbotIndexService,
+    EmbeddingService,
+    GeminiClientService,
+  ],
 })
 export class ChatbotModule {}

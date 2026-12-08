@@ -7,12 +7,7 @@ import {
   type FunctionCall,
   type FunctionDeclaration,
 } from "@google/genai"
-import {
-  CHAT_MODEL,
-  EMBEDDING_DIMENSIONS,
-  EMBEDDING_MODEL,
-  normalize,
-} from "./chatbot-knowledge.js"
+import { CHAT_MODEL } from "./chatbot-knowledge.js"
 
 export type GenerateInput = {
   system: string
@@ -38,15 +33,10 @@ function unavailable(message: string): never {
   })
 }
 
-/** Mỗi chuỗi là một Content riêng để nhận một embedding riêng. */
-export function embeddingContents(texts: string[]): Content[] {
-  return texts.map((text) => ({ role: "user", parts: [{ text }] }))
-}
-
 /**
- * Bọc Gemini API (gói miễn phí): embedding gemini-embedding-2 768 chiều và sinh câu
- * trả lời bằng gemini-3.5-flash-lite. Khóa đọc từ GEMINI_API_KEY; thiếu khóa hoặc
- * Gemini lỗi đều trả 503 CHATBOT_UNAVAILABLE.
+ * Bọc Gemini API (gói miễn phí) để sinh câu trả lời bằng gemini-3.5-flash-lite;
+ * embedding chạy tại chỗ (EmbeddingService). Khóa đọc từ GEMINI_API_KEY; thiếu
+ * khóa hoặc Gemini lỗi đều trả 503 CHATBOT_UNAVAILABLE.
  */
 @Injectable()
 export class GeminiClientService {
@@ -70,26 +60,6 @@ export class GeminiClientService {
     if (error instanceof ApiError && error.status === 429)
       unavailable("Chatbot đang quá tải, vui lòng thử lại sau ít phút")
     unavailable("Chatbot tạm thời không phản hồi, vui lòng thử lại sau")
-  }
-
-  async embed(texts: string[]): Promise<number[][]> {
-    if (!texts.length) return []
-    const response = await this.ai()
-      .models.embedContent({
-        model: EMBEDDING_MODEL,
-        contents: embeddingContents(texts),
-        config: { outputDimensionality: EMBEDDING_DIMENSIONS },
-      })
-      .catch((error: unknown) => this.failed(error))
-    const vectors = (response.embeddings ?? []).map((item) =>
-      normalize(item.values ?? [])
-    )
-    if (
-      vectors.length !== texts.length ||
-      vectors.some((vector) => vector.length !== EMBEDDING_DIMENSIONS)
-    )
-      unavailable("Chatbot tạm thời không phản hồi, vui lòng thử lại sau")
-    return vectors
   }
 
   async generate(input: GenerateInput): Promise<GenerateResult> {

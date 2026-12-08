@@ -22,8 +22,12 @@ export type Match = Omit<RetrievalEntry, "vector"> & {
 
 export type RetrievalMode = "vector" | "keyword" | "hybrid"
 
-/** Đoạn quá xa câu hỏi về nghĩa không vào danh sách ứng viên của vector. */
-const MIN_VECTOR_SCORE = 0.3
+/**
+ * Đoạn quá xa câu hỏi về nghĩa không vào danh sách ứng viên của vector. Cosine
+ * của E5 dồn trong khoảng 0,7–0,9 nên ngưỡng chỉ loại đoạn hoàn toàn lạc đề;
+ * thứ hạng do RRF quyết định. Chỉnh theo `pnpm eval:chatbot`.
+ */
+const MIN_VECTOR_SCORE = 0.75
 /** Số ứng viên mỗi phương pháp đưa vào bước gộp. */
 const CANDIDATES = 50
 /** Hằng số k của RRF (Cormack và cộng sự, 2009). */
@@ -102,16 +106,19 @@ export function keywordScores(index: KeywordIndex, query: string) {
  * Xếp hạng đoạn tri thức cho một câu hỏi. Chế độ hybrid lấy tối đa 50 ứng viên
  * mỗi phương pháp rồi cộng 1/(60 + hạng); đoạn chỉ một phương pháp tìm thấy vẫn
  * được giữ. Kết quả cắt theo giới hạn từng loại (sản phẩm, chính sách).
+ * Không có vector (embedding lỗi, ví dụ hết hạn mức) thì chỉ xếp theo từ khóa.
  */
 export function rank(
   entries: RetrievalEntry[],
   index: KeywordIndex,
-  query: { vector: number[]; text: string },
+  query: { vector: number[] | null; text: string },
   limits: Record<KnowledgeKind, number>,
-  mode: RetrievalMode = "hybrid"
+  requested: RetrievalMode = "hybrid"
 ): Match[] {
+  const { vector } = query
+  const mode = vector ? requested : "keyword"
   const vectorScores = entries.map((entry) =>
-    similarity(query.vector, entry.vector)
+    vector ? similarity(vector, entry.vector) : 0
   )
   const keyword = keywordScores(index, query.text)
   const ranked = (scores: number[], min: number) =>

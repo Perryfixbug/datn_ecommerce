@@ -2,6 +2,7 @@ import {
   HttpException,
   HttpStatus,
   Injectable,
+  Logger,
   NotFoundException,
 } from "@nestjs/common"
 import type { Content, FunctionCall, FunctionDeclaration } from "@google/genai"
@@ -24,6 +25,7 @@ import {
   rewriteInput,
   type ChatTurn,
 } from "./chatbot-retrieval.js"
+import { EmbeddingService } from "./embedding.service.js"
 import { GeminiClientService } from "./gemini-client.service.js"
 
 export type AskInput = z.infer<typeof ShopChatbotAskBody>
@@ -235,12 +237,14 @@ export function matchCategory(categories: Category[], name: string) {
 
 @Injectable()
 export class ChatbotService {
+  private readonly logger = new Logger(ChatbotService.name)
   private categories: Category[] = []
   private categoriesAt = 0
 
   constructor(
     private readonly db: PrismaService,
     private readonly gemini: GeminiClientService,
+    private readonly embedding: EmbeddingService,
     private readonly index: ChatbotIndexService,
     private readonly catalog: ShopCatalogService,
     private readonly orders: ShopOrdersService,
@@ -399,6 +403,23 @@ export class ChatbotService {
     }
   }
 
+  /**
+   * Vector của câu tìm kiếm bằng model chạy tại chỗ. Model chưa tải được (mạng
+   * lỗi lúc khởi động) thì trả null để truy xuất chỉ theo từ khóa; model chat và
+   * công cụ search_products vẫn trả lời được.
+   */
+  private async queryVector(text: string) {
+    try {
+      const [vector] = await this.embedding.embed([queryInput(text)])
+      return vector ?? null
+    } catch (error) {
+      this.logger.warn(
+        `Embedding câu hỏi lỗi, chỉ tìm theo từ khóa: ${error instanceof Error ? error.message : String(error)}`
+      )
+      return null
+    }
+  }
+
   async ask(buyerId: bigint, input: AskInput): Promise<AskResult> {
     this.gemini.assertConfigured()
     await this.reserve(buyerId)
@@ -406,9 +427,9 @@ export class ChatbotService {
     const question = input.message.trim()
     const history = input.history ?? []
     const searchText = await this.retrievalQuery(question, history)
-    const [vector] = await this.gemini.embed([queryInput(searchText)])
+    const vector = await this.queryVector(searchText)
     const matches = await this.index.search(
-      { vector: vector!, text: searchText },
+      { vector, text: searchText },
       { SanPham: 8, ChinhSach: 3 }
     )
     const productMatches = new Map(
