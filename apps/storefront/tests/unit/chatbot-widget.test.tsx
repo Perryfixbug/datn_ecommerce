@@ -9,6 +9,7 @@ import chatbot from "../../messages/vi/chatbot.json"
 import { act, fireEvent, render, screen } from "../test-utils"
 
 type Options = {
+  request?: { timeout?: number }
   mutation: {
     onSuccess: (reply: unknown) => void
     onError: (error: unknown) => void
@@ -116,6 +117,11 @@ describe("ChatbotWidget", () => {
     expect(screen.getByText(/Gemini API gói miễn phí/)).toBeInTheDocument()
     expect(screen.getByText(/Google có thể dùng nội dung/)).toBeInTheDocument()
     expect(document.querySelector("form")).toHaveAttribute("method", "post")
+  })
+
+  it("chờ câu trả lời lâu hơn mức 30 giây mặc định của axios", () => {
+    view("2")
+    expect(state.options?.request?.timeout).toBeGreaterThan(30_000)
   })
 
   it("chưa đăng nhập thì mời đăng nhập, không có ô nhập", () => {
