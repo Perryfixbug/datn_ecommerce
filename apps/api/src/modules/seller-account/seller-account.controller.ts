@@ -30,6 +30,7 @@ import { SellerStoreSubmissionService } from "./seller-store-submission.service.
 
 import { ownerProfileBody, type OwnerProfileInput } from "./owner-profile.js"
 import { sellerId, sellerRole } from "./seller-access.js"
+import { withBirthDateRule } from "../account/profile-fields.js"
 import { SellerStoreRegistrationService } from "./seller-store-registration.service.js"
 
 @Controller("seller/auth")
@@ -84,10 +85,14 @@ export class SellerProfileController {
   @Patch()
   update(
     @Req() request: AuthRequest,
-    @Body(new ZodValidationPipe(SellerProfileUpdateProfileBody.strict()))
+    @Body(
+      new ZodValidationPipe(
+        withBirthDateRule(SellerProfileUpdateProfileBody.strict())
+      )
+    )
     body: z.infer<typeof SellerProfileUpdateProfileBody>
   ) {
-    return this.accounts.updateProfile(sellerId(request), body.name, sellerRole)
+    return this.accounts.updateProfile(sellerId(request), body, sellerRole)
   }
 
   @Post("password")

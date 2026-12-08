@@ -18,6 +18,9 @@ import { Link, useRouter } from "@/i18n/navigation"
 
 import { OwnerProfileLink } from "./owner-profile-fields"
 import {
+  BIRTH_DATE_MIN,
+  GENDERS,
+  latestBirthDate,
   passwordFormSchema,
   profileFormSchema,
   toPasswordChangeRequest,
@@ -117,11 +120,16 @@ function ProfileCard() {
   const { register, handleSubmit, formState, reset, setError } =
     useForm<ProfileFormValues>({
       resolver: zodResolver(profileFormSchema),
-      defaultValues: { name: "" },
+      defaultValues: { name: "", birthDate: "", gender: "" },
     })
 
   useEffect(() => {
-    if (profile.data) reset({ name: profile.data.name })
+    if (profile.data)
+      reset({
+        name: profile.data.name,
+        birthDate: profile.data.birthDate ?? "",
+        gender: profile.data.gender ?? "",
+      })
   }, [profile.data, reset])
 
   const update = useSellerProfileUpdateProfile({
@@ -131,7 +139,11 @@ function ProfileCard() {
         toast.success(t("account.saved"))
       },
       onError: (error) => {
-        applyFieldErrors<ProfileFormValues>(error, ["name"], setError)
+        applyFieldErrors<ProfileFormValues>(
+          error,
+          ["name", "birthDate", "gender"],
+          setError
+        )
         toast.error(errorMessage(error, t("account.saveFailed")))
       },
     },
@@ -193,6 +205,45 @@ function ProfileCard() {
             <p id="seller-name-error" className={sellerField.error}>
               {errorText(formState.errors.name?.message)}
             </p>
+          </div>
+          <div className="grid gap-4 sm:grid-cols-2">
+            <div className="grid gap-1.5">
+              <label htmlFor="seller-birth-date" className={sellerField.label}>
+                {t("account.birthDate")}
+              </label>
+              <input
+                id="seller-birth-date"
+                type="date"
+                autoComplete="bday"
+                min={BIRTH_DATE_MIN}
+                max={latestBirthDate()}
+                className={sellerField.input}
+                aria-invalid={Boolean(formState.errors.birthDate)}
+                aria-describedby="seller-birth-date-error"
+                {...register("birthDate")}
+              />
+              <p id="seller-birth-date-error" className={sellerField.error}>
+                {errorText(formState.errors.birthDate?.message)}
+              </p>
+            </div>
+            <div className="grid gap-1.5">
+              <label htmlFor="seller-gender" className={sellerField.label}>
+                {t("account.gender")}
+              </label>
+              <select
+                id="seller-gender"
+                autoComplete="sex"
+                className={sellerField.input}
+                {...register("gender")}
+              >
+                <option value="">{t("account.genderUnset")}</option>
+                {GENDERS.map((gender) => (
+                  <option key={gender} value={gender}>
+                    {t(`account.genders.${gender}`)}
+                  </option>
+                ))}
+              </select>
+            </div>
           </div>
           <div className="grid gap-4 sm:grid-cols-2">
             <div className="grid gap-1.5">

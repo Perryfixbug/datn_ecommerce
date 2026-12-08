@@ -18,11 +18,22 @@ const state = vi.hoisted(() => ({
   options: null as Options | null,
   mutate: vi.fn(),
   isPending: false,
+  conversations: [] as unknown[],
+  listOptions: null as { query: { enabled: boolean } } | null,
 }))
 vi.mock("@shared/api-client/shop", () => ({
   useShopChatbotAsk: (options: Options) => {
     state.options = options
     return { mutate: state.mutate, isPending: state.isPending }
+  },
+  useShopConversationsListConversations: (
+    _params: unknown,
+    options: { query: { enabled: boolean } }
+  ) => {
+    state.listOptions = options
+    return {
+      data: options.query.enabled ? { items: state.conversations } : undefined,
+    }
   },
 }))
 vi.mock("@/i18n/navigation", () => ({
@@ -62,11 +73,22 @@ function view(userId: string | null) {
 }
 
 function openPanel() {
-  fireEvent.click(screen.getByRole("button", { name: "Mở trợ lý Anhà" }))
+  fireEvent.click(screen.getByRole("button", { name: "Mở hộp chat" }))
 }
 
+const shopConversation = (name: string, code: string, unreadCount: number) => ({
+  conversationId: code,
+  store: { storeId: code, code, name, imageUrl: null },
+  lastMessage: {
+    content: `Tin của ${name}`,
+    sender: "CuaHang",
+    sentAt: "2026-12-08T03:00:00Z",
+  },
+  unreadCount,
+})
+
 function ask(text: string) {
-  fireEvent.change(screen.getByRole("textbox", { name: "Nhập câu hỏi…" }), {
+  fireEvent.change(screen.getByRole("textbox", { name: "Nhập tin nhắn…" }), {
     target: { value: text },
   })
   fireEvent.click(screen.getByRole("button", { name: "Gửi" }))
@@ -77,6 +99,7 @@ describe("ChatbotWidget", () => {
     state.mutate.mockReset()
     state.isPending = false
     sessionStorage.clear()
+    state.conversations = []
     Element.prototype.scrollIntoView ??= () => {}
   })
 
@@ -84,8 +107,11 @@ describe("ChatbotWidget", () => {
     view("2")
     expect(screen.queryByRole("region")).toBeNull()
     openPanel()
+    expect(screen.getByRole("region", { name: "Hộp chat" })).toBeInTheDocument()
+    // Khung theo Figma: tiêu đề "Chat", "AI Chatbot" ghim đầu danh sách.
+    expect(screen.getByRole("heading", { name: "Chat" })).toBeInTheDocument()
     expect(
-      screen.getByRole("region", { name: "Trợ lý Anhà" })
+      screen.getByRole("button", { name: /AI Chatbot.*Bạn cần tìm món/ })
     ).toBeInTheDocument()
     expect(screen.getByText(/Gemini API gói miễn phí/)).toBeInTheDocument()
     expect(screen.getByText(/Google có thể dùng nội dung/)).toBeInTheDocument()
@@ -94,6 +120,7 @@ describe("ChatbotWidget", () => {
 
   it("chưa đăng nhập thì mời đăng nhập, không có ô nhập", () => {
     view(null)
+    expect(state.listOptions?.query.enabled).toBe(false)
     openPanel()
     expect(screen.queryByRole("textbox")).toBeNull()
     expect(screen.getByRole("link", { name: "Đăng nhập" })).toHaveAttribute(
@@ -119,7 +146,8 @@ describe("ChatbotWidget", () => {
         products: [product],
       })
     )
-    expect(screen.getByText("Bạn xem [SPSOFA1] nhé.")).toBeInTheDocument()
+    // Câu trả lời cuối hiện ở luồng tin và làm dòng xem trước của AI Chatbot.
+    expect(screen.getAllByText("Bạn xem [SPSOFA1] nhé.")).toHaveLength(2)
     const link = screen.getByRole("link", { name: /Sofa vải xám/ })
     expect(link).toHaveAttribute("href", "/products/sofa-vai-xam-SPSOFA1")
     expect(link).toHaveTextContent("4.500.000")
@@ -143,7 +171,7 @@ describe("ChatbotWidget", () => {
   it("Enter gửi, Shift+Enter xuống dòng", () => {
     view("2")
     openPanel()
-    const box = screen.getByRole("textbox", { name: "Nhập câu hỏi…" })
+    const box = screen.getByRole("textbox", { name: "Nhập tin nhắn…" })
     fireEvent.change(box, { target: { value: "Chào" } })
     fireEvent.keyDown(box, { key: "Enter", shiftKey: true })
     expect(state.mutate).not.toHaveBeenCalled()
@@ -182,5 +210,66 @@ describe("ChatbotWidget", () => {
     expect(screen.getByText("Đang trả lời…")).toBeInTheDocument()
     fireEvent.change(screen.getByRole("textbox"), { target: { value: "A" } })
     expect(screen.getByRole("button", { name: "Gửi" })).toBeDisabled()
+  })
+
+  it("liệt kê cửa hàng, đếm tin chưa đọc trên nút Chat, tìm và lọc theo tên", () => {
+    state.conversations = [
+      shopConversation("Nhà Gỗ", "CHNG", 2),
+      shopConversation("Vân Home", "CHVH", 0),
+    ]
+    view("2")
+    expect(
+      screen.getByRole("button", { name: "Mở hộp chat" })
+    ).toHaveTextContent("2")
+    openPanel()
+    expect(screen.getByRole("link", { name: /Nhà Gỗ/ })).toHaveAttribute(
+      "href",
+      "/messages?shop=CHNG"
+    )
+    fireEvent.change(
+      screen.getByRole("combobox", { name: "Lọc cuộc trò chuyện" }),
+      {
+        target: { value: "unread" },
+      }
+    )
+    expect(screen.queryByRole("link", { name: /Vân Home/ })).toBeNull()
+    fireEvent.change(
+      screen.getByRole("combobox", { name: "Lọc cuộc trò chuyện" }),
+      {
+        target: { value: "all" },
+      }
+    )
+    fireEvent.change(screen.getByRole("searchbox", { name: "Tìm theo tên" }), {
+      target: { value: "vân" },
+    })
+    expect(screen.queryByRole("link", { name: /Nhà Gỗ/ })).toBeNull()
+    expect(screen.getByRole("link", { name: /Vân Home/ })).toBeInTheDocument()
+    expect(screen.queryByRole("button", { name: /AI Chatbot/ })).toBeNull()
+  })
+
+  it("màn hẹp: nút quay về mở danh sách, chọn AI Chatbot quay lại cuộc trò chuyện", () => {
+    view("2")
+    openPanel()
+    fireEvent.click(screen.getByRole("button", { name: "Quay về hộp thư" }))
+    const bot = screen.getByRole("button", { name: /AI Chatbot/ })
+    expect(bot.closest("div.hidden")).toBeNull()
+    fireEvent.click(bot)
+    expect(bot.closest("div.hidden")).not.toBeNull()
+  })
+
+  it("hiện giờ gửi và thẻ sản phẩm có đánh giá như Figma", () => {
+    view("2")
+    openPanel()
+    ask("Ghế cổ điển")
+    act(() =>
+      state.options!.mutation.onSuccess({
+        reply: "Thử nhé",
+        products: [product],
+      })
+    )
+    expect(document.querySelectorAll("time")).toHaveLength(2)
+    expect(
+      screen.getByText("Nội thất Anhà · 4,5 (12 đánh giá)")
+    ).toBeInTheDocument()
   })
 })

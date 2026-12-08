@@ -12,7 +12,7 @@ Trạng thái **ĐÃ LÀM**. Xem [tiến độ Seller API](../seller-api.md#tổ
 
 ### Hợp đồng API
 
-GET và PATCH trả HTTP 200 với ID, tên, email và số điện thoại của người bán đang đăng nhập. PATCH chỉ nhận `name` từ 1 đến 100 ký tự. Bearer token của vai trò khác bị từ chối.
+GET và PATCH trả HTTP 200 với ID, tên, email, số điện thoại, `birthDate` và `gender` (null khi chưa khai báo) của người bán đang đăng nhập. PATCH nhận `name` từ 1 đến 100 ký tự, cùng `birthDate`/`gender` tùy chọn theo quy tắc của [C-005](../shop/C005-manage-profile.md): ngày sinh trước hôm nay (giờ Việt Nam), không trước 1900-01-01; không gửi thì giữ nguyên, `null` thì xóa. Bearer token của vai trò khác bị từ chối.
 
 ### Liên kết triển khai
 

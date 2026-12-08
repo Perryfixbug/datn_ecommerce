@@ -9,11 +9,14 @@ import type { z } from "zod"
 import type {
   BuyerAccountRegisterBuyerBody,
   SellerProfileGetProfileResponse,
+  SellerProfileUpdateProfileBody,
 } from "../../../../../packages/api-contract/src/generated/shop.js"
 import { Prisma } from "../../../generated/prisma/client.js"
 import { PrismaService } from "../../infrastructure/database/prisma.service.js"
 import type { AuthUser } from "../auth/auth.types.js"
 import { PasswordService } from "../auth/password.service.js"
+
+import { profileFieldsData, profileFieldsView } from "./profile-fields.js"
 
 export type AccountRole = "NguoiMua" | "NguoiBan"
 /** Hồ sơ cơ bản chung (người bán); hồ sơ người mua thêm ảnh đại diện ở BuyerAccountService. */
@@ -24,6 +27,8 @@ const profileSelect = {
   hoTen: true,
   email: true,
   soDienThoai: true,
+  ngaySinh: true,
+  gioiTinh: true,
 } satisfies Prisma.NguoiDungSelect
 
 function profileView(
@@ -34,6 +39,7 @@ function profileView(
     name: row.hoTen,
     email: row.email,
     phone: row.soDienThoai,
+    ...profileFieldsView(row),
   }
 }
 
@@ -136,14 +142,18 @@ export class AccountService {
 
   async updateProfile(
     id: bigint,
-    name: string,
+    input: z.infer<typeof SellerProfileUpdateProfileBody>,
     role: AccountRole = "NguoiMua"
   ): Promise<AccountProfile> {
     try {
       return profileView(
         await this.db.nguoiDung.update({
           where: { idNguoiDung: id, vaiTro: role, trangThai: "HoatDong" },
-          data: { hoTen: name.trim(), updatedAt: new Date() },
+          data: {
+            hoTen: input.name.trim(),
+            ...profileFieldsData(input),
+            updatedAt: new Date(),
+          },
           select: profileSelect,
         })
       )

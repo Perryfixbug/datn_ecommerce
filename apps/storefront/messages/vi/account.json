@@ -20,7 +20,8 @@
       "otp": "Mã OTP gồm 6 chữ số.",
       "mismatch": "Mật khẩu xác nhận chưa khớp.",
       "province": "Vui lòng chọn tỉnh / thành phố.",
-      "ward": "Vui lòng chọn phường / xã."
+      "ward": "Vui lòng chọn phường / xã.",
+      "birthDate": "Ngày sinh phải trước hôm nay và không trước năm 1900."
     },
     "api": {
       "notOpen": "API nghiệp vụ chưa được mở.",
@@ -116,6 +117,7 @@
       "pointsValue": "{points} điểm",
       "unavailable": "Chưa có",
       "birthday": "Ngày sinh",
+      "gender": "Giới tính",
       "stats": {
         "label": "Thống kê đơn hàng",
         "total": "Tổng số đơn",
@@ -135,6 +137,14 @@
       "title": "Chỉnh sửa hồ sơ",
       "name": "Họ và tên",
       "namePlaceholder": "Nhập họ và tên",
+      "birthDate": "Ngày sinh",
+      "gender": "Giới tính",
+      "genderUnset": "Chưa chọn",
+      "genders": {
+        "Nam": "Nam",
+        "Nu": "Nữ",
+        "Khac": "Khác"
+      },
       "email": "Email",
       "phone": "Số điện thoại",
       "readOnlyHint": "Email và số điện thoại chưa thể thay đổi trực tuyến.",

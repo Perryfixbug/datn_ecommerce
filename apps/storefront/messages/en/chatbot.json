@@ -1,12 +1,11 @@
 {
   "chatbot": {
-    "open": "Open Anhà assistant",
-    "close": "Close assistant",
-    "title": "Anhà assistant",
-    "subtitle": "Ask about products, policies and your orders",
+    "open": "Open chat",
+    "close": "Close chat",
+    "title": "Chat",
     "disclosure": "The assistant uses Google's free-tier Gemini API. Google may use conversation content to improve its products, so do not enter sensitive personal information. Answers are AI-generated and may be inaccurate.",
-    "welcome": "Hi! I can suggest products, explain return and payment policies, or check the status of your orders.",
-    "placeholder": "Type a question…",
+    "welcome": "I can suggest furniture, explain policies or check your order status on Anhà.",
+    "placeholder": "Type a message…",
     "send": "Send",
     "thinking": "Replying…",
     "clear": "Clear conversation",
@@ -19,6 +18,16 @@
       "rateLimited": "You are asking too fast or have used today's limit. Please try again later.",
       "unavailable": "The assistant is temporarily unavailable. Please try again later.",
       "failed": "Could not send your question. Please try again."
-    }
+    },
+    "chat": "Chat",
+    "searchPlaceholder": "Search by name",
+    "filter": "Filter conversations",
+    "filterAll": "All",
+    "filterUnread": "Unread",
+    "botName": "AI Chatbot",
+    "botPreview": "Which furniture are you looking for?",
+    "back": "Back to inbox",
+    "unread": "{count} unread messages",
+    "productMeta": "{store} · {rating} ({count} reviews)"
   }
 }

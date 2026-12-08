@@ -54,7 +54,12 @@ const recentOrder = {
   returnStatus: null,
 }
 
-function renderPage() {
+function renderPage(
+  personal: { birthDate: string | null; gender: string | null } = {
+    birthDate: null,
+    gender: null,
+  }
+) {
   server.use(
     http.get(`${API}/me`, () =>
       HttpResponse.json({
@@ -62,6 +67,8 @@ function renderPage() {
         name: "Nguyễn Minh Anh",
         email: "minhanh@example.com",
         phone: "0900000123",
+        avatarUrl: null,
+        ...personal,
       })
     ),
     http.get(`${API}/me/addresses`, () =>
@@ -119,6 +126,14 @@ it("hiện thống kê đơn theo trạng thái và đơn gần đây như Figma
   expect(
     screen.getByText("18 Nguyễn Văn Linh, Hải Châu, Đà Nẵng")
   ).toBeInTheDocument()
-  // Hạng thành viên, điểm, ngày sinh chưa có API: không hiện số liệu giả.
-  expect(screen.getAllByText("Chưa có")).toHaveLength(3)
+  // Hạng thành viên, điểm chưa có API; ngày sinh, giới tính chưa khai báo.
+  expect(screen.getAllByText("Chưa có")).toHaveLength(4)
+})
+
+it("hiện ngày sinh dạng ngày/tháng/năm và giới tính đã khai báo", async () => {
+  renderPage({ birthDate: "2002-08-15", gender: "Nu" })
+
+  expect(await screen.findByText("15/08/2002")).toBeInTheDocument()
+  expect(screen.getByText("Nữ")).toBeInTheDocument()
+  expect(screen.getAllByText("Chưa có")).toHaveLength(2)
 })

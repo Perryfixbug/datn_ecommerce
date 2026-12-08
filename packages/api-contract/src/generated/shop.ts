@@ -2972,6 +2972,14 @@ export const BuyerProfileGetProfileResponse = zod
     name: zod.string(),
     email: zod.string(),
     phone: zod.string(),
+    birthDate: zod.iso
+      .date()
+      .nullable()
+      .describe("Ngày sinh YYYY-MM-DD; null khi chưa khai báo."),
+    gender: zod
+      .enum(["Nam", "Nu", "Khac"])
+      .nullable()
+      .describe("Giới tính Nam, Nu hoặc Khac; null khi chưa khai báo."),
     avatarUrl: zod.string().nullable(),
   })
   .describe("Hồ sơ người mua: thêm ảnh đại diện (null khi chưa có).")
@@ -3001,9 +3009,16 @@ export const BuyerProfileUpdateProfileBody = zod
         "URL ảnh đại diện: https tuyệt đối hoặc đường dẫn nội bộ, tối đa 255 ký tự (cùng quy tắc ảnh cửa hàng)."
       )
       .nullish(),
+    birthDate: zod.iso
+      .date()
+      .describe(
+        "Ngày sinh YYYY-MM-DD; phải trước ngày hiện tại theo giờ Việt Nam và không trước 1900-01-01 (sai trả 400 VALIDATION_ERROR, trường birthDate)."
+      )
+      .nullish(),
+    gender: zod.enum(["Nam", "Nu", "Khac"]).nullish(),
   })
   .describe(
-    "Sửa hồ sơ người mua; trường không gửi giữ nguyên. avatarUrl là secure_url sau khi tải với purpose avatar; URL tạm anha\/tam\/<id người dùng>\/… được chuyển vào thư mục ảnh đại diện anha\/nguoi-mua\/<chuỗi ổn định theo tài khoản>\/ khi lưu. null xóa ảnh đại diện."
+    "Sửa hồ sơ người mua; trường không gửi giữ nguyên. birthDate\/gender null thì xóa. avatarUrl là secure_url sau khi tải với purpose avatar; URL tạm anha\/tam\/<id người dùng>\/… được chuyển vào thư mục ảnh đại diện anha\/nguoi-mua\/<chuỗi ổn định theo tài khoản>\/ khi lưu. null xóa ảnh đại diện."
   )
 
 export const BuyerProfileUpdateProfileResponse = zod
@@ -3016,6 +3031,14 @@ export const BuyerProfileUpdateProfileResponse = zod
     name: zod.string(),
     email: zod.string(),
     phone: zod.string(),
+    birthDate: zod.iso
+      .date()
+      .nullable()
+      .describe("Ngày sinh YYYY-MM-DD; null khi chưa khai báo."),
+    gender: zod
+      .enum(["Nam", "Nu", "Khac"])
+      .nullable()
+      .describe("Giới tính Nam, Nu hoặc Khac; null khi chưa khai báo."),
     avatarUrl: zod.string().nullable(),
   })
   .describe("Hồ sơ người mua: thêm ảnh đại diện (null khi chưa có).")
@@ -8236,19 +8259,38 @@ export const SellerProfileGetProfileResponse = zod.object({
   name: zod.string(),
   email: zod.string(),
   phone: zod.string(),
+  birthDate: zod.iso
+    .date()
+    .nullable()
+    .describe("Ngày sinh YYYY-MM-DD; null khi chưa khai báo."),
+  gender: zod
+    .enum(["Nam", "Nu", "Khac"])
+    .nullable()
+    .describe("Giới tính Nam, Nu hoặc Khac; null khi chưa khai báo."),
 })
 
 export const sellerProfileUpdateProfileBodyNameMax = 100
 
 export const sellerProfileUpdateProfileBodyNameRegExp = new RegExp("\\S")
 
-export const SellerProfileUpdateProfileBody = zod.object({
-  name: zod
-    .string()
-    .min(1)
-    .max(sellerProfileUpdateProfileBodyNameMax)
-    .regex(sellerProfileUpdateProfileBodyNameRegExp),
-})
+export const SellerProfileUpdateProfileBody = zod
+  .object({
+    name: zod
+      .string()
+      .min(1)
+      .max(sellerProfileUpdateProfileBodyNameMax)
+      .regex(sellerProfileUpdateProfileBodyNameRegExp),
+    birthDate: zod.iso
+      .date()
+      .describe(
+        "Ngày sinh YYYY-MM-DD; phải trước ngày hiện tại theo giờ Việt Nam và không trước 1900-01-01 (sai trả 400 VALIDATION_ERROR, trường birthDate)."
+      )
+      .nullish(),
+    gender: zod.enum(["Nam", "Nu", "Khac"]).nullish(),
+  })
+  .describe(
+    "Sửa hồ sơ. birthDate\/gender không gửi thì giữ nguyên, gửi null thì xóa."
+  )
 
 export const SellerProfileUpdateProfileResponse = zod.object({
   id: zod
@@ -8259,6 +8301,14 @@ export const SellerProfileUpdateProfileResponse = zod.object({
   name: zod.string(),
   email: zod.string(),
   phone: zod.string(),
+  birthDate: zod.iso
+    .date()
+    .nullable()
+    .describe("Ngày sinh YYYY-MM-DD; null khi chưa khai báo."),
+  gender: zod
+    .enum(["Nam", "Nu", "Khac"])
+    .nullable()
+    .describe("Giới tính Nam, Nu hoặc Khac; null khi chưa khai báo."),
 })
 
 export const sellerProfileChangePasswordBodyCurrentPasswordMax = 128

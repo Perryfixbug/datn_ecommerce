@@ -8,6 +8,7 @@ import {
   Package,
   Phone,
   Truck,
+  UserRound,
   type LucideIcon,
 } from "lucide-react"
 import { orderPath } from "@shared/ui/lib/public-refs"
@@ -165,10 +166,11 @@ function RecentOrders() {
 
 // Trang "Hồ sơ của tôi" theo frame buyer/ho-so-cua-toi: cột trái là hạng thành
 // viên + thông tin cá nhân, cột phải là thống kê đơn và đơn gần đây.
-// API chưa có hạng thành viên, điểm tích lũy và ngày sinh nên các dòng đó hiện
-// "Chưa có" thay vì số liệu giả.
+// API chưa có hạng thành viên và điểm tích lũy nên các dòng đó hiện "Chưa có"
+// thay vì số liệu giả; ngày sinh/giới tính chưa khai báo cũng hiện "Chưa có".
 export function ProfileOverview() {
   const t = useTranslations("account.profile")
+  const tEdit = useTranslations("account.edit")
   const hydrated = useHydrated()
   const profile = useAccountProfile()
   const addresses = useAccountAddresses()
@@ -208,7 +210,14 @@ export function ProfileOverview() {
           ) : (
             <div className="grid gap-3">
               <InfoRow icon={CalendarDays} label={t("birthday")}>
-                {unavailable}
+                {profile.data.birthDate
+                  ? profile.data.birthDate.split("-").reverse().join("/")
+                  : unavailable}
+              </InfoRow>
+              <InfoRow icon={UserRound} label={t("gender")}>
+                {profile.data.gender
+                  ? tEdit(`genders.${profile.data.gender}`)
+                  : unavailable}
               </InfoRow>
               <InfoRow icon={Phone} label={t("phone")}>
                 {profile.data.phone || "—"}
