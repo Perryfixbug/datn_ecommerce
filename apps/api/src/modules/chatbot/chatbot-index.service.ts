@@ -1,6 +1,9 @@
 import { Injectable } from "@nestjs/common"
 import { PrismaService } from "../../infrastructure/database/prisma.service.js"
-import type { KnowledgeKind } from "./chatbot-knowledge.js"
+import {
+  EMBEDDING_DIMENSIONS,
+  type KnowledgeKind,
+} from "./chatbot-knowledge.js"
 import {
   buildKeywordIndex,
   rank,
@@ -18,7 +21,7 @@ const CACHE_MS = 5 * 60_000
 type Loaded = { entries: RetrievalEntry[]; keywords: KeywordIndex }
 
 /**
- * Kho tri thức trong bộ nhớ: nạp toàn bộ KienThucChatbot (vài nghìn đoạn × 768
+ * Kho tri thức trong bộ nhớ: nạp toàn bộ KienThucChatbot (vài nghìn đoạn × 384
  * số thực) kèm chỉ mục từ khóa BM25, rồi xếp hạng lai vector + từ khóa. Đủ nhanh
  * ở quy mô hiện tại nên chưa cần pgvector.
  */
@@ -51,7 +54,12 @@ export class ChatbotIndexService {
           kind: row.loai as KnowledgeKind,
           productId: row.idSanPham,
           text: row.noiDung,
-          vector: Float32Array.from(row.vector),
+          // Vector của model cũ (khác số chiều) bỏ qua cho tới khi index lại;
+          // đoạn đó vẫn tìm được theo từ khóa.
+          vector:
+            row.vector.length === EMBEDDING_DIMENSIONS
+              ? Float32Array.from(row.vector)
+              : new Float32Array(0),
         }))
         this.loaded = {
           entries,
@@ -68,7 +76,7 @@ export class ChatbotIndexService {
 
   /** Các đoạn liên quan nhất theo từng loại, xếp hạng lai vector + từ khóa. */
   async search(
-    query: { vector: number[]; text: string },
+    query: { vector: number[] | null; text: string },
     limits: Record<KnowledgeKind, number>,
     now = Date.now(),
     mode: RetrievalMode = "hybrid"

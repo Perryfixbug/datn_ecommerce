@@ -1,30 +1,30 @@
 // Môi trường chung cho script chatbot (index, đánh giá): đọc apps/api/.env, tạo
-// Prisma và Gemini, embedding có thử lại khi gói miễn phí báo 429.
+// Prisma và bộ embedding cục bộ. Gemini chỉ cần khi đánh giá có viết lại câu hỏi.
 import { existsSync } from "node:fs"
 import { loadEnvFile } from "node:process"
 import { fileURLToPath } from "node:url"
 import { ApiError, GoogleGenAI } from "@google/genai"
 import { PrismaPg } from "@prisma/adapter-pg"
 import { PrismaClient } from "../generated/prisma/client.js"
-import {
-  EMBEDDING_DIMENSIONS,
-  EMBEDDING_MODEL,
-  normalize,
-} from "../src/modules/chatbot/chatbot-knowledge.js"
-import { embeddingContents } from "../src/modules/chatbot/gemini-client.service.js"
+import { LocalEmbedder } from "../src/modules/chatbot/local-embedder.js"
 
 export function chatbotScriptEnv() {
   const envPath = fileURLToPath(new URL("../.env", import.meta.url))
   if (existsSync(envPath)) loadEnvFile(envPath)
   const dbUrl = process.env.DATABASE_URL
   if (!dbUrl) throw new Error("DATABASE_URL chưa được cấu hình")
-  const apiKey = process.env.GEMINI_API_KEY
-  if (!apiKey) throw new Error("GEMINI_API_KEY chưa được cấu hình")
   const db = new PrismaClient({
     adapter: new PrismaPg({ connectionString: dbUrl }),
   })
-  const ai = new GoogleGenAI({ apiKey })
-  return { db, ai, embed: (texts: string[]) => embedWithRetry(ai, texts) }
+  const embedder = new LocalEmbedder()
+  let ai: GoogleGenAI | null = null
+  const gemini = () => {
+    const apiKey = process.env.GEMINI_API_KEY
+    if (!apiKey) throw new Error("GEMINI_API_KEY chưa được cấu hình")
+    ai ??= new GoogleGenAI({ apiKey })
+    return ai
+  }
+  return { db, gemini, embed: (texts: string[]) => embedder.embed(texts) }
 }
 
 export const sleep = (ms: number) =>
@@ -42,20 +42,4 @@ export async function withRetry<T>(run: () => Promise<T>) {
       await sleep(attempt * 20_000)
     }
   }
-}
-
-async function embedWithRetry(ai: GoogleGenAI, texts: string[]) {
-  return withRetry(async () => {
-    const response = await ai.models.embedContent({
-      model: EMBEDDING_MODEL,
-      contents: embeddingContents(texts),
-      config: { outputDimensionality: EMBEDDING_DIMENSIONS },
-    })
-    const vectors = (response.embeddings ?? []).map((item) =>
-      normalize(item.values ?? [])
-    )
-    if (vectors.length !== texts.length)
-      throw new Error("Số embedding trả về không khớp số đoạn gửi đi")
-    return vectors
-  })
 }

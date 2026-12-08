@@ -17,8 +17,8 @@ export type IndexResult = {
   removed: number
 }
 
-/** Mỗi lần gọi embedding tối đa 50 đoạn để vừa giới hạn gói miễn phí. */
-const EMBED_BATCH = 50
+/** Mỗi lô ghi DB 32 đoạn; bộ embedding tự chia nhỏ hơn khi chạy model. */
+const EMBED_BATCH = 32
 
 /** Đoạn tri thức của mọi sản phẩm đang công khai (R-17) và chính sách sàn. */
 async function collectChunks(db: PrismaClient) {
@@ -82,7 +82,7 @@ async function collectChunks(db: PrismaClient) {
 export async function syncKnowledge(
   db: PrismaClient,
   embed: Embed,
-  options: { pauseMs?: number; log?: (line: string) => void } = {}
+  options: { log?: (line: string) => void } = {}
 ): Promise<IndexResult> {
   const chunks = await collectChunks(db)
   const existing = await db.kienThucChatbot.findMany({
@@ -94,8 +94,6 @@ export async function syncKnowledge(
     .filter(({ chunk, hash }) => stored.get(chunk.key) !== hash)
 
   for (let start = 0; start < pending.length; start += EMBED_BATCH) {
-    if (start > 0 && options.pauseMs)
-      await new Promise((resolve) => setTimeout(resolve, options.pauseMs))
     const batch = pending.slice(start, start + EMBED_BATCH)
     const vectors = await embed(batch.map(({ chunk }) => documentInput(chunk)))
     const now = new Date()

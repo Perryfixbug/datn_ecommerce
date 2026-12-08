@@ -1,7 +1,8 @@
 // Đánh giá truy xuất của chatbot C-054 trên bộ câu hỏi chatbot-eval-set.ts:
 // so ba cách xếp hạng (vector, từ khóa BM25, lai RRF) và với câu nối tiếp thì so
 // câu gốc, ghép câu trước và viết lại bằng model. Chỉ đo bước truy xuất, không
-// sinh câu trả lời. Cần DATABASE_URL, GEMINI_API_KEY và đã chạy `pnpm index:chatbot`.
+// sinh câu trả lời. Cần DATABASE_URL và đã chạy `pnpm index:chatbot`; `--rewrite`
+// cần thêm GEMINI_API_KEY.
 //
 //   pnpm eval:chatbot                 # không gọi model viết lại
 //   pnpm eval:chatbot --rewrite       # thêm chiến lược viết lại (mỗi câu nối tiếp 1 lượt gọi)
@@ -36,7 +37,7 @@ const useRewrite = args.includes("--rewrite")
 const outIndex = args.indexOf("--out")
 const outPath = outIndex >= 0 ? args[outIndex + 1] : undefined
 
-const { db, ai, embed } = chatbotScriptEnv()
+const { db, gemini, embed } = chatbotScriptEnv()
 
 /** Tên và dòng danh mục (bỏ dấu) của một đoạn sản phẩm để chấm đúng/sai. */
 function productLabel(entry: Pick<RetrievalEntry, "text">) {
@@ -54,7 +55,7 @@ function relevant(item: EvalCase, match: Match) {
 
 async function rewrite(item: EvalCase) {
   const response = await withRetry(() =>
-    ai.models.generateContent({
+    gemini().models.generateContent({
       model: CHAT_MODEL,
       contents: [
         {

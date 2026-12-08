@@ -1,11 +1,12 @@
 import { createHash } from "node:crypto"
 
 // Tri thức tĩnh và hàm thuần cho chatbot C-054 (RAG): dựng văn bản đoạn tri thức,
-// định dạng embedding của gemini-embedding-2 và so khớp cosine.
+// định dạng embedding của multilingual-e5-small và so khớp cosine.
 
-export const EMBEDDING_MODEL = "gemini-embedding-2"
+/** Đổi model embedding thì mã băm đổi, `pnpm index:chatbot` embedding lại toàn bộ. */
+const EMBEDDING_MODEL = "multilingual-e5-small@761b726"
 export const CHAT_MODEL = "gemini-3.5-flash-lite"
-export const EMBEDDING_DIMENSIONS = 768
+export const EMBEDDING_DIMENSIONS = 384
 
 export type KnowledgeKind = "SanPham" | "ChinhSach"
 
@@ -76,14 +77,13 @@ export function productChunk(source: ProductSource): KnowledgeChunk {
   }
 }
 
-/** Định dạng tài liệu của gemini-embedding-2 (thay cho taskType). */
+/** Model E5 cần tiền tố "passage: " cho tài liệu và "query: " cho câu hỏi. */
 export function documentInput(chunk: Pick<KnowledgeChunk, "title" | "text">) {
-  return `title: ${chunk.title} | text: ${chunk.text}`
+  return `passage: ${chunk.title}\n${chunk.text}`
 }
 
-/** Định dạng câu truy vấn tìm kiếm của gemini-embedding-2. */
 export function queryInput(question: string) {
-  return `task: search result | query: ${question}`
+  return `query: ${question}`
 }
 
 export function chunkHash(chunk: Pick<KnowledgeChunk, "title" | "text">) {
@@ -92,7 +92,7 @@ export function chunkHash(chunk: Pick<KnowledgeChunk, "title" | "text">) {
     .digest("hex")
 }
 
-/** Chuẩn hóa độ dài 1 (vector bị cắt còn 768 chiều không còn chuẩn hóa sẵn). */
+/** Chuẩn hóa độ dài 1 để tích vô hướng là cosine. */
 export function normalize(vector: number[]) {
   const length = Math.sqrt(vector.reduce((sum, x) => sum + x * x, 0))
   return length > 0 ? vector.map((x) => x / length) : vector
