@@ -155,7 +155,7 @@ export const GENDERS =
 export const BIRTH_DATE_MIN = "1900-01-01"
 
 /** Ngày hiện tại theo giờ Việt Nam dạng YYYY-MM-DD, cùng mốc với API. */
-export function vietnamToday(now = new Date()) {
+function vietnamToday(now = new Date()) {
   return new Intl.DateTimeFormat("en-CA", {
     timeZone: "Asia/Ho_Chi_Minh",
   }).format(now)

@@ -3,12 +3,12 @@ import type { z } from "zod"
 import { VIETNAM_TIMEZONE } from "../../common/api-value.js"
 
 /** Ngày sinh sớm nhất được nhận (YYYY-MM-DD). */
-export const BIRTH_DATE_MIN = "1900-01-01"
+const BIRTH_DATE_MIN = "1900-01-01"
 
 type Gender = "Nam" | "Nu" | "Khac"
 
 /** Ngày hiện tại theo giờ Việt Nam dạng YYYY-MM-DD. */
-export function vietnamToday(now = new Date()) {
+function vietnamToday(now = new Date()) {
   return new Intl.DateTimeFormat("en-CA", {
     timeZone: VIETNAM_TIMEZONE,
   }).format(now)

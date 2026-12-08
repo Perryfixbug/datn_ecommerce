@@ -131,7 +131,6 @@ export function toResetRequest(
 /** Giới tính lấy từ hợp đồng sinh từ TypeSpec: Nam, Nu, Khac. */
 export const GENDERS =
   shop.BuyerProfileGetProfileResponse.shape.gender.unwrap().options
-export type Gender = (typeof GENDERS)[number]
 
 /** Ngày sinh sớm nhất API nhận (YYYY-MM-DD). */
 export const BIRTH_DATE_MIN = "1900-01-01"
@@ -144,7 +143,7 @@ export function vietnamToday(now = new Date()) {
 }
 
 /** Ngày sinh trong form: rỗng (chưa khai báo) hoặc ngày hợp lệ trước hôm nay. */
-export const birthDateField = z
+const birthDateField = z
   .string()
   .refine(
     (value) =>
@@ -156,7 +155,7 @@ export const birthDateField = z
   )
 
 /** Giới tính trong form: rỗng (chưa chọn) hoặc một giá trị hợp đồng. */
-export const genderField = z.union([z.literal(""), z.enum(GENDERS)])
+const genderField = z.union([z.literal(""), z.enum(GENDERS)])
 
 export const profileFormSchema = z.object({
   name: requiredText(shop.buyerProfileUpdateProfileBodyNameMax),
