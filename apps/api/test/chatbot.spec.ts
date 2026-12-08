@@ -2,7 +2,7 @@ import "reflect-metadata"
 import { ConfigService } from "@nestjs/config"
 import { NotFoundException, type INestApplication } from "@nestjs/common"
 import { Test } from "@nestjs/testing"
-import type { Content, FunctionCall } from "@google/genai"
+import { ApiError, type Content, type FunctionCall } from "@google/genai"
 import request from "supertest"
 import { ShopChatbotAskResponse } from "../../../packages/api-contract/src/generated/shop.js"
 import type { PrismaClient } from "../generated/prisma/client.js"
@@ -650,6 +650,49 @@ async function createAppWithGemini(state: Fakes, gemini: GeminiClientService) {
     gemini: gemini as unknown as Fakes["gemini"],
   })
 }
+
+describe("GeminiClientService gửi lại khi quá tải", () => {
+  function clientWith(...outcomes: Array<ApiError | { text: string }>) {
+    const service = new GeminiClientService(
+      new ConfigService({ GEMINI_API_KEY: "test" })
+    )
+    service.retryDelaysMs = [0, 0]
+    const calls = { count: 0 }
+    const generateContent = () => {
+      calls.count++
+      const next = outcomes.shift()!
+      return next instanceof ApiError
+        ? Promise.reject(next)
+        : Promise.resolve({ ...next, candidates: [], functionCalls: [] })
+    }
+    Object.assign(service, { client: { models: { generateContent } } })
+    return { service, calls }
+  }
+  const input = { system: "s", contents: [], tools: [] }
+  const busy = () => new ApiError({ message: "high demand", status: 503 })
+
+  it("503 thì gửi lại và trả kết quả lần sau", async () => {
+    const { service, calls } = clientWith(busy(), { text: "Chào" })
+    await expect(service.generate(input)).resolves.toMatchObject({
+      text: "Chào",
+    })
+    expect(calls.count).toBe(2)
+  })
+
+  it("hết lượt gửi lại hoặc lỗi 429 thì trả 503 CHATBOT_UNAVAILABLE", async () => {
+    const overloaded = clientWith(busy(), busy(), busy())
+    await expect(overloaded.service.generate(input)).rejects.toMatchObject({
+      response: { code: "CHATBOT_UNAVAILABLE" },
+    })
+    expect(overloaded.calls.count).toBe(3)
+
+    const quota = clientWith(new ApiError({ message: "quota", status: 429 }))
+    await expect(quota.service.generate(input)).rejects.toMatchObject({
+      response: { code: "CHATBOT_UNAVAILABLE" },
+    })
+    expect(quota.calls.count).toBe(1)
+  })
+})
 
 describe("tri thức chatbot", () => {
   it("đoạn sản phẩm không chứa giá/tồn, có danh mục và thông số", () => {

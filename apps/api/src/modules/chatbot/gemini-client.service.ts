@@ -15,6 +15,14 @@ import { CHAT_MODEL } from "./chatbot-knowledge.js"
  */
 const GENERATE_TIMEOUT_MS = 15_000
 
+/** Gemini quá tải hoặc lỗi máy chủ thường hết sau vài giây nên gửi lại. */
+const TRANSIENT_STATUSES = new Set([500, 502, 503, 504])
+
+const isTransient = (error: unknown) =>
+  error instanceof ApiError && TRANSIENT_STATUSES.has(error.status)
+
+const wait = (ms: number) => new Promise((resolve) => setTimeout(resolve, ms))
+
 export type GenerateInput = {
   system: string
   contents: Content[]
@@ -48,6 +56,8 @@ function unavailable(message: string): never {
 export class GeminiClientService {
   private readonly logger = new Logger(GeminiClientService.name)
   private client: GoogleGenAI | null = null
+  /** Thời gian chờ trước mỗi lần gửi lại khi Gemini quá tải tạm thời. */
+  retryDelaysMs = [1000, 2000]
 
   constructor(private readonly config: ConfigService) {}
 
@@ -74,21 +84,38 @@ export class GeminiClientService {
   }
 
   async generate(input: GenerateInput): Promise<GenerateResult> {
-    const response = await this.ai()
-      .models.generateContent({
-        model: CHAT_MODEL,
-        contents: input.contents,
-        config: {
-          systemInstruction: input.system,
-          tools: input.tools.length
-            ? [{ functionDeclarations: input.tools }]
-            : undefined,
-          temperature: input.temperature ?? 0.3,
-          maxOutputTokens: input.maxOutputTokens ?? 1024,
-          httpOptions: { timeout: GENERATE_TIMEOUT_MS },
-        },
-      })
-      .catch((error: unknown) => this.failed(error))
+    const ai = this.ai()
+    for (let attempt = 0; ; attempt++) {
+      try {
+        return await this.generateOnce(ai, input)
+      } catch (error) {
+        const delay = this.retryDelaysMs[attempt]
+        if (delay === undefined || !isTransient(error)) this.failed(error)
+        this.logger.warn(
+          `Gemini quá tải (${(error as ApiError).status}), gửi lại sau ${delay} ms`
+        )
+        await wait(delay)
+      }
+    }
+  }
+
+  private async generateOnce(
+    ai: GoogleGenAI,
+    input: GenerateInput
+  ): Promise<GenerateResult> {
+    const response = await ai.models.generateContent({
+      model: CHAT_MODEL,
+      contents: input.contents,
+      config: {
+        systemInstruction: input.system,
+        tools: input.tools.length
+          ? [{ functionDeclarations: input.tools }]
+          : undefined,
+        temperature: input.temperature ?? 0.3,
+        maxOutputTokens: input.maxOutputTokens ?? 1024,
+        httpOptions: { timeout: GENERATE_TIMEOUT_MS },
+      },
+    })
     return {
       content: response.candidates?.[0]?.content ?? null,
       text: response.text ?? "",
