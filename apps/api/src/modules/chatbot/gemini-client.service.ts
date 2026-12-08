@@ -18,6 +18,10 @@ export type GenerateInput = {
   system: string
   contents: Content[]
   tools: FunctionDeclaration[]
+  /** Mặc định 0.3; bước viết lại câu truy vấn dùng 0. */
+  temperature?: number
+  /** Mặc định 1024 token. */
+  maxOutputTokens?: number
 }
 
 export type GenerateResult = {
@@ -98,8 +102,8 @@ export class GeminiClientService {
           tools: input.tools.length
             ? [{ functionDeclarations: input.tools }]
             : undefined,
-          temperature: 0.3,
-          maxOutputTokens: 1024,
+          temperature: input.temperature ?? 0.3,
+          maxOutputTokens: input.maxOutputTokens ?? 1024,
         },
       })
       .catch((error: unknown) => this.failed(error))

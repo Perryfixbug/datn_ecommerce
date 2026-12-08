@@ -3,10 +3,10 @@ import { publicProductWhere } from "../shop-catalog/catalog-rules.js"
 import {
   chunkHash,
   documentInput,
-  policyChunks,
   productChunk,
   type KnowledgeChunk,
 } from "./chatbot-knowledge.js"
+import { policyChunks } from "./chatbot-policies.js"
 
 export type Embed = (texts: string[]) => Promise<number[][]>
 
