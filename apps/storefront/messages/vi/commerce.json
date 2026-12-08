@@ -53,6 +53,8 @@
         "Vi": "Ví Anhà",
         "ViBalance": "Thanh toán bằng số dư khả dụng trong ví · Số dư {balance}.",
         "ViUnavailable": "Chưa dùng được: số dư {balance} không đủ hoặc ví đang bị khóa.",
+        "ViNeedPin": "Ví phải có mã PIN mới dùng được. Đặt mã PIN trong trang Ví Anhà rồi quay lại.",
+        "ViSetPin": "Đặt mã PIN",
         "QR": "Chuyển khoản QR",
         "QRHint": "Quét mã QR bằng ứng dụng ngân hàng qua VNPay."
       },
@@ -83,7 +85,11 @@
       "successWallet": "Đơn hàng đã được thanh toán bằng Ví Anhà.",
       "walletPin": "Mã PIN Ví Anhà",
       "walletPinHint": "Nhập mã PIN 6 số để xác nhận thanh toán bằng ví.",
-      "openWalletPin": "Mở Ví Anhà"
+      "openWalletPin": "Mở Ví Anhà",
+      "pinDialogTitle": "Xác nhận thanh toán bằng Ví Anhà",
+      "pinDialogDescription": "Nhập mã PIN để thanh toán {total} từ số dư ví.",
+      "pinDialogConfirm": "Xác nhận thanh toán",
+      "pinDialogCancel": "Hủy"
     },
     "addressForm": {
       "title": "Thêm địa chỉ mới",
@@ -462,6 +468,12 @@
         "code": "Mã xác nhận",
         "codeInvalid": "Mã xác nhận gồm 6 chữ số."
       }
+    },
+    "paymentRedirect": {
+      "title": "Đang chuyển sang trang thanh toán VNPay…",
+      "orderCreated": "Đơn {code} đã được tạo và đang chờ thanh toán.",
+      "hint": "Nếu sau vài giây trang VNPay chưa mở, bấm link bên dưới. Vẫn không mở được thì kiểm tra kết nối mạng, tắt VPN/proxy hoặc thử mạng khác. Đơn chưa thanh toán sẽ tự hủy sau 15 phút.",
+      "open": "Mở trang VNPay"
     }
   }
 }

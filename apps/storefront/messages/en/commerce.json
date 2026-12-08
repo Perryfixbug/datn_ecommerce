@@ -53,6 +53,8 @@
         "Vi": "Anhà Wallet",
         "ViBalance": "Pay with your available wallet balance · Balance {balance}.",
         "ViUnavailable": "Unavailable: balance {balance} is not enough or the wallet is locked.",
+        "ViNeedPin": "Set a wallet PIN before paying with the wallet.",
+        "ViSetPin": "Set PIN",
         "QR": "QR bank transfer",
         "QRHint": "Scan a QR code with your banking app via VNPay."
       },
@@ -83,7 +85,11 @@
       "successWallet": "Your order was paid with Anhà Wallet.",
       "walletPin": "Anhà Wallet PIN",
       "walletPinHint": "Enter your 6-digit PIN to confirm paying with the wallet.",
-      "openWalletPin": "Open Anhà Wallet"
+      "openWalletPin": "Open Anhà Wallet",
+      "pinDialogTitle": "Confirm Anhà Wallet payment",
+      "pinDialogDescription": "Enter your PIN to pay {total} from your wallet balance.",
+      "pinDialogConfirm": "Confirm payment",
+      "pinDialogCancel": "Cancel"
     },
     "addressForm": {
       "title": "Add a new address",
@@ -462,6 +468,12 @@
         "code": "Verification code",
         "codeInvalid": "The verification code has 6 digits."
       }
+    },
+    "paymentRedirect": {
+      "title": "Redirecting to the VNPay payment page…",
+      "orderCreated": "Order {code} was created and is awaiting payment.",
+      "hint": "If the VNPay page does not open within a few seconds, use the link below. If it still does not open, check your connection, turn off VPN/proxy or try another network. Unpaid orders are cancelled after 15 minutes.",
+      "open": "Open VNPay page"
     }
   }
 }

@@ -325,6 +325,9 @@ describe("API checkout người mua (C-030–C-037)", () => {
   })
 
   it("báo giá từ giỏ theo nhóm gian hàng, áp giá sỉ và liệt kê phương thức", async () => {
+    fake.table("viDienTu")[0]!.maPinHash = await new PasswordService().hash(
+      "123456"
+    )
     const response = await preview({
       cartItemIds: ["1000", "1001"],
       addressId: "20",
@@ -349,6 +352,7 @@ describe("API checkout người mua (C-030–C-037)", () => {
       total: "320000",
       methods: ["COD", "QR", "Vi"],
       walletBalance: "1000000",
+      walletPinSet: true,
       address: { addressId: "20", provinceCode: "01", wardCode: "00004" },
     })
     expect(fake.table("phienThanhToan")).toHaveLength(1)
@@ -624,20 +628,31 @@ describe("API checkout người mua (C-030–C-037)", () => {
   })
 
   it("thanh toán Ví Anhà cần PIN, ghi nợ một lần; số dư thiếu trả báo giá mới không có Vi", async () => {
-    const { body: quote } = await preview({
+    // Ví chưa đặt PIN: báo giá không có Vi nên không đặt được bằng ví.
+    const { body: noPin } = await preview({
       cartItemIds: ["1001"],
       addressId: "20",
     })
+    expect(noPin).toMatchObject({
+      methods: ["COD", "QR"],
+      walletPinSet: false,
+    })
     const noPinSet = await place({
-      checkoutId: quote.checkoutId,
+      checkoutId: noPin.checkoutId,
       paymentMethod: "Vi",
       walletPin: "123456",
-    }).expect(409)
-    expect(noPinSet.body.error.code).toBe("WALLET_PIN_REQUIRED")
+    }).expect(400)
+    expect(noPinSet.body.error.code).toBe("VALIDATION_ERROR")
+    expect(fake.table("donHang")).toHaveLength(0)
     fake.table("viDienTu")[0]!.maPinHash = await new PasswordService().hash(
       "123456"
     )
     fake.table("viDienTu")[0]!.soLanNhapSaiPin = 0
+    const { body: quote } = await preview({
+      cartItemIds: ["1001"],
+      addressId: "20",
+    })
+    expect(quote.methods).toContain("Vi")
     const missing = await place({
       checkoutId: quote.checkoutId,
       paymentMethod: "Vi",

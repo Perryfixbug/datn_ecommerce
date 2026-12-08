@@ -190,17 +190,17 @@ Khách chưa đăng nhập được khám phá và xem sản phẩm theo U1–U2
 
 ### 3.7. Nhắn tin, thông báo và chatbot
 
-| Mã    | Chức năng                 | Mô tả và ràng buộc chính                                                                                                                   | Nguồn         |
-| ----- | ------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------ | ------------- |
-| C-046 | Xem danh sách trò chuyện  | Hiển thị cuộc trò chuyện, phân biệt cuộc có tin chưa đọc.                                                                                  | U8; 1.105     |
-| C-047 | Xem nội dung trò chuyện   | Mở lịch sử với người bán và đánh dấu tin nhắn đã đọc.                                                                                      | U8; 1.105     |
-| C-048 | Gửi tin nhắn              | Gửi nội dung trong cuộc trò chuyện với người bán, kiểm tra nội dung/tệp theo luồng.                                                        | U8; 1.106     |
-| C-049 | Liên hệ từ trang cửa hàng | Mở/tiếp tục trò chuyện với người bán từ trang cửa hàng.                                                                                    | U8; 1.107     |
-| C-050 | Liên hệ từ trang sản phẩm | Mở trò chuyện kèm ngữ cảnh sản phẩm đang xem.                                                                                              | U2; U8; 1.108 |
-| C-051 | Xem danh sách thông báo   | Xem thông báo của tài khoản và trạng thái đọc.                                                                                             | U10; 1.62     |
-| C-052 | Xem chi tiết thông báo    | Mở nội dung, đánh dấu đã đọc và truy cập đối tượng liên quan theo quyền.                                                                   | U10; 1.63     |
-| C-053 | Đánh dấu tất cả đã đọc    | Cập nhật trạng thái toàn bộ thông báo của tài khoản.                                                                                       | U10; 1.64     |
-| C-054 | Trao đổi với chatbot      | **Cần làm rõ:** gửi câu hỏi, nhận tư vấn sản phẩm/thông tin cơ bản; chưa chốt kiến thức, dữ liệu riêng tư và xử lý khi không trả lời được. | YC chatbot    |
+| Mã    | Chức năng                 | Mô tả và ràng buộc chính                                                                                                                                                 | Nguồn         |
+| ----- | ------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------ | ------------- |
+| C-046 | Xem danh sách trò chuyện  | Hiển thị cuộc trò chuyện, phân biệt cuộc có tin chưa đọc.                                                                                                                | U8; 1.105     |
+| C-047 | Xem nội dung trò chuyện   | Mở lịch sử với người bán và đánh dấu tin nhắn đã đọc.                                                                                                                    | U8; 1.105     |
+| C-048 | Gửi tin nhắn              | Gửi nội dung trong cuộc trò chuyện với người bán, kiểm tra nội dung/tệp theo luồng.                                                                                      | U8; 1.106     |
+| C-049 | Liên hệ từ trang cửa hàng | Mở/tiếp tục trò chuyện với người bán từ trang cửa hàng.                                                                                                                  | U8; 1.107     |
+| C-050 | Liên hệ từ trang sản phẩm | Mở trò chuyện kèm ngữ cảnh sản phẩm đang xem.                                                                                                                            | U2; U8; 1.108 |
+| C-051 | Xem danh sách thông báo   | Xem thông báo của tài khoản và trạng thái đọc.                                                                                                                           | U10; 1.62     |
+| C-052 | Xem chi tiết thông báo    | Mở nội dung, đánh dấu đã đọc và truy cập đối tượng liên quan theo quyền.                                                                                                 | U10; 1.63     |
+| C-053 | Đánh dấu tất cả đã đọc    | Cập nhật trạng thái toàn bộ thông báo của tài khoản.                                                                                                                     | U10; 1.64     |
+| C-054 | Trao đổi với chatbot      | Người mua đăng nhập hỏi chatbot (Gemini + RAG) về sản phẩm đang bán, chính sách sàn và đơn của chính mình; không trả lời được thì gợi ý liên hệ gian hàng/hỗ trợ (R-27). | YC chatbot    |
 
 ### 3.8. Khiếu nại và báo cáo
 

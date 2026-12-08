@@ -1,0 +1,24 @@
+{
+  "chatbot": {
+    "open": "Open Anhà assistant",
+    "close": "Close assistant",
+    "title": "Anhà assistant",
+    "subtitle": "Ask about products, policies and your orders",
+    "disclosure": "The assistant uses Google's free-tier Gemini API. Google may use conversation content to improve its products, so do not enter sensitive personal information. Answers are AI-generated and may be inaccurate.",
+    "welcome": "Hi! I can suggest products, explain return and payment policies, or check the status of your orders.",
+    "placeholder": "Type a question…",
+    "send": "Send",
+    "thinking": "Replying…",
+    "clear": "Clear conversation",
+    "login": "Sign in",
+    "loginHint": "to chat with the assistant.",
+    "you": "You",
+    "assistant": "Assistant",
+    "suggestions": "Products mentioned",
+    "errors": {
+      "rateLimited": "You are asking too fast or have used today's limit. Please try again later.",
+      "unavailable": "The assistant is temporarily unavailable. Please try again later.",
+      "failed": "Could not send your question. Please try again."
+    }
+  }
+}

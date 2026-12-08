@@ -159,6 +159,8 @@ import type {
   ShopCatalogRecommendationList,
   ShopCatalogStorePage,
   ShopCatalogVariantQuote,
+  ShopChatbotChatbotAskRequest,
+  ShopChatbotChatbotReply,
   ShopCheckoutAddressSelection,
   ShopCheckoutCheckoutId,
   ShopCheckoutCheckoutQuote,
@@ -1419,6 +1421,93 @@ export function usePublicCategoriesListPublicCategories<
   > & { queryKey: DataTag<QueryKey, TData, TError> }
 
   return withQueryKey(query, queryOptions.queryKey)
+}
+
+/**
+ * C-054 hỏi chatbot (Gemini + RAG). Kiến thức: sản phẩm đang bán, chính sách sàn và đơn hàng của chính người mua trong phiên. 429 CHATBOT_RATE_LIMITED khi vượt 10 câu/phút hoặc 100 câu/ngày; 503 CHATBOT_UNAVAILABLE khi chưa cấu hình hoặc Gemini không phản hồi.
+ */
+export const shopChatbotAsk = (
+  shopChatbotChatbotAskRequest: ShopChatbotChatbotAskRequest,
+  options?: SecondParameter<typeof customAxiosInstance>,
+  signal?: AbortSignal
+) => {
+  return customAxiosInstance<ShopChatbotChatbotReply>(
+    {
+      url: `/api/v1/chatbot/messages`,
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      data: shopChatbotChatbotAskRequest,
+      signal,
+    },
+    options
+  )
+}
+
+export const getShopChatbotAskMutationOptions = <
+  TError = CommonErrorResponse,
+  TContext = unknown,
+>(options?: {
+  mutation?: UseMutationOptions<
+    Awaited<ReturnType<typeof shopChatbotAsk>>,
+    TError,
+    { data: ShopChatbotChatbotAskRequest },
+    TContext
+  >
+  request?: SecondParameter<typeof customAxiosInstance>
+}): UseMutationOptions<
+  Awaited<ReturnType<typeof shopChatbotAsk>>,
+  TError,
+  { data: ShopChatbotChatbotAskRequest },
+  TContext
+> => {
+  const mutationKey = ["shopChatbotAsk"]
+  const { mutation: mutationOptions, request: requestOptions } = options
+    ? options.mutation &&
+      "mutationKey" in options.mutation &&
+      options.mutation.mutationKey
+      ? options
+      : { ...options, mutation: { ...options.mutation, mutationKey } }
+    : { mutation: { mutationKey }, request: undefined }
+
+  const mutationFn: MutationFunction<
+    Awaited<ReturnType<typeof shopChatbotAsk>>,
+    { data: ShopChatbotChatbotAskRequest }
+  > = (props) => {
+    const { data } = props ?? {}
+
+    return shopChatbotAsk(data, requestOptions)
+  }
+
+  return { mutationFn, ...mutationOptions }
+}
+
+export type ShopChatbotAskMutationResult = NonNullable<
+  Awaited<ReturnType<typeof shopChatbotAsk>>
+>
+export type ShopChatbotAskMutationBody = ShopChatbotChatbotAskRequest
+export type ShopChatbotAskMutationError = CommonErrorResponse
+
+export const useShopChatbotAsk = <
+  TError = CommonErrorResponse,
+  TContext = unknown,
+>(
+  options?: {
+    mutation?: UseMutationOptions<
+      Awaited<ReturnType<typeof shopChatbotAsk>>,
+      TError,
+      { data: ShopChatbotChatbotAskRequest },
+      TContext
+    >
+    request?: SecondParameter<typeof customAxiosInstance>
+  },
+  queryClient?: QueryClient
+): UseMutationResult<
+  Awaited<ReturnType<typeof shopChatbotAsk>>,
+  TError,
+  { data: ShopChatbotChatbotAskRequest },
+  TContext
+> => {
+  return useMutation(getShopChatbotAskMutationOptions(options), queryClient)
 }
 
 /**

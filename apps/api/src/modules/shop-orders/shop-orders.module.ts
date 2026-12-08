@@ -10,6 +10,6 @@ import { ShopOrdersService } from "./shop-orders.service.js"
   imports: [DatabaseModule, AuthModule, MediaModule],
   controllers: [ShopOrdersController],
   providers: [ShopOrdersService, OrderLifecycleService],
-  exports: [OrderLifecycleService],
+  exports: [OrderLifecycleService, ShopOrdersService],
 })
 export class ShopOrdersModule {}

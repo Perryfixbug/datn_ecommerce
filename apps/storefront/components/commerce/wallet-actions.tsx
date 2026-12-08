@@ -33,6 +33,7 @@ import { useTranslations } from "next-intl"
 import { type FormEvent, type ReactNode, useState } from "react"
 
 import { trustedPaymentUrl } from "./checkout-helpers"
+import { PaymentRedirect } from "./payment-redirect"
 import { failureText, formatMoney, readFailure } from "./commerce-helpers"
 import type { WalletSummary } from "./commerce-types"
 import { outlineButton, pillButton } from "./commerce-ui"
@@ -213,10 +214,13 @@ function TopUpForm({ onClose }: { onClose: () => void }) {
   const create = useBuyerWalletCreateTopUp()
   const [amount, setAmount] = useState("")
   const [error, setError] = useState<string>()
+  const [redirect, setRedirect] = useState<string>()
   const value = Number(amount || "0")
 
   const submit = async (event: FormEvent) => {
     event.preventDefault()
+    // Đã có phiên nạp đang chuyển sang VNPay: không tạo thêm giao dịch.
+    if (redirect || create.isPending) return
     if (value < MIN_WALLET_TOP_UP || value > MAX_WALLET_TOP_UP) {
       setError(t("topUp.range"))
       return
@@ -229,6 +233,7 @@ function TopUpForm({ onClose }: { onClose: () => void }) {
         setError(t("topUp.untrusted"))
         return
       }
+      setRedirect(url.href)
       window.location.assign(url.href)
     } catch (failure) {
       setError(errorText(failure))
@@ -261,6 +266,7 @@ function TopUpForm({ onClose }: { onClose: () => void }) {
       </div>
       <p className="text-xs text-[#6b6863]">{t("topUp.note")}</p>
       <FormError message={error} />
+      {redirect && <PaymentRedirect url={redirect} />}
       <div className="flex justify-end gap-3">
         <button type="button" className={outlineButton} onClick={onClose}>
           {t("cancel")}
@@ -268,9 +274,11 @@ function TopUpForm({ onClose }: { onClose: () => void }) {
         <button
           type="submit"
           className={pillButton}
-          disabled={create.isPending}
+          disabled={create.isPending || Boolean(redirect)}
         >
-          {create.isPending ? t("topUp.redirecting") : t("topUp.submit")}
+          {create.isPending || redirect
+            ? t("topUp.redirecting")
+            : t("topUp.submit")}
         </button>
       </div>
     </form>

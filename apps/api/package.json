@@ -21,16 +21,18 @@
     "prisma:seed": "prisma generate && prisma db seed",
     "prisma:validate": "prisma validate",
     "import:amazon": "tsx scripts/import-amazon.ts",
-    "move:seed-categories": "tsx scripts/move-seed-categories.ts"
+    "move:seed-categories": "tsx scripts/move-seed-categories.ts",
+    "index:chatbot": "tsx scripts/index-chatbot.ts"
   },
   "dependencies": {
+    "@aws-sdk/client-s3": "^3.958.0",
+    "@google/genai": "^3.7.0",
     "@nestjs/common": "^12.5.1",
     "@nestjs/config": "^12.1.1",
     "@nestjs/core": "^12.5.1",
     "@nestjs/platform-express": "^12.5.1",
     "@nestjs/terminus": "^12.2.0",
     "@nestjs/throttler": "^6.8.0",
-    "@aws-sdk/client-s3": "^3.958.0",
     "@prisma/adapter-pg": "7.10.1",
     "@prisma/client": "7.10.1",
     "better-auth": "^1.7.7",

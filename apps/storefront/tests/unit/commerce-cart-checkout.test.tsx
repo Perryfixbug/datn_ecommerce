@@ -127,6 +127,7 @@ function quote(checkoutId: string, total: string) {
     total,
     methods: ["COD", "QR"],
     walletBalance: "0",
+    walletPinSet: true,
   }
 }
 
@@ -319,7 +320,35 @@ it("GHN chưa tính được phí: báo lý do, thử lại thì hiện phí gia
   expect(screen.getAllByText(/35\.000/).length).toBeGreaterThan(0)
 })
 
-it("thanh toán bằng ví cần PIN 6 số; sai PIN thì xóa ô và gửi lại cùng khóa", async () => {
+it("ví chưa đặt PIN: không chọn được Ví Anhà và có link đặt PIN", async () => {
+  server.use(
+    http.get(`${API}/me/addresses`, () => HttpResponse.json(addressBook)),
+    http.post(`${API}/checkout/preview`, () =>
+      HttpResponse.json({
+        ...quote("c1", "4990000"),
+        walletBalance: "6000000",
+        walletPinSet: false,
+      })
+    ),
+    http.get(`${API}/checkout/:checkoutId/stores/1/vouchers`, () =>
+      HttpResponse.json({ items: [] })
+    )
+  )
+  renderCheckout({ kind: "cart", cartItemIds: ["11"] })
+  expect(await screen.findByText("Ghế bành Ôm")).toBeInTheDocument()
+  fireEvent.click(screen.getByRole("button", { name: "Tiếp tục đến địa chỉ" }))
+  fireEvent.click(screen.getByRole("button", { name: "Lưu và tiếp tục" }))
+  expect(await screen.findByRole("radio", { name: /Ví Anhà/ })).toBeDisabled()
+  expect(
+    screen.getByText(/Ví phải có mã PIN mới dùng được/)
+  ).toBeInTheDocument()
+  expect(screen.getByRole("link", { name: "Đặt mã PIN" })).toHaveAttribute(
+    "href",
+    "/wallet"
+  )
+})
+
+it("thanh toán bằng ví: bấm Đặt hàng mới mở hộp thoại PIN; sai PIN thì xóa ô và gửi lại cùng khóa", async () => {
   const placed: { body: unknown; key: string | null }[] = []
   server.use(
     http.get(`${API}/me/addresses`, () => HttpResponse.json(addressBook)),
@@ -367,21 +396,30 @@ it("thanh toán bằng ví cần PIN 6 số; sai PIN thì xóa ô và gửi lạ
   fireEvent.click(screen.getByRole("button", { name: "Lưu và tiếp tục" }))
   fireEvent.click(await screen.findByRole("radio", { name: /Ví Anhà/ }))
 
-  const button = screen.getByRole("button", { name: "Đặt hàng" })
+  // Chưa bấm Đặt hàng thì chưa có ô nhập PIN.
+  expect(screen.queryByLabelText(/Mã PIN Ví Anhà/)).toBeNull()
+  fireEvent.click(screen.getByRole("button", { name: "Đặt hàng" }))
+  const dialog = await screen.findByRole("dialog", {
+    name: "Xác nhận thanh toán bằng Ví Anhà",
+  })
+  expect(dialog).toHaveTextContent("4.990.000")
   const pin = screen.getByLabelText(/Mã PIN Ví Anhà/)
-  expect(button).toBeDisabled()
+  const confirm = screen.getByRole("button", { name: "Xác nhận thanh toán" })
+  expect(confirm).toBeDisabled()
   fireEvent.change(pin, { target: { value: "12a345" } })
   expect(pin).toHaveValue("12345")
-  expect(button).toBeDisabled()
+  expect(confirm).toBeDisabled()
   fireEvent.change(pin, { target: { value: "000000" } })
-  fireEvent.click(button)
+  fireEvent.click(confirm)
+  // Sai PIN: báo lỗi ngay trong hộp thoại và xóa ô để nhập lại.
   expect(
     await screen.findByText("Mã PIN không đúng, còn 4 lần thử")
   ).toBeInTheDocument()
+  expect(screen.getByRole("dialog")).toBeInTheDocument()
   expect(pin).toHaveValue("")
 
   fireEvent.change(pin, { target: { value: "123456" } })
-  fireEvent.click(screen.getByRole("button", { name: "Đặt hàng" }))
+  fireEvent.click(screen.getByRole("button", { name: "Xác nhận thanh toán" }))
   expect(
     await screen.findByRole("link", {
       name: commerce.commerce.checkout.openWalletPin,

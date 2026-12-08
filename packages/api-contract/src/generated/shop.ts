@@ -666,6 +666,120 @@ export const PublicCategoriesListPublicCategoriesResponse = zod.object({
 })
 
 /**
+ * C-054 hỏi chatbot (Gemini + RAG). Kiến thức: sản phẩm đang bán, chính sách sàn và đơn hàng của chính người mua trong phiên. 429 CHATBOT_RATE_LIMITED khi vượt 10 câu/phút hoặc 100 câu/ngày; 503 CHATBOT_UNAVAILABLE khi chưa cấu hình hoặc Gemini không phản hồi.
+ */
+export const shopChatbotAskBodyMessageMax = 500
+
+export const shopChatbotAskBodyHistoryItemTextMax = 2000
+
+export const shopChatbotAskBodyHistoryMax = 10
+
+export const ShopChatbotAskBody = zod.object({
+  message: zod
+    .string()
+    .min(1)
+    .max(shopChatbotAskBodyMessageMax)
+    .describe("Câu hỏi mới của người mua."),
+  history: zod
+    .array(
+      zod
+        .object({
+          role: zod
+            .enum(["user", "model"])
+            .describe("user: người mua hỏi; model: chatbot trả lời."),
+          text: zod.string().min(1).max(shopChatbotAskBodyHistoryItemTextMax),
+        })
+        .describe(
+          "Một lượt trước đó trong cuộc trò chuyện; client tự giữ lịch sử, máy chủ không lưu."
+        )
+    )
+    .max(shopChatbotAskBodyHistoryMax)
+    .optional()
+    .describe("Tối đa 10 lượt gần nhất, cũ trước mới sau."),
+})
+
+export const shopChatbotAskResponseProductsItemProductIdRegExp = new RegExp(
+  "^[1-9][0-9]{0,18}$"
+)
+export const shopChatbotAskResponseProductsItemPriceOneRegExp = new RegExp(
+  "^(0|[1-9][0-9]{0,14})$"
+)
+export const shopChatbotAskResponseProductsItemMaxPriceOneRegExp = new RegExp(
+  "^(0|[1-9][0-9]{0,14})$"
+)
+export const shopChatbotAskResponseProductsItemStoreIdRegExp = new RegExp(
+  "^[1-9][0-9]{0,18}$"
+)
+export const shopChatbotAskResponseProductsItemRatingAverageOneMin = 0
+export const shopChatbotAskResponseProductsItemRatingAverageOneMax = 5
+
+export const ShopChatbotAskResponse = zod.object({
+  reply: zod
+    .string()
+    .describe(
+      "Câu trả lời dạng văn bản thuần; có thể chứa mã sản phẩm (SP…) và mã đơn shop."
+    ),
+  products: zod
+    .array(
+      zod
+        .object({
+          productId: zod
+            .string()
+            .regex(shopChatbotAskResponseProductsItemProductIdRegExp),
+          code: zod
+            .string()
+            .describe("Mã sản phẩm công khai (SP…) dùng trên URL trình duyệt."),
+          name: zod.string(),
+          image: zod
+            .string()
+            .nullable()
+            .describe("Ảnh đại diện; null khi sản phẩm chưa có ảnh hợp lệ."),
+          price: zod
+            .string()
+            .regex(shopChatbotAskResponseProductsItemPriceOneRegExp)
+            .describe("Số tiền VND nguyên, biểu diễn bằng chuỗi thập phân.")
+            .describe(
+              "Giá thấp nhất trong các biến thể đang bán (VND), chưa áp giá sỉ."
+            ),
+          maxPrice: zod
+            .string()
+            .regex(shopChatbotAskResponseProductsItemMaxPriceOneRegExp)
+            .describe("Số tiền VND nguyên, biểu diễn bằng chuỗi thập phân.")
+            .describe("Giá cao nhất trong các biến thể đang bán (VND)."),
+          inStock: zod.boolean(),
+          storeId: zod
+            .string()
+            .regex(shopChatbotAskResponseProductsItemStoreIdRegExp),
+          storeCode: zod
+            .string()
+            .describe(
+              "Mã gian hàng công khai (CH…) dùng trên URL trình duyệt."
+            ),
+          storeName: zod.string(),
+          provinceName: zod.string().describe("Tên tỉnh\/thành của gian hàng."),
+          ratingAverage: zod
+            .number()
+            .min(shopChatbotAskResponseProductsItemRatingAverageOneMin)
+            .max(shopChatbotAskResponseProductsItemRatingAverageOneMax)
+            .describe(
+              "Điểm đánh giá trung bình từ 1 đến 5, làm tròn một chữ số thập phân; null khi chưa có đánh giá."
+            )
+            .nullable(),
+          reviewCount: zod.number(),
+          soldCount: zod
+            .number()
+            .describe("Tổng số lượng đã bán từ các đơn shop Hoàn thành."),
+        })
+        .describe(
+          "Thẻ sản phẩm công khai dùng ở trang chủ, tìm kiếm, gian hàng và gợi ý."
+        )
+    )
+    .describe(
+      "Thẻ sản phẩm công khai được nhắc trong câu trả lời (tối đa 4), theo thứ tự xuất hiện."
+    ),
+})
+
+/**
  * C-030/C-024/C-029: tạo báo giá từ các dòng giỏ đã chọn hoặc từ một biến thể mua ngay, kèm địa chỉ. Không giữ tồn.
  */
 export const checkoutPreviewBodyOneCartItemIdsItemRegExp = new RegExp(
@@ -988,13 +1102,18 @@ export const CheckoutPreviewResponse = zod
           )
       )
       .describe(
-        "Phương thức khả dụng theo thứ tự hiển thị. Vi chỉ có khi Ví Anhà đang hoạt động và số dư khả dụng ≥ total (R-09)."
+        "Phương thức khả dụng theo thứ tự hiển thị. Vi chỉ có khi Ví Anhà đang hoạt động, đã đặt mã PIN và số dư khả dụng ≥ total (R-09)."
       ),
     walletBalance: zod
       .string()
       .regex(checkoutPreviewResponseWalletBalanceOneRegExp)
       .describe("Số tiền VND nguyên, không âm, dạng chuỗi thập phân.")
       .describe("Số dư khả dụng Ví Anhà của người mua; 0 khi chưa có ví."),
+    walletPinSet: zod
+      .boolean()
+      .describe(
+        "Người mua đã đặt mã PIN ví chưa; chưa đặt thì methods không có Vi (ví phải có PIN mới dùng được)."
+      ),
   })
   .describe(
     "Báo giá checkout. Không giữ tồn kho (R-16); hiệu lực 15 phút kể từ lần tính gần nhất (R-21)."
@@ -1321,13 +1440,18 @@ export const CheckoutSelectAddressResponse = zod
           )
       )
       .describe(
-        "Phương thức khả dụng theo thứ tự hiển thị. Vi chỉ có khi Ví Anhà đang hoạt động và số dư khả dụng ≥ total (R-09)."
+        "Phương thức khả dụng theo thứ tự hiển thị. Vi chỉ có khi Ví Anhà đang hoạt động, đã đặt mã PIN và số dư khả dụng ≥ total (R-09)."
       ),
     walletBalance: zod
       .string()
       .regex(checkoutSelectAddressResponseWalletBalanceOneRegExp)
       .describe("Số tiền VND nguyên, không âm, dạng chuỗi thập phân.")
       .describe("Số dư khả dụng Ví Anhà của người mua; 0 khi chưa có ví."),
+    walletPinSet: zod
+      .boolean()
+      .describe(
+        "Người mua đã đặt mã PIN ví chưa; chưa đặt thì methods không có Vi (ví phải có PIN mới dùng được)."
+      ),
   })
   .describe(
     "Báo giá checkout. Không giữ tồn kho (R-16); hiệu lực 15 phút kể từ lần tính gần nhất (R-21)."
@@ -1687,13 +1811,18 @@ export const CheckoutApplyVoucherResponse = zod
           )
       )
       .describe(
-        "Phương thức khả dụng theo thứ tự hiển thị. Vi chỉ có khi Ví Anhà đang hoạt động và số dư khả dụng ≥ total (R-09)."
+        "Phương thức khả dụng theo thứ tự hiển thị. Vi chỉ có khi Ví Anhà đang hoạt động, đã đặt mã PIN và số dư khả dụng ≥ total (R-09)."
       ),
     walletBalance: zod
       .string()
       .regex(checkoutApplyVoucherResponseWalletBalanceOneRegExp)
       .describe("Số tiền VND nguyên, không âm, dạng chuỗi thập phân.")
       .describe("Số dư khả dụng Ví Anhà của người mua; 0 khi chưa có ví."),
+    walletPinSet: zod
+      .boolean()
+      .describe(
+        "Người mua đã đặt mã PIN ví chưa; chưa đặt thì methods không có Vi (ví phải có PIN mới dùng được)."
+      ),
   })
   .describe(
     "Báo giá checkout. Không giữ tồn kho (R-16); hiệu lực 15 phút kể từ lần tính gần nhất (R-21)."
@@ -1964,13 +2093,18 @@ export const CheckoutRemoveVoucherResponse = zod
           )
       )
       .describe(
-        "Phương thức khả dụng theo thứ tự hiển thị. Vi chỉ có khi Ví Anhà đang hoạt động và số dư khả dụng ≥ total (R-09)."
+        "Phương thức khả dụng theo thứ tự hiển thị. Vi chỉ có khi Ví Anhà đang hoạt động, đã đặt mã PIN và số dư khả dụng ≥ total (R-09)."
       ),
     walletBalance: zod
       .string()
       .regex(checkoutRemoveVoucherResponseWalletBalanceOneRegExp)
       .describe("Số tiền VND nguyên, không âm, dạng chuỗi thập phân.")
       .describe("Số dư khả dụng Ví Anhà của người mua; 0 khi chưa có ví."),
+    walletPinSet: zod
+      .boolean()
+      .describe(
+        "Người mua đã đặt mã PIN ví chưa; chưa đặt thì methods không có Vi (ví phải có PIN mới dùng được)."
+      ),
   })
   .describe(
     "Báo giá checkout. Không giữ tồn kho (R-16); hiệu lực 15 phút kể từ lần tính gần nhất (R-21)."

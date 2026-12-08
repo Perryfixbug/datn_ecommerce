@@ -365,12 +365,15 @@ export class CheckoutQuoteService {
 
     const wallet = await db.viDienTu.findUnique({
       where: { idNguoiDung: buyerId },
-      select: { soDu: true, trangThai: true },
+      select: { soDu: true, trangThai: true, maPinHash: true },
     })
     const balance = wallet ? vnd(wallet.soDu) : 0n
+    // Ví phải có mã PIN mới dùng để thanh toán được.
+    const walletPinSet = Boolean(wallet?.maPinHash)
     const methods: CheckoutQuote["methods"] = ["COD"]
     if (this.vnpay.get()) methods.push("QR")
-    if (wallet?.trangThai === "HoatDong" && balance >= total) methods.push("Vi")
+    if (wallet?.trangThai === "HoatDong" && walletPinSet && balance >= total)
+      methods.push("Vi")
 
     const quote: CheckoutQuote = {
       checkoutId,
@@ -392,6 +395,7 @@ export class CheckoutQuoteService {
       total: money(total),
       methods,
       walletBalance: money(balance),
+      walletPinSet,
     }
     return { quote, vouchers: kept, dropped, wallet }
   }

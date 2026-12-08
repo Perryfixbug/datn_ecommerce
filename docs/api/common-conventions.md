@@ -13,23 +13,23 @@ Tài liệu này là danh sách quy ước cần chốt trước khi thêm opera
 
 ## Cần chốt trước khi triển khai
 
-| STT | Chủ đề                | Đã chọn / Cần quyết định                                                                                                              |
-| --- | --------------------- | ------------------------------------------------------------------------------------------------------------------------------------- |
-| 01  | Audience seller       | Bổ sung Seller API vào entrypoint TypeSpec hiện có; không tạo entrypoint seller riêng.                                                |
-| 02  | Authentication        | Token gồm `accessToken` và `refreshToken`; TBD: vòng đời, refresh và logout.                                                          |
-| 03  | Authorization         | Permission; TBD: tập quyền cụ thể và giới hạn thao tác với chính tài khoản của mình.                                                  |
-| 04  | Error envelope        | Response thường, list response và error envelope dùng các mẫu bên dưới.                                                               |
-| 05  | Pagination            | Cursor; TBD: giới hạn mặc định/tối đa và thứ tự ổn định.                                                                              |
-| 06  | Search/filter         | TBD: Tập bộ lọc, cách chuẩn hóa chuỗi, xử lý không có kết quả.                                                                        |
-| 07  | ID/date/money         | Frontend dùng ID dạng `string`; backend validate/chuyển sang `bigint`. Timezone `Asia/Ho_Chi_Minh`; tiền tệ VND; làm tròn đến 1 đồng. |
-| 08  | Idempotency           | TBD: Operation nào bắt buộc khóa idempotency và thời hạn lưu khóa.                                                                    |
-| 09  | Nhiều gian hàng       | TBD: Tách đơn, phí vận chuyển, voucher, thanh toán và hoàn tiền.                                                                      |
-| 10  | Thanh toán/vận chuyển | TBD: Mô phỏng hay provider cụ thể; callback/webhook và trạng thái.                                                                    |
-| 11  | Ví điện tử            | TBD: Có triển khai hay không; PIN/OTP, nạp/rút, hoàn tiền và mở khóa.                                                                 |
-| 12  | Tệp và media          | TBD: Provider, định dạng, kích thước, quyền truy cập và thời hạn URL.                                                                 |
-| 13  | Chatbot/gợi ý         | TBD: Phạm vi dữ liệu, nguồn kiến thức, tiêu chí nghiệm thu và provider.                                                               |
-| 14  | Livestream            | Đã chốt R-26: MediaMTX tự vận hành (RTMP/WebRTC), xem 720p/480p, bình luận bằng polling; không lưu video.                             |
-| 15  | Hoàn hàng             | TBD: Mốc 15 ngày, xác nhận nhận hàng, thời điểm hoàn tiền và tranh chấp.                                                              |
+| STT | Chủ đề                | Đã chọn / Cần quyết định                                                                                                                                                                                |
+| --- | --------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| 01  | Audience seller       | Bổ sung Seller API vào entrypoint TypeSpec hiện có; không tạo entrypoint seller riêng.                                                                                                                  |
+| 02  | Authentication        | Token gồm `accessToken` và `refreshToken`; TBD: vòng đời, refresh và logout.                                                                                                                            |
+| 03  | Authorization         | Permission; TBD: tập quyền cụ thể và giới hạn thao tác với chính tài khoản của mình.                                                                                                                    |
+| 04  | Error envelope        | Response thường, list response và error envelope dùng các mẫu bên dưới.                                                                                                                                 |
+| 05  | Pagination            | Cursor; TBD: giới hạn mặc định/tối đa và thứ tự ổn định.                                                                                                                                                |
+| 06  | Search/filter         | TBD: Tập bộ lọc, cách chuẩn hóa chuỗi, xử lý không có kết quả.                                                                                                                                          |
+| 07  | ID/date/money         | Frontend dùng ID dạng `string`; backend validate/chuyển sang `bigint`. Timezone `Asia/Ho_Chi_Minh`; tiền tệ VND; làm tròn đến 1 đồng.                                                                   |
+| 08  | Idempotency           | TBD: Operation nào bắt buộc khóa idempotency và thời hạn lưu khóa.                                                                                                                                      |
+| 09  | Nhiều gian hàng       | TBD: Tách đơn, phí vận chuyển, voucher, thanh toán và hoàn tiền.                                                                                                                                        |
+| 10  | Thanh toán/vận chuyển | TBD: Mô phỏng hay provider cụ thể; callback/webhook và trạng thái.                                                                                                                                      |
+| 11  | Ví điện tử            | TBD: Có triển khai hay không; PIN/OTP, nạp/rút, hoàn tiền và mở khóa.                                                                                                                                   |
+| 12  | Tệp và media          | TBD: Provider, định dạng, kích thước, quyền truy cập và thời hạn URL.                                                                                                                                   |
+| 13  | Chatbot/gợi ý         | Đã chốt R-27: Gemini API gói miễn phí + RAG (bảng vector Postgres thường); nguồn: sản phẩm công khai, chính sách sàn, đơn của chính người mua; chỉ người mua đăng nhập. Gợi ý sản phẩm C-013 theo R-17. |
+| 14  | Livestream            | Đã chốt R-26: MediaMTX tự vận hành (RTMP/WebRTC), xem 720p/480p, bình luận bằng polling; không lưu video.                                                                                               |
+| 15  | Hoàn hàng             | TBD: Mốc 15 ngày, xác nhận nhận hàng, thời điểm hoàn tiền và tranh chấp.                                                                                                                                |
 
 ## Mẫu response và lỗi
 

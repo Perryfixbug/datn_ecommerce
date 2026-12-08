@@ -4,7 +4,10 @@ import Image from "next/image"
 import { getTranslations } from "next-intl/server"
 import type { ReactNode } from "react"
 import { Link } from "@/i18n/navigation"
+import { getServerSession } from "@/lib/auth-server"
 import { loadCategoryIndex } from "@/lib/public-ref"
+import { withSessionRefresh } from "@/lib/refresh-navigation"
+import { ChatbotWidget } from "./chatbot/chatbot-widget"
 import { ShopFooter } from "./shop/shop-footer"
 import { ShopHeader } from "./shop/shop-header"
 import {
@@ -37,11 +40,16 @@ export async function AnhaStorefront({
   search: string
   searchAction: string
 }) {
+  // getServerSession dùng React.cache: dùng chung lượt đọc phiên với ShopHeader.
+  const session = await withSessionRefresh(getServerSession)
   return (
     <div className={`anha-shop ${serif.variable}`}>
       <ShopHeader search={search} searchAction={searchAction} />
       <main>{children}</main>
       <ShopFooter />
+      <ChatbotWidget
+        userId={session?.user.role === "NguoiMua" ? session.user.id : null}
+      />
     </div>
   )
 }

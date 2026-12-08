@@ -342,6 +342,56 @@ paths:
             application/json:
               schema:
                 $ref: "#/components/schemas/ShopCatalog.PublicCategoryList"
+  /api/v1/chatbot/messages:
+    post:
+      operationId: ShopChatbot_ask
+      description: "C-054 hỏi chatbot (Gemini + RAG). Kiến thức: sản phẩm đang bán, chính sách sàn và đơn hàng của chính người mua trong phiên. 429 CHATBOT_RATE_LIMITED khi vượt 10 câu/phút hoặc 100 câu/ngày; 503 CHATBOT_UNAVAILABLE khi chưa cấu hình hoặc Gemini không phản hồi."
+      parameters: []
+      responses:
+        "200":
+          description: The request has succeeded.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ShopChatbot.ChatbotReply"
+        "400":
+          description: The server could not understand the request due to invalid syntax.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Common.ErrorResponse"
+        "401":
+          description: Access is unauthorized.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Common.ErrorResponse"
+        "403":
+          description: Access is forbidden.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Common.ErrorResponse"
+        "429":
+          description: Client error
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Common.ErrorResponse"
+        "503":
+          description: Service unavailable.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Common.ErrorResponse"
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/ShopChatbot.ChatbotAskRequest"
+      security:
+        - BearerAuth: []
   /api/v1/checkout/preview:
     post:
       operationId: Checkout_preview
@@ -13178,6 +13228,53 @@ components:
           items:
             $ref: "#/components/schemas/ShopCatalog.PublicWholesaleTier"
       description: "Kết quả chọn biến thể và số lượng (C-022): đơn giá đã áp giá sỉ theo số lượng."
+    ShopChatbot.ChatTurn:
+      type: object
+      required:
+        - role
+        - text
+      properties:
+        role:
+          type: string
+          enum:
+            - user
+            - model
+          description: "user: người mua hỏi; model: chatbot trả lời."
+        text:
+          type: string
+          minLength: 1
+          maxLength: 2000
+      description: Một lượt trước đó trong cuộc trò chuyện; client tự giữ lịch sử, máy chủ không lưu.
+    ShopChatbot.ChatbotAskRequest:
+      type: object
+      required:
+        - message
+      properties:
+        message:
+          type: string
+          minLength: 1
+          maxLength: 500
+          description: Câu hỏi mới của người mua.
+        history:
+          type: array
+          items:
+            $ref: "#/components/schemas/ShopChatbot.ChatTurn"
+          maxItems: 10
+          description: Tối đa 10 lượt gần nhất, cũ trước mới sau.
+    ShopChatbot.ChatbotReply:
+      type: object
+      required:
+        - reply
+        - products
+      properties:
+        reply:
+          type: string
+          description: Câu trả lời dạng văn bản thuần; có thể chứa mã sản phẩm (SP…) và mã đơn shop.
+        products:
+          type: array
+          items:
+            $ref: "#/components/schemas/ShopCatalog.ProductCard"
+          description: Thẻ sản phẩm công khai được nhắc trong câu trả lời (tối đa 4), theo thứ tự xuất hiện.
     ShopCheckout.AddressSelection:
       type: object
       required:
@@ -13284,6 +13381,7 @@ components:
         - total
         - methods
         - walletBalance
+        - walletPinSet
       properties:
         checkoutId:
           $ref: "#/components/schemas/ShopCheckout.CheckoutId"
@@ -13318,11 +13416,14 @@ components:
           type: array
           items:
             $ref: "#/components/schemas/OrderCommon.PaymentMethod"
-          description: Phương thức khả dụng theo thứ tự hiển thị. Vi chỉ có khi Ví Anhà đang hoạt động và số dư khả dụng ≥ total (R-09).
+          description: Phương thức khả dụng theo thứ tự hiển thị. Vi chỉ có khi Ví Anhà đang hoạt động, đã đặt mã PIN và số dư khả dụng ≥ total (R-09).
         walletBalance:
           allOf:
             - $ref: "#/components/schemas/OrderCommon.Vnd"
           description: Số dư khả dụng Ví Anhà của người mua; 0 khi chưa có ví.
+        walletPinSet:
+          type: boolean
+          description: Người mua đã đặt mã PIN ví chưa; chưa đặt thì methods không có Vi (ví phải có PIN mới dùng được).
       description: Báo giá checkout. Không giữ tồn kho (R-16); hiệu lực 15 phút kể từ lần tính gần nhất (R-21).
     ShopCheckout.CheckoutVoucherOption:
       type: object

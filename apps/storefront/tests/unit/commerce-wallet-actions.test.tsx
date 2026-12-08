@@ -31,7 +31,10 @@ type Summary = {
   } | null
 }
 
-function mockWallet(summary: Partial<Summary> = {}) {
+function mockWallet(
+  summary: Partial<Summary> = {},
+  paymentUrl = "https://evil.example/pay"
+) {
   let current: Summary = {
     available: "500000",
     status: "HoatDong",
@@ -118,7 +121,7 @@ function mockWallet(summary: Partial<Summary> = {}) {
           transactionId: "11",
           code: "NAPNEW",
           amount: "200000",
-          paymentUrl: "https://evil.example/pay",
+          paymentUrl,
           expiresAt: "2026-12-04T03:15:00.000Z",
         },
         { status: 201 }
@@ -236,6 +239,23 @@ it("nạp tiền: kiểm tra khoảng số tiền và chặn link thanh toán l�
   await waitFor(() =>
     expect(requests).toEqual([{ path: "top-ups", body: { amount: "200000" } }])
   )
+})
+
+it("nạp tiền: đang chuyển sang VNPay thì hiện link mở thủ công và không tạo trùng", async () => {
+  const url =
+    "https://sandbox.vnpaytest.vn/paymentv2/vpcpay.html?vnp_TxnRef=NAPNEW"
+  const requests = mockWallet({}, url)
+  renderWallet()
+  fireEvent.click(await screen.findByRole("button", { name: /Nạp tiền/ }))
+  fireEvent.click(await screen.findByRole("button", { name: /200\.000/ }))
+  fireEvent.click(screen.getByRole("button", { name: text.topUp.submit }))
+  const open = await screen.findByRole("link", { name: /Mở trang VNPay/ })
+  expect(open).toHaveAttribute("href", url)
+  expect(screen.getByText(/tắt VPN\/proxy/)).toBeInTheDocument()
+  const busy = screen.getByRole("button", { name: text.topUp.redirecting })
+  expect(busy).toBeDisabled()
+  fireEvent.submit(busy.closest("form")!)
+  await waitFor(() => expect(requests).toHaveLength(1))
 })
 
 it("ví bị khóa thì tắt nạp/rút và hiện thời điểm hết khóa PIN", async () => {
