@@ -1,24 +1,27 @@
-"""Hybrid theo bucket lịch sử, bước batch ứng viên 0–1 và con trỏ latest.json."""
+"""Điểm hybrid theo bucket lịch sử, LightFM-WARP thật, file ứng viên 0–1 và con trỏ latest.json."""
 
 import copy
 import gzip
 import json
+from types import SimpleNamespace
 
 import numpy as np
+import pandas as pd
 import pytest
+from scipy.sparse import csr_matrix
 
-from furniture_recommendation.production.config import validate_model_spec
+from furniture_recommendation.production.config import training_config, validate_model_spec
 from furniture_recommendation.production.runner import (
     latest_pointer, publish_latest_pointer, validate_candidates,
 )
 from furniture_recommendation.production.training import (
-    _fit, history_bucket, normalize_scores, train_and_evaluate,
+    ProductionModel, _fit, history_bucket, normalize_scores, write_candidates,
 )
 
-from test_production_training import fixture_data  # noqa: F401  (fixture dùng chung)
-
 HYBRID = {"name": "weighted_hybrid", "params": {
-    "base": "item_cf", "alpha_weights": {"High": 0.7, "Medium": 0.4, "Low": 0.1}, "unknown_alpha": 0.0,
+    "base": "lightfm_warp",
+    "base_params": {"epochs": 40, "learning_rate": 0.01, "max_sampled": 20, "no_components": 64},
+    "alpha_weights": {"High": 0.7, "Medium": 0.4, "Low": 0.1}, "unknown_alpha": 0.0,
 }}
 
 
@@ -37,79 +40,105 @@ def test_normalize_constant_vector_is_zero():
         normalize_scores(np.array([1.0, np.nan]))
 
 
-def test_hybrid_alpha_follows_bucket_and_scores_stay_in_unit_range(fixture_data):
-    catalog, events, config = fixture_data
-    events = events.assign(occurred_at=events.occurred_at)
-    model = _fit(events, copy.deepcopy(HYBRID), config)
-    assert model.name == "weighted_hybrid" and model.base_name == "item_cf"
-    # Fixture: mỗi user có ≤ 3 positive → Very Low/Low; Very Low không có trong dict → unknown_alpha.
-    assert model.alpha_for("u4") == 0.0
-    assert model.alpha_for("u1") == 0.1
-    for user in model.user_ids:
-        scores = model.score_vector(user)
-        assert scores.min() >= 0 and scores.max() <= 1
-    # alpha = 0 → đúng thứ tự phổ biến.
-    popular = normalize_scores(model.popularity)
-    assert np.allclose(model.score_vector("u4"), popular)
-    # User chưa có trong dữ liệu fit chỉ nhận điểm phổ biến.
+def _model(positive_counts):
+    """Model 4 sản phẩm với embedding cố định để kiểm tra công thức chấm điểm."""
+    products = ["a", "b", "c", "d"]
+    users = list(positive_counts)
+    estimator = SimpleNamespace(
+        item_embeddings=np.array([[1, 0], [0, 1], [1, 1], [0, 0]], dtype=np.float32),
+        user_embeddings=np.array([[2, 0]] * len(users), dtype=np.float32),
+        item_biases=np.array([0, 0, -1, 0], dtype=np.float32),
+        user_biases=np.full(len(users), 5, dtype=np.float32),
+    )
+    return ProductionModel(
+        "weighted_hybrid", HYBRID["params"], 0, products, users,
+        {item: i for i, item in enumerate(products)}, {user: i for i, user in enumerate(users)},
+        csr_matrix((len(users), 4)),
+        histories={user: set() for user in users},
+        positive_histories={user: {f"x{i}" for i in range(count)} for user, count in positive_counts.items()},
+        popularity=np.array([1, 3, 2, 3], dtype=np.float64), estimator=estimator,
+        alpha_weights=dict(HYBRID["params"]["alpha_weights"]), unknown_alpha=0.0,
+    )
+
+
+def test_hybrid_score_formula_alpha_and_tie_break():
+    model = _model({"high": 11, "medium": 6, "low": 3, "very_low": 1})
+    # LightFM: item_emb·user_emb + item_bias + user_bias = [7, 5, 6, 5] → min–max [1, 0, 0,5, 0].
+    assert model.base_scores("high").tolist() == [7, 5, 6, 5]
+    base = np.array([1, 0, 0.5, 0])
+    popular = np.array([0, 1, 0.5, 1])
+    for user, alpha in [("high", 0.7), ("medium", 0.4), ("low", 0.1), ("very_low", 0.0)]:
+        assert model.alpha_for(user) == alpha
+        assert np.allclose(model.score_vector(user), alpha * base + (1 - alpha) * popular, atol=1e-6)
+    # User ngoài ma trận: điểm nền bằng 0, alpha = unknown → chỉ còn Popularity.
+    assert model.base_scores("nobody").tolist() == [0, 0, 0, 0]
     assert np.allclose(model.score_vector("nobody"), popular)
+    # Hòa điểm (b và d cùng phổ biến) → thứ tự candidate, không phá hòa bằng popularity.
+    assert model.recommend("very_low", 4) == ["b", "d", "c", "a"]
+    assert model.recommend("very_low", 4, history_items=["b"]) == ["d", "c", "a"]
+    ranked = model.user_candidates("high", 4)
+    # 0,7·[1, 0, 0,5, 0] + 0,3·[0, 1, 0,5, 1] = [0,7, 0,3, 0,5, 0,3].
+    assert [item for item, _ in ranked] == ["a", "c", "b", "d"]
+    assert all(0 <= score <= 1 for _, score in ranked)
 
 
 def test_hybrid_config_validation():
-    validate_model_spec(copy.deepcopy(HYBRID))
-    bad = copy.deepcopy(HYBRID)
-    bad["params"]["alpha_weights"]["High"] = 1.5
-    with pytest.raises(ValueError, match="High"):
-        validate_model_spec(bad)
-    bad = copy.deepcopy(HYBRID)
-    bad["params"]["base"] = "popularity"
-    with pytest.raises(ValueError, match="base"):
-        validate_model_spec(bad)
-    bad = copy.deepcopy(HYBRID)
-    bad["params"]["alpha_weights"] = {"Huge": 0.5}
-    with pytest.raises(ValueError, match="alpha_weights"):
-        validate_model_spec(bad)
-    bad = copy.deepcopy(HYBRID)
-    bad["params"]["base_params"] = {"factors": 0}
-    with pytest.raises(ValueError, match="base_params"):
-        validate_model_spec(bad)
+    assert validate_model_spec(copy.deepcopy(HYBRID)) == HYBRID
+    # Thiếu tham số → mặc định notebook.
+    filled = validate_model_spec({"name": "weighted_hybrid", "params": {"base_params": {"epochs": 5}}})
+    assert filled["params"]["base_params"] == {"epochs": 5, "learning_rate": 0.01, "max_sampled": 20,
+                                               "no_components": 64}
+    assert filled["params"]["alpha_weights"] == {"High": 0.7, "Medium": 0.4, "Low": 0.1}
+    assert filled["params"]["unknown_alpha"] == 0.0
+    bad_specs = [
+        ({"name": "als", "params": {}}, "name"),
+        ({"name": "popularity", "params": {}}, "name"),
+        ({"name": "weighted_hybrid", "params": {"base": "als"}}, "base"),
+        ({"name": "weighted_hybrid", "params": {"base": "lightfm_bpr"}}, "base"),
+        ({"name": "weighted_hybrid", "params": {"base_params": {"item_alpha": 0.1}}}, "base_params"),
+        ({"name": "weighted_hybrid", "params": {"base_params": {"epochs": 0}}}, "epochs"),
+        ({"name": "weighted_hybrid", "params": {"base_params": {"learning_rate": 0}}}, "learning_rate"),
+        ({"name": "weighted_hybrid", "params": {"alpha_weights": {"High": 1.5}}}, "High"),
+        ({"name": "weighted_hybrid", "params": {"alpha_weights": {"Huge": 0.5}}}, "alpha_weights"),
+        ({"name": "weighted_hybrid", "params": {"unknown_alpha": -0.1}}, "unknown_alpha"),
+        ({"name": "weighted_hybrid", "params": {"factors": 8}}, "params"),
+    ]
+    for spec, field in bad_specs:
+        with pytest.raises(ValueError, match=field):
+            validate_model_spec(spec)
 
 
-def test_eligible_run_writes_unit_range_candidates_from_full_window(fixture_data, tmp_path):
-    catalog, events, config = fixture_data
-    config["model"] = copy.deepcopy(HYBRID)
-    config["serving"] = {"candidates_per_user": 3, "candidates_per_product": 2}
-    report = train_and_evaluate(catalog, events, config, tmp_path)
-    assert report["quality"] == "eligible"
-    serving = report["serving"]
-    assert serving["fit_rows"] == len(events)
-    path = tmp_path / serving["candidates"]
-    validate_candidates(path, set(catalog.product_id))
+def test_lightfm_warp_fit_matches_notebook_and_writes_candidates(tmp_path):
+    pytest.importorskip("lightfm")
+    rows = [(f"u{u}", f"p{i}") for u in range(12) for i in range(6) if (u + i) % 3]
+    pairs = pd.DataFrame(rows, columns=["user_id", "product_id"]).assign(
+        split="train", positive=True, first_ts=0)
+    pairs.loc[0, "positive"] = False  # cặp không positive vẫn là known item
+    config = training_config({"seed": 3, "evaluation": {"min_item_users": 1}, "model": {
+        "name": "weighted_hybrid", "params": {"base_params": {"epochs": 3, "no_components": 4}}}})
+    model = _fit(pairs, config)
+    estimator = model.estimator
+    assert (estimator.loss, estimator.no_components, estimator.learning_rate, estimator.max_sampled) == \
+        ("warp", 4, 0.01, 20)
+    first_user, first_item = rows[0]
+    assert first_item in model.histories[first_user]
+    assert first_item not in model.positive_histories[first_user]
+    assert model.user_item[model.user_to_row[first_user], model.item_to_col[first_item]] == 0
+    assert model.popularity.tolist() == np.asarray(model.user_item.sum(axis=0)).ravel().tolist()
+    # Cùng seed và fit_partial từng epoch, một luồng → kết quả tái lập.
+    again = _fit(pairs, config)
+    assert np.array_equal(again.estimator.item_embeddings, estimator.item_embeddings)
+    path = tmp_path / "candidates.json.gz"
+    counts = write_candidates(model, path, per_user=3, per_product=2, run_id="r", window_end="w")
+    validate_candidates(path, set(model.product_ids))
     data = json.loads(gzip.decompress(path.read_bytes()))
-    assert data["model"] == "weighted_hybrid" and data["base_model"] == "item_cf"
-    assert set(data["users"]) == {"u1", "u2", "u3", "u4", "cold"}
-    # Không gợi ý lại sản phẩm user đã có trong lịch sử toàn cửa sổ.
-    assert "c" not in [item for item, _ in data["users"]["u1"]]
-    assert all(len(rows) <= 3 for rows in data["users"].values())
-    assert all(len(rows) <= 2 for rows in data["products"].values())
-    # Điểm giảm dần; sản phẩm đầu đạt 1, trừ khi mọi sản phẩm khác giống hệt nhau (vector hằng → 0).
-    for rows in data["products"].values():
-        scores = [score for _, score in rows]
-        assert scores == sorted(scores, reverse=True) and scores[0] in (0.0, 1.0)
-    assert data["products"]["b"][0][1] == 1.0
-    # Cùng dữ liệu cho cùng file (gzip không ghi thời gian).
-    again = tmp_path / "again"
-    train_and_evaluate(catalog, events, config, again)
-    assert (again / serving["candidates"]).read_bytes() == path.read_bytes()
-
-
-def test_rejected_run_has_no_candidates(fixture_data, tmp_path):
-    catalog, events, config = fixture_data
-    config["model"] = copy.deepcopy(HYBRID)
-    config["evaluation"]["min_ndcg"] = 1.0
-    report = train_and_evaluate(catalog, events, config, tmp_path)
-    assert report["quality"] == "rejected" and report["serving"] is None
-    assert not (tmp_path / "candidates.json.gz").exists()
+    assert counts == {"users": len(data["users"]), "products": len(data["products"])}
+    assert data["model"] == "weighted_hybrid" and data["base_model"] == "lightfm_warp"
+    for user, ranked in data["users"].items():
+        assert [item for item, _ in ranked] == model.recommend(user, 3)
+    for item, ranked in data["products"].items():
+        scores = [score for _, score in ranked]
+        assert len(ranked) == 2 and scores == sorted(scores, reverse=True) and scores[0] == 1.0
 
 
 def test_validate_candidates_rejects_bad_scores(tmp_path):
@@ -170,39 +199,3 @@ def test_latest_pointer_is_not_overwritten_by_older_run():
     older["run_id"] = "run-1"
     assert not publish_latest_pointer(s3, "b", "recommendation", "recommendation/runs/run-1", older)
     assert json.loads(s3.objects["recommendation/latest.json"])["run_id"] == "run-2"
-
-
-def test_lightfm_warp_base_uses_predict_and_item_embeddings(fixture_data, monkeypatch):
-    """Máy local không có LightFM: thay bằng lớp giả để kiểm tra đúng đường gọi của bản 1.17."""
-    import sys
-    import types
-
-    calls = {}
-
-    class FakeLightFM:
-        def __init__(self, **kwargs):
-            calls["init"] = kwargs
-
-        def fit(self, matrix, epochs, num_threads, verbose):
-            calls["epochs"] = epochs
-            rng = np.random.default_rng(0)
-            self.item_embeddings = rng.normal(size=(matrix.shape[1], 4))
-            self.user_embeddings = rng.normal(size=(matrix.shape[0], 4))
-
-        def predict(self, row, items, num_threads):
-            return self.user_embeddings[row] @ self.item_embeddings[items].T
-
-    monkeypatch.setitem(sys.modules, "lightfm", types.SimpleNamespace(LightFM=FakeLightFM))
-    catalog, events, config = fixture_data
-    spec = copy.deepcopy(HYBRID)
-    spec["params"].update(base="lightfm_warp", base_params={
-        "epochs": 40, "learning_rate": 0.01, "max_sampled": 20, "no_components": 64})
-    model = _fit(events, spec, config)
-    assert calls["init"] == {"learning_rate": 0.01, "max_sampled": 20, "no_components": 64,
-                             "loss": "warp", "random_state": config["seed"]}
-    assert calls["epochs"] == 40
-    ranked = model.user_candidates("u1", 3)
-    assert ranked and all(0 <= score <= 1 for _, score in ranked)
-    similar = model.item_candidates(2)
-    assert set(similar) == set(model.product_ids)
-    assert all(item not in [other for other, _ in rows] for item, rows in similar.items())

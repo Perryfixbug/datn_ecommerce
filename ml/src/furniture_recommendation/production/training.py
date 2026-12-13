@@ -1,18 +1,28 @@
-"""Huấn luyện và đánh giá theo cutoff toàn cục, không dùng target để fit."""
+"""Train/đánh giá weighted_hybrid (LightFM-WARP + Popularity) theo notebook refactored-6.
+
+Luồng: gán nhãn theo cặp user–product → cutoff toàn cục theo first event → fit trên Train,
+đánh giá một Top-K/user trên Test → (đạt ngưỡng) fit lại toàn cửa sổ và ghi ứng viên cho API.
+"""
 
 from __future__ import annotations
 
 import gzip
 import json
+import math
 from dataclasses import dataclass
 from pathlib import Path
 
 import joblib
 import numpy as np
 import pandas as pd
-from scipy.sparse import csr_matrix, diags
+from scipy.sparse import csr_matrix
 
-from .config import validate_model_spec
+from .config import HISTORY_BUCKETS, training_config
+
+# Timestamp nội bộ là micro giây UTC (độ chính xác của PostgreSQL, vẫn chính xác khi qua float64).
+US_PER_DAY = 86_400 * 10**6
+PAIR = ["user_id", "product_id"]
+METRICS = ("precision", "recall", "hit_rate", "ndcg", "mrr")
 
 
 def history_bucket(count: int) -> str:
@@ -29,21 +39,21 @@ def history_bucket(count: int) -> str:
 
 
 def normalize_scores(scores: np.ndarray) -> np.ndarray:
-    """Min–max về [0, 1] trên toàn bộ candidate; vector hằng thành 0 như notebook."""
-    scores = np.asarray(scores, dtype=np.float64).ravel()
+    """Min–max về [0, 1] trên toàn bộ candidate (float32 như notebook); vector hằng thành 0."""
+    scores = np.asarray(scores, dtype=np.float32).ravel()
     if not np.isfinite(scores).all():
         raise ValueError("Điểm dự đoán không hữu hạn")
     if not len(scores):
-        return np.zeros(0)
+        return np.zeros(0, dtype=np.float32)
     low, high = float(scores.min()), float(scores.max())
     if high == low:
-        return np.zeros(scores.shape)
-    return (scores - low) / (high - low)
+        return np.zeros(scores.shape, dtype=np.float32)
+    return ((scores - low) / (high - low)).astype(np.float32)
 
 
 @dataclass
 class ProductionModel:
-    """Artifact chứa ánh xạ, history fit và ma trận đủ để nạp lại dự đoán."""
+    """Artifact chứa ánh xạ, history fit, LightFM và popularity đủ để nạp lại dự đoán."""
 
     name: str
     params: dict
@@ -53,58 +63,38 @@ class ProductionModel:
     item_to_col: dict[str, int]
     user_to_row: dict[str, int]
     user_item: csr_matrix
+    # known items: mọi sản phẩm user đã tương tác trước cutoff (kể cả không positive/ngoài candidate).
     histories: dict[str, set[str]]
+    # positive fit trên mọi sản phẩm, trước khi lọc candidate; quyết định bucket/alpha.
     positive_histories: dict[str, set[str]]
     popularity: np.ndarray
-    item_user: csr_matrix | None = None
     estimator: object = None
-    # weighted_hybrid: thuật toán nền (vd. lightfm_warp) và alpha theo bucket lịch sử.
-    base_name: str | None = None
+    base_name: str = "lightfm_warp"
     alpha_weights: dict | None = None
     unknown_alpha: float = 0.0
 
-    @property
-    def algorithm(self) -> str:
-        return self.base_name or self.name
-
-    def _model_scores(self, user_id: str) -> np.ndarray | None:
-        """Điểm thô của thuật toán (nền); None khi user không có biểu diễn trong dữ liệu fit."""
-        row = self.user_to_row.get(user_id)
-        algorithm = self.algorithm
-        if algorithm == "item_cf":
-            positions = self.user_item[row].indices.tolist() if row is not None else []
-            if not positions:
-                return None
-            selector = csr_matrix(
-                (np.ones(len(positions)), (np.zeros(len(positions), dtype=int), positions)),
-                shape=(1, len(self.product_ids)),
-            )
-            # Chỉ tạo vector user/item, không tạo ma trận item × item.
-            profile = selector @ self.item_user
-            return (self.item_user @ profile.T).toarray().ravel()
+    def base_scores(self, user_id: str) -> np.ndarray:
+        """Điểm LightFM như notebook: item_emb·user_emb + item_bias + user_bias; user ngoài ma trận → 0."""
+        row = self.user_to_row.get(str(user_id))
         if row is None:
-            return None
-        if algorithm in {"als", "bpr"}:
-            return self.estimator.user_factors[row] @ self.estimator.item_factors.T
-        if algorithm.startswith("lightfm_"):
-            return self.estimator.predict(row, np.arange(len(self.product_ids)), num_threads=1)
-        return None
+            return np.zeros(len(self.product_ids), dtype=np.float32)
+        model = self.estimator
+        return np.asarray(model.item_embeddings @ model.user_embeddings[row]
+                          + model.item_biases + model.user_biases[row], dtype=np.float32)
 
     def alpha_for(self, user_id: str) -> float:
         bucket = history_bucket(len(self.positive_histories.get(str(user_id), ())))
-        return float((self.alpha_weights or {}).get(bucket, self.unknown_alpha))
+        alpha = float((self.alpha_weights or {}).get(bucket, self.unknown_alpha))
+        if not 0.0 <= alpha <= 1.0:
+            raise ValueError("Alpha không nằm trong [0, 1]")
+        return alpha
 
     def score_vector(self, user_id: str) -> np.ndarray:
-        """Điểm trên toàn bộ product_ids; hybrid đã nằm trong [0, 1]."""
-        user_id = str(user_id)
-        scores = self._model_scores(user_id)
-        if self.name == "weighted_hybrid":
-            alpha = self.alpha_for(user_id)
-            base = normalize_scores(scores) if scores is not None else np.zeros(len(self.product_ids))
-            scores = alpha * base + (1 - alpha) * normalize_scores(self.popularity)
-        elif scores is None:
-            scores = self.popularity.astype(np.float64)
-        scores = np.asarray(scores, dtype=np.float64).ravel()
+        """alpha·minmax(LightFM) + (1 − alpha)·minmax(Popularity), nằm trong [0, 1]."""
+        alpha = self.alpha_for(user_id)
+        scores = (alpha * normalize_scores(self.base_scores(user_id))
+                  + (1.0 - alpha) * normalize_scores(self.popularity))
+        scores = np.asarray(scores, dtype=np.float32).ravel()
         if not np.isfinite(scores).all():
             raise ValueError("Điểm dự đoán không hữu hạn")
         return scores
@@ -115,7 +105,8 @@ class ProductionModel:
         user_id = str(user_id)
         seen = self.histories.get(user_id, set()) | set(history_items or ())
         scores = self.score_vector(user_id)
-        order = np.lexsort((np.arange(len(scores)), -self.popularity, -scores))
+        # Phá hòa theo thứ tự candidate như hybrid_rank của notebook.
+        order = np.lexsort((np.arange(len(scores)), -scores))
         result = []
         for i in order:
             if self.product_ids[i] not in seen:
@@ -125,52 +116,29 @@ class ProductionModel:
         return result
 
     def recommend(self, user_id: str, k: int = 10, history_items=None) -> list[str]:
-        """Xếp hạng riêng từng user; chỉ loại history đã biết trước cutoff."""
+        """Top-K riêng từng user; loại known items trước cutoff."""
         return [item for item, _ in self._ranked(user_id, k, history_items)]
 
     def user_candidates(self, user_id: str, k: int) -> list[tuple[str, float]]:
-        """Ứng viên cho một user kèm điểm 0–1 (min–max trên toàn bộ candidate trước khi lọc)."""
-        ranked = self._ranked(user_id, k)
-        if self.name == "weighted_hybrid" or not ranked:
-            return ranked
-        scores = self.score_vector(user_id)
-        low, high = float(scores.min()), float(scores.max())
-        span = high - low
-        return [(item, (score - low) / span if span else 0.0) for item, score in ranked]
+        """Ứng viên cho một user kèm điểm hybrid 0–1 (min–max trên toàn bộ candidate trước khi lọc)."""
+        return [(item, min(max(score, 0.0), 1.0)) for item, score in self._ranked(user_id, k)]
 
-    def item_vectors(self) -> np.ndarray | None:
-        """Biểu diễn item dùng cho gợi ý theo sản phẩm; popularity không có."""
-        algorithm = self.algorithm
-        if algorithm == "item_cf":
-            return self.item_user
-        if algorithm == "als":
-            return np.asarray(self.estimator.item_factors)
-        if algorithm == "bpr":
-            # implicit BPR dành cột cuối cho item bias.
-            return np.asarray(self.estimator.item_factors)[:, :-1]
-        if algorithm.startswith("lightfm_"):
-            return np.asarray(self.estimator.item_embeddings)
-        return None
+    def item_vectors(self) -> np.ndarray:
+        return np.asarray(self.estimator.item_embeddings, dtype=np.float64)
 
     def item_candidates(self, k: int, batch_size: int = 1024) -> dict[str, list[tuple[str, float]]]:
-        """Sản phẩm tương tự theo cosine của biểu diễn item, điểm min–max 0–1 theo từng sản phẩm."""
+        """Sản phẩm tương tự theo cosine của LightFM item embedding, điểm min–max 0–1 theo từng sản phẩm."""
         vectors = self.item_vectors()
-        if vectors is None or k <= 0 or len(self.product_ids) < 2:
+        if k <= 0 or len(self.product_ids) < 2:
             return {}
-        if isinstance(vectors, csr_matrix):
-            norms = np.sqrt(np.asarray(vectors.multiply(vectors).sum(axis=1)).ravel())
-        else:
-            vectors = np.asarray(vectors, dtype=np.float64)
-            norms = np.linalg.norm(vectors, axis=1)
+        norms = np.linalg.norm(vectors, axis=1)
         norms[norms == 0] = 1.0
         result = {}
         count = len(self.product_ids)
         k = min(k, count - 1)
         for start in range(0, count, batch_size):
             stop = min(start + batch_size, count)
-            block = vectors[start:stop] @ vectors.T
-            block = block.toarray() if hasattr(block, "toarray") else np.asarray(block)
-            block = block / norms[start:stop, None] / norms[None, :]
+            block = (vectors[start:stop] @ vectors.T) / norms[start:stop, None] / norms[None, :]
             for offset, row in enumerate(block):
                 index = start + offset
                 row = row.astype(np.float64)
@@ -193,55 +161,138 @@ def _limit(value: int, resources: dict, key: str, default: int) -> None:
         raise ValueError(f"RESOURCE_LIMIT: {key}={value} vượt {maximum}")
 
 
-def _fit(frame: pd.DataFrame, spec: dict, config: dict) -> ProductionModel | None:
-    positive = _positives(frame, config["evaluation"])
+def choose_cutoff(pairs: pd.DataFrame, train_ratio: float) -> dict | None:
+    """Cutoff toàn cục như notebook: sắp (first_ts, product_id, user_id), lấy timestamp tại
+    vị trí ceil(N·train_ratio) (kẹp trong [1, N−1]). Train là first_ts < cutoff nên các event
+    cùng timestamp với cutoff đều thuộc Test, không bị chia cắt."""
+    total = len(pairs)
+    if total < 2:
+        return None
+    ordered = pairs.sort_values(["first_ts", "product_id", "user_id"], kind="mergesort")
+    position = max(1, min(total - 1, math.ceil(total * train_ratio)))
+    return {"cutoff": int(ordered.first_ts.iloc[position - 1]), "target_position": position}
+
+
+def label_pairs(frame: pd.DataFrame, cutoff: int, half_life_days: float, shrinkage_lambda: float) -> tuple[pd.DataFrame, float | None]:
+    """Một dòng cho mỗi cặp user–product, nhãn theo notebook (cell 77–80) cộng tín hiệu purchase.
+
+    - split: train nếu first event của cặp < cutoff, ngược lại test.
+    - Review trước cutoff của một cặp gộp thành một rating bằng exponential decay half-life,
+      trọng số 2^((t − t_mới_nhất)/half_life); Train dùng rating gộp, Test dùng first rating.
+    - Baseline = (tổng rating cặp trước sự kiện + λ·μ)/(số cặp trước sự kiện + λ), trong đó
+      "trước sự kiện" là timestamp < min(first review, cutoff), rating mỗi cặp là trung bình
+      có trọng số tại thời điểm đó, μ là trung bình các cặp Train tại cùng thời điểm.
+    - Positive review khi rating − baseline + μ > μ; thiếu μ thì không positive.
+    - Purchase (chỉ có ở production): luôn positive; Train chỉ tính purchase trước cutoff.
+    Trả (pairs, μ tại cutoff).
+    """
+    frame = frame.sort_values(["ts", "event_id"], kind="mergesort")
+    pairs = frame.groupby(PAIR, sort=True).ts.min().rename("first_ts").reset_index()
+    pairs["split"] = np.where(pairs.first_ts < cutoff, "train", "test")
+
+    reviews = frame[frame.event_type.eq("review")]
+    first = reviews.groupby(PAIR, sort=False).agg(first_rating=("value", "first"),
+                                                  first_review_ts=("ts", "first"))
+    past = reviews[reviews.ts < cutoff]
+    per_time = past.groupby(PAIR + ["ts"], sort=True).value.agg(rating_sum="sum", n="size").reset_index()
+    newest = per_time.groupby(PAIR, sort=False).ts.transform("max")
+    weight = np.exp2((per_time.ts - newest).to_numpy(dtype=np.float64) / (half_life_days * US_PER_DAY))
+    per_time["weighted_sum"] = per_time.rating_sum * weight
+    per_time["weighted_n"] = per_time.n * weight
+    # Trung bình có trọng số tích lũy theo thời gian; mỗi cặp chỉ được đếm một lần (count_delta).
+    grouped = per_time.groupby(PAIR, sort=False)
+    per_time["rating"] = grouped.weighted_sum.cumsum() / grouped.weighted_n.cumsum()
+    per_time["count_delta"] = (grouped.cumcount() == 0).astype(np.int64)
+    previous = per_time.groupby(PAIR, sort=False).rating.shift(1).fillna(0.0)
+    per_time["rating_delta"] = per_time.rating - previous
+    merged = per_time.groupby(PAIR, sort=False).rating.last().rename("merged_rating")
+
+    deltas = ["rating_delta", "count_delta"]
+    user_timeline = (per_time.groupby(["user_id", "ts"], sort=True)[deltas].sum()
+                     .groupby(level="user_id").cumsum().reset_index()
+                     .rename(columns={"rating_delta": "prior_sum", "count_delta": "prior_count"})
+                     .sort_values("ts", kind="mergesort"))
+    global_timeline = per_time.groupby("ts", sort=True)[deltas].sum().cumsum().reset_index()
+    global_timeline["global_mean"] = global_timeline.rating_delta / global_timeline.count_delta
+    global_timeline = global_timeline[["ts", "global_mean"]]
+
+    pairs = pairs.merge(first.reset_index(), on=PAIR, how="left").merge(merged.reset_index(), on=PAIR, how="left")
+    train = pairs.split.eq("train")
+    pairs["label_rating"] = np.where(train, pairs.merged_rating, pairs.first_rating)
+    pairs["baseline"] = np.nan
+    pairs["global_mean"] = np.nan
+    labelled = pairs[pairs.label_rating.notna()].copy()
+    if len(labelled) and len(global_timeline):
+        query = np.where(labelled.split.eq("train"), labelled.first_review_ts, cutoff)
+        labelled["query_ts"] = np.minimum(query.astype(np.int64), cutoff)
+        labelled = labelled.sort_values("query_ts", kind="mergesort")
+        labelled = pd.merge_asof(labelled, user_timeline.rename(columns={"ts": "user_ts"}),
+                                 left_on="query_ts", right_on="user_ts", by="user_id",
+                                 allow_exact_matches=False, direction="backward")
+        labelled = pd.merge_asof(labelled, global_timeline.rename(columns={"ts": "global_ts",
+                                                                           "global_mean": "mu"}),
+                                 left_on="query_ts", right_on="global_ts",
+                                 allow_exact_matches=False, direction="backward")
+        mu = labelled.mu
+        baseline = ((labelled.prior_sum.fillna(0.0) + shrinkage_lambda * mu)
+                    / (labelled.prior_count.fillna(0) + shrinkage_lambda))
+        labelled["baseline"] = baseline
+        labelled["global_mean"] = mu
+        labelled = labelled.set_index(PAIR)
+        index = pd.MultiIndex.from_frame(pairs[PAIR])
+        pairs["baseline"] = labelled.baseline.reindex(index).to_numpy()
+        pairs["global_mean"] = labelled.global_mean.reindex(index).to_numpy()
+    normalized = pairs.label_rating - pairs.baseline + pairs.global_mean
+    pairs["review_positive"] = (pairs.global_mean.notna() & (normalized > pairs.global_mean)).astype(bool)
+
+    purchases = frame[frame.event_type.eq("purchase")]
+    index = pd.MultiIndex.from_frame(pairs[PAIR])
+    before = pd.MultiIndex.from_frame(purchases.loc[purchases.ts < cutoff, PAIR])
+    any_purchase = pd.MultiIndex.from_frame(purchases[PAIR])
+    pairs["purchase"] = np.where(train, index.isin(before), index.isin(any_purchase))
+    pairs["positive"] = pairs.purchase | pairs.review_positive
+    mean_at_cutoff = float(global_timeline.global_mean.iloc[-1]) if len(global_timeline) else None
+    return pairs[PAIR + ["first_ts", "split", "purchase", "label_rating", "baseline",
+                         "global_mean", "review_positive", "positive"]], mean_at_cutoff
+
+
+def _fit(pairs: pd.DataFrame, config: dict) -> ProductionModel | None:
+    """Fit trên cặp split=train: candidate từ positive Train đạt min_item_users, ma trận nhị phân."""
+    train = pairs[pairs.split.eq("train")]
+    positive = train[train.positive]
     support = positive.groupby("product_id").user_id.nunique()
     products = sorted(support[support >= config["evaluation"]["min_item_users"]].index)
-    if not products:
+    if len(products) < 2:
         return None
-    users = sorted(positive[positive.product_id.isin(products)].user_id.unique())
+    fit = positive[positive.product_id.isin(products)]
+    users = sorted(fit.user_id.unique())
     item_map = {item: i for i, item in enumerate(products)}
     user_map = {user: i for i, user in enumerate(users)}
-    pairs = positive[positive.product_id.isin(products)][["user_id", "product_id"]].drop_duplicates()
     matrix = csr_matrix(
-        (np.ones(len(pairs), dtype=np.float32),
-         (pairs.user_id.map(user_map), pairs.product_id.map(item_map))),
+        (np.ones(len(fit), dtype=np.float32), (fit.user_id.map(user_map), fit.product_id.map(item_map))),
         shape=(len(users), len(products)),
     )
+    matrix.data[:] = 1
+    matrix.sort_indices()
+    spec = config["model"]
+    params = spec["params"]
     model = ProductionModel(
-        spec["name"], dict(spec.get("params", {})), config["seed"], products, users,
+        spec["name"], json.loads(json.dumps(params)), config["seed"], products, users,
         item_map, user_map, matrix,
-        frame.groupby("user_id").product_id.agg(set).to_dict(),
+        train.groupby("user_id").product_id.agg(set).to_dict(),
         positive.groupby("user_id").product_id.agg(set).to_dict(),
-        np.asarray(matrix.sum(axis=0)).ravel(),
+        np.asarray(matrix.sum(axis=0), dtype=np.float64).ravel(),
+        base_name=params["base"], alpha_weights=dict(params["alpha_weights"]),
+        unknown_alpha=float(params["unknown_alpha"]),
     )
-    if model.name == "weighted_hybrid":
-        model.base_name = model.params["base"]
-        model.alpha_weights = dict(model.params["alpha_weights"])
-        model.unknown_alpha = float(model.params.get("unknown_alpha", 0.0))
-    params = dict(model.params.get("base_params", {})) if model.base_name else dict(model.params)
-    algorithm = model.algorithm
-    if algorithm == "item_cf":
-        item_user = matrix.T.tocsr()
-        norms = np.sqrt(np.asarray(item_user.multiply(item_user).sum(axis=1)).ravel())
-        model.item_user = (diags(1 / norms) @ item_user).tocsr()
-    elif algorithm in {"als", "bpr"}:
-        if algorithm == "als":
-            from implicit.als import AlternatingLeastSquares
+    from lightfm import LightFM
 
-            constructor = AlternatingLeastSquares
-        else:
-            from implicit.bpr import BayesianPersonalizedRanking
-
-            constructor = BayesianPersonalizedRanking
-        model.estimator = constructor(**params, random_state=model.seed, use_gpu=False, num_threads=1)
-        model.estimator.fit(matrix, show_progress=False)
-    elif algorithm.startswith("lightfm_"):
-        from lightfm import LightFM
-
-        epochs = params.pop("epochs", 20)
-        model.estimator = LightFM(**params, loss=algorithm.removeprefix("lightfm_"), random_state=model.seed)
-        model.estimator.fit(matrix, epochs=epochs, num_threads=1, verbose=False)
+    base = params["base_params"]
+    model.estimator = LightFM(no_components=base["no_components"], learning_rate=base["learning_rate"],
+                              max_sampled=base["max_sampled"], loss="warp", random_state=model.seed)
+    # Như notebook: mỗi epoch một lần fit_partial, một luồng để kết quả tái lập.
+    for _ in range(base["epochs"]):
+        model.estimator.fit_partial(matrix, epochs=1, num_threads=1)
     return model
 
 
@@ -274,132 +325,104 @@ def write_candidates(model: ProductionModel, path: Path, *, per_user: int, per_p
     return {"users": len(payload["users"]), "products": len(payload["products"])}
 
 
-def _positives(frame: pd.DataFrame, evaluation: dict) -> pd.DataFrame:
-    return frame[frame.event_type.eq("purchase") | frame.value.ge(evaluation["positive_rating_min"])]
-
-
 def ranking_metrics(recommendations: list[str], targets: set[str], k: int) -> dict:
-    """Tính metric nhị phân theo vị trí thật và ID duy nhất; không nén hits."""
+    """Metric nhị phân như notebook: precision = hit/K, NDCG với IDCG trên min(K, |relevant|)."""
     if not targets or k <= 0:
         raise ValueError("Metric cần target và k dương")
     ranked = list(dict.fromkeys(recommendations))[:k]
     positions = [i + 1 for i, item in enumerate(ranked) if item in targets]
     ideal = sum(1 / np.log2(i + 2) for i in range(min(k, len(targets))))
     return {
-        "hit_rate": float(bool(positions)),
-        "recall": len(positions) / len(targets),
         "precision": len(positions) / k,
+        "recall": len(positions) / len(targets),
+        "hit_rate": float(bool(positions)),
         "ndcg": float(sum(1 / np.log2(i + 1) for i in positions) / ideal),
         "mrr": 1 / positions[0] if positions else 0.0,
     }
 
 
-def _evaluate(model: ProductionModel, targets: pd.DataFrame, evaluation: dict, seed: int) -> dict:
-    groups = _positives(targets, evaluation).groupby("user_id").product_id.agg(set).to_dict()
-    users = sorted(groups)
-    maximum = evaluation.get("max_users")
-    if maximum is not None and len(users) > maximum:
-        users = sorted(np.random.default_rng(seed).choice(users, maximum, replace=False).tolist())
-    candidates = set(model.product_ids)
-    records = {"all": [], "warm": []}
-    covered = total = 0
-    for user in users:
-        history = model.histories.get(user, set())
-        relevant = groups[user] - history
-        if not relevant:
-            continue
-        warm = (
-            len(model.positive_histories.get(user, set())) >= evaluation["min_user_history"]
-            and user in model.user_to_row
-        )
-        ranked = model.recommend(user, max(evaluation["ks"]))
-        record = {str(k): ranking_metrics(ranked, relevant, k) for k in evaluation["ks"]}
-        record["ranked"] = ranked
-        records["all"].append(record)
-        if warm:
-            records["warm"].append(record)
-        covered += len(relevant & candidates)
-        total += len(relevant)
-    result = {
-        "status": "ok" if records["all"] and records["warm"] else "insufficient_data",
-        "candidate_coverage": covered / total if total else None,
-        "target_count": total,
-        "sampled_users": len(users),
-        "warm_user_rate": len(records["warm"]) / len(records["all"]) if records["all"] else None,
-        "cold_start_rate": 1 - len(records["warm"]) / len(records["all"]) if records["all"] else None,
-    }
-    for cohort, rows in records.items():
-        metrics = {}
-        for k in evaluation["ks"]:
-            metrics[str(k)] = {
-                metric: float(np.mean([row[str(k)][metric] for row in rows])) if rows else None
-                for metric in ("hit_rate", "recall", "precision", "ndcg", "mrr")
-            }
-            metrics[str(k)]["coverage"] = (
-                len({item for row in rows for item in row["ranked"][:k]}) / len(candidates)
-                if rows else None
-            )
-        result[cohort] = {"users": len(rows), "metrics": metrics}
-    return result
+def _mean(rows: list[dict]) -> dict:
+    return {metric: float(np.mean([row[metric] for row in rows])) if rows else None for metric in METRICS}
 
 
-def train_and_evaluate(
-    catalog: pd.DataFrame, interactions: pd.DataFrame, config: dict, output_dir: Path
-) -> dict:
-    """Fit train, chọn bằng validation, refit rồi đánh giá test đúng một lần.
+def evaluate(model: ProductionModel, pairs: pd.DataFrame, evaluation: dict, seed: int) -> dict:
+    """Một Top-K/user như notebook (cell 89, 92–93).
 
-    Purchase và review đủ điểm được nhị phân hóa theo cặp như notebook AWS.
-    Primary metric là all-user NDCG tại 10 nếu có, nếu không dùng K lớn nhất.
-    Snapshot/checksum/manifest do runner quản lý; hàm ghi model và report.
+    User đủ điều kiện: ≥ min_user_history positive Train trong candidate và ≥ 1 positive Test.
+    Relevant = positive Test thuộc candidate; known items (mọi cặp trước cutoff) bị loại khỏi gợi ý.
     """
-    config = json.loads(json.dumps(config, allow_nan=False))
-    _limit(len(interactions), {"max_rows": config.get("window", {}).get("max_rows", 5_000_000)}, "max_rows", 5_000_000)
-    config.setdefault("seed", 42)
-    evaluation = config.setdefault("evaluation", {})
-    for key, value in {"ks": [10], "min_user_history": 1, "min_item_users": 1,
-                       "min_candidate_coverage": 0.0, "min_ndcg": 0.0,
-                       "positive_rating_min": 4}.items():
-        evaluation.setdefault(key, value)
-    if not evaluation["ks"] or any(type(k) is not int or k <= 0 for k in evaluation["ks"]):
-        raise ValueError("evaluation.ks phải chứa số nguyên dương")
-    for key in ("min_user_history", "min_item_users"):
-        if type(evaluation[key]) is not int or evaluation[key] < 1:
-            raise ValueError(f"evaluation.{key} phải là số nguyên dương")
-    if evaluation.get("max_users") is not None and (
-        type(evaluation["max_users"]) is not int or evaluation["max_users"] < 1
-    ):
-        raise ValueError("evaluation.max_users phải là số nguyên dương hoặc null")
-    for key in ("min_candidate_coverage", "min_ndcg"):
-        if not 0 <= evaluation[key] <= 1:
-            raise ValueError(f"evaluation.{key} phải thuộc [0, 1]")
-    if isinstance(evaluation["positive_rating_min"], bool) or not 1 <= evaluation["positive_rating_min"] <= 5:
-        raise ValueError("evaluation.positive_rating_min phải thuộc [1, 5]")
-    if type(config["seed"]) is not int or not 0 <= config["seed"] < 2**32:
-        raise ValueError("seed phải thuộc [0, 2**32)")
-    mode = config.get("mode", "fixed")
-    if mode not in {"fixed", "search"}:
-        raise ValueError("mode phải là fixed hoặc search")
-    specs = [config.get("model", {"name": "popularity", "params": {}})] if mode == "fixed" else config.get("search", [])
-    if not specs:
-        raise ValueError("search cần ít nhất một cấu hình")
-    for spec in specs:
-        spec.setdefault("params", {})
-        validate_model_spec(spec)
-    end = pd.Timestamp(config["window_end"])
-    if pd.isna(end) or end.tzinfo is None:
-        raise ValueError("window_end phải có múi giờ")
-    end = end.tz_convert("UTC")
-    days = config.get("window", {}).get("days", 180)
-    if not isinstance(days, (int, float)) or isinstance(days, bool) or days <= 0:
-        raise ValueError("window.days phải dương")
-    duration = pd.Timedelta(days=days)
-    start = end - duration
-    split = config.get("split", {})
-    validation_ratio, test_ratio = split.get("validation_ratio", 0.15), split.get("test_ratio", 0.15)
-    if not (0 < validation_ratio < 1 and 0 < test_ratio < 1 and validation_ratio + test_ratio < 1):
-        raise ValueError("Tỷ lệ validation/test không hợp lệ")
-    test_start = end - duration * test_ratio
-    validation_start = end - duration * (test_ratio + validation_ratio)
+    k, minimum = evaluation["top_k"], evaluation["min_user_history"]
+    candidates = set(model.product_ids)
+    targets = pairs[pairs.split.eq("test") & pairs.positive].sort_values(
+        ["user_id", "first_ts", "product_id"], kind="mergesort")
+
+    def train_items(user):
+        return len(model.positive_histories.get(user, set()) & candidates)
+
+    positive_users = targets.user_id.unique().tolist()
+    eligible = {user for user in positive_users if train_items(user) >= minimum}
+    groups: dict[str, list[str]] = {}
+    total = ineligible = eligible_targets = outside = inside = 0
+    for user, product in zip(targets.user_id, targets.product_id):
+        total += 1
+        if user not in eligible:
+            ineligible += 1
+            continue
+        eligible_targets += 1
+        if product not in candidates:
+            outside += 1
+            continue
+        inside += 1
+        groups.setdefault(user, []).append(product)
+    rows = sorted(groups.items())
+    before_sampling = len(rows)
+    limit = evaluation.get("max_users")
+    if limit is not None and len(rows) > limit:
+        indices = sorted(np.random.default_rng(seed).choice(len(rows), size=limit, replace=False).tolist())
+        rows = [rows[index] for index in indices]
+    coverage = {
+        "positive_test_users": len(positive_users),
+        "eligible_users": len(eligible),
+        "user_eligibility_coverage": len(eligible) / len(positive_users) if positive_users else 0.0,
+        "positive_test_targets_total": total,
+        "positive_test_targets_ineligible_user": ineligible,
+        "positive_test_targets_eligible_user": eligible_targets,
+        "positive_test_targets_not_candidate": outside,
+        "positive_test_targets_in_candidate": inside,
+        "test_target_eligibility_coverage": eligible_targets / total if total else 0.0,
+        "candidate_coverage_eligible": inside / eligible_targets if eligible_targets else 0.0,
+        "candidate_coverage_overall": inside / total if total else 0.0,
+        "evaluation_users_before_sampling": before_sampling,
+        "evaluation_users": len(rows),
+        "users_removed_by_sampling": before_sampling - len(rows),
+        "evaluation_targets": sum(len(items) for _, items in rows),
+    }
+    records, buckets = [], {bucket: [] for bucket in HISTORY_BUCKETS}
+    recommended = set()
+    for user, items in rows:
+        relevant = set(items)
+        known = model.histories.get(user, set())
+        if relevant & known:
+            raise AssertionError("Target Test trùng known items")
+        ranked = model.recommend(user, k)
+        if len(ranked) > k or len(set(ranked)) != len(ranked) or set(ranked) & known:
+            raise AssertionError("Top-K không hợp lệ")
+        recommended.update(ranked)
+        record = ranking_metrics(ranked, relevant, k)
+        records.append(record)
+        bucket = history_bucket(len(model.positive_histories.get(user, set())))
+        buckets.setdefault(bucket, []).append(record)
+    return {
+        "k": k,
+        "users": len(records),
+        **_mean(records),
+        "catalog_coverage": len(recommended) / len(candidates) if records else None,
+        "coverage": coverage,
+        "history_buckets": {bucket: {"users": len(part), **_mean(part)} for bucket, part in buckets.items()},
+    }
+
+
+def _prepare(catalog: pd.DataFrame, interactions: pd.DataFrame, start: pd.Timestamp, end: pd.Timestamp) -> pd.DataFrame:
     required = {"event_id", "user_id", "product_id", "event_type", "value", "occurred_at"}
     if required - set(interactions.columns) or "product_id" not in catalog:
         raise ValueError("Thiếu cột catalog hoặc interactions")
@@ -418,84 +441,126 @@ def train_and_evaluate(
     frame["occurred_at"] = pd.to_datetime(frame["occurred_at"], utc=True, errors="raise")
     if frame.occurred_at.isna().any():
         raise ValueError("occurred_at không được rỗng")
+    frame["occurred_at"] = frame.occurred_at.dt.as_unit("ns")
     frame = frame.drop_duplicates()
     if frame.event_id.duplicated().any():
         raise ValueError("event_id trùng nhưng nội dung khác nhau")
     products = set(catalog.product_id.dropna().astype(str))
-    frame = frame[frame.product_id.isin(products) & frame.occurred_at.ge(start) & frame.occurred_at.lt(end)]
-    frame = frame.sort_values(["occurred_at", "event_id"])
-    resources = config.get("resources", {})
+    frame = frame[frame.product_id.isin(products) & frame.occurred_at.ge(start) & frame.occurred_at.lt(end)].copy()
+    frame["ts"] = frame.occurred_at.astype("int64") // 1000
+    return frame.sort_values(["ts", "event_id"], kind="mergesort")
+
+
+def _micros(timestamp: pd.Timestamp) -> int:
+    """Làm tròn lên để mọi event < timestamp vẫn có ts < giá trị trả về."""
+    return -(-timestamp.value // 1000)
+
+
+def _iso(micros: int) -> str:
+    return pd.Timestamp(micros, unit="us", tz="UTC").isoformat()
+
+
+def train_and_evaluate(
+    catalog: pd.DataFrame, interactions: pd.DataFrame, config: dict, output_dir: Path
+) -> dict:
+    """Gán nhãn, split theo cutoff toàn cục, fit Train và đánh giá Test đúng một lần.
+
+    Model cố định (không chọn bằng Test). Đạt ngưỡng thì fit lại toàn cửa sổ để ghi ứng viên.
+    Snapshot/checksum/manifest do runner quản lý; hàm ghi model và report.
+    """
+    config = json.loads(json.dumps(config, allow_nan=False))
+    _limit(len(interactions), {"max_rows": config.get("window", {}).get("max_rows", 5_000_000)}, "max_rows", 5_000_000)
+    config = training_config(config)
+    evaluation, labels = config["evaluation"], config["labels"]
+    end = pd.Timestamp(config["window_end"])
+    if pd.isna(end) or end.tzinfo is None:
+        raise ValueError("window_end phải có múi giờ")
+    end = end.tz_convert("UTC")
+    start = end - pd.Timedelta(days=config["window"]["days"])
+    frame = _prepare(catalog, interactions, start, end)
+    resources = config["resources"]
     _limit(frame.user_id.nunique(), resources, "max_users", 100_000)
     _limit(frame.product_id.nunique(), resources, "max_items", 100_000)
-    _limit(len(frame[["user_id", "product_id"]].drop_duplicates()), resources, "max_nnz", 5_000_000)
-    train = frame[frame.occurred_at.lt(validation_start)]
-    validation = frame[frame.occurred_at.ge(validation_start) & frame.occurred_at.lt(test_start)]
-    test = frame[frame.occurred_at.ge(test_start)]
-    primary_k = 10 if 10 in evaluation["ks"] else max(evaluation["ks"])
+    _limit(len(frame[PAIR].drop_duplicates()), resources, "max_nnz", 5_000_000)
+    k = evaluation["top_k"]
     report = {
-        "quality": "insufficient_data", "reason": None, "mode": mode,
-        "selected_config": None, "primary_metric": f"ndcg_at_{primary_k}",
-        "split": {"window_start": start.isoformat(), "validation_start": validation_start.isoformat(),
-                  "test_start": test_start.isoformat(), "window_end": end.isoformat(),
-                  "rows": {"train": len(train), "validation": len(validation), "test": len(test)}},
-        "validation": [], "metrics": None, "artifact": None, "serving": None,
-        "limitations": ["Catalog phản ánh trạng thái tại extraction, không phải lịch sử tại cutoff."],
+        "quality": "insufficient_data", "reason": None, "mode": "fixed",
+        "model": config["model"], "primary_metric": f"ndcg_at_{k}",
+        "split": {"window_start": start.isoformat(), "window_end": end.isoformat(),
+                  "train_ratio_target": config["split"]["train_ratio"], "rows": len(frame)},
+        "labels": None, "candidates": None, "metrics": None, "artifact": None, "serving": None,
+        "limitations": [
+            "Catalog phản ánh trạng thái tại extraction, không phải lịch sử tại cutoff.",
+            "Purchase là tín hiệu riêng của production (notebook chỉ có review) và luôn được tính positive.",
+        ],
     }
     output_dir = Path(output_dir)
     output_dir.mkdir(parents=True, exist_ok=True)
     if (output_dir / "model.joblib").exists():
         raise FileExistsError("Thư mục đã có model.joblib; dùng output riêng cho mỗi run")
 
-    def finish(reason):
+    def finish(reason, quality=None):
         report["reason"] = reason
+        if quality:
+            report["quality"] = quality
         (output_dir / "training-report.json").write_text(
             json.dumps(report, ensure_ascii=False, indent=2, allow_nan=False), encoding="utf-8"
         )
         return report
 
-    if train.empty or validation.empty or test.empty:
+    first = frame.groupby(PAIR, sort=False).ts.min().rename("first_ts").reset_index()
+    chosen = choose_cutoff(first, config["split"]["train_ratio"])
+    if chosen is None:
         return finish("empty_temporal_split")
-    selected, best_score = None, -1.0
-    for spec in specs:
-        model = _fit(train, spec, config)
-        if model is None:
-            return finish("no_training_candidates")
-        metrics = _evaluate(model, validation, evaluation, config["seed"])
-        report["validation"].append({"config": spec, "metrics": metrics})
-        if metrics["status"] == "ok":
-            score = metrics["all"]["metrics"][str(primary_k)]["ndcg"]
-            if score > best_score:
-                selected, best_score = spec, score
-        del model
-    if selected is None:
-        return finish("no_validation_targets_or_warm_users")
-    report["selected_config"] = selected
-    model = _fit(frame[frame.occurred_at.lt(test_start)], selected, config)
+    cutoff = chosen["cutoff"]
+    pairs, mean = label_pairs(frame, cutoff, labels["half_life_days"], labels["shrinkage_lambda"])
+    train, test = pairs[pairs.split.eq("train")], pairs[pairs.split.eq("test")]
+    report["split"].update({
+        "cutoff": _iso(cutoff), "target_position": chosen["target_position"],
+        "events": {"total": len(pairs), "train": len(train), "test": len(test)},
+        "train_ratio": len(train) / len(pairs), "test_ratio": len(test) / len(pairs),
+        "users": {"train": int(train.user_id.nunique()), "test": int(test.user_id.nunique())},
+        "items": {"train": int(train.product_id.nunique()), "test": int(test.product_id.nunique())},
+    })
+    report["labels"] = {
+        **labels, "global_mean": mean,
+        "train_positive": int(train.positive.sum()), "train_review_positive": int(train.review_positive.sum()),
+        "train_purchase_positive": int(train.purchase.sum()),
+        "test_positive": int(test.positive.sum()), "test_review_positive": int(test.review_positive.sum()),
+        "test_purchase_positive": int(test.purchase.sum()),
+    }
+    if train.empty or test.empty:
+        return finish("empty_temporal_split")
+    model = _fit(pairs, config)
     if model is None:
-        return finish("no_final_candidates")
-    metrics = _evaluate(model, test, evaluation, config["seed"])
+        return finish("no_training_candidates")
+    report["candidates"] = {"items": len(model.product_ids), "users": len(model.user_ids),
+                            "train_positive_pairs": int(train.positive.sum()),
+                            "pairs_in_candidates": int(model.user_item.nnz)}
+    metrics = evaluate(model, pairs, evaluation, config["seed"])
     report["metrics"] = metrics
     joblib.dump(model, output_dir / "model.joblib")
     report["artifact"] = "model.joblib"
-    if metrics["status"] != "ok":
-        return finish("no_test_targets_or_warm_users")
-    if metrics["candidate_coverage"] < evaluation["min_candidate_coverage"]:
-        return finish("candidate_coverage_below_threshold")
-    if metrics["all"]["metrics"][str(primary_k)]["ndcg"] < evaluation["min_ndcg"]:
-        report["quality"] = "rejected"
-        return finish("ndcg_below_threshold")
+    if not metrics["users"]:
+        return finish("no_eligible_test_users")
+    if metrics["coverage"]["candidate_coverage_eligible"] < evaluation["min_candidate_coverage"]:
+        return finish("candidate_coverage_below_threshold", "rejected")
+    if metrics["ndcg"] < evaluation["min_ndcg"]:
+        return finish("ndcg_below_threshold", "rejected")
     report["quality"] = "eligible"
-    # Model phục vụ fit lại trên toàn bộ cửa sổ (kể cả test) với cấu hình đã chọn, rồi chạy batch.
-    serving_config = {**SERVING_DEFAULTS, **config.get("serving", {})}
-    serving = _fit(frame, selected, config)
+    # Model phục vụ: gán nhãn lại với cutoff = window_end (mọi cặp là Train) rồi fit cùng tham số.
+    serving_pairs, _ = label_pairs(frame, _micros(end), labels["half_life_days"], labels["shrinkage_lambda"])
+    serving = _fit(serving_pairs, config)
     if serving is None:
-        return finish("no_serving_candidates")
+        return finish("no_serving_candidates", "insufficient_data")
     joblib.dump(serving, output_dir / SERVING_MODEL_FILE)
+    serving_config = {**SERVING_DEFAULTS, **config["serving"]}
     counts = write_candidates(
         serving, output_dir / CANDIDATES_FILE,
         per_user=serving_config["candidates_per_user"], per_product=serving_config["candidates_per_product"],
         run_id=config.get("run_id"), window_end=end.isoformat(),
     )
     report["serving"] = {"model": SERVING_MODEL_FILE, "candidates": CANDIDATES_FILE,
-                         "fit_rows": len(frame), **counts}
+                         "fit_rows": len(frame), "fit_pairs": len(serving_pairs),
+                         "positive_pairs": int(serving_pairs.positive.sum()), **counts}
     return finish(None)

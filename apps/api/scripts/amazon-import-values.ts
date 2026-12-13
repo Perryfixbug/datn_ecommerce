@@ -1,7 +1,16 @@
 // Chuẩn hóa giá trị đọc từ dataset Amazon trước khi ghi vào database.
 // Tách khỏi importer để kiểm thử độc lập, không phụ thuộc Prisma hay S3.
+import { createHash } from "node:crypto"
 
 type AmazonRecord = Record<string, unknown>
+
+// ID BigInt ổn định theo khóa (56 bit đầu của SHA-256); importer và script
+// reset dùng chung để nhận ra bản ghi do importer tạo.
+export function stableId(value: string) {
+  return BigInt(
+    `0x${createHash("sha256").update(value).digest("hex").slice(0, 14)}`
+  )
+}
 
 const NAMED_ENTITIES: Record<string, string> = {
   amp: "&",
@@ -10,6 +19,8 @@ const NAMED_ENTITIES: Record<string, string> = {
   quot: '"',
   apos: "'",
   nbsp: " ",
+  // "Home D&eacute;cor" trong cây danh mục Amazon cần giải mã để khớp category map.
+  eacute: "é",
   ndash: "–",
   mdash: "—",
   hellip: "…",
@@ -202,6 +213,38 @@ export function assignSeedStores<T extends { asin: string; brand: string }>(
   }
 }
 
+// Chia thêm sản phẩm MỚI vào cửa hàng seed khi import bổ sung: sản phẩm đã có
+// trong database giữ nguyên cửa hàng và không đi qua hàm này. `loads[i]` là số
+// sản phẩm hiện có của cửa hàng seed thứ i; lấp chỗ trống theo thứ tự chỉ số
+// rồi mới mở cửa hàng mới ở chỉ số tiếp theo. `loads` rỗng cho kết quả giống
+// `assignSeedStores`.
+export function assignNewSeedStores<T extends { asin: string; brand: string }>(
+  items: T[],
+  loads: number[],
+  size: number
+) {
+  if (!Number.isInteger(size) || size < 1)
+    throw new Error("Số sản phẩm mỗi cửa hàng phải là số nguyên dương")
+  if (loads.some((load) => !Number.isInteger(load) || load < 0))
+    throw new Error("Số sản phẩm hiện có của cửa hàng seed không hợp lệ")
+  const counts = [...loads]
+  let store = 0
+  const assigned = assignSeedStores(items, size).items.map(({ item }) => {
+    while (store < counts.length && counts[store]! >= size) store++
+    if (store === counts.length) counts.push(0)
+    counts[store]!++
+    return { item, storeIndex: store }
+  })
+  return { storeCount: counts.length, items: assigned }
+}
+
+// Chỉ số (0-based) của cửa hàng seed theo mã "SEED001"; mã khác trả undefined.
+export function seedStoreIndex(code: string | null | undefined) {
+  const match = /^SEED(\d{3,})$/.exec(code ?? "")
+  const index = match ? Number(match[1]) - 1 : -1
+  return index >= 0 ? index : undefined
+}
+
 // Sinh số giả ngẫu nhiên ổn định theo khóa (không dùng Math.random).
 function seeded(key: string) {
   let state = 2166136261
@@ -384,6 +427,118 @@ export function parseCategoryOverrides(value: unknown) {
     paths.set(asin.trim(), path)
   }
   return paths
+}
+
+// ---------- Allowlist từ job lấy mẫu (asins.json, reviewers.json) ----------
+
+const ASIN_PATTERN = /^[A-Z0-9]{10}$/
+
+// Chuẩn hóa ASIN để so khớp allowlist: bỏ khoảng trắng, viết hoa.
+export function normalizeAsin(value: unknown) {
+  return String(value ?? "")
+    .trim()
+    .toUpperCase()
+}
+
+// Đọc mảng JSON các chuỗi không rỗng; `label` dùng trong thông báo lỗi.
+function parseIdList(value: unknown, label: string) {
+  if (!Array.isArray(value))
+    throw new Error(`${label} phải là mảng JSON các chuỗi`)
+  if (!value.length) throw new Error(`${label} không có phần tử nào`)
+  return value.map((item, index) => {
+    if (typeof item !== "string" || !item.trim())
+      throw new Error(
+        `${label}: phần tử thứ ${index + 1} phải là chuỗi không rỗng`
+      )
+    return item.trim()
+  })
+}
+
+// Danh sách ASIN được phép import (asins.json): ASIN gồm đúng 10 chữ/số, được
+// viết hoa trước khi kiểm tra; phần tử trùng chỉ tính một lần.
+export function parseAsinAllowlist(value: unknown) {
+  const label = "File allowlist ASIN"
+  const asins = new Set<string>()
+  for (const raw of parseIdList(value, label)) {
+    const asin = normalizeAsin(raw)
+    if (!ASIN_PATTERN.test(asin))
+      throw new Error(`${label}: ASIN "${raw}" phải gồm đúng 10 chữ hoặc số`)
+    asins.add(asin)
+  }
+  return asins
+}
+
+// Danh sách reviewerID được phép import đánh giá (reviewers.json).
+export function parseReviewerAllowlist(value: unknown) {
+  const label = "File allowlist người đánh giá"
+  const reviewers = new Set<string>()
+  for (const reviewer of parseIdList(value, label)) {
+    if (reviewer.length > 100 || /\s/.test(reviewer))
+      throw new Error(`${label}: reviewerID "${reviewer}" không hợp lệ`)
+    reviewers.add(reviewer)
+  }
+  return reviewers
+}
+
+// Có allowlist ASIN thì chỉ nhận ASIN trong danh sách (kể cả ngoài nhánh
+// Furniture); không có thì giữ bộ lọc nội thất mặc định.
+export function inProductScope(
+  record: AmazonRecord,
+  asinAllowlist: Set<string> | undefined
+) {
+  return asinAllowlist
+    ? asinAllowlist.has(normalizeAsin(record.asin))
+    : isFurniture(record)
+}
+
+// Có allowlist người đánh giá thì chỉ nhận review của người trong danh sách.
+export function reviewerInScope(
+  reviewerId: string,
+  reviewerAllowlist: Set<string> | undefined
+) {
+  return !reviewerAllowlist || reviewerAllowlist.has(reviewerId)
+}
+
+// Hạn mức review mỗi sản phẩm thực tế áp dụng: chạy với allowlist người đánh
+// giá thì bỏ hạn mức để lịch sử của từng người được lấy mẫu đầy đủ.
+export function effectiveReviewQuota(
+  maxPerProduct: number | undefined,
+  reviewerAllowlist: Set<string> | undefined
+) {
+  return reviewerAllowlist ? undefined : maxPerProduct
+}
+
+// Cấp gốc của cây danh mục Amazon: category map trỏ chúng về danh mục nội thất
+// nên không dùng cho sản phẩm ngoài nhánh Furniture.
+const ROOT_SEGMENTS = new Set(["home & kitchen", "furniture"])
+
+// Đường dẫn danh mục sàn theo cây danh mục Amazon, xét từ cấp cụ thể nhất.
+// Ở mỗi cấp, khóa đường dẫn đầy đủ (bỏ gốc "Home & Kitchen", ví dụ
+// "Bedding > Kids' Bedding > Comforters & Sets") được ưu tiên hơn khóa theo
+// tên cấp, để phân biệt các cấp trùng tên giữa nhiều nhánh.
+// Nội thất giữ cách cũ; hàng ngoài nội thất (trang trí, chăn ga, lưu trữ)
+// không khớp map thì về "Khác > <cấp cuối>" để luôn có danh mục hai cấp.
+export function resolveCategoryPath(
+  segments: string[],
+  categoryMap: Record<string, string[]>
+) {
+  const furniture = segments.some(
+    (segment) => segment.toLowerCase() === "furniture"
+  )
+  const candidates = furniture
+    ? segments
+    : segments.filter((segment) => !ROOT_SEGMENTS.has(segment.toLowerCase()))
+  const trail = candidates.map((segment) =>
+    segment.toLowerCase() === "home & kitchen" ? undefined : segment
+  )
+  for (let depth = candidates.length; depth > 0; depth--) {
+    const path = trail.slice(0, depth).filter(Boolean).join(" > ")
+    for (const key of [path, candidates[depth - 1]!])
+      if (Object.hasOwn(categoryMap, key)) return categoryMap[key]!
+  }
+  if (furniture) return ["Chưa phân loại Amazon"]
+  const last = candidates.at(-1)
+  return ["Khác", last ? truncate(last, 100) : "Chưa phân loại"]
 }
 
 // ---------- Đổi đơn vị Mỹ (inch, ft, lb, oz) sang hệ mét ----------

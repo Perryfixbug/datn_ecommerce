@@ -1,7 +1,7 @@
 # Pipeline train trên SageMaker Processing Job
 
 Pipeline mức 2 chạy một container CPU để đọc RDS PostgreSQL, tạo snapshot Parquet,
-train/validation/test và ghi artifact vào S3. Code không tạo RDS, IAM, VPC, ECR,
+train/test một model hybrid cố định và ghi artifact vào S3. Code không tạo RDS, IAM, VPC, ECR,
 scheduler hoặc endpoint inference. Chủ hạ tầng chuẩn bị các tài nguyên dưới đây.
 
 ## Thành phần và luồng chạy
@@ -10,8 +10,9 @@ scheduler hoặc endpoint inference. Chủ hạ tầng chuẩn bị các tài ng
 submit_processing_job.py → Processing Job (image ECR)
   → Secrets Manager → RDS private / SELECT read-only
   → snapshot Parquet trong cửa sổ N ngày
-  → train / validation → refit train + validation → test
-  → (đạt ngưỡng) refit toàn cửa sổ → batch ứng viên + điểm 0–1
+  → gán nhãn theo cặp người mua–sản phẩm → cutoff toàn cục (Train/Test)
+  → fit weighted_hybrid trên Train → đánh giá một Top-K/người mua trên Test
+  → (đạt ngưỡng) gán nhãn lại + fit toàn cửa sổ → batch ứng viên + điểm 0–1
   → S3 runs/<job-name>/... → manifest.json → latest.json
 ```
 
@@ -27,41 +28,92 @@ ra nơi quản lý cấu hình của bạn. File mẫu không chứa thông tin 
 
 | File              | Thông tin                                                                                               |
 | ----------------- | ------------------------------------------------------------------------------------------------------- |
-| production config | Secret ARN, Region, timezone dữ liệu gốc, CA bundle, cửa sổ, cohort, model/params, split và metric      |
+| production config | Secret ARN, Region, timezone dữ liệu gốc, CA bundle, cửa sổ, cohort, split, nhãn, tham số model, metric |
 | SageMaker config  | Region, bucket/prefix điều phối, scope, execution role, image digest, subnet/SG, CPU, volume và timeout |
 
 `output_uri` là prefix nền của kết quả. Ví dụ `s3://my-bucket/recommendation`
 sẽ tạo `recommendation/runs/<job-name>/`. Bucket điều phối giữ request/input/claim;
 có thể dùng cùng bucket với kết quả nhưng phân quyền theo prefix.
 
-Mặc định `mode: fixed` train đúng model và tham số đã chọn. `mode: search` chỉ
-chạy các cấu hình liệt kê trong `search`, chọn theo validation rồi test cấu hình
-thắng. Không dùng test để chọn model. Có adapter cho popularity, item_cf, ALS,
-BPR, LightFM WARP/BPR và `weighted_hybrid`. Chỉ model được chọn mới import thư viện tương ứng.
+Pipeline chỉ train một model cố định, `weighted_hybrid` với nền `lightfm_warp`;
+`mode` chỉ nhận `fixed`, không còn `mode: search`/danh sách `search` hay các adapter
+popularity, item_cf, ALS, BPR, LightFM-BPR riêng. Tham số cố định như notebook,
+không có vòng validation/tuning và không dùng Test để chọn cấu hình.
 
-## Model hybrid theo notebook
+## Model weighted_hybrid (LightFM-WARP + Popularity)
 
-Config mẫu dùng `weighted_hybrid`, chốt từ `hybrid-run-config.json` của notebook
-Amazon trên SageMaker:
+Theo notebook `01-amazon-baseline-content-collaborative-aws-refactored-6.ipynb`
+(cell 88, 98–104), nhưng nền là LightFM-WARP thay cho ALS:
 
 ```text
-điểm = alpha × LightFM-WARP chuẩn hóa + (1 − alpha) × Popularity chuẩn hóa
+điểm = alpha × minmax(LightFM-WARP) + (1 − alpha) × minmax(Popularity)
 ```
 
-- Cả hai điểm được chuẩn hóa min–max về `[0, 1]` trên toàn bộ candidate; vector
-  hằng thành 0. Popularity là số người mua có positive với sản phẩm trong dữ liệu fit.
-- `alpha` lấy theo bucket số positive của người mua trong dữ liệu fit:
-  Very Low ≤ 2 < Low ≤ 5 < Medium ≤ 10 < High. Mặc định High 0,7, Medium 0,4,
-  Low 0,1; bucket không khai báo (kể cả Very Low) dùng `unknown_alpha` = 0, tức chỉ
-  dùng Popularity. Người mua chưa có trong ma trận cũng chỉ nhận Popularity.
-- Tham số LightFM-WARP: `epochs` 40, `learning_rate` 0,01, `max_sampled` 20,
-  `no_components` 64. `base` có thể đổi sang `als`, `bpr`, `item_cf`, `lightfm_bpr`.
-- `min_user_history` 3 và `min_item_users` 5 theo `run-config.json` của notebook.
+- LightFM: `LightFM(no_components, learning_rate, max_sampled, loss="warp",
+random_state=seed)`, rồi gọi `fit_partial(..., epochs=1, num_threads=1)` lặp
+  `epochs` lần. Điểm của người mua trong ma trận là
+  `item_embeddings @ user_embeddings[row] + item_biases + user_biases[row]`;
+  người mua ngoài ma trận có điểm nền bằng 0.
+- Popularity là số người mua có positive Train với từng sản phẩm candidate.
+- Min–max về `[0, 1]` trên toàn bộ candidate (float32 như notebook); vector hằng thành 0.
+- `alpha` theo bucket số positive Train của người mua trên mọi sản phẩm, trước khi
+  lọc candidate: Very Low 1–2, Low 3–5, Medium 6–10, High > 10. Mặc định High 0,7,
+  Medium 0,4, Low 0,1; bucket không khai báo (kể cả Very Low, No Train) dùng
+  `unknown_alpha` = 0, tức chỉ dùng Popularity.
+- Xếp hạng giảm dần theo điểm, hòa thì theo thứ tự candidate
+  (`np.lexsort((index, -score))`, giống `hybrid_rank`), loại known items.
+- Config: `model.name` bắt buộc `weighted_hybrid`, `params.base` chỉ nhận
+  `lightfm_warp`, `base_params` chỉ gồm `epochs` 40, `learning_rate` 0,01,
+  `max_sampled` 20, `no_components` 64 (thiếu khóa thì dùng mặc định này);
+  `alpha_weights` là tập con của Very Low/Low/Medium/High trong `[0, 1]`.
+
+## Nhãn, split và đánh giá theo notebook
+
+Đơn vị sự kiện là cặp người mua–sản phẩm (cell 72–80). Timestamp nội bộ là micro giây UTC.
+
+- **Split** (`split.train_ratio`, mặc định 0,8): first event của mỗi cặp được sắp
+  theo `(first timestamp, product_id, user_id)`; cutoff toàn cục là timestamp tại
+  vị trí `ceil(N × train_ratio)` (kẹp trong `[1, N − 1]`). Train là first timestamp
+  `< cutoff`, Test là `>= cutoff`, nên các event cùng timestamp với cutoff luôn ở
+  cùng phía Test. Report ghi cutoff, vị trí, tỷ lệ thực tế và số cặp/người mua/sản phẩm.
+- **Gộp review lặp** (`labels.half_life_days`, mặc định 180): các review trước cutoff
+  của cùng cặp gộp thành một rating với trọng số `2^((t − t_mới_nhất)/half_life)`;
+  first event của cặp vẫn quyết định split.
+- **Baseline có shrinkage** (`labels.shrinkage_lambda`, mặc định 4):
+  `baseline = (tổng rating các cặp trước sự kiện + λ·μ) / (số cặp trước sự kiện + λ)`.
+  "Trước sự kiện" là timestamp nhỏ hơn first review của cặp (Train) hoặc nhỏ hơn
+  cutoff (Test); rating mỗi cặp là trung bình có trọng số tại thời điểm đó, μ là
+  trung bình các cặp Train tại cùng thời điểm (giống timeline trong notebook).
+  Positive khi `rating − baseline + μ > μ`; Train dùng rating gộp, Test dùng rating
+  đầu tiên. Chưa có μ (review đầu tiên của dữ liệu) thì nhãn không xác định, không positive.
+- **Purchase** là tín hiệu riêng của production (notebook chỉ có review): cặp có
+  purchase luôn positive. Với cặp Train chỉ tính purchase trước cutoff; review của
+  cặp Train xảy ra sau cutoff bị bỏ qua.
+- **Candidate**: sản phẩm có ít nhất `evaluation.min_item_users` (mặc định 5) người
+  mua positive Train. Ma trận nhị phân chỉ chứa positive Train thuộc candidate.
+- **Known items**: mọi sản phẩm người mua đã tương tác trước cutoff (kể cả rating
+  thấp, ngoài candidate); bị loại khỏi gợi ý.
+- **Người mua được đánh giá**: có ít nhất `evaluation.min_user_history` (mặc định 3)
+  positive Train thuộc candidate và ít nhất một positive Test thuộc candidate.
+  Relevant là các positive Test thuộc candidate của người đó.
+- **Metric**: một Top-K mỗi người mua với `evaluation.top_k` (mặc định 10):
+  precision@K = hit/K, recall@K, hit_rate, NDCG (IDCG trên `min(K, |relevant|)`),
+  MRR; trung bình user-macro. Lấy mẫu tối đa `evaluation.max_users` người mua bằng
+  seed cố định. Report có `coverage` như notebook (`positive_test_users`,
+  `eligible_users`, `candidate_coverage_eligible`, `candidate_coverage_overall`,
+  `evaluation_users`, `evaluation_targets`, ...) và metric theo bucket lịch sử.
+- **Quality**: `insufficient_data` khi không có người mua được đánh giá (hoặc split
+  rỗng, thiếu candidate); `rejected` khi `candidate_coverage_eligible` nhỏ hơn
+  `min_candidate_coverage` hoặc NDCG nhỏ hơn `min_ndcg`; còn lại `eligible`.
+
+Khác biệt so với notebook: thêm purchase làm positive; split theo first event (review
+hoặc purchase) của cặp; pipeline đọc cửa sổ `window.days` thay vì toàn bộ lịch sử;
+không có phân tích độ nhạy lambda.
 
 ## Bước batch tạo ứng viên cho API
 
-Khi `quality` là `eligible`, job fit lại cấu hình đã chọn trên toàn cửa sổ (kể cả
-phần test) và ghi:
+Khi `quality` là `eligible`, job gán nhãn lại với cutoff = `window_end` (mọi cặp
+trong cửa sổ đều là dữ liệu fit), fit lại cùng tham số và ghi:
 
 - `training/serving-model.joblib`: model dùng tạo ứng viên.
 - `training/candidates.json.gz`: JSON nén gzip, `schema_version` 1.
@@ -91,11 +143,11 @@ run `rejected` hoặc `insufficient_data` không đổi con trỏ.
 - Cohort `native` loại người/review Amazon import; `amazon` phục vụ nghiên cứu
   dữ liệu đã import; `all` dùng cả hai. Đơn mô phỏng do importer tạo không được
   tính thêm như purchase thật. Không ghép user Amazon với khách hàng native.
-- Review từ 4 sao trở lên là positive mặc định; review thấp vẫn là history để
-  loại sản phẩm đã biết. Ma trận model dùng tương tác nhị phân theo user–product,
-  không nhân trọng số bởi số lượng hàng hoặc số sao.
-- Split theo cutoff toàn cục, khác leave-last-out từng user của notebook.
-  Candidate/min-item-support chỉ dùng dữ liệu fit. Target test không đi vào fit.
+- Nhãn positive theo mục "Nhãn, split và đánh giá"; review không positive vẫn là
+  history để loại sản phẩm đã biết. Ma trận model dùng tương tác nhị phân theo
+  user–product, không nhân trọng số bởi số lượng hàng hoặc số sao.
+- Split theo cutoff toàn cục như notebook. Candidate/min-item-support, μ và
+  baseline chỉ dùng dữ liệu trước cutoff. Target test không đi vào fit.
 - Schema hiện chỉ lưu trạng thái catalog/đơn/review hiện tại; báo cáo offline
   không chứng minh tái hiện hoàn hảo trạng thái lịch sử tại cutoff.
 - Với Amazon cũ, cửa sổ hiện tại có thể rỗng. Dùng cutoff lịch sử rõ ràng cho
@@ -143,13 +195,11 @@ notebook output hoặc secret. Pin image bằng digest sau khi build/push ECR.
 File requirements này pin dependencies trực tiếp theo môi trường notebook AWS,
 không phải lock đầy đủ mọi dependency bắc cầu. Môi trường local có thể dùng NumPy
 2; không dùng `uv sync` của môi trường nghiên cứu để dựng image production.
-Nếu chọn LightFM, bên build cần compiler C và cài `lightfm==1.17` trong môi trường
-NumPy 1.26 đã pin, sau đó kiểm thử image. Không tự bỏ model khi thiếu thư viện.
-Image mặc định không cài LightFM để tránh buộc mọi job phải có compiler. Config
-mẫu hiện dùng `weighted_hybrid` với nền `lightfm_warp`, nên image chạy config này
-bắt buộc có LightFM; thiếu thư viện thì job dừng ở bước train, không tự đổi model.
+Model duy nhất `weighted_hybrid` dùng nền `lightfm_warp`, nên image chạy pipeline
+bắt buộc có `lightfm==1.17` (cần compiler C khi build, trong môi trường NumPy 1.26
+đã pin); thiếu thư viện thì job dừng ở bước train, không tự đổi model.
 
-Nếu đã chọn LightFM, sau khi image có compiler C và dependencies trong file trên,
+Sau khi image có compiler C và dependencies trong file trên,
 bên build có thể cài thêm như sau (thực hiện khi build, không trong Processing Job):
 
 ```sh
@@ -244,8 +294,9 @@ latest.json                     # ở <output_uri>, trỏ tới candidates của
 biết. Runner nạp lại artifact trong process Python mới và kiểm tra recommendation
 trước khi publish. Chỉ load artifact của chính hệ thống; joblib có thể thực thi mã khi load.
 
-`training-report.json` chứa split, validation của từng config, selected config,
-test metrics all/warm và quality. `eligible` chỉ nói đã vượt ngưỡng config,
+`training-report.json` chứa `split` (cutoff, tỷ lệ thực tế, số cặp), `labels`
+(μ tại cutoff, số positive review/purchase), `candidates`, `metrics` (metric tại K,
+`coverage`, `history_buckets`), `serving` và quality/reason. `eligible` chỉ nói đã vượt ngưỡng config,
 không tự activate model hoặc deploy API. Ngưỡng mẫu bằng 0 không phải tiêu chuẩn
 nghiệm thu kinh doanh; cần hiệu chỉnh bằng dữ liệu thật.
 
@@ -272,8 +323,11 @@ Ba file test tập trung vào dữ liệu, train/evaluation và retrain; không 
 hoặc RDS thật. Từ `ml/`, dùng môi trường đã có dependencies:
 
 ```sh
-python -m pytest tests/test_production_data.py tests/test_production_training.py tests/test_retrain.py -q
+python -m pytest tests/test_production_data.py tests/test_production_training.py tests/test_hybrid_serving.py tests/test_retrain.py -q
 ```
+
+Test train end-to-end dùng LightFM thật và tự bỏ qua (`importorskip`) khi môi trường
+không có `lightfm`; nên chạy trong image processing có đủ dependencies.
 
 Sau unit test, chủ hạ tầng cần kiểm tra image import dependencies/CA, kết nối
 staging RDS qua private network, snapshot nhỏ, manifest/checksum S3, stop/timeout

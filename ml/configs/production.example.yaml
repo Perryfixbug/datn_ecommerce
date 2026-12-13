@@ -1,5 +1,6 @@
 # Thay ARN, Region, CA và S3 prefix bằng tham số của môi trường đã được duyệt.
 seed: 42
+# Chỉ hỗ trợ fixed: một model, tham số cố định như notebook, không chọn cấu hình bằng Test.
 mode: fixed
 window:
   days: 180
@@ -15,10 +16,17 @@ source:
   cohort: native
   batch_size: 50000
   statement_timeout_ms: 120000
+# Cutoff toàn cục gần phân vị train_ratio của first event mỗi cặp người mua–sản phẩm;
+# event cùng timestamp với cutoff đều thuộc Test. Không có tập validation.
 split:
-  validation_ratio: 0.15
-  test_ratio: 0.15
-# Model chốt từ notebook SageMaker (hybrid-run-config.json):
+  train_ratio: 0.8
+# Nhãn review: gộp review lặp trước cutoff bằng exponential decay (half-life, ngày),
+# positive khi rating > baseline = (tổng rating trước đó + λ·μ)/(số cặp trước đó + λ).
+# Purchase luôn là positive.
+labels:
+  half_life_days: 180
+  shrinkage_lambda: 4
+# Model duy nhất, theo notebook refactored-6:
 # điểm = alpha × LightFM-WARP chuẩn hóa + (1 − alpha) × Popularity chuẩn hóa, alpha theo bucket
 # số positive của người mua (Very Low ≤ 2 < Low ≤ 5 < Medium ≤ 10 < High). Bucket không khai báo dùng unknown_alpha.
 # Image phải cài lightfm==1.17 (xem sagemaker/README.md).
@@ -30,17 +38,16 @@ model:
       { epochs: 40, learning_rate: 0.01, max_sampled: 20, no_components: 64 }
     alpha_weights: { High: 0.7, Medium: 0.4, Low: 0.1 }
     unknown_alpha: 0.0
-# Chỉ dùng danh sách này khi mode: search.
-search:
-  - name: als
-    params: { factors: 32, regularization: 0.05, iterations: 20, alpha: 10 }
 evaluation:
-  ks: [5, 10, 20]
+  # Một Top-K cho mỗi người mua; metric precision/recall/hit_rate/ndcg/mrr tại K.
+  top_k: 10
+  # Tối thiểu số positive Train thuộc candidate để người mua được đánh giá.
   min_user_history: 3
+  # Candidate: sản phẩm có ít nhất số người mua positive Train này.
   min_item_users: 5
   max_users: 2000
+  # So với candidate_coverage_eligible; không đạt → rejected.
   min_candidate_coverage: 0.0
-  positive_rating_min: 4
   min_ndcg: 0.0
 resources:
   max_users: 1000000

@@ -122,7 +122,7 @@ def _sha256(path: Path) -> str:
 def extract_snapshot(config: dict, window_end: datetime, output_dir: Path) -> dict:
     """Ghi hai Parquet và manifest; trả counts {interactions, catalog, users, items}.
 
-    Purchase.value là số lượng; review.value là số sao, chưa lọc positive_rating_min.
+    Purchase.value là số lượng; review.value là số sao thô; nhãn positive do training.label_pairs gán.
     Timestamp nguồn không có timezone được PostgreSQL diễn giải bằng source.timezone.
     Catalog/status là hiện trạng khi extract, không phải lịch sử tại cutoff.
     """
