@@ -33,14 +33,22 @@ def config():
 def test_config_defaults_copy_and_example(config):
     original = copy.deepcopy(config)
     result = validate_config(config)
-    result["model"]["params"]["factors"] = 16
+    result["model"]["params"]["base_params"]["epochs"] = 1
     assert config == original
     assert config["mode"] == "fixed"
     assert config["window"] == {"days": 180, "max_rows": 5_000_000}
-    assert config["evaluation"]["min_ndcg"] == 0.0
-    assert config["evaluation"]["positive_rating_min"] == 4
-    example = Path(__file__).parents[1] / "configs/production.example.yaml"
-    assert load_config(example)["source"]["cohort"] == "native"
+    assert config["split"] == {"train_ratio": 0.8}
+    assert config["labels"] == {"half_life_days": 180, "shrinkage_lambda": 4}
+    assert config["evaluation"] == {"top_k": 10, "min_user_history": 3, "min_item_users": 5,
+                                    "max_users": None, "min_candidate_coverage": 0.0, "min_ndcg": 0.0}
+    assert config["model"] == {"name": "weighted_hybrid", "params": {
+        "base": "lightfm_warp",
+        "base_params": {"epochs": 40, "learning_rate": 0.01, "max_sampled": 20, "no_components": 64},
+        "alpha_weights": {"High": 0.7, "Medium": 0.4, "Low": 0.1}, "unknown_alpha": 0.0}}
+    example = load_config(Path(__file__).parents[1] / "configs/production.example.yaml")
+    assert example["source"]["cohort"] == "native"
+    assert example["model"] == config["model"]
+    assert example["labels"] == config["labels"] and example["split"] == config["split"]
 
 
 @pytest.mark.parametrize("section,key,value", [
@@ -58,20 +66,35 @@ def test_config_defaults_copy_and_example(config):
     ("source", "purchase_statuses", ["DaHuy"]),
     ("source", "batch_size", 2.5),
     ("source", "cohort", "mixed"),
-    ("split", "validation_ratio", float("nan")),
-    ("split", "test_ratio", 0.9),
-    ("evaluation", "ks", [True]),
-    ("evaluation", "ks", [10, 10]),
+    (None, "mode", "search"),
+    (None, "search", [{"name": "weighted_hybrid", "params": {}}]),
+    ("split", "train_ratio", float("nan")),
+    ("split", "train_ratio", 1),
+    ("split", "train_ratio", 0),
+    ("split", "train_ratio", True),
+    ("split", "validation_ratio", 0.15),
+    ("split", "test_ratio", 0.15),
+    ("labels", "half_life_days", 0),
+    ("labels", "half_life_days", float("inf")),
+    ("labels", "shrinkage_lambda", 0),
+    ("labels", "shrinkage_lambda", "4"),
+    ("labels", "positive_rating_min", 4),
+    ("evaluation", "top_k", 0),
+    ("evaluation", "top_k", True),
+    ("evaluation", "top_k", 2.5),
+    ("evaluation", "ks", [10]),
+    ("evaluation", "positive_rating_min", 4),
     ("evaluation", "max_users", 0),
     ("evaluation", "min_candidate_coverage", 1.1),
+    ("evaluation", "min_user_history", 0),
     ("resources", "max_nnz", 0),
     ("model", "name", "unknown"),
+    ("model", "name", "als"),
     ("model", "params", []),
-    ("model", "params", {"alpha": float("inf")}),
+    ("model", "params", {"base": "item_cf"}),
+    ("model", "params", {"base_params": {"no_components": float("inf")}}),
+    ("model", "params", {"alpha_weights": {"High": float("nan")}}),
     ("evaluation", "min_ndcg", -0.1),
-    ("evaluation", "positive_rating_min", True),
-    ("evaluation", "positive_rating_min", 0),
-    ("evaluation", "positive_rating_min", 6),
     (None, "window_end", "2026-12-06T00:00:00"),
     (None, "quality", {"min_ndcg": 0.0}),
 ])
@@ -82,16 +105,18 @@ def test_config_rejects_invalid_values(config, section, key, value):
     assert "must-not-echo" not in str(error.value)
 
 
-def test_config_requires_source_timezone_and_search_candidates(config, tmp_path):
+def test_config_requires_source_timezone_and_rejects_search_mode(config, tmp_path):
     del config["source"]["timezone"]
     with pytest.raises(ValueError):
         validate_config(config)
     config["source"]["timezone"] = "UTC"
     config["mode"] = "search"
-    with pytest.raises(ValueError):
+    with pytest.raises(ValueError, match="mode"):
         validate_config(config)
-    config["search"] = [{"name": "als", "params": {"factors": 16}}]
-    assert validate_config(config)["mode"] == "search"
+    config["mode"] = "fixed"
+    config["search"] = [{"name": "weighted_hybrid", "params": {}}]
+    with pytest.raises(ValueError, match="root.keys"):
+        validate_config(config)
     bad = tmp_path / "bad.yaml"
     bad.write_text("source: [password: secret\n", encoding="utf-8")
     with pytest.raises(ValueError) as error:
@@ -99,51 +124,54 @@ def test_config_requires_source_timezone_and_search_candidates(config, tmp_path)
     assert "secret" not in "".join(traceback.format_exception(error.value))
 
 
-@pytest.mark.parametrize("name,params", [
-    ("popularity", {"factors": 16}),
-    ("item_cf", {"unknown": 1}),
-    ("als", {"factors": "16"}),
-    ("als", {"factors": 16.5}),
-    ("als", {"iterations": 0}),
-    ("als", {"alpha": 0}),
-    ("bpr", {"learning_rate": True}),
-    ("bpr", {"regularization": -0.1}),
-    ("lightfm_bpr", {"max_sampled": 10}),
-    ("lightfm_warp", {"epochs": []}),
-    ("lightfm_warp", {"item_alpha": float("nan")}),
+@pytest.mark.parametrize("model", [
+    {"name": "popularity", "params": {}},
+    {"name": "item_cf", "params": {}},
+    {"name": "als", "params": {"factors": 16}},
+    {"name": "bpr", "params": {}},
+    {"name": "lightfm_warp", "params": {"epochs": 20}},
+    {"name": "lightfm_bpr", "params": {}},
+    {"name": "weighted_hybrid", "params": {"base": "als"}},
+    {"name": "weighted_hybrid", "params": {"base_params": {"epochs": "40"}}},
+    {"name": "weighted_hybrid", "params": {"base_params": {"epochs": 40.5}}},
+    {"name": "weighted_hybrid", "params": {"base_params": {"learning_rate": True}}},
+    {"name": "weighted_hybrid", "params": {"base_params": {"item_alpha": 0}}},
+    {"name": "weighted_hybrid", "params": {"alpha_weights": {"Low": -0.1}}},
+    {"name": "weighted_hybrid", "params": {"unknown_alpha": 2}},
+    {"name": "weighted_hybrid", "params": {}, "extra": 1},
 ])
-def test_model_params_fail_before_external_access(config, monkeypatch, tmp_path, name, params):
-    config["model"] = {"name": name, "params": params}
+def test_model_params_fail_before_external_access(config, monkeypatch, tmp_path, model):
+    config["model"] = model
 
     def forbidden(*args):
         pytest.fail("Không được kết nối trước khi validate")
 
     monkeypatch.setattr(data, "_connect", forbidden)
-    with pytest.raises(ValueError):
+    with pytest.raises(ValueError, match="model"):
         extract_snapshot(config, END, tmp_path)
-    config["model"] = {"name": "als", "params": {}}
-    config["search"] = [{"name": name, "params": params}]
-    with pytest.raises(ValueError):
-        validate_config(config)
 
 
-@pytest.mark.parametrize("name,params", [
-    ("popularity", {}), ("item_cf", {}),
-    ("als", {"factors": 16, "regularization": 0, "iterations": 20, "alpha": 10}),
-    ("bpr", {"factors": 16, "regularization": 0.01, "iterations": 20, "learning_rate": 0.1}),
-    ("lightfm_warp", {"no_components": 16, "learning_rate": 0.1, "epochs": 20,
-                      "max_sampled": 10, "item_alpha": 0, "user_alpha": 0}),
-    ("lightfm_bpr", {"no_components": 16, "learning_rate": 0.1, "epochs": 20}),
+@pytest.mark.parametrize("params,expected", [
+    ({}, {"epochs": 40, "learning_rate": 0.01, "max_sampled": 20, "no_components": 64}),
+    ({"base": "lightfm_warp", "base_params": {"epochs": 5, "learning_rate": 0.1}},
+     {"epochs": 5, "learning_rate": 0.1, "max_sampled": 20, "no_components": 64}),
 ])
-def test_supported_model_params_and_replay(config, name, params):
-    config["model"] = {"name": name, "params": params}
+def test_supported_model_params_and_replay(config, params, expected):
+    config["model"] = {"name": "weighted_hybrid", "params": params}
     config["window_end"] = "2026-12-06T07:00:00+07:00"
     config["evaluation"]["max_users"] = None
-    config["evaluation"]["positive_rating_min"] = 3.5
+    config["labels"] = {"half_life_days": 30.5, "shrinkage_lambda": 2}
+    config["split"] = {"train_ratio": 0.75}
     result = validate_config(config)
-    assert result["model"]["params"] == params
+    assert result["model"]["params"]["base_params"] == expected
+    assert result["model"]["params"]["base"] == "lightfm_warp"
     assert result["window_end"] == "2026-12-06T00:00:00+00:00"
     assert result["evaluation"]["max_users"] is None
+    assert result["labels"] == {"half_life_days": 30.5, "shrinkage_lambda": 2}
+    # Mục thiếu khóa được điền mặc định; validate lại bản đã chuẩn hóa cho cùng kết quả.
+    partial = validate_config({**config, "labels": {"shrinkage_lambda": 8}})
+    assert partial["labels"] == {"half_life_days": 180, "shrinkage_lambda": 8}
+    assert validate_config(result) == result
 
 
 END = datetime(2026, 12, 6, tzinfo=timezone.utc)

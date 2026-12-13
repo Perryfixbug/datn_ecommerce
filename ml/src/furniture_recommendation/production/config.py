@@ -13,8 +13,21 @@ from zoneinfo import ZoneInfo, ZoneInfoNotFoundError
 import yaml
 
 
+# Pipeline chỉ train một model: weighted_hybrid = alpha·LightFM-WARP + (1 − alpha)·Popularity,
+# tham số mặc định theo notebook refactored-6 (MODEL_PARAMS["lightfm_warp"] và ALPHA_WEIGHTS).
+MODEL_NAME = "weighted_hybrid"
+HYBRID_BASE = "lightfm_warp"
+HISTORY_BUCKETS = ("Very Low", "Low", "Medium", "High")
+BASE_PARAM_DEFAULTS = {"epochs": 40, "learning_rate": 0.01, "max_sampled": 20, "no_components": 64}
+ALPHA_DEFAULTS = {"High": 0.7, "Medium": 0.4, "Low": 0.1}
+MODEL_DEFAULT = {"name": MODEL_NAME, "params": {
+    "base": HYBRID_BASE, "base_params": dict(BASE_PARAM_DEFAULTS),
+    "alpha_weights": dict(ALPHA_DEFAULTS), "unknown_alpha": 0.0,
+}}
+
 DEFAULTS = {
     "seed": 42,
+    # Chỉ còn mode fixed: tham số cố định như notebook, không có vòng validation/search.
     "mode": "fixed",
     "window": {"days": 180, "max_rows": 5_000_000},
     "source": {
@@ -23,33 +36,24 @@ DEFAULTS = {
         "batch_size": 50_000,
         "statement_timeout_ms": 120_000,
     },
-    "split": {"validation_ratio": 0.15, "test_ratio": 0.15},
-    "model": {"name": "als", "params": {}},
-    "search": [],
+    # Cutoff toàn cục gần phân vị train_ratio của first event mỗi cặp user–product.
+    "split": {"train_ratio": 0.8},
+    # Gán nhãn review: gộp review lặp bằng exponential decay, baseline người dùng có shrinkage.
+    "labels": {"half_life_days": 180, "shrinkage_lambda": 4},
+    "model": MODEL_DEFAULT,
     "evaluation": {
-        "ks": [10],
-        "min_user_history": 5,
+        "top_k": 10,
+        "min_user_history": 3,
         "min_item_users": 5,
         "max_users": None,
         "min_candidate_coverage": 0.0,
-        "positive_rating_min": 4,
         "min_ndcg": 0.0,
     },
     "resources": {"max_users": 1_000_000, "max_items": 200_000, "max_nnz": 5_000_000},
     # Bước batch sau khi model đạt ngưỡng: danh sách ứng viên kèm điểm 0–1 cho API.
     "serving": {"candidates_per_user": 50, "candidates_per_product": 50, "publish_latest": True},
 }
-MODEL_PARAMS = {
-    "popularity": set(), "item_cf": set(),
-    "als": {"factors", "regularization", "iterations", "alpha"},
-    "bpr": {"factors", "regularization", "learning_rate", "iterations"},
-    "lightfm_warp": {"no_components", "learning_rate", "epochs", "max_sampled", "item_alpha", "user_alpha"},
-    "lightfm_bpr": {"no_components", "learning_rate", "epochs", "item_alpha", "user_alpha"},
-    # Hybrid theo notebook: alpha·điểm model nền + (1 − alpha)·điểm phổ biến, alpha theo bucket lịch sử.
-    "weighted_hybrid": {"base", "base_params", "alpha_weights", "unknown_alpha"},
-}
-HYBRID_BASES = {"item_cf", "als", "bpr", "lightfm_warp", "lightfm_bpr"}
-HISTORY_BUCKETS = ("Very Low", "Low", "Medium", "High")
+TRAINING_KEYS = ("seed", "mode", "window", "split", "labels", "model", "evaluation", "resources", "serving")
 
 
 def _require(condition: bool, field: str) -> None:
@@ -66,65 +70,107 @@ def _ratio(value, field: str, *, positive: bool = False) -> None:
              and (0 < value < 1 if positive else 0 <= value <= 1), field)
 
 
-def _params(name: str, params, field: str) -> None:
-    _require(type(params) is dict and all(type(key) is str for key in params), field)
-    _require(set(params) <= MODEL_PARAMS[name], field)
-    for key, param in params.items():
-        _require(type(param) in (int, float) and math.isfinite(param) and param >= 0,
-                 field + "." + key)
-        if key in {"factors", "iterations", "no_components", "epochs", "max_sampled"}:
-            _integer(param, field + "." + key)
-        elif key in {"learning_rate", "alpha"}:
-            _require(param > 0, field + "." + key)
+def _number(value, field: str, *, minimum: float = 0.0, strict: bool = False) -> None:
+    _require(type(value) in (int, float) and math.isfinite(value)
+             and (value > minimum if strict else value >= minimum), field)
 
 
-def _hybrid(params, field: str) -> None:
-    _require(type(params) is dict and set(params) <= MODEL_PARAMS["weighted_hybrid"]
-             and {"base", "alpha_weights"} <= set(params), field)
-    _require(params["base"] in HYBRID_BASES, field + ".base")
-    _params(params["base"], params.get("base_params", {}), field + ".base_params")
-    weights = params["alpha_weights"]
-    _require(type(weights) is dict and bool(weights) and set(weights) <= set(HISTORY_BUCKETS),
-             field + ".alpha_weights")
-    for key, value in [*weights.items(), ("unknown_alpha", params.get("unknown_alpha", 0.0))]:
-        _require(type(value) in (int, float) and math.isfinite(value) and 0 <= value <= 1,
-                 field + "." + key)
+def validate_model_spec(value, field: str = "model") -> dict:
+    """Kiểm tra và trả bản chuẩn hóa của {name, params}; chỉ chấp nhận weighted_hybrid nền lightfm_warp.
+
+    Thiếu base_params/alpha_weights/unknown_alpha thì dùng mặc định notebook; khóa lạ bị từ chối.
+    """
+    _require(type(value) is dict and set(value) <= {"name", "params"} and "name" in value, field)
+    _require(value["name"] == MODEL_NAME, field + ".name")
+    params = value.get("params", {})
+    _require(type(params) is dict and set(params) <= {"base", "base_params", "alpha_weights", "unknown_alpha"},
+             field + ".params")
+    _require(params.get("base", HYBRID_BASE) == HYBRID_BASE, field + ".params.base")
+    base_params = params.get("base_params", {})
+    _require(type(base_params) is dict and set(base_params) <= set(BASE_PARAM_DEFAULTS),
+             field + ".params.base_params")
+    base_params = {**BASE_PARAM_DEFAULTS, **base_params}
+    for key in ("epochs", "max_sampled", "no_components"):
+        _integer(base_params[key], field + ".params.base_params." + key)
+    _number(base_params["learning_rate"], field + ".params.base_params.learning_rate", strict=True)
+    weights = params.get("alpha_weights", ALPHA_DEFAULTS)
+    _require(type(weights) is dict and set(weights) <= set(HISTORY_BUCKETS), field + ".params.alpha_weights")
+    unknown = params.get("unknown_alpha", 0.0)
+    for key, alpha in [*weights.items(), ("unknown_alpha", unknown)]:
+        _require(type(alpha) in (int, float) and math.isfinite(alpha) and 0 <= alpha <= 1,
+                 field + ".params." + key)
+    return {"name": MODEL_NAME, "params": {
+        "base": HYBRID_BASE, "base_params": base_params,
+        "alpha_weights": dict(weights), "unknown_alpha": unknown,
+    }}
 
 
-def validate_model_spec(value, field: str = "model") -> None:
-    """Kiểm tra {name, params}; dùng chung cho config YAML và lời gọi train trực tiếp."""
-    _require(type(value) is dict and set(value) == {"name", "params"}, field)
-    _require(type(value["name"]) is str and value["name"] in MODEL_PARAMS, field + ".name")
-    if value["name"] == "weighted_hybrid":
-        _hybrid(value["params"], field + ".params")
-    else:
-        _params(value["name"], value["params"], field + ".params")
+def _merge(config: dict, keys) -> dict:
+    """Điền mặc định cho các mục trong keys; mục dạng dict chỉ nhận khóa đã biết."""
+    result = copy.deepcopy(config)
+    for key in keys:
+        default = copy.deepcopy(DEFAULTS[key])
+        if key not in config:
+            result[key] = default
+        elif type(default) is dict:
+            _require(type(config[key]) is dict, key)
+            allowed = set(default)
+            if key == "source":
+                allowed |= {"secret_arn", "region", "timezone", "sslrootcert"}
+            if key == "model":
+                result[key] = copy.deepcopy(config[key])
+                continue
+            _require(set(config[key]) <= allowed, key + ".keys")
+            default.update(copy.deepcopy(config[key]))
+            result[key] = default
+    return result
 
 
-_model = validate_model_spec
+def _validate_training(result: dict) -> None:
+    """Kiểm tra các mục ảnh hưởng tới train/đánh giá/batch; sửa result tại chỗ (model chuẩn hóa)."""
+    _integer(result["seed"], "seed", 0)
+    _require(result["seed"] < 2**32, "seed")
+    _require(result["mode"] == "fixed", "mode")
+    for key in ("days", "max_rows"):
+        _integer(result["window"][key], "window." + key)
+    _ratio(result["split"]["train_ratio"], "split.train_ratio", positive=True)
+    labels = result["labels"]
+    _number(labels["half_life_days"], "labels.half_life_days", strict=True)
+    _number(labels["shrinkage_lambda"], "labels.shrinkage_lambda", strict=True)
+    result["model"] = validate_model_spec(result["model"], "model")
+    evaluation = result["evaluation"]
+    for key in ("top_k", "min_user_history", "min_item_users"):
+        _integer(evaluation[key], "evaluation." + key)
+    if evaluation["max_users"] is not None:
+        _integer(evaluation["max_users"], "evaluation.max_users")
+    _ratio(evaluation["min_candidate_coverage"], "evaluation.min_candidate_coverage")
+    _ratio(evaluation["min_ndcg"], "evaluation.min_ndcg")
+    for key, value in result["resources"].items():
+        _integer(value, "resources." + key)
+    serving = result["serving"]
+    for key in ("candidates_per_user", "candidates_per_product"):
+        _integer(serving[key], "serving." + key)
+        _require(serving[key] <= 500, "serving." + key)
+    _require(type(serving["publish_latest"]) is bool, "serving.publish_latest")
+
+
+def training_config(config: dict) -> dict:
+    """Điền mặc định và kiểm tra riêng phần train; dùng khi gọi train_and_evaluate trực tiếp.
+
+    Không đòi source/output_uri; các khóa khác (window_end, run_id, source...) được giữ nguyên.
+    """
+    _require(type(config) is dict, "root")
+    result = _merge(config, TRAINING_KEYS)
+    _validate_training(result)
+    return result
 
 
 def validate_config(config: dict) -> dict:
     """Trả bản sao đã điền mặc định; timezone/secret/CA/output bắt buộc khai báo."""
     _require(type(config) is dict, "root")
     _require(set(config) <= set(DEFAULTS) | {"output_uri", "window_end"}, "root.keys")
-    result = copy.deepcopy(DEFAULTS)
-    for key, value in config.items():
-        if key in DEFAULTS and type(DEFAULTS[key]) is dict:
-            _require(type(value) is dict, key)
-            allowed = set(DEFAULTS[key])
-            if key == "source":
-                allowed |= {"secret_arn", "region", "timezone", "sslrootcert"}
-            _require(set(value) <= allowed, key + ".keys")
-            result[key].update(copy.deepcopy(value))
-        else:
-            result[key] = copy.deepcopy(value)
-
-    _integer(result["seed"], "seed", 0)
-    _require(result["seed"] < 2**32, "seed")
-    _require(result["mode"] in ("fixed", "search"), "mode")
-    for key in ("days", "max_rows"):
-        _integer(result["window"][key], "window." + key)
+    result = _merge(config, DEFAULTS)
+    _validate_training(result)
 
     source = result["source"]
     for key in ("secret_arn", "region", "timezone", "sslrootcert"):
@@ -149,39 +195,6 @@ def validate_config(config: dict) -> dict:
     for key in ("batch_size", "statement_timeout_ms"):
         _integer(source[key], "source." + key)
     _require(source["statement_timeout_ms"] <= 2**31 - 1, "source.statement_timeout_ms")
-
-    split = result["split"]
-    for key in split:
-        _ratio(split[key], "split." + key, positive=True)
-    _require(sum(split.values()) < 1, "split")
-    _model(result["model"], "model")
-    _require(type(result["search"]) is list, "search")
-    for candidate in result["search"]:
-        _model(candidate, "search.model")
-    _require(result["mode"] != "search" or bool(result["search"]), "search")
-
-    evaluation = result["evaluation"]
-    ks = evaluation["ks"]
-    _require(type(ks) is list and bool(ks), "evaluation.ks")
-    for k in ks:
-        _integer(k, "evaluation.ks")
-    _require(len(ks) == len(set(ks)), "evaluation.ks")
-    for key in ("min_user_history", "min_item_users"):
-        _integer(evaluation[key], "evaluation." + key)
-    if evaluation["max_users"] is not None:
-        _integer(evaluation["max_users"], "evaluation.max_users")
-    _ratio(evaluation["min_candidate_coverage"], "evaluation.min_candidate_coverage")
-    _ratio(evaluation["min_ndcg"], "evaluation.min_ndcg")
-    rating = evaluation["positive_rating_min"]
-    _require(type(rating) in (int, float) and math.isfinite(rating) and 1 <= rating <= 5,
-             "evaluation.positive_rating_min")
-    for key, value in result["resources"].items():
-        _integer(value, "resources." + key)
-    serving = result["serving"]
-    for key in ("candidates_per_user", "candidates_per_product"):
-        _integer(serving[key], "serving." + key)
-        _require(serving[key] <= 500, "serving." + key)
-    _require(type(serving["publish_latest"]) is bool, "serving.publish_latest")
 
     output = result.get("output_uri")
     _require(type(output) is str and not any(char.isspace() for char in output), "output_uri")
