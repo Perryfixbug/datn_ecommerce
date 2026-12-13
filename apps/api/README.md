@@ -116,4 +116,28 @@ Sản phẩm không gắn theo brand mà được chia cho các cửa hàng seed
 
 Chỉ đặt `AMAZON_SEED_STORE_PASSWORD` qua biến môi trường của phiên chạy; không ghi vào mã, file commit hoặc log. Sản phẩm mẫu vẫn mua được như sản phẩm thường, nên chỉ import vào môi trường demo (local, anha.company); site có khách thật cần cơ chế chặn mua trước.
 
+### Import theo allowlist từ job lấy mẫu
+
+Job lấy mẫu (`ml/scripts/sample_amazon_core.py`) sinh `asins.json`, `reviewers.json` và `titles-en.json`. Tên tiếng Việt thêm vào `scripts/amazon-title-vi.json` như cũ.
+
+| Biến                             | Mặc định | Ý nghĩa                                                                                                                                                                     |
+| -------------------------------- | -------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `AMAZON_ASIN_ALLOWLIST_PATH`     | trống    | Mảng JSON ASIN (10 chữ/số, tự viết hoa). Chọn sản phẩm theo danh sách thay cho bộ lọc nhánh `Furniture`; vẫn bỏ sản phẩm thiếu tên/giá; log số ASIN tìm thấy, import, thiếu |
+| `AMAZON_REVIEWER_ALLOWLIST_PATH` | trống    | Mảng JSON reviewerID. Chỉ import review của người trong danh sách trên sản phẩm của lần import này và bỏ `AMAZON_MAX_REVIEWS_PER_PRODUCT` để lịch sử mỗi người đầy đủ       |
+
+File sai định dạng (không phải mảng, rỗng, phần tử không phải chuỗi, ASIN sai mẫu) thì dừng trước khi ghi. Giới hạn development (`AMAZON_DEV_*`, `AMAZON_METADATA_LIMIT`, `AMAZON_REVIEW_LIMIT`) vẫn áp dụng; import đầy đủ cần `NODE_ENV=production`. Sản phẩm ngoài nhánh `Furniture` (trang trí, chăn ga, lưu trữ) lấy danh mục từ `scripts/amazon-category-map.json` theo cấp cụ thể nhất (bỏ qua cấp gốc `Home & Kitchen`); không khớp thì vào `Khác > <cấp cuối của Amazon>`.
+
+Sản phẩm đã có trong database (theo `amazonAsin`) giữ nguyên cửa hàng; chỉ sản phẩm mới được chia vào chỗ trống của cửa hàng seed hiện có (theo `AMAZON_SEED_STORE_SIZE`) rồi mới mở cửa hàng seed tiếp theo.
+
+### Xóa dữ liệu demo Amazon trước khi import lại
+
+`pnpm --filter api reset:amazon` (`scripts/reset-amazon.ts`) xóa sản phẩm có `amazonAsin` (biến thể, liên kết danh mục shop, lượt xem, tri thức chatbot), người mua mô phỏng (`amazonReviewerId`) cùng đơn, đánh giá, địa chỉ, ví của họ, cửa hàng `SEEDnnn` không còn dữ liệu thật và danh mục sàn rỗng của importer. Giữ `AmazonImportRun` và tài khoản người bán seed. Xóa theo lô 1.000 id, mỗi lô một transaction. Sau khi xóa và import lại, chạy `index:chatbot`.
+
+| Biến                             | Mặc định | Ý nghĩa                                                                                                                       |
+| -------------------------------- | -------- | ----------------------------------------------------------------------------------------------------------------------------- |
+| `AMAZON_RESET_CONFIRM`           | trống    | Trống: chỉ in số dòng sẽ xóa theo bảng. `delete-amazon-data`: xóa thật. Giá trị khác: báo lỗi                                 |
+| `AMAZON_RESET_ALLOW_NATIVE_REFS` | `false`  | `true`: xóa cả giỏ hàng, lượt xem, báo cáo, liên kết video/live của dữ liệu thật trỏ tới dữ liệu Amazon (in rõ số dòng trước) |
+
+Script từ chối (thoát mã 1) khi người dùng thật có giỏ hàng, lượt xem, báo cáo trên sản phẩm Amazon mà chưa đặt `AMAZON_RESET_ALLOW_NATIVE_REFS=true`. Đơn hàng thật chứa sản phẩm Amazon, đơn mô phỏng có hoàn hàng/giao dịch ví/khiếu nại, hoặc người mua Amazon kiêm người bán/nhân viên thì luôn từ chối, cần xử lý tay. Cửa hàng seed có dữ liệu thật (sản phẩm khác, voucher, đơn thật, hội thoại…) được giữ lại.
+
 File đầu vào cần là JSON Lines, mỗi dòng một object; hỗ trợ `.jsonl`, `.json`, `.gz` và `.json.gz` khi nội dung bên trong là JSON Lines.

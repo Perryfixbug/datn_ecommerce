@@ -1,21 +1,33 @@
+import { readFileSync } from "node:fs"
+import { fileURLToPath } from "node:url"
 import {
+  assignNewSeedStores,
   assignSeedStores,
   brandKey,
   brandName,
   categorySegments,
   cleanText,
+  effectiveReviewQuota,
   imageUrls,
+  inProductScope,
   isFurniture,
   measurementSpecs,
+  normalizeAsin,
   packageFromMeasurements,
+  parseAsinAllowlist,
   parseCategoryOverrides,
+  parseReviewerAllowlist,
   parseTitleOverrides,
   parseUsdPrice,
   productMeasurements,
+  resolveCategoryPath,
   reviewQuota,
+  reviewerInScope,
   reviewerName,
   reviewText,
+  seedStoreIndex,
   seedStoreProfile,
+  stableId,
   toMetricText,
   truncate,
   usdToVnd,
@@ -201,6 +213,264 @@ describe("Amazon import values", () => {
     const quota = reviewQuota(undefined)
     quota.start("A", 10_000)
     expect(quota.full("A")).toBe(false)
+  })
+
+  it("reads ASIN allowlists, upper-casing and de-duplicating", () => {
+    const asins = parseAsinAllowlist([
+      " b00abc1234 ",
+      "B00ABC1234",
+      "0123456789",
+    ])
+    expect([...asins]).toEqual(["B00ABC1234", "0123456789"])
+    expect(normalizeAsin(" b00abc1234")).toBe("B00ABC1234")
+  })
+
+  it("rejects malformed ASIN allowlists with a Vietnamese message", () => {
+    expect(() => parseAsinAllowlist({ asins: [] })).toThrow(/mảng JSON/)
+    expect(() => parseAsinAllowlist([])).toThrow(/không có phần tử/)
+    expect(() => parseAsinAllowlist(["B00ABC1234", ""])).toThrow(
+      /phần tử thứ 2/
+    )
+    expect(() => parseAsinAllowlist([1234567890])).toThrow(/phần tử thứ 1/)
+    expect(() => parseAsinAllowlist(["B00ABC123"])).toThrow(/10 chữ hoặc số/)
+    expect(() => parseAsinAllowlist(["B00ABC-234"])).toThrow(/10 chữ hoặc số/)
+  })
+
+  it("reads reviewer allowlists and rejects malformed ones", () => {
+    expect([...parseReviewerAllowlist([" A2SUAM1J3GNN3B ", "A1"])]).toEqual([
+      "A2SUAM1J3GNN3B",
+      "A1",
+    ])
+    expect(() => parseReviewerAllowlist("A1")).toThrow(/mảng JSON/)
+    expect(() => parseReviewerAllowlist([])).toThrow(/không có phần tử/)
+    expect(() => parseReviewerAllowlist([null])).toThrow(/phần tử thứ 1/)
+    expect(() => parseReviewerAllowlist(["A 1"])).toThrow(/không hợp lệ/)
+  })
+
+  it("selects products by allowlist instead of the Furniture branch", () => {
+    const decor = {
+      asin: "b00decor01",
+      category: ["Home & Kitchen", "Home Décor"],
+    }
+    const chair = {
+      asin: "B00CHAIR01",
+      category: ["Home & Kitchen", "Furniture"],
+    }
+    expect(inProductScope(decor, undefined)).toBe(false)
+    expect(inProductScope(chair, undefined)).toBe(true)
+    const allowlist = new Set(["B00DECOR01"])
+    expect(inProductScope(decor, allowlist)).toBe(true)
+    expect(inProductScope(chair, allowlist)).toBe(false)
+  })
+
+  it("filters reviewers and lifts the per-product quota only with an allowlist", () => {
+    const reviewers = new Set(["A1"])
+    expect(reviewerInScope("A1", reviewers)).toBe(true)
+    expect(reviewerInScope("A2", reviewers)).toBe(false)
+    expect(reviewerInScope("A2", undefined)).toBe(true)
+    expect(effectiveReviewQuota(50, reviewers)).toBeUndefined()
+    expect(effectiveReviewQuota(50, undefined)).toBe(50)
+    expect(effectiveReviewQuota(undefined, undefined)).toBeUndefined()
+  })
+
+  it("maps non-furniture Amazon paths to two-level platform categories", () => {
+    const map = {
+      "Home & Kitchen": ["Phòng khách", "Bàn góc"],
+      Furniture: ["Phòng khách", "Bàn góc"],
+      "Coffee Tables": ["Phòng khách", "Bàn trà"],
+      "Wall Art": ["Trang trí", "Tranh treo tường"],
+      Bedding: ["Phòng ngủ", "Chăn ga gối"],
+    }
+    const segments = (record: Record<string, unknown>) =>
+      resolveCategoryPath(categorySegments(record), map)
+    // Nội thất giữ cách cũ, kể cả cấp gốc làm dự phòng.
+    expect(
+      segments({ category: ["Home & Kitchen", "Furniture", "Coffee Tables"] })
+    ).toEqual(["Phòng khách", "Bàn trà"])
+    expect(
+      segments({ category: ["Home & Kitchen", "Furniture", "Hall Trees"] })
+    ).toEqual(["Phòng khách", "Bàn góc"])
+    expect(resolveCategoryPath(["Furniture", "Odd"], {})).toEqual([
+      "Chưa phân loại Amazon",
+    ])
+    // Ngoài nội thất: không rơi về "Bàn góc" của cấp gốc Home & Kitchen.
+    expect(
+      segments({
+        category: [
+          "Home & Kitchen",
+          "Home D&eacute;cor",
+          "Wall Art",
+          "Posters & Prints",
+        ],
+      })
+    ).toEqual(["Trang trí", "Tranh treo tường"])
+    expect(
+      segments({
+        category: ["Home & Kitchen", "Bedding", "Duvet Covers & Sets"],
+      })
+    ).toEqual(["Phòng ngủ", "Chăn ga gối"])
+    expect(
+      segments({
+        category: ["Home & Kitchen", "Storage & Organization", "Hooks"],
+      })
+    ).toEqual(["Khác", "Hooks"])
+    expect(segments({ category: ["Home & Kitchen"] })).toEqual([
+      "Khác",
+      "Chưa phân loại",
+    ])
+    expect(resolveCategoryPath(["Decor", "x".repeat(150)], {})[1]).toHaveLength(
+      100
+    )
+    expect(resolveCategoryPath(["Decor", "constructor"], {})).toEqual([
+      "Khác",
+      "constructor",
+    ])
+  })
+
+  it("maps the sampled decor, bedding and storage categories in the shipped map", () => {
+    const map = JSON.parse(
+      readFileSync(
+        fileURLToPath(
+          new URL("../scripts/amazon-category-map.json", import.meta.url)
+        ),
+        "utf8"
+      )
+    ) as Record<string, string[]>
+    for (const path of Object.values(map)) {
+      expect(path).toHaveLength(2)
+      for (const name of path) expect(name.length).toBeLessThanOrEqual(100)
+    }
+    expect(
+      resolveCategoryPath(["Home & Kitchen", "Home Décor", "Wall Art"], map)
+    ).toEqual(["Trang trí", "Tranh treo tường"])
+    const resolve = (...segments: string[]) =>
+      resolveCategoryPath(["Home & Kitchen", ...segments], map)
+    expect(resolve("Bedding", "Comforters & Sets", "Comforter Sets")).toEqual([
+      "Chăn ga gối",
+      "Chăn & bộ chăn",
+    ])
+    expect(
+      resolve("Storage & Organization", "Racks, Shelves & Drawers")
+    ).toEqual(["Lưu trữ & sắp xếp", "Kệ & giá"])
+    expect(
+      resolve("Storage & Organization", "Home Storage Hooks", "Key Hooks")
+    ).toEqual(["Lưu trữ & sắp xếp", "Móc treo"])
+    expect(
+      resolve(
+        "Kitchen & Dining",
+        "Storage & Organization",
+        "Food Storage",
+        "Bread Boxes"
+      )
+    ).toEqual(["Lưu trữ nhà bếp", "Hộp & lọ đựng thực phẩm"])
+    // Cấp cuối là đoạn mô tả rác: lùi về cấp danh mục gần nhất.
+    expect(
+      resolve(
+        "Kitchen & Dining",
+        "Storage & Organization",
+        "Travel & To-Go Food Containers",
+        "Lunch Bags",
+        "Polyester"
+      )
+    ).toEqual(["Lưu trữ nhà bếp", "Hộp cơm & túi giữ nhiệt"])
+    expect(
+      resolve("Furniture", "Bedroom Furniture", "Mattresses & Box Springs")
+    ).toEqual(["Phòng ngủ", "Nệm"])
+  })
+
+  it("prefers full Amazon path keys over same-named segments", () => {
+    const map = JSON.parse(
+      readFileSync(
+        fileURLToPath(
+          new URL("../scripts/amazon-category-map.json", import.meta.url)
+        ),
+        "utf8"
+      )
+    ) as Record<string, string[]>
+    const resolve = (...segments: string[]) =>
+      resolveCategoryPath(["Home & Kitchen", ...segments], map)
+    // "Storage & Organization" trong nhánh bếp khác nhánh lưu trữ chung.
+    expect(resolve("Kitchen & Dining", "Storage & Organization")).toEqual([
+      "Lưu trữ nhà bếp",
+      "Phụ kiện sắp xếp bếp",
+    ])
+    expect(resolve("Storage & Organization")).toEqual([
+      "Lưu trữ & sắp xếp",
+      "Dụng cụ sắp xếp",
+    ])
+    // "Chairs" của phòng ăn khác ghế phòng khách.
+    expect(
+      resolve("Furniture", "Kitchen & Dining Room Furniture", "Chairs")
+    ).toEqual(["Phòng ăn", "Ghế ăn"])
+    expect(resolve("Furniture", "Living Room Furniture", "Chairs")).toEqual([
+      "Phòng khách",
+      "Ghế thư giãn",
+    ])
+    // Chăn ga và bàn ghế trẻ em không lẫn vào nhóm người lớn.
+    expect(
+      resolve("Bedding", "Kids' Bedding", "Comforters & Sets", "Comforter Sets")
+    ).toEqual(["Phòng trẻ em", "Chăn ga gối trẻ em"])
+    expect(
+      resolve("Furniture", "Kids' Furniture", "Tables & Chairs", "Tables")
+    ).toEqual(["Phòng trẻ em", "Bàn ghế trẻ em"])
+    // Khóa đường dẫn chỉ khớp đúng nhánh, không khớp theo tên cấp.
+    expect(
+      resolveCategoryPath(["Decor", "Pumps"], {
+        "Bedding > Air Mattresses & Accessories > Pumps": ["Phòng ngủ", "Nệm"],
+      })
+    ).toEqual(["Khác", "Pumps"])
+  })
+
+  it("keeps existing products out and fills free seed store capacity first", () => {
+    const items = [
+      { asin: "B3", brand: "Beta" },
+      { asin: "B1", brand: "Alpha" },
+      { asin: "B2", brand: "Alpha" },
+      { asin: "B4", brand: "Gamma" },
+    ]
+    // Cửa hàng 0 đầy, cửa hàng 1 còn 1 chỗ, cửa hàng 2 còn 2 chỗ.
+    const result = assignNewSeedStores(items, [3, 2, 1], 3)
+    expect(
+      result.items.map(({ item, storeIndex }) => [item.asin, storeIndex])
+    ).toEqual([
+      ["B1", 1],
+      ["B2", 2],
+      ["B3", 2],
+      ["B4", 3],
+    ])
+    expect(result.storeCount).toBe(4)
+    // Không có sản phẩm mới thì giữ nguyên số cửa hàng hiện có.
+    expect(assignNewSeedStores([], [3, 1], 3)).toEqual({
+      storeCount: 2,
+      items: [],
+    })
+    // Database chưa có cửa hàng seed thì giống assignSeedStores.
+    expect(assignNewSeedStores(items, [], 2)).toEqual(
+      assignSeedStores(items, 2)
+    )
+    // Cửa hàng đã vượt kích thước (đổi AMAZON_SEED_STORE_SIZE) không nhận thêm.
+    expect(
+      assignNewSeedStores([{ asin: "B9", brand: "" }], [5, 0], 3).items[0]
+        ?.storeIndex
+    ).toBe(1)
+    expect(() => assignNewSeedStores(items, [-1], 3)).toThrow()
+    expect(() => assignNewSeedStores(items, [], 0)).toThrow()
+  })
+
+  it("reads seed store indexes from shop codes", () => {
+    expect(seedStoreIndex("SEED001")).toBe(0)
+    expect(seedStoreIndex("SEED1000")).toBe(999)
+    expect(seedStoreIndex("SEED000")).toBeUndefined()
+    expect(seedStoreIndex("DEMOSHOP")).toBeUndefined()
+    expect(seedStoreIndex(null)).toBeUndefined()
+  })
+
+  it("derives stable 56-bit ids", () => {
+    expect(stableId("amazon-import-staff-v1")).toBe(
+      stableId("amazon-import-staff-v1")
+    )
+    expect(stableId("a")).not.toBe(stableId("b"))
+    expect(stableId("a") < 2n ** 56n).toBe(true)
   })
 
   it("reads Vietnamese title overrides by ASIN", () => {
