@@ -1,4 +1,4 @@
-import { Injectable, NotFoundException } from "@nestjs/common"
+import { Injectable, Logger, NotFoundException } from "@nestjs/common"
 import { PrismaService } from "../../infrastructure/database/prisma.service.js"
 import { publicProductWhere } from "./catalog-rules.js"
 import { RecommendationCandidatesService } from "./recommendation-candidates.service.js"
@@ -13,8 +13,11 @@ import {
   type RecModel,
 } from "./recommendation-scoring.js"
 
-/** Dữ liệu gợi ý được nạp lại sau khoảng này; đủ mới cho web demo, tránh quét bảng mỗi request. */
-const CACHE_MS = 60_000
+/**
+ * Dữ liệu gợi ý được nạp lại (ở nền) sau khoảng này; đủ mới cho web demo, tránh
+ * quét ~150.000 dòng đơn trên RDS mỗi phút.
+ */
+const CACHE_MS = 5 * 60_000
 /** Số dòng đơn mỗi trang: mỗi trang sinh tối đa vài nghìn tham số IN, dưới giới hạn 32.767. */
 const ORDER_LINE_PAGE = 5_000
 
@@ -50,6 +53,7 @@ function attributesOf(details: unknown, phanLoai?: string | null) {
 
 @Injectable()
 export class RecommendationService {
+  private readonly logger = new Logger(RecommendationService.name)
   private snapshot: Snapshot | null = null
   private loading: Promise<Snapshot> | null = null
 
@@ -114,14 +118,29 @@ export class RecommendationService {
     })
   }
 
+  /**
+   * Dữ liệu còn hạn thì dùng ngay. Hết hạn mà đã có bản cũ thì trả bản cũ và nạp
+   * lại ở nền (nạp ~150.000 dòng đơn mất hơn 10 giây); chỉ lần đầu mới phải chờ.
+   */
   private async load(): Promise<Snapshot> {
-    if (this.snapshot && Date.now() - this.snapshot.loadedAt < CACHE_MS)
-      return this.snapshot
-    this.loading ??= this.fetch().finally(() => {
-      this.loading = null
-    })
-    this.snapshot = await this.loading
-    return this.snapshot
+    const current = this.snapshot
+    if (current && Date.now() - current.loadedAt < CACHE_MS) return current
+    this.loading ??= this.fetch()
+      .then((snapshot) => {
+        this.snapshot = snapshot
+        return snapshot
+      })
+      .finally(() => {
+        this.loading = null
+      })
+    if (!current) return this.loading
+    // Lỗi nạp nền chỉ ghi log; bản cũ vẫn phục vụ đến lần thử sau.
+    this.loading.catch((error: unknown) =>
+      this.logger.warn(
+        `Nạp lại dữ liệu gợi ý thất bại: ${error instanceof Error ? error.message : String(error)}`
+      )
+    )
+    return current
   }
 
   /**
