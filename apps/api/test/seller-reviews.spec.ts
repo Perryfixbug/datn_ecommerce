@@ -14,7 +14,7 @@ import {
 const T1 = new Date("2026-11-20T08:00:00.000Z")
 const T2 = new Date("2026-11-21T08:00:00.000Z")
 
-const order = (store: bigint, code: string) => ({
+const order = (code: string) => ({
   maDonHangRieng: code,
   donHang: {
     idNguoiMua: BUYER,
@@ -52,7 +52,6 @@ const variants: Record<string, { product: bigint; name: string }> = {
 describe("Seller reviews HTTP (S-032, S-033)", () => {
   let t: TestApp
   let products: Table<Row>
-  let storeReviews: Table<Row>
   let notices: Table<Row>
   const reset = () => {
     products = new Table<Row>(
@@ -73,17 +72,8 @@ describe("Seller reviews HTTP (S-032, S-033)", () => {
             tenSanPham: variants[String(row.idBienThe)]!.name,
             tenBienThe: `Màu ${row.idBienThe}`,
             bienThe: { idSanPham: variants[String(row.idBienThe)]!.product },
-            donHangRieng: order(row.idCuaHang as bigint, `DH${row.idDonHang}`),
+            donHangRieng: order(`DH${row.idDonHang}`),
           },
-        }),
-      }
-    )
-    storeReviews = new Table<Row>(
-      [review(1n, 10n, 2, T2), review(3n, 20n, 5, T2)],
-      {
-        key: ["idDonHang", "idCuaHang"],
-        view: (row) => ({
-          donHangRieng: order(row.idCuaHang as bigint, `DH${row.idDonHang}`),
         }),
       }
     )
@@ -101,9 +91,6 @@ describe("Seller reviews HTTP (S-032, S-033)", () => {
         },
         get danhGia() {
           return products
-        },
-        get danhGiaCuaHang() {
-          return storeReviews
         },
         get thongBao() {
           return notices
@@ -123,29 +110,29 @@ describe("Seller reviews HTTP (S-032, S-033)", () => {
     await t.as("b").get("/seller/stores/10/reviews").expect(404)
     await t
       .as("b")
-      .post("/seller/stores/10/reviews/store:1:10/reply", { content: "Hi" })
+      .post("/seller/stores/10/reviews/product:1:10:501/reply", {
+        content: "Hi",
+      })
       .expect(404)
-    expect(storeReviews.writes + products.writes).toBe(0)
+    expect(products.writes).toBe(0)
   })
 
-  it("lists product and store reviews of own store, newest first with summary", async () => {
+  it("lists product reviews of own store, newest first with summary", async () => {
     const res = await t.as("a").get("/seller/stores/10/reviews").expect(200)
     expect(
       SellerStoreReviewsListSellerReviewsResponse.safeParse(res.body).success
     ).toBe(true)
     expect(ids(res.body)).toEqual([
-      "store:1:10",
       "product:1:10:502",
       "product:1:10:501",
       "product:2:10:503",
     ])
     expect(res.body).toMatchObject({
-      total: 4,
-      unrepliedCount: 3,
-      summary: { total: 4, average: 3.5 },
+      total: 3,
+      unrepliedCount: 2,
+      summary: { total: 3, average: 4 },
     })
-    expect(res.body.items[1]).toMatchObject({
-      kind: "product",
+    expect(res.body.items[0]).toMatchObject({
       orderId: "1",
       orderCode: "DH1",
       productId: "100",
@@ -155,18 +142,14 @@ describe("Seller reviews HTTP (S-032, S-033)", () => {
       buyerAvatarUrl: null,
       reply: null,
     })
-    expect(res.body.items[0]).toMatchObject({
-      kind: "store",
-      productId: null,
-      variantName: null,
-    })
-    expect(res.body.items[3].reply).toEqual({
+    expect(res.body.items[0]).not.toHaveProperty("kind")
+    expect(res.body.items[2].reply).toEqual({
       content: "Cảm ơn",
       repliedAt: T2.toISOString(),
     })
   })
 
-  it("filters by kind, rating, replied and product across variants", async () => {
+  it("filters by rating, replied and product across variants", async () => {
     const get = async (query: string) =>
       (
         await t
@@ -174,21 +157,21 @@ describe("Seller reviews HTTP (S-032, S-033)", () => {
           .get("/seller/stores/10/reviews?" + query)
           .expect(200)
       ).body
-    expect(ids(await get("kind=store"))).toEqual(["store:1:10"])
     expect(ids(await get("rating=4"))).toEqual(["product:2:10:503"])
     expect(ids(await get("replied=true"))).toEqual(["product:2:10:503"])
     const unreplied = await get("replied=false")
-    expect(unreplied.total).toBe(3)
-    expect(unreplied.unrepliedCount).toBe(3)
+    expect(unreplied.total).toBe(2)
+    expect(unreplied.unrepliedCount).toBe(2)
     const product = await get("productId=100")
     expect(ids(product)).toEqual(["product:1:10:502", "product:1:10:501"])
-    expect(product.summary.total).toBe(4)
+    expect(product.summary.total).toBe(3)
     await t.as("a").get("/seller/stores/10/reviews?replied=yes").expect(400)
     await t.as("a").get("/seller/stores/10/reviews?rating=2.5").expect(400)
-    await t.as("a").get("/seller/stores/10/reviews?kind=all").expect(400)
+    // Không còn đánh giá cửa hàng: tham số kind đã bị loại khỏi hợp đồng.
+    await t.as("a").get("/seller/stores/10/reviews?kind=store").expect(400)
   })
 
-  it("paginates across both tables with a cursor", async () => {
+  it("paginates with a cursor", async () => {
     const seen: string[] = []
     let cursor: string | null = null
     do {
@@ -203,14 +186,16 @@ describe("Seller reviews HTTP (S-032, S-033)", () => {
       cursor = res.body.nextCursor
     } while (cursor)
     expect(seen).toEqual([
-      "store:1:10",
       "product:1:10:502",
       "product:1:10:501",
       "product:2:10:503",
     ])
     await t
       .as("a")
-      .get("/seller/stores/10/reviews?cursor=2026-11-21T08:00:00.000Z|store:1")
+      .get(
+        "/seller/stores/10/reviews?cursor=" +
+          encodeURIComponent("2026-11-21T08:00:00.000Z|store:1:10")
+      )
       .expect(400)
   })
 
@@ -243,11 +228,6 @@ describe("Seller reviews HTTP (S-032, S-033)", () => {
         (row) => row.idBienThe === 501n && row.idDonHang === 1n
       )?.phanHoiShop
     ).toBe("Cảm ơn bạn")
-    await t
-      .as("a")
-      .post("/seller/stores/10/reviews/store:1:10/reply", { content: "OK" })
-      .expect(201)
-    expect(notices.rows).toHaveLength(2)
   })
 
   it("hides reviews of other stores and validates input without writing", async () => {
@@ -259,16 +239,25 @@ describe("Seller reviews HTTP (S-032, S-033)", () => {
       .expect(404)
     await t
       .as("a")
-      .post("/seller/stores/10/reviews/store:9:10/reply", { content: "X" })
+      .post("/seller/stores/10/reviews/product:9:10:501/reply", {
+        content: "X",
+      })
       .expect(404)
     await t
       .as("a")
-      .post("/seller/stores/10/reviews/store:1:10/reply", { content: "   " })
+      .post("/seller/stores/10/reviews/product:1:10:501/reply", {
+        content: "   ",
+      })
+      .expect(400)
+    // ID đánh giá cửa hàng cũ không còn hợp lệ.
+    await t
+      .as("a")
+      .post("/seller/stores/10/reviews/store:1:10/reply", { content: "X" })
       .expect(400)
     await t
       .as("a")
       .post("/seller/stores/10/reviews/review:1/reply", { content: "X" })
       .expect(400)
-    expect(products.writes + storeReviews.writes + notices.writes).toBe(0)
+    expect(products.writes + notices.writes).toBe(0)
   })
 })

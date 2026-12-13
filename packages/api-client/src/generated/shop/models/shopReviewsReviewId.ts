@@ -6,7 +6,7 @@
  */
 
 /**
- * ID đánh giá có tiền tố: product:orderId:storeId:variantId cho đánh giá sản phẩm (lưu theo dòng biến thể của đơn shop, R-25), store:orderId:storeId cho đánh giá cửa hàng; mỗi thành phần là bigint dương.
- * @pattern ^(product:[1-9][0-9]{0,18}:[1-9][0-9]{0,18}:[1-9][0-9]{0,18}|store:[1-9][0-9]{0,18}:[1-9][0-9]{0,18})$
+ * ID đánh giá sản phẩm dạng product:orderId:storeId:variantId (lưu theo dòng biến thể của đơn shop, R-25); mỗi thành phần là bigint dương.
+ * @pattern ^product:[1-9][0-9]{0,18}:[1-9][0-9]{0,18}:[1-9][0-9]{0,18}$
  */
 export type ShopReviewsReviewId = string

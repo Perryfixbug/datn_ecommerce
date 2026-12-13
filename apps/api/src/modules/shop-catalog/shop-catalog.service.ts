@@ -462,7 +462,10 @@ export class ShopCatalogService {
     }
   }
 
-  /** Điểm, số đánh giá và tỷ lệ phản hồi R-02 của các gian hàng. */
+  /**
+   * Điểm, số đánh giá và tỷ lệ phản hồi R-02 của các gian hàng; điểm và số đánh
+   * giá tổng hợp từ đánh giá sản phẩm của gian hàng (không có đánh giá cửa hàng).
+   */
   async storeStats(ids: bigint[]) {
     const repliedFilter = {
       some: { benGui: "CuaHang", tuDong: false },
@@ -471,7 +474,7 @@ export class ShopCatalogService {
       some: { benGui: "NguoiMua", tuDong: false },
     } satisfies Prisma.TinNhanListRelationFilter
     const [reviews, asked, answered] = await Promise.all([
-      this.db.danhGiaCuaHang.groupBy({
+      this.db.danhGia.groupBy({
         by: ["idCuaHang"],
         where: { idCuaHang: { in: ids } },
         _avg: { soSao: true },

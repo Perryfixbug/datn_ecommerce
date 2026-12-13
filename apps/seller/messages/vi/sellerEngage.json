@@ -16,7 +16,7 @@
     },
     "reviews": {
       "title": "Đánh giá",
-      "description": "Đánh giá sản phẩm và cửa hàng từ người mua. Mỗi đánh giá chỉ được phản hồi một lần.",
+      "description": "Đánh giá sản phẩm từ người mua. Mỗi đánh giá chỉ được phản hồi một lần.",
       "summaryTitle": "Tổng quan đánh giá",
       "average": "Điểm trung bình",
       "total": "Tổng đánh giá",
@@ -24,12 +24,6 @@
       "starRow": "{stars} sao",
       "starCount": "{stars} sao: {count} đánh giá",
       "filters": "Bộ lọc đánh giá",
-      "kind": "Loại",
-      "kinds": {
-        "all": "Tất cả",
-        "product": "Sản phẩm",
-        "store": "Cửa hàng"
-      },
       "rating": "Số sao",
       "ratingOption": "{stars} sao",
       "replied": "Phản hồi",
@@ -45,7 +39,6 @@
       "count": "{count} đánh giá",
       "empty": "Chưa có đánh giá nào.",
       "emptyFiltered": "Không có đánh giá phù hợp bộ lọc.",
-      "storeReview": "Đánh giá cửa hàng",
       "variant": "Phân loại: {name}",
       "order": "Đơn {code}",
       "by": "{name} · {date}",

@@ -75,7 +75,6 @@ function status(secondReviewed: boolean) {
           : null,
       },
     ],
-    storeReview: null,
   }
 }
 
@@ -164,4 +163,37 @@ it("tải ảnh đánh giá vào thư mục theo mã đơn và gửi imageUrls",
   expect(signatureBodies).toEqual([
     { purpose: "review-image", orderCode: "DS0500" },
   ])
+})
+
+// Hồi quy QA: nghiệp vụ không có đánh giá cửa hàng nên hộp thoại chỉ có các
+// dòng sản phẩm.
+it("không hiển thị phần đánh giá cửa hàng trong hộp thoại", async () => {
+  server.use(http.get(STATUS, () => HttpResponse.json(status(false))))
+  renderWithProviders(
+    <WithMessages>
+      <OrderReviewAction orderId="500" orderCode="DS0500" storeId="10" />
+    </WithMessages>
+  )
+
+  fireEvent.click(await screen.findByRole("button", { name: "Đánh giá" }))
+  await screen.findByText("Phân loại: Màu đen")
+  expect(screen.queryByText(/Đánh giá cửa hàng/)).not.toBeInTheDocument()
+  expect(screen.getAllByRole("button", { name: "Gửi đánh giá" })).toHaveLength(
+    1
+  )
+  expect(screen.getAllByLabelText("Nội dung đánh giá")).toHaveLength(1)
+})
+
+it("coi là đã đánh giá xong khi mọi dòng sản phẩm đã có đánh giá", async () => {
+  server.use(http.get(STATUS, () => HttpResponse.json(status(true))))
+  renderWithProviders(
+    <WithMessages>
+      <OrderReviewAction orderId="500" orderCode="DS0500" storeId="10" />
+    </WithMessages>
+  )
+
+  fireEvent.click(await screen.findByRole("button", { name: "Xem đánh giá" }))
+  await screen.findByText("Phân loại: Màu đen")
+  expect(screen.queryByRole("textbox")).not.toBeInTheDocument()
+  expect(screen.queryByText(/Đánh giá cửa hàng/)).not.toBeInTheDocument()
 })

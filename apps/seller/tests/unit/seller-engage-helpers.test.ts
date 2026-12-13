@@ -23,50 +23,41 @@ describe("bộ lọc đánh giá", () => {
   it("đọc giá trị hợp lệ và bỏ giá trị sai", () => {
     expect(
       parseReviewFilters({
-        kind: "product",
         rating: "4",
         replied: "false",
         product: "30",
       })
-    ).toEqual({ kind: "product", rating: 4, replied: false, productId: "30" })
+    ).toEqual({ rating: 4, replied: false, productId: "30" })
     expect(
-      parseReviewFilters({ kind: "x", rating: "6", replied: "1", product: "0" })
+      parseReviewFilters({ rating: "6", replied: "1", product: "0" })
     ).toEqual({})
     expect(parseReviewFilters({ rating: "2.5", replied: "true" })).toEqual({
       replied: true,
     })
   })
 
-  it("bỏ lọc sản phẩm khi xem đánh giá cửa hàng", () => {
+  it("bỏ tham số kind cũ vì không còn đánh giá cửa hàng", () => {
     expect(parseReviewFilters({ kind: "store", product: "30" })).toEqual({
-      kind: "store",
+      productId: "30",
     })
     expect(
-      patchReviewFilters({ productId: "30", rating: 5 }, { kind: "store" })
-    ).toEqual({ kind: "store", rating: 5 })
-    expect(
-      patchReviewFilters({ kind: "product", rating: 5 }, { rating: undefined })
-    ).toEqual({ kind: "product" })
+      patchReviewFilters({ productId: "30", rating: 5 }, { rating: undefined })
+    ).toEqual({ productId: "30" })
   })
 
   it("tạo tham số API và query URL giữ cửa hàng", () => {
-    const filters = { kind: "product" as const, replied: false, productId: "9" }
+    const filters = { replied: false, productId: "9" }
     expect(reviewListParams(filters, 10, "c1")).toEqual({
       limit: 10,
       cursor: "c1",
-      kind: "product",
       replied: false,
       productId: "9",
     })
     expect(reviewListParams({}, 10)).toEqual({ limit: 10 })
     expect(reviewFilterQuery({ ...filters, rating: 3 })).toEqual({
-      kind: "product",
       rating: "3",
       replied: "false",
       product: "9",
-    })
-    expect(reviewFilterQuery({ kind: "store", productId: "9" })).toEqual({
-      kind: "store",
     })
   })
 
@@ -75,16 +66,15 @@ describe("bộ lọc đánh giá", () => {
       reviewProductOptions(
         [
           { productId: "1", productName: "Ghế" },
-          { productId: null, productName: null },
           { productId: "1", productName: "Ghế" },
-          { productId: "2", productName: null },
+          { productId: "2", productName: "Bàn" },
         ],
         { productId: "5" }
       )
     ).toEqual([
       { productId: "5", name: "#5" },
       { productId: "1", name: "Ghế" },
-      { productId: "2", name: "#2" },
+      { productId: "2", name: "Bàn" },
     ])
   })
 })

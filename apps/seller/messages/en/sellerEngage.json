@@ -16,7 +16,7 @@
     },
     "reviews": {
       "title": "Reviews",
-      "description": "Product and store reviews from buyers. Each review can be replied to only once.",
+      "description": "Product reviews from buyers. Each review can be replied to only once.",
       "summaryTitle": "Review overview",
       "average": "Average rating",
       "total": "Total reviews",
@@ -24,12 +24,6 @@
       "starRow": "{stars} stars",
       "starCount": "{stars} stars: {count} reviews",
       "filters": "Review filters",
-      "kind": "Type",
-      "kinds": {
-        "all": "All",
-        "product": "Products",
-        "store": "Store"
-      },
       "rating": "Rating",
       "ratingOption": "{stars} stars",
       "replied": "Reply",
@@ -45,7 +39,6 @@
       "count": "{count} reviews",
       "empty": "No reviews yet.",
       "emptyFiltered": "No reviews match the filters.",
-      "storeReview": "Store review",
       "variant": "Variant: {name}",
       "order": "Order {code}",
       "by": "{name} · {date}",

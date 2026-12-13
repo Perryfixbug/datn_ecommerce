@@ -354,9 +354,6 @@ describe("API thống kê người bán (S-045–S-051, S-062)", () => {
       },
       { idDonHang: 907n, idCuaHang: 11n, idSanPham: 101n, phanHoiShop: null },
     ]
-    fake.tables.danhGiaCuaHang = [
-      { idDonHang: 900n, idCuaHang: 10n, phanHoiShop: null },
-    ]
     fake.tables.tinNhan = [
       { idNguoiMua: BUYER_A, idCuaHang: 10n, benGui: "NguoiMua", daDoc: false },
       { idNguoiMua: BUYER_A, idCuaHang: 10n, benGui: "NguoiMua", daDoc: false },
@@ -436,7 +433,7 @@ describe("API thống kê người bán (S-045–S-051, S-062)", () => {
         pendingConfirmation: 1,
         preparing: 0,
         pendingReturns: 1,
-        unansweredReviews: 2,
+        unansweredReviews: 1,
         unreadConversations: 1,
       },
     })

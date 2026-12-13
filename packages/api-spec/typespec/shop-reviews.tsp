@@ -8,12 +8,12 @@ alias Account = Furniture.Shop.BuyerAccount;
 alias Id = Account.AddressId;
 alias Media = Furniture.Shop.SellerAccount.StoreMediaUrl;
 
-@doc("ID đánh giá có tiền tố: product:orderId:storeId:variantId cho đánh giá sản phẩm (lưu theo dòng biến thể của đơn shop, R-25), store:orderId:storeId cho đánh giá cửa hàng; mỗi thành phần là bigint dương.")
-@pattern("^(product:[1-9][0-9]{0,18}:[1-9][0-9]{0,18}:[1-9][0-9]{0,18}|store:[1-9][0-9]{0,18}:[1-9][0-9]{0,18})$")
+@doc("ID đánh giá sản phẩm dạng product:orderId:storeId:variantId (lưu theo dòng biến thể của đơn shop, R-25); mỗi thành phần là bigint dương.")
+@pattern("^product:[1-9][0-9]{0,18}:[1-9][0-9]{0,18}:[1-9][0-9]{0,18}$")
 scalar ReviewId extends string;
 
 @doc("Cursor gồm thời điểm đánh giá UTC và ReviewId, ngăn bằng |; trang kế tiếp lấy bản ghi cũ hơn.")
-@pattern("^[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}:[0-9]{2}\\.[0-9]{3}Z\\|(product|store):[0-9:]{3,80}$")
+@pattern("^[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}:[0-9]{2}\\.[0-9]{3}Z\\|product:[0-9:]{5,80}$")
 scalar ReviewCursor extends string;
 
 @doc("Số sao nguyên từ 1 đến 5.")
@@ -36,8 +36,6 @@ model ProductReviewInput {
   ...ReviewFields;
 }
 
-model StoreReviewInput { ...ReviewFields; }
-
 model SellerReply {
   content: string;
   repliedAt: utcDateTime;
@@ -51,8 +49,8 @@ model PublicReview {
   imageUrls: string[];
   @doc("Tên người mua đã che một phần, ví dụ \"N***n\".")
   reviewerName: string;
-  @doc("Tên biến thể (phân loại) đã mua theo snapshot dòng hàng; null với đánh giá cửa hàng.")
-  variantName: string | null;
+  @doc("Tên biến thể (phân loại) đã mua theo snapshot dòng hàng.")
+  variantName: string;
   createdAt: utcDateTime;
   reply: SellerReply | null;
 }
@@ -114,7 +112,6 @@ model OrderReviewStatus {
   @doc("true khi đơn shop Hoàn thành (trạng thái DaNhan của OrderCommon.ShopOrderStatus, không có hoàn hàng đang xử lý) và còn trong hạn 30 ngày.") canReview: boolean;
   @doc("Hạn cuối gửi đánh giá = thời điểm Hoàn thành + 30 ngày; null khi đơn chưa Hoàn thành.") reviewDeadline: utcDateTime | null;
   @doc("Các dòng biến thể của đơn shop, theo variantId tăng dần.") lines: ReviewableLine[];
-  storeReview: OwnReview | null;
 }
 
 model ReviewCreated { @statusCode statusCode: 201; @body body: OwnReview; }
@@ -127,19 +124,11 @@ interface ShopProductReviews {
   @get listProductReviews(@path productId: Id, ...ReviewListQuery): PublicReviewPage | Account.Failure<400> | Account.Failure<404>;
 }
 
-@route("/api/v1/stores/{storeId}/reviews")
-interface ShopStoreReviews {
-  @doc("C-045 đọc công khai đánh giá cửa hàng của gian hàng đã duyệt và đang hiển thị; cùng thứ tự và cursor với C-021.")
-  @get listStoreReviews(@path storeId: Id, ...ReviewListQuery): PublicReviewPage | Account.Failure<400> | Account.Failure<404>;
-}
-
 @route("/api/v1/orders/{orderId}/stores/{storeId}")
 @useAuth(BearerAuth)
 interface ShopOrderReviews {
-  @doc("C-044/C-045 đọc các dòng biến thể có thể đánh giá, đánh giá đã gửi và hạn đánh giá của đơn shop thuộc người mua. Đơn của người khác trả 404.")
+  @doc("C-044 đọc các dòng biến thể có thể đánh giá, đánh giá đã gửi và hạn đánh giá của đơn shop thuộc người mua. Đơn của người khác trả 404.")
   @get @route("/reviews") getOrderReviewStatus(@path orderId: Id, @path storeId: Id): OrderReviewStatus | Account.Failure<400> | Account.PrivateErrors;
   @doc("C-044 đánh giá một dòng biến thể của đơn shop Hoàn thành trong 30 ngày. Mỗi dòng biến thể một đánh giá (R-25), không sửa, công bố ngay; biến thể không thuộc đơn trả 400; đã đánh giá, quá hạn, đơn chưa Hoàn thành hoặc đang hoàn hàng trả 409.")
   @post @route("/reviews") createProductReview(@path orderId: Id, @path storeId: Id, @body body: ProductReviewInput): ReviewCreated | WriteErrors;
-  @doc("C-045 đánh giá cửa hàng một lần cho mỗi đơn shop Hoàn thành trong 30 ngày; không sửa, công bố ngay. Đã đánh giá hoặc quá hạn trả 409.")
-  @post @route("/store-review") createStoreReview(@path orderId: Id, @path storeId: Id, @body body: StoreReviewInput): ReviewCreated | WriteErrors;
 }

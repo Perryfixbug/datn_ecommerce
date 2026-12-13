@@ -13,7 +13,6 @@
     },
     "reviews": {
       "productTitle": "Đánh giá sản phẩm",
-      "storeTitle": "Đánh giá cửa hàng",
       "starsLabel": "{value} trên 5 sao",
       "ratingLegend": "Chọn số sao",
       "outOf": "trên 5",
@@ -40,7 +39,6 @@
       "trigger": "Đánh giá",
       "view": "Xem đánh giá",
       "title": "Đánh giá đơn hàng · {store}",
-      "storeSection": "Đánh giá cửa hàng {store}",
       "closed": "Đã hết hạn đánh giá.",
       "deadline": "Đánh giá trước {date}. Đánh giá được công bố ngay và không sửa được.",
       "deadlinePassed": "Đơn hàng không còn trong thời hạn đánh giá.",

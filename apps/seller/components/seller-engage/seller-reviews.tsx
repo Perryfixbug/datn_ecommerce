@@ -47,7 +47,6 @@ import {
 import {
   EngageLoading,
   EngagePager,
-  FilterPills,
   StarRow,
   formatDateTime,
   useCursorStack,
@@ -58,7 +57,7 @@ const REPLY_MAX = shop.sellerStoreReviewsReplyToReviewBodyContentMax
 
 type Summary = SellerStoreReviewsListSellerReviewsQueryResult["summary"]
 
-/** S-032/S-033: đánh giá sản phẩm và cửa hàng của gian hàng, phản hồi một lần. */
+/** S-032/S-033: đánh giá sản phẩm của gian hàng, phản hồi một lần. */
 export function SellerReviews({
   storeId,
   filters,
@@ -120,16 +119,6 @@ export function SellerReviews({
               aria-label={t("filters")}
               className="flex flex-wrap items-end gap-4"
             >
-              <FilterPills
-                label={t("kind")}
-                value={filters.kind ?? "all"}
-                options={(["all", "product", "store"] as const).map(
-                  (value) => ({ value, label: t(`kinds.${value}`) })
-                )}
-                onChange={(value) =>
-                  apply({ kind: value === "all" ? undefined : value })
-                }
-              />
               <SelectField
                 label={t("rating")}
                 value={filters.rating ? String(filters.rating) : ""}
@@ -158,20 +147,18 @@ export function SellerReviews({
                   { value: "true", label: t("repliedOptions.true") },
                 ]}
               />
-              {filters.kind !== "store" && (
-                <SelectField
-                  label={t("product")}
-                  value={filters.productId ?? ""}
-                  onChange={(value) => apply({ productId: value || undefined })}
-                  options={[
-                    { value: "", label: t("allProducts") },
-                    ...products.map((item) => ({
-                      value: item.productId,
-                      label: item.name,
-                    })),
-                  ]}
-                />
-              )}
+              <SelectField
+                label={t("product")}
+                value={filters.productId ?? ""}
+                onChange={(value) => apply({ productId: value || undefined })}
+                options={[
+                  { value: "", label: t("allProducts") },
+                  ...products.map((item) => ({
+                    value: item.productId,
+                    label: item.name,
+                  })),
+                ]}
+              />
               {filtered && (
                 <button
                   type="button"
@@ -196,9 +183,7 @@ export function SellerReviews({
                   key={review.reviewId}
                   review={review}
                   storeId={storeId}
-                  onFilterProduct={(productId) =>
-                    apply({ productId, kind: "product" })
-                  }
+                  onFilterProduct={(productId) => apply({ productId })}
                 />
               ))}
             </ul>
@@ -325,31 +310,17 @@ function ReviewItem({
     <SellerCard as="li" className="space-y-3">
       <div className="flex flex-wrap items-start justify-between gap-3">
         <div className="min-w-0 space-y-1">
-          {review.kind === "product" ? (
-            <>
-              {review.productId ? (
-                <button
-                  type="button"
-                  className="text-left font-semibold text-[#252821] hover:text-[#247456] hover:underline"
-                  aria-label={t("filterByProduct", {
-                    name: review.productName ?? review.productId,
-                  })}
-                  onClick={() => onFilterProduct(review.productId as string)}
-                >
-                  {review.productName ?? `#${review.productId}`}
-                </button>
-              ) : (
-                <strong className="font-semibold">{review.productName}</strong>
-              )}
-              {review.variantName && (
-                <p className="text-sm text-[#6b6863]">
-                  {t("variant", { name: review.variantName })}
-                </p>
-              )}
-            </>
-          ) : (
-            <SellerBadge tone="neutral">{t("storeReview")}</SellerBadge>
-          )}
+          <button
+            type="button"
+            className="text-left font-semibold text-[#252821] hover:text-[#247456] hover:underline"
+            aria-label={t("filterByProduct", { name: review.productName })}
+            onClick={() => onFilterProduct(review.productId)}
+          >
+            {review.productName}
+          </button>
+          <p className="text-sm text-[#6b6863]">
+            {t("variant", { name: review.variantName })}
+          </p>
           <p className="text-xs text-[#6b6863]">
             {t("by", {
               name: review.buyerName,

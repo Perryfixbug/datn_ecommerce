@@ -6,17 +6,12 @@ import { ShopNotificationsModule } from "../shop-notifications/shop-notification
 import {
   ShopOrderReviewsController,
   ShopProductReviewsController,
-  ShopStoreReviewsController,
 } from "./shop-reviews.controller.js"
 import { ShopReviewsService } from "./shop-reviews.service.js"
 
 @Module({
   imports: [DatabaseModule, AuthModule, MediaModule, ShopNotificationsModule],
-  controllers: [
-    ShopProductReviewsController,
-    ShopStoreReviewsController,
-    ShopOrderReviewsController,
-  ],
+  controllers: [ShopProductReviewsController, ShopOrderReviewsController],
   providers: [ShopReviewsService],
 })
 export class ShopReviewsModule {}

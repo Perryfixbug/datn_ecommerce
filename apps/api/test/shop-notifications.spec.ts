@@ -129,7 +129,6 @@ describe("Shop notifications HTTP (C-051–C-053)", () => {
     cuocTroChuyen: conversations,
     hoanHang: empty(),
     danhGia: empty(),
-    danhGiaCuaHang: empty(),
     // Khiếu nại 39 của người mua khác không được tính vào thứ tự của người mua A.
     khieuNai: new Table([
       complaint(39n, 3n, "2026-11-20T00:00:00.000Z"),

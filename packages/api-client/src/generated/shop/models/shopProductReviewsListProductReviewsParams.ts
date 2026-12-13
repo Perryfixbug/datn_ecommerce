@@ -14,7 +14,7 @@ import type { ShopReviewsReviewListQueryWithImagesParameter } from "./shopReview
 export type ShopProductReviewsListProductReviewsParams = {
   /**
    * Cursor gồm thời điểm đánh giá UTC và ReviewId, ngăn bằng |; trang kế tiếp lấy bản ghi cũ hơn.
-   * @pattern ^[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}:[0-9]{2}\.[0-9]{3}Z\|(product|store):[0-9:]{3,80}$
+   * @pattern ^[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}:[0-9]{2}\.[0-9]{3}Z\|product:[0-9:]{5,80}$
    */
   cursor?: ShopReviewsReviewListQueryCursorParameter
   /**

@@ -73,7 +73,6 @@ const breakdown = { one: 0, two: 0, three: 0, four: 1, five: 1 }
 function review(replied: boolean) {
   return {
     reviewId: "product:41:7:301",
-    kind: "product",
     orderId: "41",
     orderCode: "DHS01",
     productId: "30",

@@ -17,11 +17,8 @@ export interface ShopReviewsPublicReview {
   imageUrls: string[]
   /** Tên người mua đã che một phần, ví dụ "N***n". */
   reviewerName: string
-  /**
-   * Tên biến thể (phân loại) đã mua theo snapshot dòng hàng; null với đánh giá cửa hàng.
-   * @nullable
-   */
-  variantName: string | null
+  /** Tên biến thể (phân loại) đã mua theo snapshot dòng hàng. */
+  variantName: string
   createdAt: string
   /** @nullable */
   reply: ShopReviewsSellerReply | null

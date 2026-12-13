@@ -38,10 +38,7 @@ function single(params: SearchParams, key: string) {
 
 /* ---------- Đánh giá ---------- */
 
-type ReviewKind = "product" | "store"
-
 export interface ReviewFilters {
-  kind?: ReviewKind
   rating?: number
   replied?: boolean
   productId?: string
@@ -49,19 +46,15 @@ export interface ReviewFilters {
 
 /** Đọc bộ lọc đánh giá từ URL; bỏ giá trị không hợp lệ thay vì gửi sai lên API. */
 export function parseReviewFilters(params: SearchParams): ReviewFilters {
-  const kind = single(params, "kind")
   const rating = Number(single(params, "rating"))
   const replied = single(params, "replied")
   const productId = single(params, "product")
   const filters: ReviewFilters = {}
-  if (kind === "product" || kind === "store") filters.kind = kind
   if (Number.isInteger(rating) && rating >= 1 && rating <= 5)
     filters.rating = rating
   if (replied === "true" || replied === "false")
     filters.replied = replied === "true"
-  // Lọc sản phẩm chỉ có nghĩa với đánh giá sản phẩm.
-  if (productId && BIGINT_ID.test(productId) && filters.kind !== "store")
-    filters.productId = productId
+  if (productId && BIGINT_ID.test(productId)) filters.productId = productId
   return filters
 }
 
@@ -74,27 +67,22 @@ export function reviewListParams(
   return {
     limit,
     ...(cursor ? { cursor } : {}),
-    ...(filters.kind ? { kind: filters.kind } : {}),
     ...(filters.rating ? { rating: filters.rating } : {}),
     ...(filters.replied !== undefined ? { replied: filters.replied } : {}),
-    ...(filters.productId && filters.kind !== "store"
-      ? { productId: filters.productId }
-      : {}),
+    ...(filters.productId ? { productId: filters.productId } : {}),
   }
 }
 
 /** Query URL của trang đánh giá (cửa hàng đang chọn nằm trong cookie phiên). */
 export function reviewFilterQuery(filters: ReviewFilters) {
   const query: Record<string, string> = {}
-  if (filters.kind) query.kind = filters.kind
   if (filters.rating) query.rating = String(filters.rating)
   if (filters.replied !== undefined) query.replied = String(filters.replied)
-  if (filters.productId && filters.kind !== "store")
-    query.product = filters.productId
+  if (filters.productId) query.product = filters.productId
   return query
 }
 
-/** Áp thay đổi bộ lọc; đổi sang đánh giá cửa hàng thì bỏ lọc sản phẩm. */
+/** Áp thay đổi bộ lọc; bỏ các khóa có giá trị undefined. */
 export function patchReviewFilters(
   filters: ReviewFilters,
   patch: Partial<ReviewFilters>
@@ -102,7 +90,6 @@ export function patchReviewFilters(
   const next = { ...filters, ...patch }
   for (const key of Object.keys(next) as (keyof ReviewFilters)[])
     if (next[key] === undefined) delete next[key]
-  if (next.kind === "store") delete next.productId
   return next
 }
 
@@ -118,8 +105,8 @@ export function reviewProductOptions(
       selected.productName ?? `#${selected.productId}`
     )
   for (const item of items)
-    if (item.productId && !options.has(item.productId))
-      options.set(item.productId, item.productName ?? `#${item.productId}`)
+    if (!options.has(item.productId))
+      options.set(item.productId, item.productName)
   return [...options].map(([productId, name]) => ({ productId, name }))
 }
 

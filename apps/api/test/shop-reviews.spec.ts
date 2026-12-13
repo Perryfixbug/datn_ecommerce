@@ -6,7 +6,6 @@ import request from "supertest"
 import {
   ShopOrderReviewsGetOrderReviewStatusResponse,
   ShopProductReviewsListProductReviewsResponse,
-  ShopStoreReviewsListStoreReviewsResponse,
 } from "../../../packages/api-contract/src/generated/shop.js"
 import { ApiExceptionFilter } from "../src/common/filters/api-exception.filter.js"
 import { PrismaService } from "../src/infrastructure/database/prisma.service.js"
@@ -22,7 +21,6 @@ import {
 import {
   ShopOrderReviewsController,
   ShopProductReviewsController,
-  ShopStoreReviewsController,
 } from "../src/modules/shop-reviews/shop-reviews.controller.js"
 import { ShopReviewsService } from "../src/modules/shop-reviews/shop-reviews.service.js"
 import { Table, type Row } from "./in-memory-prisma.js"
@@ -95,11 +93,10 @@ const productReview = (
   ...extra,
 })
 
-describe("Shop reviews HTTP (C-021, C-044, C-045)", () => {
+describe("Shop reviews HTTP (C-021, C-044)", () => {
   let app: INestApplication
   const tokens: Record<string, string> = {}
   let reviews: Table<Row>
-  let storeReviews: Table<Row>
   let notifications: Table<Row>
   const orders = [
     order(500n, 2n, "DaNhan", daysAgo(5), ["1001", "1002", "1003"]),
@@ -159,24 +156,6 @@ describe("Shop reviews HTTP (C-021, C-044, C-045)", () => {
         }),
       }
     )
-    storeReviews = new Table<Row>(
-      [
-        {
-          idDonHang: 600n,
-          idCuaHang: 10n,
-          soSao: 4,
-          noiDung: "Shop tốt",
-          anh: [],
-          thoiGianDanhGia: new Date("2026-11-21T10:00:00.000Z"),
-          phanHoiShop: null,
-          thoiGianPhanHoi: null,
-        },
-      ],
-      {
-        key: ["idDonHang", "idCuaHang"],
-        view: (row) => ({ donHangRieng: orderView(row) }),
-      }
-    )
     notifications = new Table<Row>([])
   }
   reset()
@@ -206,10 +185,6 @@ describe("Shop reviews HTTP (C-021, C-044, C-045)", () => {
             hoanHang: found.returnStatus
               ? { trangThai: found.returnStatus }
               : null,
-            danhGiaCuaHang:
-              storeReviews.rows.find(
-                (item) => item.idDonHang === row.idDonHang
-              ) ?? null,
           }
         },
       }
@@ -224,9 +199,6 @@ describe("Shop reviews HTTP (C-021, C-044, C-045)", () => {
     },
     get danhGia() {
       return reviews
-    },
-    get danhGiaCuaHang() {
-      return storeReviews
     },
     get thongBao() {
       return notifications
@@ -257,11 +229,7 @@ describe("Shop reviews HTTP (C-021, C-044, C-045)", () => {
 
   beforeAll(async () => {
     const module = await Test.createTestingModule({
-      controllers: [
-        ShopProductReviewsController,
-        ShopStoreReviewsController,
-        ShopOrderReviewsController,
-      ],
+      controllers: [ShopProductReviewsController, ShopOrderReviewsController],
       providers: [
         ...mediaProviders(),
         ShopReviewsService,
@@ -303,7 +271,7 @@ describe("Shop reviews HTTP (C-021, C-044, C-045)", () => {
 
   const http = () => request(app.getHttpServer())
   const orderPath = (orderId: string) => `/api/v1/orders/${orderId}/stores/10`
-  type PublicItem = { reviewId: string; variantName: string | null }
+  type PublicItem = { reviewId: string; variantName: string }
   const reviewIds = (body: { items: PublicItem[] }) =>
     body.items.map((item) => item.reviewId)
 
@@ -379,20 +347,16 @@ describe("Shop reviews HTTP (C-021, C-044, C-045)", () => {
       .expect(400)
   })
 
-  it("lists public store reviews and hides closed stores", async () => {
-    const page = await http().get("/api/v1/stores/10/reviews").expect(200)
-    expect(
-      ShopStoreReviewsListStoreReviewsResponse.safeParse(page.body).success
-    ).toBe(true)
-    expect(page.body.items).toEqual([
-      expect.objectContaining({
-        reviewId: "store:600:10",
-        reviewerName: "T***h",
-        variantName: null,
-      }),
-    ])
-    expect(page.body.summary.average).toBe(4)
-    await http().get("/api/v1/stores/13/reviews").expect(404)
+  it("no longer exposes store review routes", async () => {
+    // Nghiệp vụ không có đánh giá cửa hàng: cả route đọc lẫn ghi đều không tồn tại.
+    await http().get("/api/v1/stores/10/reviews").expect(404)
+    await http()
+      .post(orderPath("500") + "/store-review")
+      .auth(tokens.a!, { type: "bearer" })
+      .send({ rating: 4, content: "Giao nhanh" })
+      .expect(404)
+    expect(reviews.writes).toBe(0)
+    expect(notifications.writes).toBe(0)
   })
 
   it("shows the review status of the buyer's own completed shop order only", async () => {
@@ -415,12 +379,12 @@ describe("Shop reviews HTTP (C-021, C-044, C-045)", () => {
       ShopOrderReviewsGetOrderReviewStatusResponse.safeParse(status.body)
         .success
     ).toBe(true)
+    expect(status.body).not.toHaveProperty("storeReview")
     expect(status.body).toMatchObject({
       orderId: "500",
       storeId: "10",
       storeName: "Gỗ Việt",
       canReview: true,
-      storeReview: null,
       lines: [
         {
           productId: "100",
@@ -537,26 +501,6 @@ describe("Shop reviews HTTP (C-021, C-044, C-045)", () => {
     await post("500", { ...valid, extra: true }).expect(400)
     expect(reviews.writes).toBe(0)
     expect(notifications.writes).toBe(0)
-  })
-
-  it("creates one store review per shop order", async () => {
-    const created = await http()
-      .post(orderPath("500") + "/store-review")
-      .auth(tokens.a!, { type: "bearer" })
-      .send({ rating: 4, content: "Giao nhanh" })
-      .expect(201)
-    expect(created.body).toMatchObject({ reviewId: "store:500:10", rating: 4 })
-    await http()
-      .post(orderPath("500") + "/store-review")
-      .auth(tokens.a!, { type: "bearer" })
-      .send({ rating: 5, content: "Lần hai" })
-      .expect(409)
-    await http()
-      .post(orderPath("501") + "/store-review")
-      .auth(tokens.a!, { type: "bearer" })
-      .send({ rating: 5, content: "Quá hạn" })
-      .expect(409)
-    expect(storeReviews.writes).toBe(1)
   })
 })
 

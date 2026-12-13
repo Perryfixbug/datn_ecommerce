@@ -26,7 +26,6 @@ const query = {
 }
 vi.mock("@shared/api-client/shop", () => ({
   useShopProductReviewsListProductReviews: () => query,
-  useShopStoreReviewsListStoreReviews: () => query,
 }))
 
 // Radix Select cần vài API con trỏ/cuộn mà jsdom chưa có.
@@ -44,10 +43,7 @@ describe("lọc đánh giá theo sao", () => {
         messages={{ ...base, ...engage }}
         timeZone="Asia/Ho_Chi_Minh"
       >
-        <ReviewsBoard
-          title="Đánh giá"
-          target={{ kind: "product", productId: "1" }}
-        />
+        <ReviewsBoard title="Đánh giá" productId="1" />
       </NextIntlClientProvider>
     )
     const select = screen.getByRole("combobox")

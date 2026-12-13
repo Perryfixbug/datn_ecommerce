@@ -199,10 +199,8 @@ import type {
   ShopReviewsProductReviewInput,
   ShopReviewsPublicReviewPage,
   ShopReviewsReviewId,
-  ShopReviewsStoreReviewInput,
   ShopShortVideosPublicShortVideo,
   ShopShortVideosPublicShortVideoPage,
-  ShopStoreReviewsListStoreReviewsParams,
   ShopSupportCaseCode,
   ShopSupportCaseId,
   ShopSupportCasesListSupportCasesParams,
@@ -6948,7 +6946,7 @@ export const useBuyerOrdersMarkBuyerReturnShipped = <
 }
 
 /**
- * C-044/C-045 đọc các dòng biến thể có thể đánh giá, đánh giá đã gửi và hạn đánh giá của đơn shop thuộc người mua. Đơn của người khác trả 404.
+ * C-044 đọc các dòng biến thể có thể đánh giá, đánh giá đã gửi và hạn đánh giá của đơn shop thuộc người mua. Đơn của người khác trả 404.
  */
 export const shopOrderReviewsGetOrderReviewStatus = (
   orderId: BuyerAccountAddressId,
@@ -7253,124 +7251,6 @@ export const useShopOrderReviewsCreateProductReview = <
 > => {
   return useMutation(
     getShopOrderReviewsCreateProductReviewMutationOptions(options),
-    queryClient
-  )
-}
-
-/**
- * C-045 đánh giá cửa hàng một lần cho mỗi đơn shop Hoàn thành trong 30 ngày; không sửa, công bố ngay. Đã đánh giá hoặc quá hạn trả 409.
- */
-export const shopOrderReviewsCreateStoreReview = (
-  orderId: BuyerAccountAddressId,
-  storeId: BuyerAccountAddressId,
-  shopReviewsStoreReviewInput: ShopReviewsStoreReviewInput,
-  options?: SecondParameter<typeof customAxiosInstance>,
-  signal?: AbortSignal
-) => {
-  return customAxiosInstance<ShopReviewsOwnReview>(
-    {
-      url: `/api/v1/orders/${orderId}/stores/${storeId}/store-review`,
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      data: shopReviewsStoreReviewInput,
-      signal,
-    },
-    options
-  )
-}
-
-export const getShopOrderReviewsCreateStoreReviewMutationOptions = <
-  TError = CommonErrorResponse,
-  TContext = unknown,
->(options?: {
-  mutation?: UseMutationOptions<
-    Awaited<ReturnType<typeof shopOrderReviewsCreateStoreReview>>,
-    TError,
-    {
-      orderId: BuyerAccountAddressId
-      storeId: BuyerAccountAddressId
-      data: ShopReviewsStoreReviewInput
-    },
-    TContext
-  >
-  request?: SecondParameter<typeof customAxiosInstance>
-}): UseMutationOptions<
-  Awaited<ReturnType<typeof shopOrderReviewsCreateStoreReview>>,
-  TError,
-  {
-    orderId: BuyerAccountAddressId
-    storeId: BuyerAccountAddressId
-    data: ShopReviewsStoreReviewInput
-  },
-  TContext
-> => {
-  const mutationKey = ["shopOrderReviewsCreateStoreReview"]
-  const { mutation: mutationOptions, request: requestOptions } = options
-    ? options.mutation &&
-      "mutationKey" in options.mutation &&
-      options.mutation.mutationKey
-      ? options
-      : { ...options, mutation: { ...options.mutation, mutationKey } }
-    : { mutation: { mutationKey }, request: undefined }
-
-  const mutationFn: MutationFunction<
-    Awaited<ReturnType<typeof shopOrderReviewsCreateStoreReview>>,
-    {
-      orderId: BuyerAccountAddressId
-      storeId: BuyerAccountAddressId
-      data: ShopReviewsStoreReviewInput
-    }
-  > = (props) => {
-    const { orderId, storeId, data } = props ?? {}
-
-    return shopOrderReviewsCreateStoreReview(
-      orderId,
-      storeId,
-      data,
-      requestOptions
-    )
-  }
-
-  return { mutationFn, ...mutationOptions }
-}
-
-export type ShopOrderReviewsCreateStoreReviewMutationResult = NonNullable<
-  Awaited<ReturnType<typeof shopOrderReviewsCreateStoreReview>>
->
-export type ShopOrderReviewsCreateStoreReviewMutationBody =
-  ShopReviewsStoreReviewInput
-export type ShopOrderReviewsCreateStoreReviewMutationError = CommonErrorResponse
-
-export const useShopOrderReviewsCreateStoreReview = <
-  TError = CommonErrorResponse,
-  TContext = unknown,
->(
-  options?: {
-    mutation?: UseMutationOptions<
-      Awaited<ReturnType<typeof shopOrderReviewsCreateStoreReview>>,
-      TError,
-      {
-        orderId: BuyerAccountAddressId
-        storeId: BuyerAccountAddressId
-        data: ShopReviewsStoreReviewInput
-      },
-      TContext
-    >
-    request?: SecondParameter<typeof customAxiosInstance>
-  },
-  queryClient?: QueryClient
-): UseMutationResult<
-  Awaited<ReturnType<typeof shopOrderReviewsCreateStoreReview>>,
-  TError,
-  {
-    orderId: BuyerAccountAddressId
-    storeId: BuyerAccountAddressId
-    data: ShopReviewsStoreReviewInput
-  },
-  TContext
-> => {
-  return useMutation(
-    getShopOrderReviewsCreateStoreReviewMutationOptions(options),
     queryClient
   )
 }
@@ -18643,7 +18523,7 @@ export function useSellerReturnsListSellerReturns<
 }
 
 /**
- * S-032 liệt kê đánh giá sản phẩm và cửa hàng của gian hàng thuộc người bán đang đăng nhập; mới nhất trước, cùng thời điểm theo ReviewId giảm dần. Gian hàng không thuộc người bán trả 404.
+ * S-032 liệt kê đánh giá sản phẩm của gian hàng thuộc người bán đang đăng nhập; mới nhất trước, cùng thời điểm theo ReviewId giảm dần. Gian hàng không thuộc người bán trả 404.
  */
 export const sellerStoreReviewsListSellerReviews = (
   storeId: BuyerAccountAddressId,
@@ -21762,187 +21642,6 @@ export function usePublicStoresListStoreProducts<
   queryKey: DataTag<QueryKey, TData, TError>
 } {
   const queryOptions = getPublicStoresListStoreProductsQueryOptions(
-    storeId,
-    params,
-    options
-  )
-
-  const query = useQuery(queryOptions, queryClient) as UseQueryResult<
-    TData,
-    TError
-  > & { queryKey: DataTag<QueryKey, TData, TError> }
-
-  return withQueryKey(query, queryOptions.queryKey)
-}
-
-/**
- * C-045 đọc công khai đánh giá cửa hàng của gian hàng đã duyệt và đang hiển thị; cùng thứ tự và cursor với C-021.
- */
-export const shopStoreReviewsListStoreReviews = (
-  storeId: BuyerAccountAddressId,
-  params?: ShopStoreReviewsListStoreReviewsParams,
-  options?: SecondParameter<typeof customAxiosInstance>,
-  signal?: AbortSignal
-) => {
-  return customAxiosInstance<ShopReviewsPublicReviewPage>(
-    { url: `/api/v1/stores/${storeId}/reviews`, method: "GET", params, signal },
-    options
-  )
-}
-
-export const getShopStoreReviewsListStoreReviewsQueryKey = (
-  storeId: BuyerAccountAddressId,
-  params?: ShopStoreReviewsListStoreReviewsParams
-) => {
-  return [
-    `/api/v1/stores/${storeId}/reviews`,
-    ...(params ? [params] : []),
-  ] as const
-}
-
-export const getShopStoreReviewsListStoreReviewsQueryOptions = <
-  TData = Awaited<ReturnType<typeof shopStoreReviewsListStoreReviews>>,
-  TError = CommonErrorResponse,
->(
-  storeId: BuyerAccountAddressId,
-  params?: ShopStoreReviewsListStoreReviewsParams,
-  options?: {
-    query?: Partial<
-      UseQueryOptions<
-        Awaited<ReturnType<typeof shopStoreReviewsListStoreReviews>>,
-        TError,
-        TData
-      >
-    >
-    request?: SecondParameter<typeof customAxiosInstance>
-  }
-) => {
-  const { query: queryOptions, request: requestOptions } = options ?? {}
-
-  const queryKey =
-    queryOptions?.queryKey ??
-    getShopStoreReviewsListStoreReviewsQueryKey(storeId, params)
-
-  const queryFn: QueryFunction<
-    Awaited<ReturnType<typeof shopStoreReviewsListStoreReviews>>
-  > = ({ signal }) =>
-    shopStoreReviewsListStoreReviews(storeId, params, requestOptions, signal)
-
-  return {
-    queryKey,
-    queryFn,
-    enabled: storeId !== null && storeId !== undefined,
-    ...queryOptions,
-  } as UseQueryOptions<
-    Awaited<ReturnType<typeof shopStoreReviewsListStoreReviews>>,
-    TError,
-    TData
-  > & { queryKey: DataTag<QueryKey, TData, TError> }
-}
-
-export type ShopStoreReviewsListStoreReviewsQueryResult = NonNullable<
-  Awaited<ReturnType<typeof shopStoreReviewsListStoreReviews>>
->
-export type ShopStoreReviewsListStoreReviewsQueryError = CommonErrorResponse
-
-export function useShopStoreReviewsListStoreReviews<
-  TData = Awaited<ReturnType<typeof shopStoreReviewsListStoreReviews>>,
-  TError = CommonErrorResponse,
->(
-  storeId: BuyerAccountAddressId,
-  params: undefined | ShopStoreReviewsListStoreReviewsParams,
-  options: {
-    query: Partial<
-      UseQueryOptions<
-        Awaited<ReturnType<typeof shopStoreReviewsListStoreReviews>>,
-        TError,
-        TData
-      >
-    > &
-      Pick<
-        DefinedInitialDataOptions<
-          Awaited<ReturnType<typeof shopStoreReviewsListStoreReviews>>,
-          TError,
-          Awaited<ReturnType<typeof shopStoreReviewsListStoreReviews>>
-        >,
-        "initialData"
-      >
-    request?: SecondParameter<typeof customAxiosInstance>
-  },
-  queryClient?: QueryClient
-): DefinedUseQueryResult<TData, TError> & {
-  queryKey: DataTag<QueryKey, TData, TError>
-}
-export function useShopStoreReviewsListStoreReviews<
-  TData = Awaited<ReturnType<typeof shopStoreReviewsListStoreReviews>>,
-  TError = CommonErrorResponse,
->(
-  storeId: BuyerAccountAddressId,
-  params?: ShopStoreReviewsListStoreReviewsParams,
-  options?: {
-    query?: Partial<
-      UseQueryOptions<
-        Awaited<ReturnType<typeof shopStoreReviewsListStoreReviews>>,
-        TError,
-        TData
-      >
-    > &
-      Pick<
-        UndefinedInitialDataOptions<
-          Awaited<ReturnType<typeof shopStoreReviewsListStoreReviews>>,
-          TError,
-          Awaited<ReturnType<typeof shopStoreReviewsListStoreReviews>>
-        >,
-        "initialData"
-      >
-    request?: SecondParameter<typeof customAxiosInstance>
-  },
-  queryClient?: QueryClient
-): UseQueryResult<TData, TError> & {
-  queryKey: DataTag<QueryKey, TData, TError>
-}
-export function useShopStoreReviewsListStoreReviews<
-  TData = Awaited<ReturnType<typeof shopStoreReviewsListStoreReviews>>,
-  TError = CommonErrorResponse,
->(
-  storeId: BuyerAccountAddressId,
-  params?: ShopStoreReviewsListStoreReviewsParams,
-  options?: {
-    query?: Partial<
-      UseQueryOptions<
-        Awaited<ReturnType<typeof shopStoreReviewsListStoreReviews>>,
-        TError,
-        TData
-      >
-    >
-    request?: SecondParameter<typeof customAxiosInstance>
-  },
-  queryClient?: QueryClient
-): UseQueryResult<TData, TError> & {
-  queryKey: DataTag<QueryKey, TData, TError>
-}
-
-export function useShopStoreReviewsListStoreReviews<
-  TData = Awaited<ReturnType<typeof shopStoreReviewsListStoreReviews>>,
-  TError = CommonErrorResponse,
->(
-  storeId: BuyerAccountAddressId,
-  params?: ShopStoreReviewsListStoreReviewsParams,
-  options?: {
-    query?: Partial<
-      UseQueryOptions<
-        Awaited<ReturnType<typeof shopStoreReviewsListStoreReviews>>,
-        TError,
-        TData
-      >
-    >
-    request?: SecondParameter<typeof customAxiosInstance>
-  },
-  queryClient?: QueryClient
-): UseQueryResult<TData, TError> & {
-  queryKey: DataTag<QueryKey, TData, TError>
-} {
-  const queryOptions = getShopStoreReviewsListStoreReviewsQueryOptions(
     storeId,
     params,
     options

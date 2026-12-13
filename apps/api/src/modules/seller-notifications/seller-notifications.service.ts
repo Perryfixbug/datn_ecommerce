@@ -233,35 +233,20 @@ export class SellerNotificationsService {
       )
     }
     if (kind === "review") {
-      // product:<orderId>:<storeId>:<variantId> (R-25) hoặc store:<orderId>:<storeId>.
-      if (id.startsWith("product:")) {
-        const parts = ids(id.slice("product:".length), triple)
-        return (
-          !!parts &&
-          (await tx.danhGia.count({
-            where: {
-              idDonHang: parts[0]!,
-              idCuaHang: parts[1]!,
-              idBienThe: parts[2]!,
-              chiTietDonHang: { donHangRieng: { cuaHang: own } },
-            },
-          })) > 0
-        )
-      }
-      if (id.startsWith("store:")) {
-        const parts = ids(id.slice("store:".length), pair)
-        return (
-          !!parts &&
-          (await tx.danhGiaCuaHang.count({
-            where: {
-              idDonHang: parts[0]!,
-              idCuaHang: parts[1]!,
-              donHangRieng: { cuaHang: own },
-            },
-          })) > 0
-        )
-      }
-      return false
+      // product:<orderId>:<storeId>:<variantId> (R-25).
+      if (!id.startsWith("product:")) return false
+      const parts = ids(id.slice("product:".length), triple)
+      return (
+        !!parts &&
+        (await tx.danhGia.count({
+          where: {
+            idDonHang: parts[0]!,
+            idCuaHang: parts[1]!,
+            idBienThe: parts[2]!,
+            chiTietDonHang: { donHangRieng: { cuaHang: own } },
+          },
+        })) > 0
+      )
     }
     if (kind === "case") {
       // Người bán chỉ tham gia tranh chấp hoàn hàng của gian hàng mình.

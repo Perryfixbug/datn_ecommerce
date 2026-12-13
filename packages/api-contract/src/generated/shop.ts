@@ -6475,7 +6475,7 @@ export const BuyerOrdersMarkBuyerReturnShippedResponse = zod
   )
 
 /**
- * C-044/C-045 đọc các dòng biến thể có thể đánh giá, đánh giá đã gửi và hạn đánh giá của đơn shop thuộc người mua. Đơn của người khác trả 404.
+ * C-044 đọc các dòng biến thể có thể đánh giá, đánh giá đã gửi và hạn đánh giá của đơn shop thuộc người mua. Đơn của người khác trả 404.
  */
 export const shopOrderReviewsGetOrderReviewStatusPathOrderIdRegExp = new RegExp(
   "^[1-9][0-9]{0,18}$"
@@ -6502,13 +6502,7 @@ export const shopOrderReviewsGetOrderReviewStatusResponseLinesItemProductIdRegEx
 export const shopOrderReviewsGetOrderReviewStatusResponseLinesItemVariantIdRegExp =
   new RegExp("^[1-9][0-9]{0,18}$")
 export const shopOrderReviewsGetOrderReviewStatusResponseLinesItemReviewOneReviewIdRegExp =
-  new RegExp(
-    "^(product:[1-9][0-9]{0,18}:[1-9][0-9]{0,18}:[1-9][0-9]{0,18}|store:[1-9][0-9]{0,18}:[1-9][0-9]{0,18})$"
-  )
-export const shopOrderReviewsGetOrderReviewStatusResponseStoreReviewOneReviewIdRegExp =
-  new RegExp(
-    "^(product:[1-9][0-9]{0,18}:[1-9][0-9]{0,18}:[1-9][0-9]{0,18}|store:[1-9][0-9]{0,18}:[1-9][0-9]{0,18})$"
-  )
+  new RegExp("^product:[1-9][0-9]{0,18}:[1-9][0-9]{0,18}:[1-9][0-9]{0,18}$")
 
 export const ShopOrderReviewsGetOrderReviewStatusResponse = zod
   .object({
@@ -6562,7 +6556,7 @@ export const ShopOrderReviewsGetOrderReviewStatusResponse = zod
                     shopOrderReviewsGetOrderReviewStatusResponseLinesItemReviewOneReviewIdRegExp
                   )
                   .describe(
-                    "ID đánh giá có tiền tố: product:orderId:storeId:variantId cho đánh giá sản phẩm (lưu theo dòng biến thể của đơn shop, R-25), store:orderId:storeId cho đánh giá cửa hàng; mỗi thành phần là bigint dương."
+                    "ID đánh giá sản phẩm dạng product:orderId:storeId:variantId (lưu theo dòng biến thể của đơn shop, R-25); mỗi thành phần là bigint dương."
                   ),
                 rating: zod.number(),
                 content: zod.string(),
@@ -6585,28 +6579,6 @@ export const ShopOrderReviewsGetOrderReviewStatusResponse = zod
           )
       )
       .describe("Các dòng biến thể của đơn shop, theo variantId tăng dần."),
-    storeReview: zod
-      .object({
-        reviewId: zod
-          .string()
-          .regex(
-            shopOrderReviewsGetOrderReviewStatusResponseStoreReviewOneReviewIdRegExp
-          )
-          .describe(
-            "ID đánh giá có tiền tố: product:orderId:storeId:variantId cho đánh giá sản phẩm (lưu theo dòng biến thể của đơn shop, R-25), store:orderId:storeId cho đánh giá cửa hàng; mỗi thành phần là bigint dương."
-          ),
-        rating: zod.number(),
-        content: zod.string(),
-        imageUrls: zod.array(zod.string()),
-        createdAt: zod.iso.datetime({ offset: true }),
-        reply: zod
-          .object({
-            content: zod.string(),
-            repliedAt: zod.iso.datetime({ offset: true }),
-          })
-          .nullable(),
-      })
-      .nullable(),
   })
   .describe("Tình trạng đánh giá của một đơn shop thuộc người mua.")
 
@@ -6679,98 +6651,14 @@ export const ShopOrderReviewsCreateProductReviewBody = zod
   )
 
 export const shopOrderReviewsCreateProductReviewResponseReviewIdRegExp =
-  new RegExp(
-    "^(product:[1-9][0-9]{0,18}:[1-9][0-9]{0,18}:[1-9][0-9]{0,18}|store:[1-9][0-9]{0,18}:[1-9][0-9]{0,18})$"
-  )
+  new RegExp("^product:[1-9][0-9]{0,18}:[1-9][0-9]{0,18}:[1-9][0-9]{0,18}$")
 
 export const ShopOrderReviewsCreateProductReviewResponse = zod.object({
   reviewId: zod
     .string()
     .regex(shopOrderReviewsCreateProductReviewResponseReviewIdRegExp)
     .describe(
-      "ID đánh giá có tiền tố: product:orderId:storeId:variantId cho đánh giá sản phẩm (lưu theo dòng biến thể của đơn shop, R-25), store:orderId:storeId cho đánh giá cửa hàng; mỗi thành phần là bigint dương."
-    ),
-  rating: zod.number(),
-  content: zod.string(),
-  imageUrls: zod.array(zod.string()),
-  createdAt: zod.iso.datetime({ offset: true }),
-  reply: zod
-    .object({
-      content: zod.string(),
-      repliedAt: zod.iso.datetime({ offset: true }),
-    })
-    .nullable(),
-})
-
-/**
- * C-045 đánh giá cửa hàng một lần cho mỗi đơn shop Hoàn thành trong 30 ngày; không sửa, công bố ngay. Đã đánh giá hoặc quá hạn trả 409.
- */
-export const shopOrderReviewsCreateStoreReviewPathOrderIdRegExp = new RegExp(
-  "^[1-9][0-9]{0,18}$"
-)
-export const shopOrderReviewsCreateStoreReviewPathStoreIdRegExp = new RegExp(
-  "^[1-9][0-9]{0,18}$"
-)
-
-export const ShopOrderReviewsCreateStoreReviewParams = zod.object({
-  orderId: zod
-    .string()
-    .regex(shopOrderReviewsCreateStoreReviewPathOrderIdRegExp),
-  storeId: zod
-    .string()
-    .regex(shopOrderReviewsCreateStoreReviewPathStoreIdRegExp),
-})
-
-export const shopOrderReviewsCreateStoreReviewBodyRatingMax = 5
-
-export const shopOrderReviewsCreateStoreReviewBodyContentMax = 2000
-
-export const shopOrderReviewsCreateStoreReviewBodyContentRegExp = new RegExp(
-  "\\S"
-)
-export const shopOrderReviewsCreateStoreReviewBodyImageUrlsItemMax = 255
-
-export const shopOrderReviewsCreateStoreReviewBodyImageUrlsItemRegExp =
-  new RegExp("^(?!.*\\x5c)(https://[^/\\s]+/|/(?!/))[^\\s]*$")
-export const shopOrderReviewsCreateStoreReviewBodyImageUrlsMax = 6
-
-export const ShopOrderReviewsCreateStoreReviewBody = zod.object({
-  rating: zod
-    .number()
-    .min(1)
-    .max(shopOrderReviewsCreateStoreReviewBodyRatingMax)
-    .describe("Số sao nguyên từ 1 đến 5."),
-  content: zod
-    .string()
-    .min(1)
-    .max(shopOrderReviewsCreateStoreReviewBodyContentMax)
-    .regex(shopOrderReviewsCreateStoreReviewBodyContentRegExp)
-    .describe("Nội dung đánh giá; đã cắt khoảng trắng hai đầu phía backend."),
-  imageUrls: zod
-    .array(
-      zod
-        .string()
-        .max(shopOrderReviewsCreateStoreReviewBodyImageUrlsItemMax)
-        .regex(shopOrderReviewsCreateStoreReviewBodyImageUrlsItemRegExp)
-    )
-    .max(shopOrderReviewsCreateStoreReviewBodyImageUrlsMax)
-    .optional()
-    .describe(
-      "Tối đa 6 URL ảnh; client tải ảnh qua POST \/api\/v1\/uploads\/signature (purpose review-image) rồi gửi URL."
-    ),
-})
-
-export const shopOrderReviewsCreateStoreReviewResponseReviewIdRegExp =
-  new RegExp(
-    "^(product:[1-9][0-9]{0,18}:[1-9][0-9]{0,18}:[1-9][0-9]{0,18}|store:[1-9][0-9]{0,18}:[1-9][0-9]{0,18})$"
-  )
-
-export const ShopOrderReviewsCreateStoreReviewResponse = zod.object({
-  reviewId: zod
-    .string()
-    .regex(shopOrderReviewsCreateStoreReviewResponseReviewIdRegExp)
-    .describe(
-      "ID đánh giá có tiền tố: product:orderId:storeId:variantId cho đánh giá sản phẩm (lưu theo dòng biến thể của đơn shop, R-25), store:orderId:storeId cho đánh giá cửa hàng; mỗi thành phần là bigint dương."
+      "ID đánh giá sản phẩm dạng product:orderId:storeId:variantId (lưu theo dòng biến thể của đơn shop, R-25); mỗi thành phần là bigint dương."
     ),
   rating: zod.number(),
   content: zod.string(),
@@ -7467,7 +7355,7 @@ export const ShopProductReviewsListProductReviewsParams = zod.object({
 })
 
 export const shopProductReviewsListProductReviewsQueryCursorRegExp = new RegExp(
-  "^[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}:[0-9]{2}\\.[0-9]{3}Z\\|(product|store):[0-9:]{3,80}$"
+  "^[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}:[0-9]{2}\\.[0-9]{3}Z\\|product:[0-9:]{5,80}$"
 )
 export const shopProductReviewsListProductReviewsQueryLimitDefault = 10
 export const shopProductReviewsListProductReviewsQueryLimitMax = 50
@@ -7497,12 +7385,10 @@ export const ShopProductReviewsListProductReviewsQueryParams = zod.object({
 })
 
 export const shopProductReviewsListProductReviewsResponseItemsItemReviewIdRegExp =
-  new RegExp(
-    "^(product:[1-9][0-9]{0,18}:[1-9][0-9]{0,18}:[1-9][0-9]{0,18}|store:[1-9][0-9]{0,18}:[1-9][0-9]{0,18})$"
-  )
+  new RegExp("^product:[1-9][0-9]{0,18}:[1-9][0-9]{0,18}:[1-9][0-9]{0,18}$")
 export const shopProductReviewsListProductReviewsResponseNextCursorOneRegExp =
   new RegExp(
-    "^[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}:[0-9]{2}\\.[0-9]{3}Z\\|(product|store):[0-9:]{3,80}$"
+    "^[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}:[0-9]{2}\\.[0-9]{3}Z\\|product:[0-9:]{5,80}$"
   )
 
 export const ShopProductReviewsListProductReviewsResponse = zod.object({
@@ -7515,7 +7401,7 @@ export const ShopProductReviewsListProductReviewsResponse = zod.object({
             shopProductReviewsListProductReviewsResponseItemsItemReviewIdRegExp
           )
           .describe(
-            "ID đánh giá có tiền tố: product:orderId:storeId:variantId cho đánh giá sản phẩm (lưu theo dòng biến thể của đơn shop, R-25), store:orderId:storeId cho đánh giá cửa hàng; mỗi thành phần là bigint dương."
+            "ID đánh giá sản phẩm dạng product:orderId:storeId:variantId (lưu theo dòng biến thể của đơn shop, R-25); mỗi thành phần là bigint dương."
           ),
         rating: zod.number(),
         content: zod.string(),
@@ -7525,10 +7411,7 @@ export const ShopProductReviewsListProductReviewsResponse = zod.object({
           .describe('Tên người mua đã che một phần, ví dụ \"N\*\*\*n\".'),
         variantName: zod
           .string()
-          .nullable()
-          .describe(
-            "Tên biến thể (phân loại) đã mua theo snapshot dòng hàng; null với đánh giá cửa hàng."
-          ),
+          .describe("Tên biến thể (phân loại) đã mua theo snapshot dòng hàng."),
         createdAt: zod.iso.datetime({ offset: true }),
         reply: zod
           .object({
@@ -16429,7 +16312,7 @@ export const SellerReturnsListSellerReturnsResponse = zod.object({
 })
 
 /**
- * S-032 liệt kê đánh giá sản phẩm và cửa hàng của gian hàng thuộc người bán đang đăng nhập; mới nhất trước, cùng thời điểm theo ReviewId giảm dần. Gian hàng không thuộc người bán trả 404.
+ * S-032 liệt kê đánh giá sản phẩm của gian hàng thuộc người bán đang đăng nhập; mới nhất trước, cùng thời điểm theo ReviewId giảm dần. Gian hàng không thuộc người bán trả 404.
  */
 export const sellerStoreReviewsListSellerReviewsPathStoreIdRegExp = new RegExp(
   "^[1-9][0-9]{0,18}$"
@@ -16442,7 +16325,7 @@ export const SellerStoreReviewsListSellerReviewsParams = zod.object({
 })
 
 export const sellerStoreReviewsListSellerReviewsQueryCursorRegExp = new RegExp(
-  "^[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}:[0-9]{2}\\.[0-9]{3}Z\\|(product|store):[0-9:]{3,80}$"
+  "^[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}:[0-9]{2}\\.[0-9]{3}Z\\|product:[0-9:]{5,80}$"
 )
 export const sellerStoreReviewsListSellerReviewsQueryLimitDefault = 20
 export const sellerStoreReviewsListSellerReviewsQueryLimitMax = 100
@@ -16462,12 +16345,6 @@ export const SellerStoreReviewsListSellerReviewsQueryParams = zod.object({
     .min(1)
     .max(sellerStoreReviewsListSellerReviewsQueryLimitMax)
     .default(sellerStoreReviewsListSellerReviewsQueryLimitDefault),
-  kind: zod
-    .enum(["product", "store"])
-    .optional()
-    .describe(
-      "product: đánh giá sản phẩm; store: đánh giá cửa hàng; không truyền thì lấy cả hai."
-    ),
   rating: zod
     .number()
     .min(1)
@@ -16483,22 +16360,18 @@ export const SellerStoreReviewsListSellerReviewsQueryParams = zod.object({
     .string()
     .regex(sellerStoreReviewsListSellerReviewsQueryProductIdRegExp)
     .optional()
-    .describe(
-      "Chỉ áp dụng cho đánh giá sản phẩm; gồm đánh giá của mọi biến thể thuộc sản phẩm."
-    ),
+    .describe("Gồm đánh giá của mọi biến thể thuộc sản phẩm."),
 })
 
 export const sellerStoreReviewsListSellerReviewsResponseItemsItemReviewIdRegExp =
-  new RegExp(
-    "^(product:[1-9][0-9]{0,18}:[1-9][0-9]{0,18}:[1-9][0-9]{0,18}|store:[1-9][0-9]{0,18}:[1-9][0-9]{0,18})$"
-  )
+  new RegExp("^product:[1-9][0-9]{0,18}:[1-9][0-9]{0,18}:[1-9][0-9]{0,18}$")
 export const sellerStoreReviewsListSellerReviewsResponseItemsItemOrderIdRegExp =
   new RegExp("^[1-9][0-9]{0,18}$")
-export const sellerStoreReviewsListSellerReviewsResponseItemsItemProductIdOneRegExp =
+export const sellerStoreReviewsListSellerReviewsResponseItemsItemProductIdRegExp =
   new RegExp("^[1-9][0-9]{0,18}$")
 export const sellerStoreReviewsListSellerReviewsResponseNextCursorOneRegExp =
   new RegExp(
-    "^[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}:[0-9]{2}\\.[0-9]{3}Z\\|(product|store):[0-9:]{3,80}$"
+    "^[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}:[0-9]{2}\\.[0-9]{3}Z\\|product:[0-9:]{5,80}$"
   )
 
 export const SellerStoreReviewsListSellerReviewsResponse = zod.object({
@@ -16510,9 +16383,8 @@ export const SellerStoreReviewsListSellerReviewsResponse = zod.object({
           sellerStoreReviewsListSellerReviewsResponseItemsItemReviewIdRegExp
         )
         .describe(
-          "ID đánh giá có tiền tố: product:orderId:storeId:variantId cho đánh giá sản phẩm (lưu theo dòng biến thể của đơn shop, R-25), store:orderId:storeId cho đánh giá cửa hàng; mỗi thành phần là bigint dương."
+          "ID đánh giá sản phẩm dạng product:orderId:storeId:variantId (lưu theo dòng biến thể của đơn shop, R-25); mỗi thành phần là bigint dương."
         ),
-      kind: zod.enum(["product", "store"]),
       orderId: zod
         .string()
         .regex(
@@ -16522,22 +16394,14 @@ export const SellerStoreReviewsListSellerReviewsResponse = zod.object({
       productId: zod
         .string()
         .regex(
-          sellerStoreReviewsListSellerReviewsResponseItemsItemProductIdOneRegExp
-        )
-        .nullable()
-        .describe("null với đánh giá cửa hàng."),
+          sellerStoreReviewsListSellerReviewsResponseItemsItemProductIdRegExp
+        ),
       productName: zod
         .string()
-        .nullable()
-        .describe(
-          "Tên sản phẩm theo snapshot dòng hàng; null với đánh giá cửa hàng."
-        ),
+        .describe("Tên sản phẩm theo snapshot dòng hàng."),
       variantName: zod
         .string()
-        .nullable()
-        .describe(
-          "Tên biến thể (phân loại) đã mua theo snapshot dòng hàng; null với đánh giá cửa hàng."
-        ),
+        .describe("Tên biến thể (phân loại) đã mua theo snapshot dòng hàng."),
       rating: zod.number(),
       content: zod.string(),
       imageUrls: zod.array(zod.string()),
@@ -16593,7 +16457,7 @@ export const SellerStoreReviewsListSellerReviewsResponse = zod.object({
           "Số đánh giá theo từng mức sao, one là 1 sao đến five là 5 sao."
         ),
     })
-    .describe("Thống kê toàn bộ đánh giá sản phẩm và cửa hàng của gian hàng."),
+    .describe("Thống kê toàn bộ đánh giá sản phẩm của gian hàng."),
 })
 
 /**
@@ -16603,7 +16467,7 @@ export const sellerStoreReviewsReplyToReviewPathStoreIdRegExp = new RegExp(
   "^[1-9][0-9]{0,18}$"
 )
 export const sellerStoreReviewsReplyToReviewPathReviewIdRegExp = new RegExp(
-  "^(product:[1-9][0-9]{0,18}:[1-9][0-9]{0,18}:[1-9][0-9]{0,18}|store:[1-9][0-9]{0,18}:[1-9][0-9]{0,18})$"
+  "^product:[1-9][0-9]{0,18}:[1-9][0-9]{0,18}:[1-9][0-9]{0,18}$"
 )
 
 export const SellerStoreReviewsReplyToReviewParams = zod.object({
@@ -16628,12 +16492,12 @@ export const SellerStoreReviewsReplyToReviewBody = zod.object({
 })
 
 export const sellerStoreReviewsReplyToReviewResponseReviewIdRegExp = new RegExp(
-  "^(product:[1-9][0-9]{0,18}:[1-9][0-9]{0,18}:[1-9][0-9]{0,18}|store:[1-9][0-9]{0,18}:[1-9][0-9]{0,18})$"
+  "^product:[1-9][0-9]{0,18}:[1-9][0-9]{0,18}:[1-9][0-9]{0,18}$"
 )
 export const sellerStoreReviewsReplyToReviewResponseOrderIdRegExp = new RegExp(
   "^[1-9][0-9]{0,18}$"
 )
-export const sellerStoreReviewsReplyToReviewResponseProductIdOneRegExp =
+export const sellerStoreReviewsReplyToReviewResponseProductIdRegExp =
   new RegExp("^[1-9][0-9]{0,18}$")
 
 export const SellerStoreReviewsReplyToReviewResponse = zod.object({
@@ -16641,30 +16505,19 @@ export const SellerStoreReviewsReplyToReviewResponse = zod.object({
     .string()
     .regex(sellerStoreReviewsReplyToReviewResponseReviewIdRegExp)
     .describe(
-      "ID đánh giá có tiền tố: product:orderId:storeId:variantId cho đánh giá sản phẩm (lưu theo dòng biến thể của đơn shop, R-25), store:orderId:storeId cho đánh giá cửa hàng; mỗi thành phần là bigint dương."
+      "ID đánh giá sản phẩm dạng product:orderId:storeId:variantId (lưu theo dòng biến thể của đơn shop, R-25); mỗi thành phần là bigint dương."
     ),
-  kind: zod.enum(["product", "store"]),
   orderId: zod
     .string()
     .regex(sellerStoreReviewsReplyToReviewResponseOrderIdRegExp),
   orderCode: zod.string().nullable().describe("Mã hiển thị của đơn shop."),
   productId: zod
     .string()
-    .regex(sellerStoreReviewsReplyToReviewResponseProductIdOneRegExp)
-    .nullable()
-    .describe("null với đánh giá cửa hàng."),
-  productName: zod
-    .string()
-    .nullable()
-    .describe(
-      "Tên sản phẩm theo snapshot dòng hàng; null với đánh giá cửa hàng."
-    ),
+    .regex(sellerStoreReviewsReplyToReviewResponseProductIdRegExp),
+  productName: zod.string().describe("Tên sản phẩm theo snapshot dòng hàng."),
   variantName: zod
     .string()
-    .nullable()
-    .describe(
-      "Tên biến thể (phân loại) đã mua theo snapshot dòng hàng; null với đánh giá cửa hàng."
-    ),
+    .describe("Tên biến thể (phân loại) đã mua theo snapshot dòng hàng."),
   rating: zod.number(),
   content: zod.string(),
   imageUrls: zod.array(zod.string()),
@@ -18534,128 +18387,6 @@ export const PublicStoresListStoreProductsResponse = zod.object({
     )
     .optional()
     .describe("Chỉ có khi gửi facets=true."),
-})
-
-/**
- * C-045 đọc công khai đánh giá cửa hàng của gian hàng đã duyệt và đang hiển thị; cùng thứ tự và cursor với C-021.
- */
-export const shopStoreReviewsListStoreReviewsPathStoreIdRegExp = new RegExp(
-  "^[1-9][0-9]{0,18}$"
-)
-
-export const ShopStoreReviewsListStoreReviewsParams = zod.object({
-  storeId: zod
-    .string()
-    .regex(shopStoreReviewsListStoreReviewsPathStoreIdRegExp),
-})
-
-export const shopStoreReviewsListStoreReviewsQueryCursorRegExp = new RegExp(
-  "^[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}:[0-9]{2}\\.[0-9]{3}Z\\|(product|store):[0-9:]{3,80}$"
-)
-export const shopStoreReviewsListStoreReviewsQueryLimitDefault = 10
-export const shopStoreReviewsListStoreReviewsQueryLimitMax = 50
-
-export const shopStoreReviewsListStoreReviewsQueryRatingMax = 5
-
-export const ShopStoreReviewsListStoreReviewsQueryParams = zod.object({
-  cursor: zod
-    .string()
-    .regex(shopStoreReviewsListStoreReviewsQueryCursorRegExp)
-    .optional(),
-  limit: zod
-    .number()
-    .min(1)
-    .max(shopStoreReviewsListStoreReviewsQueryLimitMax)
-    .default(shopStoreReviewsListStoreReviewsQueryLimitDefault),
-  rating: zod
-    .number()
-    .min(1)
-    .max(shopStoreReviewsListStoreReviewsQueryRatingMax)
-    .optional()
-    .describe("Lọc đúng số sao; không truyền thì lấy tất cả."),
-  withImages: zod
-    .boolean()
-    .optional()
-    .describe("true chỉ lấy đánh giá có ảnh."),
-})
-
-export const shopStoreReviewsListStoreReviewsResponseItemsItemReviewIdRegExp =
-  new RegExp(
-    "^(product:[1-9][0-9]{0,18}:[1-9][0-9]{0,18}:[1-9][0-9]{0,18}|store:[1-9][0-9]{0,18}:[1-9][0-9]{0,18})$"
-  )
-export const shopStoreReviewsListStoreReviewsResponseNextCursorOneRegExp =
-  new RegExp(
-    "^[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}:[0-9]{2}\\.[0-9]{3}Z\\|(product|store):[0-9:]{3,80}$"
-  )
-
-export const ShopStoreReviewsListStoreReviewsResponse = zod.object({
-  items: zod.array(
-    zod
-      .object({
-        reviewId: zod
-          .string()
-          .regex(
-            shopStoreReviewsListStoreReviewsResponseItemsItemReviewIdRegExp
-          )
-          .describe(
-            "ID đánh giá có tiền tố: product:orderId:storeId:variantId cho đánh giá sản phẩm (lưu theo dòng biến thể của đơn shop, R-25), store:orderId:storeId cho đánh giá cửa hàng; mỗi thành phần là bigint dương."
-          ),
-        rating: zod.number(),
-        content: zod.string(),
-        imageUrls: zod.array(zod.string()),
-        reviewerName: zod
-          .string()
-          .describe('Tên người mua đã che một phần, ví dụ \"N\*\*\*n\".'),
-        variantName: zod
-          .string()
-          .nullable()
-          .describe(
-            "Tên biến thể (phân loại) đã mua theo snapshot dòng hàng; null với đánh giá cửa hàng."
-          ),
-        createdAt: zod.iso.datetime({ offset: true }),
-        reply: zod
-          .object({
-            content: zod.string(),
-            repliedAt: zod.iso.datetime({ offset: true }),
-          })
-          .nullable(),
-      })
-      .describe(
-        "Đánh giá công khai: chỉ lộ tên hiển thị đã che của người mua, không lộ ID tài khoản hay mã đơn."
-      )
-  ),
-  nextCursor: zod
-    .string()
-    .regex(shopStoreReviewsListStoreReviewsResponseNextCursorOneRegExp)
-    .describe(
-      "Cursor gồm thời điểm đánh giá UTC và ReviewId, ngăn bằng |; trang kế tiếp lấy bản ghi cũ hơn."
-    )
-    .nullable(),
-  total: zod.number().describe("Tổng số đánh giá sau khi áp bộ lọc."),
-  summary: zod
-    .object({
-      average: zod
-        .number()
-        .nullable()
-        .describe(
-          "Điểm trung bình làm tròn một chữ số thập phân; null khi chưa có đánh giá."
-        ),
-      total: zod.number(),
-      breakdown: zod
-        .object({
-          one: zod.number(),
-          two: zod.number(),
-          three: zod.number(),
-          four: zod.number(),
-          five: zod.number(),
-        })
-        .describe(
-          "Số đánh giá theo từng mức sao, one là 1 sao đến five là 5 sao."
-        ),
-    })
-    .describe(
-      "Thống kê của toàn bộ đánh giá, không phụ thuộc bộ lọc, dùng cho thanh lọc theo sao."
-    ),
 })
 
 /**
