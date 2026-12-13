@@ -15,6 +15,8 @@ import {
 
 /** Dữ liệu gợi ý được nạp lại sau khoảng này; đủ mới cho web demo, tránh quét bảng mỗi request. */
 const CACHE_MS = 60_000
+/** Số dòng đơn mỗi trang: mỗi trang sinh tối đa vài nghìn tham số IN, dưới giới hạn 32.767. */
+const ORDER_LINE_PAGE = 5_000
 
 type Snapshot = {
   model: RecModel
@@ -147,18 +149,7 @@ export class RecommendationService {
         this.db.danhMuc.findMany({
           select: { idDanhMuc: true, idDanhMucCha: true, tenDanhMuc: true },
         }),
-        this.db.chiTietDonHang.findMany({
-          select: {
-            createdAt: true,
-            bienThe: { select: { idSanPham: true } },
-            donHangRieng: {
-              select: {
-                trangThaiDon: true,
-                donHang: { select: { idNguoiMua: true } },
-              },
-            },
-          },
-        }),
+        this.orderLines(),
         this.db.chiTietGioHang.findMany({
           select: {
             idNguoiMua: true,
@@ -224,6 +215,52 @@ export class RecommendationService {
       ),
       interactions,
       loadedAt: now.getTime(),
+    }
+  }
+
+  /**
+   * Dòng đơn kèm sản phẩm và người mua, tải theo trang. Prisma nạp quan hệ lồng
+   * bằng mệnh đề IN theo danh sách khóa; một lần tải hơn ~32.000 dòng vượt giới
+   * hạn tham số của PostgreSQL (lỗi 500 khi DB có ~150.000 dòng đơn mô phỏng).
+   */
+  private async orderLines() {
+    const rows = []
+    let cursor:
+      | { idDonHang: bigint; idCuaHang: bigint; idBienThe: bigint }
+      | undefined
+    for (;;) {
+      const page = await this.db.chiTietDonHang.findMany({
+        take: ORDER_LINE_PAGE,
+        ...(cursor
+          ? { skip: 1, cursor: { idDonHang_idCuaHang_idBienThe: cursor } }
+          : {}),
+        orderBy: [
+          { idDonHang: "asc" },
+          { idCuaHang: "asc" },
+          { idBienThe: "asc" },
+        ],
+        select: {
+          idDonHang: true,
+          idCuaHang: true,
+          idBienThe: true,
+          createdAt: true,
+          bienThe: { select: { idSanPham: true } },
+          donHangRieng: {
+            select: {
+              trangThaiDon: true,
+              donHang: { select: { idNguoiMua: true } },
+            },
+          },
+        },
+      })
+      rows.push(...page)
+      const last = page.at(-1)
+      if (page.length < ORDER_LINE_PAGE || !last) return rows
+      cursor = {
+        idDonHang: last.idDonHang,
+        idCuaHang: last.idCuaHang,
+        idBienThe: last.idBienThe,
+      }
     }
   }
 
