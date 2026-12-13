@@ -1,5 +1,6 @@
 import {
   bayesianRating,
+  BLEND,
   buildModel,
   categoryMatch,
   contentSimilarity,
@@ -7,6 +8,7 @@ import {
   decayedPopularity,
   itemSimilarity,
   jaccard,
+  modelScores,
   priceProximity,
   rankRecommendations,
   REC,
@@ -164,5 +166,101 @@ describe("Công thức gợi ý lai C-013", () => {
     expect(
       rankRecommendations(model, [{ id: 99n, weight: 1 }], new Set(), 1)
     ).toEqual([3n])
+  })
+
+  it("điểm model: theo người mua, theo ngữ cảnh có trọng số, có cả hai thì lấy trung bình", () => {
+    const candidates = {
+      runId: "run",
+      users: new Map([
+        [
+          7n,
+          new Map([
+            [2n, 0.8],
+            [3n, 0.2],
+          ]),
+        ],
+      ]),
+      products: new Map([
+        [
+          1n,
+          new Map([
+            [2n, 1],
+            [3n, 0.5],
+          ]),
+        ],
+        [5n, new Map([[3n, 1]])],
+      ]),
+    }
+    expect(modelScores(null, [{ id: 1n, weight: 1 }], 7n).size).toBe(0)
+    // Chỉ người mua.
+    expect(modelScores(candidates, [], 7n)).toEqual(
+      new Map([
+        [2n, 0.8],
+        [3n, 0.2],
+      ])
+    )
+    // Chỉ ngữ cảnh: (1·1 + 0,8·0)/1,8 cho 2n; (1·0,5 + 0,8·1)/1,8 cho 3n.
+    const context = [
+      { id: 1n, weight: 1 },
+      { id: 5n, weight: 0.8 },
+      { id: 9n, weight: 0.64 },
+    ]
+    const byContext = modelScores(candidates, context)
+    expect(byContext.get(2n)).toBeCloseTo(1 / 1.8)
+    expect(byContext.get(3n)).toBeCloseTo(1.3 / 1.8)
+    // Cả hai nguồn: trung bình.
+    expect(modelScores(candidates, context, 7n).get(2n)).toBeCloseTo(
+      (0.8 + 1 / 1.8) / 2
+    )
+  })
+
+  it("trộn 0,6 model + 0,4 API đã chuẩn hóa; ứng viên thiếu điểm model giữ điểm API", () => {
+    const items = [
+      item(1n, 2n, "sofa da bo", 5e6),
+      item(2n, 2n, "sofa goc", 6e6),
+      item(3n, 4n, "den ngu", 3e5),
+      item(4n, 4n, "den ban", 3e5, { inStock: false }),
+    ]
+    const model = buildModel(
+      items,
+      [touch(1n, 3n), touch(2n, 3n)],
+      new Map([[3n, { sum: 10, count: 2 }]]),
+      now
+    )
+    // Không có điểm model: giữ thứ tự cũ (3n phổ biến nhất).
+    expect(rankRecommendations(model, [], new Set(), 3, new Map())).toEqual([
+      3n,
+      1n,
+      2n,
+    ])
+    // API chuẩn hóa: 3n = 1. Chỉ 2n có điểm model: 0,6 + 0,4·a(2n) < 1 nên 3n vẫn đầu,
+    // còn 1n chỉ giữ điểm API a(1n) nên đứng sau 2n.
+    const ranked = rankRecommendations(
+      model,
+      [],
+      new Set(),
+      3,
+      new Map([[2n, 1]])
+    )
+    expect(ranked[0]).toBe(3n)
+    expect(ranked.indexOf(2n)).toBeLessThan(ranked.indexOf(1n))
+    // Sản phẩm hết hàng không quay lại dù có điểm model cao.
+    expect(
+      rankRecommendations(model, [], new Set(), 4, new Map([[4n, 1]]))
+    ).not.toContain(4n)
+    // 3n có model 0 còn 0,4·1 = 0,4; 1n có model 1 được ít nhất 0,6 nên vượt lên.
+    expect(
+      rankRecommendations(
+        model,
+        [],
+        new Set(),
+        1,
+        new Map([
+          [3n, 0],
+          [1n, 1],
+        ])
+      )
+    ).toEqual([1n])
+    expect(BLEND.model + BLEND.api).toBe(1)
   })
 })
