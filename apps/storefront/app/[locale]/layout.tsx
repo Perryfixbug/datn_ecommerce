@@ -32,7 +32,7 @@ export async function generateMetadata({
       : undefined,
     title: { default: t("title"), template: t("template") },
     description: t("description"),
-    applicationName: "turbo/app",
+    applicationName: "Anhà",
     // Authenticated product surface — keep it out of search indexes.
     robots: { index: false, follow: false },
   }
