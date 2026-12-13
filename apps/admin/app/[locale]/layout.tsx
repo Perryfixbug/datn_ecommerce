@@ -32,7 +32,7 @@ export async function generateMetadata({
       : undefined,
     title: { default: t("title"), template: t("template") },
     description: t("description"),
-    applicationName: "turbo/admin",
+    applicationName: "Anhà Admin",
     // Internal admin console — never index.
     robots: { index: false, follow: false },
   }

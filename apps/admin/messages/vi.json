@@ -130,9 +130,9 @@
     "saved": "Đã lưu tuỳ chọn"
   },
   "meta": {
-    "title": "turbo/admin",
-    "template": "%s · turbo/admin",
-    "description": "Console quản trị — người dùng, nội dung và doanh thu trong một cái nhìn.",
+    "title": "Anhà – Quản trị sàn",
+    "template": "%s · Anhà Quản trị",
+    "description": "Quản trị sàn Anhà: tài khoản, cửa hàng, sản phẩm, hồ sơ và vận hành.",
     "overview": "Tổng quan",
     "users": "Người dùng",
     "login": "Đăng nhập quản trị",

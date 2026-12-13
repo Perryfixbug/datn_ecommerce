@@ -130,9 +130,9 @@
     "saved": "Preferences saved"
   },
   "meta": {
-    "title": "turbo/admin",
-    "template": "%s · turbo/admin",
-    "description": "Admin console — users, content and revenue at a glance.",
+    "title": "Anhà – Admin",
+    "template": "%s · Anhà Admin",
+    "description": "Anhà marketplace administration: accounts, stores, products, cases and operations.",
     "overview": "Overview",
     "users": "Users",
     "login": "Admin sign in",
