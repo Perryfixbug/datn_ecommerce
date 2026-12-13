@@ -1,3 +1,4 @@
+import { jest } from "@jest/globals"
 import type { PrismaService } from "../src/infrastructure/database/prisma.service.js"
 import type { RecommendationCandidatesService } from "../src/modules/shop-catalog/recommendation-candidates.service.js"
 import { RecommendationService } from "../src/modules/shop-catalog/recommendation.service.js"
@@ -72,5 +73,47 @@ describe("RecommendationService nạp dòng đơn theo trang", () => {
     expect(calls[2]?.cursor?.idDonHang_idCuaHang_idBienThe.idDonHang).toBe(
       10_000n
     )
+  })
+
+  it("dữ liệu hết hạn thì trả bản cũ ngay, nạp lại ở nền", async () => {
+    // Service lấy mốc nạp từ new Date(), nên đồng hồ giả bắt đầu từ thời gian thật.
+    let now = Date.now()
+    const clock = jest.spyOn(Date, "now").mockImplementation(() => now)
+    let fetches = 0
+    let release: (() => void) | undefined
+    const db = {
+      sanPham: { findMany: async () => [] },
+      danhMuc: { findMany: async () => [] },
+      chiTietGioHang: { findMany: async () => [] },
+      luotXemSanPham: { findMany: async () => [] },
+      bienThe: { findMany: async () => [] },
+      danhGia: { groupBy: async () => [] },
+      chiTietDonHang: {
+        findMany: async () => {
+          fetches++
+          // Lần nạp thứ hai bị treo cho tới khi test cho phép.
+          if (fetches === 2)
+            await new Promise<void>((resolve) => (release = resolve))
+          return []
+        },
+      },
+    } as unknown as PrismaService
+    const candidates = {
+      get: () => null,
+    } as unknown as RecommendationCandidatesService
+    const service = new RecommendationService(db, candidates)
+    try {
+      await service.recommend({ recentProductIds: [], limit: 8 })
+      expect(fetches).toBe(1)
+      now += 6 * 60_000
+      // Không chờ lần nạp thứ hai (đang treo) vẫn trả kết quả.
+      await expect(
+        service.recommend({ recentProductIds: [], limit: 8 })
+      ).resolves.toEqual([])
+      expect(fetches).toBe(2)
+      release?.()
+    } finally {
+      clock.mockRestore()
+    }
   })
 })
