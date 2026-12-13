@@ -75,7 +75,8 @@ def reuse_snapshot(source: Path, destination: Path, signature: str) -> None:
         shutil.copyfile(source / name, destination / name)
 
 
-def publish(directory: Path, manifest: dict, output_uri: str, region: str, s3=None) -> None:
+def publish(directory: Path, manifest: dict, output_uri: str, region: str, s3=None,
+            publish_latest: bool = False) -> None:
     target = urlsplit(output_uri)
     if target.scheme != "s3" or not target.netloc or target.query or target.fragment:
         raise ValueError("output_uri phải là S3 URI")
@@ -96,6 +97,42 @@ def publish(directory: Path, manifest: dict, output_uri: str, region: str, s3=No
     s3.put_object(Bucket=target.netloc, Key=prefix + "/manifest.json",
                   Body=json.dumps(manifest, ensure_ascii=False, allow_nan=False).encode(),
                   ContentType="application/json", IfNoneMatch="*")
+    if publish_latest:
+        publish_latest_pointer(s3, target.netloc, target.path.strip("/"), prefix, manifest)
+
+
+def latest_pointer(prefix: str, manifest: dict) -> dict | None:
+    """Con trỏ cố định để API nạp ứng viên; chỉ có khi model đạt ngưỡng và đã chạy batch."""
+    serving = (manifest.get("result") or {}).get("serving")
+    if manifest.get("quality") != "eligible" or not serving:
+        return None
+    path = "training/" + serving["candidates"]
+    item = next((file for file in manifest["files"] if file["path"] == path), None)
+    if item is None:
+        raise RuntimeError("Manifest thiếu file ứng viên")
+    return {"schema_version": 1, "run_id": manifest["run_id"], "window_end": manifest["window_end"],
+            "candidates_key": prefix + "/" + path, "size": item["size"], "sha256": item["sha256"],
+            "users": serving["users"], "products": serving["products"]}
+
+
+def publish_latest_pointer(s3, bucket: str, base: str, prefix: str, manifest: dict) -> bool:
+    pointer = latest_pointer(prefix, manifest)
+    if pointer is None:
+        return False
+    key = "/".join(filter(None, [base, "latest.json"]))
+    try:
+        current = json.loads(s3.get_object(Bucket=bucket, Key=key)["Body"].read())
+    except Exception as error:  # chưa có con trỏ thì tạo mới; lỗi khác dừng để không ghi đè mù
+        if getattr(error, "response", {}).get("Error", {}).get("Code") not in {"NoSuchKey", "404"}:
+            raise
+        current = None
+    # Không để run cũ chạy xong muộn hơn ghi đè kết quả mới hơn.
+    if current and parse_window_end(current["window_end"]) > parse_window_end(pointer["window_end"]):
+        LOG.info("Bỏ qua latest.json: đã có run mới hơn")
+        return False
+    s3.put_object(Bucket=bucket, Key=key, ContentType="application/json",
+                  Body=json.dumps(pointer, ensure_ascii=False, allow_nan=False).encode())
+    return True
 
 
 def validate_artifact(path: Path) -> None:
@@ -122,6 +159,23 @@ for user in model.user_ids[:3]:
         raise RuntimeError("ARTIFACT_LOAD_FAILED") from None
     if result.returncode:
         raise RuntimeError("ARTIFACT_LOAD_FAILED")
+
+
+def validate_candidates(path: Path, product_ids: set[str] | None = None) -> None:
+    """Đọc lại file ứng viên: đúng schema, điểm thuộc [0, 1], không gợi ý chính nó."""
+    import gzip
+
+    with gzip.open(path, "rt", encoding="utf-8") as handle:
+        data = json.load(handle)
+    if data.get("schema_version") != 1 or data.get("score_range") != [0, 1]:
+        raise RuntimeError("CANDIDATES_INVALID")
+    for group in ("users", "products"):
+        for key, rows in data[group].items():
+            items = [row[0] for row in rows]
+            if (len(items) != len(set(items)) or (group == "products" and key in items)
+                    or any(not 0 <= row[1] <= 1 for row in rows)
+                    or (product_ids is not None and not set(items) <= product_ids)):
+                raise RuntimeError("CANDIDATES_INVALID")
 
 
 def run(config: dict, run_id: str, window_end: datetime, output_root: Path,
@@ -156,11 +210,18 @@ def run(config: dict, run_id: str, window_end: datetime, output_root: Path,
         LOG.info("run=%s step=%s", run_id, step)
         catalog = pd.read_parquet(snapshot / "catalog.parquet")
         interactions = pd.read_parquet(snapshot / "interactions.parquet")
-        result = train_and_evaluate(catalog, interactions, config, directory / "training")
+        # run_id chỉ ghi vào file ứng viên; không đưa vào config vì validate_config từ chối khóa lạ.
+        result = train_and_evaluate(catalog, interactions, {**config, "run_id": run_id}, directory / "training")
         if result.get("artifact"):
             step = "validate-artifact"
             LOG.info("run=%s step=%s", run_id, step)
             validate_artifact(directory / "training" / result["artifact"])
+        if result.get("serving"):
+            step = "validate-candidates"
+            LOG.info("run=%s step=%s", run_id, step)
+            validate_artifact(directory / "training" / result["serving"]["model"])
+            validate_candidates(directory / "training" / result["serving"]["candidates"],
+                                set(catalog.product_id.astype(str)))
         packages = {}
         for name in ("numpy", "pandas", "pyarrow", "scipy", "scikit-learn", "implicit", "lightfm", "psycopg", "boto3"):
             try:
@@ -174,7 +235,8 @@ def run(config: dict, run_id: str, window_end: datetime, output_root: Path,
         step = "publish"
         if not local_only:
             LOG.info("run=%s step=%s", run_id, step)
-            publish(directory, manifest, config["output_uri"], config["source"]["region"])
+            publish(directory, manifest, config["output_uri"], config["source"]["region"],
+                    publish_latest=config["serving"]["publish_latest"])
         write_json(directory / "manifest.json", manifest)
         write_json(directory / "status.json", {"status": "complete", "published": not local_only})
         LOG.info("run=%s status=complete quality=%s", run_id, result["quality"])

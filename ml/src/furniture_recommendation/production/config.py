@@ -36,6 +36,8 @@ DEFAULTS = {
         "min_ndcg": 0.0,
     },
     "resources": {"max_users": 1_000_000, "max_items": 200_000, "max_nnz": 5_000_000},
+    # Bước batch sau khi model đạt ngưỡng: danh sách ứng viên kèm điểm 0–1 cho API.
+    "serving": {"candidates_per_user": 50, "candidates_per_product": 50, "publish_latest": True},
 }
 MODEL_PARAMS = {
     "popularity": set(), "item_cf": set(),
@@ -43,7 +45,11 @@ MODEL_PARAMS = {
     "bpr": {"factors", "regularization", "learning_rate", "iterations"},
     "lightfm_warp": {"no_components", "learning_rate", "epochs", "max_sampled", "item_alpha", "user_alpha"},
     "lightfm_bpr": {"no_components", "learning_rate", "epochs", "item_alpha", "user_alpha"},
+    # Hybrid theo notebook: alpha·điểm model nền + (1 − alpha)·điểm phổ biến, alpha theo bucket lịch sử.
+    "weighted_hybrid": {"base", "base_params", "alpha_weights", "unknown_alpha"},
 }
+HYBRID_BASES = {"item_cf", "als", "bpr", "lightfm_warp", "lightfm_bpr"}
+HISTORY_BUCKETS = ("Very Low", "Low", "Medium", "High")
 
 
 def _require(condition: bool, field: str) -> None:
@@ -60,19 +66,42 @@ def _ratio(value, field: str, *, positive: bool = False) -> None:
              and (0 < value < 1 if positive else 0 <= value <= 1), field)
 
 
-def _model(value, field: str) -> None:
-    _require(type(value) is dict and set(value) == {"name", "params"}, field)
-    _require(type(value["name"]) is str and value["name"] in MODEL_PARAMS, field + ".name")
-    params = value["params"]
-    _require(type(params) is dict and all(type(key) is str for key in params), field + ".params")
-    _require(set(params) <= MODEL_PARAMS[value["name"]], field + ".params")
+def _params(name: str, params, field: str) -> None:
+    _require(type(params) is dict and all(type(key) is str for key in params), field)
+    _require(set(params) <= MODEL_PARAMS[name], field)
     for key, param in params.items():
         _require(type(param) in (int, float) and math.isfinite(param) and param >= 0,
-                 field + ".params." + key)
+                 field + "." + key)
         if key in {"factors", "iterations", "no_components", "epochs", "max_sampled"}:
-            _integer(param, field + ".params." + key)
+            _integer(param, field + "." + key)
         elif key in {"learning_rate", "alpha"}:
-            _require(param > 0, field + ".params." + key)
+            _require(param > 0, field + "." + key)
+
+
+def _hybrid(params, field: str) -> None:
+    _require(type(params) is dict and set(params) <= MODEL_PARAMS["weighted_hybrid"]
+             and {"base", "alpha_weights"} <= set(params), field)
+    _require(params["base"] in HYBRID_BASES, field + ".base")
+    _params(params["base"], params.get("base_params", {}), field + ".base_params")
+    weights = params["alpha_weights"]
+    _require(type(weights) is dict and bool(weights) and set(weights) <= set(HISTORY_BUCKETS),
+             field + ".alpha_weights")
+    for key, value in [*weights.items(), ("unknown_alpha", params.get("unknown_alpha", 0.0))]:
+        _require(type(value) in (int, float) and math.isfinite(value) and 0 <= value <= 1,
+                 field + "." + key)
+
+
+def validate_model_spec(value, field: str = "model") -> None:
+    """Kiểm tra {name, params}; dùng chung cho config YAML và lời gọi train trực tiếp."""
+    _require(type(value) is dict and set(value) == {"name", "params"}, field)
+    _require(type(value["name"]) is str and value["name"] in MODEL_PARAMS, field + ".name")
+    if value["name"] == "weighted_hybrid":
+        _hybrid(value["params"], field + ".params")
+    else:
+        _params(value["name"], value["params"], field + ".params")
+
+
+_model = validate_model_spec
 
 
 def validate_config(config: dict) -> dict:
@@ -148,6 +177,11 @@ def validate_config(config: dict) -> dict:
              "evaluation.positive_rating_min")
     for key, value in result["resources"].items():
         _integer(value, "resources." + key)
+    serving = result["serving"]
+    for key in ("candidates_per_user", "candidates_per_product"):
+        _integer(serving[key], "serving." + key)
+        _require(serving[key] <= 500, "serving." + key)
+    _require(type(serving["publish_latest"]) is bool, "serving.publish_latest")
 
     output = result.get("output_uri")
     _require(type(output) is str and not any(char.isspace() for char in output), "output_uri")
