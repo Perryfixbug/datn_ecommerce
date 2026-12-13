@@ -1,4 +1,5 @@
 import { Module } from "@nestjs/common"
+import { ConfigModule } from "@nestjs/config"
 import { DatabaseModule } from "../../infrastructure/database/database.module.js"
 import { AuthModule } from "../auth/auth.module.js"
 import { MediaModule } from "../media/media.module.js"
@@ -13,6 +14,7 @@ import { StoreOrderClosureService } from "./store-order-closure.service.js"
 
 @Module({
   imports: [
+    ConfigModule,
     DatabaseModule,
     AuthModule,
     MediaModule,

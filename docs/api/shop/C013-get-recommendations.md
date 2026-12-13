@@ -53,6 +53,14 @@ Trạng thái **ĐÃ LÀM**. Xem [tiến độ Shop API](../shop-api.md#tổng-q
    - Ngữ cảnh gồm sản phẩm đang xem, các sản phẩm vừa xem, rồi lịch sử người mua (mới nhất trước). Phần tử thứ $k$ có trọng số $0{,}8^k$; tối đa 20 phần tử.
    - $$\text{score}(j) = \lambda_u\,\frac{\sum_i w_i\,s(i,j)}{\sum_i w_i} + (1-\lambda_u)\,P(j),\quad \lambda_u = \frac{n_u}{n_u+0{,}5}$$
    - Không có ngữ cảnh thì dùng $P(j)$. Hai sản phẩm bằng điểm thì sản phẩm mới hơn đứng trước.
+5. **Trộn điểm model SageMaker:**
+   - Pipeline `ml/` (model `weighted_hybrid`: LightFM-WARP + Popularity) ghi ứng viên kèm điểm 0–1 theo người mua và theo sản phẩm vào S3, cùng con trỏ `latest.json`.
+   - API đặt `RECOMMENDATION_S3_URI`, đọc lại `latest.json` mỗi 10 phút, chỉ tải file ứng viên khi run đổi và kiểm tra kích thước, SHA-256. Request không chờ S3.
+   - Điểm model của ứng viên $j$: theo người mua là điểm trong danh sách của người mua; theo ngữ cảnh là $\sum_i w_i\,m_i(j)/\sum_i w_i$ trên các sản phẩm ngữ cảnh có danh sách (vắng mặt tính 0); có cả hai thì lấy trung bình.
+   - Điểm API ở bước 4 được chuẩn hóa min–max về 0–1 trên các ứng viên, rồi
+     $$\text{final}(j) = 0{,}6\,\text{model}(j) + 0{,}4\,\text{api}(j)$$
+     Ứng viên không có điểm model giữ $\text{api}(j)$. Thiếu cấu hình hoặc không nạp được S3 thì xếp hạng như bước 4.
+   - Vẫn chỉ trả sản phẩm công khai, còn hàng, ngoài ngữ cảnh; storefront trang chi tiết lấy tối đa 8.
 
 - **Dữ liệu và cache:** dữ liệu được nạp vào bộ nhớ, giữ 60 giây. Phù hợp quy mô hiện tại; khi catalog lớn cần tính trước bảng tương đồng.
 - **Storefront:**
@@ -67,11 +75,12 @@ Trạng thái **ĐÃ LÀM**. Xem [tiến độ Shop API](../shop-api.md#tổng-q
 
 - TypeSpec: `packages/api-spec/typespec/shop-catalog.tsp` (`listRecommendations`, `recordProductView`).
 - API:
-  - `apps/api/src/modules/shop-catalog/recommendation.service.ts`, `recommendation-scoring.ts`;
+  - `apps/api/src/modules/shop-catalog/recommendation.service.ts`, `recommendation-scoring.ts`, `recommendation-candidates.service.ts`;
+  - pipeline train: `ml/src/furniture_recommendation/production/`, hướng dẫn `ml/sagemaker/README.md`;
   - migration `20261207000000_product_views`.
 - Storefront:
   - `apps/storefront/lib/recommendations.ts`, `lib/recent-products.ts`;
   - `components/shop/product-view-tracker.tsx`.
 - Kiểm thử:
-  - `apps/api/test/recommendation-scoring.spec.ts`, `apps/api/test/shop-catalog.spec.ts`;
+  - `apps/api/test/recommendation-scoring.spec.ts`, `recommendation-candidates.spec.ts`, `apps/api/test/shop-catalog.spec.ts`;
   - `apps/storefront/tests/unit/recent-products.test.tsx`, `proxy-access.test.ts`.

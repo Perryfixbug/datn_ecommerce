@@ -15,6 +15,7 @@ import "./admin-case-history.tsp";
 import "./admin-analytics.tsp";
 import "./admin-notifications.tsp";
 import "./admin-uploads.tsp";
+import "./admin-delivery-simulation.tsp";
 using TypeSpec.Http;
 using TypeSpec.OpenAPI;
 
@@ -69,6 +70,10 @@ interface Notifications extends AdminNotifications.Notifications {}
 @route("/api/v1/admin/uploads")
 @useAuth(BearerAuth)
 interface Uploads extends AdminUploads.Uploads {}
+
+@route("/api/v1/admin/delivery-simulation")
+@useAuth(BearerAuth)
+interface DeliverySimulation extends AdminDeliverySimulation.DeliverySimulation {}
 
 @tag("health")
 op getHealth is Common.getHealth;

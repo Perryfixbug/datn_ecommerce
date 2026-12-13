@@ -5,34 +5,22 @@
  * OpenAPI spec version: 0.0.0
  */
 import type { BuyerAccountAddressId } from "./buyerAccountAddressId"
-import type { SellerReviewsSellerReviewKind } from "./sellerReviewsSellerReviewKind"
 import type { ShopReviewsReviewId } from "./shopReviewsReviewId"
 import type { ShopReviewsSellerReply } from "./shopReviewsSellerReply"
 
 export interface SellerReviewsSellerReview {
   reviewId: ShopReviewsReviewId
-  kind: SellerReviewsSellerReviewKind
   orderId: BuyerAccountAddressId
   /**
    * Mã hiển thị của đơn shop.
    * @nullable
    */
   orderCode: string | null
-  /**
-   * null với đánh giá cửa hàng.
-   * @nullable
-   */
-  productId: string | null
-  /**
-   * Tên sản phẩm theo snapshot dòng hàng; null với đánh giá cửa hàng.
-   * @nullable
-   */
-  productName: string | null
-  /**
-   * Tên biến thể (phân loại) đã mua theo snapshot dòng hàng; null với đánh giá cửa hàng.
-   * @nullable
-   */
-  variantName: string | null
+  productId: BuyerAccountAddressId
+  /** Tên sản phẩm theo snapshot dòng hàng. */
+  productName: string
+  /** Tên biến thể (phân loại) đã mua theo snapshot dòng hàng. */
+  variantName: string
   rating: number
   content: string
   imageUrls: string[]

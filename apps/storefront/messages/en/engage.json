@@ -13,7 +13,6 @@
     },
     "reviews": {
       "productTitle": "Product reviews",
-      "storeTitle": "Store reviews",
       "starsLabel": "{value} out of 5 stars",
       "ratingLegend": "Choose a rating",
       "outOf": "out of 5",
@@ -40,7 +39,6 @@
       "trigger": "Review",
       "view": "View reviews",
       "title": "Review order · {store}",
-      "storeSection": "Review store {store}",
       "closed": "The review period has ended.",
       "deadline": "Review before {date}. Reviews are published immediately and cannot be edited.",
       "deadlinePassed": "This order is no longer within the review period.",

@@ -5,7 +5,8 @@ import { normalizeText } from "./catalog-rules.js"
  * (1) độ tương đồng nội dung;
  * (2) đồng tương tác có co (shrinkage) để chuyển dần từ nội dung sang CF;
  * (3) độ phổ biến giảm theo thời gian kèm trung bình Bayes của đánh giá;
- * (6) điểm theo phiên với trọng số γ^k cho sản phẩm xem gần đây.
+ * (6) điểm theo phiên với trọng số γ^k cho sản phẩm xem gần đây;
+ * cuối cùng trộn với điểm model SageMaker nạp từ S3 (0,6 model + 0,4 API).
  * Mọi hàm ở đây là hàm thuần để kiểm thử độc lập với cơ sở dữ liệu.
  */
 
@@ -266,17 +267,71 @@ export function sessionContext(
   return context
 }
 
+/** Trọng số trộn điểm model SageMaker với điểm hiện tại của API (đã chuẩn hóa 0–1). */
+export const BLEND = { model: 0.6, api: 0.4 } as const
+
+/** Ứng viên do pipeline SageMaker tính sẵn: theo người mua và theo sản phẩm, điểm 0–1. */
+export type ModelCandidates = {
+  runId: string
+  users: Map<bigint, Map<bigint, number>>
+  products: Map<bigint, Map<bigint, number>>
+}
+
+/**
+ * Điểm model cho từng ứng viên:
+ * - theo người mua: điểm trong danh sách của người mua đó;
+ * - theo ngữ cảnh: Σ w_i·s_i(j)/Σ w_i trên các sản phẩm ngữ cảnh có danh sách
+ *   (ứng viên vắng mặt trong một danh sách tính 0);
+ * - có cả hai nguồn thì lấy trung bình. Ứng viên không xuất hiện ở nguồn nào thì không có điểm model.
+ */
+export function modelScores(
+  candidates: ModelCandidates | null,
+  context: ContextItem[],
+  buyerId?: bigint
+): Map<bigint, number> {
+  const result = new Map<bigint, number>()
+  if (!candidates) return result
+  const sources: Map<bigint, number>[] = []
+  const user = buyerId === undefined ? undefined : candidates.users.get(buyerId)
+  if (user?.size) sources.push(user)
+  const lists = context.flatMap((ctx) => {
+    const list = candidates.products.get(ctx.id)
+    return list?.size ? [{ list, weight: ctx.weight }] : []
+  })
+  if (lists.length) {
+    const total = lists.reduce((sum, row) => sum + row.weight, 0)
+    const sums = new Map<bigint, number>()
+    for (const { list, weight } of lists)
+      for (const [id, score] of list)
+        sums.set(id, (sums.get(id) ?? 0) + weight * score)
+    sources.push(
+      new Map([...sums].map(([id, value]) => [id, value / total] as const))
+    )
+  }
+  const counts = new Map<bigint, number>()
+  for (const source of sources)
+    for (const [id, score] of source) {
+      result.set(id, (result.get(id) ?? 0) + score)
+      counts.set(id, (counts.get(id) ?? 0) + 1)
+    }
+  for (const [id, sum] of result) result.set(id, sum / counts.get(id)!)
+  return result
+}
+
 /**
  * Xếp hạng ứng viên còn hàng:
- * điểm = λ_u·S(j) + (1−λ_u)·P(j), với S(j) = Σ w_i·s(i,j)/Σ w_i và
- * λ_u = n_u/(n_u+β_u). Không có ngữ cảnh thì chỉ dùng điểm phổ biến P;
- * hòa điểm thì sản phẩm mới hơn đứng trước.
+ * điểm API = λ_u·S(j) + (1−λ_u)·P(j), với S(j) = Σ w_i·s(i,j)/Σ w_i và
+ * λ_u = n_u/(n_u+β_u). Không có ngữ cảnh thì chỉ dùng điểm phổ biến P.
+ * Có điểm model: chuẩn hóa điểm API về 0–1 trên các ứng viên, rồi
+ * điểm cuối = 0,6·điểm model + 0,4·điểm API; ứng viên không có điểm model giữ điểm API.
+ * Hòa điểm thì sản phẩm mới hơn đứng trước.
  */
 export function rankRecommendations(
   model: RecModel,
   context: ContextItem[],
   exclude: Set<bigint>,
-  limit: number
+  limit: number,
+  scores: Map<bigint, number> = new Map()
 ): bigint[] {
   const known = context.filter((item) => model.items.has(item.id))
   const weightSum = known.reduce((sum, item) => sum + item.weight, 0)
@@ -293,6 +348,23 @@ export function rankRecommendations(
       score = lambda * (session / weightSum) + (1 - lambda) * popularity
     }
     scored.push({ item, score })
+  }
+  if (scores.size && scored.length) {
+    let low = Infinity
+    let high = -Infinity
+    for (const row of scored) {
+      low = Math.min(low, row.score)
+      high = Math.max(high, row.score)
+    }
+    const span = high - low
+    for (const row of scored) {
+      const api = span > 0 ? (row.score - low) / span : 0
+      const fromModel = scores.get(row.item.id)
+      row.score =
+        fromModel === undefined
+          ? api
+          : BLEND.model * fromModel + BLEND.api * api
+    }
   }
   scored.sort(
     (a, b) =>

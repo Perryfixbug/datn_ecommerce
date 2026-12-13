@@ -6,7 +6,6 @@
  */
 import type { BuyerAccountAddressId } from "./buyerAccountAddressId"
 import type { SellerReviewsSellerReviewQueryCursorParameter } from "./sellerReviewsSellerReviewQueryCursorParameter"
-import type { SellerReviewsSellerReviewQueryKindParameter } from "./sellerReviewsSellerReviewQueryKindParameter"
 import type { SellerReviewsSellerReviewQueryLimitParameter } from "./sellerReviewsSellerReviewQueryLimitParameter"
 import type { SellerReviewsSellerReviewQueryProductIdParameter } from "./sellerReviewsSellerReviewQueryProductIdParameter"
 import type { SellerReviewsSellerReviewQueryRatingParameter } from "./sellerReviewsSellerReviewQueryRatingParameter"
@@ -17,7 +16,7 @@ import type { ShopReviewsReviewCursor } from "./shopReviewsReviewCursor"
 export type SellerStoreReviewsListSellerReviewsParams = {
   /**
    * Cursor gồm thời điểm đánh giá UTC và ReviewId, ngăn bằng |; trang kế tiếp lấy bản ghi cũ hơn.
-   * @pattern ^[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}:[0-9]{2}\.[0-9]{3}Z\|(product|store):[0-9:]{3,80}$
+   * @pattern ^[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}:[0-9]{2}\.[0-9]{3}Z\|product:[0-9:]{5,80}$
    */
   cursor?: SellerReviewsSellerReviewQueryCursorParameter
   /**
@@ -25,10 +24,6 @@ export type SellerStoreReviewsListSellerReviewsParams = {
    * @maximum 100
    */
   limit?: SellerReviewsSellerReviewQueryLimitParameter
-  /**
-   * product: đánh giá sản phẩm; store: đánh giá cửa hàng; không truyền thì lấy cả hai.
-   */
-  kind?: SellerReviewsSellerReviewQueryKindParameter
   /**
    * Số sao nguyên từ 1 đến 5.
    * @minimum 1
@@ -40,7 +35,7 @@ export type SellerStoreReviewsListSellerReviewsParams = {
    */
   replied?: SellerReviewsSellerReviewQueryRepliedParameter
   /**
-   * Chỉ áp dụng cho đánh giá sản phẩm; gồm đánh giá của mọi biến thể thuộc sản phẩm.
+   * Gồm đánh giá của mọi biến thể thuộc sản phẩm.
    * @pattern ^[1-9][0-9]{0,18}$
    */
   productId?: SellerReviewsSellerReviewQueryProductIdParameter

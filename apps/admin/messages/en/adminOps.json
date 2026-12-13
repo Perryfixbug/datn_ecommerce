@@ -248,6 +248,34 @@
         "lock": "Account locked.",
         "unlock": "Account unlocked."
       }
+    },
+    "deliverySimulation": {
+      "title": "Delivery simulation",
+      "description": "Move shipping store orders to Delivered right away instead of waiting for the simulated 2–5 day delivery. For demos and testing only.",
+      "disabled": "This feature is turned off (DELIVERY_SIMULATION_TOOLS). Set DELIVERY_SIMULATION_TOOLS=true on the API to enable it.",
+      "loading": "Loading shipping orders…",
+      "searchLabel": "Search by order code",
+      "searchPlaceholder": "Order code (DH…) or store order code (DS…)",
+      "empty": "No orders are being shipped.",
+      "emptySearch": "No shipping orders match that code.",
+      "summary": "Showing {from}–{to} of {total} shipping orders",
+      "noCode": "No code",
+      "items": "{count, plural, one {# item} other {# items}}",
+      "columns": {
+        "order": "Order",
+        "store": "Store",
+        "recipient": "Recipient",
+        "shippedAt": "Handed over",
+        "dueAt": "Auto-delivers at",
+        "total": "Total",
+        "action": "Action"
+      },
+      "deliver": "Deliver now",
+      "dialog": {
+        "title": "Deliver order now",
+        "description": "Order {code} will be marked Delivered now. The buyer is notified and has 7 days to confirm receipt or request a return."
+      },
+      "toast": "Order {code} is now Delivered."
     }
   }
 }

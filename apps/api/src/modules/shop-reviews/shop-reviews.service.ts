@@ -33,7 +33,7 @@ export type ReviewInput = {
 type ReviewPage = z.infer<typeof ShopProductReviewsListProductReviewsResponse>
 type PublicReview = ReviewPage["items"][number]
 type Status = z.infer<typeof ShopOrderReviewsGetOrderReviewStatusResponse>
-type OwnReview = NonNullable<Status["storeReview"]>
+type OwnReview = NonNullable<Status["lines"][number]["review"]>
 type Tx = Prisma.TransactionClient
 
 const MAX_ID = 9223372036854775807n
@@ -52,15 +52,15 @@ function bigintId(value: string, label = "ID") {
   return id
 }
 
-// Cursor `<thời điểm>|<ReviewId>`; trả về thời điểm, idDonHang và (với đánh giá sản phẩm)
-// idBienThe của đánh giá cuối trang trước.
-function parseCursor(value: string | undefined, kind: "product" | "store") {
+// Cursor `<thời điểm>|<ReviewId>`; trả về thời điểm, idDonHang và idBienThe
+// của đánh giá cuối trang trước.
+function parseCursor(value: string | undefined) {
   if (!value) return null
   const [at, reviewId] = value.split("|")
   const parts = reviewId!.split(":")
   const valid =
-    parts[0] === kind &&
-    parts.length === (kind === "product" ? 4 : 3) &&
+    parts[0] === "product" &&
+    parts.length === 4 &&
     parts.slice(1).every((part) => /^[1-9][0-9]{0,18}$/.test(part))
   const time = new Date(at!)
   if (!valid || Number.isNaN(time.getTime()))
@@ -71,7 +71,7 @@ function parseCursor(value: string | undefined, kind: "product" | "store") {
   return {
     at: time,
     orderId: bigintId(parts[1]!, "cursor"),
-    variantId: kind === "product" ? bigintId(parts[3]!, "cursor") : null,
+    variantId: bigintId(parts[3]!, "cursor"),
   }
 }
 
@@ -100,16 +100,6 @@ const ownProductSelect = {
   phanHoiShop: true,
   thoiGianPhanHoi: true,
 } satisfies Prisma.DanhGiaSelect
-const ownStoreSelect = {
-  idDonHang: true,
-  idCuaHang: true,
-  soSao: true,
-  noiDung: true,
-  anh: true,
-  thoiGianDanhGia: true,
-  phanHoiShop: true,
-  thoiGianPhanHoi: true,
-} satisfies Prisma.DanhGiaCuaHangSelect
 
 // Đánh giá sản phẩm lưu theo dòng biến thể (R-25): product:<orderId>:<storeId>:<variantId>.
 function productReviewId(row: {
@@ -127,19 +117,6 @@ function ownProductReview(
     reviewId: productReviewId(row),
     rating: row.soSao,
     content: row.noiDung ?? "",
-    imageUrls: row.anh,
-    createdAt: row.thoiGianDanhGia.toISOString(),
-    reply: reply(row.phanHoiShop, row.thoiGianPhanHoi),
-  }
-}
-
-function ownStoreReview(
-  row: Prisma.DanhGiaCuaHangGetPayload<{ select: typeof ownStoreSelect }>
-): OwnReview {
-  return {
-    reviewId: `store:${row.idDonHang}:${row.idCuaHang}`,
-    rating: row.soSao,
-    content: row.noiDung,
     imageUrls: row.anh,
     createdAt: row.thoiGianDanhGia.toISOString(),
     reply: reply(row.phanHoiShop, row.thoiGianPhanHoi),
@@ -184,7 +161,6 @@ const orderSelect = {
       danhGia: { select: ownProductSelect },
     },
   },
-  danhGiaCuaHang: { select: ownStoreSelect },
 } satisfies Prisma.DonHangRiengSelect
 type OrderRow = Prisma.DonHangRiengGetPayload<{ select: typeof orderSelect }>
 
@@ -248,7 +224,7 @@ export class ShopReviewsService {
     query: ReviewQuery
   ): Promise<ReviewPage> {
     const idSanPham = bigintId(rawProductId, "productId")
-    const cursor = parseCursor(query.cursor, "product")
+    const cursor = parseCursor(query.cursor)
     return this.db.$transaction(
       async (tx) => {
         const product = await tx.sanPham.findFirst({
@@ -289,7 +265,7 @@ export class ShopReviewsService {
                     {
                       thoiGianDanhGia: cursor.at,
                       idDonHang: cursor.orderId,
-                      idBienThe: { lt: cursor.variantId! },
+                      idBienThe: { lt: cursor.variantId },
                     },
                   ]
                 : undefined,
@@ -336,79 +312,6 @@ export class ShopReviewsService {
     )
   }
 
-  async listStoreReviews(
-    rawStoreId: string,
-    query: ReviewQuery
-  ): Promise<ReviewPage> {
-    const idCuaHang = bigintId(rawStoreId, "storeId")
-    const cursor = parseCursor(query.cursor, "store")
-    return this.db.$transaction(
-      async (tx) => {
-        const store = await tx.cuaHang.findFirst({
-          where: { idCuaHang, ...publicStore },
-          select: { idCuaHang: true },
-        })
-        if (!store)
-          throw new NotFoundException({
-            code: "NOT_FOUND",
-            message: "Không tìm thấy gian hàng",
-          })
-        const filtered: Prisma.DanhGiaCuaHangWhereInput = {
-          idCuaHang,
-          soSao: query.rating,
-          ...(query.withImages === true ? { anh: { isEmpty: false } } : {}),
-        }
-        const [rows, total, groups] = await Promise.all([
-          tx.danhGiaCuaHang.findMany({
-            where: {
-              ...filtered,
-              OR: cursor
-                ? [
-                    { thoiGianDanhGia: { lt: cursor.at } },
-                    {
-                      thoiGianDanhGia: cursor.at,
-                      idDonHang: { lt: cursor.orderId },
-                    },
-                  ]
-                : undefined,
-            },
-            orderBy: [{ thoiGianDanhGia: "desc" }, { idDonHang: "desc" }],
-            take: query.limit + 1,
-            select: {
-              ...ownStoreSelect,
-              donHangRieng: { select: reviewerSelect },
-            },
-          }),
-          tx.danhGiaCuaHang.count({ where: filtered }),
-          tx.danhGiaCuaHang.groupBy({
-            by: ["soSao"],
-            where: { idCuaHang },
-            _count: { _all: true },
-          }),
-        ])
-        return {
-          items: rows.slice(0, query.limit).map(
-            (row): PublicReview => ({
-              ...ownStoreReview(row),
-              reviewerName: maskName(
-                row.donHangRieng.donHang.nguoiMua.nguoiDung.hoTen
-              ),
-              variantName: null,
-            })
-          ),
-          nextCursor: pageCursor(
-            rows,
-            query.limit,
-            (row) => `store:${row.idDonHang}:${row.idCuaHang}`
-          ),
-          total,
-          summary: ratingSummary(counts(groups)),
-        }
-      },
-      { isolationLevel: Prisma.TransactionIsolationLevel.RepeatableRead }
-    )
-  }
-
   async orderStatus(
     buyerId: bigint,
     rawOrderId: string,
@@ -431,9 +334,6 @@ export class ShopReviewsService {
         imageUrl: line.bienThe.anh ?? line.bienThe.sanPham.anh,
         review: line.danhGia ? ownProductReview(line.danhGia) : null,
       })),
-      storeReview: order.danhGiaCuaHang
-        ? ownStoreReview(order.danhGiaCuaHang)
-        : null,
     }
   }
 
@@ -473,45 +373,6 @@ export class ShopReviewsService {
             select: ownProductSelect,
           })
           const review = ownProductReview(row)
-          await this.notifySeller(
-            tx,
-            order,
-            key.idCuaHang,
-            review.reviewId,
-            now
-          )
-          return review
-        })
-      )
-    )
-  }
-
-  async createStoreReview(
-    buyerId: bigint,
-    rawOrderId: string,
-    rawStoreId: string,
-    input: ReviewInput
-  ): Promise<OwnReview> {
-    const key = this.key(rawOrderId, rawStoreId)
-    return this.withReviewImages(buyerId, key, input, (input) =>
-      this.unique(() =>
-        this.db.$transaction(async (tx) => {
-          const order = await this.order(tx, buyerId, key)
-          this.requireOpen(order)
-          if (order.danhGiaCuaHang) alreadyReviewed()
-          const now = new Date()
-          const row = await tx.danhGiaCuaHang.create({
-            data: {
-              ...key,
-              soSao: input.rating,
-              noiDung: input.content.trim(),
-              anh: input.imageUrls ?? [],
-              thoiGianDanhGia: now,
-              updatedAt: now,
-            },
-            select: ownStoreSelect,
-          })
-          const review = ownStoreReview(row)
           await this.notifySeller(
             tx,
             order,

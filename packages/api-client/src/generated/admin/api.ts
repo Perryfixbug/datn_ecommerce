@@ -40,6 +40,9 @@ import type {
   AdminCategoriesCategoryId,
   AdminCategoriesCategoryInput,
   AdminCategoriesCategoryUpdate,
+  AdminDeliverySimulationDeliveredOrder,
+  AdminDeliverySimulationEntityId,
+  AdminDeliverySimulationSimulationStatus,
   AdminHomepageCategoryInput,
   AdminHomepageChange,
   AdminHomepageConfig,
@@ -83,6 +86,8 @@ import type {
   CommonLogoutRequest,
   CommonRefreshRequest,
   CommonUploadSignature,
+  DeliverySimulationListShippingOrders200,
+  DeliverySimulationListShippingOrdersParams,
   GetCommonConventions200,
   HomepageDeleteHomepageAdParams,
   HomepageDeleteHomepageBannerParams,
@@ -2444,6 +2449,469 @@ export const useCategoriesDeleteAdminCategory = <
     getCategoriesDeleteAdminCategoryMutationOptions(options),
     queryClient
   )
+}
+
+/**
+ * Đơn shop đang DangGiao, mới nhất trước (orderId, storeId giảm dần). Tắt công cụ: 404.
+ */
+export const deliverySimulationListShippingOrders = (
+  params?: DeliverySimulationListShippingOrdersParams,
+  options?: SecondParameter<typeof customAxiosInstance>,
+  signal?: AbortSignal
+) => {
+  return customAxiosInstance<DeliverySimulationListShippingOrders200>(
+    {
+      url: `/api/v1/admin/delivery-simulation/orders`,
+      method: "GET",
+      params,
+      signal,
+    },
+    options
+  )
+}
+
+export const getDeliverySimulationListShippingOrdersQueryKey = (
+  params?: DeliverySimulationListShippingOrdersParams
+) => {
+  return [
+    `/api/v1/admin/delivery-simulation/orders`,
+    ...(params ? [params] : []),
+  ] as const
+}
+
+export const getDeliverySimulationListShippingOrdersQueryOptions = <
+  TData = Awaited<ReturnType<typeof deliverySimulationListShippingOrders>>,
+  TError = CommonErrorResponse,
+>(
+  params?: DeliverySimulationListShippingOrdersParams,
+  options?: {
+    query?: Partial<
+      UseQueryOptions<
+        Awaited<ReturnType<typeof deliverySimulationListShippingOrders>>,
+        TError,
+        TData
+      >
+    >
+    request?: SecondParameter<typeof customAxiosInstance>
+  }
+) => {
+  const { query: queryOptions, request: requestOptions } = options ?? {}
+
+  const queryKey =
+    queryOptions?.queryKey ??
+    getDeliverySimulationListShippingOrdersQueryKey(params)
+
+  const queryFn: QueryFunction<
+    Awaited<ReturnType<typeof deliverySimulationListShippingOrders>>
+  > = ({ signal }) =>
+    deliverySimulationListShippingOrders(params, requestOptions, signal)
+
+  return { queryKey, queryFn, ...queryOptions } as UseQueryOptions<
+    Awaited<ReturnType<typeof deliverySimulationListShippingOrders>>,
+    TError,
+    TData
+  > & { queryKey: DataTag<QueryKey, TData, TError> }
+}
+
+export type DeliverySimulationListShippingOrdersQueryResult = NonNullable<
+  Awaited<ReturnType<typeof deliverySimulationListShippingOrders>>
+>
+export type DeliverySimulationListShippingOrdersQueryError = CommonErrorResponse
+
+export function useDeliverySimulationListShippingOrders<
+  TData = Awaited<ReturnType<typeof deliverySimulationListShippingOrders>>,
+  TError = CommonErrorResponse,
+>(
+  params: undefined | DeliverySimulationListShippingOrdersParams,
+  options: {
+    query: Partial<
+      UseQueryOptions<
+        Awaited<ReturnType<typeof deliverySimulationListShippingOrders>>,
+        TError,
+        TData
+      >
+    > &
+      Pick<
+        DefinedInitialDataOptions<
+          Awaited<ReturnType<typeof deliverySimulationListShippingOrders>>,
+          TError,
+          Awaited<ReturnType<typeof deliverySimulationListShippingOrders>>
+        >,
+        "initialData"
+      >
+    request?: SecondParameter<typeof customAxiosInstance>
+  },
+  queryClient?: QueryClient
+): DefinedUseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, TData, TError>
+}
+export function useDeliverySimulationListShippingOrders<
+  TData = Awaited<ReturnType<typeof deliverySimulationListShippingOrders>>,
+  TError = CommonErrorResponse,
+>(
+  params?: DeliverySimulationListShippingOrdersParams,
+  options?: {
+    query?: Partial<
+      UseQueryOptions<
+        Awaited<ReturnType<typeof deliverySimulationListShippingOrders>>,
+        TError,
+        TData
+      >
+    > &
+      Pick<
+        UndefinedInitialDataOptions<
+          Awaited<ReturnType<typeof deliverySimulationListShippingOrders>>,
+          TError,
+          Awaited<ReturnType<typeof deliverySimulationListShippingOrders>>
+        >,
+        "initialData"
+      >
+    request?: SecondParameter<typeof customAxiosInstance>
+  },
+  queryClient?: QueryClient
+): UseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, TData, TError>
+}
+export function useDeliverySimulationListShippingOrders<
+  TData = Awaited<ReturnType<typeof deliverySimulationListShippingOrders>>,
+  TError = CommonErrorResponse,
+>(
+  params?: DeliverySimulationListShippingOrdersParams,
+  options?: {
+    query?: Partial<
+      UseQueryOptions<
+        Awaited<ReturnType<typeof deliverySimulationListShippingOrders>>,
+        TError,
+        TData
+      >
+    >
+    request?: SecondParameter<typeof customAxiosInstance>
+  },
+  queryClient?: QueryClient
+): UseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, TData, TError>
+}
+
+export function useDeliverySimulationListShippingOrders<
+  TData = Awaited<ReturnType<typeof deliverySimulationListShippingOrders>>,
+  TError = CommonErrorResponse,
+>(
+  params?: DeliverySimulationListShippingOrdersParams,
+  options?: {
+    query?: Partial<
+      UseQueryOptions<
+        Awaited<ReturnType<typeof deliverySimulationListShippingOrders>>,
+        TError,
+        TData
+      >
+    >
+    request?: SecondParameter<typeof customAxiosInstance>
+  },
+  queryClient?: QueryClient
+): UseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, TData, TError>
+} {
+  const queryOptions = getDeliverySimulationListShippingOrdersQueryOptions(
+    params,
+    options
+  )
+
+  const query = useQuery(queryOptions, queryClient) as UseQueryResult<
+    TData,
+    TError
+  > & { queryKey: DataTag<QueryKey, TData, TError> }
+
+  return withQueryKey(query, queryOptions.queryKey)
+}
+
+/**
+ * Giao ngay một đơn shop DangGiao → DaGiao dùng chung luồng giả lập tự động (sự kiện DaGiao, thông báo người mua, hạn nhận hàng 7 ngày). Không tồn tại hoặc tắt công cụ: 404; không còn DangGiao (kể cả gọi lặp): 409 ORDER_STATUS_CONFLICT.
+ */
+export const deliverySimulationDeliverShippingOrder = (
+  orderId: AdminDeliverySimulationEntityId,
+  storeId: AdminDeliverySimulationEntityId,
+  options?: SecondParameter<typeof customAxiosInstance>,
+  signal?: AbortSignal
+) => {
+  return customAxiosInstance<AdminDeliverySimulationDeliveredOrder>(
+    {
+      url: `/api/v1/admin/delivery-simulation/orders/${orderId}/stores/${storeId}/deliver`,
+      method: "POST",
+      signal,
+    },
+    options
+  )
+}
+
+export const getDeliverySimulationDeliverShippingOrderMutationOptions = <
+  TError = CommonErrorResponse,
+  TContext = unknown,
+>(options?: {
+  mutation?: UseMutationOptions<
+    Awaited<ReturnType<typeof deliverySimulationDeliverShippingOrder>>,
+    TError,
+    {
+      orderId: AdminDeliverySimulationEntityId
+      storeId: AdminDeliverySimulationEntityId
+    },
+    TContext
+  >
+  request?: SecondParameter<typeof customAxiosInstance>
+}): UseMutationOptions<
+  Awaited<ReturnType<typeof deliverySimulationDeliverShippingOrder>>,
+  TError,
+  {
+    orderId: AdminDeliverySimulationEntityId
+    storeId: AdminDeliverySimulationEntityId
+  },
+  TContext
+> => {
+  const mutationKey = ["deliverySimulationDeliverShippingOrder"]
+  const { mutation: mutationOptions, request: requestOptions } = options
+    ? options.mutation &&
+      "mutationKey" in options.mutation &&
+      options.mutation.mutationKey
+      ? options
+      : { ...options, mutation: { ...options.mutation, mutationKey } }
+    : { mutation: { mutationKey }, request: undefined }
+
+  const mutationFn: MutationFunction<
+    Awaited<ReturnType<typeof deliverySimulationDeliverShippingOrder>>,
+    {
+      orderId: AdminDeliverySimulationEntityId
+      storeId: AdminDeliverySimulationEntityId
+    }
+  > = (props) => {
+    const { orderId, storeId } = props ?? {}
+
+    return deliverySimulationDeliverShippingOrder(
+      orderId,
+      storeId,
+      requestOptions
+    )
+  }
+
+  return { mutationFn, ...mutationOptions }
+}
+
+export type DeliverySimulationDeliverShippingOrderMutationResult = NonNullable<
+  Awaited<ReturnType<typeof deliverySimulationDeliverShippingOrder>>
+>
+
+export type DeliverySimulationDeliverShippingOrderMutationError =
+  CommonErrorResponse
+
+export const useDeliverySimulationDeliverShippingOrder = <
+  TError = CommonErrorResponse,
+  TContext = unknown,
+>(
+  options?: {
+    mutation?: UseMutationOptions<
+      Awaited<ReturnType<typeof deliverySimulationDeliverShippingOrder>>,
+      TError,
+      {
+        orderId: AdminDeliverySimulationEntityId
+        storeId: AdminDeliverySimulationEntityId
+      },
+      TContext
+    >
+    request?: SecondParameter<typeof customAxiosInstance>
+  },
+  queryClient?: QueryClient
+): UseMutationResult<
+  Awaited<ReturnType<typeof deliverySimulationDeliverShippingOrder>>,
+  TError,
+  {
+    orderId: AdminDeliverySimulationEntityId
+    storeId: AdminDeliverySimulationEntityId
+  },
+  TContext
+> => {
+  return useMutation(
+    getDeliverySimulationDeliverShippingOrderMutationOptions(options),
+    queryClient
+  )
+}
+
+/**
+ * Trạng thái bật/tắt công cụ (DELIVERY_SIMULATION_TOOLS). Luôn trả lời cho nhân viên QuanTriVien/NhanVienVanHanh để màn hình hiển thị thông báo khi tắt.
+ */
+export const deliverySimulationGetDeliverySimulationStatus = (
+  options?: SecondParameter<typeof customAxiosInstance>,
+  signal?: AbortSignal
+) => {
+  return customAxiosInstance<AdminDeliverySimulationSimulationStatus>(
+    { url: `/api/v1/admin/delivery-simulation/status`, method: "GET", signal },
+    options
+  )
+}
+
+export const getDeliverySimulationGetDeliverySimulationStatusQueryKey = () => {
+  return [`/api/v1/admin/delivery-simulation/status`] as const
+}
+
+export const getDeliverySimulationGetDeliverySimulationStatusQueryOptions = <
+  TData = Awaited<
+    ReturnType<typeof deliverySimulationGetDeliverySimulationStatus>
+  >,
+  TError = CommonErrorResponse,
+>(options?: {
+  query?: Partial<
+    UseQueryOptions<
+      Awaited<ReturnType<typeof deliverySimulationGetDeliverySimulationStatus>>,
+      TError,
+      TData
+    >
+  >
+  request?: SecondParameter<typeof customAxiosInstance>
+}) => {
+  const { query: queryOptions, request: requestOptions } = options ?? {}
+
+  const queryKey =
+    queryOptions?.queryKey ??
+    getDeliverySimulationGetDeliverySimulationStatusQueryKey()
+
+  const queryFn: QueryFunction<
+    Awaited<ReturnType<typeof deliverySimulationGetDeliverySimulationStatus>>
+  > = ({ signal }) =>
+    deliverySimulationGetDeliverySimulationStatus(requestOptions, signal)
+
+  return { queryKey, queryFn, ...queryOptions } as UseQueryOptions<
+    Awaited<ReturnType<typeof deliverySimulationGetDeliverySimulationStatus>>,
+    TError,
+    TData
+  > & { queryKey: DataTag<QueryKey, TData, TError> }
+}
+
+export type DeliverySimulationGetDeliverySimulationStatusQueryResult =
+  NonNullable<
+    Awaited<ReturnType<typeof deliverySimulationGetDeliverySimulationStatus>>
+  >
+export type DeliverySimulationGetDeliverySimulationStatusQueryError =
+  CommonErrorResponse
+
+export function useDeliverySimulationGetDeliverySimulationStatus<
+  TData = Awaited<
+    ReturnType<typeof deliverySimulationGetDeliverySimulationStatus>
+  >,
+  TError = CommonErrorResponse,
+>(
+  options: {
+    query: Partial<
+      UseQueryOptions<
+        Awaited<
+          ReturnType<typeof deliverySimulationGetDeliverySimulationStatus>
+        >,
+        TError,
+        TData
+      >
+    > &
+      Pick<
+        DefinedInitialDataOptions<
+          Awaited<
+            ReturnType<typeof deliverySimulationGetDeliverySimulationStatus>
+          >,
+          TError,
+          Awaited<
+            ReturnType<typeof deliverySimulationGetDeliverySimulationStatus>
+          >
+        >,
+        "initialData"
+      >
+    request?: SecondParameter<typeof customAxiosInstance>
+  },
+  queryClient?: QueryClient
+): DefinedUseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, TData, TError>
+}
+export function useDeliverySimulationGetDeliverySimulationStatus<
+  TData = Awaited<
+    ReturnType<typeof deliverySimulationGetDeliverySimulationStatus>
+  >,
+  TError = CommonErrorResponse,
+>(
+  options?: {
+    query?: Partial<
+      UseQueryOptions<
+        Awaited<
+          ReturnType<typeof deliverySimulationGetDeliverySimulationStatus>
+        >,
+        TError,
+        TData
+      >
+    > &
+      Pick<
+        UndefinedInitialDataOptions<
+          Awaited<
+            ReturnType<typeof deliverySimulationGetDeliverySimulationStatus>
+          >,
+          TError,
+          Awaited<
+            ReturnType<typeof deliverySimulationGetDeliverySimulationStatus>
+          >
+        >,
+        "initialData"
+      >
+    request?: SecondParameter<typeof customAxiosInstance>
+  },
+  queryClient?: QueryClient
+): UseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, TData, TError>
+}
+export function useDeliverySimulationGetDeliverySimulationStatus<
+  TData = Awaited<
+    ReturnType<typeof deliverySimulationGetDeliverySimulationStatus>
+  >,
+  TError = CommonErrorResponse,
+>(
+  options?: {
+    query?: Partial<
+      UseQueryOptions<
+        Awaited<
+          ReturnType<typeof deliverySimulationGetDeliverySimulationStatus>
+        >,
+        TError,
+        TData
+      >
+    >
+    request?: SecondParameter<typeof customAxiosInstance>
+  },
+  queryClient?: QueryClient
+): UseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, TData, TError>
+}
+
+export function useDeliverySimulationGetDeliverySimulationStatus<
+  TData = Awaited<
+    ReturnType<typeof deliverySimulationGetDeliverySimulationStatus>
+  >,
+  TError = CommonErrorResponse,
+>(
+  options?: {
+    query?: Partial<
+      UseQueryOptions<
+        Awaited<
+          ReturnType<typeof deliverySimulationGetDeliverySimulationStatus>
+        >,
+        TError,
+        TData
+      >
+    >
+    request?: SecondParameter<typeof customAxiosInstance>
+  },
+  queryClient?: QueryClient
+): UseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, TData, TError>
+} {
+  const queryOptions =
+    getDeliverySimulationGetDeliverySimulationStatusQueryOptions(options)
+
+  const query = useQuery(queryOptions, queryClient) as UseQueryResult<
+    TData,
+    TError
+  > & { queryKey: DataTag<QueryKey, TData, TError> }
+
+  return withQueryKey(query, queryOptions.queryKey)
 }
 
 export const homepageGetHomepage = (

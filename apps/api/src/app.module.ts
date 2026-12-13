@@ -16,6 +16,7 @@ import { AdminReturnDisputesModule } from "./modules/admin-return-disputes/admin
 import { AdminCaseHistoryModule } from "./modules/admin-case-history/admin-case-history.module.js"
 import { AdminAnalyticsModule } from "./modules/admin-analytics/admin-analytics.module.js"
 import { AdminNotificationsModule } from "./modules/admin-notifications/admin-notifications.module.js"
+import { AdminDeliverySimulationModule } from "./modules/admin-delivery-simulation/admin-delivery-simulation.module.js"
 import { BuyerAccountModule } from "./modules/buyer-account/buyer-account.module.js"
 import { ShopCatalogModule } from "./modules/shop-catalog/shop-catalog.module.js"
 import { ShopCartModule } from "./modules/shop-cart/shop-cart.module.js"
@@ -60,6 +61,7 @@ import { ChatbotModule } from "./modules/chatbot/chatbot.module.js"
     AdminCaseHistoryModule,
     AdminAnalyticsModule,
     AdminNotificationsModule,
+    AdminDeliverySimulationModule,
     BuyerAccountModule,
     ShopCatalogModule,
     ShopCartModule,

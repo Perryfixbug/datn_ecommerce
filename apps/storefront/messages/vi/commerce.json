@@ -163,7 +163,7 @@
       "deliveredBody": "Nếu bạn không xác nhận hoặc gửi yêu cầu hoàn hàng trong thời hạn quy định kể từ khi giao, hệ thống sẽ tự chuyển đơn sang Đã nhận.",
       "actions": {
         "cancel": "Hủy đơn",
-        "confirmReceipt": "Xác nhận nhận hàng",
+        "confirmReceipt": "Đã nhận hàng",
         "requestReturn": "Yêu cầu hoàn hàng",
         "markReturnShipped": "Đã gửi hàng trả"
       },

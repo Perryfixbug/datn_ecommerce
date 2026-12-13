@@ -12,12 +12,9 @@ import {
 import { z } from "zod"
 import {
   ShopOrderReviewsCreateProductReviewBody,
-  ShopOrderReviewsCreateStoreReviewBody,
   ShopOrderReviewsGetOrderReviewStatusParams,
   ShopProductReviewsListProductReviewsParams,
   ShopProductReviewsListProductReviewsQueryParams,
-  ShopStoreReviewsListStoreReviewsParams,
-  ShopStoreReviewsListStoreReviewsQueryParams,
 } from "../../../../../packages/api-contract/src/generated/shop.js"
 import { ZodValidationPipe } from "../../common/pipes/zod-validation.pipe.js"
 import { AccessTokenGuard } from "../auth/access-token.guard.js"
@@ -52,10 +49,6 @@ const productQuery = z.preprocess(
   queryValues,
   ShopProductReviewsListProductReviewsQueryParams
 )
-const storeQuery = z.preprocess(
-  queryValues,
-  ShopStoreReviewsListStoreReviewsQueryParams
-)
 
 // Rating là int32 trong TypeSpec nhưng schema sinh chỉ có number 1–5: bổ sung kiểm tra số nguyên.
 const integerRating = {
@@ -67,10 +60,6 @@ const productReviewBody =
     (body) => Number.isInteger(body.rating),
     integerRating
   )
-const storeReviewBody = ShopOrderReviewsCreateStoreReviewBody.strict().refine(
-  (body) => Number.isInteger(body.rating),
-  integerRating
-)
 
 type OrderParams = z.infer<typeof ShopOrderReviewsGetOrderReviewStatusParams>
 
@@ -85,20 +74,6 @@ export class ShopProductReviewsController {
     @Query(new ZodValidationPipe(productQuery)) query: ReviewQuery
   ) {
     return this.reviews.listProductReviews(params.productId, query)
-  }
-}
-
-@Controller("stores/:storeId/reviews")
-export class ShopStoreReviewsController {
-  constructor(private readonly reviews: ShopReviewsService) {}
-
-  @Get()
-  list(
-    @Param(new ZodValidationPipe(ShopStoreReviewsListStoreReviewsParams))
-    params: z.infer<typeof ShopStoreReviewsListStoreReviewsParams>,
-    @Query(new ZodValidationPipe(storeQuery)) query: ReviewQuery
-  ) {
-    return this.reviews.listStoreReviews(params.storeId, query)
   }
 }
 
@@ -129,21 +104,6 @@ export class ShopOrderReviewsController {
     body: ReviewInput & { variantId: string }
   ) {
     return this.reviews.createProductReview(
-      buyerId(request),
-      params.orderId,
-      params.storeId,
-      body
-    )
-  }
-
-  @Post("store-review")
-  createStoreReview(
-    @Req() request: AuthRequest,
-    @Param(new ZodValidationPipe(ShopOrderReviewsGetOrderReviewStatusParams))
-    params: OrderParams,
-    @Body(new ZodValidationPipe(storeReviewBody)) body: ReviewInput
-  ) {
-    return this.reviews.createStoreReview(
       buyerId(request),
       params.orderId,
       params.storeId,

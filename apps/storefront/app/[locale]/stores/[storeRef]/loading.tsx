@@ -4,13 +4,12 @@ import { getTranslations } from "next-intl/server"
 import {
   ProductGridSkeleton,
   ProductSectionSkeleton,
-  ReviewsSkeleton,
   ShopSkeleton,
 } from "@/components/shop/shop-skeletons"
 
 /**
  * Gian hàng công khai: đầu trang, hồ sơ cửa hàng (ảnh bìa, avatar, chỉ số),
- * sản phẩm nổi bật, cột danh mục 260px + lưới sản phẩm, rồi đánh giá.
+ * sản phẩm nổi bật, cột danh mục 260px + lưới sản phẩm.
  */
 export default async function StoreLoading() {
   const t = await getTranslations("shop.state")
@@ -61,9 +60,6 @@ export default async function StoreLoading() {
             <ProductGridSkeleton count={8} />
           </div>
         </div>
-      </section>
-      <section className="anha-shop-width mt-12">
-        <ReviewsSkeleton />
       </section>
     </ShopSkeleton>
   )

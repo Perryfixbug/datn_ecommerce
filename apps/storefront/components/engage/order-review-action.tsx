@@ -4,7 +4,6 @@ import { useQueryClient } from "@tanstack/react-query"
 import {
   getShopOrderReviewsGetOrderReviewStatusQueryKey,
   useShopOrderReviewsCreateProductReview,
-  useShopOrderReviewsCreateStoreReview,
   useShopOrderReviewsGetOrderReviewStatus,
   type ShopOrderReviewsGetOrderReviewStatusQueryResult,
 } from "@shared/api-client/shop"
@@ -42,7 +41,7 @@ import {
 } from "./engage-ui"
 
 type Status = ShopOrderReviewsGetOrderReviewStatusQueryResult
-type OwnReview = NonNullable<Status["storeReview"]>
+type OwnReview = NonNullable<Status["lines"][number]["review"]>
 
 const CONTENT_MAX = shop.shopOrderReviewsCreateProductReviewBodyContentMax
 const URL_LIMITS = {
@@ -53,8 +52,8 @@ const URL_LIMITS = {
 
 /**
  * Nút đánh giá cho một đơn shop: đọc trạng thái đủ điều kiện, hạn và đánh giá
- * đã gửi; hộp thoại đánh giá từng dòng biến thể (R-25) và cửa hàng. Đánh giá
- * công bố ngay, không sửa sau khi gửi (R-18). Không hiển thị gì khi API chưa
+ * đã gửi; hộp thoại chỉ đánh giá từng dòng biến thể (R-25), nghiệp vụ không có
+ * đánh giá cửa hàng. Đánh giá công bố ngay, không sửa sau khi gửi (R-18). Không hiển thị gì khi API chưa
  * mở hoặc đơn chưa đủ điều kiện và chưa có đánh giá.
  */
 export function OrderReviewAction({
@@ -74,11 +73,9 @@ export function OrderReviewAction({
   })
   const data = status.data
   if (!data) return null
-  const reviewed =
-    data.storeReview !== null || data.lines.some((item) => item.review)
+  const reviewed = data.lines.some((item) => item.review)
   if (!data.canReview && !reviewed) return null
-  const allDone =
-    data.storeReview !== null && data.lines.every((item) => item.review)
+  const allDone = data.lines.every((item) => item.review)
 
   return (
     <>
@@ -133,22 +130,6 @@ export function OrderReviewAction({
                 )}
               </section>
             ))}
-            <section className="space-y-3 rounded-md border border-[#d8ccbe] bg-[#f3efe9] p-4">
-              <h3 className="text-sm font-semibold">
-                {t("storeSection", { store: data.storeName })}
-              </h3>
-              {data.storeReview ? (
-                <SubmittedReview review={data.storeReview} />
-              ) : data.canReview ? (
-                <ReviewForm
-                  orderId={orderId}
-                  orderCode={orderCode}
-                  storeId={storeId}
-                />
-              ) : (
-                <p className="text-xs text-[#6b6863]">{t("closed")}</p>
-              )}
-            </section>
           </div>
         </DialogContent>
       </Dialog>
@@ -192,7 +173,7 @@ function SubmittedReview({ review }: { review: OwnReview }) {
   )
 }
 
-/** Form đánh giá một dòng biến thể (có variantId) hoặc cửa hàng (không có). */
+/** Form đánh giá một dòng biến thể của đơn shop. */
 function ReviewForm({
   orderId,
   orderCode,
@@ -202,7 +183,7 @@ function ReviewForm({
   orderId: string
   orderCode: string
   storeId: string
-  variantId?: string
+  variantId: string
 }) {
   const t = useTranslations("engage.orderReview")
   const errorText = useEngageErrorText()
@@ -236,10 +217,7 @@ function ReviewForm({
   const productReview = useShopOrderReviewsCreateProductReview({
     mutation: callbacks,
   })
-  const storeReview = useShopOrderReviewsCreateStoreReview({
-    mutation: callbacks,
-  })
-  const pending = productReview.isPending || storeReview.isPending
+  const pending = productReview.isPending
   const valid = validRating(rating) && validText(content, CONTENT_MAX) && urlsOk
 
   return (
@@ -256,13 +234,11 @@ function ReviewForm({
           content: content.trim(),
           ...(urls.length ? { imageUrls: urls } : {}),
         }
-        if (variantId)
-          productReview.mutate({
-            orderId,
-            storeId,
-            data: { variantId, ...body },
-          })
-        else storeReview.mutate({ orderId, storeId, data: body })
+        productReview.mutate({
+          orderId,
+          storeId,
+          data: { variantId, ...body },
+        })
       }}
     >
       <fieldset disabled={pending} className="space-y-3">

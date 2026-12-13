@@ -15,6 +15,6 @@ export interface SellerReviewsSellerReviewPage {
   total: number
   /** Số đánh giá chưa phản hồi của gian hàng, không phụ thuộc bộ lọc. */
   unrepliedCount: number
-  /** Thống kê toàn bộ đánh giá sản phẩm và cửa hàng của gian hàng. */
+  /** Thống kê toàn bộ đánh giá sản phẩm của gian hàng. */
   summary: ShopReviewsRatingSummary
 }

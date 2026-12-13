@@ -1,8 +1,10 @@
 import { Injectable, NotFoundException } from "@nestjs/common"
 import { PrismaService } from "../../infrastructure/database/prisma.service.js"
 import { publicProductWhere } from "./catalog-rules.js"
+import { RecommendationCandidatesService } from "./recommendation-candidates.service.js"
 import {
   buildModel,
+  modelScores,
   rankRecommendations,
   sessionContext,
   type Interaction,
@@ -49,7 +51,10 @@ export class RecommendationService {
   private snapshot: Snapshot | null = null
   private loading: Promise<Snapshot> | null = null
 
-  constructor(private readonly db: PrismaService) {}
+  constructor(
+    private readonly db: PrismaService,
+    private readonly candidates: RecommendationCandidatesService
+  ) {}
 
   /** C-013: ID sản phẩm gợi ý theo thứ tự xếp hạng. */
   async recommend(input: {
@@ -75,7 +80,9 @@ export class RecommendationService {
       ...context.map((item) => item.id),
       ...(input.productId === undefined ? [] : [input.productId]),
     ])
-    return rankRecommendations(model, context, exclude, input.limit)
+    // Điểm model SageMaker (nếu đã nạp được từ S3) được trộn 0,6/0,4 với điểm API.
+    const scores = modelScores(this.candidates.get(), context, input.buyerId)
+    return rankRecommendations(model, context, exclude, input.limit, scores)
   }
 
   /** Cộng một lượt xem cho người mua; sản phẩm không công khai trả 404. */

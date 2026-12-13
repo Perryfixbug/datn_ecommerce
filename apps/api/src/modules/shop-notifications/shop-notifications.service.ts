@@ -259,20 +259,6 @@ export class ShopNotificationsService {
             }
           : null
       }
-      const store = ids(id.replace(/^store:/, ""), pair)
-      if (id.startsWith("store:") && store) {
-        const row = await tx.danhGiaCuaHang.findFirst({
-          where: {
-            idDonHang: store[0]!,
-            idCuaHang: store[1]!,
-            donHangRieng: { donHang: own },
-          },
-          select: { donHangRieng: { select: { maDonHangRieng: true } } },
-        })
-        return row
-          ? { code: row.donHangRieng.maDonHangRieng, name: null }
-          : null
-      }
       return null
     }
     if (kind === "case") {

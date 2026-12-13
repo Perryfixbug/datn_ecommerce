@@ -67,6 +67,12 @@ class RetrainService:
                 raise ValueError(f"{key} phải là số nguyên dương")
         self.bucket = infra["bucket"]
         self.prefix = infra["prefix"].strip("/")
+        # code_uri (tùy chọn): prefix S3 do sagemaker/runtime/bundle.py tạo, gồm source mới, wheel
+        # LightFM và bootstrap.sh; cho phép chạy code mới trên image cũ mà không build Docker.
+        if "code_uri" in infra:
+            code_bucket, code_prefix = _s3(infra["code_uri"])
+            if code_bucket != self.bucket or not code_prefix.startswith(self.prefix + "/runtime/code/"):
+                raise ValueError("code_uri phải nằm trong <bucket>/<prefix>/runtime/code/")
         self.scope = hashlib.sha256(infra["scope"].encode()).hexdigest()
         self.active_key = f"{self.prefix}/scopes/{self.scope}/active.json"
         self._s3_client = s3_client
@@ -179,7 +185,9 @@ class RetrainService:
 
     def build_payload(self, request):
         infra, job = request["infra"], request["job_name"]
-        return {
+        arguments = ["--config", "/opt/ml/processing/input/config/production.json",
+                     "--run-id", job, "--window-end", request["window_end"]]
+        payload = {
             "ProcessingJobName": job, "RoleArn": infra["role_arn"],
             "AppSpecification": {"ImageUri": infra["image_uri"],
                 "ContainerEntrypoint": ["python", "/opt/program/ml/sagemaker/processing_entrypoint.py"],
@@ -196,6 +204,13 @@ class RetrainService:
             "NetworkConfig": {"EnableNetworkIsolation": False,
                 "VpcConfig": {"Subnets": infra["subnets"], "SecurityGroupIds": infra["security_group_ids"]}},
         }
+        if infra.get("code_uri"):
+            payload["AppSpecification"]["ContainerEntrypoint"] = ["sh", "/opt/ml/processing/input/code/bootstrap.sh"]
+            payload["AppSpecification"]["ContainerArguments"] = arguments
+            payload["ProcessingInputs"].append({"InputName": "code", "S3Input": {
+                "S3Uri": infra["code_uri"], "LocalPath": "/opt/ml/processing/input/code",
+                "S3DataType": "S3Prefix", "S3InputMode": "File", "S3DataDistributionType": "FullyReplicated"}})
+        return payload
 
     def start_retrain(self, request_id, config, window_end):
         request = self.prepare_request(request_id, config, window_end)

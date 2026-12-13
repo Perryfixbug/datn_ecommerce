@@ -248,6 +248,34 @@
         "lock": "Đã khóa tài khoản.",
         "unlock": "Đã mở khóa tài khoản."
       }
+    },
+    "deliverySimulation": {
+      "title": "Giả lập giao hàng",
+      "description": "Chuyển ngay đơn shop Đang giao sang Đã giao thay vì chờ mốc giả lập 2–5 ngày. Chỉ dùng cho demo và kiểm thử.",
+      "disabled": "Tính năng đang tắt (DELIVERY_SIMULATION_TOOLS). Đặt DELIVERY_SIMULATION_TOOLS=true cho API để bật.",
+      "loading": "Đang tải đơn đang giao…",
+      "searchLabel": "Tìm theo mã đơn",
+      "searchPlaceholder": "Mã đơn (DH…) hoặc mã đơn shop (DS…)",
+      "empty": "Không có đơn nào đang giao.",
+      "emptySearch": "Không có đơn đang giao khớp mã đã nhập.",
+      "summary": "Hiển thị {from}–{to} trên {total} đơn đang giao",
+      "noCode": "Chưa có mã",
+      "items": "{count} sản phẩm",
+      "columns": {
+        "order": "Đơn hàng",
+        "store": "Gian hàng",
+        "recipient": "Người nhận",
+        "shippedAt": "Bàn giao",
+        "dueAt": "Tự giao lúc",
+        "total": "Tổng tiền",
+        "action": "Thao tác"
+      },
+      "deliver": "Giao ngay",
+      "dialog": {
+        "title": "Giao ngay đơn hàng",
+        "description": "Đơn {code} sẽ chuyển sang Đã giao ngay bây giờ. Người mua nhận thông báo và có 7 ngày để xác nhận đã nhận hoặc yêu cầu hoàn hàng."
+      },
+      "toast": "Đơn {code} đã chuyển sang Đã giao."
     }
   }
 }

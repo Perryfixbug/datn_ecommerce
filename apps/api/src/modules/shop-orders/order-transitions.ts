@@ -99,9 +99,32 @@ export type OrderClock = {
   deliveryDueAt?: Date | null
 }
 
-/** Giả lập giao hàng (R-13): giao xong sau 2–5 ngày kể từ lúc bàn giao. */
-const SIMULATED_DELIVERY_MIN_MS = 2 * DAY_MS
-const SIMULATED_DELIVERY_MAX_MS = 5 * DAY_MS
+/** Khoảng thời gian giao giả lập [minMs, maxMs] tính từ lúc bàn giao. */
+export type DeliveryWindow = { minMs: number; maxMs: number }
+
+/** Giả lập giao hàng (R-13): mặc định giao xong sau 2–5 ngày kể từ lúc bàn giao. */
+export const SIMULATED_DELIVERY_WINDOW: DeliveryWindow = {
+  minMs: 2 * DAY_MS,
+  maxMs: 5 * DAY_MS,
+}
+
+/**
+ * Đọc khoảng giao giả lập theo phút dạng "min-max" (vd. "1-3") hoặc một số ("2").
+ * Dùng cho môi trường kiểm thử để không phải chờ 2–5 ngày; trống hoặc sai định dạng
+ * thì giữ mặc định 2–5 ngày.
+ */
+export function parseDeliveryWindow(
+  value: string | undefined | null
+): DeliveryWindow {
+  const match = /^\s*(\d+(?:\.\d+)?)\s*(?:-\s*(\d+(?:\.\d+)?)\s*)?$/.exec(
+    value ?? ""
+  )
+  if (!match) return SIMULATED_DELIVERY_WINDOW
+  const min = Number(match[1]) * MINUTE_MS
+  const max = Number(match[2] ?? match[1]) * MINUTE_MS
+  if (!Number.isFinite(max) || max < min) return SIMULATED_DELIVERY_WINDOW
+  return { minMs: min, maxMs: max }
+}
 
 /** Ngày theo giờ Việt Nam (UTC+7) của một thời điểm, dạng Date cho cột @db.Date. */
 export function vietnamDate(at: Date) {
@@ -115,13 +138,17 @@ export function vietnamDate(at: Date) {
   )
 }
 
-/** Mốc giao xong ngẫu nhiên trong [2, 5] ngày sau `shippedAt`, làm tròn tới giây. */
+/**
+ * Mốc giao xong ngẫu nhiên trong `window` (mặc định [2, 5] ngày) sau `shippedAt`,
+ * làm tròn tới giây.
+ */
 export function simulatedDeliveryAt(
   shippedAt: Date,
-  random: () => number = Math.random
+  random: () => number = Math.random,
+  window: DeliveryWindow = SIMULATED_DELIVERY_WINDOW
 ) {
-  const span = SIMULATED_DELIVERY_MAX_MS - SIMULATED_DELIVERY_MIN_MS
-  const offset = SIMULATED_DELIVERY_MIN_MS + Math.floor(random() * span)
+  const span = window.maxMs - window.minMs
+  const offset = window.minMs + Math.floor(random() * span)
   const at = shippedAt.getTime() + offset
   return new Date(at - (at % 1000))
 }

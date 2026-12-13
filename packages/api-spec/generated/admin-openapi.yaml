@@ -922,6 +922,166 @@ paths:
                 $ref: "#/components/schemas/Common.ErrorResponse"
       security:
         - BearerAuth: []
+  /api/v1/admin/delivery-simulation/orders:
+    get:
+      operationId: DeliverySimulation_listShippingOrders
+      description: "Đơn shop đang DangGiao, mới nhất trước (orderId, storeId giảm dần). Tắt công cụ: 404."
+      parameters:
+        - $ref: "#/components/parameters/AdminDeliverySimulation.ShippingOrderQuery.cursor"
+        - $ref: "#/components/parameters/AdminDeliverySimulation.ShippingOrderQuery.limit"
+        - $ref: "#/components/parameters/AdminDeliverySimulation.ShippingOrderQuery.q"
+      responses:
+        "200":
+          description: The request has succeeded.
+          content:
+            application/json:
+              schema:
+                type: object
+                required:
+                  - nextCursor
+                  - total
+                  - items
+                properties:
+                  nextCursor:
+                    type: string
+                    nullable: true
+                  total:
+                    type: integer
+                    format: int64
+                  items:
+                    type: array
+                    items:
+                      $ref: "#/components/schemas/AdminDeliverySimulation.ShippingOrder"
+        "400":
+          description: The server could not understand the request due to invalid syntax.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Common.ErrorResponse"
+        "401":
+          description: Access is unauthorized.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Common.ErrorResponse"
+        "403":
+          description: Access is forbidden.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Common.ErrorResponse"
+        "404":
+          description: The server cannot find the requested resource.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Common.ErrorResponse"
+        "409":
+          description: The request conflicts with the current state of the server.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Common.ErrorResponse"
+        "500":
+          description: Server error
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Common.ErrorResponse"
+      security:
+        - BearerAuth: []
+  /api/v1/admin/delivery-simulation/orders/{orderId}/stores/{storeId}/deliver:
+    post:
+      operationId: DeliverySimulation_deliverShippingOrder
+      description: "Giao ngay một đơn shop DangGiao → DaGiao dùng chung luồng giả lập tự động (sự kiện DaGiao, thông báo người mua, hạn nhận hàng 7 ngày). Không tồn tại hoặc tắt công cụ: 404; không còn DangGiao (kể cả gọi lặp): 409 ORDER_STATUS_CONFLICT."
+      parameters:
+        - name: orderId
+          in: path
+          required: true
+          schema:
+            $ref: "#/components/schemas/AdminDeliverySimulation.EntityId"
+        - name: storeId
+          in: path
+          required: true
+          schema:
+            $ref: "#/components/schemas/AdminDeliverySimulation.EntityId"
+      responses:
+        "200":
+          description: The request has succeeded.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/AdminDeliverySimulation.DeliveredOrder"
+        "400":
+          description: The server could not understand the request due to invalid syntax.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Common.ErrorResponse"
+        "401":
+          description: Access is unauthorized.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Common.ErrorResponse"
+        "403":
+          description: Access is forbidden.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Common.ErrorResponse"
+        "404":
+          description: The server cannot find the requested resource.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Common.ErrorResponse"
+        "409":
+          description: The request conflicts with the current state of the server.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Common.ErrorResponse"
+        "500":
+          description: Server error
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Common.ErrorResponse"
+      security:
+        - BearerAuth: []
+  /api/v1/admin/delivery-simulation/status:
+    get:
+      operationId: DeliverySimulation_getDeliverySimulationStatus
+      description: Trạng thái bật/tắt công cụ (DELIVERY_SIMULATION_TOOLS). Luôn trả lời cho nhân viên QuanTriVien/NhanVienVanHanh để màn hình hiển thị thông báo khi tắt.
+      parameters: []
+      responses:
+        "200":
+          description: The request has succeeded.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/AdminDeliverySimulation.SimulationStatus"
+        "401":
+          description: Access is unauthorized.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Common.ErrorResponse"
+        "403":
+          description: Access is forbidden.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Common.ErrorResponse"
+        "500":
+          description: Server error
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Common.ErrorResponse"
+      security:
+        - BearerAuth: []
   /api/v1/admin/homepage:
     get:
       operationId: Homepage_getHomepage
@@ -2922,6 +3082,34 @@ components:
         minLength: 1
         maxLength: 100
       explode: false
+    AdminDeliverySimulation.ShippingOrderQuery.cursor:
+      name: cursor
+      in: query
+      required: false
+      schema:
+        $ref: "#/components/schemas/AdminDeliverySimulation.ShippingCursor"
+      explode: false
+    AdminDeliverySimulation.ShippingOrderQuery.limit:
+      name: limit
+      in: query
+      required: false
+      schema:
+        type: integer
+        format: int32
+        minimum: 1
+        maximum: 100
+        default: 20
+      explode: false
+    AdminDeliverySimulation.ShippingOrderQuery.q:
+      name: q
+      in: query
+      required: false
+      description: Tìm theo mã đơn (DH…) hoặc mã đơn shop (DS…), không phân biệt hoa thường, khớp một phần.
+      schema:
+        type: string
+        minLength: 1
+        maxLength: 30
+      explode: false
     AdminModeration.ModerationQuery.cursor:
       name: cursor
       in: query
@@ -3715,6 +3903,106 @@ components:
       allOf:
         - $ref: "#/components/schemas/AdminCategories.CategoryInput"
       description: PATCH gửi tên và cha mong muốn; null đưa danh mục về gốc.
+    AdminDeliverySimulation.DeliveredOrder:
+      type: object
+      required:
+        - orderId
+        - storeId
+        - storeOrderCode
+        - status
+        - deliveredAt
+        - receiptDeadlineAt
+      properties:
+        orderId:
+          $ref: "#/components/schemas/AdminDeliverySimulation.EntityId"
+        storeId:
+          $ref: "#/components/schemas/AdminDeliverySimulation.EntityId"
+        storeOrderCode:
+          type: string
+          nullable: true
+        status:
+          type: string
+          enum:
+            - DaGiao
+        deliveredAt:
+          type: string
+          format: date-time
+          description: "Thời điểm giao xong ghi vào đơn: lúc gọi, hoặc mốc giả lập nếu mốc đã qua."
+        receiptDeadlineAt:
+          type: string
+          format: date-time
+          description: Hạn người mua xác nhận/yêu cầu hoàn = deliveredAt + 7 ngày; quá hạn hệ thống tự chuyển DaNhan.
+      description: "Kết quả giao ngay: đơn shop đã chuyển DaGiao theo đúng luồng giả lập tự động."
+    AdminDeliverySimulation.EntityId:
+      type: string
+      pattern: ^[1-9][0-9]{0,18}$
+      description: ID bigint dương PostgreSQL truyền qua HTTP dạng chuỗi thập phân.
+    AdminDeliverySimulation.ShippingCursor:
+      type: string
+      pattern: ^[1-9][0-9]{0,18}:[1-9][0-9]{0,18}$
+      description: Cursor do server cấp dạng orderId:storeId của đơn shop cuối trang trước; client gửi lại nguyên văn.
+    AdminDeliverySimulation.ShippingOrder:
+      type: object
+      required:
+        - orderId
+        - storeId
+        - orderCode
+        - storeOrderCode
+        - storeName
+        - recipientName
+        - shippedAt
+        - simulatedDeliveryAt
+        - itemCount
+        - total
+      properties:
+        orderId:
+          $ref: "#/components/schemas/AdminDeliverySimulation.EntityId"
+        storeId:
+          $ref: "#/components/schemas/AdminDeliverySimulation.EntityId"
+        orderCode:
+          type: string
+          nullable: true
+          description: Mã đơn chính hiển thị cho người mua; null với đơn cũ chưa cấp mã.
+        storeOrderCode:
+          type: string
+          nullable: true
+          description: Mã đơn shop (DS…); null với đơn cũ chưa cấp mã.
+        storeName:
+          type: string
+        recipientName:
+          type: string
+          description: Tên người nhận trên đơn.
+        shippedAt:
+          type: string
+          format: date-time
+          nullable: true
+          description: Thời điểm shop bàn giao vận chuyển (chuyển DangGiao); null với đơn cũ.
+        simulatedDeliveryAt:
+          type: string
+          format: date-time
+          nullable: true
+          description: Mốc hệ thống tự chuyển DaGiao (hanGiaoGiaLap); null với đơn cũ chưa có mốc.
+        itemCount:
+          type: integer
+          format: int32
+          description: Tổng số lượng sản phẩm của đơn shop.
+        total:
+          allOf:
+            - $ref: "#/components/schemas/AdminDeliverySimulation.Vnd"
+          description: Tổng phải trả của đơn shop = tiền hàng − giảm giá + phí giao.
+      description: Một đơn shop đang ở trạng thái DangGiao chờ giao xong giả lập.
+    AdminDeliverySimulation.SimulationStatus:
+      type: object
+      required:
+        - enabled
+      properties:
+        enabled:
+          type: boolean
+          description: true khi API đặt DELIVERY_SIMULATION_TOOLS=true; false thì danh sách và thao tác giao ngay trả 404.
+    AdminDeliverySimulation.Vnd:
+      type: string
+      pattern: ^(0|[1-9][0-9]{0,14})$
+      description: Số tiền VND nguyên, không âm, dạng chuỗi thập phân.
     AdminHomepage.CategoryInput:
       type: object
       required:

@@ -18,17 +18,25 @@ source:
 split:
   validation_ratio: 0.15
   test_ratio: 0.15
+# Model chốt từ notebook SageMaker (hybrid-run-config.json):
+# điểm = alpha × LightFM-WARP chuẩn hóa + (1 − alpha) × Popularity chuẩn hóa, alpha theo bucket
+# số positive của người mua (Very Low ≤ 2 < Low ≤ 5 < Medium ≤ 10 < High). Bucket không khai báo dùng unknown_alpha.
+# Image phải cài lightfm==1.17 (xem sagemaker/README.md).
 model:
-  name: als
-  # Ví dụ cấu hình cố định, không khẳng định đây là tham số tối ưu.
-  params: { factors: 32, regularization: 0.05, iterations: 30, alpha: 20 }
+  name: weighted_hybrid
+  params:
+    base: lightfm_warp
+    base_params:
+      { epochs: 40, learning_rate: 0.01, max_sampled: 20, no_components: 64 }
+    alpha_weights: { High: 0.7, Medium: 0.4, Low: 0.1 }
+    unknown_alpha: 0.0
 # Chỉ dùng danh sách này khi mode: search.
 search:
   - name: als
     params: { factors: 32, regularization: 0.05, iterations: 20, alpha: 10 }
 evaluation:
   ks: [5, 10, 20]
-  min_user_history: 5
+  min_user_history: 3
   min_item_users: 5
   max_users: 2000
   min_candidate_coverage: 0.0
@@ -38,4 +46,10 @@ resources:
   max_users: 1000000
   max_items: 200000
   max_nnz: 5000000
+# Bước batch khi model đạt ngưỡng: fit lại trên toàn cửa sổ, ghi training/candidates.json.gz
+# (ứng viên theo người mua và theo sản phẩm, điểm 0–1) và cập nhật <output_uri>/latest.json cho API.
+serving:
+  candidates_per_user: 50
+  candidates_per_product: 50
+  publish_latest: true
 output_uri: s3://example-recommendation-bucket/recommendation

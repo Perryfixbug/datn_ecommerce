@@ -5,7 +5,6 @@
  * OpenAPI spec version: 0.0.0
  */
 import type { BuyerAccountAddressId } from "./buyerAccountAddressId"
-import type { ShopReviewsOwnReview } from "./shopReviewsOwnReview"
 import type { ShopReviewsReviewableLine } from "./shopReviewsReviewableLine"
 
 /**
@@ -24,6 +23,4 @@ export interface ShopReviewsOrderReviewStatus {
   reviewDeadline: string | null
   /** Các dòng biến thể của đơn shop, theo variantId tăng dần. */
   lines: ShopReviewsReviewableLine[]
-  /** @nullable */
-  storeReview: ShopReviewsOwnReview | null
 }

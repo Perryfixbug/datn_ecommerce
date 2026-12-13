@@ -87,6 +87,7 @@ describe("nav-config", () => {
       "/stores",
       "/accounts",
       "/cases",
+      "/delivery-simulation",
       "/categories",
       "/homepage",
       "/analytics",

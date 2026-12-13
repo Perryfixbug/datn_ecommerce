@@ -3,7 +3,6 @@
 import { keepPreviousData } from "@tanstack/react-query"
 import {
   useShopProductReviewsListProductReviews,
-  useShopStoreReviewsListStoreReviews,
   type ShopProductReviewsListProductReviewsQueryResult,
 } from "@shared/api-client/shop"
 import { AnhaSelect } from "@shared/ui/components/anha-select"
@@ -27,23 +26,18 @@ import { engageField, formatDate, QueryStatus, Stars } from "./engage-ui"
 type ReviewPage = ShopProductReviewsListProductReviewsQueryResult
 type Review = ReviewPage["items"][number]
 
-export type ReviewTarget =
-  | { kind: "product"; productId: string }
-  | { kind: "store"; storeId: string }
-
 const PAGE_SIZE = 10
 
 /**
- * Khối đánh giá công khai: tóm tắt điểm, phân bố sao, lọc theo sao/ảnh và
- * danh sách phân trang theo cursor. Dùng chung cho đánh giá sản phẩm và cửa
- * hàng; chỉ hook ứng với `target` được bật.
+ * Khối đánh giá sản phẩm công khai: tóm tắt điểm, phân bố sao, lọc theo
+ * sao/ảnh và danh sách phân trang theo cursor.
  */
 export function ReviewsBoard({
   title,
-  target,
+  productId,
 }: {
   title: string
-  target: ReviewTarget
+  productId: string
 }) {
   const t = useTranslations("engage.reviews")
   const locale = useLocale()
@@ -59,29 +53,9 @@ export function ReviewsBoard({
     ...(rating ? { rating } : {}),
     ...(withImages ? { withImages: true } : {}),
   }
-  const productQuery = useShopProductReviewsListProductReviews(
-    target.kind === "product" ? target.productId : "",
-    params,
-    {
-      query: {
-        enabled: target.kind === "product",
-        retry: false,
-        placeholderData: keepPreviousData,
-      },
-    }
-  )
-  const storeQuery = useShopStoreReviewsListStoreReviews(
-    target.kind === "store" ? target.storeId : "",
-    params,
-    {
-      query: {
-        enabled: target.kind === "store",
-        retry: false,
-        placeholderData: keepPreviousData,
-      },
-    }
-  )
-  const query = target.kind === "product" ? productQuery : storeQuery
+  const query = useShopProductReviewsListProductReviews(productId, params, {
+    query: { retry: false, placeholderData: keepPreviousData },
+  })
   const page = query.data
   const summary = page?.summary
   const average = summary ? formatAverage(summary.average, locale) : null
@@ -255,8 +229,7 @@ function ReviewItem({ review, locale }: { review: Review; locale: string }) {
           <time dateTime={review.createdAt}>
             {formatDate(review.createdAt, locale)}
           </time>
-          {review.variantName &&
-            ` · ${t("variant", { name: review.variantName })}`}
+          {` · ${t("variant", { name: review.variantName })}`}
         </p>
         <p className="text-sm whitespace-pre-wrap">{review.content}</p>
         {review.imageUrls.length > 0 && (

@@ -337,6 +337,9 @@ def test_runner_local_only_real_training_and_snapshot_resume(fixture_data, tmp_p
     config["output_uri"] = "s3://example-bucket/recommendation"
 
     def extract(config, window_end, directory):
+        # Như extract_snapshot thật: config phải còn qua validate_config (hồi quy lỗi thêm run_id).
+        from furniture_recommendation.production.config import validate_config
+        validate_config(config)
         directory.mkdir(parents=True)
         catalog.to_parquet(directory / "catalog.parquet", index=False)
         events.to_parquet(directory / "interactions.parquet", index=False)

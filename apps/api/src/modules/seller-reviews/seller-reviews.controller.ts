@@ -41,7 +41,7 @@ type StoreParams = z.infer<typeof SellerStoreReviewsListSellerReviewsParams>
 type ReplyParams = z.infer<typeof SellerStoreReviewsReplyToReviewParams>
 type ReplyBody = z.infer<typeof SellerStoreReviewsReplyToReviewBody>
 
-/** S-032, S-033: đánh giá sản phẩm và cửa hàng của gian hàng thuộc người bán. */
+/** S-032, S-033: đánh giá sản phẩm của gian hàng thuộc người bán. */
 @Controller("seller/stores/:storeId/reviews")
 @UseGuards(AccessTokenGuard)
 export class SellerReviewsController {

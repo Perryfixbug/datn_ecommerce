@@ -11,7 +11,8 @@ submit_processing_job.py → Processing Job (image ECR)
   → Secrets Manager → RDS private / SELECT read-only
   → snapshot Parquet trong cửa sổ N ngày
   → train / validation → refit train + validation → test
-  → S3 runs/<job-name>/... → manifest.json cuối cùng
+  → (đạt ngưỡng) refit toàn cửa sổ → batch ứng viên + điểm 0–1
+  → S3 runs/<job-name>/... → manifest.json → latest.json
 ```
 
 `production/config.py` kiểm tra config; `data.py` đọc RDS; `training.py` train và
@@ -36,7 +37,47 @@ có thể dùng cùng bucket với kết quả nhưng phân quyền theo prefix.
 Mặc định `mode: fixed` train đúng model và tham số đã chọn. `mode: search` chỉ
 chạy các cấu hình liệt kê trong `search`, chọn theo validation rồi test cấu hình
 thắng. Không dùng test để chọn model. Có adapter cho popularity, item_cf, ALS,
-BPR và LightFM WARP/BPR. Chỉ model được chọn mới import thư viện tương ứng.
+BPR, LightFM WARP/BPR và `weighted_hybrid`. Chỉ model được chọn mới import thư viện tương ứng.
+
+## Model hybrid theo notebook
+
+Config mẫu dùng `weighted_hybrid`, chốt từ `hybrid-run-config.json` của notebook
+Amazon trên SageMaker:
+
+```text
+điểm = alpha × LightFM-WARP chuẩn hóa + (1 − alpha) × Popularity chuẩn hóa
+```
+
+- Cả hai điểm được chuẩn hóa min–max về `[0, 1]` trên toàn bộ candidate; vector
+  hằng thành 0. Popularity là số người mua có positive với sản phẩm trong dữ liệu fit.
+- `alpha` lấy theo bucket số positive của người mua trong dữ liệu fit:
+  Very Low ≤ 2 < Low ≤ 5 < Medium ≤ 10 < High. Mặc định High 0,7, Medium 0,4,
+  Low 0,1; bucket không khai báo (kể cả Very Low) dùng `unknown_alpha` = 0, tức chỉ
+  dùng Popularity. Người mua chưa có trong ma trận cũng chỉ nhận Popularity.
+- Tham số LightFM-WARP: `epochs` 40, `learning_rate` 0,01, `max_sampled` 20,
+  `no_components` 64. `base` có thể đổi sang `als`, `bpr`, `item_cf`, `lightfm_bpr`.
+- `min_user_history` 3 và `min_item_users` 5 theo `run-config.json` của notebook.
+
+## Bước batch tạo ứng viên cho API
+
+Khi `quality` là `eligible`, job fit lại cấu hình đã chọn trên toàn cửa sổ (kể cả
+phần test) và ghi:
+
+- `training/serving-model.joblib`: model dùng tạo ứng viên.
+- `training/candidates.json.gz`: JSON nén gzip, `schema_version` 1.
+  - `users`: `idNguoiMua` → tối đa `candidates_per_user` cặp `[idSanPham, điểm]`,
+    đã loại sản phẩm người mua từng mua hoặc đánh giá.
+  - `products`: `idSanPham` → tối đa `candidates_per_product` sản phẩm tương tự
+    theo cosine của biểu diễn item (LightFM item embedding với model mặc định).
+  - Mọi điểm thuộc `[0, 1]`: hybrid đã nằm trong khoảng này; điểm theo sản phẩm
+    được chuẩn hóa min–max theo từng sản phẩm.
+
+Runner nạp lại model và kiểm tra file ứng viên (schema, điểm, không gợi ý chính nó,
+ID thuộc catalog) trước khi công bố. Sau `manifest.json`, nếu
+`serving.publish_latest` bật, runner ghi `<output_uri>/latest.json` gồm `run_id`,
+`window_end`, `candidates_key`, `size`, `sha256`. Run có `window_end` cũ hơn con
+trỏ hiện tại không ghi đè. API chỉ cần đọc `latest.json` rồi tải `candidates_key`;
+run `rejected` hoặc `insufficient_data` không đổi con trỏ.
 
 ## Quy tắc dữ liệu
 
@@ -104,7 +145,9 @@ không phải lock đầy đủ mọi dependency bắc cầu. Môi trường loc
 2; không dùng `uv sync` của môi trường nghiên cứu để dựng image production.
 Nếu chọn LightFM, bên build cần compiler C và cài `lightfm==1.17` trong môi trường
 NumPy 1.26 đã pin, sau đó kiểm thử image. Không tự bỏ model khi thiếu thư viện.
-Image mặc định không cài LightFM để tránh buộc mọi job phải có compiler.
+Image mặc định không cài LightFM để tránh buộc mọi job phải có compiler. Config
+mẫu hiện dùng `weighted_hybrid` với nền `lightfm_warp`, nên image chạy config này
+bắt buộc có LightFM; thiếu thư viện thì job dừng ở bước train, không tự đổi model.
 
 Nếu đã chọn LightFM, sau khi image có compiler C và dependencies trong file trên,
 bên build có thể cài thêm như sau (thực hiện khi build, không trong Processing Job):
@@ -113,6 +156,24 @@ bên build có thể cài thêm như sau (thực hiện khi build, không trong 
 python -m pip install setuptools==69.5.1 wheel==0.45.1
 python -m pip install --no-build-isolation lightfm==1.17
 ```
+
+### Chạy code mới mà không build lại image
+
+Khi chưa build được image mới (máy không có Docker, user gửi job không có quyền ECR),
+dùng `sagemaker/runtime/bundle.py` với image đang có trên ECR:
+
+```sh
+python ml/sagemaker/runtime/bundle.py build-wheel --infra ml/configs/sagemaker.yaml   # job không VPC, biên dịch wheel LightFM
+python ml/sagemaker/runtime/bundle.py status --infra ml/configs/sagemaker.yaml --job-name <tên>
+python ml/sagemaker/runtime/bundle.py upload-code --infra ml/configs/sagemaker.yaml   # in code_uri
+```
+
+Ghi `code_uri` vào sagemaker.yaml. Khi có `code_uri`, job train gắn thêm input
+`/opt/ml/processing/input/code` và chạy `bootstrap.sh`: cài LightFM từ wheel (không cần
+internet trong VPC) rồi chạy source đi kèm, ưu tiên hơn source cũ trong image. Mỗi lần
+sửa code phải chạy lại `upload-code` (prefix theo hash nội dung) và dùng request-id mới.
+Wheel build bằng `pip wheel` trên đúng image nên khớp Python 3.11 và NumPy 1.26.4.
+Trong container SageMaker, `/tmp` không cho user `_apt` ghi; script build cho apt chạy bằng root.
 
 Job được submit với entrypoint:
 
@@ -171,9 +232,12 @@ runs/<job-name>/
     source-manifest.json
     snapshot-manifest.json
   training/
-    model.joblib                # nếu đủ dữ liệu để fit
+    model.joblib                # nếu đủ dữ liệu để fit (model đã đánh giá trên test)
     training-report.json
+    serving-model.joblib        # chỉ khi eligible: fit lại trên toàn cửa sổ
+    candidates.json.gz          # chỉ khi eligible: ứng viên + điểm 0–1 cho API
   manifest.json                 # công bố cuối cùng
+latest.json                     # ở <output_uri>, trỏ tới candidates của run eligible mới nhất
 ```
 
 `model.joblib` chứa model, mapping user/item và history cần để loại sản phẩm đã

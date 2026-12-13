@@ -153,6 +153,26 @@ def test_idempotency_normalization_and_payload(setup):
     assert json.loads(s3.objects["control", key]) == validate_config(config)
 
 
+def test_code_uri_runs_bootstrap_with_extra_input(setup):
+    service, config, s3, sm = setup
+    infra = dict(service.infra, code_uri="s3://control/control/runtime/code/abc123/")
+    service = RetrainService(infra, s3_client=s3, sagemaker_client=sm)
+    job = service.start_retrain("bundle", config, END)
+    payload = sm.creates[-1]
+    assert payload["AppSpecification"]["ContainerEntrypoint"] == ["sh", "/opt/ml/processing/input/code/bootstrap.sh"]
+    assert payload["AppSpecification"]["ContainerArguments"][-3:] == [job, "--window-end", END]
+    code = payload["ProcessingInputs"][-1]
+    assert code["InputName"] == "code" and code["S3Input"]["S3Uri"] == infra["code_uri"]
+    assert code["S3Input"]["LocalPath"] == "/opt/ml/processing/input/code"
+
+
+@pytest.mark.parametrize("uri", ["s3://other/control/runtime/code/x/", "s3://control/control/requests/x/", "https://x"])
+def test_code_uri_must_stay_in_runtime_prefix(setup, uri):
+    service, _, s3, sm = setup
+    with pytest.raises(ValueError):
+        RetrainService(dict(service.infra, code_uri=uri), s3_client=s3, sagemaker_client=sm)
+
+
 def test_request_write_failure_identifies_step_without_leaking_sdk_message(setup):
     service, config, s3, sm = setup
     s3.put_error = AwsError("AccessDenied", "private-value")

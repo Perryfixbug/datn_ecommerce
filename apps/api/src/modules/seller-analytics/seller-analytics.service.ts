@@ -332,38 +332,34 @@ export class SellerAnalyticsService {
     for (const row of current)
       if (row.trangThaiDon in byStatus)
         byStatus[row.trangThaiDon as OrderStatus]++
-    const [pending, preparing, returns, reviews, storeReviews, unread] =
-      await Promise.all([
-        // Shop không thấy đơn QR chưa thanh toán (R-20).
-        tx.donHangRieng.count({
-          where: {
-            idCuaHang: store,
-            trangThaiDon: "ChoXacNhan",
-            OR: [
-              { donHang: { phuongThuc: { not: "QR" } } },
-              { donHang: { trangThai: "ThanhCong" } },
-            ],
-          },
-        }),
-        tx.donHangRieng.count({
-          where: { idCuaHang: store, trangThaiDon: "DangChuanBi" },
-        }),
-        tx.hoanHang.count({
-          where: {
-            idCuaHang: store,
-            trangThai: { in: ["ChoNguoiBan", "DangGuiTra"] },
-          },
-        }),
-        tx.danhGia.count({ where: { idCuaHang: store, phanHoiShop: null } }),
-        tx.danhGiaCuaHang.count({
-          where: { idCuaHang: store, phanHoiShop: null },
-        }),
-        tx.tinNhan.findMany({
-          where: { idCuaHang: store, benGui: "NguoiMua", daDoc: false },
-          select: { idNguoiMua: true },
-          distinct: ["idNguoiMua"],
-        }),
-      ])
+    const [pending, preparing, returns, reviews, unread] = await Promise.all([
+      // Shop không thấy đơn QR chưa thanh toán (R-20).
+      tx.donHangRieng.count({
+        where: {
+          idCuaHang: store,
+          trangThaiDon: "ChoXacNhan",
+          OR: [
+            { donHang: { phuongThuc: { not: "QR" } } },
+            { donHang: { trangThai: "ThanhCong" } },
+          ],
+        },
+      }),
+      tx.donHangRieng.count({
+        where: { idCuaHang: store, trangThaiDon: "DangChuanBi" },
+      }),
+      tx.hoanHang.count({
+        where: {
+          idCuaHang: store,
+          trangThai: { in: ["ChoNguoiBan", "DangGuiTra"] },
+        },
+      }),
+      tx.danhGia.count({ where: { idCuaHang: store, phanHoiShop: null } }),
+      tx.tinNhan.findMany({
+        where: { idCuaHang: store, benGui: "NguoiMua", daDoc: false },
+        select: { idNguoiMua: true },
+        distinct: ["idNguoiMua"],
+      }),
+    ])
     return {
       ...periodRange(period),
       totalOrders: current.length,
@@ -373,7 +369,7 @@ export class SellerAnalyticsService {
         pendingConfirmation: pending,
         preparing,
         pendingReturns: returns,
-        unansweredReviews: reviews + storeReviews,
+        unansweredReviews: reviews,
         unreadConversations: new Set(unread.map((row) => row.idNguoiMua)).size,
         asOf: now.toISOString(),
       },

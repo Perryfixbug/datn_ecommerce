@@ -163,7 +163,7 @@
       "deliveredBody": "If you neither confirm nor request a return within the allowed period after delivery, the order will automatically move to Received.",
       "actions": {
         "cancel": "Cancel order",
-        "confirmReceipt": "Confirm receipt",
+        "confirmReceipt": "Order received",
         "requestReturn": "Request return",
         "markReturnShipped": "Return shipped"
       },

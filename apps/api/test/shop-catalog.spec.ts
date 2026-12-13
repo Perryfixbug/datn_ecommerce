@@ -32,6 +32,7 @@ import {
   PublicStoresController,
   ShopHomepageController,
 } from "../src/modules/shop-catalog/shop-catalog.controller.js"
+import { RecommendationCandidatesService } from "../src/modules/shop-catalog/recommendation-candidates.service.js"
 import { RecommendationService } from "../src/modules/shop-catalog/recommendation.service.js"
 import { ShopCatalogService } from "../src/modules/shop-catalog/shop-catalog.service.js"
 
@@ -270,14 +271,12 @@ const shopCategories = [
   },
 ]
 // Đánh giá lưu theo biến thể (R-25); biến thể đã xóa vẫn tính vào sản phẩm.
+// Điểm gian hàng tổng hợp từ đánh giá sản phẩm của gian hàng (không có đánh giá cửa hàng);
+// biến thể 1999n thuộc sản phẩm khác của gian hàng 10, không nằm trong dữ liệu catalog.
 const reviews = [
-  { idBienThe: 1000n, soSao: 5 },
-  { idBienThe: 1009n, soSao: 4 },
-]
-const storeReviews = [
-  { idCuaHang: 10n, soSao: 5 },
-  { idCuaHang: 10n, soSao: 4 },
-  { idCuaHang: 10n, soSao: 4 },
+  { idBienThe: 1000n, idCuaHang: 10n, soSao: 5 },
+  { idBienThe: 1009n, idCuaHang: 10n, soSao: 4 },
+  { idBienThe: 1999n, idCuaHang: 10n, soSao: 4 },
 ]
 const message = (benGui: string, tuDong = false) => ({ benGui, tuDong })
 const conversations = [
@@ -441,10 +440,6 @@ describe("Shop API catalog công khai", () => {
       groupBy: async (args: { by: string[]; where: Row }) =>
         groupBy(reviews, args),
     },
-    danhGiaCuaHang: {
-      groupBy: async (args: { by: string[]; where: Row }) =>
-        groupBy(storeReviews, args),
-    },
     cuocTroChuyen: {
       groupBy: async (args: { by: string[]; where: Row }) =>
         groupBy(conversations, args),
@@ -479,6 +474,8 @@ describe("Shop API catalog công khai", () => {
       providers: [
         ShopCatalogService,
         RecommendationService,
+        // Không có RECOMMENDATION_S3_URI: không đọc S3, xếp hạng giữ logic hiện tại.
+        RecommendationCandidatesService,
         PublicStoreService,
         PublicHomepageService,
         PublicCatalogPolicy,

@@ -14,7 +14,7 @@ Dữ liệu Amazon ──import──▶ PostgreSQL ◀──ghi── Storefron
      GET /api/v1/products/recommendations ──▶ trang chủ, sản phẩm, giỏ hàng
 ```
 
-Toàn bộ việc tính điểm chạy trong API NestJS, không gọi dịch vụ ngoài. Mô hình offline trên SageMaker chỉ dùng để đánh giá thuật toán (bước 8), không nằm trên đường phục vụ request.
+Việc tính điểm chạy trong API NestJS. Pipeline SageMaker (`ml/`, model `weighted_hybrid`) tính trước ứng viên kèm điểm 0–1 và lưu trên S3; API nạp định kỳ (biến `RECOMMENDATION_S3_URI`) rồi trộn 0,6·điểm model + 0,4·điểm API. Request không gọi SageMaker; thiếu cấu hình hoặc S3 lỗi thì API dùng hoàn toàn logic hiện tại. Công thức xem [C-013](../api/shop/C013-get-recommendations.md).
 
 ## Bước 1. Chuẩn bị dữ liệu
 

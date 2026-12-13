@@ -12,7 +12,6 @@ import {
   AnhaStorefront,
   ProductListSection,
 } from "@/components/anha-storefront"
-import { StoreReviewsSection } from "@/components/engage/store-reviews-section"
 import { searchActionFor } from "@/components/shop/shop-helpers"
 import { ShopProductFeed } from "@/components/shop/shop-product-feed"
 import {
@@ -263,9 +262,6 @@ export default async function StorePage({
             )}
           </div>
         </div>
-      </section>
-      <section className="anha-shop-width mt-12">
-        <StoreReviewsSection storeId={data.storeId} />
       </section>
     </AnhaStorefront>
   )
