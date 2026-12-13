@@ -971,6 +971,175 @@ export const CategoriesDeleteAdminCategoryResponse = zod.object({
     .regex(categoriesDeleteAdminCategoryResponseCategoryIdRegExp),
 })
 
+/**
+ * Đơn shop đang DangGiao, mới nhất trước (orderId, storeId giảm dần). Tắt công cụ: 404.
+ */
+export const deliverySimulationListShippingOrdersQueryCursorRegExp = new RegExp(
+  "^[1-9][0-9]{0,18}:[1-9][0-9]{0,18}$"
+)
+export const deliverySimulationListShippingOrdersQueryLimitDefault = 20
+export const deliverySimulationListShippingOrdersQueryLimitMax = 100
+
+export const deliverySimulationListShippingOrdersQueryQMax = 30
+
+export const DeliverySimulationListShippingOrdersQueryParams = zod.object({
+  cursor: zod
+    .string()
+    .regex(deliverySimulationListShippingOrdersQueryCursorRegExp)
+    .optional(),
+  limit: zod
+    .number()
+    .min(1)
+    .max(deliverySimulationListShippingOrdersQueryLimitMax)
+    .default(deliverySimulationListShippingOrdersQueryLimitDefault),
+  q: zod
+    .string()
+    .min(1)
+    .max(deliverySimulationListShippingOrdersQueryQMax)
+    .optional()
+    .describe(
+      "Tìm theo mã đơn (DH…) hoặc mã đơn shop (DS…), không phân biệt hoa thường, khớp một phần."
+    ),
+})
+
+export const deliverySimulationListShippingOrdersResponseItemsItemOrderIdRegExp =
+  new RegExp("^[1-9][0-9]{0,18}$")
+export const deliverySimulationListShippingOrdersResponseItemsItemStoreIdRegExp =
+  new RegExp("^[1-9][0-9]{0,18}$")
+export const deliverySimulationListShippingOrdersResponseItemsItemTotalOneRegExp =
+  new RegExp("^(0|[1-9][0-9]{0,14})$")
+
+export const DeliverySimulationListShippingOrdersResponse = zod.object({
+  nextCursor: zod.string().nullable(),
+  total: zod.number(),
+  items: zod.array(
+    zod
+      .object({
+        orderId: zod
+          .string()
+          .regex(
+            deliverySimulationListShippingOrdersResponseItemsItemOrderIdRegExp
+          )
+          .describe(
+            "ID bigint dương PostgreSQL truyền qua HTTP dạng chuỗi thập phân."
+          ),
+        storeId: zod
+          .string()
+          .regex(
+            deliverySimulationListShippingOrdersResponseItemsItemStoreIdRegExp
+          )
+          .describe(
+            "ID bigint dương PostgreSQL truyền qua HTTP dạng chuỗi thập phân."
+          ),
+        orderCode: zod
+          .string()
+          .nullable()
+          .describe(
+            "Mã đơn chính hiển thị cho người mua; null với đơn cũ chưa cấp mã."
+          ),
+        storeOrderCode: zod
+          .string()
+          .nullable()
+          .describe("Mã đơn shop (DS…); null với đơn cũ chưa cấp mã."),
+        storeName: zod.string(),
+        recipientName: zod.string().describe("Tên người nhận trên đơn."),
+        shippedAt: zod.iso
+          .datetime({ offset: true })
+          .nullable()
+          .describe(
+            "Thời điểm shop bàn giao vận chuyển (chuyển DangGiao); null với đơn cũ."
+          ),
+        simulatedDeliveryAt: zod.iso
+          .datetime({ offset: true })
+          .nullable()
+          .describe(
+            "Mốc hệ thống tự chuyển DaGiao (hanGiaoGiaLap); null với đơn cũ chưa có mốc."
+          ),
+        itemCount: zod
+          .number()
+          .describe("Tổng số lượng sản phẩm của đơn shop."),
+        total: zod
+          .string()
+          .regex(
+            deliverySimulationListShippingOrdersResponseItemsItemTotalOneRegExp
+          )
+          .describe("Số tiền VND nguyên, không âm, dạng chuỗi thập phân.")
+          .describe(
+            "Tổng phải trả của đơn shop = tiền hàng − giảm giá + phí giao."
+          ),
+      })
+      .describe(
+        "Một đơn shop đang ở trạng thái DangGiao chờ giao xong giả lập."
+      )
+  ),
+})
+
+/**
+ * Giao ngay một đơn shop DangGiao → DaGiao dùng chung luồng giả lập tự động (sự kiện DaGiao, thông báo người mua, hạn nhận hàng 7 ngày). Không tồn tại hoặc tắt công cụ: 404; không còn DangGiao (kể cả gọi lặp): 409 ORDER_STATUS_CONFLICT.
+ */
+export const deliverySimulationDeliverShippingOrderPathOrderIdRegExp =
+  new RegExp("^[1-9][0-9]{0,18}$")
+export const deliverySimulationDeliverShippingOrderPathStoreIdRegExp =
+  new RegExp("^[1-9][0-9]{0,18}$")
+
+export const DeliverySimulationDeliverShippingOrderParams = zod.object({
+  orderId: zod
+    .string()
+    .regex(deliverySimulationDeliverShippingOrderPathOrderIdRegExp),
+  storeId: zod
+    .string()
+    .regex(deliverySimulationDeliverShippingOrderPathStoreIdRegExp),
+})
+
+export const deliverySimulationDeliverShippingOrderResponseOrderIdRegExp =
+  new RegExp("^[1-9][0-9]{0,18}$")
+export const deliverySimulationDeliverShippingOrderResponseStoreIdRegExp =
+  new RegExp("^[1-9][0-9]{0,18}$")
+
+export const DeliverySimulationDeliverShippingOrderResponse = zod
+  .object({
+    orderId: zod
+      .string()
+      .regex(deliverySimulationDeliverShippingOrderResponseOrderIdRegExp)
+      .describe(
+        "ID bigint dương PostgreSQL truyền qua HTTP dạng chuỗi thập phân."
+      ),
+    storeId: zod
+      .string()
+      .regex(deliverySimulationDeliverShippingOrderResponseStoreIdRegExp)
+      .describe(
+        "ID bigint dương PostgreSQL truyền qua HTTP dạng chuỗi thập phân."
+      ),
+    storeOrderCode: zod.string().nullable(),
+    status: zod.enum(["DaGiao"]),
+    deliveredAt: zod.iso
+      .datetime({ offset: true })
+      .describe(
+        "Thời điểm giao xong ghi vào đơn: lúc gọi, hoặc mốc giả lập nếu mốc đã qua."
+      ),
+    receiptDeadlineAt: zod.iso
+      .datetime({ offset: true })
+      .describe(
+        "Hạn người mua xác nhận\/yêu cầu hoàn = deliveredAt + 7 ngày; quá hạn hệ thống tự chuyển DaNhan."
+      ),
+  })
+  .describe(
+    "Kết quả giao ngay: đơn shop đã chuyển DaGiao theo đúng luồng giả lập tự động."
+  )
+
+/**
+ * Trạng thái bật/tắt công cụ (DELIVERY_SIMULATION_TOOLS). Luôn trả lời cho nhân viên QuanTriVien/NhanVienVanHanh để màn hình hiển thị thông báo khi tắt.
+ */
+export const DeliverySimulationGetDeliverySimulationStatusResponse = zod.object(
+  {
+    enabled: zod
+      .boolean()
+      .describe(
+        "true khi API đặt DELIVERY_SIMULATION_TOOLS=true; false thì danh sách và thao tác giao ngay trả 404."
+      ),
+  }
+)
+
 export const homepageGetHomepageResponseVersionMin = 0
 export const homepageGetHomepageResponseVersionMax = 2147483646
 

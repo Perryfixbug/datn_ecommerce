@@ -7,6 +7,7 @@ import {
   House,
   Image,
   Store,
+  Truck,
   Users,
   type LucideIcon,
 } from "lucide-react"
@@ -23,6 +24,7 @@ type NavItem = {
     | "stores"
     | "accounts"
     | "cases"
+    | "deliverySimulation"
     | "categories"
     | "homepage"
     | "analytics"
@@ -49,6 +51,12 @@ export const NAV_GROUPS: NavGroup[] = [
       { key: "stores", href: "/stores", icon: Store, badge: "pendingStores" },
       { key: "accounts", href: "/accounts", icon: Users },
       { key: "cases", href: "/cases", icon: Flag, badge: "openCases" },
+      // Công cụ demo/QA; API trả 404 khi DELIVERY_SIMULATION_TOOLS chưa bật.
+      {
+        key: "deliverySimulation",
+        href: "/delivery-simulation",
+        icon: Truck,
+      },
     ],
   },
   {

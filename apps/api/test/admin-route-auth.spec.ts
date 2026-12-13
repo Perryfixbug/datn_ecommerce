@@ -72,8 +72,9 @@ it("mọi route quản trị đã đăng ký đều yêu cầu access token trư
       }
     }
     // 43 route sau khi gỡ duyệt/từ chối sản phẩm thủ công (R-08, A-015/A-016),
-    // thêm POST /admin/uploads/signature.
-    expect(checked).toHaveLength(47)
+    // thêm POST /admin/uploads/signature và 3 route giả lập giao hàng
+    // (status, danh sách đơn đang giao, giao ngay).
+    expect(checked).toHaveLength(50)
   } finally {
     await app.close()
   }
