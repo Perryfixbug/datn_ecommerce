@@ -35,7 +35,7 @@ type SimulationStatus = z.infer<
 >
 
 /** Biến môi trường bật công cụ; chỉ đúng chuỗi "true" mới bật. */
-export const DELIVERY_SIMULATION_ENV = "DELIVERY_SIMULATION_TOOLS"
+const DELIVERY_SIMULATION_ENV = "DELIVERY_SIMULATION_TOOLS"
 
 const shippingSelect = {
   idDonHang: true,

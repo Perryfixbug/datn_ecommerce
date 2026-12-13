@@ -26,9 +26,7 @@ type CandidatesFile = {
 
 /** Đọc toàn bộ object S3 vào bộ nhớ; test thay bằng bản giả qua token này. */
 export type ObjectReader = (bucket: string, key: string) => Promise<Buffer>
-export const RECOMMENDATION_OBJECT_READER = Symbol(
-  "RECOMMENDATION_OBJECT_READER"
-)
+const RECOMMENDATION_OBJECT_READER = Symbol("RECOMMENDATION_OBJECT_READER")
 
 function s3Reader(region: string | undefined): ObjectReader {
   const client = new S3Client({ region })
