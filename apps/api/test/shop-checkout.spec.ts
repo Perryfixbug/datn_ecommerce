@@ -290,6 +290,49 @@ describe("API checkout người mua (C-030–C-037)", () => {
     ])
   })
 
+  it("VNPay: vnp_Amount gồm phí giao GHN theo địa chỉ đã đổi trước khi đặt", async () => {
+    // Hai địa chỉ riêng của test để phí không lấy từ cache của test khác.
+    for (const [idDiaChi, detail] of [
+      [24n, "Số 24"],
+      [25n, "Số 25"],
+    ] as const)
+      fake.table("diaChi").push({
+        idDiaChi,
+        idNguoiMua: BUYER_A,
+        nguoiNhan: "Người A",
+        soDienThoai: "0900000001",
+        tinh: "Thành phố Hà Nội",
+        xa: "Phường Hoàn Kiếm",
+        diaChiChiTiet: detail,
+      })
+    ghn.state.fee = 30000
+    const { body: quote } = await preview({
+      buyNow: { productId: "100", variantId: "1000", quantity: 1 },
+      addressId: "24",
+    }).expect(200)
+    expect(quote).toMatchObject({ shippingFee: "30000", total: "130000" })
+
+    ghn.state.fee = 45000
+    const moved = await http()
+      .patch(`/api/v1/checkout/${quote.checkoutId}/address`)
+      .set("Authorization", tokens.get(BUYER_A)!)
+      .send({ addressId: "25" })
+      .expect(200)
+    expect(moved.body).toMatchObject({ shippingFee: "45000", total: "145000" })
+
+    const placed = await place(
+      { checkoutId: quote.checkoutId, paymentMethod: "QR" },
+      "key-ship-qr-aaaaaaaa"
+    ).expect(201)
+    expect(placed.body.total).toBe("145000")
+    const query = Object.fromEntries(
+      new URL(placed.body.paymentUrl).searchParams
+    )
+    expect(query.vnp_Amount).toBe("14500000")
+    expect(vnpayVerify(query, VNPAY_SECRET)).toBe(true)
+    expect(String(fake.table("donHang")[0]!.soTien)).toBe("145000")
+  })
+
   it("GHN lỗi hoặc không khớp địa chỉ: 503 SHIPPING_UNAVAILABLE, không có báo giá", async () => {
     ghn.state.fail = 500
     const failed = await preview(

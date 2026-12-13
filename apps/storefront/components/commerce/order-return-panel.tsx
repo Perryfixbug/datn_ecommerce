@@ -10,7 +10,7 @@ import {
 } from "@shared/api-client/shop"
 import { useQueryClient } from "@tanstack/react-query"
 import { useTranslations } from "next-intl"
-import { useState, type FormEvent } from "react"
+import { useRef, useState, type FormEvent } from "react"
 import { toast } from "sonner"
 
 import { LocalizedMediaGallery } from "@/components/media/localized-media-gallery"
@@ -77,7 +77,7 @@ export function OrderReturnPanel({
       )}
       {item && <ReturnBody item={item} />}
       {/* Phiếu vừa chuyển DangGuiTra thì ẩn form ngay, không chờ tải lại đơn. */}
-      {item && canShip && item.status === "ChoGuiTra" && (
+      {item && canShip && awaitsShipment(item) && (
         <ShipmentForm
           orderId={orderId}
           storeId={storeId}
@@ -86,6 +86,18 @@ export function OrderReturnPanel({
         />
       )}
     </section>
+  )
+}
+
+/**
+ * Chỉ mở form khi phiếu chờ gửi trả và chưa ghi nhận lần gửi nào: đã có thời
+ * điểm gửi hoặc mã vận đơn thì mã chỉ hiển thị dạng chỉ đọc.
+ */
+function awaitsShipment(item: ReturnDetail) {
+  return (
+    item.status === "ChoGuiTra" &&
+    !item.shippedBackAt &&
+    !item.returnTrackingCode
   )
 }
 
@@ -264,15 +276,16 @@ function ShipmentForm({
   const client = useQueryClient()
   const [code, setCode] = useState("")
   const [invalid, setInvalid] = useState(false)
+  // Khóa đồng bộ chống bấm/Enter liên tiếp trước khi isPending kịp render lại.
+  const submitting = useRef(false)
+  const returnKey = getBuyerOrdersGetBuyerReturnQueryKey(orderId, storeId)
   const ship = useBuyerOrdersMarkBuyerReturnShipped({
     mutation: {
       onSuccess: async (detail) => {
-        client.setQueryData(
-          getBuyerOrdersGetBuyerReturnQueryKey(orderId, storeId),
-          detail
-        )
+        client.setQueryData(returnKey, detail)
         toast.success(t("returns.shipped"))
         await Promise.all([
+          client.invalidateQueries({ queryKey: returnKey }),
           client.invalidateQueries({
             queryKey: getBuyerOrdersGetBuyerOrderQueryKey(orderId, storeId),
           }),
@@ -284,19 +297,28 @@ function ShipmentForm({
           }),
         ])
       },
-      onError: (error) =>
+      onError: (error) => {
+        // Lỗi thì mở khóa để người mua sửa mã và gửi lại.
+        submitting.current = false
         toast.error(
           failureText(readFailure(error), (key) => t(`common.${key}`))
-        ),
+        )
+      },
     },
   })
 
   function submit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault()
+    if (submitting.current || ship.isPending || ship.isSuccess) return
     const body = returnShipmentBody(code)
     setInvalid(!body.ok)
-    if (body.ok) ship.mutate({ orderId, storeId, data: body.data })
+    if (!body.ok) return
+    submitting.current = true
+    ship.mutate({ orderId, storeId, data: body.data })
   }
+
+  // Đã gửi thành công thì đóng form; mã vận đơn hiển thị chỉ đọc ở phần thông tin.
+  if (ship.isSuccess) return null
 
   return (
     <form
@@ -330,7 +352,12 @@ function ShipmentForm({
           }}
           className="h-10 min-w-0 flex-1 rounded-sm border border-[#d8ccbe] bg-[#fbf8f3] px-3 text-sm placeholder:text-[#9a948c]"
         />
-        <button disabled={ship.isPending} className={`${pillButton} h-10`}>
+        <button
+          type="submit"
+          disabled={ship.isPending}
+          aria-busy={ship.isPending || undefined}
+          className={`${pillButton} h-10`}
+        >
           {ship.isPending ? t("returns.shipping") : t("returns.markShipped")}
         </button>
       </div>

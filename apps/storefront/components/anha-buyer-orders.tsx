@@ -184,6 +184,7 @@ function OrderCard({
                   time: formatDateTime(order.latestEvent.occurredAt),
                 })}
             </span>
+            {canConfirmFromList(order) && <ListReceiptAction order={order} />}
             <Link
               className="ml-auto inline-flex items-center gap-1 font-semibold text-[#252821] hover:text-[#247456]"
               href={orderPath(order.storeOrderCode)}
@@ -195,6 +196,68 @@ function OrderCard({
         </>
       )}
     </article>
+  )
+}
+
+/**
+ * Danh sách đã áp mốc tự động trước khi đọc (đơn quá hạn đã tự Đã nhận), nên đơn
+ * DaGiao chưa có phiếu hoàn vẫn trong hạn xác nhận Đã nhận (C-041, R-19).
+ */
+function canConfirmFromList(order: BuyerOrderSummary) {
+  return order.status === "DaGiao" && !order.returnStatus
+}
+
+/** Nút Đã nhận hàng ngay trên thẻ đơn DaGiao; server vẫn kiểm tra lại khi ghi. */
+function ListReceiptAction({ order }: { order: BuyerOrderSummary }) {
+  const t = useTranslations("commerce")
+  const errorText = useErrorText()
+  const client = useQueryClient()
+  const [open, setOpen] = useState(false)
+  const receipt = useBuyerOrdersConfirmBuyerOrderReceipt({
+    mutation: {
+      onSuccess: async (detail) => {
+        setOpen(false)
+        toast.success(t("detail.received"))
+        client.setQueryData(
+          getBuyerOrdersGetBuyerOrderByCodeQueryKey(order.storeOrderCode),
+          detail
+        )
+        await Promise.all([
+          client.invalidateQueries({
+            queryKey: getBuyerOrdersListBuyerOrdersQueryKey(),
+          }),
+          client.invalidateQueries({
+            queryKey: getBuyerWalletGetSummaryQueryKey(),
+          }),
+        ])
+      },
+    },
+  })
+  return (
+    <>
+      <button
+        type="button"
+        disabled={receipt.isPending}
+        onClick={() => {
+          receipt.reset()
+          setOpen(true)
+        }}
+        className={`${pillButton} h-8 px-4`}
+      >
+        {t("detail.actions.confirmReceipt")}
+      </button>
+      <OrderActionDialog
+        action={open ? "confirmReceipt" : undefined}
+        storeOrderCode={order.storeOrderCode}
+        storeName={order.storeName}
+        pending={receipt.isPending}
+        error={receipt.isError ? errorText(receipt.error) : undefined}
+        onClose={() => setOpen(false)}
+        onConfirm={() =>
+          receipt.mutate({ orderId: order.orderId, storeId: order.storeId })
+        }
+      />
+    </>
   )
 }
 

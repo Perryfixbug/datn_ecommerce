@@ -4,6 +4,7 @@ import {
   Injectable,
   NotFoundException,
 } from "@nestjs/common"
+import { ConfigService } from "@nestjs/config"
 import type { z } from "zod"
 import type {
   SellerOrdersListSellerOrdersQueryParams,
@@ -26,6 +27,7 @@ import {
 import {
   DAY_MS,
   addMs,
+  parseDeliveryWindow,
   simulatedDeliveryAt,
   vietnamDate,
 } from "../shop-orders/order-transitions.js"
@@ -96,7 +98,8 @@ export class SellerOrdersService {
     private readonly db: PrismaService,
     private readonly lifecycle: OrderLifecycleService,
     private readonly notifications: NotificationWriter,
-    private readonly media: MediaService
+    private readonly media: MediaService,
+    private readonly config: ConfigService
   ) {}
 
   /** Gian hàng phải thuộc người bán; không thuộc trả 404 để tránh dò ID. */
@@ -336,7 +339,8 @@ export class SellerOrdersService {
   /**
    * S-028: DangChuanBi → DangGiao, mã vận đơn tùy chọn (R-13). Gọi lặp khi đã DangGiao
    * chỉ ghi mã vận đơn nếu trước đó trống. Giả lập giao: bốc mốc giao xong ngẫu nhiên
-   * 2–5 ngày sau bàn giao; tới mốc đơn tự chuyển DaGiao (xem dueTimers).
+   * 2–5 ngày sau bàn giao (môi trường kiểm thử rút ngắn bằng SIMULATED_DELIVERY_MINUTES);
+   * tới mốc đơn tự chuyển DaGiao khi đơn được đọc lại (xem dueTimers).
    */
   async ship(
     seller: bigint,
@@ -362,7 +366,13 @@ export class SellerOrdersService {
         )
       if (!current.store.active)
         conflict("STORE_NOT_ACTIVE", "Gian hàng không ở trạng thái hoạt động")
-      const deliveryDueAt = simulatedDeliveryAt(now)
+      const deliveryDueAt = simulatedDeliveryAt(
+        now,
+        Math.random,
+        parseDeliveryWindow(
+          this.config.get<string>("SIMULATED_DELIVERY_MINUTES")
+        )
+      )
       const updated = await tx.donHangRieng.updateMany({
         where: { ...key, trangThaiDon: "DangChuanBi" },
         data: {
