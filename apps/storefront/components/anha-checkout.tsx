@@ -148,13 +148,14 @@ function CheckoutFlow({ source }: { source: CheckoutSource | null }) {
   const defaultAddressId =
     book.find((item) => item.isDefault)?.addressId ?? book[0]?.addressId
 
-  // Lấy báo giá đầu tiên ngay khi biết địa chỉ mặc định để vào bước Voucher.
+  // Lấy báo giá đầu tiên để vào bước Voucher, kể cả khi chưa có địa chỉ: khi đó
+  // báo giá chỉ gồm tiền hàng và giảm giá, phí giao để "Chưa tính".
   const autoPreview = Boolean(
-    source && !quote && defaultAddressId && preview.isIdle
+    source && !quote && addresses.isSuccess && preview.isIdle
   )
   const runPreview = preview.mutate
   useEffect(() => {
-    if (autoPreview && source && defaultAddressId)
+    if (autoPreview && source)
       runPreview({ data: previewBody(source, defaultAddressId) })
   }, [autoPreview, source, defaultAddressId, runPreview])
 
@@ -166,7 +167,7 @@ function CheckoutFlow({ source }: { source: CheckoutSource | null }) {
     place.isPending
 
   /** Báo giá hết hạn (409 CHECKOUT_EXPIRED): tính lại với cùng nguồn và địa chỉ. */
-  function repreview(addressId: string, then?: () => void) {
+  function repreview(addressId: string | undefined, then?: () => void) {
     if (!source) return
     setNotice(t("checkout.expired"))
     preview.mutate(
@@ -177,19 +178,19 @@ function CheckoutFlow({ source }: { source: CheckoutSource | null }) {
 
   function quoteError(error: unknown, then?: () => void) {
     const failure = readFailure(error)
-    if (quote && isExpired(failure)) repreview(quote.address.addressId, then)
+    if (quote && isExpired(failure)) repreview(quote.address?.addressId, then)
     else toast.error(failureText(failure, text))
   }
 
   function submitAddress() {
-    const addressId = chosenId ?? quote?.address.addressId ?? defaultAddressId
+    const addressId = chosenId ?? quote?.address?.addressId ?? defaultAddressId
     if (!source || !addressId) return
     setNotice(undefined)
     if (!quote) {
       preview.mutate({ data: previewBody(source, addressId) })
       return
     }
-    if (addressId === quote.address.addressId) {
+    if (addressId === quote.address?.addressId) {
       setStep("payment")
       return
     }
@@ -272,7 +273,7 @@ function CheckoutFlow({ source }: { source: CheckoutSource | null }) {
           else setPinOpen(false)
           if (failure.kind === "conflict") attempt.current = undefined
           if (isExpired(failure)) {
-            repreview(quote.address.addressId)
+            repreview(quote.address?.addressId)
             return
           }
           setPlaceError(failure)
@@ -335,7 +336,7 @@ function CheckoutFlow({ source }: { source: CheckoutSource | null }) {
       : "quoting"
   const address = quote?.address
   const selectedAddressId =
-    chosenId ?? quote?.address.addressId ?? defaultAddressId
+    chosenId ?? quote?.address?.addressId ?? defaultAddressId
   const count = quote ? quoteLineCount(quote) : 0
   const titles = {
     voucher: t("checkout.voucherTitle"),
@@ -714,7 +715,7 @@ function CheckoutFlow({ source }: { source: CheckoutSource | null }) {
       {quote && (
         <WalletPinDialog
           open={pinOpen}
-          total={formatMoney(quote.total)}
+          total={formatMoney(quote.total ?? "0")}
           pin={walletPin}
           busy={place.isPending}
           error={placeErrorText}
@@ -754,13 +755,19 @@ function QuoteRows({
       <SummaryRow
         label={t("shipping")}
         value={
-          quote.shippingFee === "0"
-            ? t("shippingFree")
-            : formatMoney(quote.shippingFee)
+          quote.shippingFee === null
+            ? t("pending")
+            : quote.shippingFee === "0"
+              ? t("shippingFree")
+              : formatMoney(quote.shippingFee)
         }
       />
       <SummaryRow label={t("discount")} value={formatMoney(quote.discount)} />
-      <SummaryRow strong label={t("total")} value={formatMoney(quote.total)} />
+      <SummaryRow
+        strong
+        label={t("total")}
+        value={quote.total === null ? t("pending") : formatMoney(quote.total)}
+      />
     </dl>
   )
 }
@@ -837,7 +844,7 @@ function PlacedOrder({
         )}
         {quote && (
           <div className={`${card} mt-2 w-full max-w-[580px] text-left`}>
-            <AddressRecap address={quote.address} />
+            {quote.address && <AddressRecap address={quote.address} />}
           </div>
         )}
         <div className="mt-2 flex flex-wrap justify-center gap-3">

@@ -1509,7 +1509,7 @@ export const useShopChatbotAsk = <
 }
 
 /**
- * C-030/C-024/C-029: tạo báo giá từ các dòng giỏ đã chọn hoặc từ một biến thể mua ngay, kèm địa chỉ. Không giữ tồn.
+ * C-030/C-024/C-029: tạo báo giá từ các dòng giỏ đã chọn hoặc từ một biến thể mua ngay. Có thể bỏ địa chỉ để xem tiền hàng và áp voucher trước; khi đó phí giao và tổng để trống cho tới khi chọn địa chỉ. Không giữ tồn.
  */
 export const checkoutPreview = (
   shopCheckoutPreviewInput: ShopCheckoutPreviewInput,
@@ -5712,7 +5712,7 @@ export const useShopNotificationsMarkNotificationRead = <
 }
 
 /**
- * C-037 (gồm C-034–C-036): đặt đơn từ báo giá. Bắt buộc Idempotency-Key, lưu 24 giờ (R-21); trong thời gian đó gửi lại cùng khóa và payload trả lại kết quả cũ. Đặt từ giỏ thì xóa các dòng giỏ đã đặt; VNPay thất bại/hết hạn đưa chúng về giỏ (R-20).
+ * C-037 (gồm C-034–C-036): đặt đơn từ báo giá. Báo giá chưa chọn địa chỉ (chưa có phí giao) thì trả 400 ADDRESS_REQUIRED, phải chọn địa chỉ trước. Bắt buộc Idempotency-Key, lưu 24 giờ (R-21); trong thời gian đó gửi lại cùng khóa và payload trả lại kết quả cũ. Đặt từ giỏ thì xóa các dòng giỏ đã đặt; VNPay thất bại/hết hạn đưa chúng về giỏ (R-20).
  */
 export const checkoutOrdersPlace = (
   shopCheckoutPlaceOrderInput: ShopCheckoutPlaceOrderInput,

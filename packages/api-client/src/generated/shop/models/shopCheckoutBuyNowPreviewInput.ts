@@ -12,6 +12,6 @@ import type { ShopCheckoutBuyNowItem } from "./shopCheckoutBuyNowItem"
  */
 export interface ShopCheckoutBuyNowPreviewInput {
   buyNow: ShopCheckoutBuyNowItem
-  /** Địa chỉ đã lưu thuộc người mua hiện tại. */
-  addressId: BuyerAccountAddressId
+  /** Địa chỉ đã lưu thuộc người mua hiện tại; bỏ trống khi chưa chọn địa chỉ. Chưa có địa chỉ thì báo giá chỉ gồm tiền hàng và giảm giá, phí giao và tổng để trống (chưa tính) cho tới khi chọn địa chỉ. */
+  addressId?: BuyerAccountAddressId
 }

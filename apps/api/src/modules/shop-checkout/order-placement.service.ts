@@ -125,6 +125,12 @@ export class OrderPlacementService {
         "Báo giá đã được đặt bằng khóa khác",
         null
       )
+    // Chưa chọn địa chỉ (chưa có phí giao) thì chưa đặt được: báo rõ cần địa chỉ.
+    if (session.idDiaChi === null)
+      throw new BadRequestException({
+        code: "ADDRESS_REQUIRED",
+        message: "Cần chọn địa chỉ giao trước khi đặt hàng",
+      })
     if (!session.baoGia.methods.includes(input.paymentMethod))
       throw new BadRequestException({
         code: "VALIDATION_ERROR",
@@ -154,6 +160,14 @@ export class OrderPlacementService {
     const fresh = await this.requote(session, now)
     if (!fresh)
       quoteConflict("OUT_OF_STOCK", "Sản phẩm không còn đủ hàng", null)
+    // Báo giá chưa chọn địa chỉ (chưa có phí giao, tổng) thì chưa đặt được.
+    if (!fresh.quote.address || fresh.quote.total === null) {
+      await this.saveQuote(session, fresh, now)
+      throw new BadRequestException({
+        code: "ADDRESS_REQUIRED",
+        message: "Cần chọn địa chỉ giao trước khi đặt hàng",
+      })
+    }
     const expired = now >= session.hetHanLuc
     const changed =
       quoteFingerprint(fresh.quote) !== quoteFingerprint(session.baoGia)
@@ -327,6 +341,9 @@ export class OrderPlacementService {
       },
     })
 
+    // Đã chặn ở place() khi báo giá chưa có địa chỉ; kiểm tra lại cho an toàn.
+    if (session.idDiaChi === null)
+      throw new Error("Phiên thiếu địa chỉ khi đặt đơn")
     const address = await tx.diaChi.findFirst({
       where: { idDiaChi: session.idDiaChi, idNguoiMua: buyerId },
     })
@@ -336,6 +353,9 @@ export class OrderPlacementService {
         "Địa chỉ giao không còn tồn tại"
       )
 
+    // Đã chặn ở place() khi báo giá chưa có địa chỉ; kiểm tra lại cho an toàn.
+    if (quote.total === null)
+      throw new Error("Báo giá thiếu phí giao khi đặt đơn")
     const idDonHang = nextId()
     const orderCode = displayCode("DH", now)
     const total = BigInt(quote.total)
@@ -373,6 +393,10 @@ export class OrderPlacementService {
 
     const storeOrders: OrderPlacement["storeOrders"] = []
     for (const group of quote.groups) {
+      const groupShipping = group.shippingFee
+      const groupTotal = group.total
+      if (groupShipping === null || groupTotal === null)
+        throw new Error("Nhóm thiếu phí giao khi đặt đơn")
       const idCuaHang = BigInt(group.storeId)
       const key = { idDonHang, idCuaHang }
       const storeOrderCode = displayCode("DS", now)
@@ -383,7 +407,7 @@ export class OrderPlacementService {
           maDonHangRieng: storeOrderCode,
           idVoucher: voucherId,
           trangThaiDon: "ChoXacNhan",
-          phiVanChuyen: group.shippingFee,
+          phiVanChuyen: groupShipping,
           tyLeHoaHong: tyLePhiSanKhiDat(),
           ghiChu: input.notes.get(group.storeId) ?? null,
           createdAt: placedAt,
@@ -458,9 +482,9 @@ export class OrderPlacementService {
         storeOrderCode,
         status: "ChoXacNhan",
         subtotal: group.subtotal,
-        shippingFee: group.shippingFee,
+        shippingFee: groupShipping,
         discount: group.discount,
-        total: group.total,
+        total: groupTotal,
       })
     }
 

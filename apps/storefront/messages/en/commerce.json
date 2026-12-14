@@ -26,7 +26,9 @@
       "shipping": "Shipping fee",
       "discount": "Store voucher discount",
       "total": "Total",
-      "shippingFree": "Free"
+      "shippingFree": "Free",
+      "pending": "Not calculated",
+      "pendingHint": "Choose a delivery address to calculate shipping"
     },
     "checkout": {
       "addressTitle": "Shipping address",

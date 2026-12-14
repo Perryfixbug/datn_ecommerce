@@ -94,6 +94,20 @@ describe("nguồn báo giá", () => {
       addressId: "9",
     })
   })
+
+  it("bỏ addressId khi chưa chọn địa chỉ", () => {
+    expect(previewBody({ kind: "cart", cartItemIds: ["1"] })).toEqual({
+      cartItemIds: ["1"],
+    })
+    expect(
+      previewBody({
+        kind: "buyNow",
+        productId: "5",
+        variantId: "7",
+        quantity: 3,
+      })
+    ).toEqual({ buyNow: { productId: "5", variantId: "7", quantity: 3 } })
+  })
 })
 
 describe("đặt đơn", () => {

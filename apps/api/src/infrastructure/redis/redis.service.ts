@@ -134,6 +134,23 @@ export class RedisService implements OnModuleInit, OnModuleDestroy {
     return Number(count) <= limit
   }
 
+  /** Đọc giá trị một bộ đếm; không có khóa thì trả 0. */
+  async counter(key: string) {
+    const value = await this.client.get(key)
+    return value ? Number(value) : 0
+  }
+
+  /** Tăng bộ đếm, đặt hạn sống ở lần đầu, trả về giá trị mới. */
+  async incrementCounter(key: string, seconds: number) {
+    const count = await this.client.eval(
+      "local n = redis.call('INCR', KEYS[1]); if n == 1 then redis.call('EXPIRE', KEYS[1], ARGV[1]) end; return n",
+      1,
+      key,
+      seconds
+    )
+    return Number(count)
+  }
+
   async storeRecoveryCode(key: string, digest: string) {
     await this.client
       .multi()

@@ -1,10 +1,20 @@
-import { Injectable, UnauthorizedException } from "@nestjs/common"
+import {
+  HttpException,
+  HttpStatus,
+  Injectable,
+  UnauthorizedException,
+} from "@nestjs/common"
 import { ConfigService } from "@nestjs/config"
 import { createHash, randomBytes } from "node:crypto"
 import { PrismaService } from "../../infrastructure/database/prisma.service.js"
 import { RedisService } from "../../infrastructure/redis/redis.service.js"
 import {
   ACCESS_BLACKLIST_PREFIX,
+  LOGIN_FAILURE_EMAIL_PREFIX,
+  LOGIN_FAILURE_IP_PREFIX,
+  LOGIN_FAILURE_LIMIT_EMAIL,
+  LOGIN_FAILURE_LIMIT_IP,
+  LOGIN_FAILURE_WINDOW_SECONDS,
   REFRESH_TOKEN_TTL_SECONDS,
 } from "./auth.constants.js"
 import { JwtService } from "./jwt.service.js"
@@ -23,31 +33,63 @@ export class AuthService {
 
   async login(
     email: string,
-    password: string
+    password: string,
+    ip = "unknown"
   ): Promise<TokenPair & { user: AuthUser }> {
+    const emailKey = LOGIN_FAILURE_EMAIL_PREFIX + email.toLowerCase()
+    const ipKey = LOGIN_FAILURE_IP_PREFIX + this.hashIp(ip)
+    await this.guardLoginAttempts(emailKey, ipKey)
+
     const users = await this.prisma.nguoiDung.findMany({ where: { email } })
-    if (users.length !== 1)
-      throw new UnauthorizedException({
-        code: "INVALID_CREDENTIALS",
-        message: "Email hoặc mật khẩu không đúng",
-      })
-    const user = users[0]
-    if (!user)
-      throw new UnauthorizedException({
-        code: "INVALID_CREDENTIALS",
-        message: "Email hoặc mật khẩu không đúng",
-      })
+    const user = users.length === 1 ? users[0] : undefined
     if (
+      !user ||
       user.trangThai !== "HoatDong" ||
       !(await this.password.verify(password, user.matKhauHash))
-    )
+    ) {
+      await this.recordLoginFailure(emailKey, ipKey)
       throw new UnauthorizedException({
         code: "INVALID_CREDENTIALS",
         message: "Email hoặc mật khẩu không đúng",
       })
+    }
+    // Đăng nhập đúng thì xóa bộ đếm theo email để không tích lũy oan.
+    await this.redis.remove(emailKey)
     const publicUser = this.toAuthUser(user)
     const tokens = await this.issueTokens(publicUser, user.authVersion)
     return { ...tokens, user: publicUser }
+  }
+
+  /** Băm IP để không lưu địa chỉ thô trong Redis. */
+  private hashIp(ip: string) {
+    return createHash("sha256").update(ip).digest("hex")
+  }
+
+  /** Vượt ngưỡng sai theo email hoặc theo IP thì tạm khóa đăng nhập (429). */
+  private async guardLoginAttempts(emailKey: string, ipKey: string) {
+    const [emailFails, ipFails] = await Promise.all([
+      this.redis.counter(emailKey),
+      this.redis.counter(ipKey),
+    ])
+    if (
+      emailFails >= LOGIN_FAILURE_LIMIT_EMAIL ||
+      ipFails >= LOGIN_FAILURE_LIMIT_IP
+    )
+      throw new HttpException(
+        {
+          code: "LOGIN_RATE_LIMITED",
+          message:
+            "Đăng nhập sai quá nhiều lần. Tài khoản tạm thời bị khóa đăng nhập, vui lòng thử lại sau ít phút.",
+        },
+        HttpStatus.TOO_MANY_REQUESTS
+      )
+  }
+
+  private async recordLoginFailure(emailKey: string, ipKey: string) {
+    await Promise.all([
+      this.redis.incrementCounter(emailKey, LOGIN_FAILURE_WINDOW_SECONDS),
+      this.redis.incrementCounter(ipKey, LOGIN_FAILURE_WINDOW_SECONDS),
+    ])
   }
 
   async refresh(refreshToken: string): Promise<TokenPair & { user: AuthUser }> {

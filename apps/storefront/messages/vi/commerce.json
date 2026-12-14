@@ -26,7 +26,9 @@
       "shipping": "Phí vận chuyển",
       "discount": "Giảm từ voucher cửa hàng",
       "total": "Tổng thanh toán",
-      "shippingFree": "Miễn phí"
+      "shippingFree": "Miễn phí",
+      "pending": "Chưa tính",
+      "pendingHint": "Chọn địa chỉ giao để tính phí vận chuyển"
     },
     "checkout": {
       "addressTitle": "Địa chỉ giao hàng",

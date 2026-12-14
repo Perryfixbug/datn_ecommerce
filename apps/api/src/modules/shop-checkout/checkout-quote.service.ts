@@ -49,7 +49,7 @@ export type QuoteSession = {
   idNguoiMua: bigint
   nguon: "GioHang" | "MuaNgay"
   dongNguon: SourceLine[]
-  idDiaChi: bigint
+  idDiaChi: bigint | null
   voucherTheoCuaHang: Record<string, string>
   baoGia: CheckoutQuote
   hetHanLuc: Date
@@ -165,7 +165,7 @@ function discountTerms(voucher: VoucherRow) {
 /** Các trường tiền và dòng quyết định báo giá; đổi tên hiển thị không coi là đổi báo giá. */
 export function quoteFingerprint(quote: CheckoutQuote) {
   return JSON.stringify({
-    address: quote.address.addressId,
+    address: quote.address?.addressId ?? null,
     groups: quote.groups.map((group) => ({
       storeId: group.storeId,
       voucher: group.voucher?.voucherId ?? null,
@@ -197,15 +197,20 @@ export class CheckoutQuoteService {
     buyerId: bigint,
     checkoutId: string,
     source: SourceLine[],
-    addressId: bigint,
+    addressId: bigint | null,
     vouchers: Record<string, string>,
     now: Date,
     fieldFor: (index: number) => string
   ) {
-    const address = await db.diaChi.findFirst({
-      where: { idDiaChi: addressId, idNguoiMua: buyerId },
-    })
-    if (!address)
+    // Chưa chọn địa chỉ: báo giá chỉ gồm tiền hàng và giảm giá; phí giao và
+    // tổng để trống cho tới khi chọn địa chỉ (không gọi GHN).
+    const address =
+      addressId === null
+        ? null
+        : await db.diaChi.findFirst({
+            where: { idDiaChi: addressId, idNguoiMua: buyerId },
+          })
+    if (addressId !== null && !address)
       fail(404, "NOT_FOUND", "Không tìm thấy địa chỉ", [
         {
           field: "addressId",
@@ -213,7 +218,9 @@ export class CheckoutQuoteService {
           message: "Địa chỉ không thuộc người mua",
         },
       ])
-    const codes = addressCodes(address.tinh, address.xa)
+    const codes = address
+      ? addressCodes(address.tinh, address.xa)
+      : { provinceCode: null, wardCode: null }
 
     const variants = await db.bienThe.findMany({
       where: { idBienThe: { in: source.map((line) => id(line.variantId)) } },
@@ -302,22 +309,28 @@ export class CheckoutQuoteService {
 
     // Phí GHN từng đơn shop (song song); GHN lỗi → 503 SHIPPING_UNAVAILABLE,
     // không có báo giá nên không đặt được (client báo thử lại).
-    const destination: ShippingAddress = {
-      province: address.tinh,
-      ward: address.xa,
-      detail: address.diaChiChiTiet,
-    }
-    const fees = new Map(
-      await Promise.all(
-        [...parcels].map(
-          async ([storeKey, parcel]) =>
-            [
-              storeKey,
-              await this.shipping.quote(parcel.from, destination, parcel.lines),
-            ] as const
+    // Chưa chọn địa chỉ thì chưa tính phí: fees rỗng, phí/tổng để trống.
+    const fees = address
+      ? new Map(
+          await Promise.all(
+            [...parcels].map(async ([storeKey, parcel]) => {
+              const destination: ShippingAddress = {
+                province: address.tinh,
+                ward: address.xa,
+                detail: address.diaChiChiTiet,
+              }
+              return [
+                storeKey,
+                await this.shipping.quote(
+                  parcel.from,
+                  destination,
+                  parcel.lines
+                ),
+              ] as const
+            })
+          )
         )
-      )
-    )
+      : null
 
     const kept: Record<string, string> = {}
     const dropped: string[] = []
@@ -329,7 +342,7 @@ export class CheckoutQuoteService {
         (sum, item) => sum + BigInt(item.lineTotal),
         0n
       )
-      const fee = fees.get(group.storeId) ?? 0n
+      const fee = fees ? (fees.get(group.storeId) ?? 0n) : null
       let groupDiscount = 0n
       const voucherId = vouchers[group.storeId]
       if (voucherId) {
@@ -354,14 +367,17 @@ export class CheckoutQuoteService {
         }
       }
       group.subtotal = money(groupSubtotal)
-      group.shippingFee = money(fee)
+      group.shippingFee = fee === null ? null : money(fee)
       group.discount = money(groupDiscount)
-      group.total = money(groupSubtotal + fee - groupDiscount)
+      group.total =
+        fee === null ? null : money(groupSubtotal + fee - groupDiscount)
       subtotal += groupSubtotal
-      shippingFee += fee
+      if (fee !== null) shippingFee += fee
       discount += groupDiscount
     }
-    const total = subtotal + shippingFee - discount
+    // Chưa có địa chỉ (fees null) thì phí giao và tổng để trống (chưa tính).
+    const hasShipping = fees !== null
+    const total = hasShipping ? subtotal + shippingFee - discount : null
 
     const wallet = await db.viDienTu.findUnique({
       where: { idNguoiDung: buyerId },
@@ -370,29 +386,35 @@ export class CheckoutQuoteService {
     const balance = wallet ? vnd(wallet.soDu) : 0n
     // Ví phải có mã PIN mới dùng để thanh toán được.
     const walletPinSet = Boolean(wallet?.maPinHash)
-    const methods: CheckoutQuote["methods"] = ["COD"]
-    if (this.vnpay.get()) methods.push("QR")
-    if (wallet?.trangThai === "HoatDong" && walletPinSet && balance >= total)
-      methods.push("Vi")
+    // Chưa chọn địa chỉ (total null) thì chưa đặt được: không có phương thức nào.
+    const methods: CheckoutQuote["methods"] = []
+    if (total !== null) {
+      methods.push("COD")
+      if (this.vnpay.get()) methods.push("QR")
+      if (wallet?.trangThai === "HoatDong" && walletPinSet && balance >= total)
+        methods.push("Vi")
+    }
 
     const quote: CheckoutQuote = {
       checkoutId,
       expiresAt: addMs(now, QUOTE_TTL_MS).toISOString(),
-      address: {
-        addressId: address.idDiaChi.toString(),
-        recipientName: address.nguoiNhan,
-        phone: address.soDienThoai,
-        address: [address.diaChiChiTiet, address.xa, address.tinh]
-          .filter(Boolean)
-          .join(", "),
-        provinceCode: codes.provinceCode ?? "00",
-        wardCode: codes.wardCode ?? "00000",
-      },
+      address: address
+        ? {
+            addressId: address.idDiaChi.toString(),
+            recipientName: address.nguoiNhan,
+            phone: address.soDienThoai,
+            address: [address.diaChiChiTiet, address.xa, address.tinh]
+              .filter(Boolean)
+              .join(", "),
+            provinceCode: codes.provinceCode ?? "00",
+            wardCode: codes.wardCode ?? "00000",
+          }
+        : null,
       groups: [...groups.values()],
       subtotal: money(subtotal),
-      shippingFee: money(shippingFee),
+      shippingFee: hasShipping ? money(shippingFee) : null,
       discount: money(discount),
-      total: money(total),
+      total: total === null ? null : money(total),
       methods,
       walletBalance: money(balance),
       walletPinSet,
@@ -440,7 +462,9 @@ export class CheckoutQuoteService {
     const row = await db.phienThanhToan.findFirst({
       where: { idPhien: checkoutId, idNguoiMua: buyerId },
     })
-    if (!row || row.idDiaChi === null) checkoutNotFound()
+    // Phiên chưa chọn địa chỉ (idDiaChi null) vẫn hợp lệ: cho áp voucher, xem
+    // tiền hàng trước; chỉ chặn khi không có phiên.
+    if (!row) checkoutNotFound()
     return {
       idPhien: row.idPhien,
       idNguoiMua: row.idNguoiMua,
@@ -551,7 +575,7 @@ export class CheckoutQuoteService {
       nguon = "MuaNgay"
     }
     const checkoutId = randomBytes(24).toString("base64url")
-    const addressId = id(input.addressId)
+    const addressId = input.addressId ? id(input.addressId) : null
     const result = await this.build(
       this.db,
       buyerId,

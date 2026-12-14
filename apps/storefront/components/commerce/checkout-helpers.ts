@@ -56,17 +56,18 @@ export function normalizeCheckoutSource(value: unknown): CheckoutSource | null {
 
 export function previewBody(
   source: CheckoutSource,
-  addressId: string
+  addressId?: string
 ): PreviewInput {
+  // Bỏ addressId khi chưa chọn địa chỉ: báo giá chỉ gồm tiền hàng và giảm giá.
   return source.kind === "cart"
-    ? { cartItemIds: source.cartItemIds, addressId }
+    ? { cartItemIds: source.cartItemIds, ...(addressId ? { addressId } : {}) }
     : {
         buyNow: {
           productId: source.productId,
           variantId: source.variantId,
           quantity: source.quantity,
         },
-        addressId,
+        ...(addressId ? { addressId } : {}),
       }
 }
 
