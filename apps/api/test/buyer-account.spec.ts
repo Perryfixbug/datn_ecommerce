@@ -291,6 +291,9 @@ describe("API nhóm tài khoản và địa chỉ người mua", () => {
           useValue: {
             isBlacklisted: async () => false,
             reserveRecoveryRequest: async () => true,
+            counter: async () => 0,
+            incrementCounter: async () => 1,
+            remove: async () => undefined,
             storeRecoveryCode: async (key: string, value: string) => {
               recoveryCodes.set(key, value)
             },

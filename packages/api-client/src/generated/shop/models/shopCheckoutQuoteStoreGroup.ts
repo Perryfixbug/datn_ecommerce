@@ -18,12 +18,18 @@ export interface ShopCheckoutQuoteStoreGroup {
   items: ShopCheckoutQuoteLine[]
   /** Tổng tiền hàng sau giá sỉ. */
   subtotal: OrderCommonVnd
-  /** Phí giao GHN của đơn shop (từ địa chỉ cửa hàng tới địa chỉ nhận, theo khối lượng/kích thước các biến thể). Không bị voucher trừ. */
-  shippingFee: OrderCommonVnd
+  /**
+   * Phí giao GHN của đơn shop (từ địa chỉ cửa hàng tới địa chỉ nhận, theo khối lượng/kích thước các biến thể). Không bị voucher trừ. null khi chưa chọn địa chỉ (chưa tính được).
+   * @nullable
+   */
+  shippingFee: string | null
   /** @nullable */
   voucher: ShopCheckoutAppliedVoucher | null
   /** Giảm giá của voucher shop, tính trên subtotal, không vượt subtotal và maxDiscount. */
   discount: OrderCommonVnd
-  /** subtotal + shippingFee − discount. */
-  total: OrderCommonVnd
+  /**
+   * subtotal + shippingFee − discount. null khi chưa chọn địa chỉ (chưa có phí giao).
+   * @nullable
+   */
+  total: string | null
 }

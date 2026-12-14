@@ -395,7 +395,7 @@ paths:
   /api/v1/checkout/preview:
     post:
       operationId: Checkout_preview
-      description: "C-030/C-024/C-029: tạo báo giá từ các dòng giỏ đã chọn hoặc từ một biến thể mua ngay, kèm địa chỉ. Không giữ tồn."
+      description: "C-030/C-024/C-029: tạo báo giá từ các dòng giỏ đã chọn hoặc từ một biến thể mua ngay. Có thể bỏ địa chỉ để xem tiền hàng và áp voucher trước; khi đó phí giao và tổng để trống cho tới khi chọn địa chỉ. Không giữ tồn."
       parameters: []
       responses:
         "200":
@@ -1811,7 +1811,7 @@ paths:
   /api/v1/orders:
     post:
       operationId: CheckoutOrders_place
-      description: "C-037 (gồm C-034–C-036): đặt đơn từ báo giá. Bắt buộc Idempotency-Key, lưu 24 giờ (R-21); trong thời gian đó gửi lại cùng khóa và payload trả lại kết quả cũ. Đặt từ giỏ thì xóa các dòng giỏ đã đặt; VNPay thất bại/hết hạn đưa chúng về giỏ (R-20)."
+      description: "C-037 (gồm C-034–C-036): đặt đơn từ báo giá. Báo giá chưa chọn địa chỉ (chưa có phí giao) thì trả 400 ADDRESS_REQUIRED, phải chọn địa chỉ trước. Bắt buộc Idempotency-Key, lưu 24 giờ (R-21); trong thời gian đó gửi lại cùng khóa và payload trả lại kết quả cũ. Đặt từ giỏ thì xóa các dòng giỏ đã đặt; VNPay thất bại/hết hạn đưa chúng về giỏ (R-20)."
       parameters:
         - name: Idempotency-Key
           in: header
@@ -13279,20 +13279,18 @@ components:
       type: object
       required:
         - buyNow
-        - addressId
       properties:
         buyNow:
           $ref: "#/components/schemas/ShopCheckout.BuyNowItem"
         addressId:
           allOf:
             - $ref: "#/components/schemas/BuyerAccount.AddressId"
-          description: Địa chỉ đã lưu thuộc người mua hiện tại.
+          description: Địa chỉ đã lưu thuộc người mua hiện tại; bỏ trống khi chưa chọn địa chỉ. Chưa có địa chỉ thì báo giá chỉ gồm tiền hàng và giảm giá, phí giao và tổng để trống (chưa tính) cho tới khi chọn địa chỉ.
       description: Báo giá mua ngay một biến thể (C-024), không đọc hay ghi giỏ hàng.
     ShopCheckout.CartPreviewInput:
       type: object
       required:
         - cartItemIds
-        - addressId
       properties:
         cartItemIds:
           type: array
@@ -13304,7 +13302,7 @@ components:
         addressId:
           allOf:
             - $ref: "#/components/schemas/BuyerAccount.AddressId"
-          description: Địa chỉ đã lưu thuộc người mua hiện tại.
+          description: Địa chỉ đã lưu thuộc người mua hiện tại; bỏ trống khi chưa chọn địa chỉ. Chưa có địa chỉ thì báo giá chỉ gồm tiền hàng và giảm giá, phí giao và tổng để trống (chưa tính) cho tới khi chọn địa chỉ.
       description: Báo giá từ các dòng giỏ đã chọn (C-029). Lựa chọn dòng giữ ở client.
     ShopCheckout.CheckoutId:
       type: string
@@ -13332,7 +13330,11 @@ components:
             - $ref: "#/components/schemas/Common.VietnamDateTime"
           description: Thời điểm báo giá hết hiệu lực = thời điểm tính báo giá + 15 phút (R-21). Sau mốc này PATCH/POST trên checkoutId trả 409 CHECKOUT_EXPIRED; đặt đơn trả 409 kèm báo giá mới.
         address:
-          $ref: "#/components/schemas/ShopCheckout.QuoteAddress"
+          type: object
+          allOf:
+            - $ref: "#/components/schemas/ShopCheckout.QuoteAddress"
+          nullable: true
+          description: Địa chỉ giao đã chọn; null khi người mua chưa chọn địa chỉ. Chưa có địa chỉ thì phí giao, tổng và methods đều để trống cho tới khi chọn địa chỉ.
         groups:
           type: array
           items:
@@ -13343,22 +13345,26 @@ components:
             - $ref: "#/components/schemas/OrderCommon.Vnd"
           description: Tổng tiền hàng của mọi nhóm.
         shippingFee:
+          type: string
           allOf:
             - $ref: "#/components/schemas/OrderCommon.Vnd"
-          description: Tổng phí giao GHN của mọi nhóm.
+          nullable: true
+          description: Tổng phí giao GHN của mọi nhóm. null khi chưa chọn địa chỉ.
         discount:
           allOf:
             - $ref: "#/components/schemas/OrderCommon.Vnd"
           description: Tổng giảm giá voucher của mọi nhóm.
         total:
+          type: string
           allOf:
             - $ref: "#/components/schemas/OrderCommon.Vnd"
-          description: Tổng thanh toán toàn checkout.
+          nullable: true
+          description: Tổng thanh toán toàn checkout. null khi chưa chọn địa chỉ (chưa có phí giao).
         methods:
           type: array
           items:
             $ref: "#/components/schemas/OrderCommon.PaymentMethod"
-          description: Phương thức khả dụng theo thứ tự hiển thị. Vi chỉ có khi Ví Anhà đang hoạt động, đã đặt mã PIN và số dư khả dụng ≥ total (R-09).
+          description: Phương thức khả dụng theo thứ tự hiển thị. Rỗng khi chưa chọn địa chỉ (phải chọn địa chỉ mới đặt được). Vi chỉ có khi Ví Anhà đang hoạt động, đã đặt mã PIN và số dư khả dụng ≥ total (R-09).
         walletBalance:
           allOf:
             - $ref: "#/components/schemas/OrderCommon.Vnd"
@@ -13645,9 +13651,11 @@ components:
             - $ref: "#/components/schemas/OrderCommon.Vnd"
           description: Tổng tiền hàng sau giá sỉ.
         shippingFee:
+          type: string
           allOf:
             - $ref: "#/components/schemas/OrderCommon.Vnd"
-          description: Phí giao GHN của đơn shop (từ địa chỉ cửa hàng tới địa chỉ nhận, theo khối lượng/kích thước các biến thể). Không bị voucher trừ.
+          nullable: true
+          description: Phí giao GHN của đơn shop (từ địa chỉ cửa hàng tới địa chỉ nhận, theo khối lượng/kích thước các biến thể). Không bị voucher trừ. null khi chưa chọn địa chỉ (chưa tính được).
         voucher:
           type: object
           allOf:
@@ -13658,9 +13666,11 @@ components:
             - $ref: "#/components/schemas/OrderCommon.Vnd"
           description: Giảm giá của voucher shop, tính trên subtotal, không vượt subtotal và maxDiscount.
         total:
+          type: string
           allOf:
             - $ref: "#/components/schemas/OrderCommon.Vnd"
-          description: subtotal + shippingFee − discount.
+          nullable: true
+          description: subtotal + shippingFee − discount. null khi chưa chọn địa chỉ (chưa có phí giao).
       description: Nhóm theo gian hàng; khi đặt sẽ thành một đơn shop.
     ShopCheckout.StoreNote:
       type: object

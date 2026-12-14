@@ -36,8 +36,8 @@ model CartPreviewInput {
   @maxItems(100)
   cartItemIds: Id[];
 
-  @doc("Địa chỉ đã lưu thuộc người mua hiện tại.")
-  addressId: Id;
+  @doc("Địa chỉ đã lưu thuộc người mua hiện tại; bỏ trống khi chưa chọn địa chỉ. Chưa có địa chỉ thì báo giá chỉ gồm tiền hàng và giảm giá, phí giao và tổng để trống (chưa tính) cho tới khi chọn địa chỉ.")
+  addressId?: Id;
 }
 
 model BuyNowItem {
@@ -50,8 +50,8 @@ model BuyNowItem {
 model BuyNowPreviewInput {
   buyNow: BuyNowItem;
 
-  @doc("Địa chỉ đã lưu thuộc người mua hiện tại.")
-  addressId: Id;
+  @doc("Địa chỉ đã lưu thuộc người mua hiện tại; bỏ trống khi chưa chọn địa chỉ. Chưa có địa chỉ thì báo giá chỉ gồm tiền hàng và giảm giá, phí giao và tổng để trống (chưa tính) cho tới khi chọn địa chỉ.")
+  addressId?: Id;
 }
 
 @doc("Nguồn báo giá: đúng một trong cartItemIds (giỏ) hoặc buyNow (mua ngay). Gửi cả hai hoặc không có trường nào trả 400.")
@@ -125,13 +125,13 @@ model QuoteStoreGroup {
   items: QuoteLine[];
   @doc("Tổng tiền hàng sau giá sỉ.")
   subtotal: Amount;
-  @doc("Phí giao GHN của đơn shop (từ địa chỉ cửa hàng tới địa chỉ nhận, theo khối lượng/kích thước các biến thể). Không bị voucher trừ.")
-  shippingFee: Amount;
+  @doc("Phí giao GHN của đơn shop (từ địa chỉ cửa hàng tới địa chỉ nhận, theo khối lượng/kích thước các biến thể). Không bị voucher trừ. null khi chưa chọn địa chỉ (chưa tính được).")
+  shippingFee: Amount | null;
   voucher: AppliedVoucher | null;
   @doc("Giảm giá của voucher shop, tính trên subtotal, không vượt subtotal và maxDiscount.")
   discount: Amount;
-  @doc("subtotal + shippingFee − discount.")
-  total: Amount;
+  @doc("subtotal + shippingFee − discount. null khi chưa chọn địa chỉ (chưa có phí giao).")
+  total: Amount | null;
 }
 
 @doc("Báo giá checkout. Không giữ tồn kho (R-16); hiệu lực 15 phút kể từ lần tính gần nhất (R-21).")
@@ -139,17 +139,18 @@ model CheckoutQuote {
   checkoutId: CheckoutId;
   @doc("Thời điểm báo giá hết hiệu lực = thời điểm tính báo giá + 15 phút (R-21). Sau mốc này PATCH/POST trên checkoutId trả 409 CHECKOUT_EXPIRED; đặt đơn trả 409 kèm báo giá mới.")
   expiresAt: Common.VietnamDateTime;
-  address: QuoteAddress;
+  @doc("Địa chỉ giao đã chọn; null khi người mua chưa chọn địa chỉ. Chưa có địa chỉ thì phí giao, tổng và methods đều để trống cho tới khi chọn địa chỉ.")
+  address: QuoteAddress | null;
   @minItems(1) groups: QuoteStoreGroup[];
   @doc("Tổng tiền hàng của mọi nhóm.")
   subtotal: Amount;
-  @doc("Tổng phí giao GHN của mọi nhóm.")
-  shippingFee: Amount;
+  @doc("Tổng phí giao GHN của mọi nhóm. null khi chưa chọn địa chỉ.")
+  shippingFee: Amount | null;
   @doc("Tổng giảm giá voucher của mọi nhóm.")
   discount: Amount;
-  @doc("Tổng thanh toán toàn checkout.")
-  total: Amount;
-  @doc("Phương thức khả dụng theo thứ tự hiển thị. Vi chỉ có khi Ví Anhà đang hoạt động, đã đặt mã PIN và số dư khả dụng ≥ total (R-09).")
+  @doc("Tổng thanh toán toàn checkout. null khi chưa chọn địa chỉ (chưa có phí giao).")
+  total: Amount | null;
+  @doc("Phương thức khả dụng theo thứ tự hiển thị. Rỗng khi chưa chọn địa chỉ (phải chọn địa chỉ mới đặt được). Vi chỉ có khi Ví Anhà đang hoạt động, đã đặt mã PIN và số dư khả dụng ≥ total (R-09).")
   methods: PaymentMethod[];
   @doc("Số dư khả dụng Ví Anhà của người mua; 0 khi chưa có ví.")
   walletBalance: Amount;
@@ -272,7 +273,7 @@ model VnpayIpnAck {
 @route("/api/v1/checkout")
 @useAuth(BearerAuth)
 interface Checkout {
-  @doc("C-030/C-024/C-029: tạo báo giá từ các dòng giỏ đã chọn hoặc từ một biến thể mua ngay, kèm địa chỉ. Không giữ tồn.")
+  @doc("C-030/C-024/C-029: tạo báo giá từ các dòng giỏ đã chọn hoặc từ một biến thể mua ngay. Có thể bỏ địa chỉ để xem tiền hàng và áp voucher trước; khi đó phí giao và tổng để trống cho tới khi chọn địa chỉ. Không giữ tồn.")
   @post @route("/preview") preview(@body body: PreviewInput): CheckoutQuote | QuoteErrors;
 
   @doc("C-031/C-032: đổi địa chỉ giao và tính lại phí giao, tổng tiền.")
@@ -294,7 +295,7 @@ interface Checkout {
 @route("/api/v1/orders")
 @useAuth(BearerAuth)
 interface CheckoutOrders {
-  @doc("C-037 (gồm C-034–C-036): đặt đơn từ báo giá. Bắt buộc Idempotency-Key, lưu 24 giờ (R-21); trong thời gian đó gửi lại cùng khóa và payload trả lại kết quả cũ. Đặt từ giỏ thì xóa các dòng giỏ đã đặt; VNPay thất bại/hết hạn đưa chúng về giỏ (R-20).")
+  @doc("C-037 (gồm C-034–C-036): đặt đơn từ báo giá. Báo giá chưa chọn địa chỉ (chưa có phí giao) thì trả 400 ADDRESS_REQUIRED, phải chọn địa chỉ trước. Bắt buộc Idempotency-Key, lưu 24 giờ (R-21); trong thời gian đó gửi lại cùng khóa và payload trả lại kết quả cũ. Đặt từ giỏ thì xóa các dòng giỏ đã đặt; VNPay thất bại/hết hạn đưa chúng về giỏ (R-20).")
   @post place(
     @doc("Khóa chống ghi trùng do client sinh cho mỗi lần xác nhận báo giá, ví dụ UUID; server lưu 24 giờ (R-21).")
     @header("Idempotency-Key")

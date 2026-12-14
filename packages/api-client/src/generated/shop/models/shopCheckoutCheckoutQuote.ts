@@ -18,18 +18,28 @@ export interface ShopCheckoutCheckoutQuote {
   checkoutId: ShopCheckoutCheckoutId
   /** Thời điểm báo giá hết hiệu lực = thời điểm tính báo giá + 15 phút (R-21). Sau mốc này PATCH/POST trên checkoutId trả 409 CHECKOUT_EXPIRED; đặt đơn trả 409 kèm báo giá mới. */
   expiresAt: CommonVietnamDateTime
-  address: ShopCheckoutQuoteAddress
+  /**
+   * Địa chỉ giao đã chọn; null khi người mua chưa chọn địa chỉ. Chưa có địa chỉ thì phí giao, tổng và methods đều để trống cho tới khi chọn địa chỉ.
+   * @nullable
+   */
+  address: ShopCheckoutQuoteAddress | null
   /** @minItems 1 */
   groups: ShopCheckoutQuoteStoreGroup[]
   /** Tổng tiền hàng của mọi nhóm. */
   subtotal: OrderCommonVnd
-  /** Tổng phí giao GHN của mọi nhóm. */
-  shippingFee: OrderCommonVnd
+  /**
+   * Tổng phí giao GHN của mọi nhóm. null khi chưa chọn địa chỉ.
+   * @nullable
+   */
+  shippingFee: string | null
   /** Tổng giảm giá voucher của mọi nhóm. */
   discount: OrderCommonVnd
-  /** Tổng thanh toán toàn checkout. */
-  total: OrderCommonVnd
-  /** Phương thức khả dụng theo thứ tự hiển thị. Vi chỉ có khi Ví Anhà đang hoạt động, đã đặt mã PIN và số dư khả dụng ≥ total (R-09). */
+  /**
+   * Tổng thanh toán toàn checkout. null khi chưa chọn địa chỉ (chưa có phí giao).
+   * @nullable
+   */
+  total: string | null
+  /** Phương thức khả dụng theo thứ tự hiển thị. Rỗng khi chưa chọn địa chỉ (phải chọn địa chỉ mới đặt được). Vi chỉ có khi Ví Anhà đang hoạt động, đã đặt mã PIN và số dư khả dụng ≥ total (R-09). */
   methods: OrderCommonPaymentMethod[]
   /** Số dư khả dụng Ví Anhà của người mua; 0 khi chưa có ví. */
   walletBalance: OrderCommonVnd

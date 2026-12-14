@@ -44,7 +44,14 @@ it("rejects revoked/locked refresh tokens and serializes issuance with account c
     providers: [
       AuthService,
       { provide: PrismaService, useValue: db },
-      { provide: RedisService, useValue: {} },
+      {
+        provide: RedisService,
+        useValue: {
+          counter: async () => 0,
+          incrementCounter: async () => 1,
+          remove: async () => undefined,
+        },
+      },
       { provide: JwtService, useValue: { signAccessToken: sign } },
       { provide: PasswordService, useValue: { verify: async () => true } },
       {

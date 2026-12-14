@@ -33,6 +33,7 @@ describe("Auth HTTP với JWT và mật khẩu thật, DB/Redis giả lập", ()
   }
   let tokens: Token[] = []
   let blacklist = new Set<string>()
+  let counters = new Map<string, number>()
   let duplicateEmail = false
   let failCreate = false
   const db = {
@@ -112,6 +113,15 @@ describe("Auth HTTP với JWT và mật khẩu thật, DB/Redis giả lập", ()
             setBlacklist: async (key: string) => {
               blacklist.add(key)
             },
+            counter: async (key: string) => counters.get(key) ?? 0,
+            incrementCounter: async (key: string) => {
+              const next = (counters.get(key) ?? 0) + 1
+              counters.set(key, next)
+              return next
+            },
+            remove: async (...keys: string[]) => {
+              keys.forEach((key) => counters.delete(key))
+            },
           },
         },
       ],
@@ -124,6 +134,7 @@ describe("Auth HTTP với JWT và mật khẩu thật, DB/Redis giả lập", ()
   beforeEach(() => {
     tokens = []
     blacklist = new Set()
+    counters = new Map()
     duplicateEmail = false
     failCreate = false
     user.trangThai = "HoatDong"
@@ -132,7 +143,7 @@ describe("Auth HTTP với JWT và mật khẩu thật, DB/Redis giả lập", ()
   afterAll(async () => {
     await app?.close()
   })
-  const post = (path: string, body: unknown) =>
+  const post = (path: string, body: object) =>
     request(app.getHttpServer())
       .post("/api/v1/auth/" + path)
       .send(body)
@@ -212,5 +223,23 @@ describe("Auth HTTP với JWT và mật khẩu thật, DB/Redis giả lập", ()
     expect(JSON.stringify(response.body)).not.toContain("SQL")
     expect(response.body).not.toHaveProperty("accessToken")
     expect(tokens).toHaveLength(0)
+  })
+  it("giới hạn đăng nhập sai: khóa tạm sau 5 lần, chặn cả mật khẩu đúng (BM-09)", async () => {
+    const wrong = () => post("login", { email: user.email, password: "wrong" })
+    for (let i = 0; i < 5; i++) await wrong().expect(401)
+    // Lần thứ 6 bị khóa tạm
+    const limited = await wrong().expect(429)
+    expect(limited.body.error.code).toBe("LOGIN_RATE_LIMITED")
+    // Mật khẩu đúng khi đang khóa vẫn bị chặn (chống dò mật khẩu)
+    const blockedCorrect = await login().expect(429)
+    expect(blockedCorrect.body.error.code).toBe("LOGIN_RATE_LIMITED")
+    expect(tokens).toHaveLength(0)
+  })
+  it("đăng nhập đúng xóa bộ đếm sai, không khóa oan (BM-09)", async () => {
+    const wrong = () => post("login", { email: user.email, password: "wrong" })
+    for (let i = 0; i < 4; i++) await wrong().expect(401)
+    await login().expect(201) // đúng trước ngưỡng: vào được và reset bộ đếm
+    // Sau khi reset, sai lại chỉ 401 (không phải 429)
+    await wrong().expect(401)
   })
 })

@@ -780,7 +780,7 @@ export const ShopChatbotAskResponse = zod.object({
 })
 
 /**
- * C-030/C-024/C-029: tạo báo giá từ các dòng giỏ đã chọn hoặc từ một biến thể mua ngay, kèm địa chỉ. Không giữ tồn.
+ * C-030/C-024/C-029: tạo báo giá từ các dòng giỏ đã chọn hoặc từ một biến thể mua ngay. Có thể bỏ địa chỉ để xem tiền hàng và áp voucher trước; khi đó phí giao và tổng để trống cho tới khi chọn địa chỉ. Không giữ tồn.
  */
 export const checkoutPreviewBodyOneCartItemIdsItemRegExp = new RegExp(
   "^[1-9][0-9]{0,18}$"
@@ -818,7 +818,10 @@ export const CheckoutPreviewBody = zod
         addressId: zod
           .string()
           .regex(checkoutPreviewBodyOneAddressIdOneRegExp)
-          .describe("Địa chỉ đã lưu thuộc người mua hiện tại."),
+          .optional()
+          .describe(
+            "Địa chỉ đã lưu thuộc người mua hiện tại; bỏ trống khi chưa chọn địa chỉ. Chưa có địa chỉ thì báo giá chỉ gồm tiền hàng và giảm giá, phí giao và tổng để trống (chưa tính) cho tới khi chọn địa chỉ."
+          ),
       })
       .describe(
         "Báo giá từ các dòng giỏ đã chọn (C-029). Lựa chọn dòng giữ ở client."
@@ -840,7 +843,10 @@ export const CheckoutPreviewBody = zod
         addressId: zod
           .string()
           .regex(checkoutPreviewBodyTwoAddressIdOneRegExp)
-          .describe("Địa chỉ đã lưu thuộc người mua hiện tại."),
+          .optional()
+          .describe(
+            "Địa chỉ đã lưu thuộc người mua hiện tại; bỏ trống khi chưa chọn địa chỉ. Chưa có địa chỉ thì báo giá chỉ gồm tiền hàng và giảm giá, phí giao và tổng để trống (chưa tính) cho tới khi chọn địa chỉ."
+          ),
       })
       .describe(
         "Báo giá mua ngay một biến thể (C-024), không đọc hay ghi giỏ hàng."
@@ -853,13 +859,13 @@ export const CheckoutPreviewBody = zod
 export const checkoutPreviewResponseCheckoutIdRegExp = new RegExp(
   "^[A-Za-z0-9_-]{1,256}$"
 )
-export const checkoutPreviewResponseAddressAddressIdRegExp = new RegExp(
+export const checkoutPreviewResponseAddressOneAddressIdRegExp = new RegExp(
   "^[1-9][0-9]{0,18}$"
 )
-export const checkoutPreviewResponseAddressProvinceCodeRegExp = new RegExp(
+export const checkoutPreviewResponseAddressOneProvinceCodeRegExp = new RegExp(
   "^[0-9]{2}$"
 )
-export const checkoutPreviewResponseAddressWardCodeRegExp = new RegExp(
+export const checkoutPreviewResponseAddressOneWardCodeRegExp = new RegExp(
   "^[0-9]{5}$"
 )
 export const checkoutPreviewResponseGroupsItemStoreIdRegExp = new RegExp(
@@ -933,19 +939,23 @@ export const CheckoutPreviewResponse = zod
       .object({
         addressId: zod
           .string()
-          .regex(checkoutPreviewResponseAddressAddressIdRegExp),
+          .regex(checkoutPreviewResponseAddressOneAddressIdRegExp),
         recipientName: zod.string(),
         phone: zod.string(),
         address: zod.string().describe("Địa chỉ đầy đủ để hiển thị."),
         provinceCode: zod
           .string()
-          .regex(checkoutPreviewResponseAddressProvinceCodeRegExp),
+          .regex(checkoutPreviewResponseAddressOneProvinceCodeRegExp),
         wardCode: zod
           .string()
-          .regex(checkoutPreviewResponseAddressWardCodeRegExp),
+          .regex(checkoutPreviewResponseAddressOneWardCodeRegExp),
       })
       .describe(
         "Snapshot địa chỉ giao dùng cho báo giá; đơn lưu lại snapshot khi đặt."
+      )
+      .nullable()
+      .describe(
+        "Địa chỉ giao đã chọn; null khi người mua chưa chọn địa chỉ. Chưa có địa chỉ thì phí giao, tổng và methods đều để trống cho tới khi chọn địa chỉ."
       ),
     groups: zod
       .array(
@@ -1019,8 +1029,9 @@ export const CheckoutPreviewResponse = zod
               .string()
               .regex(checkoutPreviewResponseGroupsItemShippingFeeOneRegExp)
               .describe("Số tiền VND nguyên, không âm, dạng chuỗi thập phân.")
+              .nullable()
               .describe(
-                "Phí giao GHN của đơn shop (từ địa chỉ cửa hàng tới địa chỉ nhận, theo khối lượng\/kích thước các biến thể). Không bị voucher trừ."
+                "Phí giao GHN của đơn shop (từ địa chỉ cửa hàng tới địa chỉ nhận, theo khối lượng\/kích thước các biến thể). Không bị voucher trừ. null khi chưa chọn địa chỉ (chưa tính được)."
               ),
             voucher: zod
               .object({
@@ -1068,7 +1079,10 @@ export const CheckoutPreviewResponse = zod
               .string()
               .regex(checkoutPreviewResponseGroupsItemTotalOneRegExp)
               .describe("Số tiền VND nguyên, không âm, dạng chuỗi thập phân.")
-              .describe("subtotal + shippingFee − discount."),
+              .nullable()
+              .describe(
+                "subtotal + shippingFee − discount. null khi chưa chọn địa chỉ (chưa có phí giao)."
+              ),
           })
           .describe("Nhóm theo gian hàng; khi đặt sẽ thành một đơn shop.")
       )
@@ -1082,7 +1096,8 @@ export const CheckoutPreviewResponse = zod
       .string()
       .regex(checkoutPreviewResponseShippingFeeOneRegExp)
       .describe("Số tiền VND nguyên, không âm, dạng chuỗi thập phân.")
-      .describe("Tổng phí giao GHN của mọi nhóm."),
+      .nullable()
+      .describe("Tổng phí giao GHN của mọi nhóm. null khi chưa chọn địa chỉ."),
     discount: zod
       .string()
       .regex(checkoutPreviewResponseDiscountOneRegExp)
@@ -1092,7 +1107,10 @@ export const CheckoutPreviewResponse = zod
       .string()
       .regex(checkoutPreviewResponseTotalOneRegExp)
       .describe("Số tiền VND nguyên, không âm, dạng chuỗi thập phân.")
-      .describe("Tổng thanh toán toàn checkout."),
+      .nullable()
+      .describe(
+        "Tổng thanh toán toàn checkout. null khi chưa chọn địa chỉ (chưa có phí giao)."
+      ),
     methods: zod
       .array(
         zod
@@ -1102,7 +1120,7 @@ export const CheckoutPreviewResponse = zod
           )
       )
       .describe(
-        "Phương thức khả dụng theo thứ tự hiển thị. Vi chỉ có khi Ví Anhà đang hoạt động, đã đặt mã PIN và số dư khả dụng ≥ total (R-09)."
+        "Phương thức khả dụng theo thứ tự hiển thị. Rỗng khi chưa chọn địa chỉ (phải chọn địa chỉ mới đặt được). Vi chỉ có khi Ví Anhà đang hoạt động, đã đặt mã PIN và số dư khả dụng ≥ total (R-09)."
       ),
     walletBalance: zod
       .string()
@@ -1193,12 +1211,11 @@ export const CheckoutSelectAddressBody = zod.object({
 export const checkoutSelectAddressResponseCheckoutIdRegExp = new RegExp(
   "^[A-Za-z0-9_-]{1,256}$"
 )
-export const checkoutSelectAddressResponseAddressAddressIdRegExp = new RegExp(
-  "^[1-9][0-9]{0,18}$"
-)
-export const checkoutSelectAddressResponseAddressProvinceCodeRegExp =
+export const checkoutSelectAddressResponseAddressOneAddressIdRegExp =
+  new RegExp("^[1-9][0-9]{0,18}$")
+export const checkoutSelectAddressResponseAddressOneProvinceCodeRegExp =
   new RegExp("^[0-9]{2}$")
-export const checkoutSelectAddressResponseAddressWardCodeRegExp = new RegExp(
+export const checkoutSelectAddressResponseAddressOneWardCodeRegExp = new RegExp(
   "^[0-9]{5}$"
 )
 export const checkoutSelectAddressResponseGroupsItemStoreIdRegExp = new RegExp(
@@ -1269,19 +1286,23 @@ export const CheckoutSelectAddressResponse = zod
       .object({
         addressId: zod
           .string()
-          .regex(checkoutSelectAddressResponseAddressAddressIdRegExp),
+          .regex(checkoutSelectAddressResponseAddressOneAddressIdRegExp),
         recipientName: zod.string(),
         phone: zod.string(),
         address: zod.string().describe("Địa chỉ đầy đủ để hiển thị."),
         provinceCode: zod
           .string()
-          .regex(checkoutSelectAddressResponseAddressProvinceCodeRegExp),
+          .regex(checkoutSelectAddressResponseAddressOneProvinceCodeRegExp),
         wardCode: zod
           .string()
-          .regex(checkoutSelectAddressResponseAddressWardCodeRegExp),
+          .regex(checkoutSelectAddressResponseAddressOneWardCodeRegExp),
       })
       .describe(
         "Snapshot địa chỉ giao dùng cho báo giá; đơn lưu lại snapshot khi đặt."
+      )
+      .nullable()
+      .describe(
+        "Địa chỉ giao đã chọn; null khi người mua chưa chọn địa chỉ. Chưa có địa chỉ thì phí giao, tổng và methods đều để trống cho tới khi chọn địa chỉ."
       ),
     groups: zod
       .array(
@@ -1357,8 +1378,9 @@ export const CheckoutSelectAddressResponse = zod
                 checkoutSelectAddressResponseGroupsItemShippingFeeOneRegExp
               )
               .describe("Số tiền VND nguyên, không âm, dạng chuỗi thập phân.")
+              .nullable()
               .describe(
-                "Phí giao GHN của đơn shop (từ địa chỉ cửa hàng tới địa chỉ nhận, theo khối lượng\/kích thước các biến thể). Không bị voucher trừ."
+                "Phí giao GHN của đơn shop (từ địa chỉ cửa hàng tới địa chỉ nhận, theo khối lượng\/kích thước các biến thể). Không bị voucher trừ. null khi chưa chọn địa chỉ (chưa tính được)."
               ),
             voucher: zod
               .object({
@@ -1406,7 +1428,10 @@ export const CheckoutSelectAddressResponse = zod
               .string()
               .regex(checkoutSelectAddressResponseGroupsItemTotalOneRegExp)
               .describe("Số tiền VND nguyên, không âm, dạng chuỗi thập phân.")
-              .describe("subtotal + shippingFee − discount."),
+              .nullable()
+              .describe(
+                "subtotal + shippingFee − discount. null khi chưa chọn địa chỉ (chưa có phí giao)."
+              ),
           })
           .describe("Nhóm theo gian hàng; khi đặt sẽ thành một đơn shop.")
       )
@@ -1420,7 +1445,8 @@ export const CheckoutSelectAddressResponse = zod
       .string()
       .regex(checkoutSelectAddressResponseShippingFeeOneRegExp)
       .describe("Số tiền VND nguyên, không âm, dạng chuỗi thập phân.")
-      .describe("Tổng phí giao GHN của mọi nhóm."),
+      .nullable()
+      .describe("Tổng phí giao GHN của mọi nhóm. null khi chưa chọn địa chỉ."),
     discount: zod
       .string()
       .regex(checkoutSelectAddressResponseDiscountOneRegExp)
@@ -1430,7 +1456,10 @@ export const CheckoutSelectAddressResponse = zod
       .string()
       .regex(checkoutSelectAddressResponseTotalOneRegExp)
       .describe("Số tiền VND nguyên, không âm, dạng chuỗi thập phân.")
-      .describe("Tổng thanh toán toàn checkout."),
+      .nullable()
+      .describe(
+        "Tổng thanh toán toàn checkout. null khi chưa chọn địa chỉ (chưa có phí giao)."
+      ),
     methods: zod
       .array(
         zod
@@ -1440,7 +1469,7 @@ export const CheckoutSelectAddressResponse = zod
           )
       )
       .describe(
-        "Phương thức khả dụng theo thứ tự hiển thị. Vi chỉ có khi Ví Anhà đang hoạt động, đã đặt mã PIN và số dư khả dụng ≥ total (R-09)."
+        "Phương thức khả dụng theo thứ tự hiển thị. Rỗng khi chưa chọn địa chỉ (phải chọn địa chỉ mới đặt được). Vi chỉ có khi Ví Anhà đang hoạt động, đã đặt mã PIN và số dư khả dụng ≥ total (R-09)."
       ),
     walletBalance: zod
       .string()
@@ -1565,13 +1594,12 @@ export const CheckoutApplyVoucherBody = zod.object({
 export const checkoutApplyVoucherResponseCheckoutIdRegExp = new RegExp(
   "^[A-Za-z0-9_-]{1,256}$"
 )
-export const checkoutApplyVoucherResponseAddressAddressIdRegExp = new RegExp(
+export const checkoutApplyVoucherResponseAddressOneAddressIdRegExp = new RegExp(
   "^[1-9][0-9]{0,18}$"
 )
-export const checkoutApplyVoucherResponseAddressProvinceCodeRegExp = new RegExp(
-  "^[0-9]{2}$"
-)
-export const checkoutApplyVoucherResponseAddressWardCodeRegExp = new RegExp(
+export const checkoutApplyVoucherResponseAddressOneProvinceCodeRegExp =
+  new RegExp("^[0-9]{2}$")
+export const checkoutApplyVoucherResponseAddressOneWardCodeRegExp = new RegExp(
   "^[0-9]{5}$"
 )
 export const checkoutApplyVoucherResponseGroupsItemStoreIdRegExp = new RegExp(
@@ -1642,19 +1670,23 @@ export const CheckoutApplyVoucherResponse = zod
       .object({
         addressId: zod
           .string()
-          .regex(checkoutApplyVoucherResponseAddressAddressIdRegExp),
+          .regex(checkoutApplyVoucherResponseAddressOneAddressIdRegExp),
         recipientName: zod.string(),
         phone: zod.string(),
         address: zod.string().describe("Địa chỉ đầy đủ để hiển thị."),
         provinceCode: zod
           .string()
-          .regex(checkoutApplyVoucherResponseAddressProvinceCodeRegExp),
+          .regex(checkoutApplyVoucherResponseAddressOneProvinceCodeRegExp),
         wardCode: zod
           .string()
-          .regex(checkoutApplyVoucherResponseAddressWardCodeRegExp),
+          .regex(checkoutApplyVoucherResponseAddressOneWardCodeRegExp),
       })
       .describe(
         "Snapshot địa chỉ giao dùng cho báo giá; đơn lưu lại snapshot khi đặt."
+      )
+      .nullable()
+      .describe(
+        "Địa chỉ giao đã chọn; null khi người mua chưa chọn địa chỉ. Chưa có địa chỉ thì phí giao, tổng và methods đều để trống cho tới khi chọn địa chỉ."
       ),
     groups: zod
       .array(
@@ -1728,8 +1760,9 @@ export const CheckoutApplyVoucherResponse = zod
               .string()
               .regex(checkoutApplyVoucherResponseGroupsItemShippingFeeOneRegExp)
               .describe("Số tiền VND nguyên, không âm, dạng chuỗi thập phân.")
+              .nullable()
               .describe(
-                "Phí giao GHN của đơn shop (từ địa chỉ cửa hàng tới địa chỉ nhận, theo khối lượng\/kích thước các biến thể). Không bị voucher trừ."
+                "Phí giao GHN của đơn shop (từ địa chỉ cửa hàng tới địa chỉ nhận, theo khối lượng\/kích thước các biến thể). Không bị voucher trừ. null khi chưa chọn địa chỉ (chưa tính được)."
               ),
             voucher: zod
               .object({
@@ -1777,7 +1810,10 @@ export const CheckoutApplyVoucherResponse = zod
               .string()
               .regex(checkoutApplyVoucherResponseGroupsItemTotalOneRegExp)
               .describe("Số tiền VND nguyên, không âm, dạng chuỗi thập phân.")
-              .describe("subtotal + shippingFee − discount."),
+              .nullable()
+              .describe(
+                "subtotal + shippingFee − discount. null khi chưa chọn địa chỉ (chưa có phí giao)."
+              ),
           })
           .describe("Nhóm theo gian hàng; khi đặt sẽ thành một đơn shop.")
       )
@@ -1791,7 +1827,8 @@ export const CheckoutApplyVoucherResponse = zod
       .string()
       .regex(checkoutApplyVoucherResponseShippingFeeOneRegExp)
       .describe("Số tiền VND nguyên, không âm, dạng chuỗi thập phân.")
-      .describe("Tổng phí giao GHN của mọi nhóm."),
+      .nullable()
+      .describe("Tổng phí giao GHN của mọi nhóm. null khi chưa chọn địa chỉ."),
     discount: zod
       .string()
       .regex(checkoutApplyVoucherResponseDiscountOneRegExp)
@@ -1801,7 +1838,10 @@ export const CheckoutApplyVoucherResponse = zod
       .string()
       .regex(checkoutApplyVoucherResponseTotalOneRegExp)
       .describe("Số tiền VND nguyên, không âm, dạng chuỗi thập phân.")
-      .describe("Tổng thanh toán toàn checkout."),
+      .nullable()
+      .describe(
+        "Tổng thanh toán toàn checkout. null khi chưa chọn địa chỉ (chưa có phí giao)."
+      ),
     methods: zod
       .array(
         zod
@@ -1811,7 +1851,7 @@ export const CheckoutApplyVoucherResponse = zod
           )
       )
       .describe(
-        "Phương thức khả dụng theo thứ tự hiển thị. Vi chỉ có khi Ví Anhà đang hoạt động, đã đặt mã PIN và số dư khả dụng ≥ total (R-09)."
+        "Phương thức khả dụng theo thứ tự hiển thị. Rỗng khi chưa chọn địa chỉ (phải chọn địa chỉ mới đặt được). Vi chỉ có khi Ví Anhà đang hoạt động, đã đặt mã PIN và số dư khả dụng ≥ total (R-09)."
       ),
     walletBalance: zod
       .string()
@@ -1846,12 +1886,11 @@ export const CheckoutRemoveVoucherParams = zod.object({
 export const checkoutRemoveVoucherResponseCheckoutIdRegExp = new RegExp(
   "^[A-Za-z0-9_-]{1,256}$"
 )
-export const checkoutRemoveVoucherResponseAddressAddressIdRegExp = new RegExp(
-  "^[1-9][0-9]{0,18}$"
-)
-export const checkoutRemoveVoucherResponseAddressProvinceCodeRegExp =
+export const checkoutRemoveVoucherResponseAddressOneAddressIdRegExp =
+  new RegExp("^[1-9][0-9]{0,18}$")
+export const checkoutRemoveVoucherResponseAddressOneProvinceCodeRegExp =
   new RegExp("^[0-9]{2}$")
-export const checkoutRemoveVoucherResponseAddressWardCodeRegExp = new RegExp(
+export const checkoutRemoveVoucherResponseAddressOneWardCodeRegExp = new RegExp(
   "^[0-9]{5}$"
 )
 export const checkoutRemoveVoucherResponseGroupsItemStoreIdRegExp = new RegExp(
@@ -1922,19 +1961,23 @@ export const CheckoutRemoveVoucherResponse = zod
       .object({
         addressId: zod
           .string()
-          .regex(checkoutRemoveVoucherResponseAddressAddressIdRegExp),
+          .regex(checkoutRemoveVoucherResponseAddressOneAddressIdRegExp),
         recipientName: zod.string(),
         phone: zod.string(),
         address: zod.string().describe("Địa chỉ đầy đủ để hiển thị."),
         provinceCode: zod
           .string()
-          .regex(checkoutRemoveVoucherResponseAddressProvinceCodeRegExp),
+          .regex(checkoutRemoveVoucherResponseAddressOneProvinceCodeRegExp),
         wardCode: zod
           .string()
-          .regex(checkoutRemoveVoucherResponseAddressWardCodeRegExp),
+          .regex(checkoutRemoveVoucherResponseAddressOneWardCodeRegExp),
       })
       .describe(
         "Snapshot địa chỉ giao dùng cho báo giá; đơn lưu lại snapshot khi đặt."
+      )
+      .nullable()
+      .describe(
+        "Địa chỉ giao đã chọn; null khi người mua chưa chọn địa chỉ. Chưa có địa chỉ thì phí giao, tổng và methods đều để trống cho tới khi chọn địa chỉ."
       ),
     groups: zod
       .array(
@@ -2010,8 +2053,9 @@ export const CheckoutRemoveVoucherResponse = zod
                 checkoutRemoveVoucherResponseGroupsItemShippingFeeOneRegExp
               )
               .describe("Số tiền VND nguyên, không âm, dạng chuỗi thập phân.")
+              .nullable()
               .describe(
-                "Phí giao GHN của đơn shop (từ địa chỉ cửa hàng tới địa chỉ nhận, theo khối lượng\/kích thước các biến thể). Không bị voucher trừ."
+                "Phí giao GHN của đơn shop (từ địa chỉ cửa hàng tới địa chỉ nhận, theo khối lượng\/kích thước các biến thể). Không bị voucher trừ. null khi chưa chọn địa chỉ (chưa tính được)."
               ),
             voucher: zod
               .object({
@@ -2059,7 +2103,10 @@ export const CheckoutRemoveVoucherResponse = zod
               .string()
               .regex(checkoutRemoveVoucherResponseGroupsItemTotalOneRegExp)
               .describe("Số tiền VND nguyên, không âm, dạng chuỗi thập phân.")
-              .describe("subtotal + shippingFee − discount."),
+              .nullable()
+              .describe(
+                "subtotal + shippingFee − discount. null khi chưa chọn địa chỉ (chưa có phí giao)."
+              ),
           })
           .describe("Nhóm theo gian hàng; khi đặt sẽ thành một đơn shop.")
       )
@@ -2073,7 +2120,8 @@ export const CheckoutRemoveVoucherResponse = zod
       .string()
       .regex(checkoutRemoveVoucherResponseShippingFeeOneRegExp)
       .describe("Số tiền VND nguyên, không âm, dạng chuỗi thập phân.")
-      .describe("Tổng phí giao GHN của mọi nhóm."),
+      .nullable()
+      .describe("Tổng phí giao GHN của mọi nhóm. null khi chưa chọn địa chỉ."),
     discount: zod
       .string()
       .regex(checkoutRemoveVoucherResponseDiscountOneRegExp)
@@ -2083,7 +2131,10 @@ export const CheckoutRemoveVoucherResponse = zod
       .string()
       .regex(checkoutRemoveVoucherResponseTotalOneRegExp)
       .describe("Số tiền VND nguyên, không âm, dạng chuỗi thập phân.")
-      .describe("Tổng thanh toán toàn checkout."),
+      .nullable()
+      .describe(
+        "Tổng thanh toán toàn checkout. null khi chưa chọn địa chỉ (chưa có phí giao)."
+      ),
     methods: zod
       .array(
         zod
@@ -2093,7 +2144,7 @@ export const CheckoutRemoveVoucherResponse = zod
           )
       )
       .describe(
-        "Phương thức khả dụng theo thứ tự hiển thị. Vi chỉ có khi Ví Anhà đang hoạt động, đã đặt mã PIN và số dư khả dụng ≥ total (R-09)."
+        "Phương thức khả dụng theo thứ tự hiển thị. Rỗng khi chưa chọn địa chỉ (phải chọn địa chỉ mới đặt được). Vi chỉ có khi Ví Anhà đang hoạt động, đã đặt mã PIN và số dư khả dụng ≥ total (R-09)."
       ),
     walletBalance: zod
       .string()
@@ -3547,7 +3598,7 @@ export const ShopNotificationsMarkNotificationReadResponse = zod
   )
 
 /**
- * C-037 (gồm C-034–C-036): đặt đơn từ báo giá. Bắt buộc Idempotency-Key, lưu 24 giờ (R-21); trong thời gian đó gửi lại cùng khóa và payload trả lại kết quả cũ. Đặt từ giỏ thì xóa các dòng giỏ đã đặt; VNPay thất bại/hết hạn đưa chúng về giỏ (R-20).
+ * C-037 (gồm C-034–C-036): đặt đơn từ báo giá. Báo giá chưa chọn địa chỉ (chưa có phí giao) thì trả 400 ADDRESS_REQUIRED, phải chọn địa chỉ trước. Bắt buộc Idempotency-Key, lưu 24 giờ (R-21); trong thời gian đó gửi lại cùng khóa và payload trả lại kết quả cũ. Đặt từ giỏ thì xóa các dòng giỏ đã đặt; VNPay thất bại/hết hạn đưa chúng về giỏ (R-20).
  */
 export const checkoutOrdersPlaceHeaderIdempotencyKeyMin = 16
 export const checkoutOrdersPlaceHeaderIdempotencyKeyMax = 128

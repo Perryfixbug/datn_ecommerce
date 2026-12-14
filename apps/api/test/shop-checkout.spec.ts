@@ -435,6 +435,81 @@ describe("API checkout người mua (C-030–C-037)", () => {
     expect(fake.table("phienThanhToan")).toHaveLength(0)
   })
 
+  it("báo giá không địa chỉ: tiền hàng và voucher tính trước, phí giao và tổng chưa tính; đặt khi chưa chọn địa chỉ trả 400 ADDRESS_REQUIRED", async () => {
+    ghn.state.fee = 18000
+    const before = ghn.calls.length
+    const { body } = await preview({ cartItemIds: ["1000", "1001"] }).expect(
+      200
+    )
+    const quote = CheckoutPreviewResponse.parse(body)
+    // Tiền hàng có; phí giao, tổng và địa chỉ chưa tính; chưa có phương thức.
+    expect(quote.subtotal).toBe("320000")
+    expect(quote.address).toBeNull()
+    expect(quote.shippingFee).toBeNull()
+    expect(quote.total).toBeNull()
+    expect(quote.methods).toEqual([])
+    for (const group of quote.groups) {
+      expect(group.shippingFee).toBeNull()
+      expect(group.total).toBeNull()
+    }
+    // Chưa có địa chỉ thì không gọi GHN tính phí.
+    const fees = ghn.calls
+      .slice(before)
+      .filter((call) => call.path.endsWith("/shipping-order/fee"))
+    expect(fees).toHaveLength(0)
+
+    const auth = await token(BUYER_A)
+    const base = `/api/v1/checkout/${quote.checkoutId}`
+
+    // Áp voucher khi chưa có địa chỉ: giảm giá tính được, tổng vẫn chưa tính.
+    const options = await http()
+      .get(`${base}/stores/10/vouchers`)
+      .set("Authorization", auth)
+      .expect(200)
+    const list = CheckoutListStoreVouchersResponse.parse(options.body)
+    const eligible = list.items.find((item) => item.eligible)
+    if (eligible) {
+      const applied = await http()
+        .post(`${base}/vouchers`)
+        .set("Authorization", auth)
+        .send({ storeId: "10", code: eligible.code })
+        .expect(200)
+      const afterVoucher = CheckoutPreviewResponse.parse(applied.body)
+      expect(Number(afterVoucher.discount)).toBeGreaterThan(0)
+      expect(afterVoucher.total).toBeNull()
+      expect(afterVoucher.shippingFee).toBeNull()
+    }
+
+    // Đặt khi chưa chọn địa chỉ bị chặn.
+    const blocked = await place({
+      checkoutId: quote.checkoutId,
+      paymentMethod: "COD",
+    }).expect(400)
+    expect(blocked.body.error.code).toBe("ADDRESS_REQUIRED")
+
+    // Chọn địa chỉ: phí giao và tổng được tính, có phương thức, đặt được.
+    const withAddr = await http()
+      .patch(`${base}/address`)
+      .set("Authorization", auth)
+      .send({ addressId: "20" })
+      .expect(200)
+    const filled = CheckoutPreviewResponse.parse(withAddr.body)
+    expect(filled.address?.addressId).toBe("20")
+    expect(filled.shippingFee).not.toBeNull()
+    expect(filled.total).toBe(
+      String(
+        Number(filled.subtotal) +
+          Number(filled.shippingFee) -
+          Number(filled.discount)
+      )
+    )
+    expect(filled.methods.length).toBeGreaterThan(0)
+    await place({
+      checkoutId: quote.checkoutId,
+      paymentMethod: "COD",
+    }).expect(201)
+  })
+
   it("đổi địa chỉ, áp/gỡ voucher và chặn báo giá của người khác hoặc hết hạn", async () => {
     const { body: quote } = await preview({
       cartItemIds: ["1000", "1001"],

@@ -27,8 +27,11 @@ export class AuthController {
   constructor(private readonly auth: AuthService) {}
 
   @Post("login")
-  login(@Body(new ZodValidationPipe(loginSchema)) body: AuthBody) {
-    return this.auth.login(body.email, body.password)
+  login(
+    @Req() request: { ip?: string },
+    @Body(new ZodValidationPipe(loginSchema)) body: AuthBody
+  ) {
+    return this.auth.login(body.email, body.password, request.ip ?? "unknown")
   }
 
   @Post("refresh")
