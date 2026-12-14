@@ -66,8 +66,6 @@ export function AppSidebar(props: ComponentProps<typeof Sidebar>) {
           <SidebarMenuItem>
             <SidebarMenuButton size="lg" asChild>
               <Link href="/dashboard">
-                {/* eslint-disable-next-line @next/next/no-img-element -- icon SVG tĩnh, không cần tối ưu ảnh */}
-                <img src="/icon.svg" alt="" className="size-8 rounded-lg" />
                 <span className="text-base font-semibold tracking-tight">
                   Anhà
                 </span>
