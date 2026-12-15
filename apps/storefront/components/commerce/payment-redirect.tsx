@@ -3,6 +3,8 @@
 import { ExternalLink } from "lucide-react"
 import { useTranslations } from "next-intl"
 
+import { Link } from "@/i18n/navigation"
+
 /**
  * Hiện trong lúc trình duyệt đang chuyển sang VNPay. Khi mạng không tới được VNPay,
  * trình duyệt giữ nguyên trang cũ và chờ (trông như bị đơ); khối này cho biết đang
@@ -32,6 +34,11 @@ export function PaymentRedirect({
         {t("open")}
         <ExternalLink aria-hidden className="size-3.5" />
       </a>
+      {orderCode && (
+        <Link href="/orders" className="font-semibold text-[#247456] underline">
+          {t("viewOrders")}
+        </Link>
+      )}
     </div>
   )
 }

@@ -170,6 +170,7 @@ import type {
   ShopCheckoutPreviewInput,
   ShopCheckoutQuoteConflictBody,
   ShopCheckoutVnpayIpnAck,
+  ShopCheckoutVnpayPaymentLink,
   ShopCheckoutVnpayReturnResult,
   ShopCheckoutVoucherApplication,
   ShopConversationsListConversationsParams,
@@ -6138,6 +6139,178 @@ export function useBuyerOrdersGetBuyerOrderByCode<
   > & { queryKey: DataTag<QueryKey, TData, TError> }
 
   return withQueryKey(query, queryOptions.queryKey)
+}
+
+/**
+ * C-035: tạo lại link VNPay cho đơn chính QR của người mua đang chờ thanh toán và còn hạn, ví dụ khi người mua bấm quay lại từ trang VNPay (R-20). Không gia hạn. Quá hạn thì hủy đơn theo R-20 và trả 409 PAYMENT_EXPIRED; đơn không còn chờ thanh toán thì 409 PAYMENT_NOT_PENDING; VNPay chưa cấu hình thì 503 PAYMENT_UNAVAILABLE.
+ */
+export const checkoutOrdersResumePayment = (
+  orderId: BuyerAccountAddressId,
+  options?: SecondParameter<typeof customAxiosInstance>,
+  signal?: AbortSignal
+) => {
+  return customAxiosInstance<ShopCheckoutVnpayPaymentLink>(
+    { url: `/api/v1/orders/${orderId}/payment`, method: "POST", signal },
+    options
+  )
+}
+
+export const getCheckoutOrdersResumePaymentMutationOptions = <
+  TError = CommonErrorResponse,
+  TContext = unknown,
+>(options?: {
+  mutation?: UseMutationOptions<
+    Awaited<ReturnType<typeof checkoutOrdersResumePayment>>,
+    TError,
+    { orderId: BuyerAccountAddressId },
+    TContext
+  >
+  request?: SecondParameter<typeof customAxiosInstance>
+}): UseMutationOptions<
+  Awaited<ReturnType<typeof checkoutOrdersResumePayment>>,
+  TError,
+  { orderId: BuyerAccountAddressId },
+  TContext
+> => {
+  const mutationKey = ["checkoutOrdersResumePayment"]
+  const { mutation: mutationOptions, request: requestOptions } = options
+    ? options.mutation &&
+      "mutationKey" in options.mutation &&
+      options.mutation.mutationKey
+      ? options
+      : { ...options, mutation: { ...options.mutation, mutationKey } }
+    : { mutation: { mutationKey }, request: undefined }
+
+  const mutationFn: MutationFunction<
+    Awaited<ReturnType<typeof checkoutOrdersResumePayment>>,
+    { orderId: BuyerAccountAddressId }
+  > = (props) => {
+    const { orderId } = props ?? {}
+
+    return checkoutOrdersResumePayment(orderId, requestOptions)
+  }
+
+  return { mutationFn, ...mutationOptions }
+}
+
+export type CheckoutOrdersResumePaymentMutationResult = NonNullable<
+  Awaited<ReturnType<typeof checkoutOrdersResumePayment>>
+>
+
+export type CheckoutOrdersResumePaymentMutationError = CommonErrorResponse
+
+export const useCheckoutOrdersResumePayment = <
+  TError = CommonErrorResponse,
+  TContext = unknown,
+>(
+  options?: {
+    mutation?: UseMutationOptions<
+      Awaited<ReturnType<typeof checkoutOrdersResumePayment>>,
+      TError,
+      { orderId: BuyerAccountAddressId },
+      TContext
+    >
+    request?: SecondParameter<typeof customAxiosInstance>
+  },
+  queryClient?: QueryClient
+): UseMutationResult<
+  Awaited<ReturnType<typeof checkoutOrdersResumePayment>>,
+  TError,
+  { orderId: BuyerAccountAddressId },
+  TContext
+> => {
+  return useMutation(
+    getCheckoutOrdersResumePaymentMutationOptions(options),
+    queryClient
+  )
+}
+
+/**
+ * C-035: người mua hủy đơn VNPay đang chờ thanh toán: hủy mọi đơn shop, trả tồn, gỡ lượt dùng voucher và đưa sản phẩm về giỏ để đặt lại (R-20). Gọi lặp sau khi đã hủy trả 204. Đơn đã thanh toán hoặc không phải VNPay thì 409 PAYMENT_NOT_PENDING.
+ */
+export const checkoutOrdersCancelPayment = (
+  orderId: BuyerAccountAddressId,
+  options?: SecondParameter<typeof customAxiosInstance>,
+  signal?: AbortSignal
+) => {
+  return customAxiosInstance<void>(
+    {
+      url: `/api/v1/orders/${orderId}/payment/cancellation`,
+      method: "POST",
+      signal,
+    },
+    options
+  )
+}
+
+export const getCheckoutOrdersCancelPaymentMutationOptions = <
+  TError = CommonErrorResponse,
+  TContext = unknown,
+>(options?: {
+  mutation?: UseMutationOptions<
+    Awaited<ReturnType<typeof checkoutOrdersCancelPayment>>,
+    TError,
+    { orderId: BuyerAccountAddressId },
+    TContext
+  >
+  request?: SecondParameter<typeof customAxiosInstance>
+}): UseMutationOptions<
+  Awaited<ReturnType<typeof checkoutOrdersCancelPayment>>,
+  TError,
+  { orderId: BuyerAccountAddressId },
+  TContext
+> => {
+  const mutationKey = ["checkoutOrdersCancelPayment"]
+  const { mutation: mutationOptions, request: requestOptions } = options
+    ? options.mutation &&
+      "mutationKey" in options.mutation &&
+      options.mutation.mutationKey
+      ? options
+      : { ...options, mutation: { ...options.mutation, mutationKey } }
+    : { mutation: { mutationKey }, request: undefined }
+
+  const mutationFn: MutationFunction<
+    Awaited<ReturnType<typeof checkoutOrdersCancelPayment>>,
+    { orderId: BuyerAccountAddressId }
+  > = (props) => {
+    const { orderId } = props ?? {}
+
+    return checkoutOrdersCancelPayment(orderId, requestOptions)
+  }
+
+  return { mutationFn, ...mutationOptions }
+}
+
+export type CheckoutOrdersCancelPaymentMutationResult = NonNullable<
+  Awaited<ReturnType<typeof checkoutOrdersCancelPayment>>
+>
+
+export type CheckoutOrdersCancelPaymentMutationError = CommonErrorResponse
+
+export const useCheckoutOrdersCancelPayment = <
+  TError = CommonErrorResponse,
+  TContext = unknown,
+>(
+  options?: {
+    mutation?: UseMutationOptions<
+      Awaited<ReturnType<typeof checkoutOrdersCancelPayment>>,
+      TError,
+      { orderId: BuyerAccountAddressId },
+      TContext
+    >
+    request?: SecondParameter<typeof customAxiosInstance>
+  },
+  queryClient?: QueryClient
+): UseMutationResult<
+  Awaited<ReturnType<typeof checkoutOrdersCancelPayment>>,
+  TError,
+  { orderId: BuyerAccountAddressId },
+  TContext
+> => {
+  return useMutation(
+    getCheckoutOrdersCancelPaymentMutationOptions(options),
+    queryClient
+  )
 }
 
 /**

@@ -29,7 +29,7 @@ export interface ShopCheckoutOrderPlacement {
    */
   paymentUrl: string | null
   /**
-   * Hạn thanh toán VNPay (đặt đơn + 15 phút); null với phương thức khác. Thất bại hoặc quá hạn thì hủy đơn, trả tồn và đưa các dòng hàng về giỏ người mua; không có API tạo lại link thanh toán (R-20), người mua đặt lại từ giỏ.
+   * Hạn thanh toán VNPay (đặt đơn + 15 phút); null với phương thức khác. Thất bại hoặc quá hạn thì hủy đơn, trả tồn và đưa các dòng hàng về giỏ người mua (R-20). Trước hạn, người mua có thể lấy lại link (resumePayment) hoặc tự hủy để đặt lại từ giỏ (cancelPayment).
    * @nullable
    */
   paymentExpiresAt: string | null

@@ -439,6 +439,29 @@ describe("MediaUpload", () => {
     expect(video).toHaveAttribute("controls")
     expect(screen.getByText("MP4, WEBM · tối đa 50 MB")).toBeInTheDocument()
   })
+
+  it("bố cục gọn giữ ảnh nhỏ và nút trong ô hẹp", async () => {
+    const user = userEvent.setup()
+    const onChange = vi.fn()
+    render(
+      <MediaUpload
+        compact
+        label="Ảnh biến thể"
+        purpose="variant-image"
+        value="/images/seed/anh-cu.jpg"
+        onChange={onChange}
+        requestSignature={() => Promise.resolve(signature)}
+      />
+    )
+
+    const preview = screen.getByRole("img", { name: "Xem trước tệp 1" })
+    expect(preview.parentElement).toHaveClass("size-16")
+    expect(screen.getByRole("button", { name: "Thay tệp" })).toBeEnabled()
+    expect(screen.queryByText("hoặc kéo thả tệp vào đây")).toBeNull()
+
+    await user.click(screen.getByRole("button", { name: "Xóa" }))
+    expect(onChange).toHaveBeenCalledWith(null)
+  })
 })
 
 describe("MediaUploadList", () => {

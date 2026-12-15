@@ -1,13 +1,15 @@
 import {
   BadRequestException,
+  ConflictException,
   Injectable,
   NotFoundException,
+  ServiceUnavailableException,
 } from "@nestjs/common"
 import { PrismaService } from "../../infrastructure/database/prisma.service.js"
 import { OrderLifecycleService } from "../shop-orders/order-lifecycle.service.js"
 import { toSecond, vnd } from "../shop-orders/order-values.js"
 import { VnpayConfigService } from "./vnpay-config.service.js"
-import { vnpayParams, vnpayVerify } from "./vnpay.js"
+import { buildVnpayUrl, vnpayParams, vnpayVerify } from "./vnpay.js"
 
 export type VnpayAck = {
   RspCode: "00" | "01" | "02" | "04" | "97" | "99"
@@ -105,6 +107,104 @@ export class VnpayPaymentService {
       }
       return { RspCode: "00", Message: "Confirm Success" }
     })
+  }
+
+  /** Đơn chính VNPay của người mua; 404 khi không thuộc người mua hoặc không phải VNPay. */
+  private async ownedQrOrder(buyerId: bigint, idDonHang: bigint) {
+    const order = await this.db.donHang.findFirst({
+      where: { idDonHang, idNguoiMua: buyerId, phuongThuc: "QR" },
+      select: {
+        trangThai: true,
+        hanThanhToan: true,
+        soTien: true,
+        maDonHang: true,
+      },
+    })
+    if (!order)
+      throw new NotFoundException({
+        code: "NOT_FOUND",
+        message: "Không tìm thấy đơn hàng",
+      })
+    return order
+  }
+
+  /**
+   * Tạo lại link VNPay cho đơn đang chờ thanh toán và còn hạn (người mua quay lại từ VNPay).
+   * Giữ nguyên vnp_TxnRef = orderId và hạn thanh toán; quá hạn thì hủy đơn theo R-20.
+   */
+  async resume(
+    buyerId: bigint,
+    idDonHang: bigint,
+    ipAddress: string,
+    now = new Date()
+  ) {
+    const order = await this.ownedQrOrder(buyerId, idDonHang)
+    if (order.trangThai !== "Cho" || !order.hanThanhToan)
+      throw new ConflictException({
+        code: "PAYMENT_NOT_PENDING",
+        message: "Đơn hàng không còn chờ thanh toán",
+      })
+    if (order.hanThanhToan <= now) {
+      const expiresAt = order.hanThanhToan
+      await this.db.$transaction((tx) =>
+        this.lifecycle.failVnpayOrder(
+          tx,
+          idDonHang,
+          "Huy",
+          expiresAt,
+          "Quá hạn thanh toán VNPay"
+        )
+      )
+      throw new ConflictException({
+        code: "PAYMENT_EXPIRED",
+        message:
+          "Đơn hàng đã quá hạn thanh toán, sản phẩm đã được đưa về giỏ hàng",
+      })
+    }
+    const config = this.config.get()
+    if (!config)
+      throw new ServiceUnavailableException({
+        code: "PAYMENT_UNAVAILABLE",
+        message: "VNPay chưa được cấu hình",
+      })
+    const orderCode = order.maDonHang ?? idDonHang.toString()
+    return {
+      paymentUrl: buildVnpayUrl(config, {
+        txnRef: idDonHang.toString(),
+        amount: vnd(order.soTien),
+        orderInfo: `Thanh toan don hang ${orderCode}`,
+        ipAddress,
+        createdAt: now,
+        expiresAt: order.hanThanhToan,
+      }),
+      paymentExpiresAt: order.hanThanhToan.toISOString(),
+    }
+  }
+
+  /** Người mua tự hủy đơn VNPay đang chờ: trả tồn, gỡ voucher, đưa hàng về giỏ (R-20). */
+  async cancel(buyerId: bigint, idDonHang: bigint, now = new Date()) {
+    const order = await this.ownedQrOrder(buyerId, idDonHang)
+    if (order.trangThai === "Huy") return
+    if (order.trangThai !== "Cho")
+      throw new ConflictException({
+        code: "PAYMENT_NOT_PENDING",
+        message: "Đơn hàng không còn chờ thanh toán",
+      })
+    const done = await this.db.$transaction((tx) =>
+      this.lifecycle.failVnpayOrder(
+        tx,
+        idDonHang,
+        "Huy",
+        now,
+        "Người mua hủy thanh toán VNPay",
+        "NguoiMua"
+      )
+    )
+    if (!done)
+      throw new ConflictException({
+        code: "PAYMENT_NOT_PENDING",
+        message: "Đơn hàng vừa thay đổi trạng thái",
+      })
   }
 
   async ipn(

@@ -973,6 +973,101 @@ describe("API checkout người mua (C-030–C-037)", () => {
     ])
   })
 
+  it("VNPay: quay lại từ VNPay thì lấy lại link cùng hạn, quá hạn hủy đơn và trả 409", async () => {
+    const { body: quote } = await preview({
+      cartItemIds: ["1000"],
+      addressId: "20",
+    })
+    const placed = await place({
+      checkoutId: quote.checkoutId,
+      paymentMethod: "QR",
+    }).expect(201)
+    const path = `/api/v1/orders/${placed.body.orderId}/payment`
+
+    await http().post(path).expect(401)
+    await http()
+      .post(path)
+      .set("Authorization", await token(BUYER_B))
+      .expect(404)
+
+    const resumed = await http()
+      .post(path)
+      .set("Authorization", await token(BUYER_A))
+      .expect(200)
+    expect(resumed.body.paymentExpiresAt).toBe(placed.body.paymentExpiresAt)
+    const query = Object.fromEntries(
+      new URL(resumed.body.paymentUrl).searchParams
+    )
+    expect(vnpayVerify(query, VNPAY_SECRET)).toBe(true)
+    expect(query).toMatchObject({
+      vnp_TxnRef: placed.body.orderId,
+      vnp_Amount: new URL(placed.body.paymentUrl).searchParams.get(
+        "vnp_Amount"
+      ),
+    })
+    expect(fake.table("donHang")[0]!.trangThai).toBe("Cho")
+
+    fake.table("donHang")[0]!.hanThanhToan = new Date(Date.now() - 1000)
+    const expired = await http()
+      .post(path)
+      .set("Authorization", await token(BUYER_A))
+      .expect(409)
+    expect(expired.body.error.code).toBe("PAYMENT_EXPIRED")
+    expect(fake.table("donHang")[0]!.trangThai).toBe("Huy")
+    expect(variant(1000n).tonKho).toBe(10)
+
+    const again = await http()
+      .post(path)
+      .set("Authorization", await token(BUYER_A))
+      .expect(409)
+    expect(again.body.error.code).toBe("PAYMENT_NOT_PENDING")
+  })
+
+  it("VNPay: người mua hủy đơn đang chờ thanh toán thì trả tồn và đưa hàng về giỏ", async () => {
+    const { body: quote } = await preview({
+      cartItemIds: ["1000"],
+      addressId: "20",
+    })
+    const placed = await place({
+      checkoutId: quote.checkoutId,
+      paymentMethod: "QR",
+    }).expect(201)
+    const path = `/api/v1/orders/${placed.body.orderId}/payment/cancellation`
+    expect(variant(1000n).tonKho).toBe(7)
+
+    await http()
+      .post(path)
+      .set("Authorization", await token(BUYER_B))
+      .expect(404)
+    await http()
+      .post(path)
+      .set("Authorization", await token(BUYER_A))
+      .expect(204)
+    expect(fake.table("donHang")[0]!.trangThai).toBe("Huy")
+    expect(fake.table("donHangRieng")[0]).toMatchObject({
+      trangThaiDon: "DaHuy",
+      nguoiHuy: "NguoiMua",
+    })
+    expect(variant(1000n).tonKho).toBe(10)
+    expect(
+      fake
+        .table("chiTietGioHang")
+        .find((row) => row.idNguoiMua === BUYER_A && row.idBienThe === 1000n)
+        ?.soLuong
+    ).toBe(3)
+    await http()
+      .post(path)
+      .set("Authorization", await token(BUYER_A))
+      .expect(204)
+
+    fake.table("donHang")[0]!.trangThai = "ThanhCong"
+    const paid = await http()
+      .post(path)
+      .set("Authorization", await token(BUYER_A))
+      .expect(409)
+    expect(paid.body.error.code).toBe("PAYMENT_NOT_PENDING")
+  })
+
   it("IPN VNPay với mã NAP ghi nhận nạp Ví Anhà, không đụng tới đơn hàng", async () => {
     fake.tables.giaoDichVi = [
       {

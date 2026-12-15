@@ -17,10 +17,14 @@ import {
   within,
 } from "../test-utils"
 
+const push = vi.fn()
+const toast = vi.hoisted(() => ({ success: vi.fn(), error: vi.fn() }))
+vi.mock("sonner", () => ({ toast }))
 vi.mock("@/i18n/navigation", () => ({
   Link: ({ href, children }: { href: string; children: ReactNode }) => (
     <a href={href}>{children}</a>
   ),
+  useRouter: () => ({ push }),
 }))
 
 const API = "http://localhost:3000/api/v1"
@@ -178,4 +182,111 @@ it("only sends a scoped cancellation after a non-blank reason is confirmed", asy
       screen.queryByRole("button", { name: "Hủy đơn" })
     ).not.toBeInTheDocument()
   )
+})
+
+function pendingQrOrder() {
+  return {
+    orderId: "12",
+    storeId: "34",
+    storeName: "Nhà Gỗ",
+    orderCode: "DH12",
+    storeOrderCode: "DR34",
+    placedAt: "2026-11-29T01:00:00Z",
+    status: "ChoXacNhan",
+    paymentMethod: "QR",
+    paymentStatus: "Cho",
+    total: "100000",
+    items: [],
+    latestEvent: null,
+    returnStatus: null,
+    shippingAddress: {
+      recipientName: "Người mua",
+      phone: "0900000000",
+      province: "Hà Nội",
+      ward: "Phường Ba Đình",
+      detail: "Địa chỉ giao",
+      address: "Địa chỉ giao, Phường Ba Đình, Hà Nội",
+    },
+    note: null,
+    voucherCode: null,
+    subtotal: "100000",
+    shippingFee: "0",
+    discount: "0",
+    trackingCode: null,
+    timestamps: {
+      placedAt: "2026-11-29T01:00:00Z",
+      confirmedAt: null,
+      shippedAt: null,
+      expectedDeliveryDate: null,
+      deliveredAt: null,
+      autoCompleteAt: null,
+      receivedAt: null,
+      receiptConfirmedBy: null,
+      returnDeadlineAt: null,
+      cancelledAt: null,
+    },
+    cancellation: null,
+    refund: null,
+    returnRequest: null,
+    timeline: [],
+    availableActions: ["cancel"],
+  }
+}
+
+it("đơn VNPay đang chờ: hủy để đưa hàng về giỏ rồi chuyển tới giỏ hàng", async () => {
+  const calls: string[] = []
+  server.use(
+    http.get(`${API}/orders/by-code/DR34`, () =>
+      HttpResponse.json(pendingQrOrder())
+    ),
+    http.post(`${API}/orders/12/payment/cancellation`, ({ request }) => {
+      calls.push(request.url)
+      return new HttpResponse(null, { status: 204 })
+    })
+  )
+  renderWithProviders(
+    <WithMessages>
+      <BuyerOrderDetails storeOrderCode="DR34" />
+    </WithMessages>
+  )
+
+  expect(
+    await screen.findByRole("button", { name: "Thanh toán ngay" })
+  ).toBeEnabled()
+  fireEvent.click(screen.getByRole("button", { name: "Hủy và đặt lại" }))
+  await waitFor(() =>
+    expect(calls).toEqual([`${API}/orders/12/payment/cancellation`])
+  )
+  await waitFor(() => expect(push).toHaveBeenCalledWith("/cart"))
+  expect(toast.success).toHaveBeenCalledWith(
+    "Đã hủy đơn, sản phẩm đã về giỏ hàng."
+  )
+})
+
+it("đơn VNPay đang chờ: link không phải VNPay thì không chuyển hướng", async () => {
+  server.use(
+    http.get(`${API}/orders/by-code/DR34`, () =>
+      HttpResponse.json(pendingQrOrder())
+    ),
+    http.post(`${API}/orders/12/payment`, () =>
+      HttpResponse.json({
+        paymentUrl: "https://evil.example/pay",
+        paymentExpiresAt: "2026-11-29T01:15:00Z",
+      })
+    )
+  )
+  renderWithProviders(
+    <WithMessages>
+      <BuyerOrderDetails storeOrderCode="DR34" />
+    </WithMessages>
+  )
+
+  const pay = await screen.findByRole("button", { name: "Thanh toán ngay" })
+  fireEvent.click(pay)
+  await waitFor(() =>
+    expect(toast.error).toHaveBeenCalledWith(
+      "Liên kết thanh toán không hợp lệ. Vui lòng thử lại."
+    )
+  )
+  expect(pay).toBeEnabled()
 })

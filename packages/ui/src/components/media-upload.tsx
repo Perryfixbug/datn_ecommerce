@@ -113,6 +113,8 @@ interface CommonProps {
 export interface MediaUploadProps extends CommonProps {
   value: string | null
   onChange: (value: string | null) => void
+  /** Bố cục gọn cho ô hẹp (vd. cột ảnh trong bảng): ảnh nhỏ, nút xếp dọc. */
+  compact?: boolean
 }
 
 export interface MediaUploadListProps extends CommonProps {
@@ -272,6 +274,8 @@ interface DropzoneProps {
   describedBy: string
   ariaInvalid?: boolean
   inputLabel: string
+  /** Chỉ hiện nút nhỏ, không có biểu tượng và gợi ý kéo thả. */
+  compact?: boolean
 }
 
 function Dropzone({
@@ -284,6 +288,7 @@ function Dropzone({
   describedBy,
   ariaInvalid,
   inputLabel,
+  compact,
 }: DropzoneProps) {
   const inputRef = useRef<HTMLInputElement>(null)
   const [dragging, setDragging] = useState(false)
@@ -300,8 +305,9 @@ function Dropzone({
   return (
     <div
       className={cn(
-        panelClass,
-        "flex flex-col items-center gap-2 text-center",
+        compact
+          ? "rounded-md"
+          : cn(panelClass, "flex flex-col items-center gap-2 text-center"),
         dragging && "border-[#247456] bg-[#e4efe7]",
         blocked && "opacity-80"
       )}
@@ -312,11 +318,13 @@ function Dropzone({
       onDragLeave={() => setDragging(false)}
       onDrop={handleDrop}
     >
-      <ImageUp aria-hidden className="size-6 text-[#247456]" />
+      {compact ? null : (
+        <ImageUp aria-hidden className="size-6 text-[#247456]" />
+      )}
       <button
         type="button"
         id={id}
-        className={primaryButtonClass}
+        className={compact ? secondaryButtonClass : primaryButtonClass}
         disabled={blocked}
         aria-invalid={ariaInvalid || undefined}
         aria-describedby={describedBy}
@@ -324,9 +332,11 @@ function Dropzone({
       >
         {buttonLabel}
       </button>
-      <span className="text-xs text-[#6b6259]">
-        {uploader.messages.dropHint}
-      </span>
+      {compact ? null : (
+        <span className="text-xs text-[#6b6259]">
+          {uploader.messages.dropHint}
+        </span>
+      )}
       <input
         ref={inputRef}
         type="file"
@@ -440,7 +450,12 @@ function joinIds(...ids: (string | undefined)[]) {
 }
 
 /** Tải một ảnh/video lên Cloudinary; giá trị là URL hoặc `null`. */
-export function MediaUpload({ value, onChange, ...props }: MediaUploadProps) {
+export function MediaUpload({
+  value,
+  onChange,
+  compact,
+  ...props
+}: MediaUploadProps) {
   const uploader = useUploader(props)
   const baseId = useId()
   const labelId = `${baseId}-label`
@@ -467,7 +482,44 @@ export function MediaUpload({ value, onChange, ...props }: MediaUploadProps) {
       limitsText={uploader.limitsText}
       className={props.className}
     >
-      {value ? (
+      {value && compact ? (
+        <div
+          className={cn(panelClass, "flex items-center gap-3 border-solid p-2")}
+        >
+          <div className="size-16 shrink-0">
+            <Preview
+              url={value}
+              kind={uploader.kind}
+              alt={fill(uploader.messages.previewAlt, { index: 1 })}
+            />
+          </div>
+          <div className="flex min-w-0 flex-col items-start gap-1.5">
+            <Dropzone
+              uploader={uploader}
+              onFiles={handleFiles}
+              buttonLabel={uploader.messages.replace}
+              disabled={props.disabled}
+              id={props.id}
+              describedBy={describedBy}
+              ariaInvalid={props["aria-invalid"]}
+              inputLabel={inputLabel}
+              compact
+            />
+            <button
+              type="button"
+              className={secondaryButtonClass}
+              disabled={props.disabled || uploader.busy}
+              onClick={() => {
+                uploader.reset()
+                onChange(null)
+              }}
+            >
+              <Trash2 aria-hidden className="size-3.5" />
+              {uploader.messages.remove}
+            </button>
+          </div>
+        </div>
+      ) : value ? (
         <div
           className={cn(
             panelClass,

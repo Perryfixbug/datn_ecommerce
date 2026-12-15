@@ -156,7 +156,7 @@ export function CaseHistoryScreen() {
                       <td className="px-4 py-3">
                         <Link
                           href={caseHref(caseId)}
-                          className="font-semibold text-[#247456] hover:underline"
+                          className="font-semibold break-all text-[#247456] hover:underline"
                         >
                           {caseId}
                         </Link>

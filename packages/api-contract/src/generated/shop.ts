@@ -3742,7 +3742,7 @@ export const CheckoutOrdersPlaceResponse = zod
       )
       .nullable()
       .describe(
-        "Hạn thanh toán VNPay (đặt đơn + 15 phút); null với phương thức khác. Thất bại hoặc quá hạn thì hủy đơn, trả tồn và đưa các dòng hàng về giỏ người mua; không có API tạo lại link thanh toán (R-20), người mua đặt lại từ giỏ."
+        "Hạn thanh toán VNPay (đặt đơn + 15 phút); null với phương thức khác. Thất bại hoặc quá hạn thì hủy đơn, trả tồn và đưa các dòng hàng về giỏ người mua (R-20). Trước hạn, người mua có thể lấy lại link (resumePayment) hoặc tự hủy để đặt lại từ giỏ (cancelPayment)."
       ),
     placedAt: zod.iso
       .datetime({ offset: true })
@@ -4405,6 +4405,43 @@ export const BuyerOrdersGetBuyerOrderByCodeResponse = zod
       ),
     })
   )
+
+/**
+ * C-035: tạo lại link VNPay cho đơn chính QR của người mua đang chờ thanh toán và còn hạn, ví dụ khi người mua bấm quay lại từ trang VNPay (R-20). Không gia hạn. Quá hạn thì hủy đơn theo R-20 và trả 409 PAYMENT_EXPIRED; đơn không còn chờ thanh toán thì 409 PAYMENT_NOT_PENDING; VNPay chưa cấu hình thì 503 PAYMENT_UNAVAILABLE.
+ */
+export const checkoutOrdersResumePaymentPathOrderIdRegExp = new RegExp(
+  "^[1-9][0-9]{0,18}$"
+)
+
+export const CheckoutOrdersResumePaymentParams = zod.object({
+  orderId: zod.string().regex(checkoutOrdersResumePaymentPathOrderIdRegExp),
+})
+
+export const CheckoutOrdersResumePaymentResponse = zod
+  .object({
+    paymentUrl: zod.url(),
+    paymentExpiresAt: zod.iso
+      .datetime({ offset: true })
+      .describe(
+        "Thời điểm ISO 8601 có offset; hiển thị theo Asia\/Ho_Chi_Minh."
+      ),
+  })
+  .describe(
+    "Link VNPay tạo lại cho đơn chính đang chờ thanh toán. Hạn thanh toán giữ nguyên như lúc đặt đơn."
+  )
+
+/**
+ * C-035: người mua hủy đơn VNPay đang chờ thanh toán: hủy mọi đơn shop, trả tồn, gỡ lượt dùng voucher và đưa sản phẩm về giỏ để đặt lại (R-20). Gọi lặp sau khi đã hủy trả 204. Đơn đã thanh toán hoặc không phải VNPay thì 409 PAYMENT_NOT_PENDING.
+ */
+export const checkoutOrdersCancelPaymentPathOrderIdRegExp = new RegExp(
+  "^[1-9][0-9]{0,18}$"
+)
+
+export const CheckoutOrdersCancelPaymentParams = zod.object({
+  orderId: zod.string().regex(checkoutOrdersCancelPaymentPathOrderIdRegExp),
+})
+
+export const CheckoutOrdersCancelPaymentResponse = zod.void()
 
 /**
  * C-039: chi tiết một đơn shop; 404 nếu đơn chính không thuộc người mua.
