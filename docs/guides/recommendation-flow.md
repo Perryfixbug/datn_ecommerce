@@ -7,14 +7,14 @@ Tài liệu mô tả các bước xử lý của hệ gợi ý trên web, theo t
 ```text
 Dữ liệu Amazon ──import──▶ PostgreSQL ◀──ghi── Storefront (mua, giỏ, lượt xem)
                               │
-                              ▼ nạp ảnh chụp (cache 60 giây)
-                  RecommendationService (NestJS)
-                              │ chấm điểm lai
+                              ▼ danh sách sản phẩm (cache 5 phút) + lịch sử người mua
+                  RecommendationService (NestJS) ◀── ứng viên model trên S3 (SageMaker)
+                              │ điểm model + thưởng danh mục
                               ▼
      GET /api/v1/products/recommendations ──▶ trang chủ, sản phẩm, giỏ hàng
 ```
 
-Việc tính điểm chạy trong API NestJS. Pipeline SageMaker (`ml/`, model `weighted_hybrid`) tính trước ứng viên kèm điểm 0–1 và lưu trên S3; API nạp định kỳ (biến `RECOMMENDATION_S3_URI`) rồi trộn 0,6·điểm model + 0,4·điểm API. Request không gọi SageMaker; thiếu cấu hình hoặc S3 lỗi thì API dùng hoàn toàn logic hiện tại. Công thức xem [C-013](../api/shop/C013-get-recommendations.md).
+Việc tính điểm chạy trong API NestJS. Pipeline SageMaker (`ml/`, model `weighted_hybrid`) tính trước ứng viên kèm điểm 0–1 và lưu trên S3; API nạp định kỳ (biến `RECOMMENDATION_S3_URI`), xếp theo điểm model cộng thưởng cùng danh mục con, thiếu thì lấp bằng sản phẩm cùng danh mục, danh sách phổ biến và sản phẩm mới. Request không gọi SageMaker; thiếu cấu hình hoặc S3 lỗi thì chỉ gợi ý theo danh mục và sản phẩm mới. Công thức xem [C-013](../api/shop/C013-get-recommendations.md).
 
 ## Bước 1. Chuẩn bị dữ liệu
 
@@ -58,28 +58,21 @@ Sau bước này, mỗi đơn mô phỏng là một tín hiệu "mua" và mỗi 
 
 Khách chưa đăng nhập chỉ có cookie; `POST views` trả 204 nhưng không ghi database. Cookie chỉ chứa ID sản phẩm công khai.
 
-## Bước 3. Nạp ảnh chụp dữ liệu
+## Bước 3. Nạp dữ liệu
 
-`RecommendationService.fetch()` (`apps/api/src/modules/shop-catalog/recommendation.service.ts`) đọc song song:
+`RecommendationService` (`apps/api/src/modules/shop-catalog/recommendation.service.ts`) chỉ giữ trong bộ nhớ danh sách sản phẩm công khai gồm danh mục, ngày đăng và tình trạng còn hàng. Danh sách làm mới ở nền mỗi 5 phút; request trong lúc làm mới dùng bản cũ.
 
-1. Sản phẩm công khai (cùng điều kiện `publicProductWhere` với catalog), kèm biến thể, phân loại và `details`.
-2. Cây danh mục.
-3. Dòng đơn hàng, dòng giỏ hàng, lượt xem.
-4. Tổng sao và số đánh giá, cộng dồn từ biến thể về sản phẩm.
+Ứng viên của model do `RecommendationCandidatesService` đọc từ S3 (`latest.json` mỗi 10 phút, chỉ tải file mới khi run đổi).
 
-Kết quả được giữ trong bộ nhớ 60 giây. Request trong khoảng đó dùng lại ảnh chụp; nhiều request cùng lúc khi hết hạn chỉ nạp một lần.
+## Bước 4. Ứng viên của model
 
-## Bước 4. Xây mô hình
+File `candidates.json.gz` do pipeline `ml/` ghi sau mỗi lần train đạt chất lượng `eligible`, điểm 0–1:
 
-`buildModel()` (`recommendation-scoring.ts`) biến ảnh chụp thành:
+1. `users`: tối đa 50 sản phẩm cho mỗi người mua, điểm $\alpha\cdot\text{LightFM} + (1-\alpha)\cdot\text{Phổ biến}$ theo độ dài lịch sử.
+2. `products`: tối đa 50 sản phẩm tương tự cho mỗi sản phẩm, theo cosine embedding LightFM.
+3. `popular`: tối đa 100 sản phẩm theo số người mua quan tâm.
 
-1. **Đặc trưng nội dung** của mỗi sản phẩm:
-   - văn bản = tên + tên danh mục + thẻ + thông số, bỏ dấu, tách từ, rồi tính vector TF-IDF;
-   - tập thuộc tính (thẻ, `tên:giá trị` của thông số, phân loại) cho Jaccard;
-   - giá thấp nhất của các biến thể, danh mục và danh mục cha.
-2. **Ma trận đồng tương tác:** với mỗi người dùng, tập sản phẩm đã mua, thêm giỏ hoặc xem. Từ đó đếm $|U_i|$ và $n_{ij}$.
-3. **Độ phổ biến:** cộng trọng số mua 1, giỏ 0,5, xem 0,1, giảm theo $e^{-\Delta t/14\text{ ngày}}$, chuẩn hóa về 0–1.
-4. **Điểm đánh giá Bayes:** $(5m + \sum r)/(5 + n)$, với $m$ là điểm trung bình toàn sàn.
+Model chỉ biết sản phẩm có ít nhất 5 người mua quan tâm, nên API vẫn cần thứ tự lấp chỗ ở bước 6.
 
 ## Bước 5. Nhận request và dựng ngữ cảnh
 
@@ -90,7 +83,7 @@ Controller `PublicProductsController.recommendations()`:
 3. Dựng ngữ cảnh theo thứ tự ưu tiên:
    1. sản phẩm đang xem (`productId`);
    2. `recentProductIds`, gồm sản phẩm trong giỏ (ở trang giỏ) rồi tới sản phẩm vừa xem;
-   3. lịch sử của người mua, mới nhất trước.
+   3. lịch sử của người mua (đã mua trừ đơn hủy, đang trong giỏ, đã xem), mới nhất trước. API chỉ đọc lịch sử của người mua đang gọi, tối đa 20 dòng mỗi nguồn.
 
    Phần tử thứ $k$ có trọng số $0{,}8^k$; giữ tối đa 20 phần tử. Sản phẩm không còn công khai bị bỏ qua.
 
@@ -98,11 +91,12 @@ Controller `PublicProductsController.recommendations()`:
 
 ## Bước 6. Chấm điểm và xếp hạng
 
-`rankRecommendations()` tính cho mỗi sản phẩm ứng viên $j$ (công khai, còn hàng, không bị loại trừ):
+`rankRecommendations()` (`recommendation-scoring.ts`):
 
-1. Độ tương đồng với từng sản phẩm ngữ cảnh $i$: trộn đồng tương tác và nội dung theo hệ số co $\lambda = n_{ij}/(n_{ij}+10)$. Sản phẩm mới chưa ai tương tác dùng hoàn toàn nội dung.
-2. Trung bình có trọng số theo ngữ cảnh, rồi trộn với độ phổ biến theo $\lambda_u = n_u/(n_u+0{,}5)$. Không có ngữ cảnh thì chỉ xếp theo độ phổ biến.
-3. Sắp giảm dần; bằng điểm thì sản phẩm mới hơn đứng trước; lấy `limit` sản phẩm đầu.
+1. Điểm model: theo ngữ cảnh $M(j) = \sum_k w_k\,\text{Model}_{i_k}(j) / \sum_k w_k$; theo người mua là điểm trong danh sách của người đó.
+2. Điểm cuối $= M(j) + b\cdot$ tỷ trọng ngữ cảnh cùng danh mục con với $j$, $b = 0{,}1$ (giá trị tạm).
+3. Lấp chỗ: danh sách theo ngữ cảnh → danh sách người mua → sản phẩm cùng danh mục con → danh sách phổ biến → sản phẩm mới nhất. Bỏ sản phẩm trùng, hết hàng, thuộc ngữ cảnh.
+4. Một ô mỗi 4 gợi ý (tối đa 2) ở cuối dành cho sản phẩm đăng trong 30 ngày chưa có trong model.
 
 Công thức đầy đủ ở [C-013](../api/shop/C013-get-recommendations.md#quy-tắc-nghiệp-vụ).
 
@@ -142,7 +136,8 @@ Pipeline retrain từ dữ liệu website (`ml/src/furniture_recommendation/prod
 
 ## Giới hạn hiện tại
 
-- Toàn bộ dữ liệu được nạp vào bộ nhớ; khi catalog lớn cần tính trước bảng tương đồng.
+- Gợi ý chỉ cập nhật theo hành vi mới sau mỗi lần train lại; model chỉ phủ sản phẩm có ít nhất 5 người mua quan tâm.
+- Hệ số thưởng danh mục $b$ chưa được chọn bằng thử nghiệm offline.
 - Tín hiệu giỏ chỉ lấy từ giỏ hiện tại; món đã xóa khỏi giỏ không còn được tính.
 - Lượt xem của khách và lịch sử "đã xem" chỉ nằm trong cookie của từng trình duyệt.
 - Chưa ghi lượt click vào gợi ý, nên chưa đo được CTR trên web.

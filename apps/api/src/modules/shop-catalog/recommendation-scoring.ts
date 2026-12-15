@@ -1,254 +1,60 @@
-import { normalizeText } from "./catalog-rules.js"
-
 /**
- * Chấm điểm gợi ý lai C-013, gồm bốn thành phần:
- * (1) độ tương đồng nội dung;
- * (2) đồng tương tác có co (shrinkage) để chuyển dần từ nội dung sang CF;
- * (3) độ phổ biến giảm theo thời gian kèm trung bình Bayes của đánh giá;
- * (6) điểm theo phiên với trọng số γ^k cho sản phẩm xem gần đây;
- * cuối cùng trộn với điểm model SageMaker nạp từ S3 (0,6 model + 0,4 API).
+ * Xếp hạng gợi ý C-013 dựa trên model SageMaker (LightFM + phổ biến) nạp từ S3.
+ *
+ * (1) Điểm model theo ngữ cảnh: M(j) = Σ 0,8^k·Model_{i_k}(j) / Σ 0,8^k trên các sản
+ *     phẩm ngữ cảnh có danh sách tương tự; theo người mua: M(j) = Model_người mua(j).
+ * (2) Điểm cuối: Điểm(j) = M(j) + Thưởng(j), với
+ *     Thưởng(j) = b·Σ 0,8^k·[j cùng danh mục con với i_k] / Σ 0,8^k.
+ *
+ * Lấp chỗ theo thứ tự: danh sách theo ngữ cảnh → danh sách của người mua → sản
+ * phẩm cùng danh mục con với ngữ cảnh → danh sách phổ biến của model → sản phẩm
+ * mới nhất. Một số ô cuối dành cho sản phẩm mới đăng chưa có trong model.
  * Mọi hàm ở đây là hàm thuần để kiểm thử độc lập với cơ sở dữ liệu.
  */
 
 export type RecItem = {
   id: bigint
   categoryId: bigint
-  parentCategoryId: bigint | null
-  /** Tên, danh mục và thẻ; dùng cho TF-IDF. */
-  text: string
-  /** Thuộc tính rời rạc (thẻ, thông số "tên:giá trị"); dùng cho Jaccard. */
-  attributes: string[]
-  /** Giá thấp nhất (VND); 0 khi chưa có biến thể. */
-  price: number
   inStock: boolean
   createdAt: Date
 }
 
-export type InteractionKind = "purchase" | "cart" | "view"
-
-export type Interaction = {
-  userId: bigint
-  productId: bigint
-  kind: InteractionKind
-  at: Date
-}
-
-export type RatingStat = { sum: number; count: number }
-
 export type ContextItem = { id: bigint; weight: number }
 
-export const REC = {
-  /** Trọng số các thành phần nội dung: danh mục, TF-IDF, Jaccard, giá. */
-  content: { category: 0.3, text: 0.3, attributes: 0.2, price: 0.2 },
-  /** σ của điểm gần giá theo log: chênh 1 đơn vị log (~2,7 lần) còn e^-2. */
-  priceSigma: 0.5,
-  /** β của shrinkage λ = n/(n+β) giữa CF và nội dung. */
-  itemBeta: 10,
-  /** Trọng số loại tương tác cho độ phổ biến. */
-  kindWeight: { purchase: 1, cart: 0.5, view: 0.1 } as Record<
-    InteractionKind,
-    number
-  >,
-  /** τ (ngày) của độ phổ biến giảm theo thời gian. */
-  tauDays: 14,
-  /** Số đánh giá ảo C của trung bình Bayes. */
-  ratingPrior: 5,
-  /** Tỷ trọng phổ biến và đánh giá trong điểm phổ biến. */
-  popularityMix: { popularity: 0.7, rating: 0.3 },
-  /** γ giảm trọng số theo thứ tự xem gần đây. */
-  gamma: 0.8,
-  /** β_u của λ_u = n_u/(n_u+β_u) giữa điểm theo ngữ cảnh và phổ biến. */
-  userBeta: 0.5,
-  /** Số sản phẩm ngữ cảnh tối đa. */
-  maxContext: 20,
-} as const
+/** Ứng viên do pipeline SageMaker tính sẵn, điểm 0–1. */
+export type ModelCandidates = {
+  runId: string
+  /** Danh sách theo người mua. */
+  users: Map<bigint, Map<bigint, number>>
+  /** Danh sách sản phẩm tương tự theo từng sản phẩm. */
+  products: Map<bigint, Map<bigint, number>>
+  /** Danh sách phổ biến chung; rỗng với file của run cũ chưa có trường này. */
+  popular: Map<bigint, number>
+}
 
 const DAY_MS = 86_400_000
 
-export function tokenize(text: string): string[] {
-  return normalizeText(text)
-    .split(/[^a-z0-9]+/)
-    .filter((token) => token.length > 1)
-}
-
-/** Vector TF-IDF chuẩn hóa L2; idf làm trơn ln((1+N)/(1+df)) + 1. */
-export function tfidfVectors(items: Pick<RecItem, "id" | "text">[]) {
-  const docs = items.map((item) => {
-    const counts = new Map<string, number>()
-    for (const token of tokenize(item.text))
-      counts.set(token, (counts.get(token) ?? 0) + 1)
-    return { id: item.id, counts }
-  })
-  const df = new Map<string, number>()
-  for (const doc of docs)
-    for (const term of doc.counts.keys()) df.set(term, (df.get(term) ?? 0) + 1)
-  const total = docs.length
-  const vectors = new Map<bigint, Map<string, number>>()
-  for (const doc of docs) {
-    const vector = new Map<string, number>()
-    let norm = 0
-    for (const [term, count] of doc.counts) {
-      const weight =
-        count * (Math.log((1 + total) / (1 + (df.get(term) ?? 0))) + 1)
-      vector.set(term, weight)
-      norm += weight * weight
-    }
-    norm = Math.sqrt(norm)
-    if (norm > 0)
-      for (const [term, weight] of vector) vector.set(term, weight / norm)
-    vectors.set(doc.id, vector)
-  }
-  return vectors
-}
-
-export function cosine(a: Map<string, number>, b: Map<string, number>) {
-  const [small, large] = a.size <= b.size ? [a, b] : [b, a]
-  let dot = 0
-  for (const [term, weight] of small) dot += weight * (large.get(term) ?? 0)
-  return dot
-}
-
-export function jaccard(a: Set<string>, b: Set<string>) {
-  if (!a.size || !b.size) return 0
-  let common = 0
-  for (const value of a) if (b.has(value)) common++
-  return common / (a.size + b.size - common)
-}
-
-/** e^{-|ln p_i − ln p_j|/σ}: so theo tỷ lệ giá, không theo chênh lệch tuyệt đối. */
-export function priceProximity(a: number, b: number, sigma = REC.priceSigma) {
-  if (a <= 0 || b <= 0) return 0
-  return Math.exp(-Math.abs(Math.log(a) - Math.log(b)) / sigma)
-}
-
-/** Cùng danh mục: 1; cùng nhánh cha (anh em hoặc cha–con): 0,5; khác: 0. */
-export function categoryMatch(
-  a: Pick<RecItem, "categoryId" | "parentCategoryId">,
-  b: Pick<RecItem, "categoryId" | "parentCategoryId">
-) {
-  if (a.categoryId === b.categoryId) return 1
-  if (
-    (a.parentCategoryId !== null &&
-      a.parentCategoryId === b.parentCategoryId) ||
-    a.parentCategoryId === b.categoryId ||
-    b.parentCategoryId === a.categoryId
-  )
-    return 0.5
-  return 0
-}
-
-/** Bayes: (C·m + Σr)/(C + n); sản phẩm ít đánh giá được kéo về trung bình sàn m. */
-export function bayesianRating(
-  stat: RatingStat | undefined,
-  mean: number,
-  prior = REC.ratingPrior
-) {
-  return (prior * mean + (stat?.sum ?? 0)) / (prior + (stat?.count ?? 0))
-}
-
-/** Σ w_loại · e^{−Δt/τ} theo từng sản phẩm. */
-export function decayedPopularity(
-  interactions: Interaction[],
-  now: Date,
-  tauDays = REC.tauDays
-) {
-  const scores = new Map<bigint, number>()
-  for (const row of interactions) {
-    const age = Math.max(0, now.getTime() - row.at.getTime()) / DAY_MS
-    const value = REC.kindWeight[row.kind] * Math.exp(-age / tauDays)
-    scores.set(row.productId, (scores.get(row.productId) ?? 0) + value)
-  }
-  return scores
-}
-
-export type RecModel = {
-  items: Map<bigint, RecItem>
-  vectors: Map<bigint, Map<string, number>>
-  attributes: Map<bigint, Set<string>>
-  users: Map<bigint, Set<bigint>>
-  popularity: Map<bigint, number>
-}
-
-/** Dựng các bảng dùng chung (TF-IDF, tập người dùng, điểm phổ biến) một lần cho mỗi lần nạp. */
-export function buildModel(
-  items: RecItem[],
-  interactions: Interaction[],
-  ratings: Map<bigint, RatingStat>,
-  now: Date
-): RecModel {
-  const users = new Map<bigint, Set<bigint>>()
-  for (const row of interactions) {
-    const set = users.get(row.productId) ?? new Set<bigint>()
-    set.add(row.userId)
-    users.set(row.productId, set)
-  }
-  const decayed = decayedPopularity(interactions, now)
-  const maxDecayed = Math.max(0, ...decayed.values())
-  let ratingSum = 0
-  let ratingCount = 0
-  for (const stat of ratings.values()) {
-    ratingSum += stat.sum
-    ratingCount += stat.count
-  }
-  const mean = ratingCount ? ratingSum / ratingCount : 0
-  const popularity = new Map<bigint, number>()
-  for (const item of items) {
-    const pop = maxDecayed > 0 ? (decayed.get(item.id) ?? 0) / maxDecayed : 0
-    const rating = mean > 0 ? bayesianRating(ratings.get(item.id), mean) / 5 : 0
-    popularity.set(
-      item.id,
-      REC.popularityMix.popularity * pop + REC.popularityMix.rating * rating
-    )
-  }
-  return {
-    items: new Map(items.map((item) => [item.id, item])),
-    vectors: tfidfVectors(items),
-    attributes: new Map(
-      items.map((item) => [
-        item.id,
-        new Set(item.attributes.map(normalizeText).filter(Boolean)),
-      ])
-    ),
-    users,
-    popularity,
-  }
-}
-
-/** (1) Tổng có trọng số của danh mục, TF-IDF cosine, Jaccard thuộc tính và gần giá. */
-export function contentSimilarity(model: RecModel, i: bigint, j: bigint) {
-  const a = model.items.get(i)
-  const b = model.items.get(j)
-  if (!a || !b) return 0
-  const w = REC.content
-  return (
-    w.category * categoryMatch(a, b) +
-    w.text * cosine(model.vectors.get(i)!, model.vectors.get(j)!) +
-    w.attributes * jaccard(model.attributes.get(i)!, model.attributes.get(j)!) +
-    w.price * priceProximity(a.price, b.price)
-  )
-}
+export const REC = {
+  /** γ giảm trọng số theo thứ tự ngữ cảnh: phần tử thứ k nhận γ^k. */
+  gamma: 0.8,
+  /** Số sản phẩm ngữ cảnh tối đa. */
+  maxContext: 20,
+  /**
+   * b của điểm thưởng cùng danh mục con. Giá trị tạm: mỗi danh sách model có 50
+   * sản phẩm điểm 0–1, hai hạng liền kề chênh trung bình ~0,02, nên 0,1 đẩy một
+   * sản phẩm lên khoảng 5 hạng. Cần chọn lại theo NDCG@10 khi có thử nghiệm offline.
+   */
+  categoryBonus: 0.1,
+  /** Sản phẩm đăng trong số ngày này được coi là mới. */
+  freshDays: 30,
+  /** Số ô dành cho sản phẩm mới: 1 ô mỗi 4 gợi ý, tối đa 2. */
+  freshSlotsPer: 4,
+  maxFreshSlots: 2,
+} as const
 
 /**
- * (2) s(i,j) = λ·cos_CF + (1−λ)·sim_content với λ = n_ij/(n_ij+β); n_ij là số
- * người dùng tương tác với cả hai. Sản phẩm mới (n = 0) dùng hoàn toàn nội dung.
- */
-export function itemSimilarity(model: RecModel, i: bigint, j: bigint) {
-  const content = contentSimilarity(model, i, j)
-  const a = model.users.get(i)
-  const b = model.users.get(j)
-  if (!a?.size || !b?.size) return content
-  let common = 0
-  const [small, large] = a.size <= b.size ? [a, b] : [b, a]
-  for (const user of small) if (large.has(user)) common++
-  if (!common) return content
-  const lambda = common / (common + REC.itemBeta)
-  const cf = common / Math.sqrt(a.size * b.size)
-  return lambda * cf + (1 - lambda) * content
-}
-
-/**
- * (6) Ngữ cảnh theo phiên: sản phẩm đang xem có trọng số 1, các sản phẩm vừa xem
- * và lịch sử tiếp theo nhận γ^k theo thứ tự gần đây; trùng thì giữ trọng số lớn.
+ * Ngữ cảnh: sản phẩm đang xem, rồi sản phẩm gửi kèm (giỏ, vừa xem), rồi lịch sử
+ * người mua mới nhất trước; phần tử thứ k có trọng số γ^k, trùng thì giữ lần đầu.
  */
 export function sessionContext(
   current: bigint | undefined,
@@ -267,110 +73,140 @@ export function sessionContext(
   return context
 }
 
-/** Trọng số trộn điểm model SageMaker với điểm hiện tại của API (đã chuẩn hóa 0–1). */
-export const BLEND = { model: 0.6, api: 0.4 } as const
-
-/** Ứng viên do pipeline SageMaker tính sẵn: theo người mua và theo sản phẩm, điểm 0–1. */
-export type ModelCandidates = {
-  runId: string
-  users: Map<bigint, Map<bigint, number>>
-  products: Map<bigint, Map<bigint, number>>
-}
-
 /**
- * Điểm model cho từng ứng viên:
- * - theo người mua: điểm trong danh sách của người mua đó;
- * - theo ngữ cảnh: Σ w_i·s_i(j)/Σ w_i trên các sản phẩm ngữ cảnh có danh sách
- *   (ứng viên vắng mặt trong một danh sách tính 0);
- * - có cả hai nguồn thì lấy trung bình. Ứng viên không xuất hiện ở nguồn nào thì không có điểm model.
+ * (1) M(j) theo ngữ cảnh: trung bình có trọng số trên các sản phẩm ngữ cảnh có
+ * danh sách tương tự; ứng viên vắng mặt trong một danh sách tính 0 ở danh sách đó.
  */
-export function modelScores(
+export function contextScores(
   candidates: ModelCandidates | null,
-  context: ContextItem[],
-  buyerId?: bigint
+  context: ContextItem[]
 ): Map<bigint, number> {
   const result = new Map<bigint, number>()
   if (!candidates) return result
-  const sources: Map<bigint, number>[] = []
-  const user = buyerId === undefined ? undefined : candidates.users.get(buyerId)
-  if (user?.size) sources.push(user)
-  const lists = context.flatMap((ctx) => {
+  let total = 0
+  for (const ctx of context) {
     const list = candidates.products.get(ctx.id)
-    return list?.size ? [{ list, weight: ctx.weight }] : []
-  })
-  if (lists.length) {
-    const total = lists.reduce((sum, row) => sum + row.weight, 0)
-    const sums = new Map<bigint, number>()
-    for (const { list, weight } of lists)
-      for (const [id, score] of list)
-        sums.set(id, (sums.get(id) ?? 0) + weight * score)
-    sources.push(
-      new Map([...sums].map(([id, value]) => [id, value / total] as const))
-    )
+    if (!list?.size) continue
+    total += ctx.weight
+    for (const [id, score] of list)
+      result.set(id, (result.get(id) ?? 0) + ctx.weight * score)
   }
-  const counts = new Map<bigint, number>()
-  for (const source of sources)
-    for (const [id, score] of source) {
-      result.set(id, (result.get(id) ?? 0) + score)
-      counts.set(id, (counts.get(id) ?? 0) + 1)
-    }
-  for (const [id, sum] of result) result.set(id, sum / counts.get(id)!)
+  for (const [id, sum] of result) result.set(id, sum / total)
   return result
 }
 
 /**
- * Xếp hạng ứng viên còn hàng:
- * điểm API = λ_u·S(j) + (1−λ_u)·P(j), với S(j) = Σ w_i·s(i,j)/Σ w_i và
- * λ_u = n_u/(n_u+β_u). Không có ngữ cảnh thì chỉ dùng điểm phổ biến P.
- * Có điểm model: chuẩn hóa điểm API về 0–1 trên các ứng viên, rồi
- * điểm cuối = 0,6·điểm model + 0,4·điểm API; ứng viên không có điểm model giữ điểm API.
- * Hòa điểm thì sản phẩm mới hơn đứng trước.
+ * Thưởng(j) = b·Σ w_k·[cùng danh mục con với i_k] / Σ w_k, chỉ tính trên các sản
+ * phẩm ngữ cảnh còn công khai. Không có ngữ cảnh thì thưởng bằng 0.
  */
-export function rankRecommendations(
-  model: RecModel,
-  context: ContextItem[],
-  exclude: Set<bigint>,
-  limit: number,
-  scores: Map<bigint, number> = new Map()
-): bigint[] {
-  const known = context.filter((item) => model.items.has(item.id))
-  const weightSum = known.reduce((sum, item) => sum + item.weight, 0)
-  const lambda = known.length / (known.length + REC.userBeta)
-  const scored: { item: RecItem; score: number }[] = []
-  for (const item of model.items.values()) {
-    if (!item.inStock || exclude.has(item.id)) continue
-    const popularity = model.popularity.get(item.id) ?? 0
-    let score = popularity
-    if (known.length) {
-      let session = 0
-      for (const ctx of known)
-        session += ctx.weight * itemSimilarity(model, ctx.id, item.id)
-      score = lambda * (session / weightSum) + (1 - lambda) * popularity
-    }
-    scored.push({ item, score })
+export function categoryBonuses(
+  items: Map<bigint, RecItem>,
+  context: ContextItem[]
+): Map<bigint, number> {
+  const byCategory = new Map<bigint, number>()
+  let total = 0
+  for (const ctx of context) {
+    const item = items.get(ctx.id)
+    if (!item) continue
+    total += ctx.weight
+    byCategory.set(
+      item.categoryId,
+      (byCategory.get(item.categoryId) ?? 0) + ctx.weight
+    )
   }
-  if (scores.size && scored.length) {
-    let low = Infinity
-    let high = -Infinity
-    for (const row of scored) {
-      low = Math.min(low, row.score)
-      high = Math.max(high, row.score)
-    }
-    const span = high - low
-    for (const row of scored) {
-      const api = span > 0 ? (row.score - low) / span : 0
-      const fromModel = scores.get(row.item.id)
-      row.score =
-        fromModel === undefined
-          ? api
-          : BLEND.model * fromModel + BLEND.api * api
-    }
-  }
-  scored.sort(
-    (a, b) =>
-      b.score - a.score ||
-      b.item.createdAt.getTime() - a.item.createdAt.getTime() ||
-      (b.item.id > a.item.id ? 1 : b.item.id < a.item.id ? -1 : 0)
+  for (const [category, weight] of byCategory)
+    byCategory.set(category, (REC.categoryBonus * weight) / total)
+  return byCategory
+}
+
+/** Số ô cuối dành cho sản phẩm mới chưa có trong model. */
+export function freshSlots(limit: number) {
+  return Math.min(REC.maxFreshSlots, Math.floor(limit / REC.freshSlotsPer))
+}
+
+type Ranked = { item: RecItem; score: number }
+
+function byScoreThenNewest(a: Ranked, b: Ranked) {
+  return (
+    b.score - a.score ||
+    b.item.createdAt.getTime() - a.item.createdAt.getTime() ||
+    (b.item.id > a.item.id ? 1 : b.item.id < a.item.id ? -1 : 0)
   )
-  return scored.slice(0, limit).map((row) => row.item.id)
+}
+
+/**
+ * Xếp hạng ứng viên còn hàng, không thuộc tập loại trừ:
+ * 1. các nguồn của model (ngữ cảnh, người mua) theo Điểm(j) = M(j) + Thưởng(j);
+ * 2. sản phẩm cùng danh mục con với ngữ cảnh, thưởng cao rồi mới hơn trước;
+ * 3. danh sách phổ biến của model, cũng cộng Thưởng(j);
+ * 4. sản phẩm mới nhất.
+ * Ô cuối (xem freshSlots) dành cho sản phẩm đăng trong freshDays ngày và chưa có
+ * danh sách trong model, ưu tiên cùng danh mục với ngữ cảnh; thiếu thì trả lại cho
+ * thứ tự trên. Hòa điểm thì sản phẩm mới hơn đứng trước.
+ */
+export function rankRecommendations(input: {
+  items: Map<bigint, RecItem>
+  context: ContextItem[]
+  exclude: Set<bigint>
+  limit: number
+  candidates: ModelCandidates | null
+  buyerId?: bigint
+  now: Date
+}): bigint[] {
+  const { items, context, limit, candidates } = input
+  const bonusOf = categoryBonuses(items, context)
+  const bonus = (item: RecItem) => bonusOf.get(item.categoryId) ?? 0
+  const rank = (scores: Map<bigint, number>) =>
+    [...scores].flatMap(([id, score]) => {
+      const item = items.get(id)
+      return item ? [{ item, score: score + bonus(item) }] : []
+    })
+  const all = [...items.values()]
+  const newest = all
+    .map((item) => ({ item, score: 0 }))
+    .sort(byScoreThenNewest)
+    .map((row) => row.item.id)
+  const sorted = (rows: Ranked[]) =>
+    rows.sort(byScoreThenNewest).map((row) => row.item.id)
+
+  const buyer =
+    input.buyerId === undefined
+      ? undefined
+      : candidates?.users.get(input.buyerId)
+  const ordered = [
+    ...sorted(rank(contextScores(candidates, context))),
+    ...sorted(rank(buyer ?? new Map())),
+    ...sorted(
+      all
+        .filter((item) => bonus(item) > 0)
+        .map((item) => ({ item, score: bonus(item) }))
+    ),
+    ...sorted(rank(candidates?.popular ?? new Map())),
+    ...newest,
+  ]
+  const freshSince = input.now.getTime() - REC.freshDays * DAY_MS
+  const fresh = sorted(
+    all
+      .filter(
+        (item) =>
+          item.createdAt.getTime() >= freshSince &&
+          !candidates?.products.has(item.id)
+      )
+      .map((item) => ({ item, score: bonus(item) }))
+  )
+
+  const picked: bigint[] = []
+  const used = new Set(input.exclude)
+  const take = (ids: bigint[], max: number) => {
+    for (const id of ids) {
+      if (picked.length >= max) return
+      if (used.has(id) || !items.get(id)?.inStock) continue
+      used.add(id)
+      picked.push(id)
+    }
+  }
+  take(ordered, limit - freshSlots(limit))
+  take(fresh, limit)
+  take(ordered, limit)
+  return picked
 }

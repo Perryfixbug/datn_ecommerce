@@ -176,6 +176,12 @@ def validate_candidates(path: Path, product_ids: set[str] | None = None) -> None
                     or any(not 0 <= row[1] <= 1 for row in rows)
                     or (product_ids is not None and not set(items) <= product_ids)):
                 raise RuntimeError("CANDIDATES_INVALID")
+    # Danh sách phổ biến là tùy chọn (file của run cũ chưa có).
+    popular = data.get("popular", [])
+    items = [row[0] for row in popular]
+    if (len(items) != len(set(items)) or any(not 0 <= row[1] <= 1 for row in popular)
+            or (product_ids is not None and not set(items) <= product_ids)):
+        raise RuntimeError("CANDIDATES_INVALID")
 
 
 def run(config: dict, run_id: str, window_end: datetime, output_root: Path,

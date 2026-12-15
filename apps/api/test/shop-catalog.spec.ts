@@ -447,9 +447,26 @@ describe("Shop API catalog công khai", () => {
     chiTietDonHang: {
       groupBy: async (args: { by: string[]; where: Row }) =>
         groupBy(orderLines, args),
-      findMany: async () => orderLines,
+      // Lịch sử gợi ý chỉ đọc đơn của người mua đang gọi.
+      findMany: async (args: {
+        where?: { donHangRieng?: { donHang?: { idNguoiMua?: bigint } } }
+      }) => {
+        const buyer = args.where?.donHangRieng?.donHang?.idNguoiMua
+        return orderLines.filter(
+          (line) =>
+            buyer === undefined ||
+            line.donHangRieng.donHang.idNguoiMua === buyer
+        )
+      },
     },
-    chiTietGioHang: { findMany: async () => cartLines },
+    chiTietGioHang: {
+      findMany: async (args: { where?: { idNguoiMua?: bigint } }) =>
+        cartLines.filter(
+          (line) =>
+            args.where?.idNguoiMua === undefined ||
+            line.idNguoiMua === args.where.idNguoiMua
+        ),
+    },
     luotXemSanPham: {
       findMany: async () => [],
       upsert: async (args: Row) => {
@@ -474,7 +491,7 @@ describe("Shop API catalog công khai", () => {
       providers: [
         ShopCatalogService,
         RecommendationService,
-        // Không có RECOMMENDATION_S3_URI: không đọc S3, xếp hạng giữ logic hiện tại.
+        // Không có RECOMMENDATION_S3_URI: không đọc S3, chỉ gợi ý theo danh mục và ngày đăng.
         RecommendationCandidatesService,
         PublicStoreService,
         PublicHomepageService,
@@ -800,23 +817,23 @@ describe("Shop API catalog công khai", () => {
       )
   })
 
-  it("gợi ý lai: nội dung theo ngữ cảnh, phổ biến khi không có ngữ cảnh, từ chối token sai", async () => {
-    // Cùng danh mục Sofa > danh mục cha Phòng khách > bàn khác nhánh; 102 hết hàng.
+  it("không có model: cùng danh mục con trước, rồi sản phẩm mới nhất; từ chối token sai", async () => {
+    // Sofa góc 108 cùng danh mục con Sofa; 102 hết hàng; còn lại theo ngày đăng.
     expect(
       ids(
         (await get("/products/recommendations?productId=100").expect(200)).body
       )
     ).toEqual(["108", "103", "101"])
-    // Không ngữ cảnh: 100 có đơn và đánh giá, rồi 101 đang nằm trong giỏ.
+    // Không ngữ cảnh và chưa nạp model: sản phẩm còn hàng mới nhất.
     expect(
       ids((await get("/products/recommendations?limit=2").expect(200)).body)
-    ).toEqual(["100", "101"])
-    // Sản phẩm ngữ cảnh không công khai thì bỏ qua, chỉ dùng độ phổ biến.
+    ).toEqual(["108", "103"])
+    // Sản phẩm ngữ cảnh không công khai thì không tạo điểm thưởng danh mục.
     expect(
       ids(
         (await get("/products/recommendations?productId=104").expect(200)).body
       )
-    ).toEqual(["100", "101", "108", "103"])
+    ).toEqual(["108", "103", "101", "100"])
     await get("/products/recommendations")
       .auth("sai", { type: "bearer" })
       .expect(401)
@@ -840,8 +857,8 @@ describe("Shop API catalog công khai", () => {
           .expect(200)
       ).body
     )
-    expect(history).not.toContain("101")
-    expect(history).toHaveLength(3)
+    // Đơn của người mua 2, 3 (sofa 100) không thuộc lịch sử người mua 1.
+    expect(history).toEqual(["108", "103", "100"])
     for (const query of ["abc", "1,,2", "1," + "9".repeat(20)])
       await get("/products/recommendations?recentProductIds=" + query).expect(
         400

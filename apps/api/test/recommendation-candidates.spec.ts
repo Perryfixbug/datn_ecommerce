@@ -87,9 +87,36 @@ describe("RecommendationCandidatesService", () => {
         [3n, 0.25],
       ])
     )
+    // File của run cũ chưa có danh sách phổ biến: coi như rỗng.
+    expect(loaded.popular.size).toBe(0)
     await service.refresh()
     // Lần hai chỉ đọc latest.json vì run không đổi.
     expect(store.reads.filter((key) => key.endsWith(".gz"))).toHaveLength(1)
+  })
+
+  it("nạp danh sách phổ biến, bỏ ID/điểm sai", async () => {
+    const store = storage(
+      "run-2",
+      candidatesFile("run-2", {
+        popular: [
+          ["5", 1],
+          ["x", 0.4],
+          ["6", -0.1],
+          ["7", 0.3],
+        ],
+      })
+    )
+    const service = new RecommendationCandidatesService(
+      config(`s3://${BUCKET}/recommendation/`),
+      store.reader
+    )
+    await service.refresh()
+    expect(service.get()?.popular).toEqual(
+      new Map([
+        [5n, 1],
+        [7n, 0.3],
+      ])
+    )
   })
 
   it("checksum sai hoặc S3 lỗi thì giữ bản đã nạp", async () => {

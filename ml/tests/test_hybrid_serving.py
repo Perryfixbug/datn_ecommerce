@@ -129,10 +129,15 @@ def test_lightfm_warp_fit_matches_notebook_and_writes_candidates(tmp_path):
     again = _fit(pairs, config)
     assert np.array_equal(again.estimator.item_embeddings, estimator.item_embeddings)
     path = tmp_path / "candidates.json.gz"
-    counts = write_candidates(model, path, per_user=3, per_product=2, run_id="r", window_end="w")
+    counts = write_candidates(model, path, per_user=3, per_product=2, run_id="r", window_end="w", per_popular=2)
     validate_candidates(path, set(model.product_ids))
     data = json.loads(gzip.decompress(path.read_bytes()))
-    assert counts == {"users": len(data["users"]), "products": len(data["products"])}
+    assert counts == {"users": len(data["users"]), "products": len(data["products"]), "popular": 2}
+    # Phổ biến: số người mua positive, min–max 0–1, giảm dần; hòa thì theo thứ tự candidate.
+    expected = normalize_scores(model.popularity)
+    order = sorted(range(len(model.product_ids)), key=lambda j: (-expected[j], j))[:2]
+    assert data["popular"] == [[model.product_ids[j], round(float(expected[j]), 6)] for j in order]
+    assert data["popular"][0][1] == 1.0
     assert data["model"] == "weighted_hybrid" and data["base_model"] == "lightfm_warp"
     for user, ranked in data["users"].items():
         assert [item for item, _ in ranked] == model.recommend(user, 3)
@@ -147,6 +152,8 @@ def test_validate_candidates_rejects_bad_scores(tmp_path):
         {"users": {"u": [["a", 1.2]]}, "products": {}},
         {"users": {}, "products": {"a": [["a", 1.0]]}},
         {"users": {"u": [["a", 0.5], ["a", 0.4]]}, "products": {}},
+        {"users": {}, "products": {}, "popular": [["a", 1.5]]},
+        {"users": {}, "products": {}, "popular": [["a", 1.0], ["a", 0.5]]},
     ]:
         path.write_bytes(gzip.compress(json.dumps(
             {"schema_version": 1, "score_range": [0, 1], **payload}).encode()))
@@ -199,3 +206,26 @@ def test_latest_pointer_is_not_overwritten_by_older_run():
     older["run_id"] = "run-1"
     assert not publish_latest_pointer(s3, "b", "recommendation", "recommendation/runs/run-1", older)
     assert json.loads(s3.objects["recommendation/latest.json"])["run_id"] == "run-2"
+
+
+def test_write_candidates_adds_popular_list_without_lightfm(tmp_path):
+    # Model giả đủ thuộc tính write_candidates cần; không phụ thuộc LightFM.
+    class Stub:
+        name, base_name = "weighted_hybrid", "lightfm_warp"
+        product_ids = ["a", "b", "c", "d"]
+        user_ids = ["u"]
+        popularity = np.array([3.0, 7.0, 7.0, 1.0])
+
+        def user_candidates(self, user, k):
+            return [("c", 1.0)]
+
+        def item_candidates(self, k):
+            return {"a": [("b", 1.0)]}
+
+    path = tmp_path / "c.json.gz"
+    counts = write_candidates(Stub(), path, per_user=1, per_product=1, run_id="r", window_end="w", per_popular=3)
+    validate_candidates(path, set(Stub.product_ids))
+    data = json.loads(gzip.decompress(path.read_bytes()))
+    # Min–max (7 → 1, 1 → 0); b và c hòa nên giữ thứ tự candidate.
+    assert data["popular"] == [["b", 1.0], ["c", 1.0], ["a", round(2 / 6, 6)]]
+    assert counts == {"users": 1, "products": 1, "popular": 3}

@@ -22,6 +22,8 @@ type CandidatesFile = {
   score_range: [number, number]
   users: Record<string, [string, number][]>
   products: Record<string, [string, number][]>
+  /** Danh sách phổ biến chung; file của run cũ có thể chưa có. */
+  popular?: [string, number][]
 }
 
 /** Đọc toàn bộ object S3 vào bộ nhớ; test thay bằng bản giả qua token này. */
@@ -82,7 +84,7 @@ function toLists(record: unknown) {
 /**
  * Nạp định kỳ ứng viên và điểm (0–1) do SageMaker tính sẵn trên S3.
  * Thiếu cấu hình hoặc nạp lỗi thì trả null/giữ bản cũ; RecommendationService khi đó
- * xếp hạng hoàn toàn bằng logic hiện tại. Không bao giờ chặn request chờ S3.
+ * chỉ gợi ý theo danh mục và sản phẩm mới. Không bao giờ chặn request chờ S3.
  */
 @Injectable()
 export class RecommendationCandidatesService {
@@ -168,13 +170,14 @@ export class RecommendationCandidatesService {
         runId: pointer.run_id,
         users: toLists(data.users),
         products: toLists(data.products),
+        popular: toScores(data.popular),
       }
       this.logger.log(
-        `Đã nạp ứng viên run ${pointer.run_id}: ${this.current.users.size} người mua, ${this.current.products.size} sản phẩm`
+        `Đã nạp ứng viên run ${pointer.run_id}: ${this.current.users.size} người mua, ${this.current.products.size} sản phẩm, ${this.current.popular.size} sản phẩm phổ biến`
       )
     } catch (error) {
       this.logger.warn(
-        `Không nạp được ứng viên gợi ý từ S3, dùng logic hiện tại: ${error instanceof Error ? error.message : String(error)}`
+        `Không nạp được ứng viên gợi ý từ S3, chỉ gợi ý theo danh mục và sản phẩm mới: ${error instanceof Error ? error.message : String(error)}`
       )
     }
   }

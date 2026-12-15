@@ -51,7 +51,8 @@ DEFAULTS = {
     },
     "resources": {"max_users": 1_000_000, "max_items": 200_000, "max_nnz": 5_000_000},
     # Bước batch sau khi model đạt ngưỡng: danh sách ứng viên kèm điểm 0–1 cho API.
-    "serving": {"candidates_per_user": 50, "candidates_per_product": 50, "publish_latest": True},
+    "serving": {"candidates_per_user": 50, "candidates_per_product": 50, "candidates_popular": 100,
+                "publish_latest": True},
 }
 TRAINING_KEYS = ("seed", "mode", "window", "split", "labels", "model", "evaluation", "resources", "serving")
 
@@ -148,7 +149,7 @@ def _validate_training(result: dict) -> None:
     for key, value in result["resources"].items():
         _integer(value, "resources." + key)
     serving = result["serving"]
-    for key in ("candidates_per_user", "candidates_per_product"):
+    for key in ("candidates_per_user", "candidates_per_product", "candidates_popular"):
         _integer(serving[key], "serving." + key)
         _require(serving[key] <= 500, "serving." + key)
     _require(type(serving["publish_latest"]) is bool, "serving.publish_latest")

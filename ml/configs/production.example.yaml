@@ -54,9 +54,10 @@ resources:
   max_items: 200000
   max_nnz: 5000000
 # Bước batch khi model đạt ngưỡng: fit lại trên toàn cửa sổ, ghi training/candidates.json.gz
-# (ứng viên theo người mua và theo sản phẩm, điểm 0–1) và cập nhật <output_uri>/latest.json cho API.
+# (ứng viên theo người mua, theo sản phẩm và danh sách phổ biến chung, điểm 0–1) và cập nhật <output_uri>/latest.json cho API.
 serving:
   candidates_per_user: 50
   candidates_per_product: 50
+  candidates_popular: 100
   publish_latest: true
 output_uri: s3://example-recommendation-bucket/recommendation
