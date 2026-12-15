@@ -121,6 +121,9 @@ trong cửa sổ đều là dữ liệu fit), fit lại cùng tham số và ghi:
     đã loại sản phẩm người mua từng mua hoặc đánh giá.
   - `products`: `idSanPham` → tối đa `candidates_per_product` sản phẩm tương tự
     theo cosine của biểu diễn item (LightFM item embedding với model mặc định).
+  - `popular`: tối đa `candidates_popular` (mặc định 100) cặp `[idSanPham, điểm]`
+    xếp theo số người mua positive (min–max 0–1), hòa thì theo thứ tự candidate;
+    API dùng cho khách chưa có ngữ cảnh. Trường tùy chọn: file của run cũ không có.
   - Mọi điểm thuộc `[0, 1]`: hybrid đã nằm trong khoảng này; điểm theo sản phẩm
     được chuẩn hóa min–max theo từng sản phẩm.
 

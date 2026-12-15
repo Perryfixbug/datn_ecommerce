@@ -30,39 +30,31 @@ Trạng thái **ĐÃ LÀM**. Xem [tiến độ Shop API](../shop-api.md#tổng-q
 - `400`: ID, `recentProductIds` hoặc `limit` sai định dạng.
 - `401`: gửi token sai.
 - `404` (chỉ `POST`): sản phẩm không công khai.
-- Sản phẩm ngữ cảnh không công khai thì bị bỏ qua; nếu không còn ngữ cảnh nào thì chỉ xếp theo độ phổ biến.
+- Sản phẩm ngữ cảnh không công khai thì bị bỏ qua; nếu không còn ngữ cảnh nào thì dùng danh sách của người mua, danh sách phổ biến của model rồi sản phẩm mới nhất.
 
 ### Quy tắc nghiệp vụ
 
-Điểm lai, cài trong `apps/api/src/modules/shop-catalog/recommendation-scoring.ts`:
+Model quyết định chính, luật nghiệp vụ chỉ tinh chỉnh; cài trong `apps/api/src/modules/shop-catalog/recommendation-scoring.ts`.
 
-1. **Nội dung:**
-   $$\text{sim}_c(i,j) = 0{,}3\,[\text{danh mục}] + 0{,}3\cos(\text{TF-IDF}) + 0{,}2\,J(\text{thuộc tính}) + 0{,}2\,e^{-|\ln p_i-\ln p_j|/0{,}5}$$
-   - Danh mục: cùng danh mục được 1, cùng nhánh cha được 0,5.
-   - TF-IDF tính trên tên, danh mục và thẻ (bỏ dấu).
-   - Jaccard tính trên thẻ và thông số.
-2. **Shrinkage CF ↔ nội dung:**
-   $$s(i,j) = \lambda\,\frac{n_{ij}}{\sqrt{|U_i||U_j|}} + (1-\lambda)\,\text{sim}_c,\quad \lambda=\frac{n_{ij}}{n_{ij}+10}$$
-   - $n_{ij}$ là số người mua đã mua, thêm giỏ hoặc xem cả hai sản phẩm.
-   - Sản phẩm mới ($n = 0$) dùng hoàn toàn nội dung.
-3. **Phổ biến:**
-   $$P(i) = 0{,}7\,\frac{\text{pop}(i)}{\max \text{pop}} + 0{,}3\,\frac{\bar r_i}{5}$$
-   - $\text{pop}(i)=\sum w\,e^{-\Delta t/14\text{ ngày}}$, với trọng số mua 1, giỏ 0,5, xem 0,1. Đơn đã hủy không tính.
-   - $\bar r_i = (5m + \sum r)/(5 + n_i)$ là trung bình Bayes, $m$ là điểm trung bình toàn sàn.
-4. **Theo phiên:**
-   - Ngữ cảnh gồm sản phẩm đang xem, các sản phẩm vừa xem, rồi lịch sử người mua (mới nhất trước). Phần tử thứ $k$ có trọng số $0{,}8^k$; tối đa 20 phần tử.
-   - $$\text{score}(j) = \lambda_u\,\frac{\sum_i w_i\,s(i,j)}{\sum_i w_i} + (1-\lambda_u)\,P(j),\quad \lambda_u = \frac{n_u}{n_u+0{,}5}$$
-   - Không có ngữ cảnh thì dùng $P(j)$. Hai sản phẩm bằng điểm thì sản phẩm mới hơn đứng trước.
-5. **Trộn điểm model SageMaker:**
-   - Pipeline `ml/` (model `weighted_hybrid`: LightFM-WARP + Popularity) ghi ứng viên kèm điểm 0–1 theo người mua và theo sản phẩm vào S3, cùng con trỏ `latest.json`.
-   - API đặt `RECOMMENDATION_S3_URI`, đọc lại `latest.json` mỗi 10 phút, chỉ tải file ứng viên khi run đổi và kiểm tra kích thước, SHA-256. Request không chờ S3.
-   - Điểm model của ứng viên $j$: theo người mua là điểm trong danh sách của người mua; theo ngữ cảnh là $\sum_i w_i\,m_i(j)/\sum_i w_i$ trên các sản phẩm ngữ cảnh có danh sách (vắng mặt tính 0); có cả hai thì lấy trung bình.
-   - Điểm API ở bước 4 được chuẩn hóa min–max về 0–1 trên các ứng viên, rồi
-     $$\text{final}(j) = 0{,}6\,\text{model}(j) + 0{,}4\,\text{api}(j)$$
-     Ứng viên không có điểm model giữ $\text{api}(j)$. Thiếu cấu hình hoặc không nạp được S3 thì xếp hạng như bước 4.
-   - Vẫn chỉ trả sản phẩm công khai, còn hàng, ngoài ngữ cảnh; storefront trang chi tiết lấy tối đa 8.
+1. **Ngữ cảnh:** sản phẩm đang xem, rồi `recentProductIds` (giỏ hàng, vừa xem), rồi lịch sử người mua (đã mua trừ đơn hủy, đang trong giỏ, đã xem; mới nhất trước). Phần tử thứ $k$ có trọng số $w_k = 0{,}8^k$; tối đa 20 phần tử.
+2. **Điểm model** (pipeline `ml/`, model `weighted_hybrid`: LightFM-WARP + Popularity, điểm 0–1):
+   - theo ngữ cảnh: $$M(j) = \frac{\sum_k w_k\,\text{Model}_{i_k}(j)}{\sum_k w_k}$$ trên các sản phẩm ngữ cảnh có danh sách tương tự (cosine embedding LightFM); vắng mặt trong một danh sách tính 0;
+   - theo người mua: $M(j) = \text{Model}_{\text{người mua}}(j)$, đã gồm $\alpha\cdot\text{LightFM} + (1-\alpha)\cdot\text{Phổ biến}$ theo độ dài lịch sử.
+3. **Điểm cuối:**
+   $$\text{Điểm}(j) = M(j) + b\,\frac{\sum_k w_k\,[j \text{ cùng danh mục con với } i_k]}{\sum_k w_k}$$
+   - $b = 0{,}1$ là giá trị tạm: mỗi danh sách có 50 sản phẩm, hai hạng liền kề chênh trung bình khoảng 0,02, nên thưởng tối đa đẩy một sản phẩm lên khoảng 5 hạng. Cần chọn lại theo NDCG@10 khi có thử nghiệm offline.
+   - Chỉ xét danh mục con (lá); danh mục gốc theo phòng quá rộng.
+4. **Lấp chỗ theo thứ tự**, bỏ sản phẩm trùng, hết hàng, không công khai hoặc thuộc ngữ cảnh:
+   1. danh sách theo ngữ cảnh, xếp theo Điểm;
+   2. danh sách của người mua, xếp theo Điểm;
+   3. sản phẩm cùng danh mục con với ngữ cảnh (thưởng cao rồi mới hơn trước);
+   4. danh sách phổ biến của model (`popular` trong file ứng viên), cộng thưởng;
+   5. sản phẩm mới nhất.
+5. **Ô sản phẩm mới:** $\min(2, \lfloor\text{limit}/4\rfloor)$ ô cuối dành cho sản phẩm đăng trong 30 ngày chưa có danh sách trong model, ưu tiên cùng danh mục với ngữ cảnh, để sản phẩm mới có cơ hội được mua và vào model ở lần train sau. Thiếu thì trả ô cho thứ tự ở bước 4.
+6. Hai sản phẩm bằng điểm thì sản phẩm mới hơn đứng trước.
 
-- **Dữ liệu và cache:** dữ liệu được nạp vào bộ nhớ, giữ 60 giây. Phù hợp quy mô hiện tại; khi catalog lớn cần tính trước bảng tương đồng.
+- **Nạp model:** API đặt `RECOMMENDATION_S3_URI`, đọc lại `latest.json` mỗi 10 phút, chỉ tải file ứng viên khi run đổi và kiểm tra kích thước, SHA-256. Request không chờ S3. Thiếu cấu hình hoặc không nạp được thì bỏ bước 4.1, 4.2, 4.4 (chỉ còn danh mục và sản phẩm mới). File của run cũ chưa có `popular` thì bỏ bước 4.4.
+- **Dữ liệu và cache:** API chỉ giữ danh sách sản phẩm công khai (danh mục, ngày đăng, còn hàng) trong bộ nhớ, làm mới ở nền mỗi 5 phút; lịch sử chỉ đọc của người mua đang gọi, tối đa 20 dòng mỗi nguồn. Không còn nạp toàn bộ dòng đơn, giỏ và lượt xem.
 - **Storefront:**
   - Lưu tối đa 20 ID vừa xem trong cookie first-party `anha-shop.recent` (30 ngày, `SameSite=Lax`). Cookie chỉ chứa ID sản phẩm công khai.
   - Server Component gửi cookie này và token người mua. Token hết hạn thì gọi lại như khách.
@@ -82,5 +74,6 @@ Trạng thái **ĐÃ LÀM**. Xem [tiến độ Shop API](../shop-api.md#tổng-q
   - `apps/storefront/lib/recommendations.ts`, `lib/recent-products.ts`;
   - `components/shop/product-view-tracker.tsx`.
 - Kiểm thử:
-  - `apps/api/test/recommendation-scoring.spec.ts`, `recommendation-candidates.spec.ts`, `apps/api/test/shop-catalog.spec.ts`;
+  - `apps/api/test/recommendation-scoring.spec.ts`, `recommendation-service.spec.ts`, `recommendation-candidates.spec.ts`, `apps/api/test/shop-catalog.spec.ts`;
+  - `ml/tests/test_hybrid_serving.py` (danh sách phổ biến);
   - `apps/storefront/tests/unit/recent-products.test.tsx`, `proxy-access.test.ts`.

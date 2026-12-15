@@ -296,14 +296,18 @@ def _fit(pairs: pd.DataFrame, config: dict) -> ProductionModel | None:
     return model
 
 
-SERVING_DEFAULTS = {"candidates_per_user": 50, "candidates_per_product": 50, "publish_latest": True}
+SERVING_DEFAULTS = {"candidates_per_user": 50, "candidates_per_product": 50, "candidates_popular": 100,
+                    "publish_latest": True}
 CANDIDATES_FILE = "candidates.json.gz"
 SERVING_MODEL_FILE = "serving-model.joblib"
 
 
 def write_candidates(model: ProductionModel, path: Path, *, per_user: int, per_product: int,
-                     run_id: str | None, window_end: str) -> dict:
-    """Bước batch: ứng viên theo user và theo sản phẩm, điểm đã chuẩn hóa 0–1.
+                     run_id: str | None, window_end: str, per_popular: int = 100) -> dict:
+    """Bước batch: ứng viên theo user, theo sản phẩm và danh sách phổ biến chung, điểm 0–1.
+
+    Danh sách phổ biến là số người mua positive của từng sản phẩm (min–max 0–1), dùng
+    cho khách chưa có ngữ cảnh; hòa điểm thì theo thứ tự candidate.
 
     Định dạng JSON nén gzip để API Node đọc bằng zlib; ID là chuỗi idNguoiMua/idSanPham.
     """
@@ -311,18 +315,22 @@ def write_candidates(model: ProductionModel, path: Path, *, per_user: int, per_p
              for user in model.user_ids}
     products = {item: [[other, round(score, 6)] for other, score in ranked]
                 for item, ranked in model.item_candidates(per_product).items()}
+    popularity = normalize_scores(model.popularity)
+    order = sorted(range(len(model.product_ids)), key=lambda j: (-popularity[j], j))[:max(per_popular, 0)]
+    popular = [[model.product_ids[j], round(float(popularity[j]), 6)] for j in order]
     payload = {
         "schema_version": 1, "run_id": run_id, "window_end": window_end,
         "model": model.name, "base_model": model.base_name,
         "score_range": [0, 1],
         "users": {user: rows for user, rows in users.items() if rows},
         "products": {item: rows for item, rows in products.items() if rows},
+        "popular": popular,
     }
     data = json.dumps(payload, ensure_ascii=False, separators=(",", ":"), allow_nan=False).encode()
     # mtime=0 để cùng dữ liệu cho cùng checksum.
     with gzip.GzipFile(filename="", mode="wb", fileobj=path.open("wb"), mtime=0) as handle:
         handle.write(data)
-    return {"users": len(payload["users"]), "products": len(payload["products"])}
+    return {"users": len(payload["users"]), "products": len(payload["products"]), "popular": len(popular)}
 
 
 def ranking_metrics(recommendations: list[str], targets: set[str], k: int) -> dict:
@@ -558,6 +566,7 @@ def train_and_evaluate(
     counts = write_candidates(
         serving, output_dir / CANDIDATES_FILE,
         per_user=serving_config["candidates_per_user"], per_product=serving_config["candidates_per_product"],
+        per_popular=serving_config["candidates_popular"],
         run_id=config.get("run_id"), window_end=end.isoformat(),
     )
     report["serving"] = {"model": SERVING_MODEL_FILE, "candidates": CANDIDATES_FILE,
