@@ -59,7 +59,10 @@ export function CaseDetailScreen({ caseId }: { caseId: string }) {
         </>
       )}
       <ChevronRight className="size-3" aria-hidden />
-      <span aria-current="page" className="font-semibold text-[#252821]">
+      <span
+        aria-current="page"
+        className="min-w-0 font-semibold break-all text-[#252821]"
+      >
         {caseId}
       </span>
     </nav>
@@ -92,7 +95,9 @@ export function CaseDetailScreen({ caseId }: { caseId: string }) {
             <PageHeading
               title={
                 <span className="inline-flex flex-wrap items-center gap-3">
-                  {t(`titles.${record.kind}`, { id: record.caseId })}
+                  <span className="min-w-0 break-all">
+                    {t(`titles.${record.kind}`, { id: record.caseId })}
+                  </span>
                   <CaseStatusBadge status={record.status} />
                 </span>
               }

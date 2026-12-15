@@ -151,7 +151,7 @@ export function CasesScreen() {
                             <Link
                               href={caseHref(item.caseId)}
                               onClick={(event) => event.stopPropagation()}
-                              className="font-semibold text-[#247456] hover:underline"
+                              className="font-semibold break-all text-[#247456] hover:underline"
                             >
                               {item.caseId}
                             </Link>
@@ -245,8 +245,8 @@ function CasePreview({
         {record && (
           <>
             <div className="flex items-start justify-between gap-3">
-              <div>
-                <h2 className="text-lg font-bold text-[#252821]">
+              <div className="min-w-0">
+                <h2 className="text-lg font-bold break-all text-[#252821]">
                   {record.caseId}
                 </h2>
                 <p className="text-xs text-[#6b6863]">

@@ -608,6 +608,7 @@ function VariantsSection({ form }: { form: Form }) {
                           <MediaUpload
                             {...upload}
                             className="w-56"
+                            compact
                             label={tv("imageLabel", { index: index + 1 })}
                             hideLabel
                             purpose="variant-image"

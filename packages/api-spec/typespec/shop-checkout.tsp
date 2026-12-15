@@ -221,7 +221,7 @@ model OrderPlacement {
   total: Amount;
   @doc("URL VNPay sandbox để chuyển hướng khi paymentMethod = QR; null với phương thức khác.")
   paymentUrl: url | null;
-  @doc("Hạn thanh toán VNPay (đặt đơn + 15 phút); null với phương thức khác. Thất bại hoặc quá hạn thì hủy đơn, trả tồn và đưa các dòng hàng về giỏ người mua; không có API tạo lại link thanh toán (R-20), người mua đặt lại từ giỏ.")
+  @doc("Hạn thanh toán VNPay (đặt đơn + 15 phút); null với phương thức khác. Thất bại hoặc quá hạn thì hủy đơn, trả tồn và đưa các dòng hàng về giỏ người mua (R-20). Trước hạn, người mua có thể lấy lại link (resumePayment) hoặc tự hủy để đặt lại từ giỏ (cancelPayment).")
   paymentExpiresAt: Common.VietnamDateTime | null;
   placedAt: Common.VietnamDateTime;
 }
@@ -261,6 +261,12 @@ model VnpayReturnResult {
   total: Amount;
   @doc("vnp_ResponseCode nhận được, chỉ dùng để hiển thị thông báo.")
   responseCode: string;
+}
+
+@doc("Link VNPay tạo lại cho đơn chính đang chờ thanh toán. Hạn thanh toán giữ nguyên như lúc đặt đơn.")
+model VnpayPaymentLink {
+  paymentUrl: url;
+  paymentExpiresAt: Common.VietnamDateTime;
 }
 
 @doc("Phản hồi IPN theo định dạng VNPay, luôn HTTP 200.")
@@ -305,6 +311,12 @@ interface CheckoutOrders {
     idempotencyKey: string,
     @body body: PlaceOrderInput,
   ): OrderPlaced | QuoteConflict | Account.PrivateErrors | Account.Failure<400> | Account.Failure<503>;
+
+  @doc("C-035: tạo lại link VNPay cho đơn chính QR của người mua đang chờ thanh toán và còn hạn, ví dụ khi người mua bấm quay lại từ trang VNPay (R-20). Không gia hạn. Quá hạn thì hủy đơn theo R-20 và trả 409 PAYMENT_EXPIRED; đơn không còn chờ thanh toán thì 409 PAYMENT_NOT_PENDING; VNPay chưa cấu hình thì 503 PAYMENT_UNAVAILABLE.")
+  @post @route("/{orderId}/payment") resumePayment(@path orderId: Id): VnpayPaymentLink | Account.PrivateErrors | Account.Failure<409> | Account.Failure<503>;
+
+  @doc("C-035: người mua hủy đơn VNPay đang chờ thanh toán: hủy mọi đơn shop, trả tồn, gỡ lượt dùng voucher và đưa sản phẩm về giỏ để đặt lại (R-20). Gọi lặp sau khi đã hủy trả 204. Đơn đã thanh toán hoặc không phải VNPay thì 409 PAYMENT_NOT_PENDING.")
+  @post @route("/{orderId}/payment/cancellation") cancelPayment(@path orderId: Id): Account.NoContent | Account.PrivateErrors | Account.Failure<409>;
 }
 
 @route("/api/v1/payments/vnpay/ipn")

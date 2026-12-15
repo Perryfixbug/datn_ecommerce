@@ -517,7 +517,8 @@ export class OrderLifecycleService {
     idDonHang: bigint,
     outcome: "ThatBai" | "Huy",
     at: Date,
-    reason: string
+    reason: string,
+    actor: "HeThong" | "NguoiMua" = "HeThong"
   ) {
     const time = toSecond(at)
     const updated = await tx.donHang.updateMany({
@@ -541,7 +542,7 @@ export class OrderLifecycleService {
           trangThaiDon: "DaHuy",
           thoiGianHuy: time,
           lyDoHuy: reason,
-          nguoiHuy: "HeThong",
+          nguoiHuy: actor,
           version: { increment: 1 },
           updatedAt: time,
         },
@@ -564,7 +565,7 @@ export class OrderLifecycleService {
           },
           update: { soLuong: { increment: line.soLuong }, updatedAt: time },
         })
-      await this.addEvent(tx, key, "Huy", "HeThong", at, {
+      await this.addEvent(tx, key, "Huy", actor, at, {
         description: reason,
         sellerVisible: false,
       })

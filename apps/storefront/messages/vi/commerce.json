@@ -181,7 +181,7 @@
       "returnDeadline": "Hạn yêu cầu hoàn hàng: {time}.",
       "cancelledTitle": "Đơn đã hủy bởi {actor}",
       "cancelledReason": "Lý do: {reason}",
-      "awaitingPayment": "Đơn đang chờ thanh toán VNPay. Đơn sẽ tự hủy nếu thanh toán thất bại hoặc quá hạn 15 phút.",
+      "awaitingPayment": "Đơn đang chờ thanh toán VNPay. Nếu bạn đã thoát khỏi trang VNPay, bấm Thanh toán ngay để tiếp tục, hoặc hủy để đưa sản phẩm về giỏ và đặt lại. Đơn sẽ tự hủy nếu thanh toán thất bại hoặc quá hạn 15 phút.",
       "trackingCode": "Mã vận đơn: {code}",
       "note": "Ghi chú cho cửa hàng: {note}",
       "discountCode": "Giảm từ voucher {code}",
@@ -209,7 +209,12 @@
         "deliveredAt": "Đã giao",
         "receivedAt": "Đã nhận",
         "cancelledAt": "Đã hủy"
-      }
+      },
+      "payNow": "Thanh toán ngay",
+      "payingNow": "Đang chuyển sang VNPay…",
+      "cancelPayment": "Hủy và đặt lại",
+      "paymentCancelled": "Đã hủy đơn, sản phẩm đã về giỏ hàng.",
+      "paymentLinkError": "Liên kết thanh toán không hợp lệ. Vui lòng thử lại."
     },
     "voucher": {
       "label": "Voucher của {store}",
@@ -475,7 +480,8 @@
       "title": "Đang chuyển sang trang thanh toán VNPay…",
       "orderCreated": "Đơn {code} đã được tạo và đang chờ thanh toán.",
       "hint": "Nếu sau vài giây trang VNPay chưa mở, bấm link bên dưới. Vẫn không mở được thì kiểm tra kết nối mạng, tắt VPN/proxy hoặc thử mạng khác. Đơn chưa thanh toán sẽ tự hủy sau 15 phút.",
-      "open": "Mở trang VNPay"
+      "open": "Mở trang VNPay",
+      "viewOrders": "Xem đơn hàng của tôi"
     }
   }
 }

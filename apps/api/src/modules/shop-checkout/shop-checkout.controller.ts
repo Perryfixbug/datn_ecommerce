@@ -18,8 +18,10 @@ import {
   CheckoutApplyVoucherBody,
   CheckoutApplyVoucherParams,
   CheckoutListStoreVouchersParams,
+  CheckoutOrdersCancelPaymentParams,
   CheckoutOrdersPlaceBody,
   CheckoutOrdersPlaceHeader,
+  CheckoutOrdersResumePaymentParams,
   CheckoutPreviewBody,
   CheckoutRemoveVoucherParams,
   CheckoutSelectAddressBody,
@@ -145,11 +147,41 @@ const IdempotencyKey = createParamDecorator(
       .headers["idempotency-key"]
 )
 
-/** C-034–C-037: đặt đơn từ báo giá; GET /orders thuộc module đơn hàng. */
+const clientIp = (request: { ip?: string }) =>
+  (request.ip ?? "127.0.0.1").replace(/^::ffff:/, "")
+
+/** C-034–C-037: đặt đơn từ báo giá, lấy lại hoặc hủy thanh toán VNPay; GET /orders thuộc module đơn hàng. */
 @Controller("orders")
 @UseGuards(AccessTokenGuard)
 export class CheckoutOrdersController {
-  constructor(private readonly placement: OrderPlacementService) {}
+  constructor(
+    private readonly placement: OrderPlacementService,
+    private readonly payments: VnpayPaymentService
+  ) {}
+
+  @Post(":orderId/payment")
+  @HttpCode(200)
+  resumePayment(
+    @Req() request: AuthRequest & { ip?: string },
+    @Param(new ZodValidationPipe(CheckoutOrdersResumePaymentParams))
+    params: z.infer<typeof CheckoutOrdersResumePaymentParams>
+  ) {
+    return this.payments.resume(
+      requireBuyer(request),
+      BigInt(params.orderId),
+      clientIp(request)
+    )
+  }
+
+  @Post(":orderId/payment/cancellation")
+  @HttpCode(204)
+  async cancelPayment(
+    @Req() request: AuthRequest,
+    @Param(new ZodValidationPipe(CheckoutOrdersCancelPaymentParams))
+    params: z.infer<typeof CheckoutOrdersCancelPaymentParams>
+  ) {
+    await this.payments.cancel(requireBuyer(request), BigInt(params.orderId))
+  }
 
   @Post()
   @HttpCode(201)
@@ -164,7 +196,7 @@ export class CheckoutOrdersController {
       requireBuyer(request),
       key,
       body,
-      (request.ip ?? "127.0.0.1").replace(/^::ffff:/, "")
+      clientIp(request)
     )
   }
 }

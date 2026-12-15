@@ -181,7 +181,7 @@
       "returnDeadline": "Return request deadline: {time}.",
       "cancelledTitle": "Cancelled by {actor}",
       "cancelledReason": "Reason: {reason}",
-      "awaitingPayment": "This order is awaiting VNPay payment. It is cancelled automatically if payment fails or after 15 minutes.",
+      "awaitingPayment": "This order is awaiting VNPay payment. If you left the VNPay page, choose Pay now to continue, or cancel to move the items back to your cart and order again. It is cancelled automatically if payment fails or after 15 minutes.",
       "trackingCode": "Tracking code: {code}",
       "note": "Note for the store: {note}",
       "discountCode": "Voucher {code}",
@@ -209,7 +209,12 @@
         "deliveredAt": "Delivered",
         "receivedAt": "Received",
         "cancelledAt": "Cancelled"
-      }
+      },
+      "payNow": "Pay now",
+      "payingNow": "Redirecting to VNPay…",
+      "cancelPayment": "Cancel and reorder",
+      "paymentCancelled": "Order cancelled, items are back in your cart.",
+      "paymentLinkError": "Invalid payment link. Please try again."
     },
     "voucher": {
       "label": "Vouchers from {store}",
@@ -475,7 +480,8 @@
       "title": "Redirecting to the VNPay payment page…",
       "orderCreated": "Order {code} was created and is awaiting payment.",
       "hint": "If the VNPay page does not open within a few seconds, use the link below. If it still does not open, check your connection, turn off VPN/proxy or try another network. Unpaid orders are cancelled after 15 minutes.",
-      "open": "Open VNPay page"
+      "open": "Open VNPay page",
+      "viewOrders": "View my orders"
     }
   }
 }

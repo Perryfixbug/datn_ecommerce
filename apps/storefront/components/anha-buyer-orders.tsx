@@ -7,10 +7,13 @@ import {
   getBuyerOrdersGetBuyerReturnQueryKey,
   getBuyerOrdersListBuyerOrdersQueryKey,
   getBuyerWalletGetSummaryQueryKey,
+  getShopCartGetCartQueryKey,
   useBuyerOrdersCancelBuyerOrder,
   useBuyerOrdersConfirmBuyerOrderReceipt,
   useBuyerOrdersGetBuyerOrderByCode,
   useBuyerOrdersRequestBuyerReturn,
+  useCheckoutOrdersCancelPayment,
+  useCheckoutOrdersResumePayment,
 } from "@shared/api-client/shop"
 import { useInfiniteQuery, useQueryClient } from "@tanstack/react-query"
 import {
@@ -28,8 +31,9 @@ import { useState } from "react"
 import { toast } from "sonner"
 
 import { OrderReviewAction } from "@/components/engage/order-review-action"
-import { Link } from "@/i18n/navigation"
+import { Link, useRouter } from "@/i18n/navigation"
 
+import { trustedPaymentUrl } from "./commerce/checkout-helpers"
 import {
   ORDER_STAGES,
   ORDER_STATUSES,
@@ -414,8 +418,87 @@ function Progress({ status }: { status: OrderStatus }) {
   )
 }
 
+/**
+ * Đơn VNPay đang chờ thanh toán (vd. người mua bấm quay lại từ VNPay): lấy lại link
+ * thanh toán còn hạn hoặc hủy để đưa sản phẩm về giỏ và đặt lại (C-035, R-20).
+ */
+function PendingPaymentNotice({
+  order,
+  onChanged,
+}: {
+  order: BuyerOrderDetail
+  onChanged: () => Promise<void>
+}) {
+  const t = useTranslations("commerce.detail")
+  const errorText = useErrorText()
+  const router = useRouter()
+  const client = useQueryClient()
+  const [redirecting, setRedirecting] = useState(false)
+  const resume = useCheckoutOrdersResumePayment({
+    mutation: {
+      onSuccess: (link) => {
+        const url = trustedPaymentUrl(link.paymentUrl)
+        if (!url) return void toast.error(t("paymentLinkError"))
+        setRedirecting(true)
+        window.location.assign(url)
+      },
+      onError: async (error) => {
+        toast.error(errorText(error))
+        await onChanged()
+      },
+    },
+  })
+  const cancel = useCheckoutOrdersCancelPayment({
+    mutation: {
+      onSuccess: async () => {
+        toast.success(t("paymentCancelled"))
+        await Promise.all([
+          onChanged(),
+          client.invalidateQueries({ queryKey: getShopCartGetCartQueryKey() }),
+        ])
+        router.push("/cart")
+      },
+      onError: async (error) => {
+        toast.error(errorText(error))
+        await onChanged()
+      },
+    },
+  })
+  const busy = resume.isPending || cancel.isPending || redirecting
+
+  return (
+    <div className="space-y-3 rounded-md bg-[#fdf6e7] px-5 py-4 text-xs text-[#6b6863]">
+      <p>{t("awaitingPayment")}</p>
+      <div className="flex flex-wrap gap-2">
+        <button
+          type="button"
+          className={pillButton}
+          disabled={busy}
+          onClick={() => resume.mutate({ orderId: order.orderId })}
+        >
+          {redirecting || resume.isPending ? t("payingNow") : t("payNow")}
+        </button>
+        <button
+          type="button"
+          className={outlineButton}
+          disabled={busy}
+          onClick={() => cancel.mutate({ orderId: order.orderId })}
+        >
+          {t("cancelPayment")}
+        </button>
+      </div>
+    </div>
+  )
+}
+
 /** Thông báo theo trạng thái ở đầu chi tiết đơn (Figma chi-tiet-don-hang-*). */
-function StatusNotice({ order }: { order: BuyerOrderDetail }) {
+function StatusNotice({
+  order,
+  onChanged,
+}: {
+  order: BuyerOrderDetail
+  onChanged: () => Promise<void>
+}) {
   const t = useTranslations("commerce.detail")
   const box = "rounded-md bg-[#f3efe9] px-5 py-4 text-xs text-[#6b6863]"
   if (order.status === "DaGiao")
@@ -451,11 +534,7 @@ function StatusNotice({ order }: { order: BuyerOrderDetail }) {
     order.paymentMethod === "QR" &&
     order.paymentStatus === "Cho"
   )
-    return (
-      <div className={box}>
-        <p>{t("awaitingPayment")}</p>
-      </div>
-    )
+    return <PendingPaymentNotice order={order} onChanged={onChanged} />
   return null
 }
 
@@ -556,7 +635,7 @@ export function BuyerOrderDetails({
       {order && (
         <>
           <Progress status={order.status} />
-          <StatusNotice order={order} />
+          <StatusNotice order={order} onChanged={() => refreshAfter()} />
           <div className="grid items-start gap-5 lg:grid-cols-[minmax(0,1fr)_400px]">
             <div className="space-y-3">
               <OrderCard order={order} details />

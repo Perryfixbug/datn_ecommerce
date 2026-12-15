@@ -1973,6 +1973,94 @@ paths:
                 $ref: "#/components/schemas/Common.ErrorResponse"
       security:
         - BearerAuth: []
+  /api/v1/orders/{orderId}/payment:
+    post:
+      operationId: CheckoutOrders_resumePayment
+      description: "C-035: tạo lại link VNPay cho đơn chính QR của người mua đang chờ thanh toán và còn hạn, ví dụ khi người mua bấm quay lại từ trang VNPay (R-20). Không gia hạn. Quá hạn thì hủy đơn theo R-20 và trả 409 PAYMENT_EXPIRED; đơn không còn chờ thanh toán thì 409 PAYMENT_NOT_PENDING; VNPay chưa cấu hình thì 503 PAYMENT_UNAVAILABLE."
+      parameters:
+        - name: orderId
+          in: path
+          required: true
+          schema:
+            $ref: "#/components/schemas/BuyerAccount.AddressId"
+      responses:
+        "200":
+          description: The request has succeeded.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ShopCheckout.VnpayPaymentLink"
+        "401":
+          description: Access is unauthorized.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Common.ErrorResponse"
+        "403":
+          description: Access is forbidden.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Common.ErrorResponse"
+        "404":
+          description: The server cannot find the requested resource.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Common.ErrorResponse"
+        "409":
+          description: The request conflicts with the current state of the server.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Common.ErrorResponse"
+        "503":
+          description: Service unavailable.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Common.ErrorResponse"
+      security:
+        - BearerAuth: []
+  /api/v1/orders/{orderId}/payment/cancellation:
+    post:
+      operationId: CheckoutOrders_cancelPayment
+      description: "C-035: người mua hủy đơn VNPay đang chờ thanh toán: hủy mọi đơn shop, trả tồn, gỡ lượt dùng voucher và đưa sản phẩm về giỏ để đặt lại (R-20). Gọi lặp sau khi đã hủy trả 204. Đơn đã thanh toán hoặc không phải VNPay thì 409 PAYMENT_NOT_PENDING."
+      parameters:
+        - name: orderId
+          in: path
+          required: true
+          schema:
+            $ref: "#/components/schemas/BuyerAccount.AddressId"
+      responses:
+        "204":
+          description: "There is no content to send for this request, but the headers may be useful. "
+        "401":
+          description: Access is unauthorized.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Common.ErrorResponse"
+        "403":
+          description: Access is forbidden.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Common.ErrorResponse"
+        "404":
+          description: The server cannot find the requested resource.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Common.ErrorResponse"
+        "409":
+          description: The request conflicts with the current state of the server.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Common.ErrorResponse"
+      security:
+        - BearerAuth: []
   /api/v1/orders/{orderId}/stores/{storeId}:
     get:
       operationId: BuyerOrders_getBuyerOrder
@@ -13477,7 +13565,7 @@ components:
           allOf:
             - $ref: "#/components/schemas/Common.VietnamDateTime"
           nullable: true
-          description: Hạn thanh toán VNPay (đặt đơn + 15 phút); null với phương thức khác. Thất bại hoặc quá hạn thì hủy đơn, trả tồn và đưa các dòng hàng về giỏ người mua; không có API tạo lại link thanh toán (R-20), người mua đặt lại từ giỏ.
+          description: Hạn thanh toán VNPay (đặt đơn + 15 phút); null với phương thức khác. Thất bại hoặc quá hạn thì hủy đơn, trả tồn và đưa các dòng hàng về giỏ người mua (R-20). Trước hạn, người mua có thể lấy lại link (resumePayment) hoặc tự hủy để đặt lại từ giỏ (cancelPayment).
         placedAt:
           $ref: "#/components/schemas/Common.VietnamDateTime"
       description: "Kết quả đặt hàng: một đơn chính và một đơn shop cho mỗi gian hàng (R-03)."
@@ -13702,6 +13790,18 @@ components:
         Message:
           type: string
       description: Phản hồi IPN theo định dạng VNPay, luôn HTTP 200.
+    ShopCheckout.VnpayPaymentLink:
+      type: object
+      required:
+        - paymentUrl
+        - paymentExpiresAt
+      properties:
+        paymentUrl:
+          type: string
+          format: uri
+        paymentExpiresAt:
+          $ref: "#/components/schemas/Common.VietnamDateTime"
+      description: Link VNPay tạo lại cho đơn chính đang chờ thanh toán. Hạn thanh toán giữ nguyên như lúc đặt đơn.
     ShopCheckout.VnpayReturnResult:
       type: object
       required:
