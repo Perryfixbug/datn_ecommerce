@@ -29,3 +29,18 @@ interface ShopUploads {
   @doc("Cấp chữ ký tải lên Cloudinary theo mục đích và vai trò. 400 khi purpose hoặc ngữ cảnh sai, 403 khi vai trò không được dùng purpose, 404 khi mã ngữ cảnh không thuộc người gọi, 503 UPLOAD_UNAVAILABLE khi máy chủ chưa cấu hình Cloudinary.")
   @post @route("/api/v1/uploads/signature") createUploadSignature(@body body: UploadSignatureInput): Common.UploadSignature | Account.Failure<400> | Account.Failure<401> | Account.Failure<403> | Account.Failure<404> | Account.Failure<503>;
 }
+
+@doc("Thân thông báo Cloudinary (JSON như phản hồi tải lên, tên trường snake_case của Cloudinary): máy chủ dùng notification_type, public_id, resource_type, type và bytes; trường khác bỏ qua.")
+model CloudinaryUploadNotification is Record<unknown>;
+
+model NotificationAccepted { @statusCode statusCode: 204; }
+
+@route("/api/v1/uploads/cloudinary-notification")
+interface CloudinaryNotifications {
+  @doc("Cloudinary gọi sau mỗi lần tải lên có notification_url. Không dùng phiên người dùng; xác thực bằng X-Cld-Signature = SHA-1 hex của (thân gốc + X-Cld-Timestamp + API secret), timestamp không cũ quá 2 giờ, sai hoặc thiếu trả 401. Tệp trong thư mục anha/ vượt giới hạn (ảnh 5 MB, video 50 MB) bị xóa khỏi Cloudinary. Luôn trả 204 khi chữ ký hợp lệ, kể cả thông báo không phải upload.")
+  @post receive(
+    @header("X-Cld-Signature") signature?: string,
+    @header("X-Cld-Timestamp") timestamp?: string,
+    @body body: CloudinaryUploadNotification,
+  ): NotificationAccepted | Account.Failure<401>;
+}

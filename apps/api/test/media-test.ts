@@ -21,21 +21,30 @@ type RenameCall = {
   params: Record<string, string>
 }
 
-/** fetch giả: rename thành công trả secure_url theo public_id đích, trừ khi `fail`. */
+/**
+ * fetch giả: rename thành công trả secure_url theo public_id đích kèm `bytes`
+ * (dung lượng giả theo public_id nguồn), destroy trả `{ result: "ok" }`; `fail`
+ * làm mọi lời gọi lỗi 500.
+ */
 export function fakeCloudinary() {
   const state = {
     calls: [] as RenameCall[],
     fail: false,
+    /** Dung lượng Cloudinary báo cho tệp nguồn; mặc định 1 KB. */
+    bytes: (() => 1024) as (fromPublicId: string) => number,
     fetch: (async (url, init) => {
       const params = Object.fromEntries(new URLSearchParams(init.body))
       state.calls.push({ url, params })
       if (state.fail) return { ok: false, status: 500, json: async () => ({}) }
-      const [, , , , cloud, resource] = url.split("/")
+      const [, , , , cloud, resource, action] = url.split("/")
+      if (action === "destroy")
+        return { ok: true, status: 200, json: async () => ({ result: "ok" }) }
       return {
         ok: true,
         status: 200,
         json: async () => ({
           secure_url: `https://res.cloudinary.com/${cloud}/${resource}/${params.type}/v2/${params.to_public_id}.jpg`,
+          bytes: state.bytes(params.from_public_id ?? ""),
         }),
       }
     }) as CloudinaryFetch,

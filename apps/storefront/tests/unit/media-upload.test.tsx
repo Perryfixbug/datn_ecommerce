@@ -194,6 +194,18 @@ describe("helper media-upload", () => {
     expect(form.get("type")).toBe("authenticated")
   })
 
+  it("gửi notification_url đã ký khi chữ ký có, bỏ qua khi không có", () => {
+    const file = new File(["x"], "a.jpg", { type: "image/jpeg" })
+    expect(buildUploadForm(file, signature).has("notification_url")).toBe(false)
+    const notify =
+      "https://api.anha.test/api/v1/uploads/cloudinary-notification"
+    expect(
+      buildUploadForm(file, { ...signature, notificationUrl: notify }).get(
+        "notification_url"
+      )
+    ).toBe(notify)
+  })
+
   it("đọc secure_url hoặc thông báo lỗi Cloudinary", () => {
     expect(
       parseUploadResponse(

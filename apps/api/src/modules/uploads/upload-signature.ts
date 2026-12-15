@@ -6,6 +6,7 @@ import type {
 import type { UploadsCreateUploadSignatureBody } from "../../../../../packages/api-contract/src/generated/admin.js"
 import {
   type CloudinaryConfig,
+  MAX_UPLOAD_BYTES,
   signUploadParams,
 } from "../../common/cloudinary-url.js"
 
@@ -21,16 +22,15 @@ export type UploadSignature = z.infer<
   typeof ShopUploadsCreateUploadSignatureResponse
 >
 
-const MB = 1024 * 1024
 const image = {
   resourceType: "image",
   allowedFormats: ["jpg", "jpeg", "png", "webp"],
-  maxBytes: 5 * MB,
+  maxBytes: MAX_UPLOAD_BYTES.image,
 } as const
 const video = {
   resourceType: "video",
   allowedFormats: ["mp4", "webm"],
-  maxBytes: 50 * MB,
+  maxBytes: MAX_UPLOAD_BYTES.video,
 } as const
 
 /** Mục đích shop mà từng vai trò được dùng; vai trò khác (nhân viên) không có. */
@@ -68,9 +68,13 @@ export function buildUploadSignature(
   const deliveryType = purpose === "identity" ? "authenticated" : "upload"
   const timestamp = Math.floor(now.getTime() / 1000)
   const allowedFormats = [...kind.allowedFormats]
+  const { notificationUrl } = config
+  // notification_url nằm trong chữ ký nên client không bỏ được lời báo về máy
+  // chủ; máy chủ dùng lời báo đó để xóa tệp vượt maxBytes.
   const signature = signUploadParams(
     {
       allowed_formats: allowedFormats.join(","),
+      ...(notificationUrl ? { notification_url: notificationUrl } : {}),
       public_id: publicId,
       timestamp,
       type: deliveryType,
@@ -88,5 +92,6 @@ export function buildUploadSignature(
     deliveryType,
     allowedFormats,
     maxBytes: kind.maxBytes,
+    ...(notificationUrl ? { notificationUrl } : {}),
   }
 }

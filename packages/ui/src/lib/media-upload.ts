@@ -16,6 +16,8 @@ export interface UploadSignature {
   deliveryType: "upload" | "authenticated"
   allowedFormats: string[]
   maxBytes: number
+  /** URL Cloudinary báo về máy chủ sau khi tải; đã ký nên phải gửi nguyên văn. */
+  notificationUrl?: string
 }
 
 export type MediaUploadErrorCode =
@@ -120,6 +122,8 @@ export function buildUploadForm(
   form.append("public_id", signature.publicId)
   form.append("allowed_formats", signature.allowedFormats.join(","))
   form.append("type", signature.deliveryType)
+  if (signature.notificationUrl)
+    form.append("notification_url", signature.notificationUrl)
   return form
 }
 

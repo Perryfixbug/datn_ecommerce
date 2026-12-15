@@ -1,8 +1,17 @@
-import { Inject, Injectable, Logger } from "@nestjs/common"
+import {
+  BadRequestException,
+  Inject,
+  Injectable,
+  Logger,
+  UnauthorizedException,
+} from "@nestjs/common"
 import {
   type CloudinaryConfig,
+  exceedsUploadLimit,
+  MAX_UPLOAD_BYTES,
   parseCloudinaryAsset,
   signUploadParams,
+  verifyNotificationSignature,
 } from "../../common/cloudinary-url.js"
 import { mediaPaths, withSuffix } from "../../common/media-path.js"
 import { CloudinaryConfigService } from "./cloudinary-config.service.js"
@@ -26,6 +35,17 @@ type Moved = {
   to: string
   resourceType: string
   type: string
+}
+
+/** Tài nguyên Cloudinary cần xóa: public_id không đuôi, resource_type và type. */
+type Asset = { publicId: string; resourceType: string; type: string }
+
+function fileTooLarge(resourceType: string): never {
+  const limit = resourceType === "video" ? "50 MB" : "5 MB"
+  throw new BadRequestException({
+    code: "FILE_TOO_LARGE",
+    message: `Tệp vượt dung lượng cho phép (${resourceType === "video" ? "video" : "ảnh"} tối đa ${limit})`,
+  })
 }
 
 /**
@@ -68,7 +88,19 @@ export class MediaService {
         type: asset.type,
       })
       if (!next) continue
-      urls.set(move.url, next)
+      // Rename trả dung lượng thật: tệp vượt giới hạn bị xóa, hoàn tác các tệp
+      // đã chuyển trước đó rồi báo 400 để không lưu bản ghi trỏ tới tệp quá cỡ.
+      if (exceedsUploadLimit(asset.resourceType, next.bytes)) {
+        await this.destroy(config, {
+          publicId: to,
+          resourceType: asset.resourceType,
+          type: asset.type,
+        })
+        for (const item of done)
+          await this.rename(config, { ...item, from: item.to, to: item.from })
+        fileTooLarge(asset.resourceType)
+      }
+      urls.set(move.url, next.url)
       done.push({
         from: asset.publicId,
         to,
@@ -101,7 +133,112 @@ export class MediaService {
     }
   }
 
-  /** POST /<resource_type>/rename có chữ ký; trả secure_url mới hoặc null khi lỗi. */
+  /**
+   * Thông báo Cloudinary gửi tới notification_url đã ký trong quyền tải lên:
+   * chữ ký sai/thiếu hoặc chưa cấu hình trả 401; tệp tải lên trong thư mục anha/
+   * vượt MAX_UPLOAD_BYTES bị xóa. Trả true khi đã xóa.
+   */
+  async handleUploadNotification(
+    rawBody: string,
+    timestamp: string | undefined,
+    signature: string | undefined,
+    now = new Date()
+  ) {
+    const config = this.cloudinary.get()
+    if (
+      !config ||
+      !verifyNotificationSignature(
+        rawBody,
+        timestamp,
+        signature,
+        config.apiSecret,
+        Math.floor(now.getTime() / 1000)
+      )
+    )
+      throw new UnauthorizedException({
+        code: "INVALID_SIGNATURE",
+        message: "Chữ ký thông báo Cloudinary không hợp lệ",
+      })
+    let body: unknown
+    try {
+      body = JSON.parse(rawBody)
+    } catch {
+      return false
+    }
+    if (typeof body !== "object" || body === null) return false
+    const {
+      notification_type: kind,
+      public_id: publicId,
+      resource_type: resourceType,
+      type,
+      bytes,
+    } = body as Record<string, unknown>
+    if (
+      kind !== "upload" ||
+      typeof publicId !== "string" ||
+      !publicId.startsWith("anha/") ||
+      typeof resourceType !== "string" ||
+      !exceedsUploadLimit(resourceType, bytes)
+    )
+      return false
+    const limit =
+      MAX_UPLOAD_BYTES[resourceType as keyof typeof MAX_UPLOAD_BYTES]
+    this.logger.warn(
+      `Xóa tệp tải lên vượt giới hạn ${publicId} (${String(bytes)} > ${limit} byte)`
+    )
+    await this.destroy(config, {
+      publicId,
+      resourceType,
+      type: typeof type === "string" ? type : "upload",
+    })
+    return true
+  }
+
+  /** POST /<resource_type>/destroy có chữ ký, xóa cả bản cache CDN; lỗi chỉ ghi cảnh báo. */
+  private async destroy(config: CloudinaryConfig, asset: Asset) {
+    const params = {
+      invalidate: "true",
+      public_id: asset.publicId,
+      timestamp: Math.floor(Date.now() / 1000),
+      type: asset.type,
+    }
+    try {
+      const response = await this.fetcher(
+        `https://api.cloudinary.com/v1_1/${config.cloudName}/${asset.resourceType}/destroy`,
+        {
+          method: "POST",
+          headers: { "content-type": "application/x-www-form-urlencoded" },
+          body: this.signedBody(config, params),
+        }
+      )
+      if (!response.ok)
+        this.logger.warn(
+          `Cloudinary destroy ${asset.publicId} thất bại (HTTP ${response.status})`
+        )
+    } catch (error) {
+      this.logger.warn(
+        `Cloudinary destroy ${asset.publicId} lỗi mạng: ${error instanceof Error ? error.message : "không rõ"}`
+      )
+    }
+  }
+
+  private signedBody(
+    config: CloudinaryConfig,
+    params: Record<string, string | number>
+  ) {
+    return new URLSearchParams({
+      ...Object.fromEntries(
+        Object.entries(params).map(([key, value]) => [key, String(value)])
+      ),
+      api_key: config.apiKey,
+      signature: signUploadParams(params, config.apiSecret),
+    }).toString()
+  }
+
+  /**
+   * POST /<resource_type>/rename có chữ ký; trả secure_url mới kèm bytes (dung
+   * lượng thật Cloudinary báo, nếu có) hoặc null khi lỗi.
+   */
   private async rename(config: CloudinaryConfig, item: Moved) {
     const params = {
       from_public_id: item.from,
@@ -110,27 +247,21 @@ export class MediaService {
       timestamp: Math.floor(Date.now() / 1000),
       type: item.type,
     }
-    const body = new URLSearchParams({
-      ...Object.fromEntries(
-        Object.entries(params).map(([key, value]) => [key, String(value)])
-      ),
-      api_key: config.apiKey,
-      signature: signUploadParams(params, config.apiSecret),
-    })
     try {
       const response = await this.fetcher(
         `https://api.cloudinary.com/v1_1/${config.cloudName}/${item.resourceType}/rename`,
         {
           method: "POST",
           headers: { "content-type": "application/x-www-form-urlencoded" },
-          body: body.toString(),
+          body: this.signedBody(config, params),
         }
       )
       const json = (await response.json().catch(() => null)) as {
         secure_url?: unknown
+        bytes?: unknown
       } | null
       if (response.ok && typeof json?.secure_url === "string")
-        return json.secure_url
+        return { url: json.secure_url, bytes: json.bytes }
       this.logger.warn(
         `Cloudinary rename ${item.from} -> ${item.to} thất bại (HTTP ${response.status})`
       )
