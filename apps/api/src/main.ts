@@ -6,7 +6,8 @@ import { setupApiDocs } from "./api-docs.js"
 import { ApiExceptionFilter } from "./common/filters/api-exception.filter.js"
 
 async function bootstrap() {
-  const app = await NestFactory.create(AppModule)
+  // rawBody: kiểm tra chữ ký thông báo Cloudinary cần thân yêu cầu gốc.
+  const app = await NestFactory.create(AppModule, { rawBody: true })
   app.use(helmet())
   app.useGlobalFilters(new ApiExceptionFilter())
   app.setGlobalPrefix("api/v1")

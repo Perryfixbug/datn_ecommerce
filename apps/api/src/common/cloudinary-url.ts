@@ -1,10 +1,52 @@
-import { createHash } from "node:crypto"
+import { createHash, timingSafeEqual } from "node:crypto"
 
 /** Khóa tài khoản Cloudinary đọc từ biến môi trường; secret chỉ dùng phía server. */
 export type CloudinaryConfig = {
   cloudName: string
   apiKey: string
   apiSecret: string
+  /** URL công khai Cloudinary báo về sau khi tải; vắng thì không ký notification_url. */
+  notificationUrl?: string
+}
+
+const MB = 1024 * 1024
+
+/**
+ * Dung lượng tối đa của tệp lưu trên Cloudinary theo resource_type. Cloudinary
+ * không có tham số ký giới hạn dung lượng nên máy chủ tự thực thi khi lưu bản ghi
+ * và khi nhận thông báo tải lên.
+ */
+export const MAX_UPLOAD_BYTES = { image: 5 * MB, video: 50 * MB } as const
+
+/** true khi `bytes` là số và vượt giới hạn của resource_type đã biết. */
+export function exceedsUploadLimit(resourceType: unknown, bytes: unknown) {
+  if (resourceType !== "image" && resourceType !== "video") return false
+  return typeof bytes === "number" && bytes > MAX_UPLOAD_BYTES[resourceType]
+}
+
+/** Thời gian tối đa chấp nhận X-Cld-Timestamp theo khuyến nghị Cloudinary. */
+const NOTIFICATION_MAX_AGE_SECONDS = 2 * 60 * 60
+
+/**
+ * Kiểm tra chữ ký thông báo Cloudinary ("Verifying notification signatures"):
+ * X-Cld-Signature = SHA-1 hex của thân gốc + X-Cld-Timestamp + API secret;
+ * timestamp không cũ quá 2 giờ và không ở tương lai quá 5 phút.
+ */
+export function verifyNotificationSignature(
+  rawBody: string,
+  timestamp: string | undefined,
+  signature: string | undefined,
+  apiSecret: string,
+  nowSeconds: number
+) {
+  if (!timestamp || !signature || !/^[0-9]{1,12}$/.test(timestamp)) return false
+  const age = nowSeconds - Number(timestamp)
+  if (age > NOTIFICATION_MAX_AGE_SECONDS || age < -300) return false
+  const expected = createHash("sha1")
+    .update(rawBody + timestamp + apiSecret)
+    .digest()
+  const actual = Buffer.from(signature.trim().toLowerCase(), "hex")
+  return actual.length === expected.length && timingSafeEqual(actual, expected)
 }
 
 /**

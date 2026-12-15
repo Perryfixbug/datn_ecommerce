@@ -382,7 +382,8 @@ export async function createShopApp(
       },
     ],
   }).compile()
-  const app: INestApplication = module.createNestApplication()
+  // rawBody giống main.ts để kiểm tra chữ ký thông báo Cloudinary.
+  const app: INestApplication = module.createNestApplication({ rawBody: true })
   app.setGlobalPrefix("api/v1")
   app.useGlobalFilters(new ApiExceptionFilter())
   await app.init()

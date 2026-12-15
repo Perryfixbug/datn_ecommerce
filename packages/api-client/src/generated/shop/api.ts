@@ -46,6 +46,7 @@ import type {
   CatalogSearchSuggestKeywordsParams,
   CheckoutOrdersPlaceHeaders,
   CheckoutVerifyVnpayReturnParams,
+  CloudinaryNotificationsReceiveHeaders,
   CommonAuthUser,
   CommonErrorResponse,
   CommonHealthStatus,
@@ -211,6 +212,7 @@ import type {
   ShopSupportReportInput,
   ShopSupportSupportCaseDetail,
   ShopSupportSupportCasePage,
+  ShopUploadsCloudinaryUploadNotification,
   ShopUploadsUploadSignatureInput,
   ShopWalletBuyerWalletSummary,
   ShopWalletTopUpInput,
@@ -22420,6 +22422,113 @@ export const useShopSupportCasesAddCaseEvidence = <
 > => {
   return useMutation(
     getShopSupportCasesAddCaseEvidenceMutationOptions(options),
+    queryClient
+  )
+}
+
+/**
+ * Cloudinary gọi sau mỗi lần tải lên có notification_url. Không dùng phiên người dùng; xác thực bằng X-Cld-Signature = SHA-1 hex của (thân gốc + X-Cld-Timestamp + API secret), timestamp không cũ quá 2 giờ, sai hoặc thiếu trả 401. Tệp trong thư mục anha/ vượt giới hạn (ảnh 5 MB, video 50 MB) bị xóa khỏi Cloudinary. Luôn trả 204 khi chữ ký hợp lệ, kể cả thông báo không phải upload.
+ */
+export const cloudinaryNotificationsReceive = (
+  shopUploadsCloudinaryUploadNotification: ShopUploadsCloudinaryUploadNotification,
+  headers?: CloudinaryNotificationsReceiveHeaders,
+  options?: SecondParameter<typeof customAxiosInstance>,
+  signal?: AbortSignal
+) => {
+  return customAxiosInstance<void>(
+    {
+      url: `/api/v1/uploads/cloudinary-notification`,
+      method: "POST",
+      headers: { "Content-Type": "application/json", ...headers },
+      data: shopUploadsCloudinaryUploadNotification,
+      signal,
+    },
+    options
+  )
+}
+
+export const getCloudinaryNotificationsReceiveMutationOptions = <
+  TError = CommonErrorResponse,
+  TContext = unknown,
+>(options?: {
+  mutation?: UseMutationOptions<
+    Awaited<ReturnType<typeof cloudinaryNotificationsReceive>>,
+    TError,
+    {
+      data: ShopUploadsCloudinaryUploadNotification
+      headers?: CloudinaryNotificationsReceiveHeaders
+    },
+    TContext
+  >
+  request?: SecondParameter<typeof customAxiosInstance>
+}): UseMutationOptions<
+  Awaited<ReturnType<typeof cloudinaryNotificationsReceive>>,
+  TError,
+  {
+    data: ShopUploadsCloudinaryUploadNotification
+    headers?: CloudinaryNotificationsReceiveHeaders
+  },
+  TContext
+> => {
+  const mutationKey = ["cloudinaryNotificationsReceive"]
+  const { mutation: mutationOptions, request: requestOptions } = options
+    ? options.mutation &&
+      "mutationKey" in options.mutation &&
+      options.mutation.mutationKey
+      ? options
+      : { ...options, mutation: { ...options.mutation, mutationKey } }
+    : { mutation: { mutationKey }, request: undefined }
+
+  const mutationFn: MutationFunction<
+    Awaited<ReturnType<typeof cloudinaryNotificationsReceive>>,
+    {
+      data: ShopUploadsCloudinaryUploadNotification
+      headers?: CloudinaryNotificationsReceiveHeaders
+    }
+  > = (props) => {
+    const { data, headers } = props ?? {}
+
+    return cloudinaryNotificationsReceive(data, headers, requestOptions)
+  }
+
+  return { mutationFn, ...mutationOptions }
+}
+
+export type CloudinaryNotificationsReceiveMutationResult = NonNullable<
+  Awaited<ReturnType<typeof cloudinaryNotificationsReceive>>
+>
+export type CloudinaryNotificationsReceiveMutationBody =
+  ShopUploadsCloudinaryUploadNotification
+export type CloudinaryNotificationsReceiveMutationError = CommonErrorResponse
+
+export const useCloudinaryNotificationsReceive = <
+  TError = CommonErrorResponse,
+  TContext = unknown,
+>(
+  options?: {
+    mutation?: UseMutationOptions<
+      Awaited<ReturnType<typeof cloudinaryNotificationsReceive>>,
+      TError,
+      {
+        data: ShopUploadsCloudinaryUploadNotification
+        headers?: CloudinaryNotificationsReceiveHeaders
+      },
+      TContext
+    >
+    request?: SecondParameter<typeof customAxiosInstance>
+  },
+  queryClient?: QueryClient
+): UseMutationResult<
+  Awaited<ReturnType<typeof cloudinaryNotificationsReceive>>,
+  TError,
+  {
+    data: ShopUploadsCloudinaryUploadNotification
+    headers?: CloudinaryNotificationsReceiveHeaders
+  },
+  TContext
+> => {
+  return useMutation(
+    getCloudinaryNotificationsReceiveMutationOptions(options),
     queryClient
   )
 }

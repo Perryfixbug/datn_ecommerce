@@ -10,6 +10,7 @@ import {
   normalizeStoredUrl,
   signDeliveryUrl,
   signUploadParams,
+  verifyNotificationSignature,
 } from "../src/common/cloudinary-url.js"
 import { buyerMediaToken, slugify } from "../src/common/media-path.js"
 import { HomepagePermissionsGuard } from "../src/modules/homepage/homepage-permissions.guard.js"
@@ -17,6 +18,7 @@ import { CloudinaryConfigService } from "../src/modules/media/cloudinary-config.
 import { MediaService } from "../src/modules/media/media.service.js"
 import {
   AdminUploadsController,
+  CloudinaryNotificationsController,
   ShopUploadsController,
 } from "../src/modules/uploads/uploads.controller.js"
 import { UploadsService } from "../src/modules/uploads/uploads.service.js"
@@ -257,6 +259,254 @@ describe("Chuyển ảnh tạm khi lưu (MediaService)", () => {
       from_public_id: cloud.calls[0]!.params.to_public_id,
       to_public_id: "anha/tam/7/a",
     })
+  })
+})
+
+describe("Giới hạn dung lượng tải lên (BM-10)", () => {
+  const MB = 1024 * 1024
+  const setup = () => {
+    const cloud = fakeCloudinary()
+    const media = new MediaService(
+      new CloudinaryConfigService(new ConfigService(cloudinaryEnv)),
+      cloud.fetch
+    )
+    return { cloud, media }
+  }
+  const sign = (body: string, timestamp: number) =>
+    createHash("sha1")
+      .update(body + timestamp + TEST_CLOUD_SECRET)
+      .digest("hex")
+
+  it("kiểm tra chữ ký thông báo đúng vector tài liệu Cloudinary", () => {
+    // Ví dụ "Verifying notification signatures": thân, timestamp 1315060510, secret abcd.
+    expect(
+      verifyNotificationSignature(
+        "{public_id: 'sample'}",
+        "1315060510",
+        "25f7e91709c858b97d688ce8da799dedb290d9ef",
+        "abcd",
+        1315060510 + 60
+      )
+    ).toBe(true)
+    // Quá 2 giờ, thiếu hoặc sai chữ ký đều bị từ chối.
+    expect(
+      verifyNotificationSignature(
+        "{public_id: 'sample'}",
+        "1315060510",
+        "25f7e91709c858b97d688ce8da799dedb290d9ef",
+        "abcd",
+        1315060510 + 2 * 3600 + 1
+      )
+    ).toBe(false)
+    expect(
+      verifyNotificationSignature(
+        "{}",
+        "1315060510",
+        undefined,
+        "abcd",
+        1315060510
+      )
+    ).toBe(false)
+    expect(
+      verifyNotificationSignature("{}", "1315060510", "zz", "abcd", 1315060510)
+    ).toBe(false)
+  })
+
+  it("lưu ảnh tạm vượt 5 MB: xóa tệp, hoàn tác tệp đã chuyển và trả 400 FILE_TOO_LARGE", async () => {
+    const { cloud, media } = setup()
+    cloud.bytes = (from) => (from.endsWith("/lon") ? 5 * MB + 1 : 5 * MB)
+    const small = tempUrl(7, "nho")
+    const large = tempUrl(7, "lon")
+    let written = false
+    const write = async () => {
+      written = true
+      return "ok"
+    }
+    await expect(
+      media.commit(
+        7n,
+        [
+          { url: small, to: "anha/x/anh-1" },
+          { url: large, to: "anha/x/anh-2" },
+        ],
+        write
+      )
+    ).rejects.toMatchObject({
+      response: expect.objectContaining({ code: "FILE_TOO_LARGE" }),
+    })
+    expect(written).toBe(false)
+    const [first, second, destroy, revert] = cloud.calls
+    expect(destroy!.url).toBe(
+      `https://api.cloudinary.com/v1_1/${TEST_CLOUD}/image/destroy`
+    )
+    expect(destroy!.params).toMatchObject({
+      public_id: second!.params.to_public_id,
+      type: "upload",
+      invalidate: "true",
+    })
+    expect(destroy!.params.signature).toBe(
+      signUploadParams(
+        {
+          invalidate: "true",
+          public_id: destroy!.params.public_id!,
+          timestamp: destroy!.params.timestamp!,
+          type: "upload",
+        },
+        TEST_CLOUD_SECRET
+      )
+    )
+    // Ảnh nhỏ đã chuyển được đổi tên về lại thư mục tạm để client gửi lại.
+    expect(revert!.params).toMatchObject({
+      from_public_id: first!.params.to_public_id,
+      to_public_id: "anha/tam/7/nho",
+    })
+    expect(cloud.calls).toHaveLength(4)
+  })
+
+  it("thông báo tải lên vượt giới hạn có chữ ký hợp lệ thì xóa tệp", async () => {
+    const { cloud, media } = setup()
+    const now = new Date("2026-12-16T00:00:00Z")
+    const ts = Math.floor(now.getTime() / 1000)
+    const body = JSON.stringify({
+      notification_type: "upload",
+      public_id: "anha/cua-hang/CH10/san-pham/SP100/anh-abc123",
+      resource_type: "image",
+      type: "upload",
+      bytes: 5 * MB + 1,
+    })
+    await expect(
+      media.handleUploadNotification(body, String(ts), sign(body, ts), now)
+    ).resolves.toBe(true)
+    expect(cloud.calls).toHaveLength(1)
+    expect(cloud.calls[0]!.url).toBe(
+      `https://api.cloudinary.com/v1_1/${TEST_CLOUD}/image/destroy`
+    )
+    expect(cloud.calls[0]!.params.public_id).toBe(
+      "anha/cua-hang/CH10/san-pham/SP100/anh-abc123"
+    )
+  })
+
+  it("giữ tệp đúng giới hạn, ngoài thư mục anha/ hoặc không phải thông báo upload", async () => {
+    const { cloud, media } = setup()
+    const now = new Date("2026-12-16T00:00:00Z")
+    const ts = Math.floor(now.getTime() / 1000)
+    for (const payload of [
+      { resource_type: "image", bytes: 5 * MB, public_id: "anha/a" },
+      { resource_type: "video", bytes: 50 * MB, public_id: "anha/v" },
+      { resource_type: "image", bytes: 9 * MB, public_id: "khac/a" },
+      {
+        resource_type: "image",
+        bytes: 9 * MB,
+        public_id: "anha/a",
+        notification_type: "rename",
+      },
+    ]) {
+      const body = JSON.stringify({ notification_type: "upload", ...payload })
+      await expect(
+        media.handleUploadNotification(body, String(ts), sign(body, ts), now)
+      ).resolves.toBe(false)
+    }
+    expect(cloud.calls).toHaveLength(0)
+  })
+
+  it("chữ ký thông báo sai hoặc chưa cấu hình Cloudinary trả 401", async () => {
+    const { cloud, media } = setup()
+    const now = new Date("2026-12-16T00:00:00Z")
+    const ts = Math.floor(now.getTime() / 1000)
+    const body = JSON.stringify({
+      notification_type: "upload",
+      public_id: "anha/a",
+      resource_type: "image",
+      bytes: 9 * MB,
+    })
+    await expect(
+      media.handleUploadNotification(body, String(ts), sign("{}", ts), now)
+    ).rejects.toMatchObject({ status: 401 })
+    const bare = new MediaService(
+      new CloudinaryConfigService(new ConfigService({})),
+      cloud.fetch
+    )
+    await expect(
+      bare.handleUploadNotification(body, String(ts), sign(body, ts), now)
+    ).rejects.toMatchObject({ status: 401 })
+    expect(cloud.calls).toHaveLength(0)
+  })
+})
+
+describe("Endpoint thông báo Cloudinary và notification_url trong chữ ký", () => {
+  const NOTIFY = "https://api.anha.test/api/v1/uploads/cloudinary-notification"
+  const cloud = fakeCloudinary()
+  let app: INestApplication
+  let sellerToken: string
+  const fake = new FakeDb()
+
+  beforeAll(async () => {
+    const created = await createShopApp(
+      fake,
+      [ShopUploadsController, CloudinaryNotificationsController],
+      [UploadsService],
+      { ...cloudinaryEnv, CLOUDINARY_NOTIFICATION_URL: NOTIFY },
+      cloud.fetch
+    )
+    app = created.app
+    sellerToken = await created.token(SELLER, "NguoiBan")
+  })
+  beforeEach(() => {
+    fake.tables = seed()
+    cloud.calls.length = 0
+  })
+  afterAll(async () => {
+    await app?.close()
+  })
+
+  it("ký notification_url vào quyền tải lên và trả về cho client", async () => {
+    const res = await request(app.getHttpServer())
+      .post("/api/v1/uploads/signature")
+      .set("Authorization", sellerToken)
+      .send({ purpose: "product-image", productCode: "SP100" })
+      .expect(200)
+    const body = ShopUploadsCreateUploadSignatureResponse.parse(res.body)
+    expect(body.notificationUrl).toBe(NOTIFY)
+    expect(body.signature).toBe(
+      createHash("sha1")
+        .update(
+          `allowed_formats=jpg,jpeg,png,webp&notification_url=${NOTIFY}&public_id=${body.publicId}&timestamp=${body.timestamp}&type=upload` +
+            TEST_CLOUD_SECRET
+        )
+        .digest("hex")
+    )
+  })
+
+  it("nhận thông báo qua HTTP: sai chữ ký 401, tệp quá cỡ bị xóa và trả 204", async () => {
+    const body = JSON.stringify({
+      notification_type: "upload",
+      public_id: "anha/cua-hang/CH10/video/500/video-abc123",
+      resource_type: "video",
+      type: "upload",
+      bytes: 50 * 1024 * 1024 + 1,
+    })
+    const ts = Math.floor(Date.now() / 1000)
+    const post = () =>
+      request(app.getHttpServer())
+        .post("/api/v1/uploads/cloudinary-notification")
+        .set("Content-Type", "application/json")
+        .set("X-Cld-Timestamp", String(ts))
+    await post().set("X-Cld-Signature", "0".repeat(40)).send(body).expect(401)
+    await post().send(body).expect(401)
+    expect(cloud.calls).toHaveLength(0)
+    await post()
+      .set(
+        "X-Cld-Signature",
+        createHash("sha1")
+          .update(body + ts + TEST_CLOUD_SECRET)
+          .digest("hex")
+      )
+      .send(body)
+      .expect(204)
+    expect(cloud.calls).toHaveLength(1)
+    expect(cloud.calls[0]!.url).toBe(
+      `https://api.cloudinary.com/v1_1/${TEST_CLOUD}/video/destroy`
+    )
   })
 })
 

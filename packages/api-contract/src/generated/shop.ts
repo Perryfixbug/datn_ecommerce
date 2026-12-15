@@ -18941,6 +18941,22 @@ export const ShopSupportCasesAddCaseEvidenceResponse = zod.object({
 })
 
 /**
+ * Cloudinary gọi sau mỗi lần tải lên có notification_url. Không dùng phiên người dùng; xác thực bằng X-Cld-Signature = SHA-1 hex của (thân gốc + X-Cld-Timestamp + API secret), timestamp không cũ quá 2 giờ, sai hoặc thiếu trả 401. Tệp trong thư mục anha/ vượt giới hạn (ảnh 5 MB, video 50 MB) bị xóa khỏi Cloudinary. Luôn trả 204 khi chữ ký hợp lệ, kể cả thông báo không phải upload.
+ */
+export const CloudinaryNotificationsReceiveHeader = zod.object({
+  "X-Cld-Signature": zod.string().optional(),
+  "X-Cld-Timestamp": zod.string().optional(),
+})
+
+export const CloudinaryNotificationsReceiveBody = zod
+  .record(zod.string(), zod.unknown())
+  .describe(
+    "Thân thông báo Cloudinary (JSON như phản hồi tải lên, tên trường snake_case của Cloudinary): máy chủ dùng notification_type, public_id, resource_type, type và bytes; trường khác bỏ qua."
+  )
+
+export const CloudinaryNotificationsReceiveResponse = zod.void()
+
+/**
  * Cấp chữ ký tải lên Cloudinary theo mục đích và vai trò. 400 khi purpose hoặc ngữ cảnh sai, 403 khi vai trò không được dùng purpose, 404 khi mã ngữ cảnh không thuộc người gọi, 503 UPLOAD_UNAVAILABLE khi máy chủ chưa cấu hình Cloudinary.
  */
 export const shopUploadsCreateUploadSignatureBodyStoreCodeOneRegExp =
@@ -19062,11 +19078,17 @@ export const ShopUploadsCreateUploadSignatureResponse = zod
     maxBytes: zod
       .number()
       .describe(
-        "Dung lượng tối đa client cần kiểm tra trước khi tải: ảnh 5 MB, video 50 MB. Cloudinary không thực thi giới hạn này qua chữ ký."
+        "Dung lượng tối đa: ảnh 5 MB, video 50 MB. Client kiểm tra trước khi tải; Cloudinary không có tham số ký giới hạn dung lượng nên máy chủ tự thực thi: tệp vượt giới hạn bị xóa khi Cloudinary báo về notificationUrl, và lưu bản ghi có ảnh tạm vượt giới hạn trả 400 FILE_TOO_LARGE."
+      ),
+    notificationUrl: zod
+      .string()
+      .optional()
+      .describe(
+        "URL công khai Cloudinary gọi sau khi tải xong để máy chủ kiểm tra dung lượng thật. Vắng mặt khi máy chủ chưa cấu hình CLOUDINARY_NOTIFICATION_URL."
       ),
   })
   .describe(
-    "Chữ ký tải trực tiếp lên Cloudinary (signed direct upload): trình duyệt POST multipart tới uploadUrl với các trường file, api_key = apiKey, timestamp, signature, public_id = publicId, allowed_formats = allowedFormats nối bằng dấu phẩy và type = deliveryType, giữ nguyên giá trị đã ký. API chỉ ký, không nhận file; chữ ký hết hạn khoảng 1 giờ sau timestamp. Sau khi tải xong, client gửi secure_url Cloudinary trả về vào trường URL của API nghiệp vụ như trước."
+    "Chữ ký tải trực tiếp lên Cloudinary (signed direct upload): trình duyệt POST multipart tới uploadUrl với các trường file, api_key = apiKey, timestamp, signature, public_id = publicId, allowed_formats = allowedFormats nối bằng dấu phẩy và type = deliveryType, giữ nguyên giá trị đã ký. Khi có notificationUrl thì gửi thêm trường notification_url = notificationUrl (đã ký, thiếu hoặc sửa thì Cloudinary từ chối). API chỉ ký, không nhận file; chữ ký hết hạn khoảng 1 giờ sau timestamp. Sau khi tải xong, client gửi secure_url Cloudinary trả về vào trường URL của API nghiệp vụ như trước."
   )
 
 /**

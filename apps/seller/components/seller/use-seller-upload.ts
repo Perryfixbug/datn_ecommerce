@@ -72,6 +72,7 @@ export function useSellerUpload(context: SellerUploadContext = {}) {
       deliveryType: signature.deliveryType,
       allowedFormats: signature.allowedFormats,
       maxBytes: signature.maxBytes,
+      notificationUrl: signature.notificationUrl,
     }
   }
 

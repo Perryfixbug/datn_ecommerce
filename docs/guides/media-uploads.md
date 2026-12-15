@@ -157,9 +157,27 @@ gốc vì API không gửi `asset_folder`.
 | Ảnh   | `jpg`, `jpeg`, `png`, `webp`  | 5 MB                           |
 | Video | `mp4`, `webm`                 | 50 MB                          |
 
-`allowed_formats` được ký nên Cloudinary từ chối định dạng khác. `maxBytes` thì
-**client phải tự kiểm tra** trước khi tải: chữ ký Cloudinary không có tham số
-giới hạn dung lượng (chỉ có giới hạn theo gói tài khoản).
+`allowed_formats` được ký nên Cloudinary từ chối định dạng khác. Chữ ký
+Cloudinary **không có tham số giới hạn dung lượng** (upload preset cũng không),
+nên `maxBytes` được thực thi ở ba lớp:
+
+1. **Client** kiểm tra trước khi tải (`validateFile` trong `@shared/ui`), báo lỗi
+   ngay mà không xin chữ ký.
+2. **Thông báo tải lên**: khi có `CLOUDINARY_NOTIFICATION_URL`, API ký thêm
+   `notification_url` vào mọi quyền tải lên (trả về trong `notificationUrl`;
+   client gửi trường `notification_url` nguyên văn, bỏ hoặc sửa thì Cloudinary
+   từ chối vì sai chữ ký). Sau mỗi lần tải, Cloudinary gọi
+   `POST /api/v1/uploads/cloudinary-notification`; API kiểm tra
+   `X-Cld-Signature` = SHA-1 hex của (thân gốc + `X-Cld-Timestamp` + API secret),
+   timestamp không cũ quá 2 giờ (sai hoặc thiếu trả 401), rồi xóa (`destroy`,
+   kèm `invalidate`) tệp trong thư mục `anha/` có `bytes` vượt giới hạn. API bật
+   `rawBody` của NestFactory để có thân gốc.
+3. **Khi lưu ảnh tạm**: phản hồi `rename` có `bytes`; tệp vượt giới hạn bị xóa,
+   các tệp đã chuyển trong cùng lần lưu được đổi tên về thư mục tạm và API trả
+   `400 FILE_TOO_LARGE`, không ghi bản ghi.
+
+Tệp đã tải thẳng vào thư mục cuối (có ngữ cảnh) rồi mới bị xóa ở lớp 2 thì bản
+ghi có thể còn URL hỏng; trường hợp này chỉ xảy ra khi client cố ý bỏ qua lớp 1.
 
 ## 4. Luồng tải lên
 

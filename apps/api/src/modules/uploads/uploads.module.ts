@@ -5,6 +5,7 @@ import { HomepageModule } from "../homepage/homepage.module.js"
 import { MediaModule } from "../media/media.module.js"
 import {
   AdminUploadsController,
+  CloudinaryNotificationsController,
   ShopUploadsController,
 } from "./uploads.controller.js"
 import { UploadsService } from "./uploads.service.js"
@@ -12,7 +13,11 @@ import { UploadsService } from "./uploads.service.js"
 /** Ký tải trực tiếp lên Cloudinary theo mục đích, vai trò và ngữ cảnh nghiệp vụ. */
 @Module({
   imports: [DatabaseModule, AuthModule, MediaModule, HomepageModule],
-  controllers: [ShopUploadsController, AdminUploadsController],
+  controllers: [
+    ShopUploadsController,
+    AdminUploadsController,
+    CloudinaryNotificationsController,
+  ],
   providers: [UploadsService],
 })
 export class UploadsModule {}

@@ -19,5 +19,6 @@ export function toUploadSignature(
     deliveryType: data.deliveryType,
     allowedFormats: data.allowedFormats,
     maxBytes: data.maxBytes,
+    notificationUrl: data.notificationUrl,
   }
 }
