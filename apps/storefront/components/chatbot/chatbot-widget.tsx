@@ -45,6 +45,7 @@ import {
   type ChatErrorKey,
   type ChatMessage,
 } from "./chatbot-helpers"
+import { ChatMarkdown, stripChatMarkdown } from "./chatbot-markdown"
 
 /**
  * Một câu hỏi có thể gọi Gemini vài lượt (viết lại câu hỏi, gọi công cụ), lâu
@@ -139,9 +140,11 @@ export function ChatbotWidget({ userId }: { userId: string | null }) {
     })
   }
 
-  const lastBotText = [...messages]
+  const lastBotRaw = [...messages]
     .reverse()
     .find((message) => message.role === "model")?.text
+  const lastBotText =
+    lastBotRaw === undefined ? undefined : stripChatMarkdown(lastBotRaw)
 
   return (
     <div className="fixed right-3 bottom-3 z-50 flex flex-col items-end gap-3 sm:right-6 sm:bottom-6">
@@ -545,7 +548,7 @@ function BotMessage({
           className={`text-[13px] whitespace-pre-wrap ${muted ? "text-[#646960] italic" : "text-[#252e28]"}`}
         >
           <span className="sr-only">{t("assistant")}: </span>
-          {message?.text ?? text}
+          {message ? <ChatMarkdown text={message.text} /> : text}
         </p>
         {products.length > 0 && (
           <ul aria-label={t("suggestions")} className="grid gap-1.5">
